@@ -11,7 +11,7 @@
     "pretest:unit": "node scripts/restore-pdf.mjs",
     "precheck:downloads": "node scripts/restore-pdf.mjs",
     "test:unit": "node --test 'tests/unit/*.test.mjs'",
-    "check:links": "node scripts/check-links.mjs",
+    "check:links": "node scripts/check-links.ts",
     "check:downloads": "node scripts/check-downloads.mjs",
     "test:e2e": "playwright test",
     "print:pdf": "node scripts/print-pdf.mjs",

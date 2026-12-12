@@ -10,7 +10,7 @@ export default [
     languageOptions: { sourceType: "script", globals: globals.browser },
   },
   {
-    files: ["**/*.mjs"],
+    files: ["**/*.mjs", "scripts/check-links.ts"],
     languageOptions: { sourceType: "module", globals: globals.node },
   },
   {

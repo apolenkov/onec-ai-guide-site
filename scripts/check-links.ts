@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Keep this TypeScript entry compatible with the native ESLint parser used by the site.
 // Fails when an internal link, image or legacy bookmark points to a missing file or fragment.
 // A fragment in an HTML file is an id or <a name>; in a Markdown file, a heading or a line of its source view (?plain=1#L10).
 // Links to the published site and to files of this repository on GitHub are checked against the
