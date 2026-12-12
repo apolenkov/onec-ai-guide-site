@@ -40,6 +40,10 @@
 - [Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide-site/docs/team-patterns.html): хранилище или Git, ревью, проверки.
 - [Кейсы и ограничения](https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html): опубликованные замеры и чем они ограничены.
 
+## Печатные материалы
+
+[Сравнение вариантов](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/decision.pdf) · [Порядок работы](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/operating-model.pdf) · [Презентация](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/briefing.pdf) · [Архивная карта](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/knowledge-map.pdf)
+
 ## In English
 
 A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and two JSON files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CC-BY-4.0`).
@@ -64,7 +68,7 @@ npm run check   # линтер, ссылки, скачиваемые файлы,
 ```text
 index.html, journey.html, practice.html   главная, карта этапов, практика
 docs/<глава>.html, <глава>-02.html         главы; -02 и -03 — следующие части той же главы
-docs/*.pdf, docs/*.docx, training/          скачиваемые версии и презентация
+docs/*.docx, training/                     скачиваемые версии и презентация
 templates/                                  карточка задачи и журнал измерений с синтетической строкой
 *.js, *.css                                 сценарии и стили страниц без зависимостей и сборки
 examples/order-address/                     правило заказа на языке 1С и его тест

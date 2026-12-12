@@ -8,6 +8,8 @@
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "lint": "eslint . && html-validate .",
+    "pretest:unit": "node scripts/restore-pdf.mjs",
+    "precheck:downloads": "node scripts/restore-pdf.mjs",
     "test:unit": "node --test 'tests/unit/*.test.mjs'",
     "check:links": "node scripts/check-links.mjs",
     "check:downloads": "node scripts/check-downloads.mjs",
