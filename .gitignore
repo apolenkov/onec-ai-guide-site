@@ -3,3 +3,9 @@
 node_modules/
 test-results/
 playwright-report/
+
+# Local print previews and release assets
+/docs/decision.pdf
+/docs/operating-model.pdf
+/training/briefing.pdf
+/downloads/knowledge-map.pdf
