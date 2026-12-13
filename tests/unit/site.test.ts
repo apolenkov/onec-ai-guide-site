@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NAVIGATION_CLASSES, PRINT_EXCLUDED_SELECTOR } from "../../scripts/lib/site.mjs";
+import { NAVIGATION_CLASSES, PRINT_EXCLUDED_SELECTOR } from "../../scripts/lib/site.ts";
 
 test("the printed edition leaves out scripts, styles, navigation and hidden parts", () => {
   assert.equal(

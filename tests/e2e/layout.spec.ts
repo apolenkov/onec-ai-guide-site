@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { listFiles } from "../../scripts/lib/site.mjs";
+import { listFiles } from "../../scripts/lib/site.ts";
 
 const pages = await listFiles([".html"]);
 

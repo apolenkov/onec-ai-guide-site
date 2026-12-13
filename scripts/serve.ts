@@ -4,7 +4,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { ROOT } from "./lib/site.mjs";
+import { ROOT } from "./lib/site.ts";
 
 const PORT = Number(process.env.PORT ?? 4173);
 const TYPES = {

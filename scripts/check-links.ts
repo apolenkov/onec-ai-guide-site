@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Keep this TypeScript entry compatible with the native ESLint parser used by the site.
 // Fails when an internal link, image or legacy bookmark points to a missing file or fragment.
 // A fragment in an HTML file is an id or <a name>; in a Markdown file, a heading or a line of its source view (?plain=1#L10).
 // Links to the published site and to files of this repository on GitHub are checked against the
@@ -7,8 +6,8 @@
 // External links are not checked here; see CONTRIBUTING.md.
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { attribute, elements, parseDocument, parseHtmlFragment } from "./lib/html.mjs";
-import { REPOSITORY_URL, ROOT, SITE_URL, decodeEntities, lineOf, listFiles } from "./lib/site.mjs";
+import { attribute, elements, parseDocument, parseHtmlFragment } from "./lib/html.ts";
+import { REPOSITORY_URL, ROOT, SITE_URL, decodeEntities, lineOf, listFiles } from "./lib/site.ts";
 
 const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
 const MARKDOWN_LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;

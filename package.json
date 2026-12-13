@@ -1,20 +1,21 @@
 {
   "name": "onec-ai-guide",
   "private": true,
+  "type": "module",
   "description": "Static guide «ИИ в разработке 1С» and its publication checks",
   "engines": {
     "node": ">=26"
   },
   "scripts": {
-    "serve": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.ts",
     "lint": "eslint . && html-validate .",
-    "pretest:unit": "node scripts/restore-pdf.mjs",
-    "precheck:downloads": "node scripts/restore-pdf.mjs",
-    "test:unit": "node --test 'tests/unit/*.test.mjs'",
+    "pretest:unit": "node scripts/restore-pdf.ts",
+    "precheck:downloads": "node scripts/restore-pdf.ts",
+    "test:unit": "node --test 'tests/unit/*.test.ts'",
     "check:links": "node scripts/check-links.ts",
-    "check:downloads": "node scripts/check-downloads.mjs",
+    "check:downloads": "node scripts/check-downloads.ts",
     "test:e2e": "playwright test",
-    "print:pdf": "node scripts/print-pdf.mjs",
+    "print:pdf": "node scripts/print-pdf.ts",
     "check": "npm run lint && npm run test:unit && npm run check:links && npm run check:downloads && npm run test:e2e"
   },
   "devDependencies": {
@@ -23,6 +24,7 @@
     "eslint": "10.16.0",
     "globals": "17.15.0",
     "html-validate": "11.25.0",
+    "jiti": "2.7.0",
     "parse5": "8.1.1"
   }
 }

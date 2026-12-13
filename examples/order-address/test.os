@@ -1,5 +1,5 @@
 // Проверяет ЗаказыПокупателейКлиентСервер.НужноПредупреждение по строкам таблицы из README.
-// Строки лежат в cases.json; модульный тест tests/unit/order-cases.test.mjs сверяет их с README.
+// Строки лежат в cases.json; модульный тест tests/unit/order-cases.test.ts сверяет их с README.
 // Все строки проверяют решение функции; форма и проведение на платформе 1С не выполняются.
 // Запуск: oscript examples/order-address/test.os
 

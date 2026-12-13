@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { ROOT, REPOSITORY_URL } from "./lib/site.mjs";
+import { ROOT, REPOSITORY_URL } from "./lib/site.ts";
 import release from "./pdf-release.json" with { type: "json" };
 
 const base = REPOSITORY_URL + "releases/download/" + release.tag + "/";
