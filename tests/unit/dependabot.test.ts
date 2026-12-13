@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
-import { ROOT } from "../../scripts/lib/site.mjs";
+import { ROOT } from "../../scripts/lib/site.ts";
 
 // What the repository pins, and the file that shows it pins that ecosystem.
 const PINNED = { "github-actions": ".github/workflows", npm: "package-lock.json" };

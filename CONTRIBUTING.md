@@ -29,7 +29,7 @@ When printed text changes, run `npm run print:pdf` and inspect the resulting pag
 
 | Command | What it proves |
 |---|---|
-| `npm run lint` | Page scripts pass ESLint; every page passes html-validate |
+| `npm run lint` | Page scripts pass ESLint; every page passes html-validate (`.htmlvalidate.json`: lowercase doctype and self-closed void elements are accepted, scrollable tables may use `role="region"`, ids may start with a digit) |
 | `npm run test:unit` | The link and download checks reject broken links, changed dates and prices, and unprinted text; the README table matches `examples/order-address/cases.json`; Dependabot covers every pinned ecosystem (`node:test`) |
 | `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves; in a relative link, a fragment in a Markdown file must be one of its headings (as GitHub numbers them), or a line such as `file.md?plain=1#L10` of its source view |
 | `npm run check:downloads` | Every text block of the HTML is in its PDF, and every PDF line is in the HTML; DOCX and PPTX contain the listed dated facts and order rule |

@@ -8,7 +8,7 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
-import { PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.mjs";
+import { PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.ts";
 
 const PRINTED = { "training/briefing.pdf": "training/briefing.html" };
 const GUIDES = {
@@ -18,7 +18,7 @@ const GUIDES = {
 // A port of its own, so the script never prints another site that happens to be running.
 const PORT = 8733;
 
-const server = spawn(process.execPath, [path.join(ROOT, "scripts/serve.mjs")], {
+const server = spawn(process.execPath, [path.join(ROOT, "scripts/serve.ts")], {
   env: { ...process.env, PORT: String(PORT) },
   stdio: ["ignore", "pipe", "inherit"],
 });

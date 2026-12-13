@@ -10,8 +10,8 @@
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { attribute, elements, nodeText, parseDocument } from "./lib/html.mjs";
-import { NAVIGATION_CLASSES, ROOT, decodeEntities, listFiles, normalizeText } from "./lib/site.mjs";
+import { attribute, elements, nodeText, parseDocument } from "./lib/html.ts";
+import { NAVIGATION_CLASSES, ROOT, decodeEntities, listFiles, normalizeText } from "./lib/site.ts";
 
 const NAVIGATION = new Set(NAVIGATION_CLASSES);
 const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "header", "footer"]);

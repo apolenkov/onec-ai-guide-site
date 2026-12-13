@@ -15,7 +15,7 @@
 
 | Проверка | Чем |
 |---|---|
-| `cases.json` совпадает с таблицей в README, политика — `warning-only`, все строки имеют булевый `warns` | Модульный тест `tests/unit/order-cases.test.mjs` |
+| `cases.json` совпадает с таблицей в README, политика — `warning-only`, все строки имеют булевый `warns` | Модульный тест `tests/unit/order-cases.test.ts` |
 | Решение функции для всех трех строк и шести наборов данных, включая пустую строку и обычные пробелы; пропусков нет | [OneScript](https://github.com/EvilBeaver/OneScript) 2.2.0 выполняет `test.os` без платформы 1С |
 | Статический анализ трех файлов не сообщает диагностик | [BSL Language Server](https://1c-syntax.github.io/bsl-language-server/) 1.0.7 |
 

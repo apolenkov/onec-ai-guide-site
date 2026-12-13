@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { REPOSITORY_URL } from "../../scripts/lib/site.mjs";
+import { REPOSITORY_URL } from "../../scripts/lib/site.ts";
 import release from "../../scripts/pdf-release.json" with { type: "json" };
 
 const base = REPOSITORY_URL + "releases/download/" + release.tag + "/";

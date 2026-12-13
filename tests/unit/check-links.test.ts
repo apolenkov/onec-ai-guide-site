@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { checkLinks } from "../../scripts/check-links.ts";
-import { REPOSITORY_URL, SITE_URL, listFiles, toPosix } from "../../scripts/lib/site.mjs";
+import { REPOSITORY_URL, SITE_URL, listFiles, toPosix } from "../../scripts/lib/site.ts";
 
 const roots = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));

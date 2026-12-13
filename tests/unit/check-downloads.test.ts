@@ -3,8 +3,8 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { checkDownloads, containsFact, contentBlocks, printedText } from "../../scripts/check-downloads.mjs";
-import { ROOT } from "../../scripts/lib/site.mjs";
+import { checkDownloads, containsFact, contentBlocks, printedText } from "../../scripts/check-downloads.ts";
+import { ROOT } from "../../scripts/lib/site.ts";
 
 test("a fact matches only as a whole", () => {
   assert.equal(containsFact("Редакция от 4 декабря 2026 года.", "4 декабря 2026"), true);

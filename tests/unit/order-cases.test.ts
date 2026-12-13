@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
-import { ROOT } from "../../scripts/lib/site.mjs";
+import { ROOT } from "../../scripts/lib/site.ts";
 
 // The README table is what the reader sees; cases.json is what the 1C test and the browser test read.
 const TABLE_START = "| Адрес | Действие менеджера | Что делает 1С |";
