@@ -18,7 +18,7 @@ DOCX, PDF и PPTX берутся из релиза командой `npm run fet
 
 Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
 
-Главная страница собирается из `overview.html` и фрагментов `overview-*.html`. Подробный разбор этапов собирается из `atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `lesson-*.html` и сохраняет маршруты со старых закладок. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг [slides/training/briefing.html](../slides/training/briefing.html) сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.yaml](../data/cases.yaml).
+Главная страница собирается из `overview.html` и фрагментов `overview-*.html`. Подробный разбор этапов собирается из `atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `lesson-*.html`. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг [slides/training/briefing.html](../slides/training/briefing.html) сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.yaml](../data/cases.yaml).
 
 ## Из чего состоит сборка
 
@@ -30,13 +30,13 @@ chapter-links.ts     чистая логика: id заголовков, адр�
 checked.ts           элемент списка по индексу, который гарантирует разметка, или понятная ошибка
 chapter-source.ts    склейка глав из файлов-продолжений (joinChapter чистая, readChapter читает файлы)
 chapter-pages.ts     чистая логика: токены глав → страницы не больше 20 000 байт
-landing.ts           чистая логика: главная, карта этапов, практика и ссылки со старых закладок
+landing.ts           чистая логика: главная, карта этапов, практика
 build.ts             ввод-вывод: читает исходники, пишет сайт, копирует файлы; main() под import.meta.main
 fetch-exports.ts     ввод-вывод: скачивает DOCX, PDF и PPTX из релиза
 *.test.ts            тесты чистой логики и сборки страниц из docs/ без выгрузок релиза
 ```
 
-Код страниц, который работает в браузере, лежит как `atlas.browser.ts`, `chapter-return.browser.ts`, `learning-path.browser.ts`, `legacy.browser.ts` и `order-example.browser.ts`. Страницы грузят `<имя>.js`: `build.ts` пишет его в сайт, снимая типы функцией `toBrowserJs` из [tools/browser.ts](../../../tools/browser.ts). Готовых `.js` в Git нет.
+Код страниц, который работает в браузере, лежит как `atlas.browser.ts`, `chapter-return.browser.ts`, `learning-path.browser.ts` и `order-example.browser.ts`. Страницы грузят `<имя>.js`: `build.ts` пишет его в сайт, снимая типы функцией `toBrowserJs` из [tools/browser.ts](../../../tools/browser.ts). Готовых `.js` в Git нет.
 
 ## Продолжение главы в отдельном файле
 

@@ -57,11 +57,6 @@ The separate stage map SHALL cover seven stages of 1C delivery. Each stage SHALL
 - **WHEN** a reader selects a stage such as testing
 - **THEN** the reader can identify what to give the assistant, what the team runs with 1C, and how to inspect the evidence and product limitations.
 
-#### Scenario: Existing lesson bookmark
-
-- **WHEN** a reader follows a saved example or project link
-- **THEN** the learning guide and its materials remain reachable.
-
 ### Requirement: Continuous reading route
 
 The landing page SHALL show the outline of the delivery process and link to the separate stage map. On the map, readers SHALL be able to follow a single example across all stages. Each stage SHALL show the contribution of AI, the human decision, the handoff and a next action.
@@ -121,15 +116,6 @@ The briefing slides SHALL open with the conclusion and use plain Russian a non-p
 
 - **WHEN** the director opens the HTML, PPTX or PDF briefing
 - **THEN** every slide has a one-sentence takeaway as its title, unexplained abbreviations are absent and each number cites its source
-
-### Requirement: Legacy anchors stay out of navigation
-
-Legacy bookmark anchors SHALL route old URLs to their sections when JavaScript runs. When JavaScript is disabled, the landing page SHALL bring the reader to the corresponding section or a named route to that section. Alias markers SHALL add no links, text or accessibility stops.
-
-#### Scenario: Keyboard user tabs through the landing page
-
-- **WHEN** a reader moves through the landing page with Tab
-- **THEN** focus visits only visible controls, and an old bookmark such as `#experience` still reaches its section
 
 ### Requirement: Chapters split under the file size limit keep their publication
 

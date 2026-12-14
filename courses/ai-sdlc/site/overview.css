@@ -43,10 +43,6 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--yellow); outli
 .hero-actions .hero-link { background: var(--forest); color: var(--paper); }
 .example-links { display: grid; justify-items: start; gap: 6px; }
 .overview-example { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 26px; }
-a:has([data-bookmark]) { position: relative; }
-[data-bookmark] { position: absolute; inset: 0; pointer-events: none; scroll-margin-top: 16px; }
-:root:has([data-bookmark]:target) { scroll-behavior: auto; }
-a:has([data-bookmark]:target) { outline: 2px solid currentColor; outline-offset: 3px; }
 .overview-map {
   padding: clamp(20px, 3vw, 36px);
   background: var(--forest);

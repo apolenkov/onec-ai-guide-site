@@ -1,19 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  addBookmarks,
-  bookmarkIds,
-  composeLanding,
-  libraryHtml,
-  type LandingSources,
-} from "./landing.ts";
-
-test("ids of a page come in the order they appear", () => {
-  assert.deepEqual(
-    bookmarkIds('<h2 id="a">x</h2><p class="x" id="b"></p><a href="#c">'),
-    ["a", "b"],
-  );
-});
+import { composeLanding, libraryHtml, type LandingSources } from "./landing.ts";
 
 test("the library lists the chapters of every topic", () => {
   const html = libraryHtml();
@@ -27,44 +14,8 @@ test("the library lists the chapters of every topic", () => {
   );
 });
 
-const atlas =
-  '<div id="stages-title"></div><div id="library-map"></div><div id="library-title"></div>';
-const practice = '<h2 id="process-title"></h2>';
-const home =
-  '<a class="x" href="journey.html#stages">k</a><a href="journey.html#library">l</a><a href="practice.html#workflow">w</a><a href="practice.html#experience">e</a><a href="docs/pilot.html">p</a>';
-
-test("an old id gets a named link after the link its fragment falls back to", () => {
-  const html = addBookmarks(home, atlas, practice);
-  assert.match(
-    html,
-    /<a class="x" href="journey\.html#stages"><span id="stages-title" data-bookmark="journey\.html#stages-title" aria-hidden="true"><\/span>k<\/a>/u,
-  );
-  assert.match(
-    html,
-    /<span id="process-title" data-bookmark="practice\.html#process-title"/u,
-  );
-  assert.match(
-    html,
-    /<span id="library-title" data-bookmark="journey\.html#library-title"/u,
-  );
-});
-
-test("the library sections of the map get no old ids; ids the page has already are not repeated", () => {
-  const html = addBookmarks(
-    `${home}<i id="stages-title"></i>`,
-    atlas,
-    practice,
-  );
-  assert.doesNotMatch(html, /id="library-map"/u);
-  assert.equal(html.match(/id="stages-title"/gu)?.length, 1);
-});
-
-test("a fallback link that the page lacks stops the build", () => {
-  assert.throws(
-    () => addBookmarks('<a href="journey.html#stages">k</a>', atlas, practice),
-    /No named link for old bookmarks to journey\.html#library/u,
-  );
-});
+const atlas = '<div id="library-map"></div>';
+const home = '<a href="journey.html">k</a>';
 
 const sources: LandingSources = {
   overview: `<body><!-- overview:figure --><!-- overview:work -->${home}</body>`,
@@ -87,7 +38,6 @@ test("the landing page, the journey map and the practice page are made from thei
   const [index, journey, practice] = pages.map((page) => page.html);
   assert.ok(index && journey && practice);
   assert.match(index, /<i>figure<\/i><i>work<\/i>/u);
-  assert.match(index, /<script src="legacy\.js" defer><\/script><\/body>$/u);
   assert.match(journey, /<section id="library-map"/u);
   assert.equal(practice, "<p>example</p><p>choice</p><p>project</p>");
 });

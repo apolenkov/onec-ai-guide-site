@@ -123,7 +123,6 @@ export const copiedFiles: [source: string, output: string][] = [
   ["site/overview.css", "overview.css"],
   ["site/overview-figure.css", "overview-figure.css"],
   ["site/atlas.css", "atlas.css"],
-  ["site/legacy.browser.ts", "legacy.js"],
   ["site/map.css", "map.css"],
   ["site/site.css", "site.css"],
   ["site/team-reader.css", "team-reader.css"],

@@ -89,9 +89,8 @@ courses/ai-sdlc/
 |   |-- fetch-exports.test.ts               тесты скачивания выгрузок
 |   |-- fetch-exports.ts                    скачивает DOCX, PDF, PPTX из релиза
 |   |-- landing.test.ts                     тесты главной и карты этапов
-|   |-- landing.ts                          главная, карта этапов, практика, старые закладки
+|   |-- landing.ts                          главная, карта этапов, практика
 |   |-- learning-path.browser.ts            шаги учебного разбора
-|   |-- legacy.browser.ts                   старые закладки ведут на новые разделы
 |   |-- lesson-choice.html                  разбор: условия работы команды
 |   |-- lesson-example.html                 разбор: заказ без адреса
 |   |-- lesson-project.html                 разбор: этапы задачи

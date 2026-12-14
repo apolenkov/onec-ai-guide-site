@@ -44,10 +44,7 @@
     const target = hashTarget(location.hash);
     showStep(target);
     if (!target) return;
-    if (
-      target.closest("[data-step]") &&
-      target.matches("[data-step], h2, .legacy-anchor")
-    ) {
+    if (target.closest("[data-step]") && target.matches("[data-step], h2")) {
       const heading = visibleStep.querySelector<HTMLElement>("h2");
       if (heading) {
         heading.tabIndex = -1;
