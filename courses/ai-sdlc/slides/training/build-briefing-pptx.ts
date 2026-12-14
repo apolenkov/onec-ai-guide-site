@@ -62,7 +62,7 @@ function plainText(node: HtmlElement): string {
   return DomUtils.textContent(node).replace(/\s+/g, " ").trim();
 }
 
-/** The runs of a piece of text: none when only blanks are left. */
+/** The runs of a piece of text: blanks collapse to one; none for an empty text. */
 function textRuns(data: string): TextRun[] {
   const text = data.replace(/\s+/g, " ");
   return text ? [{ text }] : [];
@@ -88,19 +88,39 @@ function styleRuns(runs: TextRun[], bold: boolean, href?: string): TextRun[] {
   }));
 }
 
-/** Text runs of one node: bold from strong/b/th, links resolved against the public briefing page. */
-export function richTextRuns(
-  node: HtmlNode,
-  inheritedBold = false,
-  inheritedHref?: string,
-): TextRun[] {
+/** The runs of one node: bold from strong/b/th, links resolved against the public briefing page. */
+function nodeRuns(node: HtmlNode, inheritedBold: boolean, inheritedHref?: string): TextRun[] {
   if (node.type === ElementType.Text) return textRuns(node.data);
   if (!isTag(node)) return [];
 
   const bold = inheritedBold || ["strong", "b", "th"].includes(node.name);
   const href = linkAddress(node, inheritedHref);
-  const runs = node.children.flatMap((child) => richTextRuns(child, bold, href));
+  const runs = node.children.flatMap((child) => nodeRuns(child, bold, href));
   return styleRuns(runs, bold, href);
+}
+
+/** The runs without the blanks at the start of the first run and the end of the last one. */
+function trimStart(runs: TextRun[]): TextRun[] {
+  const [first, ...rest] = runs;
+  if (!first) return [];
+  const text = first.text.trimStart();
+  return text === "" ? trimStart(rest) : [{ ...first, text }, ...rest];
+}
+
+function trimEnd(runs: TextRun[]): TextRun[] {
+  const last = runs.at(-1);
+  if (!last) return [];
+  const text = last.text.trimEnd();
+  const rest = runs.slice(0, -1);
+  return text === "" ? trimEnd(rest) : [...rest, { ...last, text }];
+}
+
+/**
+ * Text runs of a block (paragraph, list item, table cell): blanks at its edges are not text,
+ * so a page may start the text on a new line or indent it without changing the slide.
+ */
+export function richTextRuns(node: HtmlNode): TextRun[] {
+  return trimEnd(trimStart(nodeRuns(node, false)));
 }
 
 function tableCell(cell: HtmlElement, rowIndex: number): TableCell {

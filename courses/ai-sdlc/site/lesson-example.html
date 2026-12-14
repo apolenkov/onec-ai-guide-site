@@ -1,42 +1,71 @@
 <div class="order-demo" role="region" aria-labelledby="order-demo-title">
   <h2 id="order-demo-title">Заказ без адреса. Что сделает 1С?</h2>
-  <p class="demo-lead">Учебный пример заказа покупателя.<span data-demo-instruction hidden> Измените адрес или действие менеджера и посмотрите, какой тест стоит попросить у ИИ.</span></p>
+  <p class="demo-lead">
+    Учебный пример заказа покупателя.<span data-demo-instruction hidden>
+      Измените адрес или действие менеджера и посмотрите, какой тест стоит попросить у ИИ.</span
+    >
+  </p>
 
   <div class="demo-controls" hidden>
     <fieldset class="demo-field">
       <legend>Адрес доставки</legend>
-      <label><input type="radio" name="lesson-address" value="empty" checked> Пустой</label>
-      <label><input type="radio" name="lesson-address" value="filled"> Заполнен</label>
+      <label><input type="radio" name="lesson-address" value="empty" checked /> Пустой</label>
+      <label><input type="radio" name="lesson-address" value="filled" /> Заполнен</label>
     </fieldset>
 
     <fieldset class="demo-field">
       <legend>Действие менеджера</legend>
-      <label><input type="radio" name="lesson-action" value="post" checked> Провести заказ</label>
-      <label><input type="radio" name="lesson-action" value="draft"> Записать черновик</label>
+      <label><input type="radio" name="lesson-action" value="post" checked /> Провести заказ</label>
+      <label><input type="radio" name="lesson-action" value="draft" /> Записать черновик</label>
     </fieldset>
 
     <div class="demo-result" aria-live="polite">
       <p class="demo-result-label">Что произойдет</p>
-      <p class="demo-result-text" data-demo-result tabindex="-1">Заказ без адреса. Перед проведением появится предупреждение.</p>
-      <p class="demo-check"><strong>Какой тест попросить у ИИ</strong> <span data-demo-check>До проведения показать предупреждение. Проверить оба ответа на двух новых заказах.</span></p>
+      <p class="demo-result-text" data-demo-result tabindex="-1">
+        Заказ без адреса. Перед проведением появится предупреждение.
+      </p>
+      <p class="demo-check">
+        <strong>Какой тест попросить у ИИ</strong>
+        <span data-demo-check
+          >До проведения показать предупреждение. Проверить оба ответа на двух новых заказах.</span
+        >
+      </p>
       <div class="demo-buttons" data-demo-buttons hidden>
         <button class="demo-confirm" type="button" data-demo-confirm>Подтвердить проведение</button>
         <button class="demo-secondary" type="button" data-demo-cancel>Отменить проведение</button>
       </div>
-      <button class="demo-secondary" type="button" data-demo-retry hidden>Проверить на новом заказе</button>
+      <button class="demo-secondary" type="button" data-demo-retry hidden>
+        Проверить на новом заказе
+      </button>
     </div>
   </div>
 
   <div class="demo-fallback">
-    <p>С адресом заказ проводится без предупреждения. Без адреса 1С предупреждает менеджера. Подтверждение проводит новый заказ, отмена оставляет его непроведенным без новых движений. Черновик сохраняется без предупреждения.</p>
+    <p>
+      С адресом заказ проводится без предупреждения. Без адреса 1С предупреждает менеджера.
+      Подтверждение проводит новый заказ, отмена оставляет его непроведенным без новых движений.
+      Черновик сохраняется без предупреждения.
+    </p>
   </div>
 
   <details class="demo-disclosure" data-demo-disclosure>
     <summary>Как здесь помогает ИИ?</summary>
     <div class="demo-disclosure-body">
-      <p><strong>Заказчик выбирает правило.</strong> При пустом адресе достаточно предупредить менеджера. Аналитик записывает, что заказ можно провести после подтверждения.</p>
-      <p><strong>Как заметить ошибку ИИ?</strong> Допустим, помощник предложил заблокировать заказ. Выберите пустой адрес и подтвердите проведение. Если заказ останется непроведенным, предложенное изменение нарушает правило.</p>
-      <p><strong>Разработчик</strong> поручает ИИ предложить изменение кода и тесты, проверяет, где вызывается предупреждение, и запускает тесты на копии базы. Коллега проверяет изменения в коде. На тестовой базе сверяют права пользователей и записи в регистрах до и после доработки.</p>
+      <p>
+        <strong>Заказчик выбирает правило.</strong> При пустом адресе достаточно предупредить
+        менеджера. Аналитик записывает, что заказ можно провести после подтверждения.
+      </p>
+      <p>
+        <strong>Как заметить ошибку ИИ?</strong> Допустим, помощник предложил заблокировать заказ.
+        Выберите пустой адрес и подтвердите проведение. Если заказ останется непроведенным,
+        предложенное изменение нарушает правило.
+      </p>
+      <p>
+        <strong>Разработчик</strong> поручает ИИ предложить изменение кода и тесты, проверяет, где
+        вызывается предупреждение, и запускает тесты на копии базы. Коллега проверяет изменения в
+        коде. На тестовой базе сверяют права пользователей и записи в регистрах до и после
+        доработки.
+      </p>
     </div>
   </details>
 

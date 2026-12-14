@@ -37,12 +37,12 @@ function sectionStart(source: string, text: string): number {
 
 /** What a continuation file adds to the chapter: its text from its first section. */
 function partBody(part: ChapterPart): string {
-  const body = part.text.search(/^## /mu);
+  const body = part.text.search(/^#{2,6} /mu);
   const fits =
     body >= 0 && continuationHeader.test(part.text.slice(0, body)) && part.text.endsWith("\n");
   if (!fits) {
     throw new Error(
-      `${part.path} must start with "[Начало главы](…)", a "# " title and a "## " section, and end with a newline`,
+      `${part.path} must start with "[Начало главы](…)", a "# " title and a "## " or deeper section, and end with a newline`,
     );
   }
   return part.text.slice(body);

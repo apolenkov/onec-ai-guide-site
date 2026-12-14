@@ -23,6 +23,15 @@ test("текст абзаца брифинга: жирный, ссылка от 
   ]);
 });
 
+test("пробелы и переносы по краям блока не попадают в текст слайда", () => {
+  const [paragraph] = parseDocument("<p>\n  <b> Итог </b>\n  из пилота\n</p>").children;
+  assert.ok(paragraph);
+  assert.deepEqual(richTextRuns(paragraph), [
+    { text: "Итог ", options: { bold: true } },
+    { text: " из пилота" },
+  ]);
+});
+
 test("высота блока растёт со строками", () => {
   assert.equal(estimateHeight("короткий", 18), (18 * 1.11) / 72 + 0.16);
   assert.ok(estimateHeight("слово ".repeat(40), 18) > estimateHeight("слово", 18));
