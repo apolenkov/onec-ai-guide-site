@@ -22,3 +22,19 @@ test("evidence.md: числа интегратора совпадают с data/
     assert.ok(chapter.includes(phrase), phrase);
   });
 });
+
+  // В тексте рамки диапазоны через дефис, в данных — через тире.
+  const expected = fillData(
+    [
+      "длительность пилота ({{pilot.weeks}} недель)",
+      "по {{pilot.taskClasses}} классам задач",
+      "Дефекты за {{pilot.observationDays}} дней",
+      "с полными {{pilot.observationDays}} днями",
+    ].join("\n"),
+  )
+    .replaceAll("–", "-")
+    .split("\n");
+  expected.forEach((phrase) => {
+    assert.ok(frame.includes(phrase), phrase);
+  });
+});
