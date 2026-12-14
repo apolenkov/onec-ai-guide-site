@@ -4,12 +4,13 @@
  */
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
-import { accessSync, constants, existsSync, readdirSync, statSync } from "node:fs";
+import { accessSync, constants } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { resolveModelCheckpoint } from "../tts-neural-model.ts";
 import { connectGradio, type GradioClient, HOST } from "./gradio.ts";
 
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";
@@ -91,52 +92,6 @@ export function backendEnvironment(overrides: NodeJS.ProcessEnv = process.env): 
   const environment = { ...process.env, ...overrides };
   const offline = environment.TTS_ONLINE === "1" ? "0" : "1";
   return { ...environment, HF_HUB_OFFLINE: offline, TRANSFORMERS_OFFLINE: offline };
-}
-
-/** The Hugging Face cache folders to look in, once each. */
-function cacheDirectories(environment: NodeJS.ProcessEnv): string[] {
-  const home = environment.HF_HOME ?? join(homedir(), ".cache/huggingface");
-  const caches = [
-    environment.HF_HUB_CACHE,
-    environment.HUGGINGFACE_HUB_CACHE,
-    join(home, "hub"),
-  ].filter((value): value is string => Boolean(value));
-  return [...new Set(caches)];
-}
-
-/** The snapshot folders one cache holds of `model`. */
-function snapshotsIn(cache: string, model: string): string[] {
-  const root = join(cache, `models--${model.replaceAll("/", "--")}`, "snapshots");
-  try {
-    return readdirSync(root, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => join(root, entry.name));
-  } catch {
-    return [];
-  }
-}
-
-function isComplete(snapshot: string): boolean {
-  return (
-    existsSync(join(snapshot, "config.json")) && existsSync(join(snapshot, "model.safetensors"))
-  );
-}
-
-export function resolveModelCheckpoint(
-  model: string,
-  environment: NodeJS.ProcessEnv = process.env,
-): string {
-  if (existsSync(model)) return resolve(model);
-  if (environment.TTS_ONLINE === "1") return model;
-
-  const [newest] = cacheDirectories(environment)
-    .flatMap((cache) => snapshotsIn(cache, model))
-    .filter(isComplete)
-    .toSorted((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs);
-  if (newest) return newest;
-  throw new Error(
-    `Qwen model ${model} is not cached locally; install its weights first, or set TTS_ONLINE=1 to allow download.`,
-  );
 }
 
 function errorTail(output: string): string {
@@ -233,7 +188,7 @@ async function awaitServer(launch: Launch, startedAt: number): Promise<GradioCli
   const { child, url, startupTimeoutMs } = launch;
   // Written so that a NaN limit (QWEN_TTS_STARTUP_TIMEOUT_MS=abc) counts as passed, not as never reached.
   if (!(Date.now() - startedAt < startupTimeoutMs)) {
-    const reason = `Timed out after ${startupTimeoutMs} ms waiting for the local Qwen TTS server.`;
+    const reason = `Timed out after ${String(startupTimeoutMs)} ms waiting for the local Qwen TTS server.`;
     return abortStart(launch, reason, true);
   }
   const spawnError = await startError(launch.failed);
@@ -252,7 +207,7 @@ async function awaitServer(launch: Launch, startedAt: number): Promise<GradioCli
 export async function startQwenBackend(options: BackendOptions = {}): Promise<QwenBackend> {
   const { cli, model, device, startupTimeoutMs } = backendSettings(options);
   const port = await freePort();
-  const url = `http://${HOST}:${port}`;
+  const url = `http://${HOST}:${String(port)}`;
   const child = spawn(cli, qwenArguments(port, model, device), {
     env: backendEnvironment(options.environment),
     stdio: ["ignore", "ignore", "pipe"],

@@ -116,7 +116,11 @@ function words(text: string): string[] {
 function assertInOrder(expected: string[], actual: string[], slideNumber: number): void {
   expected.reduce((position, word) => {
     const next = actual.indexOf(word, position);
-    assert.notEqual(next, -1, `slide ${slideNumber} is missing or reordered the word "${word}"`);
+    assert.notEqual(
+      next,
+      -1,
+      `slide ${String(slideNumber)} is missing or reordered the word "${word}"`,
+    );
     return next + 1;
   }, 0);
 }
@@ -152,7 +156,7 @@ test("builds one editable PowerPoint slide for each HTML section in source order
 
   await Promise.all(
     sourceSlides.map(async (source, index) => {
-      const parsedSlide = parseXml(await part(`ppt/slides/slide${index + 1}.xml`));
+      const parsedSlide = parseXml(await part(`ppt/slides/slide${String(index + 1)}.xml`));
       const actualText = collectTagValues(parsedSlide, "a:t").map(xmlText).join(" ");
       assertInOrder(words(source.text.join(" ")), words(actualText), index + 1);
       assertInOrder(words(source.note.join(" ")), words(actualText), index + 1);
@@ -165,15 +169,19 @@ test("each slide takes its background from its layout: dark for the opening slid
     sourceSlides.map(async (source, index) => {
       const number = index + 1;
       assert.ok(
-        !(await part(`ppt/slides/slide${number}.xml`)).includes("<p:bg>"),
-        `slide ${number}`,
+        !(await part(`ppt/slides/slide${String(number)}.xml`)).includes("<p:bg>"),
+        `slide ${String(number)}`,
       );
-      const rels = await part(`ppt/slides/_rels/slide${number}.xml.rels`);
+      const rels = await part(`ppt/slides/_rels/slide${String(number)}.xml.rels`);
       const layout = /Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/.exec(rels)?.[1];
-      assert.ok(layout, `slide ${number} has no layout`);
+      assert.ok(layout, `slide ${String(number)} has no layout`);
       const xml = await part(`ppt/slideLayouts/${layout}`);
       const colour = /<p:bg>.*?srgbClr val="(\w+)"/s.exec(xml)?.[1];
-      assert.equal(colour, source.opening ? "173B30" : "FFFFFF", `slide ${number} background`);
+      assert.equal(
+        colour,
+        source.opening ? "173B30" : "FFFFFF",
+        `slide ${String(number)} background`,
+      );
     }),
   );
 });
@@ -197,21 +205,21 @@ test("every source link is clickable and points to the same resolved URL", async
   await Promise.all(
     sourceSlides.map(async (source, index) => {
       const slideNumber = index + 1;
-      const slideXml = parseXml(await part(`ppt/slides/slide${slideNumber}.xml`));
+      const slideXml = parseXml(await part(`ppt/slides/slide${String(slideNumber)}.xml`));
       const clickTargets = collectTagValues(slideXml, "a:hlinkClick");
-      const rels = parseXml(await part(`ppt/slides/_rels/slide${slideNumber}.xml.rels`));
+      const rels = parseXml(await part(`ppt/slides/_rels/slide${String(slideNumber)}.xml.rels`));
       const actualLinks = linkTargets(rels);
       const expectedLinks = source.links.map((href) => new URL(href, publicBriefingUrl).href);
 
       assert.equal(
         clickTargets.length,
         expectedLinks.length,
-        `slide ${slideNumber} hyperlink runs differ`,
+        `slide ${String(slideNumber)} hyperlink runs differ`,
       );
       assert.deepEqual(
         actualLinks.toSorted(),
         expectedLinks.toSorted(),
-        `slide ${slideNumber} hyperlink targets differ`,
+        `slide ${String(slideNumber)} hyperlink targets differ`,
       );
     }),
   );

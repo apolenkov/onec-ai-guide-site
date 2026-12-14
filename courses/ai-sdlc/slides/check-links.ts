@@ -53,8 +53,10 @@ export function summary(
   failed: number | undefined,
 ): string {
   const opened =
-    failed === undefined ? "availability not checked, pass --online" : `unavailable: ${failed}`;
-  return `URI: ${uris.length}, private repositories and local files: ${privateOrLocal}, ${opened}`;
+    failed === undefined
+      ? "availability not checked, pass --online"
+      : `unavailable: ${String(failed)}`;
+  return `URI: ${String(uris.length)}, private repositories and local files: ${String(privateOrLocal)}, ${opened}`;
 }
 
 export function passed(

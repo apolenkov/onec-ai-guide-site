@@ -263,7 +263,10 @@ export function labelTables(tokens: Token[]): Token[] {
 }
 
 export function splitAtHeading(tokens: Token[], level: number): Token[][] {
-  return splitBefore(tokens, (token) => token.type === "heading_open" && token.tag === `h${level}`);
+  return splitBefore(
+    tokens,
+    (token) => token.type === "heading_open" && token.tag === `h${String(level)}`,
+  );
 }
 
 function cutSection(section: Token[], env: RenderEnv, limit: number): Token[][] {
@@ -395,7 +398,7 @@ function partNavigation({ edition, titles }: ChapterRender, index: number): stri
     const label = markdown.utils.escapeHtml(at(titles, pageIndex));
     return `<li><a href="${path.posix.relative(from, target)}" data-stage-link${current}>${label}</a></li>`;
   });
-  return `<details class="part-navigation"><summary>Содержание главы · часть ${index + 1} из ${pageOutputs.length}</summary><nav aria-label="Части главы"><ol>\n${items.join("\n")}\n</ol></nav></details>\n`;
+  return `<details class="part-navigation"><summary>Содержание главы · часть ${String(index + 1)} из ${String(pageOutputs.length)}</summary><nav aria-label="Части главы"><ol>\n${items.join("\n")}\n</ol></nav></details>\n`;
 }
 
 /** The article with the table of contents after its first heading, or before everything when it has none. */

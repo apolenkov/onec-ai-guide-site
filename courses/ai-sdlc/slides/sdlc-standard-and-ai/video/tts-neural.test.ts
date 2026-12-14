@@ -52,7 +52,7 @@ function joinedOrder(files: string[]): string[] {
   const args = combineArguments(files, "out.wav", 24_000);
   const opened = openedInputs(args);
   const graph = args[args.indexOf("-filter_complex") + 1] ?? "";
-  assert.match(graph, new RegExp(`concat=n=${opened.length}:v=0:a=1\\[a\\]$`, "u"));
+  assert.match(graph, new RegExp(`concat=n=${String(opened.length)}:v=0:a=1\\[a\\]$`, "u"));
   return [...graph.matchAll(/\[(\d+):a\]/gu)].map((track) => opened[Number(track[1])] ?? "?");
 }
 

@@ -86,7 +86,8 @@ export async function outputWav(result: unknown, baseUrl: string): Promise<Buffe
   if (url.hostname !== HOST || url.port !== base.port)
     throw new Error("Qwen TTS returned a non-local audio URL");
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not download local Qwen audio: HTTP ${response.status}`);
+  if (!response.ok)
+    throw new Error(`Could not download local Qwen audio: HTTP ${String(response.status)}`);
   return Buffer.from(await response.arrayBuffer());
 }
 

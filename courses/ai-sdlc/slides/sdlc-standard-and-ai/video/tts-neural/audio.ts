@@ -7,7 +7,7 @@ export function sampleRate(wav: Buffer): number {
   }
   const rate = wav.readUInt32LE(24);
   if (rate < 8000 || rate > 192000)
-    throw new Error(`Qwen TTS returned an invalid sample rate: ${rate}`);
+    throw new Error(`Qwen TTS returned an invalid sample rate: ${String(rate)}`);
   return rate;
 }
 
@@ -18,12 +18,12 @@ export function combineArguments(files: string[], target: string, rate: number):
   const sources = files.flatMap((file, index) => [
     ["-i", file],
     ...(index < files.length - 1
-      ? [["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`]]
+      ? [["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${String(rate)}:cl=mono`]]
       : []),
   ]);
   const inputs = sources.flat();
-  const tracks = sources.map((_source, position) => `[${position}:a]`);
-  const concat = `${tracks.join("")}concat=n=${tracks.length}:v=0:a=1[a]`;
+  const tracks = sources.map((_source, position) => `[${String(position)}:a]`);
+  const concat = `${tracks.join("")}concat=n=${String(tracks.length)}:v=0:a=1[a]`;
   return [
     "-nostdin",
     "-hide_banner",

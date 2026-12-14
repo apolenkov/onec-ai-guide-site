@@ -85,7 +85,9 @@ const decision = (text: string) => ({
   text,
 });
 
-const text = ["# Решение", "", ...[1, 2, 3].map((n) => long(`## Раздел ${n}`, 20))].join("\n");
+const text = ["# Решение", "", ...[1, 2, 3].map((n) => long(`## Раздел ${String(n)}`, 20))].join(
+  "\n",
+);
 
 test("a chapter becomes pages of at most the limit, named by their number", () => {
   const edition = paginateChapter(decision(text), 400);

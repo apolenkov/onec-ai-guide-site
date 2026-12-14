@@ -20,12 +20,12 @@ export type { QwenBackend } from "./tts-neural/backend.ts";
 export {
   backendEnvironment,
   qwenArguments,
-  resolveModelCheckpoint,
   startQwenBackend,
   stopQwenBackend,
 } from "./tts-neural/backend.ts";
 export type { GradioClient } from "./tts-neural/gradio.ts";
 export { endpointName, isGradioClient, predictionAudio } from "./tts-neural/gradio.ts";
+export { resolveModelCheckpoint } from "./tts-neural-model.ts";
 
 function readLines(file: string): string[] {
   return readFileSync(file, "utf8")
@@ -102,7 +102,7 @@ async function writeSegments(synthesis: Synthesis, segments: Segments): Promise<
     const wav = await speak(synthesis, sentence);
     if (wav.length < 44)
       throw new Error(
-        `Qwen TTS returned a short WAV for line ${index + 1}, segment ${segment + 1}`,
+        `Qwen TTS returned a short WAV for line ${String(index + 1)}, segment ${String(segment + 1)}`,
       );
     const segmentFile = join(directory, `segment-${String(segment + 1).padStart(2, "0")}.wav`);
     writeFileSync(segmentFile, wav);
@@ -119,11 +119,11 @@ async function synthesizeLine(synthesis: Synthesis, line: string, index: number)
     const name = `${String(index + 1).padStart(2, "0")}.wav`;
     const temporaryFile = join(directory, basename(name));
     const [firstSegment] = segmentFiles;
-    if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
+    if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${String(index + 1)}`);
     combineSegments(segmentFiles, temporaryFile, sampleRate(readFileSync(firstSegment)));
     renameSync(temporaryFile, join(synthesis.output, name));
     console.log(
-      `${name} generated (${sentences.length} sentence${sentences.length === 1 ? "" : "s"})`,
+      `${name} generated (${String(sentences.length)} sentence${sentences.length === 1 ? "" : "s"})`,
     );
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -133,7 +133,7 @@ async function synthesizeLine(synthesis: Synthesis, line: string, index: number)
 async function main(args: string[]): Promise<void> {
   const { dryRun, job } = parseJob(args);
   const lines = readLines(job.spoken);
-  console.log(`${lines.length} lines; local Qwen voice-clone backend`);
+  console.log(`${String(lines.length)} lines; local Qwen voice-clone backend`);
   if (dryRun || lines.length === 0) return;
 
   const referenceText = readFileSync(job.referenceTextPath, "utf8").trim();

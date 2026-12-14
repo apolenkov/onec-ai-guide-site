@@ -24,7 +24,7 @@
     if (!selected) return;
     const activeLink = document.querySelector(".stage-nav [aria-current='step']");
     const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
-    const step = `Этап ${stages.indexOf(selected) + 1} из ${stages.length}`;
+    const step = `Этап ${String(stages.indexOf(selected) + 1)} из ${String(stages.length)}`;
     position.replaceChildren(phase ? `${step} · ${phase}` : step);
   }
 
