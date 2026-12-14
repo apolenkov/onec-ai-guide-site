@@ -10,6 +10,7 @@ import { XMLParser } from "fast-xml-parser";
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 import JSZip from "jszip";
 
+import { isRecord } from "../../../../tools/shape.ts";
 import { fillData } from "../data-tokens.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -94,8 +95,8 @@ function collectTagValues(value: unknown, tag: string): unknown[] {
 
 /** The `#text` of a parsed XML element, or an empty string. */
 function textNode(value: unknown): string {
-  if (!value || typeof value !== "object") return "";
-  const text: unknown = Reflect.get(value, "#text");
+  if (!isRecord(value)) return "";
+  const text = value["#text"];
   return typeof text === "string" ? text : "";
 }
 
@@ -159,9 +160,9 @@ test("builds one editable PowerPoint slide for each HTML section in source order
 
 /** The address of a hyperlink relationship; none for any other kind. */
 function hyperlinkTarget(relation: unknown): string[] {
-  if (!relation || typeof relation !== "object") return [];
-  const type: unknown = Reflect.get(relation, "@_Type");
-  const target: unknown = Reflect.get(relation, "@_Target");
+  if (!isRecord(relation)) return [];
+  const type = relation["@_Type"];
+  const target = relation["@_Target"];
   return typeof type === "string" && typeof target === "string" && type.endsWith("/hyperlink")
     ? [target]
     : [];

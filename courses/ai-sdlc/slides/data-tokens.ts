@@ -8,6 +8,8 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
+import { isRecord } from "../../../tools/shape.ts";
+
 const DATA_DIR = join(import.meta.dirname, "..", "data");
 export const MARK = /\{\{([a-z][a-zA-Z]*)\.([a-zA-Z][a-zA-Z.]*)\}\}/g;
 
@@ -23,7 +25,7 @@ function loadFiles(text: string, dataDir: string): Map<string, unknown> {
 function markValue(files: ReadonlyMap<string, unknown>, mark: string): string {
   const [file = "", ...path] = mark.slice(2, -2).split(".");
   const value = path.reduce<unknown>(
-    (inner, part) => (inner && typeof inner === "object" ? Reflect.get(inner, part) : undefined),
+    (inner, part) => (isRecord(inner) ? inner[part] : undefined),
     files.get(file),
   );
   if (typeof value !== "string" && typeof value !== "number") {

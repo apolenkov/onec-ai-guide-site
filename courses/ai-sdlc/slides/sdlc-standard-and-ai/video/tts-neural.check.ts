@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
+import { isRecord } from "../../../../../tools/shape.ts";
 import {
   backendEnvironment,
   combineSegments,
@@ -32,8 +33,8 @@ type TextField = "ip" | "offline" | "transformersOffline" | "config";
 
 function readReport(path: string): Report {
   const value: unknown = JSON.parse(readFileSync(path, "utf8"));
-  assert.ok(typeof value === "object" && value !== null, path);
-  const field = (name: string): unknown => Reflect.get(value, name);
+  assert.ok(isRecord(value), path);
+  const field = (name: string): unknown => value[name];
   const text = (name: TextField): Partial<Record<TextField, string>> => {
     const found = field(name);
     return typeof found === "string" ? { [name]: found } : {};
