@@ -13,17 +13,16 @@ export function sampleRate(wav: Buffer): number {
 
 /** The ffmpeg arguments that join the files into one wav, with 0.3 s of silence inputs between them. */
 export function combineArguments(files: string[], target: string, rate: number): string[] {
-  const inputs = files.flatMap((file, index) => [
-    "-i",
-    file,
+  // ffmpeg numbers the inputs in the order of -i, and the graph names them by that number, so both
+  // come from one list: the n-th entry is input n.
+  const sources = files.flatMap((file, index) => [
+    ["-i", file],
     ...(index < files.length - 1
-      ? ["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`]
+      ? [["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`]]
       : []),
   ]);
-  const tracks = files.flatMap((_file, index) => [
-    `[${index}:a]`,
-    ...(index < files.length - 1 ? [`[${files.length + index}:a]`] : []),
-  ]);
+  const inputs = sources.flat();
+  const tracks = sources.map((_source, position) => `[${position}:a]`);
   const concat = `${tracks.join("")}concat=n=${tracks.length}:v=0:a=1[a]`;
   return [
     "-nostdin",
