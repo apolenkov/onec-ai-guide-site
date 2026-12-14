@@ -1,9 +1,9 @@
-#!/usr/bin/env node
 /**
  * Lists every link URI in a built deck PDF and fails if there are none or any points to a private
- * repository or a local file. With --http also checks that each page answers 200 without login.
+ * repository or a local file. It makes no request by default; only with --online does it also check that
+ * each page answers 200 without login.
  *
- *   npm run check-links:onec -- [--http] <deck.pdf>
+ *   npm run check-links:onec -- [--online] <deck.pdf>
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -15,15 +15,17 @@ const ATTEMPTS = 2;
 const TIMEOUT_MS = 30_000;
 
 export interface Options {
-  checkHttp: boolean;
+  online: boolean;
   pdf: string;
 }
 
-/** Reads `[--http] <deck.pdf>`; undefined when the PDF is missing. */
+/** Reads `[--online] <deck.pdf>` (the flag may stand anywhere); undefined for no PDF, a second path or any other flag. */
 export function parseArgs(args: readonly string[]): Options | undefined {
-  const checkHttp = args[0] === "--http";
-  const pdf = checkHttp ? args[1] : args[0];
-  return pdf ? { checkHttp, pdf } : undefined;
+  const flags = args.filter((arg) => arg.startsWith("--"));
+  const [pdf, ...extra] = args.filter((arg) => !arg.startsWith("--"));
+  const online = flags.length === 1;
+  const known = flags.length === 0 || (online && flags[0] === "--online");
+  return pdf && extra.length === 0 && known ? { online, pdf } : undefined;
 }
 
 /** The distinct link URIs of a PDF, sorted; bytes of each URI are read as UTF-8. */
@@ -44,14 +46,14 @@ export function pageAddress(uri: string): string {
   return uri.split("#", 1)[0] ?? uri;
 }
 
-/** The last line of the report; `failed` is undefined when pages were not opened. */
+/** The last line of the report; `failed` is undefined when pages were not opened (no --online). */
 export function summary(
   uris: readonly string[],
   privateOrLocal: number,
   failed: number | undefined,
 ): string {
   const opened =
-    failed === undefined ? "availability not checked, pass --http" : `unavailable: ${failed}`;
+    failed === undefined ? "availability not checked, pass --online" : `unavailable: ${failed}`;
   return `URI: ${uris.length}, private repositories and local files: ${privateOrLocal}, ${opened}`;
 }
 
@@ -63,47 +65,60 @@ export function passed(
   return uris.length > 0 && privateOrLocal === 0 && (failed ?? 0) === 0;
 }
 
-/** HTTP status of a page after redirects, or `error <reason>`; two attempts, as a browser would see it. */
-async function pageStatus(uri: string): Promise<string> {
-  let status = "";
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    try {
-      const response = await fetch(pageAddress(uri), {
-        redirect: "follow",
-        headers: { "user-agent": "Mozilla/5.0" },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      await response.body?.cancel();
-      status = String(response.status);
-    } catch (error) {
-      status = `error ${error instanceof Error ? error.message : String(error)}`;
-    }
-    if (status === "200") break;
+/** One try to open a page: its HTTP status after redirects, or `error <reason>`. */
+async function fetchStatus(uri: string): Promise<string> {
+  try {
+    const response = await fetch(pageAddress(uri), {
+      redirect: "follow",
+      headers: { "user-agent": "Mozilla/5.0" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    await response.body?.cancel();
+    return String(response.status);
+  } catch (error) {
+    return `error ${error instanceof Error ? error.message : String(error)}`;
   }
-  return status;
 }
 
-async function main(): Promise<void> {
+/** HTTP status of a page after redirects, or `error <reason>`; two attempts, as a browser would see it. */
+async function pageStatus(uri: string, attempts = ATTEMPTS): Promise<string> {
+  const status = await fetchStatus(uri);
+  return status === "200" || attempts <= 1 ? status : pageStatus(uri, attempts - 1);
+}
+
+/** Opens the pages one after another, prints each status and returns how many did not answer 200. */
+async function failedPages(uris: readonly string[]): Promise<number> {
+  const [uri, ...rest] = uris;
+  if (uri === undefined) return 0;
+  const status = await pageStatus(uri);
+  console.log(`${status} ${uri}`);
+  return (status === "200" ? 0 : 1) + (await failedPages(rest));
+}
+
+/** Opens the pages when `--online` is given; undefined when they were only listed. */
+async function checkPages(options: Options, uris: readonly string[]): Promise<number | undefined> {
+  if (!options.online) {
+    console.log(uris.join("\n"));
+    return undefined;
+  }
+  return failedPages(uris);
+}
+
+/** Runs the check; the exit code is 0 when the deck passed, 1 when it did not, 2 for a wrong command line. */
+async function main(): Promise<number> {
   const options = parseArgs(process.argv.slice(2));
   if (!options) {
-    console.error("Usage: npm run check-links:onec -- [--http] <deck.pdf>");
-    process.exit(2);
+    console.error("Usage: npm run check-links:onec -- [--online] <deck.pdf>");
+    return 2;
   }
   const uris = pdfUris(readFileSync(resolve(options.pdf)));
   const privateOrLocal = uris.filter(isPrivateOrLocal).length;
-  let failed: number | undefined;
-  if (options.checkHttp) {
-    failed = 0;
-    for (const uri of uris) {
-      const status = await pageStatus(uri);
-      console.log(`${status} ${uri}`);
-      if (status !== "200") failed++;
-    }
-  } else {
-    console.log(uris.join("\n"));
-  }
+  const failed = await checkPages(options, uris);
   console.log(summary(uris, privateOrLocal, failed));
-  if (!passed(uris, privateOrLocal, failed)) process.exitCode = 1;
+  return passed(uris, privateOrLocal, failed) ? 0 : 1;
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) {
+  const code = await main();
+  process.stdout.write("", () => process.exit(code));
+}

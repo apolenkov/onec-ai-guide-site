@@ -8,27 +8,35 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-export const DATA_DIR = join(import.meta.dirname, "..", "data");
+const DATA_DIR = join(import.meta.dirname, "..", "data");
 export const MARK = /\{\{([a-z][a-zA-Z]*)\.([a-zA-Z][a-zA-Z.]*)\}\}/g;
+
+/** The data files the marks of `text` name, each read once, in order of first mention. */
+function loadFiles(text: string, dataDir: string): Map<string, unknown> {
+  const names = new Set([...text.matchAll(MARK)].map((match) => match[1] ?? ""));
+  return new Map(
+    [...names].map((name) => [name, parse(readFileSync(join(dataDir, `${name}.yaml`), "utf8"))]),
+  );
+}
+
+/** The value a mark `{{file.key}}` points to; a data value is a string or a number. */
+function markValue(files: ReadonlyMap<string, unknown>, mark: string): string {
+  const [file = "", ...path] = mark.slice(2, -2).split(".");
+  const value = path.reduce<unknown>(
+    (inner, part) => (inner && typeof inner === "object" ? Reflect.get(inner, part) : undefined),
+    files.get(file),
+  );
+  if (typeof value !== "string" && typeof value !== "number") {
+    throw new Error(`нет значения для ${mark} в data/${file}.yaml`);
+  }
+  return String(value);
+}
 
 /** Returns `text` with every mark replaced; throws on an unknown file or key and on a broken mark. */
 export function fillData(text: string, dataDir = DATA_DIR): string {
-  const files = new Map<string, unknown>();
-  const filled = text.replace(MARK, (mark, file: string, key: string) => {
-    if (!files.has(file))
-      files.set(file, parse(readFileSync(join(dataDir, `${file}.yaml`), "utf8")));
-    let value = files.get(file);
-    for (const part of key.split(".")) {
-      value = value && typeof value === "object" ? Reflect.get(value, part) : undefined;
-    }
-    if (typeof value !== "string" && typeof value !== "number") {
-      throw new Error(`нет значения для ${mark} в data/${file}.yaml`);
-    }
-    return String(value);
-  });
-  if (filled.includes("{{"))
-    throw new Error(
-      `метка без значения: ${filled.slice(filled.indexOf("{{"), filled.indexOf("{{") + 40)}`,
-    );
+  const files = loadFiles(text, dataDir);
+  const filled = text.replace(MARK, (mark) => markValue(files, mark));
+  const broken = filled.indexOf("{{");
+  if (broken !== -1) throw new Error(`метка без значения: ${filled.slice(broken, broken + 40)}`);
   return filled;
 }

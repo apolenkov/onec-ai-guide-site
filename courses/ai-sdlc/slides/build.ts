@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Builds deck.pdf and slide-NN.png of one deck from its index.html.
  *
@@ -29,6 +28,7 @@ import { pathToFileURL } from "node:url";
 import { browserOutput, toBrowserJs } from "../../../tools/browser.ts";
 import { writeDeckScript } from "../../../tools/deck.ts";
 import { fillData } from "./data-tokens.ts";
+import { valueOr } from "./env.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -57,6 +57,17 @@ export function scriptFiles(html: string): string[] {
   );
 }
 
+/** Writes one shared script the print page loads from a file: the pager, or a `.js` built from its `.browser.ts`. */
+function writeSharedScript(deckDir: string, src: string): void {
+  if (src === PAGER_SCRIPT) {
+    writeDeckScript(join(deckDir, ".."));
+    return;
+  }
+  const browser = join(deckDir, browserSource(src));
+  if (existsSync(browser))
+    writeFileSync(browserOutput(browser), toBrowserJs(readFileSync(browser, "utf8")));
+}
+
 /**
  * Writes the filled copy of a deck page, local scripts inline, next to its source and returns its path.
  * Each shared script the copy loads from a file is written: the pager from tools/deck.browser.ts, any other
@@ -67,15 +78,9 @@ export function writePrintPage(deckDir: string): string {
   const source = inlineLocalScripts(readFileSync(join(deckDir, "index.html"), "utf8"), (src) =>
     toBrowserJs(readFileSync(join(deckDir, browserSource(src)), "utf8")),
   );
-  for (const src of scriptFiles(source)) {
-    if (src === PAGER_SCRIPT) {
-      writeDeckScript(join(deckDir, ".."));
-      continue;
-    }
-    const browser = join(deckDir, browserSource(src));
-    if (existsSync(browser))
-      writeFileSync(browserOutput(browser), toBrowserJs(readFileSync(browser, "utf8")));
-  }
+  scriptFiles(source).forEach((src) => {
+    writeSharedScript(deckDir, src);
+  });
   writeFileSync(page, fillData(source));
   return page;
 }
@@ -97,38 +102,48 @@ function tool(command: string, args: string[], cwd: string): string {
   }
 }
 
+/** Prints the page to deck.pdf with headless Chrome (CHROME overrides the path). */
+function printPdf(deckDir: string, page: string): void {
+  tool(
+    valueOr(process.env.CHROME, DEFAULT_CHROME),
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-pdf-header-footer",
+      "--run-all-compositor-stages-before-draw",
+      `--user-data-dir=${mkdtempSync(join(tmpdir(), "deck-chrome-"))}`,
+      "--virtual-time-budget=10000",
+      `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
+      pathToFileURL(page).href,
+    ],
+    deckDir,
+  );
+}
+
+/** Cuts deck.pdf into slide-NN.png, 1600 by 900. */
+function renderSlides(deckDir: string): void {
+  tool(
+    "pdftoppm",
+    ["-png", "-r", "72", "-scale-to-x", "1600", "-scale-to-y", "900", "deck.pdf", "slide"],
+    deckDir,
+  );
+  readdirSync(deckDir).forEach((name) => {
+    const padded = paddedSlideName(name);
+    if (padded !== name) renameSync(join(deckDir, name), join(deckDir, padded));
+  });
+}
+
 export function buildDeck(deck: string): void {
   const deckDir = join(import.meta.dirname, deck);
   if (!existsSync(join(deckDir, "index.html"))) throw new Error(`no deck: ${deckDir}/index.html`);
   if (deck === "ai-in-1c-development") tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
   const page = writePrintPage(deckDir);
   try {
-    tool(
-      process.env.CHROME || DEFAULT_CHROME,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        "--run-all-compositor-stages-before-draw",
-        `--user-data-dir=${mkdtempSync(join(tmpdir(), "deck-chrome-"))}`,
-        "--virtual-time-budget=10000",
-        `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
-        pathToFileURL(page).href,
-      ],
-      deckDir,
-    );
+    printPdf(deckDir, page);
   } finally {
     unlinkSync(page);
   }
-  tool(
-    "pdftoppm",
-    ["-png", "-r", "72", "-scale-to-x", "1600", "-scale-to-y", "900", "deck.pdf", "slide"],
-    deckDir,
-  );
-  for (const name of readdirSync(deckDir)) {
-    const padded = paddedSlideName(name);
-    if (padded !== name) renameSync(join(deckDir, name), join(deckDir, padded));
-  }
+  renderSlides(deckDir);
   const pages = /^Pages:\s+(\d+)/m.exec(tool("pdfinfo", ["deck.pdf"], deckDir))?.[1];
   console.log(`pages: ${pages ?? "?"}`);
 }

@@ -1,5 +1,6 @@
 # Local Qwen TTS
 
+the workspace root). An empty, missing or other `TTS` exits 64 before any work. The qwen option launches the installed
 official `qwen-tts-demo` CLI as a child process, calls its Gradio interface
 through the JavaScript client, and binds the demo to `127.0.0.1`. The wrapper
 sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` by default. Set

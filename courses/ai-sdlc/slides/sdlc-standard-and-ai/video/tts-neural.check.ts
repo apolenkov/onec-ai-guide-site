@@ -1,3 +1,4 @@
+// Contract checks of tts-neural.ts with synthetic programs: CLI arguments, model cache, start and stop, no live voice.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -5,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { post } from "../../../../../tools/tts.ts";
 import {
   backendEnvironment,
   combineSegments,
@@ -28,27 +28,27 @@ interface Report {
   mode?: number;
 }
 
-const TEXT_FIELDS: ("ip" | "offline" | "transformersOffline" | "config")[] = [
-  "ip",
-  "offline",
-  "transformersOffline",
-  "config",
-];
+type TextField = "ip" | "offline" | "transformersOffline" | "config";
 
 function readReport(path: string): Report {
   const value: unknown = JSON.parse(readFileSync(path, "utf8"));
   assert.ok(typeof value === "object" && value !== null, path);
   const field = (name: string): unknown => Reflect.get(value, name);
+  const text = (name: TextField): Partial<Record<TextField, string>> => {
+    const found = field(name);
+    return typeof found === "string" ? { [name]: found } : {};
+  };
   const args = field("args");
   assert.ok(Array.isArray(args) && args.every((arg) => typeof arg === "string"), `${path}: args`);
-  const report: Report = { args };
-  for (const name of TEXT_FIELDS) {
-    const text = field(name);
-    if (typeof text === "string") report[name] = text;
-  }
   const mode = field("mode");
-  if (typeof mode === "number") report.mode = mode;
-  return report;
+  return {
+    args,
+    ...text("ip"),
+    ...text("offline"),
+    ...text("transformersOffline"),
+    ...text("config"),
+    ...(typeof mode === "number" ? { mode } : {}),
+  };
 }
 after(() => {
   rmSync(temporary, { recursive: true, force: true });
@@ -116,41 +116,35 @@ test("resolves cached model snapshots locally and only permits a remote ID when 
   );
 });
 
-test("splits sentence boundaries and combines synthetic segments with 0.3 seconds silence", () => {
-  assert.deepEqual(splitSentences("Первая фраза. Вторая фраза! Третья?"), [
-    "Первая фраза.",
-    "Вторая фраза!",
-    "Третья?",
-  ]);
-  const first = join(temporary, "first.wav");
-  const second = join(temporary, "second.wav");
-  const combined = join(temporary, "combined.wav");
-  for (const target of [first, second]) {
-    const generated = spawnSync(
-      "ffmpeg",
-      [
-        "-nostdin",
-        "-hide_banner",
-        "-loglevel",
-        "error",
-        "-y",
-        "-f",
-        "lavfi",
-        "-i",
-        "sine=frequency=440:duration=0.2",
-        "-ar",
-        "24000",
-        "-ac",
-        "1",
-        "-c:a",
-        "pcm_s16le",
-        target,
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(generated.status, 0, generated.stderr);
-  }
-  combineSegments([first, second], combined, 24000);
+/** Writes a 0.2 s sine tone as a 24 kHz mono wav with ffmpeg. */
+function writeSineWav(target: string): void {
+  const generated = spawnSync(
+    "ffmpeg",
+    [
+      "-nostdin",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=frequency=440:duration=0.2",
+      "-ar",
+      "24000",
+      "-ac",
+      "1",
+      "-c:a",
+      "pcm_s16le",
+      target,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(generated.status, 0, generated.stderr);
+}
+
+/** What ffprobe prints as the duration of a file, in seconds. */
+function probeDuration(path: string): string {
   const probe = spawnSync(
     "ffprobe",
     [
@@ -160,12 +154,29 @@ test("splits sentence boundaries and combines synthetic segments with 0.3 second
       "format=duration",
       "-of",
       "default=noprint_wrappers=1:nokey=1",
-      combined,
+      path,
     ],
     { encoding: "utf8" },
   );
   assert.equal(probe.status, 0, probe.stderr);
-  assert.ok(Math.abs(Number(probe.stdout.trim()) - 0.7) < 0.02, probe.stdout);
+  return probe.stdout;
+}
+
+test("splits sentence boundaries and combines synthetic segments with 0.3 seconds silence", () => {
+  assert.deepEqual(splitSentences("Первая фраза. Вторая фраза! Третья?"), [
+    "Первая фраза.",
+    "Вторая фраза!",
+    "Третья?",
+  ]);
+  const first = join(temporary, "first.wav");
+  const second = join(temporary, "second.wav");
+  const combined = join(temporary, "combined.wav");
+  [first, second].forEach((target) => {
+    writeSineWav(target);
+  });
+  combineSegments([first, second], combined, 24000);
+  const duration = probeDuration(combined);
+  assert.ok(Math.abs(Number(duration.trim()) - 0.7) < 0.02, duration);
 });
 
 test("launches a synthetic subprocess with offline environment and terminates only it", async () => {
@@ -225,8 +236,8 @@ test("dry-run counts lines without starting Qwen or reading the reference pair",
   assert.match(result.stdout, /2 lines; local Qwen voice-clone backend/);
 });
 
-test("proxy credentials stay in the private curl config, not argv", () => {
-  const report = join(temporary, "curl-invocation.json");
+/** A `curl` that records its arguments and the private config file it was given, then writes "ok". */
+function writeFakeCurl(report: string): void {
   const curl = join(temporary, "curl");
   writeFileSync(
     curl,
@@ -241,22 +252,31 @@ process.stdout.write("200");
 `,
   );
   chmodSync(curl, 0o700);
+}
+
+/** Runs `post` from tools/tts.ts in a child whose PATH finds the fake curl first; returns what it printed. */
+function postThroughFakeCurl(proxy: string): string {
+  const runner = join(temporary, "post-runner.mjs");
+  const module = new URL("../../../../../tools/tts.ts", import.meta.url).href;
+  writeFileSync(
+    runner,
+    `import { post } from ${JSON.stringify(module)};
+process.stdout.write(post("https://example.invalid/endpoint", { Authorization: "Bearer fake-key" }, "{}", ${JSON.stringify(proxy)}).toString());
+`,
+  );
+  const result = spawnSync(process.execPath, [runner], {
+    encoding: "utf8",
+    env: { ...process.env, PATH: `${temporary}:${process.env.PATH ?? ""}` },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+test("proxy credentials stay in the private curl config, not argv", () => {
+  const report = join(temporary, "curl-invocation.json");
+  writeFakeCurl(report);
   const proxy = "http://proxy-user:proxy-password@127.0.0.1:19081";
-  const originalPath = process.env.PATH;
-  try {
-    process.env.PATH = `${temporary}:${originalPath}`;
-    assert.equal(
-      post(
-        "https://example.invalid/endpoint",
-        { Authorization: "Bearer fake-key" },
-        "{}",
-        proxy,
-      ).toString(),
-      "ok",
-    );
-  } finally {
-    process.env.PATH = originalPath;
-  }
+  assert.equal(postThroughFakeCurl(proxy), "ok");
   const invocation = readReport(report);
   assert.equal(invocation.mode, 0o600);
   assert.match(

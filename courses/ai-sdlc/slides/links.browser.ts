@@ -7,8 +7,8 @@
   };
   document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
     const m = /^([gm]):(.*)$/.exec(a.getAttribute("href") ?? "");
-    if (m) a.href = (base[m[1] ?? ""] ?? "") + (m[2] ?? "");
-    a.target = "_blank";
-    a.rel = "noopener";
+    if (m) a.setAttribute("href", (base[m[1] ?? ""] ?? "") + (m[2] ?? ""));
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener");
   });
 })();

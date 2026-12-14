@@ -1,3 +1,4 @@
+// Tests of the pure parts of tts-neural.ts: Gradio answer shapes and sentence splitting.
 import assert from "node:assert/strict";
 import test from "node:test";
 

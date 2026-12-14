@@ -1,3 +1,4 @@
+// Builds training/briefing.pptx, an editable PowerPoint copy of briefing.html with its data marks filled.
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -5,7 +6,14 @@ import { fileURLToPath } from "node:url";
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 
 import { fillData } from "../data-tokens.ts";
-import type { Presentation, Slide, TableRow, TextProps } from "../pptxgen.ts";
+import type {
+  Presentation,
+  Slide,
+  TableCell,
+  TableRow,
+  TextProps,
+  TextPropsOptions,
+} from "../pptxgen.ts";
 import { PptxGenJS } from "../pptxgen.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -54,26 +62,22 @@ function plainText(node: HtmlElement): string {
   return DomUtils.textContent(node).replace(/\s+/g, " ").trim();
 }
 
-/** Text runs of one node: bold from strong/b/th, links resolved against the public briefing page. */
-export function richTextRuns(
-  node: HtmlNode,
-  inheritedBold = false,
-  inheritedHref?: string,
-): TextRun[] {
-  if (node.type === ElementType.Text) {
-    const text = node.data.replace(/\s+/g, " ");
-    return text ? [{ text }] : [];
-  }
-  if (!isTag(node)) return [];
+/** The runs of a piece of text: none when only blanks are left. */
+function textRuns(data: string): TextRun[] {
+  const text = data.replace(/\s+/g, " ");
+  return text ? [{ text }] : [];
+}
 
-  const bold = inheritedBold || node.name === "strong" || node.name === "b" || node.name === "th";
-  const href =
-    node.name === "a" && node.attribs.href
-      ? new URL(node.attribs.href, publicBriefingUrl).href
-      : inheritedHref;
-  const runs = node.children.flatMap((child) => richTextRuns(child, bold, href));
+/** The address of a link, resolved against the public briefing page; the outer link otherwise. */
+function linkAddress(node: HtmlElement, inherited?: string): string | undefined {
+  return node.name === "a" && node.attribs.href
+    ? new URL(node.attribs.href, publicBriefingUrl).href
+    : inherited;
+}
+
+/** Gives the runs bold and link options when the element is in bold or inside a link. */
+function styleRuns(runs: TextRun[], bold: boolean, href?: string): TextRun[] {
   if (!bold && !href) return runs;
-
   return runs.map((run) => ({
     ...run,
     options: {
@@ -84,31 +88,55 @@ export function richTextRuns(
   }));
 }
 
-function addTable(slide: Slide, source: HtmlElement, top: number): number {
+/** Text runs of one node: bold from strong/b/th, links resolved against the public briefing page. */
+export function richTextRuns(
+  node: HtmlNode,
+  inheritedBold = false,
+  inheritedHref?: string,
+): TextRun[] {
+  if (node.type === ElementType.Text) return textRuns(node.data);
+  if (!isTag(node)) return [];
+
+  const bold = inheritedBold || ["strong", "b", "th"].includes(node.name);
+  const href = linkAddress(node, inheritedHref);
+  const runs = node.children.flatMap((child) => richTextRuns(child, bold, href));
+  return styleRuns(runs, bold, href);
+}
+
+function tableCell(cell: HtmlElement, rowIndex: number): TableCell {
+  return {
+    text: richTextRuns(cell),
+    options: {
+      bold: cell.name === "th",
+      color: cell.name === "th" ? COLORS.forest : COLORS.ink,
+      fill: { color: rowIndex % 2 === 0 ? COLORS.ground : COLORS.paper },
+      fontFace: "Arial",
+      fontSize: 15,
+      margin: [3, 7, 3, 7],
+      valign: "middle",
+    },
+  };
+}
+
+function tableRows(source: HtmlElement): TableRow[] {
   const rows = DomUtils.findAll((element) => element.name === "tr", source);
-  const tableRows: TableRow[] = rows.map((row, rowIndex) => {
-    const cells = directElements(row, "th").concat(directElements(row, "td"));
-    return cells.map((cell) => ({
-      text: richTextRuns(cell),
-      options: {
-        bold: cell.name === "th",
-        color: cell.name === "th" ? COLORS.forest : COLORS.ink,
-        fill: { color: rowIndex % 2 === 0 ? COLORS.ground : COLORS.paper },
-        fontFace: "Arial",
-        fontSize: 15,
-        margin: [3, 7, 3, 7],
-        valign: "middle",
-      },
-    }));
-  });
-  const height = 0.46 + Math.max(0, tableRows.length - 1) * 0.76;
-  slide.addTable(tableRows, {
+  return rows.map((row, rowIndex) =>
+    directElements(row, "th")
+      .concat(directElements(row, "td"))
+      .map((cell) => tableCell(cell, rowIndex)),
+  );
+}
+
+function addTable(slide: Slide, source: HtmlElement, top: number): number {
+  const rows = tableRows(source);
+  const height = 0.46 + Math.max(0, rows.length - 1) * 0.76;
+  slide.addTable(rows, {
     x: 0.7,
     y: top,
     w: 11.93,
     h: height,
     colW: [2.14, 2.92, 3.38, 3.49],
-    rowH: [0.46, ...Array.from({ length: Math.max(0, tableRows.length - 1) }, () => 0.76)],
+    rowH: [0.46, ...Array.from({ length: Math.max(0, rows.length - 1) }, () => 0.76)],
     fontFace: "Arial",
     fontSize: 15,
     color: COLORS.ink,
@@ -125,73 +153,107 @@ export function estimateHeight(text: string, fontSize: number): number {
   return (lines * fontSize * 1.11) / 72 + 0.16;
 }
 
-function addBodyBlock(slide: Slide, element: HtmlElement, top: number, opening: boolean): number {
-  if (element.name === "table") return addTable(slide, element, top) + 0.15;
+/** A body element of a slide: where it starts and whether the slide is the dark opening one. */
+interface Block {
+  element: HtmlElement;
+  top: number;
+  opening: boolean;
+}
 
-  if (element.name === "ul" || element.name === "ol") {
-    const items = directElements(element, "li");
-    let currentTop = top;
-    items.forEach((item, index) => {
-      const runs: TextProps[] = richTextRuns(item);
-      const fontSize = hasClass(item, "lead") ? 22 : 18;
-      const height = estimateHeight(plainText(item), fontSize);
-      slide.addText(runs, {
-        x: 0.72,
-        y: currentTop,
-        w: 11.7,
-        h: height,
-        fontFace: "Arial",
-        fontSize,
-        color: opening ? COLORS.paper : COLORS.ink,
-        margin: 0,
-        breakLine: false,
-        valign: "top",
-        lineSpacingMultiple: 1.11,
-        paraSpaceAfter: 16,
-        bullet:
-          element.name === "ol"
-            ? { type: "number", numberStartAt: index + 1, indent: 20 }
-            : { indent: 20 },
-      });
-      currentTop += height + 0.08;
-    });
-    return currentTop - top;
-  }
+/** A text box of the slide body: its top, height, font size and extra options. */
+interface BodyText {
+  top: number;
+  height: number;
+  fontSize: number;
+  opening: boolean;
+  extra?: TextPropsOptions;
+}
 
-  const runs: TextProps[] = richTextRuns(element);
-  const text = plainText(element);
-  if (!text) return 0;
-  const fontSize = hasClass(element, "lead") ? 22 : 18;
-  const height = estimateHeight(text, fontSize);
+function addBodyText(slide: Slide, runs: TextProps[], text: BodyText): void {
   slide.addText(runs, {
     x: 0.72,
-    y: top,
+    y: text.top,
     w: 11.7,
-    h: height,
+    h: text.height,
     fontFace: "Arial",
-    fontSize,
-    color: opening ? COLORS.paper : COLORS.ink,
+    fontSize: text.fontSize,
+    color: text.opening ? COLORS.paper : COLORS.ink,
     margin: 0,
     valign: "top",
     lineSpacingMultiple: 1.11,
     paraSpaceAfter: 16,
+    ...text.extra,
   });
+}
+
+function bodyFontSize(element: HtmlElement): number {
+  return hasClass(element, "lead") ? 22 : 18;
+}
+
+/** A list item with its font size and height, and (once placed) its top. */
+interface ListEntry {
+  item: HtmlElement;
+  fontSize: number;
+  height: number;
+  y: number;
+}
+
+/** The items one under another from `top`, 0.08 apart, and where the last one ends. */
+function stackItems(top: number, items: HtmlElement[]): { entries: ListEntry[]; end: number } {
+  return items.reduce<{ entries: ListEntry[]; end: number }>(
+    (stack, item) => {
+      const fontSize = bodyFontSize(item);
+      const height = estimateHeight(plainText(item), fontSize);
+      const entry = { item, fontSize, height, y: stack.end };
+      return { entries: [...stack.entries, entry], end: stack.end + height + 0.08 };
+    },
+    { entries: [], end: top },
+  );
+}
+
+function bulletOf(list: HtmlElement, index: number): NonNullable<TextPropsOptions["bullet"]> {
+  return list.name === "ol"
+    ? { type: "number", numberStartAt: index + 1, indent: 20 }
+    : { indent: 20 };
+}
+
+/** Bullets or numbers of a list, one box per item, the items one under another. */
+function addList(slide: Slide, { element, top, opening }: Block): number {
+  const { entries, end } = stackItems(top, directElements(element, "li"));
+  entries.forEach(({ item, fontSize, height, y }, index) => {
+    const extra = { breakLine: false, bullet: bulletOf(element, index) };
+    addBodyText(slide, richTextRuns(item), { top: y, height, fontSize, opening, extra });
+  });
+  return end - top;
+}
+
+function addParagraph(slide: Slide, { element, top, opening }: Block): number {
+  const text = plainText(element);
+  if (!text) return 0;
+  const fontSize = bodyFontSize(element);
+  const height = estimateHeight(text, fontSize);
+  addBodyText(slide, richTextRuns(element), { top, height, fontSize, opening });
   return height + 0.15;
 }
 
-function addSlide(deck: Presentation, section: HtmlElement): void {
-  const opening = hasClass(section, "opening");
+function addBodyBlock(slide: Slide, block: Block): number {
+  if (block.element.name === "table") return addTable(slide, block.element, block.top) + 0.15;
+  if (block.element.name === "ul" || block.element.name === "ol") return addList(slide, block);
+  return addParagraph(slide, block);
+}
+
+/** The heading of a slide: its first h1 or h2. */
+function slideTitle(section: HtmlElement): HtmlElement {
   const title = section.children
     .filter(isTag)
     .find((child) => child.name === "h1" || child.name === "h2");
   if (!title) throw new Error("A briefing slide is missing its heading");
+  return title;
+}
 
-  const deckSlide = deck.addSlide();
-  const titleText = plainText(title);
-  deckSlide.background = { color: opening ? COLORS.forest : COLORS.paper };
-
+function addTitle(slide: Slide, title: HtmlElement, opening: boolean): void {
   const titleRuns: TextProps[] = richTextRuns(title);
-  deckSlide.addText(titleRuns, {
+  slide.addText(titleRuns, {
     x: 0.7,
     y: 0.55,
     w: opening ? 10.8 : 11.93,
@@ -205,36 +267,59 @@ function addSlide(deck: Presentation, section: HtmlElement): void {
     breakLine: false,
     lineSpacingMultiple: 1.05,
   });
-
-  let bodyTop = opening ? 3.03 : titleText.length > 62 ? 1.83 : 1.5;
-  for (const child of section.children) {
-    if (!isTag(child) || child === title || hasClass(child, "note")) continue;
-    bodyTop += addBodyBlock(deckSlide, child, bodyTop, opening);
-  }
-
-  const note = section.children.filter(isTag).find((child) => hasClass(child, "note"));
-  if (note) {
-    const noteColor = opening ? COLORS.light : COLORS.muted;
-    const noteRuns: TextProps[] = richTextRuns(note).map((run) => ({
-      ...run,
-      options: { ...(run.options ?? {}), color: noteColor },
-    }));
-    deckSlide.addText(noteRuns, {
-      x: 0.72,
-      y: 6.65,
-      w: 11.7,
-      h: 0.5,
-      fontFace: "Arial",
-      fontSize: 13,
-      color: noteColor,
-      margin: 0,
-      valign: "top",
-    });
-  }
 }
 
-async function main(): Promise<void> {
-  const html = fillData(await readFile(briefingPath, "utf8"));
+/** Where the body starts under the title: lower on the opening slide and after a long title. */
+function bodyStart(opening: boolean, titleText: string): number {
+  if (opening) return 3.03;
+  return titleText.length > 62 ? 1.83 : 1.5;
+}
+
+/** The body blocks of a slide one under another, without the title and the note. */
+function addBody(slide: Slide, section: HtmlElement, title: HtmlElement): void {
+  const opening = hasClass(section, "opening");
+  section.children
+    .filter(isTag)
+    .filter((child) => child !== title && !hasClass(child, "note"))
+    .reduce(
+      (top, element) => top + addBodyBlock(slide, { element, top, opening }),
+      bodyStart(opening, plainText(title)),
+    );
+}
+
+function addNote(slide: Slide, section: HtmlElement): void {
+  const note = section.children.filter(isTag).find((child) => hasClass(child, "note"));
+  if (!note) return;
+  const noteColor = hasClass(section, "opening") ? COLORS.light : COLORS.muted;
+  const noteRuns: TextProps[] = richTextRuns(note).map((run) => ({
+    ...run,
+    options: { ...(run.options ?? {}), color: noteColor },
+  }));
+  slide.addText(noteRuns, {
+    x: 0.72,
+    y: 6.65,
+    w: 11.7,
+    h: 0.5,
+    fontFace: "Arial",
+    fontSize: 13,
+    color: noteColor,
+    margin: 0,
+    valign: "top",
+  });
+}
+
+function addSlide(deck: Presentation, section: HtmlElement): void {
+  const title = slideTitle(section);
+  const opening = hasClass(section, "opening");
+  const slide = deck.addSlide();
+  slide.background = { color: opening ? COLORS.forest : COLORS.paper };
+  addTitle(slide, title, opening);
+  addBody(slide, section, title);
+  addNote(slide, section);
+}
+
+/** The deck of one briefing page: a slide for each `section.slide`. */
+function createDeck(html: string): Presentation {
   const document = parseDocument(html);
   const sections = DomUtils.findAll(
     (element) => element.name === "section" && hasClass(element, "slide"),
@@ -252,6 +337,11 @@ async function main(): Promise<void> {
   sections.forEach((section) => {
     addSlide(deck, section);
   });
+  return deck;
+}
+
+async function main(): Promise<void> {
+  const deck = createDeck(fillData(await readFile(briefingPath, "utf8")));
   await deck.writeFile({ fileName: outputPath, compression: true });
 }
 
