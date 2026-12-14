@@ -1,14 +1,38 @@
-const stage = document.getElementById("stage");
-const slides = Array.from(stage.querySelectorAll(".slide"));
-const prev = document.getElementById("prev");
-const next = document.getElementById("next");
-const counter = document.getElementById("counter");
-const notes = document.getElementById("notes");
-const noteText = document.getElementById("noteText");
+// Page script of the deck: slides, keys, notes dialog and the sources footer for print.
+// notes.js is loaded first and sets `sources` and `slideNotes` as page globals.
+interface SlideNote {
+  text: string;
+  refs: string[];
+}
+declare const sources: Record<string, readonly [title: string, url: string]>;
+declare const slideNotes: SlideNote[];
+
+function byId<T extends HTMLElement>(id: string, type: new () => T): T {
+  const element = document.getElementById(id);
+  if (!(element instanceof type))
+    throw new Error(`#${id} is not a ${type.name}`);
+  return element;
+}
+
+const stage = byId("stage", HTMLElement);
+const slides = Array.from(stage.querySelectorAll<HTMLElement>(".slide"));
+const prev = byId("prev", HTMLButtonElement);
+const next = byId("next", HTMLButtonElement);
+const counter = byId("counter", HTMLOutputElement);
+const notes = byId("notes", HTMLDialogElement);
+const noteText = byId("noteText", HTMLElement);
 let current = 0;
 
-function sourceLink(key) {
-  const [title, url] = sources[key];
+function noteOf(index: number): SlideNote {
+  const note = slideNotes[index];
+  if (!note) throw new Error(`no notes for slide ${index + 1}`);
+  return note;
+}
+
+function sourceLink(key: string): HTMLAnchorElement {
+  const source = sources[key];
+  if (!source) throw new Error(`unknown source: ${key}`);
+  const [title, url] = source;
   const link = document.createElement("a");
   link.textContent = title;
   link.href = url;
@@ -35,11 +59,11 @@ slides.forEach((slide, index) => {
 
   const footer = document.createElement("footer");
   footer.className = "print-sources";
-  footer.append("Источники", ...slideNotes[index].refs.map(sourceLink));
+  footer.append("Источники", ...noteOf(index).refs.map(sourceLink));
   slide.append(footer);
 });
 
-function syncSlide() {
+function syncSlide(): void {
   current = slides.findIndex((slide) => "#" + slide.id === location.hash);
   if (current < 0) current = 0;
   slides.forEach((slide, index) =>
@@ -51,18 +75,20 @@ function syncSlide() {
   if (notes.open) notes.close();
 }
 
-function go(index) {
-  if (slides[index]) location.hash = slides[index].id;
+function go(index: number): void {
+  const target = slides[index];
+  if (target) location.hash = target.id;
 }
 
-function openNotes() {
+function openNotes(): void {
+  const note = noteOf(current);
   const title = document.createElement("h2");
   title.id = "note-title";
   title.textContent = "Заметки к слайду " + (current + 1);
   const paragraph = document.createElement("p");
-  paragraph.textContent = slideNotes[current].text;
+  paragraph.textContent = note.text;
   const list = document.createElement("ul");
-  for (const key of slideNotes[current].refs) {
+  for (const key of note.refs) {
     const item = document.createElement("li");
     item.append(sourceLink(key));
     list.append(item);
@@ -72,15 +98,15 @@ function openNotes() {
   notes.showModal();
 }
 
-function resize() {
+function resize(): void {
   const scale = Math.min(stage.clientWidth / 1280, stage.clientHeight / 720);
   stage.style.setProperty("--zoom", String(scale));
 }
 
-document.getElementById("notesButton").addEventListener("click", openNotes);
-document
-  .getElementById("closeNotes")
-  .addEventListener("click", () => notes.close());
+byId("notesButton", HTMLButtonElement).addEventListener("click", openNotes);
+byId("closeNotes", HTMLButtonElement).addEventListener("click", () =>
+  notes.close(),
+);
 prev.addEventListener("click", () => go(current - 1));
 next.addEventListener("click", () => go(current + 1));
 window.addEventListener("keydown", (event) => {

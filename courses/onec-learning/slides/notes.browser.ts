@@ -36,9 +36,14 @@ const sources = {
     "План пилота",
     "https://apolenkov.github.io/onec-ai-guide/docs/pilot-02.html",
   ],
-};
+} satisfies Record<string, readonly [title: string, url: string]>;
 
-const slideNotes = [
+interface SlideNote {
+  text: string;
+  refs: (keyof typeof sources)[];
+}
+
+const slideNotes: SlideNote[] = [
   {
     text: "Продажу в чайной лавке мы придумали для разбора. Спросите слушателя, откуда магазин возьмет остаток, когда кассир закроет чек. На третьем слайде этот же вопрос разберем по объектам 1С. Платформа подходит также для бухгалтерии, зарплаты и других задач учета.",
     refs: ["platform", "stock"],
@@ -88,3 +93,6 @@ const slideNotes = [
     refs: ["movement", "unit", "guide"],
   },
 ];
+
+// deck.js reads both as page globals.
+Object.assign(globalThis, { sources, slideNotes });
