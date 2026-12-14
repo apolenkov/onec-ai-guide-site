@@ -176,38 +176,26 @@ interface Launch {
   startupTimeoutMs: number;
   /** Resolves with the error if the child could not be started; never rejects. */
   failed: Promise<Error>;
-  /** The last 8000 characters the child printed to stderr: until its stream ends, or until `stopReading` fires. */
+  /** The last 8000 characters the child printed to stderr: until its stream ends or is destroyed. */
   stderr: Promise<string>;
-  /** Fires to end the reading of stderr with the text read so far, when the stream is held open. */
-  stopReading: AbortController;
 }
 
-/** Reads the chunks until the stream ends or fails, or `stop` fires; gives the last 8000 characters read. */
-async function readTail(
-  chunks: AsyncIterator<unknown>,
-  stop: Promise<null>,
-  tail = "",
-): Promise<string> {
-  const step: IteratorResult<unknown> | null = await Promise.race([chunks.next(), stop]).catch(
-    () => null,
-  );
+/** Reads the chunks until the stream ends, fails or is destroyed; gives the last 8000 characters read. */
+async function readTail(chunks: AsyncIterator<unknown>, tail = ""): Promise<string> {
+  const step: IteratorResult<unknown> | null = await chunks.next().catch(() => null);
   if (step === null || step.done) return tail;
-  return readTail(chunks, stop, (tail + String(step.value)).slice(-8000));
+  return readTail(chunks, (tail + String(step.value)).slice(-8000));
 }
 
 /** The last 8000 characters of the child's stderr; the stream is read all the time so the child never blocks. */
-function stderrTail(child: ChildProcess, stopReading: AbortSignal): Promise<string> {
+function stderrTail(child: ChildProcess): Promise<string> {
   const stream = child.stderr;
   if (!stream) return Promise.resolve("");
-  return readTail(
-    stream[Symbol.asyncIterator](),
-    once(stopReading, "abort").then(() => null),
-  );
+  return readTail(stream[Symbol.asyncIterator]());
 }
 
-/** Ends the reading of stderr and releases the pipe, so a process holding it open cannot hold this one. */
+/** Closes the stderr pipe, which ends its reading with the text read so far, even if another process holds it open. */
 function cutOutput(launch: Launch): Promise<string> {
-  launch.stopReading.abort();
   launch.child.stderr?.destroy();
   return launch.stderr;
 }
@@ -272,9 +260,7 @@ export async function startQwenBackend(options: BackendOptions = {}): Promise<Qw
   const failed = once(child, "error").then(([error]: unknown[]) =>
     error instanceof Error ? error : new Error(String(error)),
   );
-  const stopReading = new AbortController();
-  const stderr = stderrTail(child, stopReading.signal);
-  const launch = { child, url, startupTimeoutMs, failed, stderr, stopReading };
+  const launch = { child, url, startupTimeoutMs, failed, stderr: stderrTail(child) };
   const client = await awaitServer(launch, Date.now());
   return { client, process: child, url };
 }
