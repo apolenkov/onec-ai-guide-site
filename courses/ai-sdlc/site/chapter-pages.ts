@@ -30,11 +30,6 @@ export const markdown = new MarkdownIt({
   breaks: false,
 });
 
-// markdown-it takes its render rules by assignment; a table is wrapped in a block that scrolls.
-markdown.renderer.rules.table_open = (tokens, index) =>
-  `<div${markdown.renderer.renderAttrs(at(tokens, index))}><table>\n`;
-markdown.renderer.rules.table_close = () => "</table></div>\n";
-
 /** A chapter text and the place it is published at. */
 export interface ChapterText {
   source: string;
@@ -181,8 +176,26 @@ function renderPage(parts: PageParts): string {
   return renderHead(parts) + renderBody(parts);
 }
 
+/** A table sits in a block that scrolls: its first and last tokens become the HTML of the block's start and end. */
+function wrapTables(tokens: Token[]): Token[] {
+  return tokens.map((token) => {
+    if (token.type === "table_open") {
+      const start = `<div${markdown.renderer.renderAttrs(token)}><table>\n`;
+      return withFields(token, { type: "html_block", content: start });
+    }
+    return token.type === "table_close"
+      ? withFields(token, { type: "html_block", content: "</table></div>\n" })
+      : token;
+  });
+}
+
+/** The HTML of the tokens; every page and every measure of a page is rendered by this function. */
+export function renderTokens(tokens: Token[], env: Env): string {
+  return markdown.renderer.render(wrapTables(tokens), markdown.options, env);
+}
+
 function renderedSize(tokens: Token[], env: RenderEnv): number {
-  return Buffer.byteLength(markdown.renderer.render(tokens, markdown.options, env));
+  return Buffer.byteLength(renderTokens(tokens, env));
 }
 
 /** A table, from its table_open to its table_close, whose header cells say what they head. */
@@ -404,8 +417,7 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
   const { source, title, teamGuide } = edition;
   const output = at(edition.pageOutputs, index);
   const env = { source, output };
-  const render = (segment: Token[]): string =>
-    markdown.renderer.render(segment, markdown.options, env);
+  const render = (segment: Token[]): string => renderTokens(segment, env);
   const tokens = labelTables(rewriteChapterLinks(part, { ...env, ...links }));
   const showGuideIntro = teamGuide && index === 0;
   const introduction = showGuideIntro

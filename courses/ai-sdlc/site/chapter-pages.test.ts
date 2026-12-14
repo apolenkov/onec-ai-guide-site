@@ -10,13 +10,13 @@ import {
   markdown,
   paginateChapter,
   renderChapter,
+  renderTokens,
   sectionUnits,
   splitAtHeading,
   teamGuideNavigation,
 } from "./chapter-pages.ts";
 
-const render = (tokens: ReturnType<typeof markdown.parse>) =>
-  markdown.renderer.render(tokens, markdown.options, {});
+const render = (tokens: ReturnType<typeof markdown.parse>) => renderTokens(tokens, {});
 
 const tariffs = [
   "## Доступ и цены",
