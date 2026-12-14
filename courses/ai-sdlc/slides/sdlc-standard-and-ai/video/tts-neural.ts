@@ -4,13 +4,10 @@ import { once } from "node:events";
 import {
   accessSync,
   constants,
-  existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
@@ -22,6 +19,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import * as gradio from "@gradio/client";
 
 import { inSequence } from "../../sequence.ts";
+import { resolveModelCheckpoint } from "./tts-neural-model.ts";
+
+export { resolveModelCheckpoint };
 
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";
 const HOST = "127.0.0.1";
@@ -153,52 +153,6 @@ export function backendEnvironment(overrides: NodeJS.ProcessEnv = process.env): 
   return { ...environment, HF_HUB_OFFLINE: offline, TRANSFORMERS_OFFLINE: offline };
 }
 
-/** The Hugging Face cache folders to look in, once each. */
-function cacheDirectories(environment: NodeJS.ProcessEnv): string[] {
-  const home = environment.HF_HOME ?? join(homedir(), ".cache/huggingface");
-  const caches = [
-    environment.HF_HUB_CACHE,
-    environment.HUGGINGFACE_HUB_CACHE,
-    join(home, "hub"),
-  ].filter((value): value is string => Boolean(value));
-  return [...new Set(caches)];
-}
-
-/** The snapshot folders one cache holds of `model`. */
-function snapshotsIn(cache: string, model: string): string[] {
-  const root = join(cache, `models--${model.replaceAll("/", "--")}`, "snapshots");
-  try {
-    return readdirSync(root, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => join(root, entry.name));
-  } catch {
-    return [];
-  }
-}
-
-function isComplete(snapshot: string): boolean {
-  return (
-    existsSync(join(snapshot, "config.json")) && existsSync(join(snapshot, "model.safetensors"))
-  );
-}
-
-export function resolveModelCheckpoint(
-  model: string,
-  environment: NodeJS.ProcessEnv = process.env,
-): string {
-  if (existsSync(model)) return resolve(model);
-  if (environment.TTS_ONLINE === "1") return model;
-
-  const [newest] = cacheDirectories(environment)
-    .flatMap((cache) => snapshotsIn(cache, model))
-    .filter(isComplete)
-    .toSorted((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs);
-  if (newest) return newest;
-  throw new Error(
-    `Qwen model ${model} is not cached locally; install its weights first, or set TTS_ONLINE=1 to allow download.`,
-  );
-}
-
 function errorTail(output: string): string {
   const trimmed = output.trim();
   return trimmed ? `\n${trimmed.slice(-3000)}` : "";
@@ -278,7 +232,7 @@ async function connectIfReady(url: string): Promise<GradioClient | undefined> {
 async function awaitServer(launch: Launch, startedAt: number): Promise<GradioClient> {
   const { child, url, startupTimeoutMs } = launch;
   if (Date.now() - startedAt >= startupTimeoutMs) {
-    const reason = `Timed out after ${startupTimeoutMs} ms waiting for the local Qwen TTS server.`;
+    const reason = `Timed out after ${String(startupTimeoutMs)} ms waiting for the local Qwen TTS server.`;
     return abortStart(launch, reason, true);
   }
   const spawnError = await startError(launch.failed);
@@ -297,7 +251,7 @@ async function awaitServer(launch: Launch, startedAt: number): Promise<GradioCli
 export async function startQwenBackend(options: BackendOptions = {}): Promise<QwenBackend> {
   const { cli, model, device, startupTimeoutMs } = backendSettings(options);
   const port = await freePort();
-  const url = `http://${HOST}:${port}`;
+  const url = `http://${HOST}:${String(port)}`;
   const child = spawn(cli, qwenArguments(port, model, device), {
     env: backendEnvironment(options.environment),
     stdio: ["ignore", "ignore", "pipe"],
@@ -373,7 +327,8 @@ async function outputWav(result: unknown, baseUrl: string): Promise<Buffer> {
   if (url.hostname !== HOST || url.port !== base.port)
     throw new Error("Qwen TTS returned a non-local audio URL");
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not download local Qwen audio: HTTP ${response.status}`);
+  if (!response.ok)
+    throw new Error(`Could not download local Qwen audio: HTTP ${String(response.status)}`);
   return Buffer.from(await response.arrayBuffer());
 }
 
@@ -383,7 +338,7 @@ function sampleRate(wav: Buffer): number {
   }
   const rate = wav.readUInt32LE(24);
   if (rate < 8000 || rate > 192000)
-    throw new Error(`Qwen TTS returned an invalid sample rate: ${rate}`);
+    throw new Error(`Qwen TTS returned an invalid sample rate: ${String(rate)}`);
   return rate;
 }
 
@@ -393,14 +348,14 @@ function combineArguments(files: string[], target: string, rate: number): string
     "-i",
     file,
     ...(index < files.length - 1
-      ? ["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`]
+      ? ["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${String(rate)}:cl=mono`]
       : []),
   ]);
   const tracks = files.flatMap((_file, index) => [
-    `[${index}:a]`,
-    ...(index < files.length - 1 ? [`[${files.length + index}:a]`] : []),
+    `[${String(index)}:a]`,
+    ...(index < files.length - 1 ? [`[${String(files.length + index)}:a]`] : []),
   ]);
-  const concat = `${tracks.join("")}concat=n=${tracks.length}:v=0:a=1[a]`;
+  const concat = `${tracks.join("")}concat=n=${String(tracks.length)}:v=0:a=1[a]`;
   return [
     "-nostdin",
     "-hide_banner",
@@ -503,7 +458,7 @@ async function writeSegments(synthesis: Synthesis, segments: Segments): Promise<
     const wav = await speak(synthesis, sentence);
     if (wav.length < 44)
       throw new Error(
-        `Qwen TTS returned a short WAV for line ${index + 1}, segment ${segment + 1}`,
+        `Qwen TTS returned a short WAV for line ${String(index + 1)}, segment ${String(segment + 1)}`,
       );
     const segmentFile = join(directory, `segment-${String(segment + 1).padStart(2, "0")}.wav`);
     writeFileSync(segmentFile, wav);
@@ -520,11 +475,11 @@ async function synthesizeLine(synthesis: Synthesis, line: string, index: number)
     const name = `${String(index + 1).padStart(2, "0")}.wav`;
     const temporaryFile = join(directory, basename(name));
     const [firstSegment] = segmentFiles;
-    if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
+    if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${String(index + 1)}`);
     combineSegments(segmentFiles, temporaryFile, sampleRate(readFileSync(firstSegment)));
     renameSync(temporaryFile, join(synthesis.output, name));
     console.log(
-      `${name} generated (${sentences.length} sentence${sentences.length === 1 ? "" : "s"})`,
+      `${name} generated (${String(sentences.length)} sentence${sentences.length === 1 ? "" : "s"})`,
     );
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -534,7 +489,7 @@ async function synthesizeLine(synthesis: Synthesis, line: string, index: number)
 async function main(args: string[]): Promise<void> {
   const { dryRun, job } = parseJob(args);
   const lines = readLines(job.spoken);
-  console.log(`${lines.length} lines; local Qwen voice-clone backend`);
+  console.log(`${String(lines.length)} lines; local Qwen voice-clone backend`);
   if (dryRun || lines.length === 0) return;
 
   const referenceText = readFileSync(job.referenceTextPath, "utf8").trim();
