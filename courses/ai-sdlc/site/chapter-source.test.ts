@@ -31,10 +31,9 @@ const stops = /renders differently alone than in the joined chapter/u;
 const ua = "[ua]: https://example.org/ua";
 
 test("every split chapter of docs/ joins", async () => {
-  for (const name of await fs.readdir(path.join(projectRoot, "docs"))) {
-    if (/-part-\d+\.md$/u.test(name) || !name.endsWith(".md")) continue;
-    await readChapter(projectRoot, `docs/${name}`);
-  }
+  const names = await fs.readdir(path.join(projectRoot, "docs"));
+  const chapters = names.filter((name) => name.endsWith(".md") && !/-part-\d+\.md$/u.test(name));
+  await Promise.all(chapters.map((name) => readChapter(projectRoot, `docs/${name}`)));
 });
 
 test("a chapter without continuation files is returned as it is", () => {

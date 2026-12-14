@@ -1,3 +1,4 @@
+// The journey map of atlas.html: one stage is open at a time, the address says which, and links to chapters carry the stage.
 (() => {
   const stages = Array.from(document.querySelectorAll<HTMLDetailsElement>("details.stage"));
   if (!stages.length) return;
@@ -7,26 +8,32 @@
   const position = document.getElementById("reading-position");
   const locator = position?.closest<HTMLElement>(".reader-locator");
 
-  function showStage(selected: HTMLDetailsElement | null | undefined): void {
-    for (const stage of stages) {
-      stage.open = stage === selected;
-    }
-    for (const link of navLinks) {
-      if (selected && link.hash.slice(1) === selected.id) {
+  function markLinks(selected: HTMLDetailsElement | null | undefined): void {
+    navLinks.forEach((link) => {
+      if (link.hash.slice(1) === selected?.id) {
         link.setAttribute("aria-current", "step");
       } else {
         link.removeAttribute("aria-current");
       }
-    }
-    if (position && locator) {
-      locator.hidden = !selected;
-      if (selected) {
-        const activeLink = document.querySelector(".stage-nav [aria-current='step']");
-        const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
-        const step = `Этап ${stages.indexOf(selected) + 1} из ${stages.length}`;
-        position.textContent = phase ? `${step} · ${phase}` : step;
-      }
-    }
+    });
+  }
+
+  function showPosition(selected: HTMLDetailsElement | null | undefined): void {
+    if (!position || !locator) return;
+    locator.hidden = !selected;
+    if (!selected) return;
+    const activeLink = document.querySelector(".stage-nav [aria-current='step']");
+    const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
+    const step = `Этап ${stages.indexOf(selected) + 1} из ${stages.length}`;
+    position.textContent = phase ? `${step} · ${phase}` : step;
+  }
+
+  function showStage(selected: HTMLDetailsElement | null | undefined): void {
+    stages.forEach((stage) => {
+      stage.open = stage === selected;
+    });
+    markLinks(selected);
+    showPosition(selected);
   }
 
   function focusStage(stage: HTMLDetailsElement): void {
@@ -45,43 +52,51 @@
     }
   }
 
-  for (const stage of stages) {
-    for (const link of stage.querySelectorAll<HTMLAnchorElement>(".stage-references a[href]")) {
-      if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? "")) continue;
+  // A link to a chapter or a template remembers the stage it was followed from.
+  function carryStage(stage: HTMLDetailsElement): void {
+    stage.querySelectorAll<HTMLAnchorElement>(".stage-references a[href]").forEach((link) => {
+      if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? "")) return;
       const url = new URL(link.href);
       url.searchParams.set("stage", stage.id);
       link.href = url.href;
-    }
+    });
   }
 
-  document.addEventListener("click", (event) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
-    if (!(event.target instanceof Element)) return;
-    const summary = event.target.closest("details.stage > summary");
-    const link = event.target.closest<HTMLAnchorElement>("a[href^='#']");
-    const selected = summary
-      ? summary.parentElement
-      : link
-        ? byId.get(link.hash.slice(1))
-        : undefined;
-    if (!(selected instanceof HTMLDetailsElement)) return;
+  function isPlainClick(event: MouseEvent): boolean {
+    return (
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    );
+  }
 
-    event.preventDefault();
-    const closing = summary && selected.open;
+  function toggleStage(selected: HTMLDetailsElement, closing: boolean): void {
     const nextHash = closing ? "#stages" : "#" + selected.id;
     if (location.hash !== nextHash) history.pushState(null, "", nextHash);
     showStage(closing ? null : selected);
     if (!closing) focusStage(selected);
-  });
+  }
 
+  function linkedStage(target: Element): HTMLDetailsElement | undefined {
+    const link = target.closest<HTMLAnchorElement>("a[href^='#']");
+    return link ? byId.get(link.hash.slice(1)) : undefined;
+  }
+
+  function followClick(event: MouseEvent): void {
+    if (!isPlainClick(event) || !(event.target instanceof Element)) return;
+    const summary = event.target.closest("details.stage > summary");
+    const selected = summary ? summary.parentElement : linkedStage(event.target);
+    if (!(selected instanceof HTMLDetailsElement)) return;
+
+    event.preventDefault();
+    toggleStage(selected, summary !== null && selected.open);
+  }
+
+  stages.forEach(carryStage);
+  document.addEventListener("click", followClick);
   window.addEventListener("hashchange", followAddress);
   followAddress();
 })();
