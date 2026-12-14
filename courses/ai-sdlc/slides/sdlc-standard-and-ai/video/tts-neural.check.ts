@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+
+import { post } from "../../../../../tools/tts.ts";
 import {
   backendEnvironment,
   combineSegments,
@@ -13,19 +15,18 @@ import {
   startQwenBackend,
   stopQwenBackend,
 } from "./tts-neural.ts";
-import { post } from "../../../../../tools/tts.ts";
 
 const temporary = mkdtempSync(join(tmpdir(), "qwen-contract-test-"));
 
 /** A report one synthetic program wrote; the fields are checked before the test reads them. */
-type Report = {
+interface Report {
   args: string[];
   ip?: string;
   offline?: string;
   transformersOffline?: string;
   config?: string;
   mode?: number;
-};
+}
 
 const TEXT_FIELDS: ("ip" | "offline" | "transformersOffline" | "config")[] = [
   "ip",
@@ -49,7 +50,9 @@ function readReport(path: string): Report {
   if (typeof mode === "number") report.mode = mode;
   return report;
 }
-after(() => rmSync(temporary, { recursive: true, force: true }));
+after(() => {
+  rmSync(temporary, { recursive: true, force: true });
+});
 
 function syntheticCli(mode: "ready" | "error" | "timeout") {
   const file = join(temporary, `synthetic-${mode}.mjs`);

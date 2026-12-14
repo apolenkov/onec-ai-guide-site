@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import MarkdownIt from "markdown-it";
+
 import {
+  type Anchor,
   assignHeadingIds,
   chapterPageAnchors,
   rewriteChapterLinks,
-  type Anchor,
 } from "./chapter-links.ts";
 
 const md = new MarkdownIt({ html: false, linkify: true });

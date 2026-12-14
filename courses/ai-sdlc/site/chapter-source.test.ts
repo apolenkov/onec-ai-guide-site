@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
+
 import { joinChapter, readChapter } from "./chapter-source.ts";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");

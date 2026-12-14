@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { pad, sceneLength, voiceArguments } from "./build-video-neural.ts";
 
 test("сцена видео: речь плюс 0,6 с, до целого кадра", () => {

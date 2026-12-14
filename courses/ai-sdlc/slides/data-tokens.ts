@@ -5,6 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { parse } from "yaml";
 
 export const DATA_DIR = join(import.meta.dirname, "..", "data");

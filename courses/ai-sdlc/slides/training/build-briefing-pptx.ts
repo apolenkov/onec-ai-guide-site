@@ -1,10 +1,12 @@
-import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { DomUtils, ElementType, parseDocument } from "htmlparser2";
+
 import { fillData } from "../data-tokens.ts";
-import { PptxGenJS } from "../pptxgen.ts";
 import type { Presentation, Slide, TableRow, TextProps } from "../pptxgen.ts";
+import { PptxGenJS } from "../pptxgen.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
@@ -23,7 +25,7 @@ const COLORS = {
 type HtmlNode = ReturnType<typeof parseDocument>["children"][number];
 type HtmlElement = ReturnType<typeof DomUtils.findAll>[number];
 
-type TextRun = {
+interface TextRun {
   text: string;
   options?: {
     bold?: boolean;
@@ -31,7 +33,7 @@ type TextRun = {
     hyperlink?: { url: string };
     underline?: { color: string };
   };
-};
+}
 
 /** A plain tag; `<script>` and `<style>` are elements too, but never slide content. */
 function isTag(node: HtmlNode): node is HtmlElement {
@@ -247,7 +249,9 @@ async function main(): Promise<void> {
   deck.author = "Исследование ИИ и SDLC для команд 1С";
   deck.subject = "Презентация для директора по разработке 1С";
   deck.title = DomUtils.textContent(title);
-  sections.forEach((section) => addSlide(deck, section));
+  sections.forEach((section) => {
+    addSlide(deck, section);
+  });
   await deck.writeFile({ fileName: outputPath, compression: true });
 }
 

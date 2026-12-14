@@ -65,6 +65,8 @@
     if (anchor) showStep(hashTarget(anchor.hash));
   });
   window.addEventListener("hashchange", followLocation);
-  window.addEventListener("pageshow", () => showStep(hashTarget(location.hash)));
+  window.addEventListener("pageshow", () => {
+    showStep(hashTarget(location.hash));
+  });
   followLocation();
 })();

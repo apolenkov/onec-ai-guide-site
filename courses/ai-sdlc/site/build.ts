@@ -3,11 +3,12 @@
 
 import fs from "node:fs/promises";
 import path from "node:path";
+
 import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/browser.ts";
 import { fillData } from "../slides/data-tokens.ts";
 import { chapters, copiedFiles, outputForSource } from "./build-config.ts";
 import type { Anchor } from "./chapter-links.ts";
-import { paginateChapter, renderChapter, type Edition, type Page } from "./chapter-pages.ts";
+import { type Edition, type Page, paginateChapter, renderChapter } from "./chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapter-source.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 

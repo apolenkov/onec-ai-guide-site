@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { assignHeadingIds } from "./chapter-links.ts";
 import {
   chapterNavigation,

@@ -1,5 +1,7 @@
 import path from "node:path";
+
 import type { Token } from "markdown-it";
+
 import { at } from "./checked.ts";
 
 export interface Anchor {

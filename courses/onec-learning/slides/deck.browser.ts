@@ -96,9 +96,15 @@ function resize(): void {
 }
 
 byId("notesButton", HTMLButtonElement).addEventListener("click", openNotes);
-byId("closeNotes", HTMLButtonElement).addEventListener("click", () => notes.close());
-prev.addEventListener("click", () => go(current - 1));
-next.addEventListener("click", () => go(current + 1));
+byId("closeNotes", HTMLButtonElement).addEventListener("click", () => {
+  notes.close();
+});
+prev.addEventListener("click", () => {
+  go(current - 1);
+});
+next.addEventListener("click", () => {
+  go(current + 1);
+});
 window.addEventListener("keydown", (event) => {
   if (notes.open || event.altKey || event.ctrlKey || event.metaKey) return;
   switch (event.key) {

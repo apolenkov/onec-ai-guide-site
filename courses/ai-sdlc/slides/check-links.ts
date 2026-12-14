@@ -14,7 +14,10 @@ const PRIVATE_OR_LOCAL = /github\.com\/apolenkov\/(private-notes|private-course)
 const ATTEMPTS = 2;
 const TIMEOUT_MS = 30_000;
 
-export type Options = { checkHttp: boolean; pdf: string };
+export interface Options {
+  checkHttp: boolean;
+  pdf: string;
+}
 
 /** Reads `[--http] <deck.pdf>`; undefined when the PDF is missing. */
 export function parseArgs(args: readonly string[]): Options | undefined {

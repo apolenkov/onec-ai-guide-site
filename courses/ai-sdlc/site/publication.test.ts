@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
+
 import { buildPages } from "./build.ts";
 
 test("the built guide keeps published anchors and carries context across chapters", async () => {

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { parseDocument } from "htmlparser2";
+
 import { estimateHeight, richTextRuns } from "./build-briefing-pptx.ts";
 
 test("текст абзаца брифинга: жирный, ссылка от адреса брифинга, пробелы схлопнуты", () => {

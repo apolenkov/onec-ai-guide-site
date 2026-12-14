@@ -1,12 +1,14 @@
-import test, { before } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import test, { before } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Parser } from "htmlparser2";
+
 import { XMLParser } from "fast-xml-parser";
+import { Parser } from "htmlparser2";
 import JSZip from "jszip";
+
 import { fillData } from "../data-tokens.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { composeLanding, libraryHtml, type LandingSources } from "./landing.ts";
+
+import { composeLanding, type LandingSources, libraryHtml } from "./landing.ts";
 
 test("the library lists the chapters of every topic", () => {
   const html = libraryHtml();

@@ -3,9 +3,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
+
 import { toBrowserJs } from "../../../tools/browser.ts";
 import { DECK_SOURCE } from "../../../tools/deck.ts";
-import { fillData, MARK } from "./data-tokens.ts";
 import {
   browserSource,
   inlineLocalScripts,
@@ -13,6 +13,7 @@ import {
   scriptFiles,
   writePrintPage,
 } from "./build.ts";
+import { fillData, MARK } from "./data-tokens.ts";
 
 const slides = import.meta.dirname;
 const read = (rel: string): string => readFileSync(join(slides, rel), "utf8");
@@ -20,14 +21,16 @@ const read = (rel: string): string => readFileSync(join(slides, rel), "utf8");
 /** An empty deck folder inside its own slides folder: the shared scripts of a build land there, not in the system folder. */
 function deckFolder(t: TestContext): string {
   const slidesDir = mkdtempSync(join(tmpdir(), "onec-slides-"));
-  t.after(() => rmSync(slidesDir, { recursive: true, force: true }));
+  t.after(() => {
+    rmSync(slidesDir, { recursive: true, force: true });
+  });
   const deck = join(slidesDir, "deck-a");
   mkdirSync(deck);
   return deck;
 }
 
 /** Every source that carries numbers from data/ and the texts each one must show after filling. */
-const SOURCES: ReadonlyArray<readonly [string, ...string[]]> = [
+const SOURCES: readonly (readonly [string, ...string[]])[] = [
   [
     "ai-in-1c-development/index.html",
     "13 из 44 ответили 0 ч",

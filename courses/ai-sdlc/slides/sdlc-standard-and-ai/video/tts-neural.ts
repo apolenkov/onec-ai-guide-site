@@ -1,13 +1,12 @@
 /** One wav per spoken line through the official local Qwen3-TTS Gradio demo. */
-import * as gradio from "@gradio/client";
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import {
   accessSync,
   constants,
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   renameSync,
   rmSync,
   statSync,
@@ -16,6 +15,8 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+
+import * as gradio from "@gradio/client";
 
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";
 const HOST = "127.0.0.1";
@@ -124,7 +125,9 @@ async function freePort(): Promise<number> {
     throw new Error("Could not reserve a local port for Qwen TTS");
   const port = address.port;
   await new Promise<void>((resolveClose, reject) =>
-    server.close((error) => (error ? reject(error) : resolveClose())),
+    server.close((error) => {
+      error ? reject(error) : resolveClose();
+    }),
   );
   return port;
 }
@@ -254,12 +257,20 @@ export async function stopQwenBackend(backend: {
   if (child.exitCode !== null || child.signalCode !== null) return;
   child.kill("SIGTERM");
   await Promise.race([
-    new Promise<void>((resolveClose) => child.once("close", () => resolveClose())),
+    new Promise<void>((resolveClose) =>
+      child.once("close", () => {
+        resolveClose();
+      }),
+    ),
     delay(5000),
   ]);
   if (child.exitCode === null && child.signalCode === null) {
     child.kill("SIGKILL");
-    await new Promise<void>((resolveClose) => child.once("close", () => resolveClose()));
+    await new Promise<void>((resolveClose) =>
+      child.once("close", () => {
+        resolveClose();
+      }),
+    );
   }
 }
 

@@ -1,14 +1,16 @@
 // Chapters of the published site: markdown tokens → pages of at most 20 000 bytes. No files, no network.
 
 import path from "node:path";
+
 import MarkdownIt, { type Token } from "markdown-it";
+
 import { chapterOf, topics } from "./build-config.ts";
 import {
+  type Anchor,
   assignHeadingIds,
   attrText,
   chapterPageAnchors,
   rewriteChapterLinks,
-  type Anchor,
 } from "./chapter-links.ts";
 import { at } from "./checked.ts";
 

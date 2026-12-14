@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { endpointName, isGradioClient, predictionAudio, splitSentences } from "./tts-neural.ts";
 
 test("ответ Gradio: конечная точка голоса и файл звука", () => {
