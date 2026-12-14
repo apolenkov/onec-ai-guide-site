@@ -1,81 +1,113 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173b30">
-  <meta name="description" content="Как применять ИИ в разработке 1С: процесс, инструменты и организация команды.">
-  <title>ИИ в разработке 1С: обзор процесса и инструментов</title>
-  <link rel="stylesheet" href="overview.css">
-  <link rel="stylesheet" href="overview-figure.css">
-</head>
-<body>
-<a class="skip-link" href="#overview-title">К выводу исследования</a>
-<main class="overview">
-  <header class="overview-header">
-    <a class="overview-brand" href="index.html"><span class="brand-mark" aria-hidden="true">1С</span><span>ИИ в разработке 1С · 4 декабря 2026</span></a>
-    <nav aria-label="Разделы исследования"><a href="#map">Процесс</a><a href="#tools">Инструменты</a><a href="#team">Организация</a></nav>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#173b30" />
+    <meta
+      name="description"
+      content="Как применять ИИ в разработке 1С: процесс, инструменты и организация команды."
+    />
+    <title>ИИ в разработке 1С: обзор процесса и инструментов</title>
+    <link rel="stylesheet" href="overview.css" />
+    <link rel="stylesheet" href="overview-figure.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#overview-title">К выводу исследования</a>
+    <main class="overview">
+      <header class="overview-header">
+        <a class="overview-brand" href="index.html"
+          ><span class="brand-mark" aria-hidden="true">1С</span
+          ><span>ИИ в разработке 1С · 4 декабря 2026</span></a
+        >
+        <nav aria-label="Разделы исследования">
+          <a href="#map">Процесс</a><a href="#tools">Инструменты</a><a href="#team">Организация</a>
+        </nav>
+      </header>
 
-  <div class="overview-start">
-  <section class="overview-hero" aria-labelledby="overview-title">
-    <div class="hero-copy">
-      <h1 id="overview-title"><span id="summary" aria-hidden="true"></span>Где ИИ помогает команде 1С</h1>
-      <p class="hero-conclusion">ИИ помогает, когда команда выбирает инструмент под задачу, договаривается о порядке работы и назначает проверяющего.</p>
-      <p class="hero-limit">Открытые замеры описывают отдельные задачи. <a href="docs/evidence.html#основные-выводы">Кейсы и ограничения</a></p>
-      <div class="hero-actions">
-        <a class="hero-link" href="docs/decision.html">Выбрать подход</a>
-        <a class="hero-map-link" href="journey.html#stages">Открыть карту работы</a>
+      <div class="overview-start">
+        <section class="overview-hero" aria-labelledby="overview-title">
+          <div class="hero-copy">
+            <h1 id="overview-title">
+              <span id="summary" aria-hidden="true"></span>Где ИИ помогает команде 1С
+            </h1>
+            <p class="hero-conclusion">
+              ИИ помогает, когда команда выбирает инструмент под задачу, договаривается о порядке
+              работы и назначает проверяющего.
+            </p>
+            <p class="hero-limit">
+              Открытые замеры описывают отдельные задачи.
+              <a href="docs/evidence.html#основные-выводы">Кейсы и ограничения</a>
+            </p>
+            <div class="hero-actions">
+              <a class="hero-link" href="docs/decision.html">Выбрать подход</a>
+              <a class="hero-map-link" href="journey.html#stages">Открыть карту работы</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="overview-map" id="map" aria-labelledby="map-title">
+          <h2 id="map-title">От заявки до сопровождения</h2>
+          <div class="process-groups">
+            <section class="process-group" aria-labelledby="phase-task">
+              <h3 id="phase-task">Понять задачу</h3>
+              <ol>
+                <li>
+                  <a href="journey.html#requirements"><span>01</span><b>Требования</b></a>
+                </li>
+                <li>
+                  <a href="journey.html#design"><span>02</span><b>Проектирование</b></a>
+                </li>
+              </ol>
+              <p class="group-output"><span>На выходе</span>Заявка с критериями и планом работ</p>
+            </section>
+            <section class="process-group" aria-labelledby="phase-build">
+              <h3 id="phase-build">Изменить и проверить</h3>
+              <ol>
+                <li>
+                  <a href="journey.html#code"><span>03</span><b>Код</b></a>
+                </li>
+                <li>
+                  <a href="journey.html#review"><span>04</span><b>Ревью</b></a>
+                </li>
+                <li>
+                  <a href="journey.html#tests"><span>05</span><b>Тесты</b></a>
+                </li>
+              </ol>
+              <p class="group-output"><span>На выходе</span>Изменение с результатами проверок</p>
+            </section>
+            <section class="process-group" aria-labelledby="overview-release">
+              <h3 id="overview-release">Выпустить и отследить</h3>
+              <ol>
+                <li>
+                  <a href="journey.html#delivery"><span>06</span><b>Поставка</b></a>
+                </li>
+                <li>
+                  <a href="journey.html#support"><span>07</span><b>Сопровождение</b></a>
+                </li>
+              </ol>
+              <p class="group-output"><span>На выходе</span>Версия и обращения после выпуска</p>
+            </section>
+          </div>
+        </section>
       </div>
-    </div>
-  </section>
 
-  <section class="overview-map" id="map" aria-labelledby="map-title">
-    <h2 id="map-title">От заявки до сопровождения</h2>
-    <div class="process-groups">
-      <section class="process-group" aria-labelledby="phase-task">
-        <h3 id="phase-task">Понять задачу</h3>
-        <ol>
-          <li><a href="journey.html#requirements"><span>01</span><b>Требования</b></a></li>
-          <li><a href="journey.html#design"><span>02</span><b>Проектирование</b></a></li>
-        </ol>
-        <p class="group-output"><span>На выходе</span>Заявка с критериями и планом работ</p>
+      <section class="overview-section overview-example" aria-labelledby="example-overview-title">
+        <div>
+          <h2 id="example-overview-title">Учебный пример заказа без адреса</h2>
+          <p>
+            Заказчик решает, что должна сделать 1С. Команда проверяет его правило на тестовой базе.
+          </p>
+          <nav class="example-links" aria-label="Шаги учебного примера">
+            <a href="practice.html#experience">Попробовать интерактивный пример</a>
+            <a href="practice.html#choice">Выбрать инструмент на примере</a>
+            <a href="practice.html#workflow">Посмотреть порядок работы на примере</a>
+          </nav>
+        </div>
+        <!-- overview:figure -->
       </section>
-      <section class="process-group" aria-labelledby="phase-build">
-        <h3 id="phase-build">Изменить и проверить</h3>
-        <ol>
-          <li><a href="journey.html#code"><span>03</span><b>Код</b></a></li>
-          <li><a href="journey.html#review"><span>04</span><b>Ревью</b></a></li>
-          <li><a href="journey.html#tests"><span>05</span><b>Тесты</b></a></li>
-        </ol>
-        <p class="group-output"><span>На выходе</span>Изменение с результатами проверок</p>
-      </section>
-      <section class="process-group" aria-labelledby="overview-release">
-        <h3 id="overview-release">Выпустить и отследить</h3>
-        <ol>
-          <li><a href="journey.html#delivery"><span>06</span><b>Поставка</b></a></li>
-          <li><a href="journey.html#support"><span>07</span><b>Сопровождение</b></a></li>
-        </ol>
-        <p class="group-output"><span>На выходе</span>Версия и обращения после выпуска</p>
-      </section>
-    </div>
-  </section>
-  </div>
 
-  <section class="overview-section overview-example" aria-labelledby="example-overview-title">
-    <div>
-      <h2 id="example-overview-title">Учебный пример заказа без адреса</h2>
-      <p>Заказчик решает, что должна сделать 1С. Команда проверяет его правило на тестовой базе.</p>
-      <nav class="example-links" aria-label="Шаги учебного примера">
-        <a href="practice.html#experience">Попробовать интерактивный пример</a>
-        <a href="practice.html#choice">Выбрать инструмент на примере</a>
-        <a href="practice.html#workflow">Посмотреть порядок работы на примере</a>
-      </nav>
-    </div>
-    <!-- overview:figure -->
-  </section>
-
-  <!-- overview:work -->
-</main>
-</body>
+      <!-- overview:work -->
+    </main>
+  </body>
 </html>

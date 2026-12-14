@@ -1,56 +1,90 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173b30">
-  <meta name="description" content="Разберитесь, как применять ИИ в разработке 1С. Измените условия заказа, выберите среду команды и проследите путь задачи до выпуска.">
-  <title>Как применять ИИ в разработке 1С</title>
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="map.css">
-  <script defer src="learning-path.js"></script>
-  <script defer src="order-example.js"></script>
-</head>
-<body class="map-page">
-  <a class="skip-link" href="#guide-steps">К шагам разбора</a>
-  <header class="site-header">
-    <a class="brand" href="index.html#map"><span class="brand-mark" aria-hidden="true">1С</span><span>Карта исследования</span></a>
-    <span class="edition">Редакция от 4 декабря 2026</span>
-  </header>
-  <main id="map" class="reader learning-guide">
-    <div class="guide-intro">
-      <h1 id="page-title">Как применять ИИ в разработке 1С</h1>
-      <p>Разберите один заказ: от вопроса к ИИ до проверки перед выпуском.</p>
-    </div>
-    <nav class="guide-steps" id="guide-steps" aria-label="Шаги разбора">
-      <a href="#experience"><span class="step-num">1</span><span class="step-name">Пример</span></a>
-      <a href="#choice"><span class="step-num">2</span><span class="step-name">Выбор инструмента</span></a>
-      <a href="#workflow"><span class="step-num">3</span><span class="step-name">Структура проекта</span></a>
-    </nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#173b30" />
+    <meta
+      name="description"
+      content="Разберитесь, как применять ИИ в разработке 1С. Измените условия заказа, выберите среду команды и проследите путь задачи до выпуска."
+    />
+    <title>Как применять ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="map.css" />
+    <script defer src="learning-path.js"></script>
+    <script defer src="order-example.js"></script>
+  </head>
+  <body class="map-page">
+    <a class="skip-link" href="#guide-steps">К шагам разбора</a>
+    <header class="site-header">
+      <a class="brand" href="index.html#map"
+        ><span class="brand-mark" aria-hidden="true">1С</span><span>Карта исследования</span></a
+      >
+      <span class="edition">Редакция от 4 декабря 2026</span>
+    </header>
+    <main id="map" class="reader learning-guide">
+      <div class="guide-intro">
+        <h1 id="page-title">Как применять ИИ в разработке 1С</h1>
+        <p>Разберите один заказ: от вопроса к ИИ до проверки перед выпуском.</p>
+      </div>
+      <nav class="guide-steps" id="guide-steps" aria-label="Шаги разбора">
+        <a href="#experience"
+          ><span class="step-num">1</span><span class="step-name">Пример</span></a
+        >
+        <a href="#choice"
+          ><span class="step-num">2</span><span class="step-name">Выбор инструмента</span></a
+        >
+        <a href="#workflow"
+          ><span class="step-num">3</span><span class="step-name">Структура проекта</span></a
+        >
+      </nav>
 
-    <section class="guide-panel" data-step id="experience" aria-labelledby="order-demo-title">
-      <!-- lesson:example -->
-      <nav class="step-actions" aria-label="Дальше по разбору"><a class="next-step" href="#choice">Далее: выбрать инструмент <span aria-hidden="true">→</span></a></nav>
-    </section>
-    <section class="guide-panel" data-step id="choice" aria-labelledby="choice-title">
-      <!-- lesson:choice -->
-      <nav class="step-actions" aria-label="Переход между шагами"><a class="prev-step" href="#experience">Назад к примеру</a><a class="next-step" href="#workflow">Далее: разобрать проект <span aria-hidden="true">→</span></a></nav>
-    </section>
-    <section class="guide-panel" data-step id="workflow" aria-labelledby="workflow-title">
-      <!-- lesson:project -->
-      <nav class="step-actions" aria-label="Вернуться к предыдущим шагам"><a class="prev-step" href="#choice">Назад к инструментам</a><a class="prev-step" href="#experience">Вернуться к примеру</a></nav>
-    </section>
+      <section class="guide-panel" data-step id="experience" aria-labelledby="order-demo-title">
+        <!-- lesson:example -->
+        <nav class="step-actions" aria-label="Дальше по разбору">
+          <a class="next-step" href="#choice"
+            >Далее: выбрать инструмент <span aria-hidden="true">→</span></a
+          >
+        </nav>
+      </section>
+      <section class="guide-panel" data-step id="choice" aria-labelledby="choice-title">
+        <!-- lesson:choice -->
+        <nav class="step-actions" aria-label="Переход между шагами">
+          <a class="prev-step" href="#experience">Назад к примеру</a
+          ><a class="next-step" href="#workflow"
+            >Далее: разобрать проект <span aria-hidden="true">→</span></a
+          >
+        </nav>
+      </section>
+      <section class="guide-panel" data-step id="workflow" aria-labelledby="workflow-title">
+        <!-- lesson:project -->
+        <nav class="step-actions" aria-label="Вернуться к предыдущим шагам">
+          <a class="prev-step" href="#choice">Назад к инструментам</a
+          ><a class="prev-step" href="#experience">Вернуться к примеру</a>
+        </nav>
+      </section>
 
-    <div id="downloads">
-      <details class="guide-library" id="files" open>
-        <summary>Материалы для скачивания</summary>
-        <ul>
-          <li>Матрица выбора: <a href="docs/decision.docx">Word</a>, <a href="docs/decision.pdf">PDF</a></li>
-          <li>Руководство по процессу: <a href="docs/operating-model.docx">Word</a>, <a href="docs/operating-model.pdf">PDF</a>, <a href="templates/pilot.csv">журнал измерений</a></li>
-          <li>Презентация: <a href="training/briefing.html">в браузере</a>, <a href="training/briefing.pptx">PowerPoint</a>, <a href="training/briefing.pdf">PDF</a></li>
-        </ul>
-      </details>
-    </div>
-  </main>
-</body>
+      <div id="downloads">
+        <details class="guide-library" id="files" open>
+          <summary>Материалы для скачивания</summary>
+          <ul>
+            <li>
+              Матрица выбора: <a href="docs/decision.docx">Word</a>,
+              <a href="docs/decision.pdf">PDF</a>
+            </li>
+            <li>
+              Руководство по процессу: <a href="docs/operating-model.docx">Word</a>,
+              <a href="docs/operating-model.pdf">PDF</a>,
+              <a href="templates/pilot.csv">журнал измерений</a>
+            </li>
+            <li>
+              Презентация: <a href="training/briefing.html">в браузере</a>,
+              <a href="training/briefing.pptx">PowerPoint</a>,
+              <a href="training/briefing.pdf">PDF</a>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </main>
+  </body>
 </html>

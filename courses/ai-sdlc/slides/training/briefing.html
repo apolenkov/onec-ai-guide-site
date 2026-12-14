@@ -1,97 +1,248 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#173b30" />
-  <title>Как применять ИИ в разработке 1С</title>
-  <link rel="stylesheet" href="briefing.css" />
-</head>
-<body>
-<header class="deck-header">
-  <a href="../index.html">К обзору исследования</a>
-  <nav aria-label="Скачать презентацию"><a href="briefing.pdf">PDF</a><a href="briefing.pptx">PowerPoint</a></nav>
-</header>
-<main class="deck" aria-label="Презентация для директора по разработке 1С">
-  <section class="slide opening" aria-labelledby="slide-1">
-    <h1 id="slide-1">ИИ помогает в 1С, когда команда договорилась о порядке работы</h1>
-    <p class="lead">Сначала изучите варианты и выберите инструменты и процесс. Затем поручайте ИИ конкретные действия от заявки до выпуска.</p>
-    <p>Заказчик утверждает правило. Специалисты проверяют код и поведение 1С. Ответственный решает, что выпускать.</p>
-    <p class="note">Редакция от 4 декабря 2026</p>
-  </section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#173b30" />
+    <title>Как применять ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="briefing.css" />
+  </head>
+  <body>
+    <header class="deck-header">
+      <a href="../index.html">К обзору исследования</a>
+      <nav aria-label="Скачать презентацию">
+        <a href="briefing.pdf">PDF</a><a href="briefing.pptx">PowerPoint</a>
+      </nav>
+    </header>
+    <main class="deck" aria-label="Презентация для директора по разработке 1С">
+      <section class="slide opening" aria-labelledby="slide-1">
+        <h1 id="slide-1">ИИ помогает в 1С, когда команда договорилась о порядке работы</h1>
+        <p class="lead">
+          Сначала изучите варианты и выберите инструменты и процесс. Затем поручайте ИИ конкретные
+          действия от заявки до выпуска.
+        </p>
+        <p>
+          Заказчик утверждает правило. Специалисты проверяют код и поведение 1С. Ответственный
+          решает, что выпускать.
+        </p>
+        <p class="note">Редакция от 4 декабря 2026</p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-2">
-    <h2 id="slide-2">Открытые данные описывают отдельные задачи</h2>
-    <ul class="points">
-      <li><strong>{{cases.integrator.tasks}} задач интегратора.</strong> Около {{cases.integrator.hoursWithAiRounded}} ч по замеру с ИИ и {{cases.integrator.hoursManualRounded}} ч по экспертной оценке ручной работы. Постановку и проверку отдельно не учитывали. Оценка интегратора для проекта: бюджет может снизиться на {{cases.integrator.budgetCutPercent}}%, срок сократиться {{cases.integrator.termCut}}. Согласования и ожидание остаются. <a href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/">Отчет от 13.10.2026</a>.</li>
-      <li><strong>Опрос в «Магните».</strong> Из {{cases.magnit.surveyed}} участников {{cases.magnit.zeroSavings}} указали нулевую экономию. Средняя самооценка около {{cases.magnit.hoursPerWeek}} ч в неделю. <a href="../docs/evidence-02.html#magnit">Данные опроса и доклад</a>.</li>
-    </ul>
-    <p class="note">Для решения о внедрении сравните время и качество на сопоставимых задачах своей команды.</p>
-  </section>
+      <section class="slide" aria-labelledby="slide-2">
+        <h2 id="slide-2">Открытые данные описывают отдельные задачи</h2>
+        <ul class="points">
+          <li>
+            <strong>{{cases.integrator.tasks}} задач интегратора.</strong> Около
+            {{cases.integrator.hoursWithAiRounded}} ч по замеру с ИИ и
+            {{cases.integrator.hoursManualRounded}} ч по экспертной оценке ручной работы. Постановку
+            и проверку отдельно не учитывали. Оценка интегратора для проекта: бюджет может снизиться
+            на {{cases.integrator.budgetCutPercent}}%, срок сократиться
+            {{cases.integrator.termCut}}. Согласования и ожидание остаются.
+            <a
+              href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
+              >Отчет от 13.10.2026</a
+            >.
+          </li>
+          <li>
+            <strong>Опрос в «Магните».</strong> Из {{cases.magnit.surveyed}} участников
+            {{cases.magnit.zeroSavings}} указали нулевую экономию. Средняя самооценка около
+            {{cases.magnit.hoursPerWeek}} ч в неделю.
+            <a href="../docs/evidence-02.html#magnit">Данные опроса и доклад</a>.
+          </li>
+        </ul>
+        <p class="note">
+          Для решения о внедрении сравните время и качество на сопоставимых задачах своей команды.
+        </p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-3">
-    <h2 id="slide-3">Команда согласует правило до правки кода</h2>
-    <p>Жизненный цикл разработки (SDLC) охватывает путь от заявки до сопровождения.</p>
-    <table aria-label="Этапы от требований до кода">
-      <thead><tr><th scope="col">Этап</th><th scope="col">Что делает ИИ</th><th scope="col">Что решает человек</th><th scope="col">Инструмент</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">1. Требования</th><td>Предлагает вопросы и примеры.</td><td>Заказчик задает правило и принимает примеры.</td><td>Разрешенный помощник для текста.</td></tr>
-        <tr><th scope="row">2. Проектирование</th><td>Ищет место для проверки адреса.</td><td>Разработчик выбирает, где менять программу.</td><td><a href="https://code.1c.ai/support/">1С:Напарник</a> в 1С:EDT, среде разработки 1С.</td></tr>
-        <tr><th scope="row">3. Код</th><td>Пишет черновик правки.</td><td>Разработчик сверяет его с правилами и сохраняет версию.</td><td><a href="https://code.1c.ai/support/">1С:Напарник</a> пишет код. <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a> проверяет BSL, встроенный язык 1С.</td></tr>
-      </tbody>
-    </table>
-    <p class="note"><a href="../journey.html#requirements">Карта этапов с примерами и источниками</a></p>
-  </section>
+      <section class="slide" aria-labelledby="slide-3">
+        <h2 id="slide-3">Команда согласует правило до правки кода</h2>
+        <p>Жизненный цикл разработки (SDLC) охватывает путь от заявки до сопровождения.</p>
+        <table aria-label="Этапы от требований до кода">
+          <thead>
+            <tr>
+              <th scope="col">Этап</th>
+              <th scope="col">Что делает ИИ</th>
+              <th scope="col">Что решает человек</th>
+              <th scope="col">Инструмент</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1. Требования</th>
+              <td>Предлагает вопросы и примеры.</td>
+              <td>Заказчик задает правило и принимает примеры.</td>
+              <td>Разрешенный помощник для текста.</td>
+            </tr>
+            <tr>
+              <th scope="row">2. Проектирование</th>
+              <td>Ищет место для проверки адреса.</td>
+              <td>Разработчик выбирает, где менять программу.</td>
+              <td>
+                <a href="https://code.1c.ai/support/">1С:Напарник</a> в 1С:EDT, среде разработки 1С.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">3. Код</th>
+              <td>Пишет черновик правки.</td>
+              <td>Разработчик сверяет его с правилами и сохраняет версию.</td>
+              <td>
+                <a href="https://code.1c.ai/support/">1С:Напарник</a> пишет код.
+                <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>
+                проверяет BSL, встроенный язык 1С.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">
+          <a href="../journey.html#requirements">Карта этапов с примерами и источниками</a>
+        </p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-4">
-    <h2 id="slide-4">Люди проверяют версию, выпускают ее и разбирают сбои</h2>
-    <table aria-label="Этапы от проверки кода до сопровождения">
-      <thead><tr><th scope="col">Этап</th><th scope="col">Что делает ИИ</th><th scope="col">Что решает человек</th><th scope="col">Инструмент</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">4. Ревью</th><td>Ищет расхождения с заявкой.</td><td>Коллега проверяет замечания и принимает правку.</td><td>Сравнение версий в <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a>. Анализ кода в <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>.</td></tr>
-        <tr><th scope="row">5. Тесты</th><td>Предлагает случаи для проверки.</td><td>Тестировщик проверяет их в тестовой базе.</td><td><a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> для правил, <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для действий пользователя.</td></tr>
-        <tr><th scope="row">6. Поставка</th><td>Готовит описание обновления.</td><td>Ответственный сверяет версию, проверки и порядок восстановления.</td><td><a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> хранит версии кода и запускает проверки.</td></tr>
-        <tr><th scope="row">7. Сопровождение</th><td>Группирует обезличенные обращения.</td><td>Поддержка воспроизводит сбой и возвращает задачу в очередь.</td><td>Система учета обращений и разрешенный помощник.</td></tr>
-      </tbody>
-    </table>
-    <p class="note"><a href="../journey.html#review">Карта этапов с источниками</a></p>
-  </section>
+      <section class="slide" aria-labelledby="slide-4">
+        <h2 id="slide-4">Люди проверяют версию, выпускают ее и разбирают сбои</h2>
+        <table aria-label="Этапы от проверки кода до сопровождения">
+          <thead>
+            <tr>
+              <th scope="col">Этап</th>
+              <th scope="col">Что делает ИИ</th>
+              <th scope="col">Что решает человек</th>
+              <th scope="col">Инструмент</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">4. Ревью</th>
+              <td>Ищет расхождения с заявкой.</td>
+              <td>Коллега проверяет замечания и принимает правку.</td>
+              <td>
+                Сравнение версий в
+                <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a>. Анализ
+                кода в
+                <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">5. Тесты</th>
+              <td>Предлагает случаи для проверки.</td>
+              <td>Тестировщик проверяет их в тестовой базе.</td>
+              <td>
+                <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> для правил,
+                <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для
+                действий пользователя.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">6. Поставка</th>
+              <td>Готовит описание обновления.</td>
+              <td>Ответственный сверяет версию, проверки и порядок восстановления.</td>
+              <td>
+                <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> хранит версии
+                кода и запускает проверки.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">7. Сопровождение</th>
+              <td>Группирует обезличенные обращения.</td>
+              <td>Поддержка воспроизводит сбой и возвращает задачу в очередь.</td>
+              <td>Система учета обращений и разрешенный помощник.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note"><a href="../journey.html#review">Карта этапов с источниками</a></p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-5">
-    <h2 id="slide-5">Пример заказа дает команде проверяемое правило</h2>
-    <ul class="points">
-      <li><strong>Заказчик и аналитик.</strong> Менеджер просит предупреждать о пустом адресе доставки. ИИ предлагает уточнить, можно ли продолжить. Заказчик задает порядок. Сначала 1С показывает предупреждение, затем менеджер подтверждает действие, после чего 1С проводит заказ.</li>
-      <li><strong>Разработчик и коллега.</strong> Разработчик готовит правку по согласованному правилу и сохраняет версию. Коллега проверяет, что предупреждение не блокирует проведение.</li>
-      <li><strong>Тестировщик и ответственный за выпуск.</strong> Тестировщик проверяет проведение с адресом, предупреждение и оба ответа на двух новых заказах без адреса. Затем проверяет сохранение черновика, права другой роли и допустимый минимум адреса. Ответственный выпускает проверенную версию.</li>
-    </ul>
-    <p class="note"><a href="../practice.html#experience">Учебный интерактив</a> · <a href="../docs/pilot-02.html#учебный-пример">Карточка проверок T1-T5</a></p>
-  </section>
+      <section class="slide" aria-labelledby="slide-5">
+        <h2 id="slide-5">Пример заказа дает команде проверяемое правило</h2>
+        <ul class="points">
+          <li>
+            <strong>Заказчик и аналитик.</strong> Менеджер просит предупреждать о пустом адресе
+            доставки. ИИ предлагает уточнить, можно ли продолжить. Заказчик задает порядок. Сначала
+            1С показывает предупреждение, затем менеджер подтверждает действие, после чего 1С
+            проводит заказ.
+          </li>
+          <li>
+            <strong>Разработчик и коллега.</strong> Разработчик готовит правку по согласованному
+            правилу и сохраняет версию. Коллега проверяет, что предупреждение не блокирует
+            проведение.
+          </li>
+          <li>
+            <strong>Тестировщик и ответственный за выпуск.</strong> Тестировщик проверяет проведение
+            с адресом, предупреждение и оба ответа на двух новых заказах без адреса. Затем проверяет
+            сохранение черновика, права другой роли и допустимый минимум адреса. Ответственный
+            выпускает проверенную версию.
+          </li>
+        </ul>
+        <p class="note">
+          <a href="../practice.html#experience">Учебный интерактив</a> ·
+          <a href="../docs/pilot-02.html#учебный-пример">Карточка проверок T1-T5</a>
+        </p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-6">
-    <h2 id="slide-6">Пользователь 1С:Напарника дает фирме 1С лицензию на переданный код</h2>
-    <ul class="points">
-      <li>Напарник обрабатывает запросы и материалы проекта на серверах под контролем 1С. Пункт 10 соглашения описывает лицензию и право выдачи сублицензий.</li>
-      <li>До подключения выясните, какие материалы команда вправе передать и какие права может предоставить.</li>
-    </ul>
-    <p class="note"><a href="../docs/decision-02.html#что-передает-1снапарник">Условия и ссылки на соглашение 1С</a></p>
-  </section>
+      <section class="slide" aria-labelledby="slide-6">
+        <h2 id="slide-6">Пользователь 1С:Напарника дает фирме 1С лицензию на переданный код</h2>
+        <ul class="points">
+          <li>
+            Напарник обрабатывает запросы и материалы проекта на серверах под контролем 1С. Пункт 10
+            соглашения описывает лицензию и право выдачи сублицензий.
+          </li>
+          <li>
+            До подключения выясните, какие материалы команда вправе передать и какие права может
+            предоставить.
+          </li>
+        </ul>
+        <p class="note">
+          <a href="../docs/decision-02.html#что-передает-1снапарник"
+            >Условия и ссылки на соглашение 1С</a
+          >
+        </p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-7">
-    <h2 id="slide-7">Astra Developer Platform появилась в прайс-листе 1С Дистрибьюции</h2>
-    <p class="lead">Платформа включена в прайс-лист 1С Дистрибьюции с 23 ноября 2026 года. В опубликованном перечне шаблон для 1С не указан. <a href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/">1С Дистрибьюция, 25.11.2026</a>.</p>
-    <p>Платформа объединяет портал разработчика, GitFlic для версий и проверок и выпуск в рабочую среду. ИИ-агент предлагает правку, человек решает, принять ли ее. <a href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/">Описание платформы</a>.</p>
-    <p class="note"><a href="../docs/astra-platform.html">Возможности платформы и открытые вопросы для 1С</a></p>
-  </section>
+      <section class="slide" aria-labelledby="slide-7">
+        <h2 id="slide-7">Astra Developer Platform появилась в прайс-листе 1С Дистрибьюции</h2>
+        <p class="lead">
+          Платформа включена в прайс-лист 1С Дистрибьюции с 23 ноября 2026 года. В опубликованном
+          перечне шаблон для 1С не указан.
+          <a
+            href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
+            >1С Дистрибьюция, 25.11.2026</a
+          >.
+        </p>
+        <p>
+          Платформа объединяет портал разработчика, GitFlic для версий и проверок и выпуск в рабочую
+          среду. ИИ-агент предлагает правку, человек решает, принять ли ее.
+          <a
+            href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
+            >Описание платформы</a
+          >.
+        </p>
+        <p class="note">
+          <a href="../docs/astra-platform.html">Возможности платформы и открытые вопросы для 1С</a>
+        </p>
+      </section>
 
-  <section class="slide" aria-labelledby="slide-8">
-    <h2 id="slide-8">Директор выбирает подход по задачам обычной очереди</h2>
-    <ol class="points">
-      <li><strong>Изучите текущую работу.</strong> Возьмите несколько закрытых карточек одного типа. Найдите, где команда ждет, уточняет или переделывает.</li>
-      <li><strong>Выберите инструмент и порядок.</strong> Сравните текстового помощника, 1С:Напарника, внутренний сервис и текущую работу без ИИ. Определите допустимые данные, проверяющего и ответственного за выпуск.</li>
-      <li><strong>Примените решение в обычной очереди.</strong> По похожим задачам сравните время от заявки до приемки с учетом проверок, число возвратов и дефекты после выпуска.</li>
-    </ol>
-    <p class="note"><a href="../docs/decision.html">Сравнение вариантов</a> · <a href="../docs/measurement.html">Как вести учет времени и качества</a></p>
-  </section>
-</main>
-</body>
+      <section class="slide" aria-labelledby="slide-8">
+        <h2 id="slide-8">Директор выбирает подход по задачам обычной очереди</h2>
+        <ol class="points">
+          <li>
+            <strong>Изучите текущую работу.</strong> Возьмите несколько закрытых карточек одного
+            типа. Найдите, где команда ждет, уточняет или переделывает.
+          </li>
+          <li>
+            <strong>Выберите инструмент и порядок.</strong> Сравните текстового помощника,
+            1С:Напарника, внутренний сервис и текущую работу без ИИ. Определите допустимые данные,
+            проверяющего и ответственного за выпуск.
+          </li>
+          <li>
+            <strong>Примените решение в обычной очереди.</strong> По похожим задачам сравните время
+            от заявки до приемки с учетом проверок, число возвратов и дефекты после выпуска.
+          </li>
+        </ol>
+        <p class="note">
+          <a href="../docs/decision.html">Сравнение вариантов</a> ·
+          <a href="../docs/measurement.html">Как вести учет времени и качества</a>
+        </p>
+      </section>
+    </main>
+  </body>
 </html>
