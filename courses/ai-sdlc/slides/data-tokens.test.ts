@@ -40,7 +40,7 @@ const SOURCES: readonly (readonly [string, ...string[]])[] = [
     "с 491 до 66 ч",
     "Аналитика с 766 до 1 139 часов",
     "16 опытных разработчиков, 246 задач",
-    "28</span><span>страниц на сайте",
+    "37 страниц на сайте",
   ],
   [
     "training/briefing.html",
@@ -56,8 +56,12 @@ test("все метки данных в колодах и брифинге на�
     assert.ok([...source.matchAll(MARK)].length > 0, `${rel}: нет меток данных`);
     const filled = fillData(source);
     assert.ok(!filled.includes("{{"), `${rel}: осталась метка`);
+    // A page is checked by its words: Prettier may wrap lines and tags freely.
+    const words = rel.endsWith(".html")
+      ? filled.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
+      : filled;
     expected.forEach((text) => {
-      assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
+      assert.ok(filled.includes(text) || words.includes(text), `${rel}: нет текста «${text}»`);
     });
   });
 });

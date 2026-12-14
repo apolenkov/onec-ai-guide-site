@@ -38,10 +38,13 @@ courses/ai-sdlc/
 |   |-- decision.md                         как выбрать решение и процесс
 |   |-- evidence-part-2.md                  продолжение главы
 |   |-- evidence.md                         кейсы ИИ в 1С: разработка, замеры
+|   |-- learning-part-2.md                  продолжение главы
 |   |-- learning.md                         учебная дорожка
-|   |-- measurement.md                      метрики процесса и ИИ
+|   |-- measurement-part-2.md               продолжение главы
 |   |-- operating-model-part-2.md           продолжение главы
+|   |-- measurement.md                      метрики процесса и ИИ
 |   |-- operating-model.md                  роли и порядок работы команды
+|   |-- pilot-part-2.md                     продолжение главы
 |   |-- pilot.md                            сквозной пример заказа
 |   |-- reading-map.md                      что открыть под каждую задачу
 |   |-- sdlc-research.md                    семь этапов разработки с ИИ
@@ -51,18 +54,26 @@ courses/ai-sdlc/
 |   |-- tools.md                            каталог инструментов
 |   |-- ai-dlc/                             остальные главы про AI-DLC
 |   |   |-- 01-method.md                    глава 3: метод по первоисточникам
+|   |   |-- 02-onec-part-2.md               продолжение главы
 |   |   |-- 02-onec.md                      глава 4: метод в команде 1С
 |   |   |-- 03-transition.md                глава 5: переход от SDLC
 |   |   |-- 04-background.md                глава 6: фон
 |   |   `-- 05-sources.md                   глава 8: источники
 |   |-- sdlc-standard/                      стандарт разработки 1С и ИИ
+|   |   |-- 01-example-part-2.md            продолжение
 |   |   |-- 01-example.md                   пример: доработка от заявки до выпуска
+|   |   |-- 02-roles-flow-part-2.md         продолжение
 |   |   |-- 02-roles-flow.md                роли, поток задачи, готовность
+|   |   |-- 03-code-envs-review-part-2.md   продолжение
 |   |   |-- 03-code-envs-review.md          код, базы, ревью
+|   |   |-- 04-checks-build-release-part-2.md продолжение
 |   |   |-- 04-checks-build-release.md      проверки, сборка, выпуск
 |   |   |-- 05-metrics.md                   метрики стандарта
+|   |   |-- 06-ai-layer-part-2.md           продолжение
+|   |   |-- 06-ai-layer-part-3.md           продолжение
 |   |   |-- 06-ai-layer.md                  слой ИИ поверх стандарта
 |   |   |-- 07-transition-roles-risks.md    роли перехода, риски, остановка
+|   |   |-- 07-transition-part-2.md         продолжение
 |   |   |-- 07-transition.md                как внедрять стандарт
 |   |   |-- 08-director-talk.md             3 минуты и вопросы директора
 |   |   |-- 09-sources.md                   источники стандарта
@@ -79,11 +90,11 @@ courses/ai-sdlc/
 
 Все команды из корня рабочей области под Node.js 26 и новее. Сначала `npm ci --ignore-scripts` в корне: зависимости курса, сайта и колод в одном `package.json` корня.
 
-| Что собрать | Команда | Где результат |
-| --- | --- | --- |
-| Колода в PDF и PNG | `npm run deck:onec -- <папка колоды>` | `slides/<колода>/deck.pdf`, `slide-NN.png` |
-| Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает) | отчёт в консоли |
-| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md` | склеенный текст главы в консоли |
+| Что собрать           | Команда                                                                                               | Где результат                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Колода в PDF и PNG    | `npm run deck:onec -- <папка колоды>`                                                                 | `slides/<колода>/deck.pdf`, `slide-NN.png`  |
+| Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает)           | отчёт в консоли                             |
+| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md`                                                             | склеенный текст главы в консоли             |
 
 
 Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.
@@ -93,9 +104,9 @@ courses/ai-sdlc/
 **Видео доклада «Стандарт разработки 1С и ИИ поверх него»:** [talk-1c.mp4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849716388), озвучка Deepgram Flux Vladimir.
 **Ролик «AI-DLC в 1С»:** 81 с, 1920×1080, по-русски, [MP4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-814215961), sha256 `6e24c3beb134484266ed01ba51b82485f43a2625fe152da7a9e568ffd06a9b63`.
 
-| Колода | PDF |
-| --- | --- |
+| Колода                                                                            | PDF                                                                                                             |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | [Стандарт разработки 1С и ИИ поверх него](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
-| [ИИ в разработке 1С](slides/ai-in-1c-development/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
+| [ИИ в разработке 1С](slides/ai-in-1c-development/index.html)                      | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 
 Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12).

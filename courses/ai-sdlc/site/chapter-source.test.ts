@@ -45,6 +45,16 @@ test("the joined text drops the continuation section and the header of the part"
   assert.equal(joined, "# Глава\n\nТекст.\n\n## Дальше\n\nТекст.\n");
 });
 
+test("a part may start with a section of a deeper level", () => {
+  const joined = joinChapter("docs/c.md", "# Глава\n\n## Продолжение главы\n", [
+    {
+      path: "docs/c-part-2.md",
+      text: "[Начало главы](c.md)\n\n# Глава: продолжение\n\n### Дальше\n\nТекст.\n",
+    },
+  ]);
+  assert.equal(joined, "# Глава\n\n### Дальше\n\nТекст.\n");
+});
+
 test("a part without a 'Начало главы' header stops", () => {
   assert.throws(
     () =>

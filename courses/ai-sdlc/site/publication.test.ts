@@ -2,8 +2,11 @@
 // Runs in-process on the texts in docs/ and site/, without the exports from the release.
 
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
+
+import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
 
@@ -56,6 +59,13 @@ function checkChapterLinks(page: PageOf): void {
     /href="measurement\.html" data-stage-link[^>]*>Как начать вести учет/u,
   );
 }
+
+test("data/site.yaml counts the pages the build makes", async () => {
+  const root = path.resolve(import.meta.dirname, "..");
+  const data: unknown = parse(await fs.readFile(path.join(root, "data/site.yaml"), "utf8"));
+  assert.ok(typeof data === "object" && data !== null && "pages" in data);
+  assert.equal(data.pages, (await buildPages(root)).length);
+});
 
 test("the built guide keeps published anchors and carries context across chapters", async () => {
   const page = await builtSite();
