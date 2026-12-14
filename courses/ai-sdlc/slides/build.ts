@@ -4,9 +4,10 @@
  *
  *   node courses/ai-sdlc/slides/build.ts <deck folder name>
  *
- * Numbers marked `{{cases.…}}` in index.html come from courses/ai-sdlc/data/cases.json:
- * the build prints a filled copy, print.html, beside index.html, so styles, scripts and fonts
- * resolve as in the source; the copy is removed after printing and ignored by Git.
+ * Numbers marked `{{file.key}}` in index.html and in the scripts of the deck folder (slides-N.js) come from
+ * courses/ai-sdlc/data/<file>.yaml: the build prints a filled copy, print.html, beside index.html, with
+ * those scripts inline, so styles, shared scripts and fonts resolve as in the source; the copy is removed
+ * after printing and ignored by Git.
  * Needs Google Chrome (CHROME overrides the path), pdftoppm and pdfinfo; the
  * ai-in-1c-development deck also needs qrencode for the QR code of the site.
  */
@@ -20,10 +21,17 @@ import { fillData } from "./data-tokens.ts";
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-/** Writes the filled copy of a deck page next to its source and returns its path. */
+/** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */
+const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
+
+/** Writes the filled copy of a deck page, local scripts inline, next to its source and returns its path. */
 export function writePrintPage(deckDir: string): string {
   const page = join(deckDir, "print.html");
-  writeFileSync(page, fillData(readFileSync(join(deckDir, "index.html"), "utf8")));
+  const source = readFileSync(join(deckDir, "index.html"), "utf8").replace(
+    LOCAL_SCRIPT,
+    (_tag, src: string) => `<script>${readFileSync(join(deckDir, src), "utf8")}</script>`,
+  );
+  writeFileSync(page, fillData(source));
   return page;
 }
 

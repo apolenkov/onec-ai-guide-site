@@ -34,8 +34,8 @@
 </div>
 <p class="also">Еще на сайте: <a href="g:docs/astra-platform.html">Astra Developer Platform и 1С</a> (в перечне шаблонов дистрибьютора 1С нет). Готов, но не выложен разбор методики <span class="nw">AWS AI-DLC</span>: ИИ предлагает план, люди утверждают шаги.</p>
 <div class="ours">
-<div><span class="num">28</span><span>страниц на сайте</span></div>
-<div><span class="num">4</span><span>дня подготовки, 27-30 ноября</span></div>
+<div><span class="num">{{site.pages}}</span><span>страниц на сайте</span></div>
+<div><span class="num">{{site.prepDays}}</span><span>дня подготовки, 27-30 ноября</span></div>
 <div class="qr"><img src="qr-site.png" alt="QR-код сайта руководства"><span>Сайт открыт без входа, в том числе с телефона</span></div>
 </div>
 </div>
@@ -49,12 +49,12 @@
 <div class="axis"><span>Надежность данных</span><i></i></div>
 <div class="col c1"><h3>Оценки участников</h3>
 <div class="case"><b>"Магнит", опрос {{cases.magnit.surveyed}} человек</b><span class="num">{{cases.magnit.hoursPerWeek}} ч в неделю</span><small>средняя экономия по словам участников; {{cases.magnit.zeroSavings}} из {{cases.magnit.surveyed}} ответили 0 ч</small></div>
-<div class="case"><b>Интегратор, 12 задач внедрения 1С</b><span class="num">22,85 ч против 155,75 ч</span><small>время без ИИ оценили эксперты; постановку и проверку отдельно не учитывали</small></div>
+<div class="case"><b>Интегратор, {{cases.integrator.tasks}} задач внедрения 1С</b><span class="num">{{cases.integrator.hoursWithAi}} ч против {{cases.integrator.hoursManual}} ч</span><small>время без ИИ оценили эксперты; постановку и проверку отдельно не учитывали</small></div>
 <div class="case"><b>DNS, новый документ для закупок</b><span class="num">около {{cases.dns.hours}} ч</span><small>без ИИ участник оценил работу минимум в {{cases.dns.manualDays}} дня</small></div>
 </div>
 <div class="col c2"><h3>Замер без контрольной группы</h3>
-<div class="case"><b>Сторонний прогон PRISM, 18.09.2026</b><span class="num">31 из 35</span><small>задач на языке 1С решил 1С:Напарник, GigaChat 3.5 Ultra решил 19. Один прогон; в 20 задачах по платформе схему конфигурации Напарник получил в тексте, модели искали ее сами</small></div>
-<div class="case"><b>iTeal, учет часов одной компании</b><span class="num">с 491 до 66 ч</span><small>в месяц на разработку, январь и август 2026; часть людей перешла в другие роли, часть подрядчиков перестали привлекать</small></div>
+<div class="case"><b>Сторонний прогон PRISM, {{cases.prism.date}}</b><span class="num">{{cases.prism.napernikSolved}} из {{cases.prism.tasks}}</span><small>задач на языке 1С решил 1С:Напарник, GigaChat 3.5 Ultra решил {{cases.prism.gigachatSolved}}. Один прогон; в {{cases.prism.platformTasks}} задачах по платформе схему конфигурации Напарник получил в тексте, модели искали ее сами</small></div>
+<div class="case"><b>iTeal, учет часов одной компании</b><span class="num">с {{cases.iteal.devStart}} до {{cases.iteal.devEnd}} ч</span><small>в месяц на разработку, январь и август 2026; часть людей перешла в другие роли, часть подрядчиков перестали привлекать</small></div>
 </div>
 <div class="col c3"><h3>Замер с контрольной группой</h3>
 <div class="empty"><span class="num">Для 1С не нашли</span><small>в двух обзорах открытых публикаций, 28 и 30.11</small></div>
@@ -69,23 +69,23 @@
 <h2>Мерить у себя: время задачи и часы всех ролей</h2>
 <div class="body">
 <div class="two">
-<div><h3>Ощущение и замер расходятся</h3><span class="s">METR, 2025: 16 опытных разработчиков, 246 задач в открытых проектах. Не 1С</span>
+<div><h3>Ощущение и замер расходятся</h3><span class="s">METR, 2025: {{cases.metr.developers}} опытных разработчиков, {{cases.metr.tasks}} задач в открытых проектах. Не 1С</span>
 <div class="div">
-<div><div class="bar feel">20%</div></div><div class="lab">Ощущение участников: с ИИ на 20% быстрее</div>
-<div class="lab r">Замер: с ИИ на 19% дольше</div><div><div class="bar meas">19%</div></div>
+<div><div class="bar feel">{{cases.metr.feelPercent}}%</div></div><div class="lab">Ощущение участников: с ИИ на {{cases.metr.feelPercent}}% быстрее</div>
+<div class="lab r">Замер: с ИИ на {{cases.metr.measuredPercent}}% дольше</div><div><div class="bar meas">{{cases.metr.measuredPercent}}%</div></div>
 <div class="ends"><span>быстрее</span><span>дольше</span></div>
 </div>
 <p class="upd">Обновление METR, 24.02.2026: точно оценить эффект в новом замере авторам не удалось. По их мнению, в начале 2026 года ИИ, вероятно, ускорял разработчиков сильнее, чем в 2025.</p>
 </div>
 <div><h3>Часы разработки упали, аналитиков выросли</h3><span class="s">iTeal, часы в месяц, январь и август 2026. Учет одной компании без контрольной группы</span>
-<svg class="slope" viewBox="0 0 640 330" width="640" height="330" role="img" aria-label="Аналитика с 766 до 1 139 часов, разработка с 491 до 66 часов">
+<svg class="slope" viewBox="0 0 640 330" width="640" height="330" role="img" aria-label="Аналитика с {{cases.iteal.analyticsStart}} до {{cases.iteal.analyticsEnd}} часов, разработка с {{cases.iteal.devStart}} до {{cases.iteal.devEnd}} часов">
 <line x1="150" y1="16" x2="150" y2="292" stroke="#d3dbe4" stroke-width="2"/><line x1="470" y1="16" x2="470" y2="292" stroke="#d3dbe4" stroke-width="2"/>
 <path d="M150 111.5 L470 29.4" stroke="#0f2340"/>
 <path d="M150 172 L470 265.5" stroke="#5d6d81"/>
 <circle cx="150" cy="111.5" r="8" fill="#0f2340"/><circle cx="470" cy="29.4" r="8" fill="#0f2340"/><circle cx="150" cy="172" r="8" fill="#5d6d81"/><circle cx="470" cy="265.5" r="8" fill="#5d6d81"/>
-<text class="v" x="132" y="119" text-anchor="end">766</text><text class="v" x="132" y="180" text-anchor="end">491</text>
-<text class="v" x="490" y="37">1 139</text><text x="490" y="62">аналитика</text>
-<text class="v" x="490" y="262">66</text><text x="490" y="287">разработка</text>
+<text class="v" x="132" y="119" text-anchor="end">{{cases.iteal.analyticsStart}}</text><text class="v" x="132" y="180" text-anchor="end">{{cases.iteal.devStart}}</text>
+<text class="v" x="490" y="37">{{cases.iteal.analyticsEnd}}</text><text x="490" y="62">аналитика</text>
+<text class="v" x="490" y="262">{{cases.iteal.devEnd}}</text><text x="490" y="287">разработка</text>
 <text x="150" y="322" text-anchor="middle">январь</text><text x="470" y="322" text-anchor="middle">август</text>
 </svg>
 </div>
@@ -164,7 +164,7 @@
 <tr><td>Опрос "Магнита", слайд 16</td><td><a href="m:">доклад Magnit Tech на сайте 1С</a></td></tr>
 <tr><td>Интегратор, 12 задач</td><td><a href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/">cifp.ru, 13.10.2026</a></td></tr>
 <tr><td>DNS, документ за четыре часа</td><td><a href="https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/">Инфостарт, 23.10.2026</a></td></tr>
-<tr><td>Прогон PRISM</td><td><a href="https://infostart.ru/1c/articles/2794367/">Инфостарт, замер 18.09.2026</a></td></tr>
+<tr><td>Прогон PRISM</td><td><a href="https://infostart.ru/1c/articles/2794367/">Инфостарт, замер {{cases.prism.date}}</a></td></tr>
 <tr><td>Часы iTeal</td><td><a href="https://iteal.ru/blog/ai-v-komande-1c/">iteal.ru, 21.09.2026</a></td></tr>
 <tr><td>Соглашение 1С:Напарника</td><td><a href="https://code.1c.ai/user_agreement/">code.1c.ai</a></td></tr>
 <tr><td>Бесплатный период, API и тарифы</td><td><a href="https://1c.ru/news/info.jsp?id=35186">письмо 1С № 35186, 25.11.2026</a></td></tr>

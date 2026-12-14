@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds talk-1c.mp4 from the slides of ../index.html and talk-spoken.txt.
+// Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and talk-spoken.txt.
 // Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tools/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
 // so unchanged lines cost nothing; `node ../../../../../tools/tts-deepgram.ts x talk-spoken.txt --dry-run`
@@ -17,9 +17,10 @@
 // The qwen voice sample female-ref.wav is not in Git: the first qwen run downloads it from the release.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
+import { writePrintPage } from "../../build.ts";
 
 process.env.LC_ALL = "en_US.UTF-8";
 process.chdir(import.meta.dirname);
@@ -56,22 +57,28 @@ if (lines("talk-spoken.txt").length !== N) fail(`need ${N} spoken lines`);
 // came out dark once). The longer virtual-time budget is a second margin for fonts and layout.
 const chrome: string = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 mkdirSync(`${W}/slides`, { recursive: true });
-for (let i = 1; i <= N; i++) {
-  const slide = `${W}/slides/slide-${pad(i)}.png`;
-  const ready = process.env.SLIDES_DIR;
-  if (ready) {
-    copyFileSync(`${ready}/slide-${pad(i)}.png`, slide);
-    continue;
+// The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
+const ready = process.env.SLIDES_DIR;
+const printPage = ready ? undefined : writePrintPage(resolve(".."));
+try {
+  for (let i = 1; i <= N; i++) {
+    const slide = `${W}/slides/slide-${pad(i)}.png`;
+    if (ready) {
+      copyFileSync(`${ready}/slide-${pad(i)}.png`, slide);
+      continue;
+    }
+    execFileSync(
+      chrome,
+      [
+        "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion",
+        `--user-data-dir=${W}/chrome`, "--window-size=1600,900", "--virtual-time-budget=10000",
+        `--screenshot=${slide}`, `file://${printPage}#${i}`,
+      ],
+      { stdio: "ignore" },
+    );
   }
-  execFileSync(
-    chrome,
-    [
-      "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion",
-      `--user-data-dir=${W}/chrome`, "--window-size=1600,900", "--virtual-time-budget=10000",
-      `--screenshot=${slide}`, `file://${resolve("..")}/index.html#${i}`,
-    ],
-    { stdio: "ignore" },
-  );
+} finally {
+  if (printPage) unlinkSync(printPage);
 }
 const voice = voices[tts] ?? fail("TTS must be deepgram, elevenlabs or qwen");
 if (tts === "qwen") {

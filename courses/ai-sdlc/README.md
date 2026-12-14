@@ -39,7 +39,7 @@ courses/ai-sdlc/
 | Стандарт разработки 1С и ИИ поверх него | [courses/ai-sdlc/slides/sdlc-standard-and-ai](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
 | ИИ в разработке 1С | [courses/ai-sdlc/slides/ai-in-1c-development](slides/ai-in-1c-development/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 
-Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колода собирается из корня рабочей области командой `npm run deck:onec -- <папка>`: рядом с `index.html` появятся `deck.pdf` и `slide-NN.png`, в Git они не попадают. Нужны Google Chrome (путь можно задать в `CHROME`), `pdftoppm` и `pdfinfo`, для колоды `ai-in-1c-development` ещё `qrencode`. Числа на слайдах стоят метками `{{cases.…}}` и берутся из [data/cases.json](data/cases.json); `index.html`, открытый напрямую, показывает метки. Ссылки в готовом PDF проверяет `npm run check-links:onec -- [--http] <путь к deck.pdf>`.
+Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колода собирается из корня рабочей области командой `npm run deck:onec -- <папка>`: рядом с `index.html` появятся `deck.pdf` и `slide-NN.png`, в Git они не попадают. Нужны Google Chrome (путь можно задать в `CHROME`), `pdftoppm` и `pdfinfo`, для колоды `ai-in-1c-development` ещё `qrencode`. Числа на слайдах стоят метками `{{cases.…}}` и берутся из [data/cases.yaml](data/cases.yaml); `index.html`, открытый напрямую, показывает метки. Ссылки в готовом PDF проверяет `npm run check-links:onec -- [--http] <путь к deck.pdf>`.
 
 ## Какие результаты уже опубликованы
 
@@ -84,7 +84,7 @@ npm run build:pptx --prefix courses/ai-sdlc/slides/training
 npm test --prefix courses/ai-sdlc/slides/training
 ```
 
-Файл появится в `courses/ai-sdlc/slides/training/briefing.pptx`; он игнорируется Git. Числа опроса «Магнита» стоят в HTML метками `{{cases.…}}`: сборка PowerPoint и сайта берёт их из [data/cases.json](data/cases.json).
+Файл появится в `courses/ai-sdlc/slides/training/briefing.pptx`; он игнорируется Git. Числа опроса «Магнита» стоят в HTML метками `{{cases.…}}`: сборка PowerPoint и сайта берёт их из [data/cases.yaml](data/cases.yaml).
 
 ## Сайт: сборка и публикация
 
@@ -103,7 +103,7 @@ DOCX, PDF и PPTX берутся из релиза командой `node course
 
 Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
 
-Главная страница собирается из `site/overview.html` и фрагментов `site/overview-*.html`. Подробный разбор этапов собирается из `site/atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `site/lesson-*.html` и сохраняет маршруты со старых закладок. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг `slides/training/briefing.html` сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.json](data/cases.json).
+Главная страница собирается из `site/overview.html` и фрагментов `site/overview-*.html`. Подробный разбор этапов собирается из `site/atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `site/lesson-*.html` и сохраняет маршруты со старых закладок. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг `slides/training/briefing.html` сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.yaml](data/cases.yaml).
 
 ### Продолжение главы в отдельном файле
 

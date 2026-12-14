@@ -1,0 +1,35 @@
+# Числа опубликованных случаев и условий поставщика. Их читает slides/data-tokens.ts, метки {{cases.<раздел>.<ключ>}}
+# в колодах, брифинге и страницах сайта подставляются при сборке. Значение с запятой, пробелом или
+# датой записано в кавычках: оно попадает на слайд ровно так.
+magnit: # опрос участников пилота «Магнита»
+  surveyed: 44
+  zeroSavings: 13
+  hoursPerWeek: 2
+dns: # новый документ для закупок в DNS
+  hours: 4
+  manualDays: 2
+api: # плагин Напарника в EDT и платный API
+  pluginFreeUntil: "01.02.2027"
+  priceFromRub: "2 000"
+integrator: # 12 задач внедрения 1С у интегратора
+  tasks: 12
+  hoursWithAi: "22,85"
+  hoursManual: "155,75"
+  hoursWithAiRounded: 23
+  hoursManualRounded: 156
+prism: # сторонний прогон PRISM
+  date: "18.09.2026"
+  tasks: 35
+  napernikSolved: 31
+  gigachatSolved: 19
+  platformTasks: 20
+iteal: # часы в месяц в одной компании, январь и август 2026
+  devStart: 491
+  devEnd: 66
+  analyticsStart: "766"
+  analyticsEnd: "1 139"
+metr: # замер METR 2025 года, не 1С
+  developers: 16
+  tasks: 246
+  feelPercent: 20
+  measuredPercent: 19
