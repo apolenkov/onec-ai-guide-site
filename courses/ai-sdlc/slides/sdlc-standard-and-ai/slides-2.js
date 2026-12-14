@@ -1,4 +1,6 @@
-document.getElementById('stage').insertAdjacentHTML('beforeend', `
+document.getElementById("stage").insertAdjacentHTML(
+  "beforeend",
+  `
 <section class="slide">
 <h2>В работу уходит тот же файл, что прошел проверки</h2>
 <div class="body">
@@ -85,4 +87,5 @@ document.getElementById('stage').insertAdjacentHTML('beforeend', `
 </div>
 <footer><span>Источник: Стандарт SDLC 1С, раздел Один экран, приложение Как внедрять</span></footer>
 </section>
-`);
+`,
+);

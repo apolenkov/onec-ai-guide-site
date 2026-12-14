@@ -18,10 +18,13 @@
   function showStep(target) {
     const inDownloads = target && downloads.contains(target);
     const keepCurrentStep = inDownloads || target === navigation;
-    const selected = target?.closest("[data-step]") ?? (keepCurrentStep ? visibleStep : steps[0]);
+    const selected =
+      target?.closest("[data-step]") ??
+      (keepCurrentStep ? visibleStep : steps[0]);
     for (const step of steps) step.hidden = step !== selected;
     for (const link of links) {
-      if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "step");
+      if (link.hash === "#" + selected.id)
+        link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
     }
     visibleStep = selected;
@@ -35,7 +38,10 @@
     const target = hashTarget(location.hash);
     showStep(target);
     if (!target) return;
-    if (target.closest("[data-step]") && target.matches("[data-step], h2, .legacy-anchor")) {
+    if (
+      target.closest("[data-step]") &&
+      target.matches("[data-step], h2, .legacy-anchor")
+    ) {
       const heading = visibleStep.querySelector("h2");
       if (heading) {
         heading.tabIndex = -1;
@@ -48,12 +54,21 @@
   }
 
   document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
     const anchor = event.target.closest('a[href^="#"]');
     if (anchor) showStep(hashTarget(anchor.hash));
   });
   window.addEventListener("hashchange", followLocation);
-  window.addEventListener("pageshow", () => showStep(hashTarget(location.hash)));
+  window.addEventListener("pageshow", () =>
+    showStep(hashTarget(location.hash)),
+  );
   followLocation();
 })();

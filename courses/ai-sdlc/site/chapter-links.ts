@@ -40,7 +40,10 @@ export function assignHeadingIds(tokens: Token[]): void {
   }
 }
 
-export function chapterPageAnchors(pages: Token[][], pageOutputs: string[]): Map<string, Anchor> {
+export function chapterPageAnchors(
+  pages: Token[][],
+  pageOutputs: string[],
+): Map<string, Anchor> {
   const anchors = new Map<string, Anchor>();
   for (const [index, tokens] of pages.entries()) {
     for (const [position, token] of tokens.entries()) {
@@ -76,15 +79,17 @@ export function rewriteChapterLinks(
       const id = decodeURIComponent(parsed.hash.slice(1));
       const anchor = id ? anchors?.get(id) : undefined;
       const target = anchor?.output ?? outputForSource.get(sourcePath);
-      if (!target)
-        throw new Error(`Unmapped local link in ${source}: ${href}`);
+      if (!target) throw new Error(`Unmapped local link in ${source}: ${href}`);
       if (id && anchors && !anchor)
         throw new Error(`Missing chapter anchor in ${source}: ${href}`);
 
       const relative = path.posix.relative(path.posix.dirname(output), target);
       const fragment = anchor ? `#${anchor.id}` : parsed.hash;
       const samePageFragment = href.startsWith("#") && target === output;
-      token.attrSet("href", `${samePageFragment ? "" : relative}${parsed.search}${fragment}`);
+      token.attrSet(
+        "href",
+        `${samePageFragment ? "" : relative}${parsed.search}${fragment}`,
+      );
       if (anchors && !samePageFragment) token.attrSet("data-stage-link", "");
     }
   };

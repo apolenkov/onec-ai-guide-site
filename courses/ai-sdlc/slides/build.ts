@@ -12,14 +12,23 @@
  * ai-in-1c-development deck also needs qrencode for the QR code of the site.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fillData } from "./data-tokens.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
-const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const DEFAULT_CHROME =
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 /** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
@@ -29,7 +38,8 @@ export function writePrintPage(deckDir: string): string {
   const page = join(deckDir, "print.html");
   const source = readFileSync(join(deckDir, "index.html"), "utf8").replace(
     LOCAL_SCRIPT,
-    (_tag, src: string) => `<script>${readFileSync(join(deckDir, src), "utf8")}</script>`,
+    (_tag, src: string) =>
+      `<script>${readFileSync(join(deckDir, src), "utf8")}</script>`,
   );
   writeFileSync(page, fillData(source));
   return page;
@@ -42,7 +52,11 @@ export function paddedSlideName(name: string): string {
 
 function tool(command: string, args: string[], cwd: string): string {
   try {
-    return execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return execFileSync(command, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
   } catch (error) {
     throw new Error(`${command} failed: ${(error as Error).message}`);
   }
@@ -50,36 +64,60 @@ function tool(command: string, args: string[], cwd: string): string {
 
 export function buildDeck(deck: string): void {
   const deckDir = join(import.meta.dirname, deck);
-  if (!existsSync(join(deckDir, "index.html"))) throw new Error(`no deck: ${deckDir}/index.html`);
-  if (deck === "ai-in-1c-development") tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
+  if (!existsSync(join(deckDir, "index.html")))
+    throw new Error(`no deck: ${deckDir}/index.html`);
+  if (deck === "ai-in-1c-development")
+    tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
   const page = writePrintPage(deckDir);
   try {
-    tool(process.env.CHROME || DEFAULT_CHROME, [
-      "--headless=new",
-      "--disable-gpu",
-      "--no-pdf-header-footer",
-      "--run-all-compositor-stages-before-draw",
-      `--user-data-dir=${mkdtempSync(join(tmpdir(), "deck-chrome-"))}`,
-      "--virtual-time-budget=10000",
-      `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
-      pathToFileURL(page).href,
-    ], deckDir);
+    tool(
+      process.env.CHROME || DEFAULT_CHROME,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        "--run-all-compositor-stages-before-draw",
+        `--user-data-dir=${mkdtempSync(join(tmpdir(), "deck-chrome-"))}`,
+        "--virtual-time-budget=10000",
+        `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
+        pathToFileURL(page).href,
+      ],
+      deckDir,
+    );
   } finally {
     unlinkSync(page);
   }
-  tool("pdftoppm", ["-png", "-r", "72", "-scale-to-x", "1600", "-scale-to-y", "900", "deck.pdf", "slide"], deckDir);
+  tool(
+    "pdftoppm",
+    [
+      "-png",
+      "-r",
+      "72",
+      "-scale-to-x",
+      "1600",
+      "-scale-to-y",
+      "900",
+      "deck.pdf",
+      "slide",
+    ],
+    deckDir,
+  );
   for (const name of readdirSync(deckDir)) {
     const padded = paddedSlideName(name);
     if (padded !== name) renameSync(join(deckDir, name), join(deckDir, padded));
   }
-  const pages = /^Pages:\s+(\d+)/m.exec(tool("pdfinfo", ["deck.pdf"], deckDir))?.[1];
+  const pages = /^Pages:\s+(\d+)/m.exec(
+    tool("pdfinfo", ["deck.pdf"], deckDir),
+  )?.[1];
   console.log(`pages: ${pages ?? "?"}`);
 }
 
 if (import.meta.main) {
   const deck = process.argv[2];
   if (!deck) {
-    console.error("Usage: node courses/ai-sdlc/slides/build.ts <deck folder name>");
+    console.error(
+      "Usage: node courses/ai-sdlc/slides/build.ts <deck folder name>",
+    );
     process.exit(2);
   }
   buildDeck(deck);

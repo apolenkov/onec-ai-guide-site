@@ -1,19 +1,23 @@
-import test, { before } from 'node:test';
-import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { Parser } from 'htmlparser2';
-import { XMLParser } from 'fast-xml-parser';
-import JSZip from 'jszip';
-import { fillData } from '../data-tokens.ts';
+import test, { before } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Parser } from "htmlparser2";
+import { XMLParser } from "fast-xml-parser";
+import JSZip from "jszip";
+import { fillData } from "../data-tokens.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const inputPath = resolve(root, 'briefing.html');
-const outputPath = resolve(root, 'briefing.pptx');
-const publicBriefingUrl = 'https://apolenkov.github.io/onec-ai-guide/training/briefing.html';
-const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
+const inputPath = resolve(root, "briefing.html");
+const outputPath = resolve(root, "briefing.pptx");
+const publicBriefingUrl =
+  "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
+const xmlParser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: "@_",
+});
 
 interface Slide {
   text: string[];
@@ -27,18 +31,23 @@ function parseSlides(html: string): Slide[] {
   let current: Slide | undefined;
   const parser = new Parser({
     onopentag(name, attributes) {
-      if (name === 'section' && attributes.class?.split(/\s+/).includes('slide')) {
+      if (
+        name === "section" &&
+        attributes.class?.split(/\s+/).includes("slide")
+      ) {
         current = { text: [], note: [], links: [], inNote: false };
       }
-      if (current && attributes.class?.split(/\s+/).includes('note')) current.inNote = true;
-      if (current && name === 'a' && attributes.href) current.links.push(attributes.href);
+      if (current && attributes.class?.split(/\s+/).includes("note"))
+        current.inNote = true;
+      if (current && name === "a" && attributes.href)
+        current.links.push(attributes.href);
     },
     ontext(text) {
-      if (current) current[current.inNote ? 'note' : 'text'].push(text);
+      if (current) current[current.inNote ? "note" : "text"].push(text);
     },
     onclosetag(name) {
-      if (name === 'p' && current?.inNote) current.inNote = false;
-      if (name === 'section' && current) {
+      if (name === "p" && current?.inNote) current.inNote = false;
+      if (name === "section" && current) {
         slides.push(current);
         current = undefined;
       }
@@ -49,12 +58,17 @@ function parseSlides(html: string): Slide[] {
   return slides;
 }
 
-function collectTagValues(value: unknown, tag: string, result: unknown[] = []): unknown[] {
+function collectTagValues(
+  value: unknown,
+  tag: string,
+  result: unknown[] = [],
+): unknown[] {
   if (Array.isArray(value)) {
     for (const child of value) collectTagValues(child, tag, result);
-  } else if (value && typeof value === 'object') {
+  } else if (value && typeof value === "object") {
     for (const [name, child] of Object.entries(value)) {
-      if (name === tag) result.push(...(Array.isArray(child) ? child : [child]));
+      if (name === tag)
+        result.push(...(Array.isArray(child) ? child : [child]));
       else collectTagValues(child, tag, result);
     }
   }
@@ -62,24 +76,33 @@ function collectTagValues(value: unknown, tag: string, result: unknown[] = []): 
 }
 
 function xmlText(value: unknown): string {
-  if (typeof value === 'string' || typeof value === 'number') return String(value);
-  if (Array.isArray(value)) return value.map(xmlText).join('');
-  if (value && typeof value === 'object') {
+  if (typeof value === "string" || typeof value === "number")
+    return String(value);
+  if (Array.isArray(value)) return value.map(xmlText).join("");
+  if (value && typeof value === "object") {
     const record = value as Record<string, unknown>;
-    return typeof record['#text'] === 'string' ? record['#text'] : '';
+    return typeof record["#text"] === "string" ? record["#text"] : "";
   }
-  return '';
+  return "";
 }
 
 function words(text: string): string[] {
-  return text.toLocaleLowerCase('ru').match(/[\p{L}\p{N}]+/gu) ?? [];
+  return text.toLocaleLowerCase("ru").match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-function assertInOrder(expected: string[], actual: string[], slideNumber: number): void {
+function assertInOrder(
+  expected: string[],
+  actual: string[],
+  slideNumber: number,
+): void {
   let position = 0;
   for (const word of expected) {
     const next = actual.indexOf(word, position);
-    assert.notEqual(next, -1, `slide ${slideNumber} is missing or reordered the word "${word}"`);
+    assert.notEqual(
+      next,
+      -1,
+      `slide ${slideNumber} is missing or reordered the word "${word}"`,
+    );
     position = next + 1;
   }
 }
@@ -88,44 +111,77 @@ let archive: JSZip;
 let sourceSlides: Slide[];
 
 before(async () => {
-  sourceSlides = parseSlides(fillData(readFileSync(inputPath, 'utf8')));
-  const result = spawnSync(process.execPath, ['--experimental-strip-types', 'build-briefing-pptx.ts'], {
-    cwd: root,
-    encoding: 'utf8',
-  });
+  sourceSlides = parseSlides(fillData(readFileSync(inputPath, "utf8")));
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", "build-briefing-pptx.ts"],
+    {
+      cwd: root,
+      encoding: "utf8",
+    },
+  );
   assert.equal(result.status, 0, result.stderr || result.stdout);
   archive = await JSZip.loadAsync(readFileSync(outputPath));
 });
 
-test('builds one editable PowerPoint slide for each HTML section in source order', async () => {
-  const presentation = xmlParser.parse(await archive.file('ppt/presentation.xml')!.async('string'));
-  const slideIds = collectTagValues(presentation, 'p:sldId');
+test("builds one editable PowerPoint slide for each HTML section in source order", async () => {
+  const presentation = xmlParser.parse(
+    await archive.file("ppt/presentation.xml")!.async("string"),
+  );
+  const slideIds = collectTagValues(presentation, "p:sldId");
   assert.equal(sourceSlides.length, 8);
   assert.equal(slideIds.length, sourceSlides.length);
 
   for (let index = 0; index < sourceSlides.length; index += 1) {
-    const slideXml = await archive.file(`ppt/slides/slide${index + 1}.xml`)!.async('string');
+    const slideXml = await archive
+      .file(`ppt/slides/slide${index + 1}.xml`)!
+      .async("string");
     const parsedSlide = xmlParser.parse(slideXml);
-    const actualText = collectTagValues(parsedSlide, 'a:t').map(xmlText).join(' ');
-    assertInOrder(words(sourceSlides[index].text.join(' ')), words(actualText), index + 1);
-    assertInOrder(words(sourceSlides[index].note.join(' ')), words(actualText), index + 1);
+    const actualText = collectTagValues(parsedSlide, "a:t")
+      .map(xmlText)
+      .join(" ");
+    assertInOrder(
+      words(sourceSlides[index].text.join(" ")),
+      words(actualText),
+      index + 1,
+    );
+    assertInOrder(
+      words(sourceSlides[index].note.join(" ")),
+      words(actualText),
+      index + 1,
+    );
   }
 });
 
-test('every source link is clickable and points to the same resolved URL', async () => {
+test("every source link is clickable and points to the same resolved URL", async () => {
   for (let index = 0; index < sourceSlides.length; index += 1) {
     const slideNumber = index + 1;
-    const slideXml = xmlParser.parse(await archive.file(`ppt/slides/slide${slideNumber}.xml`)!.async('string'));
-    const clickTargets = collectTagValues(slideXml, 'a:hlinkClick');
+    const slideXml = xmlParser.parse(
+      await archive.file(`ppt/slides/slide${slideNumber}.xml`)!.async("string"),
+    );
+    const clickTargets = collectTagValues(slideXml, "a:hlinkClick");
     const relsPath = `ppt/slides/_rels/slide${slideNumber}.xml.rels`;
-    const rels = xmlParser.parse(await archive.file(relsPath)!.async('string'));
-    const relationValues = collectTagValues(rels, 'Relationship') as { '@_Type'?: string; '@_Target': string }[];
+    const rels = xmlParser.parse(await archive.file(relsPath)!.async("string"));
+    const relationValues = collectTagValues(rels, "Relationship") as {
+      "@_Type"?: string;
+      "@_Target": string;
+    }[];
     const actualLinks = relationValues
-      .filter((relation) => relation['@_Type']?.endsWith('/hyperlink'))
-      .map((relation) => relation['@_Target']);
-    const expectedLinks = sourceSlides[index].links.map((href) => new URL(href, publicBriefingUrl).href);
+      .filter((relation) => relation["@_Type"]?.endsWith("/hyperlink"))
+      .map((relation) => relation["@_Target"]);
+    const expectedLinks = sourceSlides[index].links.map(
+      (href) => new URL(href, publicBriefingUrl).href,
+    );
 
-    assert.equal(clickTargets.length, expectedLinks.length, `slide ${slideNumber} hyperlink runs differ`);
-    assert.deepEqual(actualLinks.sort(), expectedLinks.sort(), `slide ${slideNumber} hyperlink targets differ`);
+    assert.equal(
+      clickTargets.length,
+      expectedLinks.length,
+      `slide ${slideNumber} hyperlink runs differ`,
+    );
+    assert.deepEqual(
+      actualLinks.sort(),
+      expectedLinks.sort(),
+      `slide ${slideNumber} hyperlink targets differ`,
+    );
   }
 });

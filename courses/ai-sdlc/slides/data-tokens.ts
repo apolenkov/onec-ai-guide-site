@@ -14,16 +14,26 @@ export const MARK = /\{\{([a-z][a-zA-Z]*)\.([a-zA-Z][a-zA-Z.]*)\}\}/g;
 export function fillData(text: string, dataDir = DATA_DIR): string {
   const files = new Map<string, unknown>();
   const filled = text.replace(MARK, (mark, file: string, key: string) => {
-    if (!files.has(file)) files.set(file, parse(readFileSync(join(dataDir, `${file}.yaml`), "utf8")));
+    if (!files.has(file))
+      files.set(
+        file,
+        parse(readFileSync(join(dataDir, `${file}.yaml`), "utf8")),
+      );
     let value = files.get(file);
     for (const part of key.split(".")) {
-      value = value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined;
+      value =
+        value && typeof value === "object"
+          ? (value as Record<string, unknown>)[part]
+          : undefined;
     }
     if (typeof value !== "string" && typeof value !== "number") {
       throw new Error(`нет значения для ${mark} в data/${file}.yaml`);
     }
     return String(value);
   });
-  if (filled.includes("{{")) throw new Error(`метка без значения: ${filled.slice(filled.indexOf("{{"), filled.indexOf("{{") + 40)}`);
+  if (filled.includes("{{"))
+    throw new Error(
+      `метка без значения: ${filled.slice(filled.indexOf("{{"), filled.indexOf("{{") + 40)}`,
+    );
   return filled;
 }

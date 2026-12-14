@@ -10,11 +10,27 @@ export interface Topic {
 }
 
 export const chapters: Chapter[] = [
-  ["docs/sdlc-research.md", "docs/sdlc-research.html", "Практики по этапам разработки"],
-  ["docs/astra-platform.md", "docs/astra-platform.html", "Astra Developer Platform и 1С"],
+  [
+    "docs/sdlc-research.md",
+    "docs/sdlc-research.html",
+    "Практики по этапам разработки",
+  ],
+  [
+    "docs/astra-platform.md",
+    "docs/astra-platform.html",
+    "Astra Developer Platform и 1С",
+  ],
   ["docs/decision.md", "docs/decision.html", "Выбор решения и процесса"],
-  ["docs/operating-model.md", "docs/operating-model.html", "Как устроена работа команды"],
-  ["docs/team-patterns.md", "docs/team-patterns.html", "Как организовать разработку 1С с ИИ"],
+  [
+    "docs/operating-model.md",
+    "docs/operating-model.html",
+    "Как устроена работа команды",
+  ],
+  [
+    "docs/team-patterns.md",
+    "docs/team-patterns.html",
+    "Как организовать разработку 1С с ИИ",
+  ],
   ["docs/evidence.md", "docs/evidence.html", "Разработка и бенчмарки"],
   ["docs/business-cases.md", "docs/business-cases.html", "Бизнес-процессы"],
   ["docs/tools.md", "docs/tools.html", "Инструменты"],
@@ -22,16 +38,36 @@ export const chapters: Chapter[] = [
   ["docs/measurement.md", "docs/measurement.html", "Измерение результата"],
   ["docs/learning.md", "docs/learning.html", "Обучение"],
   ["docs/ai-dlc.md", "docs/ai-dlc.html", "Переход на AWS AI-DLC"],
-  ["docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html", "AI-DLC по первоисточникам"],
+  [
+    "docs/ai-dlc/01-method.md",
+    "docs/ai-dlc/01-method.html",
+    "AI-DLC по первоисточникам",
+  ],
   ["docs/ai-dlc/02-onec.md", "docs/ai-dlc/02-onec.html", "AI-DLC в команде 1С"],
-  ["docs/ai-dlc/03-transition.md", "docs/ai-dlc/03-transition.html", "Переход от SDLC к AI-DLC"],
-  ["docs/ai-dlc/04-background.md", "docs/ai-dlc/04-background.html", "AI-DLC: фон и нерешенное"],
-  ["docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html", "AI-DLC: источники"],
+  [
+    "docs/ai-dlc/03-transition.md",
+    "docs/ai-dlc/03-transition.html",
+    "Переход от SDLC к AI-DLC",
+  ],
+  [
+    "docs/ai-dlc/04-background.md",
+    "docs/ai-dlc/04-background.html",
+    "AI-DLC: фон и нерешенное",
+  ],
+  [
+    "docs/ai-dlc/05-sources.md",
+    "docs/ai-dlc/05-sources.html",
+    "AI-DLC: источники",
+  ],
   ["docs/templates/task.md", "templates/task.html", "Карточка задачи"],
 ];
 
 export const topics: Topic[] = [
-  { id: "map", title: "Этапы и платформы", sources: ["docs/sdlc-research.md", "docs/astra-platform.md"] },
+  {
+    id: "map",
+    title: "Этапы и платформы",
+    sources: ["docs/sdlc-research.md", "docs/astra-platform.md"],
+  },
   {
     id: "experience",
     title: "Опыт применения",

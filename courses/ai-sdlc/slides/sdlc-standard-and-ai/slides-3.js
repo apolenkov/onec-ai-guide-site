@@ -1,4 +1,6 @@
-document.getElementById('stage').insertAdjacentHTML('beforeend', `
+document.getElementById("stage").insertAdjacentHTML(
+  "beforeend",
+  `
 <section class="slide">
 <h2>Внедрение идет этапами на обычной очереди</h2>
 <div class="body">
@@ -49,4 +51,5 @@ document.getElementById('stage').insertAdjacentHTML('beforeend', `
 </div></div>
 <footer><span>Стандарт SDLC 1С. Руководство для команды: <a href="g:">apolenkov.github.io/onec-ai-guide</a></span></footer>
 </section>
-`);
+`,
+);

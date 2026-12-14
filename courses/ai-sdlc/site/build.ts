@@ -5,7 +5,11 @@ import path from "node:path";
 import MarkdownIt, { type Token } from "markdown-it";
 import { chapters, copiedFiles, topics } from "./build-config.ts";
 import { chapterParts, readChapter } from "./chapter-source.ts";
-import { assignHeadingIds, chapterPageAnchors, rewriteChapterLinks } from "./chapter-links.ts";
+import {
+  assignHeadingIds,
+  chapterPageAnchors,
+  rewriteChapterLinks,
+} from "./chapter-links.ts";
 import type { Anchor } from "./chapter-links.ts";
 import { fillData } from "../slides/data-tokens.ts";
 
@@ -15,7 +19,9 @@ const inputFor = (source: string) => path.join(subjectRoot, source);
 const outputRoot = process.argv[2];
 
 if (!outputRoot) {
-  console.error("Usage: node courses/ai-sdlc/site/build.ts <empty-output-directory>");
+  console.error(
+    "Usage: node courses/ai-sdlc/site/build.ts <empty-output-directory>",
+  );
   process.exit(2);
 }
 
@@ -27,10 +33,7 @@ const outputForSource = new Map<string, string>([
   ["site/atlas.html", "journey.html"],
 ]);
 const pageLimit = 12_000;
-const compactTables = new Set([
-  "доступ-и-цены",
-  "сторонний-прогон-prism",
-]);
+const compactTables = new Set(["доступ-и-цены", "сторонний-прогон-prism"]);
 
 const markdown = new MarkdownIt({
   html: false,
@@ -39,7 +42,13 @@ const markdown = new MarkdownIt({
   breaks: false,
 });
 
-markdown.renderer.rules.table_open = (tokens, index, _options, _env, renderer) => {
+markdown.renderer.rules.table_open = (
+  tokens,
+  index,
+  _options,
+  _env,
+  renderer,
+) => {
   const token = tokens[index];
   return `<div${renderer.renderAttrs(token)}><table>\n`;
 };
@@ -62,26 +71,37 @@ function chapterNavigation(source: string, output: string, title: string) {
     path.posix.relative(path.posix.dirname(output), target) ||
     path.posix.basename(target);
   const home = relative("journey.html");
-  const topic = topics.find((group) => group.sources.includes(source) || group.parts?.includes(source));
+  const topic = topics.find(
+    (group) => group.sources.includes(source) || group.parts?.includes(source),
+  );
   if (!topic) throw new Error(`No topic is assigned to ${source}`);
 
   const topicIndex = topic.sources.indexOf(source);
   // A part of a split chapter has no neighbors in the library list.
-  const neighborLinks = topicIndex < 0 ? [] : [
-    topicIndex > 0
-      ? { source: topic.sources[topicIndex - 1], direction: "Предыдущая глава" }
-      : null,
-    topicIndex < topic.sources.length - 1
-      ? { source: topic.sources[topicIndex + 1], direction: "Следующая глава" }
-      : null,
-  ]
-    .filter((link) => link !== null)
-    .map(({ source: neighborSource, direction }) => {
-      const [, target, neighborTitle] = chapters.find(
-        ([candidate]) => candidate === neighborSource,
-      )!;
-      return `<a href="${relative(target)}" data-stage-link><span>${direction}</span>${markdown.utils.escapeHtml(neighborTitle)}</a>`;
-    });
+  const neighborLinks =
+    topicIndex < 0
+      ? []
+      : [
+          topicIndex > 0
+            ? {
+                source: topic.sources[topicIndex - 1],
+                direction: "Предыдущая глава",
+              }
+            : null,
+          topicIndex < topic.sources.length - 1
+            ? {
+                source: topic.sources[topicIndex + 1],
+                direction: "Следующая глава",
+              }
+            : null,
+        ]
+          .filter((link) => link !== null)
+          .map(({ source: neighborSource, direction }) => {
+            const [, target, neighborTitle] = chapters.find(
+              ([candidate]) => candidate === neighborSource,
+            )!;
+            return `<a href="${relative(target)}" data-stage-link><span>${direction}</span>${markdown.utils.escapeHtml(neighborTitle)}</a>`;
+          });
   const topicTitle = markdown.utils.escapeHtml(topic.title);
   const returnHref = `${home}#library-${topic.id}`;
   const returnText = `К теме: ${topicTitle}`;
@@ -106,7 +126,9 @@ function renderPage(
   teamGuide: boolean,
   introduction: string,
 ) {
-  const context = teamGuide ? introduction : `<div class="chapter-context">${navigation.context}</div>`;
+  const context = teamGuide
+    ? introduction
+    : `<div class="chapter-context">${navigation.context}</div>`;
   const stylesheet = path.posix.relative(
     path.posix.dirname(output),
     "site.css",
@@ -146,7 +168,11 @@ function renderedSize(tokens: Token[], source: string, output: string) {
 }
 
 function scopeTableHeaders(tokens: Token[], tableIndex: number) {
-  for (let index = tableIndex + 1; tokens[index].type !== "table_close"; index++) {
+  for (
+    let index = tableIndex + 1;
+    tokens[index].type !== "table_close";
+    index++
+  ) {
     const token = tokens[index];
     if (token.type === "th_open") token.attrSet("scope", "col");
     if (token.type === "td_open" && tokens[index - 1].type === "tr_open") {
@@ -161,9 +187,13 @@ function scopeTableHeaders(tokens: Token[], tableIndex: number) {
 function labelTables(tokens: Token[]) {
   let heading;
   for (const [index, token] of tokens.entries()) {
-    if (token.type === "heading_open") heading = token.attrGet("id") as string | null;
+    if (token.type === "heading_open")
+      heading = token.attrGet("id") as string | null;
     if (token.type !== "table_open") continue;
-    token.attrSet("class", compactTables.has(heading!) ? "table-wrap compact-table" : "table-wrap");
+    token.attrSet(
+      "class",
+      compactTables.has(heading!) ? "table-wrap compact-table" : "table-wrap",
+    );
     if (!heading) continue;
     token.attrSet("role", "region");
     token.attrSet("aria-labelledby", heading);
@@ -218,8 +248,12 @@ function teamGuideNavigation(chunks: Token[][], pageOutputs: string[]) {
   ];
   const links = destinations.map(([heading, label]) => {
     for (const [index, chunk] of chunks.entries()) {
-      const target = chunk.find((token, position) =>
-        token.type === "heading_open" && token.tag === "h2" && chunk[position + 1].content === heading);
+      const target = chunk.find(
+        (token, position) =>
+          token.type === "heading_open" &&
+          token.tag === "h2" &&
+          chunk[position + 1].content === heading,
+      );
       if (target) {
         const href = `${path.posix.basename(pageOutputs[index])}#${target.attrGet("id")}`;
         return `<a href="${href}" data-stage-link>${label}</a>`;
@@ -239,8 +273,18 @@ for (const [source, output, title] of chapters) {
   const tokens = markdown.parse(sourceText, { source, output });
   assignHeadingIds(tokens);
   const teamGuide = source === "docs/team-patterns.md";
-  const bodyStart = teamGuide ? tokens.findIndex((token) => token.level === 0 && token.type === "heading_open" && token.tag === "h2") : 0;
-  if (bodyStart < 0) throw new Error("The team guide needs a first section after its introduction.");
+  const bodyStart = teamGuide
+    ? tokens.findIndex(
+        (token) =>
+          token.level === 0 &&
+          token.type === "heading_open" &&
+          token.tag === "h2",
+      )
+    : 0;
+  if (bodyStart < 0)
+    throw new Error(
+      "The team guide needs a first section after its introduction.",
+    );
   const introTokens = tokens.slice(0, bodyStart);
   for (const token of introTokens) {
     if (token.tag === "blockquote") token.tag = "aside";
@@ -270,16 +314,44 @@ for (const [source, output, title] of chapters) {
         ),
   );
 
-  const anchors = chapterPageAnchors([[...introTokens, ...chunks[0]], ...chunks.slice(1)], pageOutputs);
+  const anchors = chapterPageAnchors(
+    [[...introTokens, ...chunks[0]], ...chunks.slice(1)],
+    pageOutputs,
+  );
   chapterAnchors.set(source, anchors);
-  for (const part of await chapterParts(subjectRoot, source)) chapterAnchors.set(part, anchors);
-  editions.push({ source, output, title, teamGuide, introTokens, chunks, pageOutputs });
+  for (const part of await chapterParts(subjectRoot, source))
+    chapterAnchors.set(part, anchors);
+  editions.push({
+    source,
+    output,
+    title,
+    teamGuide,
+    introTokens,
+    chunks,
+    pageOutputs,
+  });
 }
 
-for (const { source, output, title, teamGuide, introTokens, chunks, pageOutputs } of editions) {
-  rewriteChapterLinks(introTokens, source, output, chapterAnchors, outputForSource);
+for (const {
+  source,
+  output,
+  title,
+  teamGuide,
+  introTokens,
+  chunks,
+  pageOutputs,
+} of editions) {
+  rewriteChapterLinks(
+    introTokens,
+    source,
+    output,
+    chapterAnchors,
+    outputForSource,
+  );
   const partTitles = chunks.map((part) => {
-    const heading = part.findIndex(token => token.type === "heading_open" && /^h[23]$/u.test(token.tag));
+    const heading = part.findIndex(
+      (token) => token.type === "heading_open" && /^h[23]$/u.test(token.tag),
+    );
     return heading >= 0 ? part[heading + 1].content : title;
   });
   const guideNav = teamGuide ? teamGuideNavigation(chunks, pageOutputs) : "";
@@ -288,9 +360,19 @@ for (const { source, output, title, teamGuide, introTokens, chunks, pageOutputs 
     const pageOutput = pageOutputs[index];
 
     const part = chunks[index];
-    rewriteChapterLinks(part, source, pageOutput, chapterAnchors, outputForSource);
+    rewriteChapterLinks(
+      part,
+      source,
+      pageOutput,
+      chapterAnchors,
+      outputForSource,
+    );
     labelTables(part);
-    const render = (segment: Token[]) => markdown.renderer.render(segment, markdown.options, { source, output: pageOutput });
+    const render = (segment: Token[]) =>
+      markdown.renderer.render(segment, markdown.options, {
+        source,
+        output: pageOutput,
+      });
     const showGuideIntro = teamGuide && index === 0;
     const introduction = showGuideIntro
       ? `<div class="guide-intro">${render(introTokens)}</div>${guideNav}`
@@ -329,7 +411,14 @@ for (const { source, output, title, teamGuide, introTokens, chunks, pageOutputs 
       articleContent += `<p class="chapter-continue"><span>Дальше в этой главе</span><a href="${nextPage}" data-stage-link>${nextTitle} →</a></p>`;
     }
     const navigation = chapterNavigation(source, pageOutput, title);
-    const page = renderPage(title, pageOutput, articleContent, navigation, teamGuide, introduction);
+    const page = renderPage(
+      title,
+      pageOutput,
+      articleContent,
+      navigation,
+      teamGuide,
+      introduction,
+    );
 
     if (Buffer.byteLength(page) > 19_500) {
       throw new Error(
@@ -348,54 +437,135 @@ for (const [source, output] of copiedFiles) {
   const outputPath = path.join(absoluteOutput, output);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
   // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
-  if (source.endsWith(".html")) await fs.writeFile(outputPath, fillData(await fs.readFile(inputPath, "utf8")));
+  if (source.endsWith(".html"))
+    await fs.writeFile(
+      outputPath,
+      fillData(await fs.readFile(inputPath, "utf8")),
+    );
   else await fs.copyFile(inputPath, outputPath);
 }
 
-let practice = await fs.readFile(path.join(subjectRoot, "site/practice.html"), "utf8");
+let practice = await fs.readFile(
+  path.join(subjectRoot, "site/practice.html"),
+  "utf8",
+);
 for (const part of ["example", "choice", "project"]) {
   const marker = `<!-- lesson:${part} -->`;
-  if (!practice.includes(marker)) throw new Error(`Missing landing placeholder: ${marker}`);
-  const content = await fs.readFile(path.join(subjectRoot, `site/lesson-${part}.html`), "utf8");
+  if (!practice.includes(marker))
+    throw new Error(`Missing landing placeholder: ${marker}`);
+  const content = await fs.readFile(
+    path.join(subjectRoot, `site/lesson-${part}.html`),
+    "utf8",
+  );
   practice = practice.replace(marker, () => content.trim());
 }
-const library = topics.map(({ id, title, sources }) => {
-  const chapterLinks = sources.map(source => {
-    const [, output, label] = chapters.find(([candidate]) => candidate === source)!;
-    return `<li><a href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
-  });
-  return `<section id="library-${id}" aria-labelledby="library-${id}-title">
+const library = topics
+  .map(({ id, title, sources }) => {
+    const chapterLinks = sources.map((source) => {
+      const [, output, label] = chapters.find(
+        ([candidate]) => candidate === source,
+      )!;
+      return `<li><a href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
+    });
+    return `<section id="library-${id}" aria-labelledby="library-${id}-title">
         <h3 id="library-${id}-title">${markdown.utils.escapeHtml(title)}</h3>
         <ul>${chapterLinks.join("")}</ul>
       </section>`;
-}).join("\n      ");
-const atlas = await fs.readFile(path.join(subjectRoot, "site/atlas.html"), "utf8");
+  })
+  .join("\n      ");
+const atlas = await fs.readFile(
+  path.join(subjectRoot, "site/atlas.html"),
+  "utf8",
+);
 const journey = atlas.replace("<!-- atlas:chapters -->", () => library);
-const overview = await fs.readFile(path.join(subjectRoot, "site/overview.html"), "utf8");
+const overview = await fs.readFile(
+  path.join(subjectRoot, "site/overview.html"),
+  "utf8",
+);
 let home = overview;
 for (const part of ["figure", "work"]) {
   const marker = `<!-- overview:${part} -->`;
-  if (!home.includes(marker)) throw new Error(`Missing overview placeholder: ${part}`);
-  const content = await fs.readFile(path.join(subjectRoot, `site/overview-${part}.html`), "utf8");
+  if (!home.includes(marker))
+    throw new Error(`Missing overview placeholder: ${part}`);
+  const content = await fs.readFile(
+    path.join(subjectRoot, `site/overview-${part}.html`),
+    "utf8",
+  );
   home = home.replace(marker, () => content.trim());
 }
 
 // An old fragment lands on a named link even in a browser without JavaScript.
-const bookmarkIds = (html: string) => Array.from(html.matchAll(/\bid="([^"]+)"/gu), match => match[1]);
+const bookmarkIds = (html: string) =>
+  Array.from(html.matchAll(/\bid="([^"]+)"/gu), (match) => match[1]);
 const claimed = new Set(bookmarkIds(home));
 const fallbackLinks: [url: string, ids: string[]][] = [
-  ["journey.html#stages", ["atlas-title", "stages", "stages-title", "phase-understand", "phase-change", "phase-release", "reading-position"]],
+  [
+    "journey.html#stages",
+    [
+      "atlas-title",
+      "stages",
+      "stages-title",
+      "phase-understand",
+      "phase-change",
+      "phase-release",
+      "reading-position",
+    ],
+  ],
   ["journey.html#library", ["library", "library-title"]],
-  ["practice.html#downloads", ["downloads", "downloads-title", "materials", "materials-title", "files", "decision-files-title", "process-files-title", "slides-title"]],
-  ["practice.html#experience", ["main", "home", "page-title", "guide-steps", "experience", "experience-title", "cases", "cases-title", "order-demo-title", "practice-title"]],
-  ["practice.html#choice", ["choice", "choice-title", "recommendation", "recommendation-title"]],
-  ["practice.html#workflow", ["workflow", "workflow-title", "process", "process-title", "example", "example-title"]],
+  [
+    "practice.html#downloads",
+    [
+      "downloads",
+      "downloads-title",
+      "materials",
+      "materials-title",
+      "files",
+      "decision-files-title",
+      "process-files-title",
+      "slides-title",
+    ],
+  ],
+  [
+    "practice.html#experience",
+    [
+      "main",
+      "home",
+      "page-title",
+      "guide-steps",
+      "experience",
+      "experience-title",
+      "cases",
+      "cases-title",
+      "order-demo-title",
+      "practice-title",
+    ],
+  ],
+  [
+    "practice.html#choice",
+    ["choice", "choice-title", "recommendation", "recommendation-title"],
+  ],
+  [
+    "practice.html#workflow",
+    [
+      "workflow",
+      "workflow-title",
+      "process",
+      "process-title",
+      "example",
+      "example-title",
+    ],
+  ],
 ];
-const fallbackForId = new Map(fallbackLinks.flatMap(([url, ids]) => ids.map((id): [string, string] => [id, url])));
+const fallbackForId = new Map(
+  fallbackLinks.flatMap(([url, ids]) =>
+    ids.map((id): [string, string] => [id, url]),
+  ),
+);
 const destinations = [
-  ...bookmarkIds(atlas).filter(id => !id.startsWith("library-") || id === "library-title")
-    .map(id => [id, `journey.html#${id}`]),
-  ...bookmarkIds(practice).map(id => [id, `practice.html#${id}`]),
+  ...bookmarkIds(atlas)
+    .filter((id) => !id.startsWith("library-") || id === "library-title")
+    .map((id) => [id, `journey.html#${id}`]),
+  ...bookmarkIds(practice).map((id) => [id, `practice.html#${id}`]),
   ["practice-title", "practice.html#page-title"],
   ["pilot", "docs/pilot.html"],
 ];
@@ -405,17 +575,28 @@ for (const [id, url] of destinations) {
   claimed.add(id);
   const fallback = fallbackForId.get(id) ?? url;
   const markers = aliases.get(fallback) ?? [];
-  markers.push(`<span id="${id}" data-bookmark="${url}" aria-hidden="true"></span>`);
+  markers.push(
+    `<span id="${id}" data-bookmark="${url}" aria-hidden="true"></span>`,
+  );
   aliases.set(fallback, markers);
 }
 for (const [href, markers] of aliases) {
   const link = new RegExp(`<a\\b[^>]* href="${escapeRegExp(href)}"[^>]*>`, "u");
-  if (!link.test(home)) throw new Error(`No named link for old bookmarks to ${href}`);
-  home = home.replace(link, openingTag => openingTag + markers.join(""));
+  if (!link.test(home))
+    throw new Error(`No named link for old bookmarks to ${href}`);
+  home = home.replace(link, (openingTag) => openingTag + markers.join(""));
 }
-const landing = home.replace("</body>", '<script src="legacy.js" defer></script></body>');
-for (const [filename, html] of [["index.html", landing], ["journey.html", journey], ["practice.html", practice]]) {
-  if (Buffer.byteLength(html) > 20_000) throw new Error(`Page exceeds 20,000 bytes: ${filename}`);
+const landing = home.replace(
+  "</body>",
+  '<script src="legacy.js" defer></script></body>',
+);
+for (const [filename, html] of [
+  ["index.html", landing],
+  ["journey.html", journey],
+  ["practice.html", practice],
+]) {
+  if (Buffer.byteLength(html) > 20_000)
+    throw new Error(`Page exceeds 20,000 bytes: ${filename}`);
   await fs.writeFile(path.join(absoluteOutput, filename), html);
 }
 

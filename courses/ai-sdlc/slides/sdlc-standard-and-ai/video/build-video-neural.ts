@@ -17,7 +17,15 @@
 // The qwen voice sample female-ref.wav is not in Git: the first qwen run downloads it from the release.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { writePrintPage } from "../../build.ts";
@@ -28,26 +36,55 @@ const N = 15;
 const OUT = "talk-1c.mp4";
 const W = `${process.env.TMPDIR || tmpdir()}/1c-neural-build.${process.pid}`;
 const sample = "voice/female-ref.wav";
-const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
+const sampleSha256 =
+  "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
 const run = (command: string, args: string[]): void => {
   execFileSync(command, args, { stdio: "inherit" });
 };
-const output = (command: string, args: string[]): string => execFileSync(command, args, { encoding: "utf8" });
+const output = (command: string, args: string[]): string =>
+  execFileSync(command, args, { encoding: "utf8" });
 const pad = (n: number): string => String(n).padStart(2, "0");
-const lines = (file: string): string[] => readFileSync(file, "utf8").split("\n").filter(Boolean);
+const lines = (file: string): string[] =>
+  readFileSync(file, "utf8").split("\n").filter(Boolean);
 const fail = (message: string): never => {
   console.error(message);
   process.exit(1);
 };
 const duration = (file: string): number =>
-  Number(output("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).trim());
+  Number(
+    output("ffprobe", [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "csv=p=0",
+      file,
+    ]).trim(),
+  );
 
 const TOOLS = resolve(import.meta.dirname, "../../../../../tools");
 const tts: string = process.env.TTS || "deepgram";
 const voices: Record<string, () => string[]> = {
-  deepgram: () => [TOOLS + "/tts-deepgram.ts", `${W}/a`, "talk-spoken.txt", process.env.VOICE || "flux-vladimir-ru"],
-  elevenlabs: () => [TOOLS + "/tts-elevenlabs.ts", `${W}/a`, "talk-spoken.txt", process.env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB"],
-  qwen: () => ["tts-neural.ts", `${W}/a`, "talk-spoken.txt", sample, "voice/female-ref.txt"],
+  deepgram: () => [
+    TOOLS + "/tts-deepgram.ts",
+    `${W}/a`,
+    "talk-spoken.txt",
+    process.env.VOICE || "flux-vladimir-ru",
+  ],
+  elevenlabs: () => [
+    TOOLS + "/tts-elevenlabs.ts",
+    `${W}/a`,
+    "talk-spoken.txt",
+    process.env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB",
+  ],
+  qwen: () => [
+    "tts-neural.ts",
+    `${W}/a`,
+    "talk-spoken.txt",
+    sample,
+    "voice/female-ref.txt",
+  ],
 };
 
 mkdirSync(W, { recursive: true });
@@ -55,7 +92,9 @@ if (lines("talk-spoken.txt").length !== N) fail(`need ${N} spoken lines`);
 // slides are rendered from the deck itself (headless Chrome, own temporary profile). The deck fades a slide in
 // over .35 s; reduced motion switches the fade off (deck.css), so a capture never lands mid fade-in (slide 2
 // came out dark once). The longer virtual-time budget is a second margin for fonts and layout.
-const chrome: string = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const chrome: string =
+  process.env.CHROME ||
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 mkdirSync(`${W}/slides`, { recursive: true });
 // The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
 const ready = process.env.SLIDES_DIR;
@@ -70,9 +109,15 @@ try {
     execFileSync(
       chrome,
       [
-        "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion",
-        `--user-data-dir=${W}/chrome`, "--window-size=1600,900", "--virtual-time-budget=10000",
-        `--screenshot=${slide}`, `file://${printPage}#${i}`,
+        "--headless=new",
+        "--disable-gpu",
+        "--hide-scrollbars",
+        "--force-prefers-reduced-motion",
+        `--user-data-dir=${W}/chrome`,
+        "--window-size=1600,900",
+        "--virtual-time-budget=10000",
+        `--screenshot=${slide}`,
+        `file://${printPage}#${i}`,
       ],
       { stdio: "ignore" },
     );
@@ -83,9 +128,23 @@ try {
 const voice = voices[tts] ?? fail("TTS must be deepgram, elevenlabs or qwen");
 if (tts === "qwen") {
   if (!existsSync(sample)) {
-    run("gh", ["release", "download", "voice-sample", "-R", "apolenkov/onec-ai-guide-site", "-p", "female-ref.wav", "-O", sample]);
+    run("gh", [
+      "release",
+      "download",
+      "voice-sample",
+      "-R",
+      "apolenkov/onec-ai-guide-site",
+      "-p",
+      "female-ref.wav",
+      "-O",
+      sample,
+    ]);
   }
-  if (createHash("sha256").update(readFileSync(sample)).digest("hex") !== sampleSha256) fail(`sha256 mismatch: ${sample}`);
+  if (
+    createHash("sha256").update(readFileSync(sample)).digest("hex") !==
+    sampleSha256
+  )
+    fail(`sha256 mismatch: ${sample}`);
 }
 run(process.execPath, voice());
 writeFileSync(`${W}/list.txt`, "");
@@ -93,16 +152,63 @@ for (let i = 1; i <= N; i++) {
   const n = pad(i);
   // scene length: speech plus 0.6 s, rounded up to whole frames, so picture and sound of a scene are equally long.
   // The sound stays PCM until the scenes are joined: AAC per scene leaves extra samples at every joint.
-  const len = (Math.ceil((duration(`${W}/a/${n}.wav`) + 0.6) * 25) / 25).toFixed(2);
+  const len = (
+    Math.ceil((duration(`${W}/a/${n}.wav`) + 0.6) * 25) / 25
+  ).toFixed(2);
   run("ffmpeg", [
-    "-nostdin", "-v", "error", "-y", "-loop", "1", "-framerate", "25", "-i", `${W}/slides/slide-${n}.png`,
-    "-i", `${W}/a/${n}.wav`, "-af", "apad", "-t", len, "-vf", "scale=1600:900,format=yuv420p",
-    "-c:v", "libx264", "-crf", "24", "-r", "25", "-c:a", "pcm_s16le", "-ar", "44100", "-ac", "1", `${W}/s-${n}.mov`,
+    "-nostdin",
+    "-v",
+    "error",
+    "-y",
+    "-loop",
+    "1",
+    "-framerate",
+    "25",
+    "-i",
+    `${W}/slides/slide-${n}.png`,
+    "-i",
+    `${W}/a/${n}.wav`,
+    "-af",
+    "apad",
+    "-t",
+    len,
+    "-vf",
+    "scale=1600:900,format=yuv420p",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "24",
+    "-r",
+    "25",
+    "-c:a",
+    "pcm_s16le",
+    "-ar",
+    "44100",
+    "-ac",
+    "1",
+    `${W}/s-${n}.mov`,
   ]);
   appendFileSync(`${W}/list.txt`, `file 's-${n}.mov'\n`);
 }
 run("ffmpeg", [
-  "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${W}/list.txt`,
-  "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", OUT,
+  "-nostdin",
+  "-v",
+  "error",
+  "-y",
+  "-f",
+  "concat",
+  "-safe",
+  "0",
+  "-i",
+  `${W}/list.txt`,
+  "-c:v",
+  "copy",
+  "-c:a",
+  "aac",
+  "-b:a",
+  "128k",
+  "-movflags",
+  "+faststart",
+  OUT,
 ]);
 console.log(`work dir: ${W}`);

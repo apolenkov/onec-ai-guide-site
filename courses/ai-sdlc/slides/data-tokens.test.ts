@@ -21,42 +21,66 @@ const SOURCES: ReadonlyArray<readonly [string, ...string[]]> = [
     "16 опытных разработчиков, 246 задач",
     "28</span><span>страниц на сайте",
   ],
-  ["training/briefing.html", "Из 44 участников 13 указали нулевую экономию", "Около 23 ч по замеру с ИИ и 156 ч"],
+  [
+    "training/briefing.html",
+    "Из 44 участников 13 указали нулевую экономию",
+    "Около 23 ч по замеру с ИИ и 156 ч",
+  ],
   ["sdlc-standard-and-ai/slides-2.js", "задачи с дефектом за 14 дней"],
 ];
 
 test("все метки данных в колодах и брифинге находят значение в data/", () => {
   for (const [rel, ...expected] of SOURCES) {
     const source = read(rel);
-    assert.ok([...source.matchAll(MARK)].length > 0, `${rel}: нет меток данных`);
+    assert.ok(
+      [...source.matchAll(MARK)].length > 0,
+      `${rel}: нет меток данных`,
+    );
     const filled = fillData(source);
     assert.ok(!filled.includes("{{"), `${rel}: осталась метка`);
-    for (const text of expected) assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
+    for (const text of expected)
+      assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
   }
 });
 
 test("страницы колоды беседы после подстановки остаются JSON", () => {
+  for (const name of ["01", "02", "08"])
 });
 
 test("неизвестная метка останавливает сборку", () => {
-  assert.throws(() => fillData("{{cases.magnit.missing}}"), /нет значения для \{\{cases\.magnit\.missing\}\}/);
+  assert.throws(
+    () => fillData("{{cases.magnit.missing}}"),
+    /нет значения для \{\{cases\.magnit\.missing\}\}/,
+  );
   assert.throws(() => fillData("{{cases magnit}}"), /метка без значения/);
 });
 
 test("сборка колоды печатает заполненную копию рядом с index.html", (t) => {
   const deck = mkdtempSync(join(tmpdir(), "onec-deck-"));
   t.after(() => rmSync(deck, { recursive: true, force: true }));
-  writeFileSync(join(deck, "index.html"), '<link href="deck.css"><p>{{cases.dns.hours}} ч</p><script src="../deck.js"></script>');
+  writeFileSync(
+    join(deck, "index.html"),
+    '<link href="deck.css"><p>{{cases.dns.hours}} ч</p><script src="../deck.js"></script>',
+  );
   const page = writePrintPage(deck);
   assert.equal(page, join(deck, "print.html"));
-  assert.equal(readFileSync(page, "utf8"), '<link href="deck.css"><p>4 ч</p><script src="../deck.js"></script>');
+  assert.equal(
+    readFileSync(page, "utf8"),
+    '<link href="deck.css"><p>4 ч</p><script src="../deck.js"></script>',
+  );
 });
 
 test("сборка колоды вставляет заполненные скрипты колоды в печатную копию", (t) => {
   const deck = mkdtempSync(join(tmpdir(), "onec-deck-"));
   t.after(() => rmSync(deck, { recursive: true, force: true }));
-  writeFileSync(join(deck, "index.html"), '<script src="slides-2.js"></script><script src="../deck.js"></script>');
-  writeFileSync(join(deck, "slides-2.js"), "const days = '{{pilot.observationDays}} дней $& $1';");
+  writeFileSync(
+    join(deck, "index.html"),
+    '<script src="slides-2.js"></script><script src="../deck.js"></script>',
+  );
+  writeFileSync(
+    join(deck, "slides-2.js"),
+    "const days = '{{pilot.observationDays}} дней $& $1';",
+  );
   assert.equal(
     readFileSync(writePrintPage(deck), "utf8"),
     "<script>const days = '14 дней $& $1';</script><script src=\"../deck.js\"></script>",

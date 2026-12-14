@@ -21,8 +21,13 @@ if (fromStage || fromOverview) {
       link.textContent = `← К этапу "${stageTitles.get(stage)}"`;
     } else {
       const team = from === "team";
-      link.href = new URL(team ? "index.html#team" : "index.html#sources", link.href).href;
-      link.textContent = team ? "← К работе команды на главной" : "← К источникам на главной";
+      link.href = new URL(
+        team ? "index.html#team" : "index.html#sources",
+        link.href,
+      ).href;
+      link.textContent = team
+        ? "← К работе команды на главной"
+        : "← К источникам на главной";
     }
   }
   for (const link of document.querySelectorAll("[data-stage-link]")) {

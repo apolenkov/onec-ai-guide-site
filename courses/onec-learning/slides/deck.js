@@ -21,9 +21,15 @@ slides.forEach((slide, index) => {
   const running = document.createElement("header");
   running.className = "running";
   const chapter = document.createElement("span");
-  chapter.textContent = index < 5 ? "Как устроена 1С" : index < 11 ? "ИИ в разработке 1С" : "1С и ИИ с нуля";
+  chapter.textContent =
+    index < 5
+      ? "Как устроена 1С"
+      : index < 11
+        ? "ИИ в разработке 1С"
+        : "1С и ИИ с нуля";
   const folio = document.createElement("span");
-  folio.textContent = String(index + 1).padStart(2, "0") + " / " + slides.length;
+  folio.textContent =
+    String(index + 1).padStart(2, "0") + " / " + slides.length;
   running.append(chapter, folio);
   slide.prepend(running);
 
@@ -34,12 +40,14 @@ slides.forEach((slide, index) => {
 });
 
 function syncSlide() {
-  current = slides.findIndex(slide => "#" + slide.id === location.hash);
+  current = slides.findIndex((slide) => "#" + slide.id === location.hash);
   if (current < 0) current = 0;
-  slides.forEach((slide, index) => slide.classList.toggle("active", current === index));
+  slides.forEach((slide, index) =>
+    slide.classList.toggle("active", current === index),
+  );
   prev.disabled = current === 0;
   next.disabled = current === slides.length - 1;
-  counter.textContent = (current + 1) + " / " + slides.length;
+  counter.textContent = current + 1 + " / " + slides.length;
   if (notes.open) notes.close();
 }
 
@@ -70,17 +78,30 @@ function resize() {
 }
 
 document.getElementById("notesButton").addEventListener("click", openNotes);
-document.getElementById("closeNotes").addEventListener("click", () => notes.close());
+document
+  .getElementById("closeNotes")
+  .addEventListener("click", () => notes.close());
 prev.addEventListener("click", () => go(current - 1));
 next.addEventListener("click", () => go(current + 1));
-window.addEventListener("keydown", event => {
+window.addEventListener("keydown", (event) => {
   if (notes.open || event.altKey || event.ctrlKey || event.metaKey) return;
   switch (event.key) {
-    case "ArrowRight": case "PageDown": go(current + 1); break;
-    case "ArrowLeft": case "PageUp": go(current - 1); break;
-    case "Home": go(0); break;
-    case "End": go(slides.length - 1); break;
-    default: return;
+    case "ArrowRight":
+    case "PageDown":
+      go(current + 1);
+      break;
+    case "ArrowLeft":
+    case "PageUp":
+      go(current - 1);
+      break;
+    case "Home":
+      go(0);
+      break;
+    case "End":
+      go(slides.length - 1);
+      break;
+    default:
+      return;
   }
   event.preventDefault();
 });

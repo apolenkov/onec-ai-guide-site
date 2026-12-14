@@ -19,7 +19,8 @@
   function updateResult(response) {
     const address = selected("lesson-address");
     const action = selected("lesson-action");
-    const needsConfirmation = action === "post" && address === "empty" && !response;
+    const needsConfirmation =
+      action === "post" && address === "empty" && !response;
     outcome.dataset.state = needsConfirmation ? "warning" : "success";
     buttons.hidden = !needsConfirmation;
     retry.hidden = !response;
@@ -46,13 +47,13 @@
     if (response === "cancel") {
       check.textContent =
         "Проверить, что после отмены новый заказ остался непроведенным и новых движений нет.";
-      result.textContent =
-        "Менеджер отменил проведение. Заказ не проведен.";
+      result.textContent = "Менеджер отменил проведение. Заказ не проведен.";
       return;
     }
 
     if (response === "confirm") {
-      check.textContent = "После подтверждения провести заказ по прежним правилам.";
+      check.textContent =
+        "После подтверждения провести заказ по прежним правилам.";
       result.textContent =
         "Менеджер подтвердил действие. Заказ проведен без адреса.";
       return;
