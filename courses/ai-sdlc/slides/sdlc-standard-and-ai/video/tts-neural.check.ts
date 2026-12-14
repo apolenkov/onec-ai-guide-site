@@ -23,6 +23,42 @@ import {
 import { post } from "../../../../../tools/tts.ts";
 
 const temporary = mkdtempSync(join(tmpdir(), "qwen-contract-test-"));
+
+/** A report one synthetic program wrote; the fields are checked before the test reads them. */
+type Report = {
+  args: string[];
+  ip?: string;
+  offline?: string;
+  transformersOffline?: string;
+  config?: string;
+  mode?: number;
+};
+
+const TEXT_FIELDS: ("ip" | "offline" | "transformersOffline" | "config")[] = [
+  "ip",
+  "offline",
+  "transformersOffline",
+  "config",
+];
+
+function readReport(path: string): Report {
+  const value: unknown = JSON.parse(readFileSync(path, "utf8"));
+  assert.ok(typeof value === "object" && value !== null, path);
+  const field = (name: string): unknown => Reflect.get(value, name);
+  const args = field("args");
+  assert.ok(
+    Array.isArray(args) && args.every((arg) => typeof arg === "string"),
+    `${path}: args`,
+  );
+  const report: Report = { args };
+  for (const name of TEXT_FIELDS) {
+    const text = field(name);
+    if (typeof text === "string") report[name] = text;
+  }
+  const mode = field("mode");
+  if (typeof mode === "number") report.mode = mode;
+  return report;
+}
 after(() => rmSync(temporary, { recursive: true, force: true }));
 
 function syntheticCli(mode: "ready" | "error" | "timeout") {
@@ -163,7 +199,7 @@ test("launches a synthetic subprocess with offline environment and terminates on
     startupTimeoutMs: 3000,
   });
   try {
-    const invocation = JSON.parse(readFileSync(cli.report, "utf8"));
+    const invocation = readReport(cli.report);
     assert.equal(invocation.ip, "127.0.0.1");
     assert.equal(invocation.offline, "1");
     assert.equal(invocation.transformersOffline, "1");
@@ -196,11 +232,11 @@ test("reports a CLI startup error and times out a non-listening child cleanly", 
     startQwenBackend({ cli: timeoutCli.file, startupTimeoutMs: 300 }),
     /Timed out after 300 ms/,
   );
-  const invocation = JSON.parse(readFileSync(timeoutCli.report, "utf8"));
+  const invocation = readReport(timeoutCli.report);
   assert.equal(invocation.ip, "127.0.0.1");
 });
 
-test("dry-run counts lines without starting Qwen or reading the reference pair", async () => {
+test("dry-run counts lines without starting Qwen or reading the reference pair", () => {
   const spoken = join(temporary, "spoken.txt");
   writeFileSync(spoken, "Короткая синтетическая фраза.\n\nВторая строка.\n");
   const script = new URL("./tts-neural.ts", import.meta.url).pathname;
@@ -252,13 +288,13 @@ process.stdout.write("200");
   } finally {
     process.env.PATH = originalPath;
   }
-  const invocation = JSON.parse(readFileSync(report, "utf8"));
+  const invocation = readReport(report);
   assert.equal(invocation.mode, 0o600);
   assert.match(
-    invocation.config,
+    invocation.config ?? "",
     /proxy = "http:\/\/proxy-user:proxy-password@127\.0\.0\.1:19081"/,
   );
-  assert.match(invocation.config, /Bearer fake-key/);
+  assert.match(invocation.config ?? "", /Bearer fake-key/);
   assert.equal(invocation.args.includes(proxy), false);
   assert.equal(invocation.args.includes("-x"), false);
 });

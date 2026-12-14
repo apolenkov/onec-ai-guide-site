@@ -1,5 +1,5 @@
 /** One wav per spoken line through the official local Qwen3-TTS Gradio demo. */
-import { Client, handle_file } from "@gradio/client";
+import * as gradio from "@gradio/client";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import {
   accessSync,
@@ -14,16 +14,67 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { pathToFileURL } from "node:url";
 
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";
 const HOST = "127.0.0.1";
 const DEFAULT_STARTUP_TIMEOUT_MS = 10 * 60 * 1000;
 
+/**
+ * The part of the Gradio JS client this wrapper uses. The typings of @gradio/client do not resolve under
+ * NodeNext (their relative imports have no file extensions), so the shape is declared here and checked at
+ * run time before use.
+ */
+export interface GradioClient {
+  view_api(): Promise<unknown>;
+  predict(endpoint: string, data: unknown[]): Promise<unknown>;
+  close(): void;
+}
+interface GradioModule {
+  Client: { connect(url: string): Promise<unknown> };
+  handle_file: (path: string) => unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function hasMethods(value: unknown, names: readonly string[]): boolean {
+  if (typeof value !== "function" && !isRecord(value)) return false;
+  return names.every((name) => typeof Reflect.get(value, name) === "function");
+}
+
+function isGradioModule(value: unknown): value is GradioModule {
+  return (
+    hasMethods(value, ["handle_file"]) &&
+    isRecord(value) &&
+    hasMethods(value.Client, ["connect"])
+  );
+}
+
+export function isGradioClient(value: unknown): value is GradioClient {
+  return hasMethods(value, ["view_api", "predict", "close"]);
+}
+
+function gradioModule(): GradioModule {
+  const loaded: unknown = gradio;
+  if (!isGradioModule(loaded))
+    throw new Error("@gradio/client has no Client.connect or handle_file");
+  return loaded;
+}
+
+async function connectGradio(url: string): Promise<GradioClient> {
+  const client = await gradioModule().Client.connect(url);
+  if (!isGradioClient(client))
+    throw new Error(
+      "@gradio/client returned a client without view_api, predict or close",
+    );
+  return client;
+}
+
 export interface QwenBackend {
-  client: Client;
+  client: GradioClient;
   process: ChildProcess;
   url: string;
   stderr: () => string;
@@ -198,7 +249,7 @@ export async function startQwenBackend(
           signal: AbortSignal.timeout(1000),
         });
         if (response.ok) {
-          const client = await Client.connect(url);
+          const client = await connectGradio(url);
           return { client, process: child, url, stderr: () => output };
         }
       } catch {
@@ -217,7 +268,7 @@ export async function startQwenBackend(
 
 export async function stopQwenBackend(backend: {
   process: ChildProcess;
-  client?: Client;
+  client?: GradioClient;
 }): Promise<void> {
   backend.client?.close();
   const child = backend.process;
@@ -251,7 +302,10 @@ function usage(): never {
   process.exit(1);
 }
 
-function endpointName(namedEndpoints: Record<string, unknown>): string {
+/** The voice-clone endpoint named in the answer of `view_api()`. */
+export function endpointName(api: unknown): string {
+  const namedEndpoints =
+    isRecord(api) && isRecord(api.named_endpoints) ? api.named_endpoints : {};
   const endpoint = Object.keys(namedEndpoints).find(
     (name) => name.replace(/^\//u, "") === "run_voice_clone",
   );
@@ -366,11 +420,26 @@ export function splitSentences(line: string): string[] {
     .filter(Boolean);
 }
 
-async function run(args: string[]): Promise<void> {
+/** The audio file of a prediction: the first item of its `data`. */
+export function predictionAudio(prediction: unknown): unknown {
+  if (!isRecord(prediction) || !Array.isArray(prediction.data))
+    return undefined;
+  const data: unknown[] = prediction.data;
+  return data[0];
+}
+
+async function main(args: string[]): Promise<void> {
   const dryRun = args.includes("--dry-run");
   const positional = args.filter((argument) => argument !== "--dry-run");
-  if (positional.length !== 4) usage();
-  const [out, spoken, referenceWav, referenceTextPath] = positional;
+  const [out, spoken, referenceWav, referenceTextPath, ...extra] = positional;
+  if (
+    out === undefined ||
+    spoken === undefined ||
+    referenceWav === undefined ||
+    referenceTextPath === undefined ||
+    extra.length > 0
+  )
+    usage();
   const lines = readLines(spoken);
   console.log(`${lines.length} lines; local Qwen voice-clone backend`);
   if (dryRun || lines.length === 0) return;
@@ -380,8 +449,8 @@ async function run(args: string[]): Promise<void> {
   mkdirSync(output, { recursive: true });
   const backend = await startQwenBackend();
   try {
-    const api = await backend.client.view_api();
-    const endpoint = endpointName(api.named_endpoints);
+    const endpoint = endpointName(await backend.client.view_api());
+    const { handle_file } = gradioModule();
     for (const [index, line] of lines.entries()) {
       const sentences = splitSentences(line);
       const temporaryDirectory = await import("node:fs/promises").then(
@@ -397,28 +466,27 @@ async function run(args: string[]): Promise<void> {
             sentence,
             "Russian",
           ]);
-          const audio = Array.isArray(prediction.data)
-            ? prediction.data[0]
-            : undefined;
-          const wav = await outputWav(audio, backend.url);
+          const wav = await outputWav(predictionAudio(prediction), backend.url);
           if (wav.length < 44)
             throw new Error(
               `Qwen TTS returned a short WAV for line ${index + 1}, segment ${segment + 1}`,
             );
-          segmentFiles.push(
-            join(
-              temporaryDirectory,
-              `segment-${String(segment + 1).padStart(2, "0")}.wav`,
-            ),
+          const segmentFile = join(
+            temporaryDirectory,
+            `segment-${String(segment + 1).padStart(2, "0")}.wav`,
           );
-          writeFileSync(segmentFiles.at(-1)!, wav);
+          segmentFiles.push(segmentFile);
+          writeFileSync(segmentFile, wav);
         }
         const name = `${String(index + 1).padStart(2, "0")}.wav`;
         const temporaryFile = join(temporaryDirectory, basename(name));
+        const [firstSegment] = segmentFiles;
+        if (!firstSegment)
+          throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
         combineSegments(
           segmentFiles,
           temporaryFile,
-          sampleRate(readFileSync(segmentFiles[0]!)),
+          sampleRate(readFileSync(firstSegment)),
         );
         renameSync(temporaryFile, join(output, name));
         console.log(
@@ -433,11 +501,8 @@ async function run(args: string[]): Promise<void> {
   }
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
-) {
-  run(process.argv.slice(2)).catch((error: unknown) => {
+if (import.meta.main) {
+  main(process.argv.slice(2)).catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   });
