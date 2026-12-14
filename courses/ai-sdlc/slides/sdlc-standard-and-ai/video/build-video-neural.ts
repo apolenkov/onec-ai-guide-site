@@ -28,6 +28,12 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+import {
+  childEnv,
+  duration as durationIn,
+  fail,
+  run as runIn,
+} from "../../../../../tools/media.ts";
 import { writePrintPage } from "../../build.ts";
 import { valueOr } from "../../env.ts";
 
@@ -81,32 +87,12 @@ export const ttsChoice = (value: string | undefined): string | undefined =>
 /** Exit code of a call without a known TTS (EX_USAGE). */
 const USAGE = 64;
 
-/** The environment of the programs that run: ours, with a UTF-8 locale so that ffmpeg reads the file names. */
-const childEnv = (): NodeJS.ProcessEnv => ({ ...process.env, LC_ALL: "en_US.UTF-8" });
-
 const run = (command: string, args: string[]): void => {
-  execFileSync(command, args, { cwd: HERE, stdio: "inherit", env: childEnv() });
+  runIn(command, args, HERE);
 };
-const output = (command: string, args: string[]): string =>
-  execFileSync(command, args, { cwd: HERE, encoding: "utf8", env: childEnv() });
 const lines = (file: string): string[] =>
   readFileSync(join(HERE, file), "utf8").split("\n").filter(Boolean);
-function fail(message: string, code = 1): never {
-  console.error(message);
-  return process.exit(code);
-}
-const duration = (file: string): number =>
-  Number(
-    output("ffprobe", [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "csv=p=0",
-      file,
-    ]).trim(),
-  );
+const duration = (file: string): number => durationIn(file, HERE);
 
 /** The scene numbers 1 to N. */
 const sceneNumbers = (): number[] => Array.from({ length: N }, (_scene, index) => index + 1);
