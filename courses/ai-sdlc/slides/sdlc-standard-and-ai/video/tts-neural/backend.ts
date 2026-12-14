@@ -176,17 +176,40 @@ interface Launch {
   startupTimeoutMs: number;
   /** Resolves with the error if the child could not be started; never rejects. */
   failed: Promise<Error>;
-  /** The last 8000 characters the child printed to stderr; an unreadable stream gives an empty text. */
+  /** The last 8000 characters the child printed to stderr: until its stream ends, or until `stopReading` fires. */
   stderr: Promise<string>;
+  /** Fires to end the reading of stderr with the text read so far, when the stream is held open. */
+  stopReading: AbortController;
 }
 
-/** The last 8000 characters of the child's stderr, once the stream ends; the stream is read all the time. */
-function stderrTail(child: ChildProcess): Promise<string> {
+/** Reads the chunks until the stream ends or fails, or `stop` fires; gives the last 8000 characters read. */
+async function readTail(
+  chunks: AsyncIterator<unknown>,
+  stop: Promise<null>,
+  tail = "",
+): Promise<string> {
+  const step: IteratorResult<unknown> | null = await Promise.race([chunks.next(), stop]).catch(
+    () => null,
+  );
+  if (step === null || step.done) return tail;
+  return readTail(chunks, stop, (tail + String(step.value)).slice(-8000));
+}
+
+/** The last 8000 characters of the child's stderr; the stream is read all the time so the child never blocks. */
+function stderrTail(child: ChildProcess, stopReading: AbortSignal): Promise<string> {
   const stream = child.stderr;
   if (!stream) return Promise.resolve("");
-  return stream
-    .reduce((tail: string, chunk: Buffer) => (tail + chunk.toString()).slice(-8000), "")
-    .catch(() => "");
+  return readTail(
+    stream[Symbol.asyncIterator](),
+    once(stopReading, "abort").then(() => null),
+  );
+}
+
+/** Ends the reading of stderr and releases the pipe, so a process holding it open cannot hold this one. */
+function cutOutput(launch: Launch): Promise<string> {
+  launch.stopReading.abort();
+  launch.child.stderr?.destroy();
+  return launch.stderr;
 }
 
 /** The error of a start that has already failed; undefined while it has not. */
@@ -198,7 +221,10 @@ function startError(failed: Promise<Error>): Promise<Error | undefined> {
 async function abortStart(launch: Launch, reason: string, withOutput: boolean): Promise<never> {
   await stopQwenBackend({ process: launch.child });
   const output = withOutput
-    ? await Promise.race([launch.stderr, delay(OUTPUT_WAIT_MS, "", { ref: false })])
+    ? await Promise.race([
+        launch.stderr,
+        delay(OUTPUT_WAIT_MS, undefined, { ref: false }).then(() => cutOutput(launch)),
+      ])
     : "";
   throw new Error(reason + errorTail(output));
 }
@@ -246,7 +272,9 @@ export async function startQwenBackend(options: BackendOptions = {}): Promise<Qw
   const failed = once(child, "error").then(([error]: unknown[]) =>
     error instanceof Error ? error : new Error(String(error)),
   );
-  const launch = { child, url, startupTimeoutMs, failed, stderr: stderrTail(child) };
+  const stopReading = new AbortController();
+  const stderr = stderrTail(child, stopReading.signal);
+  const launch = { child, url, startupTimeoutMs, failed, stderr, stopReading };
   const client = await awaitServer(launch, Date.now());
   return { client, process: child, url };
 }

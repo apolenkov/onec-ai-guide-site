@@ -55,17 +55,23 @@ after(() => {
   rmSync(temporary, { recursive: true, force: true });
 });
 
-function syntheticCli(mode: "ready" | "error" | "timeout") {
+function syntheticCli(mode: "ready" | "error" | "timeout" | "held") {
   const file = join(temporary, `synthetic-${mode}.mjs`);
   const report = join(temporary, `${mode}.json`);
   const source = `#!/usr/bin/env node
 import { createServer } from "node:http";
 import { writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
 const args = process.argv.slice(2);
 const ip = args[args.indexOf("--ip") + 1];
 const port = Number(args[args.indexOf("--port") + 1]);
 writeFileSync(${JSON.stringify(report)}, JSON.stringify({ args, ip, port, offline: process.env.HF_HUB_OFFLINE, transformersOffline: process.env.TRANSFORMERS_OFFLINE }));
 if (${JSON.stringify(mode)} === "error") { console.error("synthetic startup failure"); process.exit(23); }
+if (${JSON.stringify(mode)} === "held") {
+  console.error("synthetic weights missing");
+  spawn(process.execPath, ["-e", "setTimeout(() => {}, 5000)"], { stdio: ["ignore", "ignore", "inherit"], detached: true }).unref();
+  process.exit(23);
+}
 if (${JSON.stringify(mode)} === "ready") {
   createServer((req, res) => {
     if (req.url === "/config") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ root: "http://127.0.0.1:" + port, dependencies: [], version: "6.17.0", protocol: "sse_v3" })); return; }
@@ -223,6 +229,18 @@ test("reports a CLI startup error and times out a non-listening child cleanly", 
   const invocation = readReport(timeoutCli.report);
   assert.equal(invocation.ip, "127.0.0.1");
 });
+
+test(
+  "keeps what a failed CLI printed when a child process still holds its stderr open",
+  { timeout: 20_000 },
+  async () => {
+    const cli = syntheticCli("held");
+    await assert.rejects(
+      startQwenBackend({ cli: cli.file, startupTimeoutMs: 10_000 }),
+      /exited before its local server was ready.*synthetic weights missing/s,
+    );
+  },
+);
 
 test("a startup limit that is NaN or 0 ends the wait at once", { timeout: 20_000 }, async () => {
   const cli = syntheticCli("timeout");
