@@ -8,7 +8,7 @@
 
 | Источник | Где | Статус 06.12.2026 |
 | --- | --- | --- |
-| [Открытое издание библиотеки](https://apolenkov.github.io/onec-ai-guide/) | 00 | открыт |
+| [Открытое издание библиотеки](https://apolenkov.github.io/onec-ai-guide/) | README | открыт |
 | [Открытое издание: опыт команд](https://apolenkov.github.io/onec-ai-guide/practice.html#experience) | 01 | открыт |
 | [Хранилище: версии](https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/devtools/i8102289.htm) | 01, 03, 04 | открыт |
 | [Руководство администратора 8.3.27: пакетный режим, /DumpConfigToFiles](https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/) | 01, 03, 04 | открыт |
@@ -52,7 +52,7 @@
 | [1С:Напарник, страница ИТС: серверы 1С в России (заявление 1С)](https://v8.1c.ru/its/services/1s-naparnik/) | 06 | открыт |
 | [1С:Напарник, соглашение: п. 8-10 (что передается, серверы, лицензия)](https://code.1c.ai/user_agreement/) | 06, 08 | открыт |
 | [1С:Напарник, справка: серверы 1С, нужен Интернет](https://code.1c.ai/support/) | 06 | открыт |
-| [Письмо 1С № 35186: API Напарника, тарифы Базовый, Проф и Корп, EDT до 01.02.2027](https://1c.ru/news/info.jsp?id=35186) | 06, 08, README | открыт |
+| [Письмо 1С № 35186: API Напарника, тарифы Базовый, Проф и Корп, EDT до 01.02.2027](https://1c.ru/news/info.jsp?id=35186) | 09 | открыт |
 | [1С:Напарник: публичный API](https://code.1c.ai/public-api/) | 06 | открыт |
 | [Cloud.ru Foundation Models: условия услуги, п.1.8](https://cloud.ru/documents/contracts/terms-of-service/evolution/foundation-models/description-foundation-models) | 06 | открыт |
 | [Cloud.ru Foundation Models: документация, логи](https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models) | 06 | открыт |
@@ -77,8 +77,8 @@
 | [GigaChat: пользовательское соглашение портала, п.3.1 и п.4.5.6](https://developers.sber.ru/docs/ru/policies/gigachat/agreement) | 06 | открыт |
 | [NIST AI 600-1: текст PDF](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) | 06 | открыт |
 | [NIST SP 800-218 (SSDF v1.1)](https://csrc.nist.gov/pubs/sp/800/218/final) | 06 | открыт |
-| [METR 2026: обновление замера](https://metr.org/blog/2026-02-24-uplift-update/) | 06, 07, 08 | открыт |
-| [METR 2025: замер с опытными разработчиками](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) | 08 | открыт |
+| [METR 2026: обновление замера](https://metr.org/blog/2026-02-24-uplift-update/) | 06, 07 | открыт |
+| [METR 2025: замер с опытными разработчиками](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) | 06 | открыт |
 
 ## Что подтвердить не удалось
 
