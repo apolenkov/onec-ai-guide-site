@@ -261,7 +261,7 @@ function postThroughFakeCurl(proxy: string): string {
   writeFileSync(
     runner,
     `import { post } from ${JSON.stringify(module)};
-process.stdout.write(post("https://example.invalid/endpoint", { Authorization: "Bearer fake-key" }, "{}", ${JSON.stringify(proxy)}).toString());
+process.stdout.write(post({ url: "https://example.invalid/endpoint", headers: { Authorization: "Bearer fake-key" }, body: "{}", proxy: ${JSON.stringify(proxy)} }).toString());
 `,
   );
   const result = spawnSync(process.execPath, [runner], {
