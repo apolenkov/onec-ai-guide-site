@@ -297,7 +297,7 @@ function readLines(file: string): string[] {
 
 function usage(): never {
   console.error(
-    "Usage: node tts-neural.ts OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]",
+    "Usage: npm run tts:onec -- OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]",
   );
   process.exit(1);
 }

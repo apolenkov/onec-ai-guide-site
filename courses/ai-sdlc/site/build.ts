@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Builds the public site: node courses/ai-sdlc/site/build.ts <empty-output-directory>
 // Layers: build-config (data) → chapter-pages, landing, chapter-links (pure) → this file (files) → main().
 
 import fs from "node:fs/promises";
@@ -120,9 +119,6 @@ async function copyFiles(root: string, directory: string): Promise<void> {
 async function main(): Promise<void> {
   const outputRoot = process.argv[2];
   if (!outputRoot) {
-    console.error(
-      "Usage: node courses/ai-sdlc/site/build.ts <empty-output-directory>",
-    );
     process.exit(2);
   }
   const directory = path.resolve(outputRoot);

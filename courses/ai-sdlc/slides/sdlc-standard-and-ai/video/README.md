@@ -17,9 +17,11 @@ local `~/.local/share/tts-qwen3` environment. The wrapper does not install Pytho
 packages or fetch model weights by default. It resolves a cached Hugging Face
 snapshot and passes its local path to the CLI. Use `TTS_NEURAL_CLI` to point at a
 compatible `qwen-tts-demo` executable and `QWEN_TTS_MODEL` / `TTS_DEVICE` to
-select a checkpoint and device. From this folder, run `node tts-neural.ts OUTDIR talk-spoken.txt
-voice/female-ref.wav voice/female-ref.txt --dry-run` to inspect line count
-without starting inference.
+select a checkpoint and device. From the workspace root, run `npm run tts:onec -- OUTDIR
+courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt
+courses/ai-sdlc/slides/sdlc-standard-and-ai/video/voice/female-ref.wav
+courses/ai-sdlc/slides/sdlc-standard-and-ai/video/voice/female-ref.txt --dry-run`
+to inspect line count without starting inference.
 
 Each non-empty spoken line becomes one WAV. The wrapper splits at sentence
 boundaries and inserts 0.3 seconds of silence between sentence audio.
@@ -27,6 +29,6 @@ boundaries and inserts 0.3 seconds of silence between sentence audio.
 The official Gradio `run_voice_clone` callback does not expose a random seed
 parameter, so the wrapper sets none: repeated inference can produce different audio.
 
-The subprocess tests (`node --test courses/ai-sdlc/slides/sdlc-standard-and-ai/video/tts-neural.check.ts` from
-the root; they need ffmpeg) use a synthetic loopback CLI; they neither fetch weights nor send audio off-device.
+The subprocess tests (`npm run test:onec-builds` from
+the root, together with the briefing build test; they need ffmpeg) use a synthetic loopback CLI; they neither fetch weights nor send audio off-device.
 The parsing tests in `tts-neural.test.ts` run with `npm test`.

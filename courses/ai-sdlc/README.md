@@ -157,6 +157,7 @@ courses/ai-sdlc/
 | --- | --- | --- |
 | Колода в PDF и PNG | `npm run deck:onec -- <папка колоды>` | `slides/<колода>/deck.pdf`, `slide-NN.png` |
 | Проверка ссылок в PDF | `npm run check-links:onec -- [--http] <путь к deck.pdf>` | отчёт в консоли |
+| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md` | склеенный текст главы в консоли |
 
 
 Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.

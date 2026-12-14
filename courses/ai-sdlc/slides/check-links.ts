@@ -3,7 +3,7 @@
  * Lists every link URI in a built deck PDF and fails if there are none or any points to a private
  * repository or a local file. With --http also checks that each page answers 200 without login.
  *
- *   node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>
+ *   npm run check-links:onec -- [--http] <deck.pdf>
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -86,9 +86,7 @@ async function pageStatus(uri: string): Promise<string> {
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   if (!options) {
-    console.error(
-      "Usage: node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>",
-    );
+    console.error("Usage: npm run check-links:onec -- [--http] <deck.pdf>");
     process.exit(2);
   }
   const uris = pdfUris(readFileSync(resolve(options.pdf)));

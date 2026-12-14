@@ -7,7 +7,7 @@
 // places stops the build, and so does a reference link of the first file that GitHub,
 // showing the file alone, would not resolve as the joined chapter does.
 // Inspect the joined text directly:
-//   node courses/ai-sdlc/site/chapter-source.ts docs/<chapter>.md
+//   npm run chapter:onec -- docs/<chapter>.md
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -119,9 +119,7 @@ export async function readChapter(
 async function main(): Promise<void> {
   const [source] = process.argv.slice(2);
   if (!source) {
-    console.error(
-      "Usage: node courses/ai-sdlc/site/chapter-source.ts docs/<chapter>.md",
-    );
+    console.error("Usage: npm run chapter:onec -- docs/<chapter>.md");
     process.exit(2);
   }
   process.stdout.write(

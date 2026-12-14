@@ -3,9 +3,9 @@
 // Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tools/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
 // so unchanged lines cost nothing; from the workspace root
-// `node tools/tts-deepgram.ts x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
+// `npm run tts:deepgram -- x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
 // A changed talk text goes to Deepgram or ElevenLabs only after a new yes from the owner.
-// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (courses/ai-sdlc/slides/build.ts or the release)
+// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (`npm run deck:onec` or the release)
 // instead of rendering them here.
 // TTS=elevenlabs uses tools/tts-elevenlabs.ts, voice VOICE_ID, default Alan. The account has no
 // paid plan, so that audio is not licensed for work videos.
