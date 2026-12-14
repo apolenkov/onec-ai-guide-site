@@ -28,6 +28,7 @@ function parseXml(xml: string): unknown {
 
 /** One `section.slide` of the HTML: its text, the text of its note, and the links in it. */
 interface Slide {
+  opening: boolean;
   text: string[];
   note: string[];
   links: string[];
@@ -62,6 +63,7 @@ function slideOf(section: HtmlElement): Slide {
     [section],
   );
   return {
+    opening: classNames(section).includes("opening"),
     text: all.filter((piece) => !piece.note).map((piece) => piece.text),
     note: all.filter((piece) => piece.note).map((piece) => piece.text),
     links: links.map((link) => link.attribs.href ?? ""),
@@ -154,6 +156,24 @@ test("builds one editable PowerPoint slide for each HTML section in source order
       const actualText = collectTagValues(parsedSlide, "a:t").map(xmlText).join(" ");
       assertInOrder(words(source.text.join(" ")), words(actualText), index + 1);
       assertInOrder(words(source.note.join(" ")), words(actualText), index + 1);
+    }),
+  );
+});
+
+test("each slide takes its background from its layout: dark for the opening slide, white for the others", async () => {
+  await Promise.all(
+    sourceSlides.map(async (source, index) => {
+      const number = index + 1;
+      assert.ok(
+        !(await part(`ppt/slides/slide${number}.xml`)).includes("<p:bg>"),
+        `slide ${number}`,
+      );
+      const rels = await part(`ppt/slides/_rels/slide${number}.xml.rels`);
+      const layout = /Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/.exec(rels)?.[1];
+      assert.ok(layout, `slide ${number} has no layout`);
+      const xml = await part(`ppt/slideLayouts/${layout}`);
+      const colour = /<p:bg>.*?srgbClr val="(\w+)"/s.exec(xml)?.[1];
+      assert.equal(colour, source.opening ? "173B30" : "FFFFFF", `slide ${number} background`);
     }),
   );
 });

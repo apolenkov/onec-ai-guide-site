@@ -14,7 +14,7 @@ import type {
   TextProps,
   TextPropsOptions,
 } from "../pptxgen.ts";
-import { PptxGenJS } from "../pptxgen.ts";
+import { describeDeck, PptxGenJS } from "../pptxgen.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
@@ -308,11 +308,18 @@ function addNote(slide: Slide, section: HtmlElement): void {
   });
 }
 
+/** The slide masters that carry the background: dark for the opening slide, paper for the others. */
+const MASTERS = { opening: "Opening", content: "Content" };
+
+function defineMasters(deck: Presentation): void {
+  deck.defineSlideMaster({ title: MASTERS.opening, background: { color: COLORS.forest } });
+  deck.defineSlideMaster({ title: MASTERS.content, background: { color: COLORS.paper } });
+}
+
 function addSlide(deck: Presentation, section: HtmlElement): void {
   const title = slideTitle(section);
   const opening = hasClass(section, "opening");
-  const slide = deck.addSlide();
-  slide.background = { color: opening ? COLORS.forest : COLORS.paper };
+  const slide = deck.addSlide({ masterName: opening ? MASTERS.opening : MASTERS.content });
   addTitle(slide, title, opening);
   addBody(slide, section, title);
   addNote(slide, section);
@@ -330,10 +337,13 @@ function createDeck(html: string): Presentation {
   if (!title) throw new Error(`No <title> in ${briefingPath}`);
 
   const deck = new PptxGenJS();
-  deck.layout = "LAYOUT_WIDE";
-  deck.author = "Исследование ИИ и SDLC для команд 1С";
-  deck.subject = "Презентация для директора по разработке 1С";
-  deck.title = DomUtils.textContent(title);
+  defineMasters(deck);
+  describeDeck(deck, {
+    layout: "LAYOUT_WIDE",
+    author: "Исследование ИИ и SDLC для команд 1С",
+    subject: "Презентация для директора по разработке 1С",
+    title: DomUtils.textContent(title),
+  });
   sections.forEach((section) => {
     addSlide(deck, section);
   });
