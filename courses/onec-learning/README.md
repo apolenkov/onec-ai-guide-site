@@ -1,7 +1,6 @@
 # Обучение 1С: онбординг и колода
 
-Личное обучение 1С: с нуля до чтения рабочих проектов. Материалы перенесены из репозитория
-`onec-learning` с историей; выгрузки колоды лежат в [релизе archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12).
+Личное обучение 1С: с нуля до чтения рабочих проектов. Выгрузки колоды лежат в [релизе archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12).
 
 | Что внутри | Где |
 | --- | --- |
