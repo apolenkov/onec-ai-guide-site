@@ -25,15 +25,10 @@ voice/female-ref.wav voice/female-ref.txt --dry-run` to inspect line count
 without starting inference.
 
 Each non-empty spoken line becomes one WAV. The wrapper splits at sentence
-boundaries and inserts 0.3 seconds of silence between sentence audio, matching
-the former script.
+boundaries and inserts 0.3 seconds of silence between sentence audio.
 
 The official Gradio `run_voice_clone` callback does not expose a random seed
-parameter. The previous Python script set `torch.manual_seed(1000 + line * 10 + segment)`
-for each sentence. Repeated inference with this interface can produce different
-audio.
+parameter, so the wrapper sets none: repeated inference can produce different audio.
 
-One offline inference smoke test generated a short synthetic line from the
-synthetic reference and produced a 2.16-second, mono 24 kHz WAV. The subprocess
-tests use a synthetic loopback CLI; they neither fetch weights nor send audio
+The subprocess tests (`npm test` in this folder) use a synthetic loopback CLI; they neither fetch weights nor send audio
 off-device.

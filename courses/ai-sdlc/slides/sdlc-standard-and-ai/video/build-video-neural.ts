@@ -1,16 +1,13 @@
 #!/usr/bin/env node
 // Builds talk-1c.mp4 from the slides of ../index.html and talk-spoken.txt.
-// Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tts-deepgram.ts, voice VOICE,
-// default flux-vladimir-ru, chosen by the owner on 07.12; key from the macOS keychain, requests carry
-// mip_opt_out=true). Answers are cached, so unchanged lines cost nothing;
-// `node tts-deepgram.ts x talk-spoken.txt --dry-run` shows the cost first.
-// On 07.12 the owner answered "давай" (relayed by the coordinator session) to the question about sending the
-// ACME and 1C talk texts to Deepgram for voiceover, as before to ElevenLabs. The yes covers these talk texts.
-// The 1C talk text changed on 07.12 after that yes (15 slides); on 08.12 the owner agreed to send the new text.
-// A later change of the talk text needs a new yes before a Deepgram run.
-// SLIDES_DIR=<folder with slide-01.png ... slide-15.png> takes ready slides (courses/ai-sdlc/slides/build.sh or the release)
+// Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tools/tts-deepgram.ts, voice VOICE,
+// default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
+// so unchanged lines cost nothing; `node ../../../../../tools/tts-deepgram.ts x talk-spoken.txt --dry-run`
+// shows the cost first.
+// A changed talk text goes to Deepgram or ElevenLabs only after a new yes from the owner.
+// SLIDES_DIR=<folder with slide-01.png ... slide-15.png> takes ready slides (courses/ai-sdlc/slides/build.ts or the release)
 // instead of rendering them here.
-// TTS=elevenlabs keeps the previous voice (tts-elevenlabs.ts, voice VOICE_ID, default Alan). The account has no
+// TTS=elevenlabs uses tools/tts-elevenlabs.ts, voice VOICE_ID, default Alan. The account has no
 // paid plan, so that audio is not licensed for work videos.
 // TTS=qwen runs the official local Qwen3-TTS Gradio demo via tts-neural.ts.
 // Its CLI/weights are installed in the local ~/.local/share/tts-qwen3 environment;
@@ -44,10 +41,11 @@ const fail = (message: string): never => {
 const duration = (file: string): number =>
   Number(output("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).trim());
 
+const TOOLS = resolve(import.meta.dirname, "../../../../../tools");
 const tts: string = process.env.TTS || "deepgram";
 const voices: Record<string, () => string[]> = {
-  deepgram: () => ["tts-deepgram.ts", `${W}/a`, "talk-spoken.txt", process.env.VOICE || "flux-vladimir-ru"],
-  elevenlabs: () => ["tts-elevenlabs.ts", `${W}/a`, "talk-spoken.txt", process.env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB"],
+  deepgram: () => [TOOLS + "/tts-deepgram.ts", `${W}/a`, "talk-spoken.txt", process.env.VOICE || "flux-vladimir-ru"],
+  elevenlabs: () => [TOOLS + "/tts-elevenlabs.ts", `${W}/a`, "talk-spoken.txt", process.env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB"],
   qwen: () => ["tts-neural.ts", `${W}/a`, "talk-spoken.txt", sample, "voice/female-ref.txt"],
 };
 

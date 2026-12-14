@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Parser } from 'htmlparser2';
 import { XMLParser } from 'fast-xml-parser';
 import JSZip from 'jszip';
+import { fillData } from '../data-tokens.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const inputPath = resolve(root, 'briefing.html');
@@ -87,7 +88,7 @@ let archive: JSZip;
 let sourceSlides: Slide[];
 
 before(async () => {
-  sourceSlides = parseSlides(readFileSync(inputPath, 'utf8'));
+  sourceSlides = parseSlides(fillData(readFileSync(inputPath, 'utf8')));
   const result = spawnSync(process.execPath, ['--experimental-strip-types', 'build-briefing-pptx.ts'], {
     cwd: root,
     encoding: 'utf8',

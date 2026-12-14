@@ -6,6 +6,8 @@ slides/*/slide-*.png
 slides/*/video/*.mp4
 slides/ai-in-1c-development/qr-site.png
 slides/training/briefing.pptx
+slides/*/print.html
+slides/sdlc-standard-and-ai/video/voice/female-ref.wav
 node_modules/
 .DS_Store
 .env*
