@@ -129,7 +129,7 @@ function captureSlides(workDir: string): void {
   try {
     sceneNumbers().forEach((i) => {
       const slide = `${workDir}/slides/slide-${pad(i)}.png`;
-      const args = chromeArguments(workDir, slide, `file://${printPage}#${i}`);
+      const args = chromeArguments(workDir, slide, `file://${printPage}#${String(i)}`);
       execFileSync(chrome, args, { cwd: HERE, stdio: "ignore", env: childEnv() });
     });
   } finally {
@@ -201,9 +201,9 @@ function main(): void {
   const tts =
     ttsChoice(process.env.TTS) ??
     fail("TTS must be set: TTS=deepgram (paid, see the top of this file) or TTS=qwen", USAGE);
-  const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${process.pid}`;
+  const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${String(process.pid)}`;
   mkdirSync(workDir, { recursive: true });
-  if (lines(SPOKEN).length !== N) fail(`need ${N} spoken lines`);
+  if (lines(SPOKEN).length !== N) fail(`need ${String(N)} spoken lines`);
   prepareSlides(workDir);
   const voice = voiceArguments(tts, workDir, process.env) ?? fail("TTS must be deepgram or qwen");
   if (tts === "qwen") checkQwenSample();

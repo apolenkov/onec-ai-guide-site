@@ -61,7 +61,7 @@ export function addHeadingIds(tokens: Token[]): Token[] {
     const slug = at(slugs, index);
     if (!slug) return token;
     const occurrence = slugs.slice(0, index).filter((earlier) => earlier === slug).length + 1;
-    return withAttrs(token, [["id", occurrence === 1 ? slug : `${slug}-${occurrence}`]]);
+    return withAttrs(token, [["id", occurrence === 1 ? slug : `${slug}-${String(occurrence)}`]]);
   });
 }
 

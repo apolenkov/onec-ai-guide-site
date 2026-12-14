@@ -92,7 +92,7 @@ async function startStandIn() {
   assert.ok(address && typeof address === "object");
   return {
     server,
-    base: `http://127.0.0.1:${address.port}`,
+    base: `http://127.0.0.1:${String(address.port)}`,
     requested: () => handler.mock.calls.map((call) => call.arguments[0].url),
   };
 }

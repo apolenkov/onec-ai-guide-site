@@ -23,7 +23,7 @@ const noteText = byId("noteText", HTMLElement);
 
 function noteOf(index: number): SlideNote {
   const note = slideNotes[index];
-  if (!note) throw new Error(`no notes for slide ${index + 1}`);
+  if (!note) throw new Error(`no notes for slide ${String(index + 1)}`);
   return note;
 }
 
@@ -51,7 +51,7 @@ function slideHeader(index: number): HTMLElement {
   const chapter = document.createElement("span");
   chapter.append(chapterTitle(index));
   const folio = document.createElement("span");
-  folio.append(String(index + 1).padStart(2, "0") + " / " + slides.length);
+  folio.append(String(index + 1).padStart(2, "0") + " / " + String(slides.length));
   running.append(chapter, folio);
   return running;
 }
@@ -78,7 +78,7 @@ function syncSlide(): void {
   slides.forEach((slide, index) => slide.classList.toggle("active", current === index));
   prev.toggleAttribute("disabled", current === 0);
   next.toggleAttribute("disabled", current === slides.length - 1);
-  counter.replaceChildren(current + 1 + " / " + slides.length);
+  counter.replaceChildren(String(current + 1) + " / " + String(slides.length));
   if (notes.open) notes.close();
 }
 
@@ -98,7 +98,7 @@ function openNotes(): void {
   const note = noteOf(current);
   const title = document.createElement("h2");
   title.setAttribute("id", "note-title");
-  title.append("Заметки к слайду " + (current + 1));
+  title.append("Заметки к слайду " + String(current + 1));
   const paragraph = document.createElement("p");
   paragraph.append(note.text);
   const list = document.createElement("ul");

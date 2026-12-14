@@ -8,9 +8,9 @@ import { inSequence } from "./sequence.ts";
 test("задачи идут по одной в порядке списка, результаты в том же порядке", async () => {
   const log = mock.fn((event: string) => event);
   const results = await inSequence([30, 1, 10], async (pause, index) => {
-    log(`start ${index}`);
+    log(`start ${String(index)}`);
     await delay(pause);
-    log(`end ${index}`);
+    log(`end ${String(index)}`);
     return pause;
   });
   assert.deepEqual(results, [30, 1, 10]);
