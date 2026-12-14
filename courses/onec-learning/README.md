@@ -24,5 +24,7 @@ courses/onec-learning/
 стрелки листают слайды, кнопка «Заметки и источники» показывает пояснение к текущему слайду.
 Листание здесь своё, не общий [tools/deck.browser.ts](../../tools/deck.browser.ts): адрес слайда — его `id`, есть кнопки и счётчик,
 пока открыто окно заметок, клавиши не листают; клик по слайду и Пробел не листают совсем.
-PDF колоды лежит в релизе
-[archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12).
+Сборки PDF в рабочей области нет: печатная вёрстка (`@page`, подвал источников) лежит в [slides/deck.css](slides/deck.css),
+PDF получают печатью страницы из Chrome вручную. Готовый PDF от 12.12.2026 лежит только в релизе
+[archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12);
+он не пересобирается при правке колоды.
