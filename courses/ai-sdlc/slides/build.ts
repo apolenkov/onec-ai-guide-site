@@ -4,10 +4,11 @@
  *
  *   node courses/ai-sdlc/slides/build.ts <deck folder name>
  *
- * Numbers marked `{{file.key}}` in index.html and in the scripts of the deck folder (slides-N.js) come from
- * courses/ai-sdlc/data/<file>.yaml: the build prints a filled copy, print.html, beside index.html, with
+ * Numbers marked `{{file.key}}` in index.html and in the scripts of the deck folder (slides-N.browser.ts) come
+ * from courses/ai-sdlc/data/<file>.yaml: the build prints a filled copy, print.html, beside index.html, with
  * those scripts inline, so styles, shared scripts and fonts resolve as in the source; the copy is removed
- * after printing and ignored by Git.
+ * after printing and ignored by Git. A shared script the page loads from a file (../deck.js) is written from its
+ * `.browser.ts` source first.
  * Needs Google Chrome (CHROME overrides the path), pdftoppm and pdfinfo; the
  * ai-in-1c-development deck also needs qrencode for the QR code of the site.
  */
@@ -24,6 +25,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { browserOutput, toBrowserJs } from "../../../tools/browser.ts";
 import { fillData } from "./data-tokens.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
@@ -32,15 +34,51 @@ const DEFAULT_CHROME =
 
 /** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
+/** Any script the page loads from a file. */
+const SCRIPT_FILE = /<script src="([^"]+\.js)"><\/script>/g;
 
-/** Writes the filled copy of a deck page, local scripts inline, next to its source and returns its path. */
+/** Browser source of a page script: `slides-2.js` → `slides-2.browser.ts`. */
+export function browserSource(script: string): string {
+  return script.replace(/\.js$/, ".browser.ts");
+}
+
+/** Puts each script of the deck folder inline; `read` returns the browser code of one script name. */
+export function inlineLocalScripts(
+  html: string,
+  read: (script: string) => string,
+): string {
+  return html.replace(
+    LOCAL_SCRIPT,
+    (_tag, src: string) => `<script>${read(src)}</script>`,
+  );
+}
+
+/** The scripts a page still loads from files, as written in `src`. */
+export function scriptFiles(html: string): string[] {
+  return [...html.matchAll(SCRIPT_FILE)].flatMap((match) =>
+    match[1] === undefined ? [] : [match[1]],
+  );
+}
+
+/**
+ * Writes the filled copy of a deck page, local scripts inline, next to its source and returns its path.
+ * Each shared script the copy loads from a file is written from its `.browser.ts` source.
+ */
 export function writePrintPage(deckDir: string): string {
   const page = join(deckDir, "print.html");
-  const source = readFileSync(join(deckDir, "index.html"), "utf8").replace(
-    LOCAL_SCRIPT,
-    (_tag, src: string) =>
-      `<script>${readFileSync(join(deckDir, src), "utf8")}</script>`,
+  const source = inlineLocalScripts(
+    readFileSync(join(deckDir, "index.html"), "utf8"),
+    (src) =>
+      toBrowserJs(readFileSync(join(deckDir, browserSource(src)), "utf8")),
   );
+  for (const src of scriptFiles(source)) {
+    const browser = join(deckDir, browserSource(src));
+    if (existsSync(browser))
+      writeFileSync(
+        browserOutput(browser),
+        toBrowserJs(readFileSync(browser, "utf8")),
+      );
+  }
   writeFileSync(page, fillData(source));
   return page;
 }
@@ -112,7 +150,7 @@ export function buildDeck(deck: string): void {
   console.log(`pages: ${pages ?? "?"}`);
 }
 
-if (import.meta.main) {
+function main(): void {
   const deck = process.argv[2];
   if (!deck) {
     console.error(
@@ -122,3 +160,5 @@ if (import.meta.main) {
   }
   buildDeck(deck);
 }
+
+if (import.meta.main) main();
