@@ -20,17 +20,17 @@
 
   function showPosition(selected: HTMLDetailsElement | null | undefined): void {
     if (!position || !locator) return;
-    locator.hidden = !selected;
+    locator.toggleAttribute("hidden", !selected);
     if (!selected) return;
     const activeLink = document.querySelector(".stage-nav [aria-current='step']");
     const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
     const step = `Этап ${stages.indexOf(selected) + 1} из ${stages.length}`;
-    position.textContent = phase ? `${step} · ${phase}` : step;
+    position.replaceChildren(phase ? `${step} · ${phase}` : step);
   }
 
   function showStage(selected: HTMLDetailsElement | null | undefined): void {
     stages.forEach((stage) => {
-      stage.open = stage === selected;
+      stage.toggleAttribute("open", stage === selected);
     });
     markLinks(selected);
     showPosition(selected);
@@ -58,7 +58,7 @@
       if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? "")) return;
       const url = new URL(link.href);
       url.searchParams.set("stage", stage.id);
-      link.href = url.href;
+      link.setAttribute("href", url.href);
     });
   }
 

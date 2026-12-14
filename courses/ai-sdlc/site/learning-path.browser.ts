@@ -43,25 +43,26 @@
     ancestorsOf(target)
       .filter((ancestor) => ancestor instanceof HTMLDetailsElement)
       .forEach((details) => {
-        details.open = true;
+        details.toggleAttribute("open", true);
       });
   };
 
   const showStep = (target: HTMLElement | null): void => {
     const selected = stepOf(target);
     steps.forEach((step) => {
-      step.hidden = step !== selected;
+      step.toggleAttribute("hidden", step !== selected);
     });
     markLinks(selected);
     const files = document.getElementById("files");
-    if (inDownloads(target) && files instanceof HTMLDetailsElement) files.open = true;
+    if (inDownloads(target) && files instanceof HTMLDetailsElement)
+      files.toggleAttribute("open", true);
     openAncestors(target);
   };
 
   const focusHeading = (): void => {
     const heading = visibleStep().querySelector<HTMLElement>("h2");
     if (!heading) return;
-    heading.tabIndex = -1;
+    heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
   };
 

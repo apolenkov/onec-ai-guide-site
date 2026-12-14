@@ -80,13 +80,13 @@
     const address = selected("lesson-address");
     const action = selected("lesson-action");
     const needsConfirmation = action === "post" && address === "empty" && !response;
-    outcome.dataset.state = needsConfirmation ? "warning" : "success";
-    buttons.hidden = !needsConfirmation;
-    retry.hidden = !response;
+    outcome.setAttribute("data-state", needsConfirmation ? "warning" : "success");
+    buttons.toggleAttribute("hidden", !needsConfirmation);
+    retry.toggleAttribute("hidden", !response);
 
     const text = describe(address, action, response);
-    check.textContent = text.check;
-    result.textContent = text.result;
+    check.replaceChildren(text.check);
+    result.replaceChildren(text.result);
   }
 
   lesson.addEventListener("change", (event) => {
@@ -114,8 +114,8 @@
     confirm.focus();
   });
 
-  fallback.hidden = true;
-  controls.hidden = false;
-  instruction.hidden = false;
+  fallback.toggleAttribute("hidden", true);
+  controls.toggleAttribute("hidden", false);
+  instruction.toggleAttribute("hidden", false);
   updateResult();
 })();
