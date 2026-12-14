@@ -8,20 +8,42 @@
 
 Возможный порядок после выбора использует заявки из обычной очереди. Аналитик уточняет условия приемки, разработчик поручает помощнику часть работы в BSL, второй специалист проверяет изменение, заказчик принимает поведение на тестовой базе. Выпуск и разбор обращений остаются в обычном графике команды. Этот порядок можно ввести в Конфигураторе с хранилищем или в EDT с Git.
 
+## Что внутри
+
+```text
+courses/ai-sdlc/
+|-- brief/
+|   `-- openspec/specs/    требования
+|-- data/                  общие числа слайдов
+|-- docs/                  главы, стандарт, шаблоны
+|-- references/
+|-- site/                  сайт
+`-- slides/
+    |-- ai-in-1c-development/   колода
+    |-- sdlc-standard-and-ai/   колода и видео
+    |-- training/               брифинг
+    |-- build.ts                PDF и PNG
+    |-- check-links.ts          ссылки в PDF
+    |-- data-tokens.ts          числа из data/
+    `-- deck.js                 скрипт колод
+```
+
 ## Колоды и видео
 
 **Видео доклада "Стандарт разработки 1С и ИИ поверх него":** [talk-1c.mp4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849716388). Озвучка: синтезированный голос Deepgram Flux Vladimir.
+
+**Ролик «AI-DLC в 1С»:** 81 с, 1920×1080, по-русски, [MP4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-814215961), sha256 `6e24c3beb134484266ed01ba51b82485f43a2625fe152da7a9e568ffd06a9b63`.
 
 | Колода | Исходник | PDF |
 | --- | --- | --- |
 | Стандарт разработки 1С и ИИ поверх него | [courses/ai-sdlc/slides/sdlc-standard-and-ai](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
 | ИИ в разработке 1С | [courses/ai-sdlc/slides/ai-in-1c-development](slides/ai-in-1c-development/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 
-Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колоды собираются командой `sh courses/ai-sdlc/slides/build.sh <папка>` из корня рабочей области.
+Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колода собирается из корня рабочей области командой `node courses/ai-sdlc/slides/build.ts <папка>`: рядом с `index.html` появятся `deck.pdf` и `slide-NN.png`, в Git они не попадают. Нужны Google Chrome (путь можно задать в `CHROME`), `pdftoppm` и `pdfinfo`, для колоды `ai-in-1c-development` ещё `qrencode`. Числа на слайдах стоят метками `{{cases.…}}` и берутся из [data/cases.json](data/cases.json); `index.html`, открытый напрямую, показывает метки. Ссылки в готовом PDF проверяет `node courses/ai-sdlc/slides/check-links.ts [--http] <путь к deck.pdf>`.
 
 ## Какие результаты уже опубликованы
 
-"Магнит" начал с 5 человек. В фокусе пилота было 52 человека из 11 команд, в первую волну масштабирования подключили еще 29 (слайд 2). На слайде 8 указаны 50 участников из 10 команд. По гистограмме слайда 16 на опрос ответили 44 человека. В среднем они оценили экономию в 2 часа в неделю, 13 из 44 указали 0 часов. [Доклад Magnit Tech, PDF, слайды 2, 8 и 16](https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4).
+Пилот «Магнита»: число участников, опрос и средняя экономия — в [разборе доказательств](docs/evidence-part-2.md#пилот-в-компании-магнит).
 
 Позднее главный директор "Магнита" по цифровым технологиям сообщил о 120 подключенных сотрудниках. [Retail.ru, 08.06.2026](https://www.retail.ru/articles/chto-pomogaet-it-direktoram-v-riteyle-ne-snizhat-tempy-avtomatizatsii-pri-szhimayushchikhsya-byudzhe/).
 
@@ -45,7 +67,7 @@
 | Сопоставить варианты работы с ИИ и текущий способ разработки | [Матрица выбора](docs/decision.md), [Word](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224239), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224244) |
 | Организовать разработку в хранилище или Git, выбрать задачи для ИИ и проверить обновление | [Практики команды и пример приемки](docs/team-patterns.md) |
 | Распределить работу от заявки до сопровождения | [Порядок работы и роли](docs/operating-model.md), [Word](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224284), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224289) |
-| Обсудить порядок работы с директором и командой | [PowerPoint](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224230), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224235), [слайды в браузере](slides/training/briefing.html) |
+| Обсудить порядок работы с директором и командой | [PowerPoint](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224230), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224235), [слайды в браузере](https://apolenkov.github.io/onec-ai-guide/training/briefing.html) |
 | Найти цифру и понять, что именно измерил автор | [Разработка и бенчмарки](docs/evidence.md), [практика предприятий](docs/business-cases.md) |
 | Понять метод AWS AI-DLC и спланировать переход команды 1С | [AI-DLC в команде 1С](docs/ai-dlc.md) |
 | Выбрать помощника, навык, плагин, доступ к метаданным или инструмент тестирования | [Каталог по задачам и условиям доступа](docs/tools.md) |
@@ -62,7 +84,44 @@ npm run build:pptx --prefix courses/ai-sdlc/slides/training
 npm test --prefix courses/ai-sdlc/slides/training
 ```
 
-Файл появится в `courses/ai-sdlc/slides/training/briefing.pptx`; он игнорируется Git.
+Файл появится в `courses/ai-sdlc/slides/training/briefing.pptx`; он игнорируется Git. Числа опроса «Магнита» стоят в HTML метками `{{cases.…}}`: сборка PowerPoint и сайта берёт их из [data/cases.json](data/cases.json).
+
+## Сайт: сборка и публикация
+
+Готовый сайт доступен на [GitHub Pages](https://apolenkov.github.io/onec-ai-guide/), публичная копия — в [репозитории издания](https://github.com/apolenkov/onec-ai-guide). Исходники лежат здесь.
+
+Сборка из корня рабочей области под Node.js 26 и новее, результат — в новом каталоге:
+
+```sh
+npm ci --prefix courses/ai-sdlc/site
+node courses/ai-sdlc/site/fetch-exports.ts
+build_dir=$(mktemp -d)
+node courses/ai-sdlc/site/build.ts "$build_dir"
+```
+
+DOCX, PDF и PPTX берутся из релиза командой `node courses/ai-sdlc/site/fetch-exports.ts`. Она кладёт локальные копии в игнорируемую `courses/ai-sdlc/site/.exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `courses/ai-sdlc/site/fetch-exports.ts` и ссылки в этом README и в `CHANGELOG.md`.
+
+Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
+
+Главная страница собирается из `site/overview.html` и фрагментов `site/overview-*.html`. Подробный разбор этапов собирается из `site/atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `site/lesson-*.html` и сохраняет маршруты со старых закладок. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг `slides/training/briefing.html` сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.json](data/cases.json).
+
+### Продолжение главы в отдельном файле
+
+Если глава приближается к пределу 20 000 байт на файл, её продолжение лежит рядом в `docs/<глава>-part-2.md`. Первый файл заканчивается разделом "Продолжение главы" со ссылками на разделы продолжения. Продолжение начинается ссылкой "Начало главы" и заголовком первого уровня.
+
+Сборщик (`site/chapter-source.ts`) склеивает файлы в исходную главу и проверяет продолжения. Новый текст добавляйте в разделы второго уровня: если дописать его в служебные строки, сборка остановится с ошибкой.
+
+Определения ссылок-сносок, которыми пользуется первый файл, скопированы в конец его раздела "Продолжение главы". Сборка проверяет, что копии совпадают с определениями в продолжении и что первый файл без продолжения показывает ссылки-сноски так же, как склеенная глава. GitHub показывает первый файл отдельно; без определения ссылка останется текстом.
+
+Для ссылки на главу укажите её первый файл. Для ссылки на раздел в файле продолжения укажите этот файл и якорь заголовка: сборщик подставит адрес страницы, на которой окажется раздел.
+
+### Тесты сайта
+
+В чистой копии выполните `npm ci --prefix courses/ai-sdlc/site` и `node courses/ai-sdlc/site/fetch-exports.ts`, затем `npm test --prefix courses/ai-sdlc/site`.
+
+### Публикация
+
+Перенесите результат сборки в отдельную ветку публичного репозитория. После слияния в `main` GitHub Pages публикует сайт из корня этой ветки.
 
 ## Как отбирались источники
 
