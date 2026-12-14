@@ -10,7 +10,7 @@
 courses/ai-sdlc/
 |-- .gitignore                              не берём в Git: выгрузки и скачанное
 |-- README.md                               этот файл
-|-- brief/                                  наши задания и требования
+|-- task/                                  наши задания и требования
 |   |-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
 |   `-- openspec/                           требования OpenSpec
 |       |-- config.yaml                     настройка OpenSpec
