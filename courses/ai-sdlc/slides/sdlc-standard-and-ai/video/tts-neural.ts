@@ -16,6 +16,7 @@ import {
 } from "./tts-neural/gradio.ts";
 
 export { combineArguments, combineSegments, splitSentences } from "./tts-neural/audio.ts";
+export type { QwenBackend } from "./tts-neural/backend.ts";
 export {
   backendEnvironment,
   qwenArguments,
@@ -23,6 +24,7 @@ export {
   startQwenBackend,
   stopQwenBackend,
 } from "./tts-neural/backend.ts";
+export type { GradioClient } from "./tts-neural/gradio.ts";
 export { endpointName, isGradioClient, predictionAudio } from "./tts-neural/gradio.ts";
 
 function readLines(file: string): string[] {
