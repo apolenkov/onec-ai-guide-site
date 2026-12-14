@@ -34,13 +34,13 @@
 
 В наборе были 15 алгоритмических и 20 платформенных задач. Использовался 171 скрытый тест. Знаменатель итоговой метрики успешного решения равен 35 задачам. Задача засчитывалась только при прохождении всех относящихся к ней скрытых тестов.
 
-| Инструмент | Всего решено | Алгоритмические | Платформенные |
-| --- | ---: | ---: | ---: |
-| 1С:Напарник, агент EDT | 31/35 | 13/15 | 18/20 |
-| GigaChat 3.5 Ultra | 19/35 | 6/15 | 13/20 |
-| Alice AI LLM Flash | 16/35 | 9/15 | 7/20 |
-| GigaChat 3 Pro | 3/35 | 2/15 | 1/20 |
-| YandexGPT 5.1 Pro | 3/35 | 1/15 | 2/20 |
+| Инструмент             | Всего решено | Алгоритмические | Платформенные |
+| ---------------------- | -----------: | --------------: | ------------: |
+| 1С:Напарник, агент EDT |        31/35 |           13/15 |         18/20 |
+| GigaChat 3.5 Ultra     |        19/35 |            6/15 |         13/20 |
+| Alice AI LLM Flash     |        16/35 |            9/15 |          7/20 |
+| GigaChat 3 Pro         |         3/35 |            2/15 |          1/20 |
+| YandexGPT 5.1 Pro      |         3/35 |            1/15 |          2/20 |
 
 Для Напарника использовали Workmate 1.0.7 в EDT 2025.2. Исполнение шло в OneScript и на платформе 1С 8.3.27. Каждую задачу начинали в новом диалоге. Первый общий диалог случайно дал завышенный результат. Все опубликованные результаты основаны на одном прогоне без повторов.
 
@@ -78,11 +78,7 @@
 - [Как отбирались источники](evidence-part-2.md#как-отбирались-источники)
 
 [dns]: https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/
-
 [magnit]: https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4
-
 [mcp]: https://infostart.ru/journal/news/mir-1s/infostart-mcp-proverili-na-realnykh-zadachakh-1s-pervye-rezultaty-pilota_2819038/
-
 [p3]: https://infostart.ru/1c/articles/2794367/
-
 [prism]: https://prism.genlab-1c.ru/
