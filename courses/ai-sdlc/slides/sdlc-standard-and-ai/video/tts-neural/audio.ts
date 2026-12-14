@@ -1,0 +1,58 @@
+/** The audio side of tts-neural.ts: the sample rate of a wav, the sentences of a line and their joining with ffmpeg. */
+import { spawnSync } from "node:child_process";
+
+export function sampleRate(wav: Buffer): number {
+  if (wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE") {
+    throw new Error("Qwen TTS returned an invalid WAV file");
+  }
+  const rate = wav.readUInt32LE(24);
+  if (rate < 8000 || rate > 192000)
+    throw new Error(`Qwen TTS returned an invalid sample rate: ${rate}`);
+  return rate;
+}
+
+/** The ffmpeg arguments that join the files into one wav, with 0.3 s of silence inputs between them. */
+export function combineArguments(files: string[], target: string, rate: number): string[] {
+  const inputs = files.flatMap((file, index) => [
+    "-i",
+    file,
+    ...(index < files.length - 1
+      ? ["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`]
+      : []),
+  ]);
+  const tracks = files.flatMap((_file, index) => [
+    `[${index}:a]`,
+    ...(index < files.length - 1 ? [`[${files.length + index}:a]`] : []),
+  ]);
+  const concat = `${tracks.join("")}concat=n=${tracks.length}:v=0:a=1[a]`;
+  return [
+    "-nostdin",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    ...inputs,
+    "-filter_complex",
+    concat,
+    "-map",
+    "[a]",
+    "-c:a",
+    "pcm_s16le",
+    target,
+  ];
+}
+
+export function combineSegments(files: string[], target: string, rate: number): void {
+  const result = spawnSync("ffmpeg", combineArguments(files, target, rate), { encoding: "utf8" });
+  if (result.error)
+    throw new Error(`Could not run ffmpeg to combine Qwen segments: ${result.error.message}`);
+  if (result.status !== 0)
+    throw new Error(`ffmpeg could not combine Qwen segments: ${result.stderr.trim()}`);
+}
+
+export function splitSentences(line: string): string[] {
+  return line
+    .split(/(?<=[.!?])\s+/u)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
