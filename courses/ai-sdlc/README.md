@@ -72,8 +72,8 @@ courses/ai-sdlc/
 |   |   |-- 06-ai-layer-part-2.md           продолжение
 |   |   |-- 06-ai-layer-part-3.md           продолжение
 |   |   |-- 06-ai-layer.md                  слой ИИ поверх стандарта
-|   |   |-- 07-transition-roles-risks.md    роли перехода, риски, остановка
 |   |   |-- 07-transition-part-2.md         продолжение
+|   |   |-- 07-transition-roles-risks.md    роли перехода, риски, остановка
 |   |   |-- 07-transition.md                как внедрять стандарт
 |   |   |-- 08-director-talk.md             3 минуты и вопросы директора
 |   |   |-- 09-sources.md                   источники стандарта
