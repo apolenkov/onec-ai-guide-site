@@ -16,7 +16,7 @@ npm run build --prefix courses/ai-sdlc/site -- "$build_dir"
 
 Первая команда ставит корневой пакет `yaml`: через него сборка читает числа из `data/*.yaml` и подставляет их вместо меток `{{файл.ключ}}`.
 
-DOCX, PDF и PPTX берутся из релиза командой `npm run fetch-exports --prefix courses/ai-sdlc/site`. Она кладёт локальные копии в игнорируемую `.exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `fetch-exports.ts` и ссылки в [README курса](../README.md) и в `CHANGELOG.md`.
+DOCX, PDF и PPTX берутся из релиза командой `npm run fetch-exports --prefix courses/ai-sdlc/site`. Она кладёт локальные копии в игнорируемую `.exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `fetch-exports.ts`, ссылки на выгрузки в [reading-map.md](../docs/reading-map.md) и в разделе «Готовые выгрузки» [README курса](../README.md), а также `CHANGELOG.md`.
 
 Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
 
