@@ -34,52 +34,59 @@ export function libraryHtml(): string {
     .join("\n      ");
 }
 
-/** Puts `parts` in place of their `<!-- <prefix>:<name> -->` marks; `missing` words the error for an absent mark. */
-function fillMarks(
-  template: string,
-  prefix: string,
-  parts: [name: string, content: string][],
-  missing: (name: string, marker: string) => string,
-): string {
-  let html = template;
-  for (const [name, content] of parts) {
-    const marker = `<!-- ${prefix}:${name} -->`;
-    if (!html.includes(marker)) throw new Error(missing(name, marker));
-    html = html.replace(marker, () => content.trim());
-  }
-  return html;
+/** What a page is filled with: `parts` go in place of the `<!-- <prefix>:<name> -->` marks of the template. */
+interface MarkFill {
+  template: string;
+  prefix: string;
+  parts: [name: string, content: string][];
+  /** The words of the error for an absent mark. */
+  missing: (name: string, marker: string) => string;
 }
 
-/** The landing page, the journey map and the practice page. */
-export function composeLanding(sources: LandingSources): Page[] {
-  const practice = fillMarks(
-    sources.practice,
-    "lesson",
-    [
+function fillMarks({ template, prefix, parts, missing }: MarkFill): string {
+  return parts.reduce((html, [name, content]) => {
+    const marker = `<!-- ${prefix}:${name} -->`;
+    if (!html.includes(marker)) throw new Error(missing(name, marker));
+    return html.replace(marker, () => content.trim());
+  }, template);
+}
+
+function composePractice(sources: LandingSources): string {
+  return fillMarks({
+    template: sources.practice,
+    prefix: "lesson",
+    parts: [
       ["example", sources.lessonExample],
       ["choice", sources.lessonChoice],
       ["project", sources.lessonProject],
     ],
-    (_name, marker) => `Missing landing placeholder: ${marker}`,
-  );
-  const journey = sources.atlas.replace("<!-- atlas:chapters -->", () => libraryHtml());
-  const home = fillMarks(
-    sources.overview,
-    "overview",
-    [
+    missing: (_name, marker) => `Missing landing placeholder: ${marker}`,
+  });
+}
+
+function composeOverview(sources: LandingSources): string {
+  return fillMarks({
+    template: sources.overview,
+    prefix: "overview",
+    parts: [
       ["figure", sources.overviewFigure],
       ["work", sources.overviewWork],
     ],
-    (name) => `Missing overview placeholder: ${name}`,
-  );
+    missing: (name) => `Missing overview placeholder: ${name}`,
+  });
+}
+
+/** The landing page, the journey map and the practice page. */
+export function composeLanding(sources: LandingSources): Page[] {
+  const practice = composePractice(sources);
+  const journey = sources.atlas.replace("<!-- atlas:chapters -->", () => libraryHtml());
+  const home = composeOverview(sources);
   const pages: Page[] = [
     { output: "index.html", html: home },
     { output: "journey.html", html: journey },
     { output: "practice.html", html: practice },
   ];
-  for (const { output, html } of pages) {
-    if (Buffer.byteLength(html) > pageBytes)
-      throw new Error(`Page exceeds 20,000 bytes: ${output}`);
-  }
+  const oversized = pages.find(({ html }) => Buffer.byteLength(html) > pageBytes);
+  if (oversized) throw new Error(`Page exceeds 20,000 bytes: ${oversized.output}`);
   return pages;
 }

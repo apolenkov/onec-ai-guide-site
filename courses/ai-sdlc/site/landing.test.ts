@@ -1,3 +1,5 @@
+// Guards of landing.ts: the library of chapters and the pages made from their parts.
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

@@ -1,3 +1,5 @@
+// Guards of fetch-exports.ts: the hash of a file, the arguments of gh and the list of exports the site copies.
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -29,13 +31,18 @@ test("gh downloads one asset of the release into the given file", () => {
 test("the list names every export once, with a sha256 hash", () => {
   const names = exportsList.map((file) => file.name);
   assert.equal(new Set(names).size, names.length);
-  for (const file of exportsList) assert.match(file.sha256, /^[0-9a-f]{64}$/u, file.name);
+  exportsList.forEach((file) => {
+    assert.match(file.sha256, /^[0-9a-f]{64}$/u, file.name);
+  });
 });
 
 test("every export the site copies comes from the release", () => {
   const prefix = "site/.exports/";
   const listed = new Set(exportsList.map((file) => file.name));
-  for (const [source] of copiedFiles) {
-    if (source.startsWith(prefix)) assert.ok(listed.has(source.slice(prefix.length)), source);
-  }
+  copiedFiles
+    .map(([source]) => source)
+    .filter((source) => source.startsWith(prefix))
+    .forEach((source) => {
+      assert.ok(listed.has(source.slice(prefix.length)), source);
+    });
 });

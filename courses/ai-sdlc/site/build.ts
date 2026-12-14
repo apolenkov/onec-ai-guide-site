@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Layers: build-config (data) → chapter-pages, landing, chapter-links (pure) → this file (files) → main().
 
 import fs from "node:fs/promises";
@@ -6,7 +5,7 @@ import path from "node:path";
 
 import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/browser.ts";
 import { fillData } from "../slides/data-tokens.ts";
-import { chapters, copiedFiles, outputForSource } from "./build-config.ts";
+import { type Chapter, chapters, copiedFiles, outputForSource } from "./build-config.ts";
 import type { Anchor } from "./chapter-links.ts";
 import { type Edition, type Page, paginateChapter, renderChapter } from "./chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapter-source.ts";
@@ -25,49 +24,46 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
 
 async function readLandingSources(root: string): Promise<LandingSources> {
   const read = (name: string) => fs.readFile(path.join(root, "site", name), "utf8");
-  const [
-    overview,
-    overviewFigure,
-    overviewWork,
-    atlas,
-    practice,
-    lessonExample,
-    lessonChoice,
-    lessonProject,
-  ] = await Promise.all([
-    read("overview.html"),
-    read("overview-figure.html"),
-    read("overview-work.html"),
-    read("atlas.html"),
-    read("practice.html"),
-    read("lesson-example.html"),
-    read("lesson-choice.html"),
-    read("lesson-project.html"),
-  ]);
   return {
-    overview,
-    overviewFigure,
-    overviewWork,
-    atlas,
-    practice,
-    lessonExample,
-    lessonChoice,
-    lessonProject,
+    overview: await read("overview.html"),
+    overviewFigure: await read("overview-figure.html"),
+    overviewWork: await read("overview-work.html"),
+    atlas: await read("atlas.html"),
+    practice: await read("practice.html"),
+    lessonExample: await read("lesson-example.html"),
+    lessonChoice: await read("lesson-choice.html"),
+    lessonProject: await read("lesson-project.html"),
+  };
+}
+
+/** A chapter cut into pages, with the files its continuation is written in. */
+interface CutChapter {
+  edition: Edition;
+  parts: string[];
+}
+
+async function cutChapter(root: string, [source, output, title]: Chapter): Promise<CutChapter> {
+  const text = await readChapter(root, source);
+  return {
+    edition: paginateChapter({ source, output, title, text }),
+    parts: await chapterParts(root, source),
   };
 }
 
 /** Every page of the site made from the texts of the subject; copied files are not among them. */
 export async function buildPages(root: string): Promise<Page[]> {
-  const editions: Edition[] = [];
-  const chapterAnchors = new Map<string, Map<string, Anchor>>();
-  for (const [source, output, title] of chapters) {
-    const edition = paginateChapter(source, output, title, await readChapter(root, source));
-    chapterAnchors.set(source, edition.anchors);
-    for (const part of await chapterParts(root, source)) chapterAnchors.set(part, edition.anchors);
-    editions.push(edition);
-  }
+  const cut = await Promise.all(chapters.map((chapter) => cutChapter(root, chapter)));
+  // A link to a chapter or to a file of its continuation lands in the anchors of the chapter.
+  const chapterAnchors = new Map(
+    cut.flatMap(({ edition, parts }) =>
+      [edition.source, ...parts].map((source): [string, Map<string, Anchor>] => [
+        source,
+        edition.anchors,
+      ]),
+    ),
+  );
   return [
-    ...editions.flatMap((edition) => renderChapter(edition, chapterAnchors, outputForSource)),
+    ...cut.flatMap(({ edition }) => renderChapter(edition, chapterAnchors, outputForSource)),
     ...composeLanding(await readLandingSources(root)),
   ];
 }
@@ -78,17 +74,21 @@ async function writeFileIn(directory: string, output: string, content: string | 
   await fs.writeFile(outputPath, content);
 }
 
+async function readCopied(root: string, source: string): Promise<string | Buffer> {
+  const inputPath = path.join(root, source);
+  // Browser code is written in TypeScript and published as the script the pages load.
+  if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
+  // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
+  if (source.endsWith(".html")) return fillData(await fs.readFile(inputPath, "utf8"));
+  return fs.readFile(inputPath);
+}
+
 async function copyFiles(root: string, directory: string): Promise<void> {
-  for (const [source, output] of copiedFiles) {
-    const inputPath = path.join(root, source);
-    // Browser code is written in TypeScript and published as the script the pages load.
-    if (BROWSER_SOURCE.test(source))
-      await writeFileIn(directory, output, toBrowserJs(await fs.readFile(inputPath, "utf8")));
-    // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
-    else if (source.endsWith(".html"))
-      await writeFileIn(directory, output, fillData(await fs.readFile(inputPath, "utf8")));
-    else await writeFileIn(directory, output, await fs.readFile(inputPath));
-  }
+  await Promise.all(
+    copiedFiles.map(async ([source, output]) =>
+      writeFileIn(directory, output, await readCopied(root, source)),
+    ),
+  );
 }
 
 async function main(): Promise<void> {
@@ -98,8 +98,8 @@ async function main(): Promise<void> {
   }
   const directory = path.resolve(outputRoot);
   await ensureEmptyOutput(directory);
-  for (const { output, html } of await buildPages(subjectRoot))
-    await writeFileIn(directory, output, html);
+  const pages = await buildPages(subjectRoot);
+  await Promise.all(pages.map(({ output, html }) => writeFileIn(directory, output, html)));
   await copyFiles(subjectRoot, directory);
   console.log(`Built public site in ${directory}`);
 }

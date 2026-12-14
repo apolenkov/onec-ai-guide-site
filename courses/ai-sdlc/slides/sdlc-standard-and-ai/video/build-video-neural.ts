@@ -3,11 +3,9 @@
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
 // so unchanged lines cost nothing; from the workspace root
 // `npm run tts:deepgram -- x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
-// A changed talk text goes to Deepgram or ElevenLabs only after a new yes from the owner.
+// A changed talk text goes to Deepgram only after a new yes from the owner.
 // SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (`npm run deck:onec` or the release)
 // instead of rendering them here.
-// TTS=elevenlabs uses tools/tts-elevenlabs.ts, voice VOICE_ID, default Alan. The account has no
-// paid plan, so that audio is not licensed for work videos.
 // TTS=qwen runs the official local Qwen3-TTS Gradio demo via tts-neural.ts.
 // Its CLI/weights are installed in the local ~/.local/share/tts-qwen3 environment;
 // no model is downloaded unless TTS_ONLINE=1 is explicitly set.
@@ -61,12 +59,6 @@ export function voiceArguments(
       `${workDir}/a`,
       SPOKEN,
       valueOr(env.VOICE, "flux-vladimir-ru"),
-    ],
-    elevenlabs: () => [
-      TOOLS + "/tts-elevenlabs.ts",
-      `${workDir}/a`,
-      SPOKEN,
-      valueOr(env.VOICE_ID, "zWSsRd3J6WyZFl12aGMB"),
     ],
     qwen: () => ["tts-neural.ts", `${workDir}/a`, SPOKEN, sample, "voice/female-ref.txt"],
   };
@@ -207,8 +199,7 @@ function main(): void {
   mkdirSync(workDir, { recursive: true });
   if (lines(SPOKEN).length !== N) fail(`need ${N} spoken lines`);
   prepareSlides(workDir);
-  const voice =
-    voiceArguments(tts, workDir, process.env) ?? fail("TTS must be deepgram, elevenlabs or qwen");
+  const voice = voiceArguments(tts, workDir, process.env) ?? fail("TTS must be deepgram or qwen");
   if (tts === "qwen") checkQwenSample();
   run(process.execPath, voice);
   writeFileSync(`${workDir}/list.txt`, "");

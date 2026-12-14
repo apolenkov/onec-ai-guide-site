@@ -1,5 +1,5 @@
 // Page script of the deck: slides, keys, notes dialog and the sources footer for print.
-// notes.js is loaded first and sets `sources` and `slideNotes` as page globals.
+// notes.js is loaded first and declares `sources` and `slideNotes` in the shared global scope.
 interface SlideNote {
   text: string;
   refs: string[];
@@ -20,7 +20,6 @@ const next = byId("next", HTMLButtonElement);
 const counter = byId("counter", HTMLOutputElement);
 const notes = byId("notes", HTMLDialogElement);
 const noteText = byId("noteText", HTMLElement);
-let current = 0;
 
 function noteOf(index: number): SlideNote {
   const note = slideNotes[index];
@@ -33,58 +32,79 @@ function sourceLink(key: string): HTMLAnchorElement {
   if (!source) throw new Error(`unknown source: ${key}`);
   const [title, url] = source;
   const link = document.createElement("a");
-  link.textContent = title;
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
+  link.append(title);
+  link.setAttribute("href", url);
+  link.setAttribute("target", "_blank");
+  link.setAttribute("rel", "noopener noreferrer");
   return link;
 }
 
-slides.forEach((slide, index) => {
-  const running = document.createElement("header");
-  running.className = "running";
-  const chapter = document.createElement("span");
-  chapter.textContent =
-    index < 5 ? "Как устроена 1С" : index < 11 ? "ИИ в разработке 1С" : "1С и ИИ с нуля";
-  const folio = document.createElement("span");
-  folio.textContent = String(index + 1).padStart(2, "0") + " / " + slides.length;
-  running.append(chapter, folio);
-  slide.prepend(running);
+function chapterTitle(index: number): string {
+  if (index < 5) return "Как устроена 1С";
+  if (index < 11) return "ИИ в разработке 1С";
+  return "1С и ИИ с нуля";
+}
 
+function slideHeader(index: number): HTMLElement {
+  const running = document.createElement("header");
+  running.setAttribute("class", "running");
+  const chapter = document.createElement("span");
+  chapter.append(chapterTitle(index));
+  const folio = document.createElement("span");
+  folio.append(String(index + 1).padStart(2, "0") + " / " + slides.length);
+  running.append(chapter, folio);
+  return running;
+}
+
+function slideFooter(index: number): HTMLElement {
   const footer = document.createElement("footer");
-  footer.className = "print-sources";
+  footer.setAttribute("class", "print-sources");
   footer.append("Источники", ...noteOf(index).refs.map(sourceLink));
-  slide.append(footer);
+  return footer;
+}
+
+slides.forEach((slide, index) => {
+  slide.prepend(slideHeader(index));
+  slide.append(slideFooter(index));
 });
 
+function currentIndex(): number {
+  const index = slides.findIndex((slide) => "#" + slide.id === location.hash);
+  return index < 0 ? 0 : index;
+}
+
 function syncSlide(): void {
-  current = slides.findIndex((slide) => "#" + slide.id === location.hash);
-  if (current < 0) current = 0;
+  const current = currentIndex();
   slides.forEach((slide, index) => slide.classList.toggle("active", current === index));
-  prev.disabled = current === 0;
-  next.disabled = current === slides.length - 1;
-  counter.textContent = current + 1 + " / " + slides.length;
+  prev.toggleAttribute("disabled", current === 0);
+  next.toggleAttribute("disabled", current === slides.length - 1);
+  counter.replaceChildren(current + 1 + " / " + slides.length);
   if (notes.open) notes.close();
 }
 
 function go(index: number): void {
   const target = slides[index];
-  if (target) location.hash = target.id;
+  if (target) location.assign("#" + target.id);
+}
+
+function noteItem(key: string): HTMLLIElement {
+  const item = document.createElement("li");
+  item.append(sourceLink(key));
+  return item;
 }
 
 function openNotes(): void {
+  const current = currentIndex();
   const note = noteOf(current);
   const title = document.createElement("h2");
-  title.id = "note-title";
-  title.textContent = "Заметки к слайду " + (current + 1);
+  title.setAttribute("id", "note-title");
+  title.append("Заметки к слайду " + (current + 1));
   const paragraph = document.createElement("p");
-  paragraph.textContent = note.text;
+  paragraph.append(note.text);
   const list = document.createElement("ul");
-  for (const key of note.refs) {
-    const item = document.createElement("li");
-    item.append(sourceLink(key));
-    list.append(item);
-  }
+  note.refs.forEach((key) => {
+    list.append(noteItem(key));
+  });
   noteText.replaceChildren(title, paragraph, list);
   notes.setAttribute("aria-labelledby", title.id);
   notes.showModal();
@@ -100,21 +120,21 @@ byId("closeNotes", HTMLButtonElement).addEventListener("click", () => {
   notes.close();
 });
 prev.addEventListener("click", () => {
-  go(current - 1);
+  go(currentIndex() - 1);
 });
 next.addEventListener("click", () => {
-  go(current + 1);
+  go(currentIndex() + 1);
 });
 window.addEventListener("keydown", (event) => {
   if (notes.open || event.altKey || event.ctrlKey || event.metaKey) return;
   switch (event.key) {
     case "ArrowRight":
     case "PageDown":
-      go(current + 1);
+      go(currentIndex() + 1);
       break;
     case "ArrowLeft":
     case "PageUp":
-      go(current - 1);
+      go(currentIndex() - 1);
       break;
     case "Home":
       go(0);

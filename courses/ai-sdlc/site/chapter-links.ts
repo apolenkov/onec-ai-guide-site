@@ -1,12 +1,24 @@
+// Heading ids, the pages that hold the headings and the links between chapters, on markdown-it tokens.
+// No files, no network.
+
 import path from "node:path";
 
 import type { Token } from "markdown-it";
 
 import { at } from "./checked.ts";
+import { type Attribute, withAttrs, withFields } from "./tokens.ts";
 
 export interface Anchor {
   output: string;
   id: string;
+}
+
+/** What the links of one page resolve against: the page, the anchors of every chapter, the output of every source. */
+export interface LinkContext {
+  source: string;
+  output: string;
+  chapterAnchors: Map<string, Map<string, Anchor>>;
+  outputForSource: Map<string, string>;
 }
 
 const existingHeadingIds = new Map([
@@ -34,68 +46,99 @@ function headingSlug(token: Token): string {
     .replace(/\s+/gu, "-");
 }
 
-export function assignHeadingIds(tokens: Token[]): void {
-  const seen = new Map<string, number>();
-
-  for (const [index, token] of tokens.entries()) {
-    if (token.type !== "heading_open") continue;
-    const heading = headingSlug(at(tokens, index + 1));
-    const slug = existingHeadingIds.get(heading) ?? heading;
-    if (!slug) continue;
-    const occurrence = (seen.get(slug) ?? 0) + 1;
-    seen.set(slug, occurrence);
-    const id = occurrence === 1 ? slug : `${slug}-${occurrence}`;
-    token.attrSet("id", id);
-  }
+/** The slug a heading is published under: the old one when the heading was renamed. */
+function publishedSlug(tokens: Token[], index: number): string {
+  const heading = headingSlug(at(tokens, index + 1));
+  return existingHeadingIds.get(heading) ?? heading;
 }
 
+/** Copies of the tokens in which every heading has an id: its slug, numbered when the slug repeats. */
+export function addHeadingIds(tokens: Token[]): Token[] {
+  const slugs = tokens.map((token, index) =>
+    token.type === "heading_open" ? publishedSlug(tokens, index) : "",
+  );
+  return tokens.map((token, index) => {
+    const slug = at(slugs, index);
+    if (!slug) return token;
+    const occurrence = slugs.slice(0, index).filter((earlier) => earlier === slug).length + 1;
+    return withAttrs(token, [["id", occurrence === 1 ? slug : `${slug}-${occurrence}`]]);
+  });
+}
+
+interface PageHeading {
+  id: string;
+  sourceId: string;
+  target: Anchor;
+}
+
+function pageHeadings(tokens: Token[], output: string): PageHeading[] {
+  return tokens.flatMap((token, position) => {
+    const id = attrText(token, "id");
+    if (token.type !== "heading_open" || !id) return [];
+    return [{ id, sourceId: headingSlug(at(tokens, position + 1)), target: { output, id } }];
+  });
+}
+
+/**
+ * The page and id of every heading, by its id and by its slug in the source. An id wins over a slug:
+ * of equal ids the last one stays, of equal slugs the first one.
+ */
 export function chapterPageAnchors(pages: Token[][], pageOutputs: string[]): Map<string, Anchor> {
-  const anchors = new Map<string, Anchor>();
-  for (const [index, tokens] of pages.entries()) {
-    for (const [position, token] of tokens.entries()) {
-      const id = attrText(token, "id");
-      if (token.type !== "heading_open" || !id) continue;
-      const target: Anchor = { output: at(pageOutputs, index), id };
-      anchors.set(id, target);
-      const sourceId = headingSlug(at(tokens, position + 1));
-      if (!anchors.has(sourceId)) anchors.set(sourceId, target);
-    }
-  }
-  return anchors;
+  const headings = pages.flatMap((tokens, index) => pageHeadings(tokens, at(pageOutputs, index)));
+  const bySourceId = headings.map(({ sourceId, target }): [string, Anchor] => [sourceId, target]);
+  const byId = headings.map(({ id, target }): [string, Anchor] => [id, target]);
+  return new Map([...bySourceId.toReversed(), ...byId]);
 }
 
-export function rewriteChapterLinks(
-  tokens: Token[],
-  source: string,
+const outsideLink = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
+
+interface ResolvedLink {
+  anchors: Map<string, Anchor> | undefined;
+  anchor: Anchor | undefined;
+  target: string;
+  url: URL;
+}
+
+function resolveLink(href: string, context: LinkContext): ResolvedLink {
+  const { source, chapterAnchors, outputForSource } = context;
+  const url = new URL(href, `https://publication.invalid/${source}`);
+  const sourcePath = decodeURIComponent(url.pathname.slice(1));
+  const anchors = chapterAnchors.get(sourcePath);
+  const id = decodeURIComponent(url.hash.slice(1));
+  const anchor = id ? anchors?.get(id) : undefined;
+  const target = anchor?.output ?? outputForSource.get(sourcePath);
+  if (!target) throw new Error(`Unmapped local link in ${source}: ${href}`);
+  if (id && anchors && !anchor) throw new Error(`Missing chapter anchor in ${source}: ${href}`);
+  return { anchors, anchor, target, url };
+}
+
+/** The address a link gets: the page the target is on, then the query and the fragment. */
+function linkHref(
+  { anchor, target, url }: ResolvedLink,
   output: string,
-  chapterAnchors: Map<string, Map<string, Anchor>>,
-  outputForSource: Map<string, string>,
-): void {
-  const visit = (tokenList: Token[]) => {
-    for (const token of tokenList) {
-      if (token.children) visit(token.children);
-      if (token.type !== "link_open") continue;
+  samePage: boolean,
+): string {
+  const relative = samePage ? "" : path.posix.relative(path.posix.dirname(output), target);
+  return `${relative}${url.search}${anchor ? `#${anchor.id}` : url.hash}`;
+}
 
-      const href = attrText(token, "href");
-      if (href === null) throw new Error(`Link without href in ${source}`);
-      if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) continue;
+function rewriteLink(token: Token, context: LinkContext): Token {
+  const href = attrText(token, "href");
+  if (href === null) throw new Error(`Link without href in ${context.source}`);
+  if (outsideLink.test(href)) return token;
 
-      const parsed = new URL(href, `https://publication.invalid/${source}`);
-      const sourcePath = decodeURIComponent(parsed.pathname.slice(1));
-      const anchors = chapterAnchors.get(sourcePath);
-      const id = decodeURIComponent(parsed.hash.slice(1));
-      const anchor = id ? anchors?.get(id) : undefined;
-      const target = anchor?.output ?? outputForSource.get(sourcePath);
-      if (!target) throw new Error(`Unmapped local link in ${source}: ${href}`);
-      if (id && anchors && !anchor) throw new Error(`Missing chapter anchor in ${source}: ${href}`);
+  const link = resolveLink(href, context);
+  const samePage = href.startsWith("#") && link.target === context.output;
+  const stageLink: Attribute[] = link.anchors && !samePage ? [["data-stage-link", ""]] : [];
+  return withAttrs(token, [["href", linkHref(link, context.output, samePage)], ...stageLink]);
+}
 
-      const relative = path.posix.relative(path.posix.dirname(output), target);
-      const fragment = anchor ? `#${anchor.id}` : parsed.hash;
-      const samePageFragment = href.startsWith("#") && target === output;
-      token.attrSet("href", `${samePageFragment ? "" : relative}${parsed.search}${fragment}`);
-      if (anchors && !samePageFragment) token.attrSet("data-stage-link", "");
-    }
-  };
-
-  visit(tokens);
+/** Copies of the tokens whose links point to the pages the chapters are published on. */
+export function rewriteChapterLinks(tokens: Token[], context: LinkContext): Token[] {
+  return tokens.map((token) => {
+    const inner = token.children
+      ? withFields(token, { children: rewriteChapterLinks(token.children, context) })
+      : token;
+    return inner.type === "link_open" ? rewriteLink(inner, context) : inner;
+  });
 }

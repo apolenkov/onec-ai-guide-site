@@ -82,5 +82,17 @@ const slideNotes: SlideNote[] = [
   },
 ];
 
-// deck.js reads both as page globals.
-Object.assign(globalThis, { sources, slideNotes });
+// deck.js reads the same top-level bindings; check that every note points to a known source.
+function validateNoteRefs(refs: readonly string[]): void {
+  refs.forEach((key) => {
+    if (!(key in sources)) throw new Error(`notes.js: unknown source ${key}`);
+  });
+}
+
+function validateNotes(): void {
+  slideNotes.forEach((note) => {
+    validateNoteRefs(note.refs);
+  });
+}
+
+validateNotes();

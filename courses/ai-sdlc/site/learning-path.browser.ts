@@ -1,3 +1,4 @@
+// The step guide of practice.html: one step is shown at a time, the address and the links say which.
 (() => {
   const steps = Array.from(document.querySelectorAll<HTMLElement>("[data-step]"));
   const navigation = document.querySelector<HTMLElement>(".guide-steps");
@@ -6,7 +7,8 @@
 
   const links = Array.from(navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
   const downloads = document.getElementById("downloads");
-  let visibleStep = firstStep;
+
+  const visibleStep = (): HTMLElement => steps.find((step) => !step.hidden) ?? firstStep;
 
   const hashTarget = (hash: string): HTMLElement | null => {
     try {
@@ -16,22 +18,52 @@
     }
   };
 
-  const showStep = (target: HTMLElement | null): void => {
-    const inDownloads = target !== null && !!downloads?.contains(target);
-    const keepCurrentStep = inDownloads || target === navigation;
-    const selected =
-      target?.closest<HTMLElement>("[data-step]") ?? (keepCurrentStep ? visibleStep : firstStep);
-    for (const step of steps) step.hidden = step !== selected;
-    for (const link of links) {
+  const inDownloads = (target: HTMLElement | null): boolean =>
+    target !== null && !!downloads?.contains(target);
+
+  // The step of the target; a target in the downloads or the step list keeps the step that is shown.
+  const stepOf = (target: HTMLElement | null): HTMLElement => {
+    const keepCurrentStep = inDownloads(target) || target === navigation;
+    return (
+      target?.closest<HTMLElement>("[data-step]") ?? (keepCurrentStep ? visibleStep() : firstStep)
+    );
+  };
+
+  const markLinks = (selected: HTMLElement): void => {
+    links.forEach((link) => {
       if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
-    }
-    visibleStep = selected;
+    });
+  };
+
+  const ancestorsOf = (element: HTMLElement | null): HTMLElement[] =>
+    element ? [element, ...ancestorsOf(element.parentElement)] : [];
+
+  const openAncestors = (target: HTMLElement | null): void => {
+    ancestorsOf(target)
+      .filter((ancestor) => ancestor instanceof HTMLDetailsElement)
+      .forEach((details) => {
+        details.toggleAttribute("open", true);
+      });
+  };
+
+  const showStep = (target: HTMLElement | null): void => {
+    const selected = stepOf(target);
+    steps.forEach((step) => {
+      step.toggleAttribute("hidden", step !== selected);
+    });
+    markLinks(selected);
     const files = document.getElementById("files");
-    if (inDownloads && files instanceof HTMLDetailsElement) files.open = true;
-    for (let parent = target; parent; parent = parent.parentElement) {
-      if (parent instanceof HTMLDetailsElement) parent.open = true;
-    }
+    if (inDownloads(target) && files instanceof HTMLDetailsElement)
+      files.toggleAttribute("open", true);
+    openAncestors(target);
+  };
+
+  const focusHeading = (): void => {
+    const heading = visibleStep().querySelector<HTMLElement>("h2");
+    if (!heading) return;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
   };
 
   const followLocation = (): void => {
@@ -39,28 +71,23 @@
     showStep(target);
     if (!target) return;
     if (target.closest("[data-step]") && target.matches("[data-step], h2")) {
-      const heading = visibleStep.querySelector<HTMLElement>("h2");
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
+      focusHeading();
       navigation.scrollIntoView({ block: "start", behavior: "instant" });
     } else {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
   };
 
+  const isPlainClick = (event: MouseEvent): boolean =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !event.shiftKey;
+
   document.addEventListener("click", (event) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.shiftKey
-    )
-      return;
-    if (!(event.target instanceof Element)) return;
+    if (!isPlainClick(event) || !(event.target instanceof Element)) return;
     const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (anchor) showStep(hashTarget(anchor.hash));
   });

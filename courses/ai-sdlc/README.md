@@ -38,7 +38,6 @@ courses/ai-sdlc/
 |   |-- decision.md                         как выбрать решение и процесс
 |   |-- evidence-part-2.md                  продолжение главы
 |   |-- evidence.md                         кейсы ИИ в 1С: разработка, замеры
-|   |-- first-trials.md                     что попробовать первым
 |   |-- learning.md                         учебная дорожка
 |   |-- measurement.md                      метрики процесса и ИИ
 |   |-- operating-model-part-2.md           продолжение главы
