@@ -15,7 +15,7 @@ export type TextProps = import("pptxgenjs").default.TextProps;
 export type TextPropsOptions = import("pptxgenjs").default.TextPropsOptions;
 export type TableRow = import("pptxgenjs").default.TableRow;
 export type TableCell = import("pptxgenjs").default.TableCell;
-export type ThemeProps = import("pptxgenjs").default.ThemeProps;
+type ThemeProps = import("pptxgenjs").default.ThemeProps;
 
 export const PptxGenJS = "default" in pptxgenModule ? pptxgenModule.default : pptxgenModule;
 
