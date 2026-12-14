@@ -1,18 +1,15 @@
-// Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and talk-spoken.txt.
+// Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and the narrator lines of talk.md.
+// The spoken text is built from talk.md and spoken-words.yaml (tools/talk.ts) into the work folder.
 // Voice, TTS=deepgram (paid; TTS is required, there is no default: an empty, missing or other TTS exits 64
-// before any work, so the paid service runs only when it is named): talk-spoken.txt goes to Deepgram Flux
+// before any work, so the paid service runs only when it is named): the spoken text goes to Deepgram Flux
 // (tools/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
-// so unchanged lines cost nothing; from the workspace root
-// `npm run tts:deepgram -- x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
 // A changed talk text goes to Deepgram only after a new yes from the owner.
 // SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (`npm run deck:onec` or the release)
 // instead of rendering them here.
 // TTS=qwen runs the official local Qwen3-TTS Gradio demo via tts-neural.ts.
 // Its CLI/weights are installed in the local ~/.local/share/tts-qwen3 environment;
 // no model is downloaded unless TTS_ONLINE=1 is explicitly set.
-// Spoken text: talk-spoken.txt, one line per slide, numbers and abbreviations written the way they sound.
-// Keep it in step with the "> " lines of talk.md.
 // The qwen voice sample female-ref.wav is not in Git: the first qwen run downloads it from the release.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -34,6 +31,7 @@ import {
   fail,
   run as runIn,
 } from "../../../../../tools/media.ts";
+import { narratorLines, readWords, voiceText } from "../../../../../tools/talk.ts";
 import { writePrintPage } from "../../build.ts";
 import { valueOr } from "../../env.ts";
 
@@ -44,6 +42,7 @@ const TOOLS = join(HERE, "../../../../../tools");
 const N = 15;
 const OUT = "talk-1c.mp4";
 const SPOKEN = "talk-spoken.txt";
+const TALK = join(HERE, "talk.md");
 const sample = "voice/female-ref.wav";
 const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -64,11 +63,20 @@ const VOICES = new Map<string, VoiceTool>([
     (workDir, env) => [
       TOOLS + "/tts-deepgram.ts",
       `${workDir}/a`,
-      SPOKEN,
+      `${workDir}/${SPOKEN}`,
       valueOr(env.VOICE, "flux-vladimir-ru"),
     ],
   ],
-  ["qwen", (workDir) => ["tts-neural.ts", `${workDir}/a`, SPOKEN, sample, "voice/female-ref.txt"]],
+  [
+    "qwen",
+    (workDir) => [
+      "tts-neural.ts",
+      `${workDir}/a`,
+      `${workDir}/${SPOKEN}`,
+      sample,
+      "voice/female-ref.txt",
+    ],
+  ],
 ]);
 
 /** Arguments of the voice tool for `TTS`; undefined for an unknown voice. */
@@ -90,8 +98,13 @@ const USAGE = 64;
 const run = (command: string, args: string[]): void => {
   runIn(command, args, HERE);
 };
-const lines = (file: string): string[] =>
-  readFileSync(join(HERE, file), "utf8").split("\n").filter(Boolean);
+
+/** The text that goes to the voice: the narrator lines of `talk`, each as it is spoken. */
+export const spokenText = (talk: string): string =>
+  voiceText(
+    talk,
+    readWords(new URL("spoken-words.yaml", import.meta.url), "video/spoken-words.yaml"),
+  );
 const duration = (file: string): number => durationIn(file, HERE);
 
 /** The scene numbers 1 to N. */
@@ -202,10 +215,16 @@ function main(): void {
     ttsChoice(process.env.TTS) ??
     fail("TTS must be set: TTS=deepgram (paid, see the top of this file) or TTS=qwen", USAGE);
   const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${String(process.pid)}`;
+  const talk = readFileSync(TALK, "utf8");
+  if (narratorLines(talk).length !== N) fail(`need ${String(N)} narrator lines in talk.md`);
   mkdirSync(workDir, { recursive: true });
-  if (lines(SPOKEN).length !== N) fail(`need ${String(N)} spoken lines`);
-  prepareSlides(workDir);
+  writeFileSync(`${workDir}/${SPOKEN}`, spokenText(talk));
   const voice = voiceArguments(tts, workDir, process.env) ?? fail("TTS must be deepgram or qwen");
+  if (process.argv.includes("--dry-run")) {
+    run(process.execPath, [...voice, "--dry-run"]);
+    return;
+  }
+  prepareSlides(workDir);
   if (tts === "qwen") checkQwenSample();
   run(process.execPath, voice);
   writeFileSync(`${workDir}/list.txt`, "");

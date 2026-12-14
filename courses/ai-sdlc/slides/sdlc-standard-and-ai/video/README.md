@@ -18,11 +18,8 @@ local `~/.local/share/tts-qwen3` environment. The wrapper does not install Pytho
 packages or fetch model weights by default. It resolves a cached Hugging Face
 snapshot and passes its local path to the CLI. Use `TTS_NEURAL_CLI` to point at a
 compatible `qwen-tts-demo` executable and `QWEN_TTS_MODEL` / `TTS_DEVICE` to
-select a checkpoint and device. From the workspace root, run `npm run tts:onec -- OUTDIR
-courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt
-courses/ai-sdlc/slides/sdlc-standard-and-ai/video/voice/female-ref.wav
-courses/ai-sdlc/slides/sdlc-standard-and-ai/video/voice/female-ref.txt --dry-run`
-to inspect line count without starting inference.
+builds the spoken text from `talk.md` and `spoken-words.yaml` and shows the line count without starting
+inference.
 
 Each non-empty spoken line becomes one WAV. The wrapper splits at sentence
 boundaries and inserts 0.3 seconds of silence between sentence audio.

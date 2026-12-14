@@ -132,8 +132,9 @@ courses/ai-sdlc/
     |       |-- build-video-neural.test.ts  тесты сцен и голосов
     |       |-- build-video-neural.ts       собирает talk-1c.mp4
     |       |-- README.md                   как подключить озвучку Qwen
-    |       |-- talk-spoken.txt             текст озвучки по слайдам
-    |       |-- talk.md                     текст доклада
+    |       |-- spoken-words.yaml           как звучит ИИ
+    |       |-- talk.md                     текст доклада и озвучки
+    |       |-- talk.test.ts                озвучка = видео, sha256
     |       |-- tts-neural.check.ts         тесты запуска озвучки
     |       |-- tts-neural.test.ts          тесты разбора ответов
     |       |-- tts-neural.ts               озвучка локальной Qwen
