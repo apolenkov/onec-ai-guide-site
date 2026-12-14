@@ -17,6 +17,8 @@ integrator: # 12 задач внедрения 1С у интегратора
   hoursManual: "155,75"
   hoursWithAiRounded: 23
   hoursManualRounded: 156
+  budgetCutPercent: "25–75" # оценка интегратора для его проекта
+  termCut: "до двух раз"
 prism: # сторонний прогон PRISM
   date: "18.09.2026"
   tasks: 35

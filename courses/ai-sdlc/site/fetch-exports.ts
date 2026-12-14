@@ -43,16 +43,6 @@ export const exportsList: readonly ExportFile[] = [
     asset: "asset-846224289",
     sha256: "70024547a15d4ea151b4440fe8fb4a68659ab87e4a36c65c3596691c036f6e5f",
   },
-  {
-    name: "docs/sdlc-standard.docx",
-    asset: "asset-849725539",
-    sha256: "21b358fa68db031b7df61cfe75f866e84a0896af3a2e85e851741c83a582a555",
-  },
-  {
-    name: "docs/sdlc-standard.pdf",
-    asset: "asset-849725540",
-    sha256: "efeaa7a54162a0f935ec541dd6eaf19b2d599b6bd5b2b1a1602eaf187a60bc25",
-  },
 ];
 
 export function sha256Of(data: Uint8Array): string {

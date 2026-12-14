@@ -23,7 +23,9 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
 }
 
 async function readLandingSources(root: string): Promise<LandingSources> {
-  const read = (name: string) => fs.readFile(path.join(root, "site", name), "utf8");
+  // Landing parts carry numbers from data/ as {{file.key}} marks.
+  const read = async (name: string) =>
+    fillData(await fs.readFile(path.join(root, "site", name), "utf8"));
   return {
     overview: await read("overview.html"),
     overviewFigure: await read("overview-figure.html"),
