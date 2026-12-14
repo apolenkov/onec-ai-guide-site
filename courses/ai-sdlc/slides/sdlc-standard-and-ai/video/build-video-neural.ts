@@ -5,7 +5,7 @@
 // so unchanged lines cost nothing; from the workspace root
 // `node tools/tts-deepgram.ts x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
 // A changed talk text goes to Deepgram or ElevenLabs only after a new yes from the owner.
-// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to the current folder> takes ready slides (courses/ai-sdlc/slides/build.ts or the release)
+// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (courses/ai-sdlc/slides/build.ts or the release)
 // instead of rendering them here.
 // TTS=elevenlabs uses tools/tts-elevenlabs.ts, voice VOICE_ID, default Alan. The account has no
 // paid plan, so that audio is not licensed for work videos.
@@ -116,7 +116,7 @@ function main(): void {
   const chrome: string = process.env.CHROME || DEFAULT_CHROME;
   mkdirSync(`${W}/slides`, { recursive: true });
   // The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
-  const ready = process.env.SLIDES_DIR && resolve(process.env.SLIDES_DIR);
+  const ready = process.env.SLIDES_DIR && resolve(HERE, process.env.SLIDES_DIR);
   const printPage = ready ? undefined : writePrintPage(DECK);
   try {
     for (let i = 1; i <= N; i++) {
