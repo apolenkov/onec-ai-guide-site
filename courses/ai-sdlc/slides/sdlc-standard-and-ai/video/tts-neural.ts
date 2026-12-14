@@ -558,9 +558,18 @@ async function main(args: string[]): Promise<void> {
   }
 }
 
-if (import.meta.main) {
-  main(process.argv.slice(2)).catch((error: unknown) => {
+/** Runs `main`; the exit code is 0 when it finished and 1 when it failed, after the message of the failure. */
+async function exitCode(args: string[]): Promise<number> {
+  try {
+    await main(args);
+    return 0;
+  } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-  });
+    return 1;
+  }
+}
+
+if (import.meta.main) {
+  const code = await exitCode(process.argv.slice(2));
+  process.stdout.write("", () => process.exit(code));
 }

@@ -65,11 +65,14 @@ export function voiceArguments(
   return voices[tts]?.();
 }
 
+/** The environment of the programs that run: ours, with a UTF-8 locale so that ffmpeg reads the file names. */
+const childEnv = (): NodeJS.ProcessEnv => ({ ...process.env, LC_ALL: "en_US.UTF-8" });
+
 const run = (command: string, args: string[]): void => {
-  execFileSync(command, args, { cwd: HERE, stdio: "inherit" });
+  execFileSync(command, args, { cwd: HERE, stdio: "inherit", env: childEnv() });
 };
 const output = (command: string, args: string[]): string =>
-  execFileSync(command, args, { cwd: HERE, encoding: "utf8" });
+  execFileSync(command, args, { cwd: HERE, encoding: "utf8", env: childEnv() });
 const lines = (file: string): string[] =>
   readFileSync(join(HERE, file), "utf8").split("\n").filter(Boolean);
 const fail = (message: string): never => {
@@ -125,7 +128,7 @@ function captureSlides(workDir: string): void {
     sceneNumbers().forEach((i) => {
       const slide = `${workDir}/slides/slide-${pad(i)}.png`;
       const args = chromeArguments(workDir, slide, `file://${printPage}#${i}`);
-      execFileSync(chrome, args, { cwd: HERE, stdio: "ignore" });
+      execFileSync(chrome, args, { cwd: HERE, stdio: "ignore", env: childEnv() });
     });
   } finally {
     unlinkSync(printPage);
@@ -193,7 +196,6 @@ function joinScenes(workDir: string): void {
 }
 
 function main(): void {
-  process.env.LC_ALL = "en_US.UTF-8";
   const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${process.pid}`;
   const tts = valueOr(process.env.TTS, "deepgram");
   mkdirSync(workDir, { recursive: true });

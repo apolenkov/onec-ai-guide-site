@@ -101,18 +101,21 @@ async function checkPages(options: Options, uris: readonly string[]): Promise<nu
   return failedPages(uris);
 }
 
-/** Runs the check and says whether the deck passed. */
-async function main(): Promise<boolean> {
+/** Runs the check; the exit code is 0 when the deck passed, 1 when it did not, 2 for a wrong command line. */
+async function main(): Promise<number> {
   const options = parseArgs(process.argv.slice(2));
   if (!options) {
     console.error("Usage: npm run check-links:onec -- [--http] <deck.pdf>");
-    process.exit(2);
+    return 2;
   }
   const uris = pdfUris(readFileSync(resolve(options.pdf)));
   const privateOrLocal = uris.filter(isPrivateOrLocal).length;
   const failed = await checkPages(options, uris);
   console.log(summary(uris, privateOrLocal, failed));
-  return passed(uris, privateOrLocal, failed);
+  return passed(uris, privateOrLocal, failed) ? 0 : 1;
 }
 
-if (import.meta.main && !(await main())) process.exitCode = 1;
+if (import.meta.main) {
+  const code = await main();
+  process.stdout.write("", () => process.exit(code));
+}
