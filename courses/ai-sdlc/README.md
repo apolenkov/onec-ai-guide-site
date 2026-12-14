@@ -137,6 +137,7 @@ courses/ai-sdlc/
     |       |-- tts-neural.check.ts         тесты запуска озвучки
     |       |-- tts-neural.test.ts          тесты разбора ответов
     |       |-- tts-neural.ts               озвучка локальной Qwen
+    |       |-- tts-neural/                 части озвучки: сервер, клиент Gradio, склейка
     |       `-- voice/                      образец голоса
     |           `-- female-ref.txt          слова образца голоса
     `-- training/                           брифинг «Как применять ИИ в 1С», 8 слайдов

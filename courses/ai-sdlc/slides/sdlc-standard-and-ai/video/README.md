@@ -10,7 +10,7 @@ The voice sample `voice/female-ref.wav` is not in Git: the first `TTS=qwen` run 
 [voice-sample release](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/voice-sample).
 
 The JavaScript client `@gradio/client` is a dependency of the workspace root and comes with
-`npm ci --ignore-scripts` there. Its typings do not resolve under NodeNext, so `tts-neural.ts` declares the
+`npm ci --ignore-scripts` there. Its typings do not resolve under NodeNext, so `tts-neural/gradio.ts` declares the
 methods it uses and checks them at run time.
 
 Install `qwen-tts` and cache `Qwen/Qwen3-TTS-12Hz-1.7B-Base` separately in the
