@@ -75,28 +75,26 @@ courses/ai-sdlc/
 |-- site/                                   сайт руководства
 |   |-- atlas.css                           оформление карты
 |   |-- atlas.html                          journey.html: карта семи этапов
-|   |-- atlas.js                            раскрытие этапов на карте
+|   |-- atlas.browser.ts                    раскрытие этапов на карте
 |   |-- build-config.ts                     список глав и копируемых файлов
 |   |-- build.ts                            собирает сайт из docs/ и site/
 |   |-- chapter-links.ts                    ссылки между главами
-|   |-- chapter-return.js                   возврат из главы к теме
+|   |-- chapter-return.browser.ts           возврат из главы к теме
 |   |-- chapter-source.check.ts             тесты склейки
 |   |-- chapter-source.ts                   склейка главы с продолжением
 |   |-- fetch-exports.ts                    скачивает DOCX, PDF, PPTX из релиза
-|   |-- learning-path.js                    шаги учебного разбора
-|   |-- legacy.js                           старые закладки ведут на новые разделы
+|   |-- learning-path.browser.ts            шаги учебного разбора
+|   |-- legacy.browser.ts                   старые закладки ведут на новые разделы
 |   |-- lesson-choice.html                  разбор: условия работы команды
 |   |-- lesson-example.html                 разбор: заказ без адреса
 |   |-- lesson-project.html                 разбор: этапы задачи
 |   |-- map.css                             оформление карты и библиотеки
-|   |-- order-example.js                    учебный заказ в браузере
+|   |-- order-example.browser.ts            учебный заказ в браузере
 |   |-- overview-figure.css                 оформление рисунка
 |   |-- overview-figure.html                рисунок заказа на главной
 |   |-- overview-work.html                  блок главной: инструменты
 |   |-- overview.css                        оформление главной
 |   |-- overview.html                       главная страница
-|   |-- package-lock.json                   точные версии зависимостей
-|   |-- package.json                        команды и зависимости сайта
 |   |-- practice.html                       practice.html: учебный разбор заказа
 |   |-- publication.check.ts                тесты собранного сайта
 |   |-- README.md                           сборка, тесты, публикация сайта
@@ -104,10 +102,12 @@ courses/ai-sdlc/
 |   `-- team-reader.css                     шапка главы для команды
 `-- slides/                                 колоды, брифинг, видео
     |-- build.ts                            печатает deck.pdf и slide-NN.png
+    |-- check-links.test.ts                 тесты разбора ссылок
     |-- check-links.ts                      проверяет ссылки в PDF
     |-- data-tokens.test.ts                 тесты подстановки
     |-- data-tokens.ts                      подставляет числа из data/
-    |-- deck.js                             листание колод, общий скрипт
+    |-- deck.browser.ts                     листание колод, общий скрипт
+    |-- pptxgen.ts                          PptxGenJS для сборок PowerPoint
     |-- ai-in-1c-development/               колода «ИИ в разработке 1С», 9 слайдов
     |   |-- deck.css                        оформление
     |   |-- index.html                      слайды
@@ -121,38 +121,35 @@ courses/ai-sdlc/
     |-- sdlc-standard-and-ai/               колода «Стандарт и ИИ», 15 слайдов
     |   |-- deck.css                        оформление
     |   |-- index.html                      первые слайды, подключает остальные
-    |   |-- slides-2.js                     слайды 8–12: выпуск, метрики, данные
-    |   |-- slides-3.js                     слайды 13–15: внедрение, риски
+    |   |-- slides-2.browser.ts             слайды 8–12: выпуск, метрики, данные
+    |   |-- slides-3.browser.ts             слайды 13–15: внедрение, риски
     |   `-- video/                          видео доклада и озвучка
+    |       |-- build-video-neural.test.ts  тесты сцен и голосов
     |       |-- build-video-neural.ts       собирает talk-1c.mp4
-    |       |-- package-lock.json           точные версии
-    |       |-- package.json                команды и зависимости видео
     |       |-- README.md                   как подключить озвучку Qwen
     |       |-- talk-spoken.txt             текст озвучки по слайдам
     |       |-- talk.md                     текст доклада
-    |       |-- tts-neural.check.ts         тесты озвучки
+    |       |-- tts-neural.check.ts         тесты запуска озвучки
+    |       |-- tts-neural.test.ts          тесты разбора ответов
     |       |-- tts-neural.ts               озвучка локальной Qwen
     |       `-- voice/                      образец голоса
     |           `-- female-ref.txt          слова образца голоса
     `-- training/                           брифинг «Как применять ИИ в 1С», 8 слайдов
         |-- briefing.css                    оформление
         |-- briefing.html                   слайды; их копирует сайт
-        |-- build-briefing-pptx.check.ts    тесты сборки
-        |-- build-briefing-pptx.ts          собирает PowerPoint из HTML
-        |-- package-lock.json               точные версии
-        `-- package.json                    команды и зависимости
+        |-- build-briefing-pptx.check.ts    тесты собранного PowerPoint
+        |-- build-briefing-pptx.test.ts     тесты текста слайдов
+        `-- build-briefing-pptx.ts          собирает PowerPoint из HTML
 ```
 
 ## Сборка
 
+Все команды из корня рабочей области под Node.js 26 и новее. Сначала `npm ci --ignore-scripts` в корне: зависимости курса, сайта и колод в одном `package.json` корня.
 
 | Что собрать | Команда | Где результат |
 | --- | --- | --- |
 | Колода в PDF и PNG | `npm run deck:onec -- <папка колоды>` | `slides/<колода>/deck.pdf`, `slide-NN.png` |
 | Проверка ссылок в PDF | `npm run check-links:onec -- [--http] <путь к deck.pdf>` | отчёт в консоли |
-| Брифинг в PowerPoint | `npm run build:pptx --prefix courses/ai-sdlc/slides/training` | `slides/training/briefing.pptx` |
-| Сайт | `npm run fetch-exports --prefix courses/ai-sdlc/site`, затем `npm run build --prefix courses/ai-sdlc/site -- <новый каталог>` | `index.html` в этом каталоге |
-| Видео доклада | `npm run build --prefix courses/ai-sdlc/slides/sdlc-standard-and-ai/video` | `video/talk-1c.mp4` |
 
 
 Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.

@@ -5,80 +5,107 @@
  *
  *   node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>
  */
-import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const args = process.argv.slice(2);
-const checkHttp = args[0] === "--http";
-if (checkHttp) args.shift();
-if (!args[0]) {
-  console.error(
-    "Usage: node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>",
+/** A link action in the PDF body: `/URI (address)` on one line. */
+const URI = /\/URI ?\(([^)\r\n]*)\)/g;
+const PRIVATE_OR_LOCAL =
+  /github\.com\/apolenkov\/(private-notes|private-course)|file:/i;
+const ATTEMPTS = 2;
+const TIMEOUT_MS = 30_000;
+
+export type Options = { checkHttp: boolean; pdf: string };
+
+/** Reads `[--http] <deck.pdf>`; undefined when the PDF is missing. */
+export function parseArgs(args: readonly string[]): Options | undefined {
+  const checkHttp = args[0] === "--http";
+  const pdf = checkHttp ? args[1] : args[0];
+  return pdf ? { checkHttp, pdf } : undefined;
+}
+
+/** The distinct link URIs of a PDF, sorted; bytes of each URI are read as UTF-8. */
+export function pdfUris(pdf: Uint8Array): string[] {
+  const text = Buffer.from(pdf).toString("latin1");
+  const uris = [...text.matchAll(URI)].map((match) =>
+    Buffer.from(match[1] ?? "", "latin1").toString("utf8"),
   );
-  process.exit(2);
-}
-const pdf = resolve(args[0]);
-
-const grep = spawnSync("grep", ["-aoE", "/URI ?\\([^)]*\\)", pdf], {
-  encoding: "utf8",
-});
-if (grep.error) throw grep.error;
-if (grep.status !== 0 && grep.status !== 1) {
-  throw new Error(grep.stderr || `grep exited with code ${grep.status}`);
+  return [...new Set(uris)].sort();
 }
 
-const uris = [
-  ...new Set(
-    grep.stdout
-      .split(/\r?\n/)
-      .filter(Boolean)
-      .map((uri) => uri.replace(/^\/URI ?\(/, "").replace(/\)$/, "")),
-  ),
-].sort();
-const privateOrLocal = uris.filter((uri) =>
-  /github\.com\/apolenkov\/(private-notes|private-course)|file:/i.test(uri),
-);
-let failed = 0;
+export function isPrivateOrLocal(uri: string): boolean {
+  return PRIVATE_OR_LOCAL.test(uri);
+}
 
-if (checkHttp) {
-  for (const uri of uris) {
-    let status = "";
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const result = spawnSync(
-        "curl",
-        [
-          "-s",
-          "-o",
-          "/dev/null",
-          "-L",
-          "--max-time",
-          "30",
-          "-A",
-          "Mozilla/5.0",
-          "-w",
-          "%{http_code}",
-          uri.split("#", 1)[0],
-        ],
-        { encoding: "utf8" },
-      );
-      status =
-        result.status === 0
-          ? result.stdout.trim()
-          : `error ${result.status ?? result.error?.message}`;
-      if (status === "200") break;
+/** The address a page check opens: the URI without its fragment. */
+export function pageAddress(uri: string): string {
+  return uri.split("#", 1)[0] ?? uri;
+}
+
+/** The last line of the report; `failed` is undefined when pages were not opened. */
+export function summary(
+  uris: readonly string[],
+  privateOrLocal: number,
+  failed: number | undefined,
+): string {
+  const opened =
+    failed === undefined
+      ? "availability not checked, pass --http"
+      : `unavailable: ${failed}`;
+  return `URI: ${uris.length}, private repositories and local files: ${privateOrLocal}, ${opened}`;
+}
+
+export function passed(
+  uris: readonly string[],
+  privateOrLocal: number,
+  failed: number | undefined,
+): boolean {
+  return uris.length > 0 && privateOrLocal === 0 && (failed ?? 0) === 0;
+}
+
+/** HTTP status of a page after redirects, or `error <reason>`; two attempts, as a browser would see it. */
+async function pageStatus(uri: string): Promise<string> {
+  let status = "";
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(pageAddress(uri), {
+        redirect: "follow",
+        headers: { "user-agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      await response.body?.cancel();
+      status = String(response.status);
+    } catch (error) {
+      status = `error ${error instanceof Error ? error.message : String(error)}`;
     }
-    console.log(`${status} ${uri}`);
-    if (status !== "200") failed++;
+    if (status === "200") break;
   }
-} else {
-  console.log(uris.join("\n"));
+  return status;
 }
 
-const opened = checkHttp
-  ? `unavailable: ${failed}`
-  : "availability not checked, pass --http";
-console.log(
-  `URI: ${uris.length}, private repositories and local files: ${privateOrLocal.length}, ${opened}`,
-);
-if (uris.length === 0 || privateOrLocal.length > 0 || failed > 0)
-  process.exitCode = 1;
+async function main(): Promise<void> {
+  const options = parseArgs(process.argv.slice(2));
+  if (!options) {
+    console.error(
+      "Usage: node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>",
+    );
+    process.exit(2);
+  }
+  const uris = pdfUris(readFileSync(resolve(options.pdf)));
+  const privateOrLocal = uris.filter(isPrivateOrLocal).length;
+  let failed: number | undefined;
+  if (options.checkHttp) {
+    failed = 0;
+    for (const uri of uris) {
+      const status = await pageStatus(uri);
+      console.log(`${status} ${uri}`);
+      if (status !== "200") failed++;
+    }
+  } else {
+    console.log(uris.join("\n"));
+  }
+  console.log(summary(uris, privateOrLocal, failed));
+  if (!passed(uris, privateOrLocal, failed)) process.exitCode = 1;
+}
+
+if (import.meta.main) await main();

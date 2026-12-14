@@ -1,6 +1,10 @@
-document.getElementById("stage").insertAdjacentHTML(
-  "beforeend",
-  `
+// Classic script of the deck page: a block, so slides-2 and slides-3 do not share a global `stage`.
+{
+  const stage = document.getElementById("stage");
+  if (!stage) throw new Error("slides-3: на странице нет #stage");
+  stage.insertAdjacentHTML(
+    "beforeend",
+    `
 <section class="slide">
 <h2>Внедрение идет этапами на обычной очереди</h2>
 <div class="body">
@@ -52,4 +56,5 @@ document.getElementById("stage").insertAdjacentHTML(
 <footer><span>Стандарт SDLC 1С. Руководство для команды: <a href="g:">apolenkov.github.io/onec-ai-guide</a></span></footer>
 </section>
 `,
-);
+  );
+}

@@ -1,9 +1,10 @@
-import pptxgen from "pptxgenjs";
-import { parseDocument, DomUtils } from "htmlparser2";
+import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fillData } from "../data-tokens.ts";
+import { PptxGenJS } from "../pptxgen.ts";
+import type { Presentation, Slide, TableRow, TextProps } from "../pptxgen.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
@@ -20,82 +21,49 @@ const COLORS = {
   ground: "EDF2EA",
 };
 
+type HtmlNode = ReturnType<typeof parseDocument>["children"][number];
+type HtmlElement = ReturnType<typeof DomUtils.findAll>[number];
+
 type TextRun = {
   text: string;
   options?: {
     bold?: boolean;
     color?: string;
     hyperlink?: { url: string };
-    underline?: { color?: string };
+    underline?: { color: string };
   };
 };
 
-type TableCell = {
-  text: string | Array<{ text: string; options?: TextRun["options"] }>;
-  options?: {
-    bold?: boolean;
-    color?: string;
-    fill?: { color: string };
-    fontFace?: string;
-    fontSize?: number;
-    margin?: number[];
-    valign?: string;
-  };
-};
+/** A plain tag; `<script>` and `<style>` are elements too, but never slide content. */
+function isTag(node: HtmlNode): node is HtmlElement {
+  return node.type === ElementType.Tag;
+}
 
-function hasClass(
-  element: { attribs: Record<string, string> },
-  className: string,
-): boolean {
+function hasClass(element: HtmlElement, className: string): boolean {
   return element.attribs.class?.split(/\s+/).includes(className) ?? false;
 }
 
-function directElement(
-  parent: {
-    children: Array<{
-      type: string;
-      name?: string;
-      attribs?: Record<string, string>;
-    }>;
-  },
-  name: string,
-): (typeof parent.children)[number] | undefined {
-  return parent.children.find(
-    (child) => child.type === "tag" && child.name === name,
-  );
-}
-
-function directElements(
-  parent: {
-    children: Array<{
-      type: string;
-      name?: string;
-      attribs?: Record<string, string>;
-    }>;
-  },
-  name: string,
-): Array<(typeof parent.children)[number]> {
+function directElements(parent: HtmlElement, name: string): HtmlElement[] {
   return parent.children.filter(
-    (child) => child.type === "tag" && child.name === name,
+    (child): child is HtmlElement => isTag(child) && child.name === name,
   );
 }
 
-function richTextRuns(
-  node: {
-    type: string;
-    data?: string;
-    name?: string;
-    attribs?: Record<string, string>;
-    children?: Array<never>;
-  },
+function plainText(node: HtmlElement): string {
+  return DomUtils.textContent(node).replace(/\s+/g, " ").trim();
+}
+
+/** Text runs of one node: bold from strong/b/th, links resolved against the public briefing page. */
+export function richTextRuns(
+  node: HtmlNode,
   inheritedBold = false,
   inheritedHref?: string,
 ): TextRun[] {
-  if (node.type === "text") {
-    const text = node.data?.replace(/\s+/g, " ") ?? "";
+  if (node.type === ElementType.Text) {
+    const text = node.data.replace(/\s+/g, " ");
     return text ? [{ text }] : [];
   }
-  if (node.type !== "tag" || !node.children) return [];
+  if (!isTag(node)) return [];
 
   const bold =
     inheritedBold ||
@@ -103,7 +71,7 @@ function richTextRuns(
     node.name === "b" ||
     node.name === "th";
   const href =
-    node.name === "a" && node.attribs?.href
+    node.name === "a" && node.attribs.href
       ? new URL(node.attribs.href, publicBriefingUrl).href
       : inheritedHref;
   const runs = node.children.flatMap((child) =>
@@ -123,37 +91,25 @@ function richTextRuns(
   }));
 }
 
-function addTable(
-  slide: pptxgen.Slide,
-  source: typeof directElement extends (...args: never[]) => infer R
-    ? NonNullable<R>
-    : never,
-  top: number,
-): number {
-  const rows = DomUtils.findAll(
-    (element) => element.name === "tr",
-    source.children,
-  );
-  const tableRows: TableCell[][] = rows.map((row, rowIndex) => {
+function addTable(slide: Slide, source: HtmlElement, top: number): number {
+  const rows = DomUtils.findAll((element) => element.name === "tr", source);
+  const tableRows: TableRow[] = rows.map((row, rowIndex) => {
     const cells = directElements(row, "th").concat(directElements(row, "td"));
-    return cells.map((cell) => {
-      const runs = richTextRuns(cell as never);
-      return {
-        text: runs.map((run) => ({ text: run.text, options: run.options })),
-        options: {
-          bold: cell.name === "th",
-          color: cell.name === "th" ? COLORS.forest : COLORS.ink,
-          fill: { color: rowIndex % 2 === 0 ? COLORS.ground : COLORS.paper },
-          fontFace: "Arial",
-          fontSize: 15,
-          margin: [3, 7, 3, 7],
-          valign: "mid",
-        },
-      };
-    });
+    return cells.map((cell) => ({
+      text: richTextRuns(cell),
+      options: {
+        bold: cell.name === "th",
+        color: cell.name === "th" ? COLORS.forest : COLORS.ink,
+        fill: { color: rowIndex % 2 === 0 ? COLORS.ground : COLORS.paper },
+        fontFace: "Arial",
+        fontSize: 15,
+        margin: [3, 7, 3, 7],
+        valign: "middle",
+      },
+    }));
   });
   const height = 0.46 + Math.max(0, tableRows.length - 1) * 0.76;
-  slide.addTable(tableRows as never, {
+  slide.addTable(tableRows, {
     x: 0.7,
     y: top,
     w: 11.93,
@@ -173,33 +129,28 @@ function addTable(
   return height;
 }
 
-function estimateHeight(text: string, fontSize: number): number {
+export function estimateHeight(text: string, fontSize: number): number {
   const charactersPerLine = (11.7 * 72) / (fontSize * 0.5);
   const lines = Math.max(1, Math.ceil(text.length / charactersPerLine));
   return (lines * fontSize * 1.11) / 72 + 0.16;
 }
 
 function addBodyBlock(
-  slide: pptxgen.Slide,
-  node: never,
+  slide: Slide,
+  element: HtmlElement,
   top: number,
   opening: boolean,
 ): number {
-  const element = node as { name: string; children: never[] };
-  if (element.name === "table")
-    return addTable(slide, node as never, top) + 0.15;
+  if (element.name === "table") return addTable(slide, element, top) + 0.15;
 
   if (element.name === "ul" || element.name === "ol") {
-    const items = directElements(element as never, "li");
+    const items = directElements(element, "li");
     let currentTop = top;
     items.forEach((item, index) => {
-      const runs = richTextRuns(item as never);
-      const text = DomUtils.textContent(item as never)
-        .replace(/\s+/g, " ")
-        .trim();
-      const fontSize = hasClass(item as never, "lead") ? 22 : opening ? 18 : 18;
-      const height = estimateHeight(text, fontSize);
-      slide.addText(runs as never, {
+      const runs: TextProps[] = richTextRuns(item);
+      const fontSize = hasClass(item, "lead") ? 22 : 18;
+      const height = estimateHeight(plainText(item), fontSize);
+      slide.addText(runs, {
         x: 0.72,
         y: currentTop,
         w: 11.7,
@@ -216,21 +167,18 @@ function addBodyBlock(
           element.name === "ol"
             ? { type: "number", numberStartAt: index + 1, indent: 20 }
             : { indent: 20 },
-        hanging: 4,
       });
       currentTop += height + 0.08;
     });
     return currentTop - top;
   }
 
-  const runs = richTextRuns(node as never);
-  const text = DomUtils.textContent(node as never)
-    .replace(/\s+/g, " ")
-    .trim();
+  const runs: TextProps[] = richTextRuns(element);
+  const text = plainText(element);
   if (!text) return 0;
-  const fontSize = hasClass(element as never, "lead") ? 22 : 18;
+  const fontSize = hasClass(element, "lead") ? 22 : 18;
   const height = estimateHeight(text, fontSize);
-  slide.addText(runs as never, {
+  slide.addText(runs, {
     x: 0.72,
     y: top,
     w: 11.7,
@@ -246,29 +194,19 @@ function addBodyBlock(
   return height + 0.15;
 }
 
-function addSlide(deck: pptxgen, source: never): void {
-  const section = source as {
-    attribs: Record<string, string>;
-    children: Array<{
-      type: string;
-      name?: string;
-      attribs?: Record<string, string>;
-    }>;
-  };
+function addSlide(deck: Presentation, section: HtmlElement): void {
   const opening = hasClass(section, "opening");
-  const title = section.children.find(
-    (child) =>
-      child.type === "tag" && (child.name === "h1" || child.name === "h2"),
-  );
+  const title = section.children
+    .filter(isTag)
+    .find((child) => child.name === "h1" || child.name === "h2");
   if (!title) throw new Error("A briefing slide is missing its heading");
 
   const deckSlide = deck.addSlide();
-  const titleText = DomUtils.textContent(title as never)
-    .replace(/\s+/g, " ")
-    .trim();
+  const titleText = plainText(title);
   deckSlide.background = { color: opening ? COLORS.forest : COLORS.paper };
 
-  deckSlide.addText(richTextRuns(title as never) as never, {
+  const titleRuns: TextProps[] = richTextRuns(title);
+  deckSlide.addText(titleRuns, {
     x: 0.7,
     y: 0.55,
     w: opening ? 10.8 : 11.93,
@@ -285,25 +223,20 @@ function addSlide(deck: pptxgen, source: never): void {
 
   let bodyTop = opening ? 3.03 : titleText.length > 62 ? 1.83 : 1.5;
   for (const child of section.children) {
-    if (
-      child.type !== "tag" ||
-      child === title ||
-      hasClass(child as never, "note")
-    )
-      continue;
-    bodyTop += addBodyBlock(deckSlide, child as never, bodyTop, opening);
+    if (!isTag(child) || child === title || hasClass(child, "note")) continue;
+    bodyTop += addBodyBlock(deckSlide, child, bodyTop, opening);
   }
 
-  const note = section.children.find(
-    (child) => child.type === "tag" && hasClass(child as never, "note"),
-  );
+  const note = section.children
+    .filter(isTag)
+    .find((child) => hasClass(child, "note"));
   if (note) {
     const noteColor = opening ? COLORS.light : COLORS.muted;
-    const noteRuns = richTextRuns(note as never).map((run) => ({
+    const noteRuns: TextProps[] = richTextRuns(note).map((run) => ({
       ...run,
       options: { ...(run.options ?? {}), color: noteColor },
     }));
-    deckSlide.addText(noteRuns as never, {
+    deckSlide.addText(noteRuns, {
       x: 0.72,
       y: 6.65,
       w: 11.7,
@@ -326,20 +259,19 @@ async function main(): Promise<void> {
   );
   if (sections.length === 0)
     throw new Error(`No slide sections found in ${briefingPath}`);
+  const title = DomUtils.findOne(
+    (element) => element.name === "title",
+    document.children,
+  );
+  if (!title) throw new Error(`No <title> in ${briefingPath}`);
 
-  const deck = new pptxgen();
+  const deck = new PptxGenJS();
   deck.layout = "LAYOUT_WIDE";
   deck.author = "Исследование ИИ и SDLC для команд 1С";
   deck.subject = "Презентация для директора по разработке 1С";
-  deck.title = DomUtils.textContent(
-    DomUtils.findOne(
-      (element) => element.name === "title",
-      document.children,
-    ) as never,
-  );
-  deck.lang = "ru-RU";
-  sections.forEach((section) => addSlide(deck, section as never));
+  deck.title = DomUtils.textContent(title);
+  sections.forEach((section) => addSlide(deck, section));
   await deck.writeFile({ fileName: outputPath, compression: true });
 }
 
-await main();
+if (import.meta.main) await main();

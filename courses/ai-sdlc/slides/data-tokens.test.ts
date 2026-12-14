@@ -1,10 +1,23 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fillData, MARK } from "./data-tokens.ts";
-import { paddedSlideName, writePrintPage } from "./build.ts";
+import {
+  browserSource,
+  inlineLocalScripts,
+  paddedSlideName,
+  scriptFiles,
+  writePrintPage,
+} from "./build.ts";
 
 const slides = import.meta.dirname;
 const read = (rel: string): string => readFileSync(join(slides, rel), "utf8");
@@ -26,7 +39,7 @@ const SOURCES: ReadonlyArray<readonly [string, ...string[]]> = [
     "Из 44 участников 13 указали нулевую экономию",
     "Около 23 ч по замеру с ИИ и 156 ч",
   ],
-  ["sdlc-standard-and-ai/slides-2.js", "задачи с дефектом за 14 дней"],
+  ["sdlc-standard-and-ai/slides-2.browser.ts", "задачи с дефектом за 14 дней"],
 ];
 
 test("все метки данных в колодах и брифинге находят значение в data/", () => {
@@ -78,13 +91,45 @@ test("сборка колоды вставляет заполненные скр
     '<script src="slides-2.js"></script><script src="../deck.js"></script>',
   );
   writeFileSync(
-    join(deck, "slides-2.js"),
-    "const days = '{{pilot.observationDays}} дней $& $1';",
+    join(deck, "slides-2.browser.ts"),
+    "const days: string = '{{pilot.observationDays}} дней $& $1';\n",
   );
   assert.equal(
     readFileSync(writePrintPage(deck), "utf8"),
-    "<script>const days = '14 дней $& $1';</script><script src=\"../deck.js\"></script>",
+    "<script>const days = '14 дней $& $1';\n</script><script src=\"../deck.js\"></script>",
   );
+});
+
+test("общий скрипт, который печатная копия грузит файлом, собран из .browser.ts", (t) => {
+  const slidesDir = mkdtempSync(join(tmpdir(), "onec-slides-"));
+  t.after(() => rmSync(slidesDir, { recursive: true, force: true }));
+  const deck = join(slidesDir, "deck-a");
+  mkdirSync(deck);
+  writeFileSync(
+    join(deck, "index.html"),
+    '<p>{{cases.dns.hours}}</p><script src="../deck.js"></script>',
+  );
+  writeFileSync(
+    join(slidesDir, "deck.browser.ts"),
+    "const pages: number = 1;\n",
+  );
+  const page = readFileSync(writePrintPage(deck), "utf8");
+  for (const src of scriptFiles(page))
+    assert.ok(existsSync(join(deck, src)), `нет файла ${src}`);
+  assert.equal(
+    readFileSync(join(slidesDir, "deck.js"), "utf8"),
+    "const pages = 1;\n",
+  );
+});
+
+test("скрипты колоды встают в страницу, общие остаются файлами", () => {
+  const html =
+    '<script src="slides-2.js"></script><script src="../deck.js"></script>';
+  assert.equal(
+    inlineLocalScripts(html, (src) => `/* ${browserSource(src)} */`),
+    '<script>/* slides-2.browser.ts */</script><script src="../deck.js"></script>',
+  );
+  assert.deepEqual(scriptFiles(html), ["slides-2.js", "../deck.js"]);
 });
 
 test("снимки слайдов называются slide-NN.png", () => {

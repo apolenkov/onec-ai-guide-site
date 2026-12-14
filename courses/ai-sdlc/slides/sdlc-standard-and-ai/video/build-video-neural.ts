@@ -2,10 +2,10 @@
 // Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and talk-spoken.txt.
 // Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tools/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
-// so unchanged lines cost nothing; `node ../../../../../tools/tts-deepgram.ts x talk-spoken.txt --dry-run`
-// shows the cost first.
+// so unchanged lines cost nothing; from the workspace root
+// `node tools/tts-deepgram.ts x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
 // A changed talk text goes to Deepgram or ElevenLabs only after a new yes from the owner.
-// SLIDES_DIR=<folder with slide-01.png ... slide-15.png> takes ready slides (courses/ai-sdlc/slides/build.ts or the release)
+// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (courses/ai-sdlc/slides/build.ts or the release)
 // instead of rendering them here.
 // TTS=elevenlabs uses tools/tts-elevenlabs.ts, voice VOICE_ID, default Alan. The account has no
 // paid plan, so that audio is not licensed for work videos.
@@ -27,25 +27,66 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { writePrintPage } from "../../build.ts";
 
-process.env.LC_ALL = "en_US.UTF-8";
-process.chdir(import.meta.dirname);
+/** The video folder; tools run here, so the relative paths below are the ones they always got. */
+const HERE = import.meta.dirname;
+const DECK = join(HERE, "..");
+const TOOLS = join(HERE, "../../../../../tools");
 const N = 15;
 const OUT = "talk-1c.mp4";
-const W = `${process.env.TMPDIR || tmpdir()}/1c-neural-build.${process.pid}`;
+const SPOKEN = "talk-spoken.txt";
 const sample = "voice/female-ref.wav";
 const sampleSha256 =
   "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
+const DEFAULT_CHROME =
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+export const pad = (n: number): string => String(n).padStart(2, "0");
+
+/** Scene length: speech plus 0.6 s, rounded up to whole frames at 25 fps. */
+export function sceneLength(speechSeconds: number): string {
+  return (Math.ceil((speechSeconds + 0.6) * 25) / 25).toFixed(2);
+}
+
+/** Arguments of the voice tool for `TTS`; undefined for an unknown voice. */
+export function voiceArguments(
+  tts: string,
+  workDir: string,
+  env: Readonly<Record<string, string | undefined>>,
+): string[] | undefined {
+  const voices: Record<string, () => string[]> = {
+    deepgram: () => [
+      TOOLS + "/tts-deepgram.ts",
+      `${workDir}/a`,
+      SPOKEN,
+      env.VOICE || "flux-vladimir-ru",
+    ],
+    elevenlabs: () => [
+      TOOLS + "/tts-elevenlabs.ts",
+      `${workDir}/a`,
+      SPOKEN,
+      env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB",
+    ],
+    qwen: () => [
+      "tts-neural.ts",
+      `${workDir}/a`,
+      SPOKEN,
+      sample,
+      "voice/female-ref.txt",
+    ],
+  };
+  return voices[tts]?.();
+}
+
 const run = (command: string, args: string[]): void => {
-  execFileSync(command, args, { stdio: "inherit" });
+  execFileSync(command, args, { cwd: HERE, stdio: "inherit" });
 };
 const output = (command: string, args: string[]): string =>
-  execFileSync(command, args, { encoding: "utf8" });
-const pad = (n: number): string => String(n).padStart(2, "0");
+  execFileSync(command, args, { cwd: HERE, encoding: "utf8" });
 const lines = (file: string): string[] =>
-  readFileSync(file, "utf8").split("\n").filter(Boolean);
+  readFileSync(join(HERE, file), "utf8").split("\n").filter(Boolean);
 const fail = (message: string): never => {
   console.error(message);
   process.exit(1);
@@ -63,152 +104,134 @@ const duration = (file: string): number =>
     ]).trim(),
   );
 
-const TOOLS = resolve(import.meta.dirname, "../../../../../tools");
-const tts: string = process.env.TTS || "deepgram";
-const voices: Record<string, () => string[]> = {
-  deepgram: () => [
-    TOOLS + "/tts-deepgram.ts",
-    `${W}/a`,
-    "talk-spoken.txt",
-    process.env.VOICE || "flux-vladimir-ru",
-  ],
-  elevenlabs: () => [
-    TOOLS + "/tts-elevenlabs.ts",
-    `${W}/a`,
-    "talk-spoken.txt",
-    process.env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB",
-  ],
-  qwen: () => [
-    "tts-neural.ts",
-    `${W}/a`,
-    "talk-spoken.txt",
-    sample,
-    "voice/female-ref.txt",
-  ],
-};
-
-mkdirSync(W, { recursive: true });
-if (lines("talk-spoken.txt").length !== N) fail(`need ${N} spoken lines`);
-// slides are rendered from the deck itself (headless Chrome, own temporary profile). The deck fades a slide in
-// over .35 s; reduced motion switches the fade off (deck.css), so a capture never lands mid fade-in (slide 2
-// came out dark once). The longer virtual-time budget is a second margin for fonts and layout.
-const chrome: string =
-  process.env.CHROME ||
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-mkdirSync(`${W}/slides`, { recursive: true });
-// The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
-const ready = process.env.SLIDES_DIR;
-const printPage = ready ? undefined : writePrintPage(resolve(".."));
-try {
-  for (let i = 1; i <= N; i++) {
-    const slide = `${W}/slides/slide-${pad(i)}.png`;
-    if (ready) {
-      copyFileSync(`${ready}/slide-${pad(i)}.png`, slide);
-      continue;
+function main(): void {
+  process.env.LC_ALL = "en_US.UTF-8";
+  const W = `${process.env.TMPDIR || tmpdir()}/1c-neural-build.${process.pid}`;
+  const tts: string = process.env.TTS || "deepgram";
+  mkdirSync(W, { recursive: true });
+  if (lines(SPOKEN).length !== N) fail(`need ${N} spoken lines`);
+  // slides are rendered from the deck itself (headless Chrome, own temporary profile). The deck fades a slide in
+  // over .35 s; reduced motion switches the fade off (deck.css), so a capture never lands mid fade-in (slide 2
+  // came out dark once). The longer virtual-time budget is a second margin for fonts and layout.
+  const chrome: string = process.env.CHROME || DEFAULT_CHROME;
+  mkdirSync(`${W}/slides`, { recursive: true });
+  // The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
+  const ready = process.env.SLIDES_DIR && resolve(HERE, process.env.SLIDES_DIR);
+  const printPage = ready ? undefined : writePrintPage(DECK);
+  try {
+    for (let i = 1; i <= N; i++) {
+      const slide = `${W}/slides/slide-${pad(i)}.png`;
+      if (ready) {
+        copyFileSync(`${ready}/slide-${pad(i)}.png`, slide);
+        continue;
+      }
+      execFileSync(
+        chrome,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--hide-scrollbars",
+          "--force-prefers-reduced-motion",
+          `--user-data-dir=${W}/chrome`,
+          "--window-size=1600,900",
+          "--virtual-time-budget=10000",
+          `--screenshot=${slide}`,
+          `file://${printPage}#${i}`,
+        ],
+        { cwd: HERE, stdio: "ignore" },
+      );
     }
-    execFileSync(
-      chrome,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--force-prefers-reduced-motion",
-        `--user-data-dir=${W}/chrome`,
-        "--window-size=1600,900",
-        "--virtual-time-budget=10000",
-        `--screenshot=${slide}`,
-        `file://${printPage}#${i}`,
-      ],
-      { stdio: "ignore" },
-    );
+  } finally {
+    if (printPage) unlinkSync(printPage);
   }
-} finally {
-  if (printPage) unlinkSync(printPage);
-}
-const voice = voices[tts] ?? fail("TTS must be deepgram, elevenlabs or qwen");
-if (tts === "qwen") {
-  if (!existsSync(sample)) {
-    run("gh", [
-      "release",
-      "download",
-      "voice-sample",
-      "-R",
-      "apolenkov/onec-ai-guide-site",
-      "-p",
-      "female-ref.wav",
-      "-O",
-      sample,
+  const voice =
+    voiceArguments(tts, W, process.env) ??
+    fail("TTS must be deepgram, elevenlabs or qwen");
+  if (tts === "qwen") {
+    const samplePath = join(HERE, sample);
+    if (!existsSync(samplePath)) {
+      run("gh", [
+        "release",
+        "download",
+        "voice-sample",
+        "-R",
+        "apolenkov/onec-ai-guide-site",
+        "-p",
+        "female-ref.wav",
+        "-O",
+        sample,
+      ]);
+    }
+    if (
+      createHash("sha256").update(readFileSync(samplePath)).digest("hex") !==
+      sampleSha256
+    )
+      fail(`sha256 mismatch: ${sample}`);
+  }
+  run(process.execPath, voice);
+  writeFileSync(`${W}/list.txt`, "");
+  for (let i = 1; i <= N; i++) {
+    const n = pad(i);
+    // scene length: speech plus 0.6 s, rounded up to whole frames, so picture and sound of a scene are equally long.
+    // The sound stays PCM until the scenes are joined: AAC per scene leaves extra samples at every joint.
+    const len = sceneLength(duration(`${W}/a/${n}.wav`));
+    run("ffmpeg", [
+      "-nostdin",
+      "-v",
+      "error",
+      "-y",
+      "-loop",
+      "1",
+      "-framerate",
+      "25",
+      "-i",
+      `${W}/slides/slide-${n}.png`,
+      "-i",
+      `${W}/a/${n}.wav`,
+      "-af",
+      "apad",
+      "-t",
+      len,
+      "-vf",
+      "scale=1600:900,format=yuv420p",
+      "-c:v",
+      "libx264",
+      "-crf",
+      "24",
+      "-r",
+      "25",
+      "-c:a",
+      "pcm_s16le",
+      "-ar",
+      "44100",
+      "-ac",
+      "1",
+      `${W}/s-${n}.mov`,
     ]);
+    appendFileSync(`${W}/list.txt`, `file 's-${n}.mov'\n`);
   }
-  if (
-    createHash("sha256").update(readFileSync(sample)).digest("hex") !==
-    sampleSha256
-  )
-    fail(`sha256 mismatch: ${sample}`);
-}
-run(process.execPath, voice());
-writeFileSync(`${W}/list.txt`, "");
-for (let i = 1; i <= N; i++) {
-  const n = pad(i);
-  // scene length: speech plus 0.6 s, rounded up to whole frames, so picture and sound of a scene are equally long.
-  // The sound stays PCM until the scenes are joined: AAC per scene leaves extra samples at every joint.
-  const len = (
-    Math.ceil((duration(`${W}/a/${n}.wav`) + 0.6) * 25) / 25
-  ).toFixed(2);
   run("ffmpeg", [
     "-nostdin",
     "-v",
     "error",
     "-y",
-    "-loop",
-    "1",
-    "-framerate",
-    "25",
+    "-f",
+    "concat",
+    "-safe",
+    "0",
     "-i",
-    `${W}/slides/slide-${n}.png`,
-    "-i",
-    `${W}/a/${n}.wav`,
-    "-af",
-    "apad",
-    "-t",
-    len,
-    "-vf",
-    "scale=1600:900,format=yuv420p",
+    `${W}/list.txt`,
     "-c:v",
-    "libx264",
-    "-crf",
-    "24",
-    "-r",
-    "25",
+    "copy",
     "-c:a",
-    "pcm_s16le",
-    "-ar",
-    "44100",
-    "-ac",
-    "1",
-    `${W}/s-${n}.mov`,
+    "aac",
+    "-b:a",
+    "128k",
+    "-movflags",
+    "+faststart",
+    OUT,
   ]);
-  appendFileSync(`${W}/list.txt`, `file 's-${n}.mov'\n`);
+  console.log(`work dir: ${W}`);
 }
-run("ffmpeg", [
-  "-nostdin",
-  "-v",
-  "error",
-  "-y",
-  "-f",
-  "concat",
-  "-safe",
-  "0",
-  "-i",
-  `${W}/list.txt`,
-  "-c:v",
-  "copy",
-  "-c:a",
-  "aac",
-  "-b:a",
-  "128k",
-  "-movflags",
-  "+faststart",
-  OUT,
-]);
-console.log(`work dir: ${W}`);
+
+if (import.meta.main) main();

@@ -19,6 +19,16 @@ const xmlParser = new XMLParser({
   attributeNamePrefix: "@_",
 });
 
+function parseXml(xml: string): unknown {
+  return xmlParser.parse(xml);
+}
+
+async function part(path: string): Promise<string> {
+  const file = archive.file(path);
+  assert(file, `PPTX has no ${path}`);
+  return file.async("string");
+}
+
 interface Slide {
   text: string[];
   note: string[];
@@ -66,10 +76,13 @@ function collectTagValues(
   if (Array.isArray(value)) {
     for (const child of value) collectTagValues(child, tag, result);
   } else if (value && typeof value === "object") {
-    for (const [name, child] of Object.entries(value)) {
-      if (name === tag)
-        result.push(...(Array.isArray(child) ? child : [child]));
-      else collectTagValues(child, tag, result);
+    const entries: [string, unknown][] = Object.entries(value);
+    for (const [name, child] of entries) {
+      if (name !== tag) collectTagValues(child, tag, result);
+      else if (Array.isArray(child)) {
+        const items: unknown[] = child;
+        result.push(...items);
+      } else result.push(child);
     }
   }
   return result;
@@ -79,10 +92,8 @@ function xmlText(value: unknown): string {
   if (typeof value === "string" || typeof value === "number")
     return String(value);
   if (Array.isArray(value)) return value.map(xmlText).join("");
-  if (value && typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return typeof record["#text"] === "string" ? record["#text"] : "";
-  }
+  if (value && typeof value === "object" && "#text" in value)
+    return typeof value["#text"] === "string" ? value["#text"] : "";
   return "";
 }
 
@@ -125,51 +136,47 @@ before(async () => {
 });
 
 test("builds one editable PowerPoint slide for each HTML section in source order", async () => {
-  const presentation = xmlParser.parse(
-    await archive.file("ppt/presentation.xml")!.async("string"),
-  );
+  const presentation = parseXml(await part("ppt/presentation.xml"));
   const slideIds = collectTagValues(presentation, "p:sldId");
   assert.equal(sourceSlides.length, 8);
   assert.equal(slideIds.length, sourceSlides.length);
 
   for (let index = 0; index < sourceSlides.length; index += 1) {
-    const slideXml = await archive
-      .file(`ppt/slides/slide${index + 1}.xml`)!
-      .async("string");
-    const parsedSlide = xmlParser.parse(slideXml);
+    const source = sourceSlides[index];
+    assert(source, `no source slide ${index + 1}`);
+    const parsedSlide = parseXml(
+      await part(`ppt/slides/slide${index + 1}.xml`),
+    );
     const actualText = collectTagValues(parsedSlide, "a:t")
       .map(xmlText)
       .join(" ");
-    assertInOrder(
-      words(sourceSlides[index].text.join(" ")),
-      words(actualText),
-      index + 1,
-    );
-    assertInOrder(
-      words(sourceSlides[index].note.join(" ")),
-      words(actualText),
-      index + 1,
-    );
+    assertInOrder(words(source.text.join(" ")), words(actualText), index + 1);
+    assertInOrder(words(source.note.join(" ")), words(actualText), index + 1);
   }
 });
 
 test("every source link is clickable and points to the same resolved URL", async () => {
   for (let index = 0; index < sourceSlides.length; index += 1) {
     const slideNumber = index + 1;
-    const slideXml = xmlParser.parse(
-      await archive.file(`ppt/slides/slide${slideNumber}.xml`)!.async("string"),
-    );
+    const source = sourceSlides[index];
+    assert(source, `no source slide ${slideNumber}`);
+    const slideXml = parseXml(await part(`ppt/slides/slide${slideNumber}.xml`));
     const clickTargets = collectTagValues(slideXml, "a:hlinkClick");
     const relsPath = `ppt/slides/_rels/slide${slideNumber}.xml.rels`;
-    const rels = xmlParser.parse(await archive.file(relsPath)!.async("string"));
-    const relationValues = collectTagValues(rels, "Relationship") as {
-      "@_Type"?: string;
-      "@_Target": string;
-    }[];
-    const actualLinks = relationValues
-      .filter((relation) => relation["@_Type"]?.endsWith("/hyperlink"))
-      .map((relation) => relation["@_Target"]);
-    const expectedLinks = sourceSlides[index].links.map(
+    const rels = parseXml(await part(relsPath));
+    const actualLinks = collectTagValues(rels, "Relationship").flatMap(
+      (relation) =>
+        relation &&
+        typeof relation === "object" &&
+        "@_Type" in relation &&
+        "@_Target" in relation &&
+        typeof relation["@_Type"] === "string" &&
+        typeof relation["@_Target"] === "string" &&
+        relation["@_Type"].endsWith("/hyperlink")
+          ? [relation["@_Target"]]
+          : [],
+    );
+    const expectedLinks = source.links.map(
       (href) => new URL(href, publicBriefingUrl).href,
     );
 
