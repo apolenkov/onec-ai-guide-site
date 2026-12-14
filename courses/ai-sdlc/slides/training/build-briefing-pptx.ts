@@ -3,6 +3,7 @@ import { parseDocument, DomUtils } from 'htmlparser2';
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fillData } from '../data-tokens.ts';
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, 'briefing.html');
@@ -239,7 +240,7 @@ function addSlide(deck: pptxgen, source: never): void {
 }
 
 async function main(): Promise<void> {
-  const html = await readFile(briefingPath, 'utf8');
+  const html = fillData(await readFile(briefingPath, 'utf8'));
   const document = parseDocument(html);
   const sections = DomUtils.findAll(
     (element) => element.name === 'section' && hasClass(element, 'slide'),

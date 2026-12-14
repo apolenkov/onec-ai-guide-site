@@ -48,9 +48,9 @@
 <div class="ladder">
 <div class="axis"><span>Надежность данных</span><i></i></div>
 <div class="col c1"><h3>Оценки участников</h3>
-<div class="case"><b>"Магнит", опрос 44 человек</b><span class="num">2 ч в неделю</span><small>средняя экономия по словам участников; 13 из 44 ответили 0 ч</small></div>
+<div class="case"><b>"Магнит", опрос {{cases.magnit.surveyed}} человек</b><span class="num">{{cases.magnit.hoursPerWeek}} ч в неделю</span><small>средняя экономия по словам участников; {{cases.magnit.zeroSavings}} из {{cases.magnit.surveyed}} ответили 0 ч</small></div>
 <div class="case"><b>Интегратор, 12 задач внедрения 1С</b><span class="num">22,85 ч против 155,75 ч</span><small>время без ИИ оценили эксперты; постановку и проверку отдельно не учитывали</small></div>
-<div class="case"><b>DNS, новый документ для закупок</b><span class="num">около 4 ч</span><small>без ИИ участник оценил работу минимум в 2 дня</small></div>
+<div class="case"><b>DNS, новый документ для закупок</b><span class="num">около {{cases.dns.hours}} ч</span><small>без ИИ участник оценил работу минимум в {{cases.dns.manualDays}} дня</small></div>
 </div>
 <div class="col c2"><h3>Замер без контрольной группы</h3>
 <div class="case"><b>Сторонний прогон PRISM, 18.09.2026</b><span class="num">31 из 35</span><small>задач на языке 1С решил 1С:Напарник, GigaChat 3.5 Ultra решил 19. Один прогон; в 20 задачах по платформе схему конфигурации Напарник получил в тексте, модели искали ее сами</small></div>
@@ -118,7 +118,7 @@
 <div class="flow">
 <div class="box b1"><h3>Наша конфигурация</h3><p>запросы разработчика, метаданные, формы, модули</p></div>
 <div class="arr">п. 9<svg width="120" height="24" viewBox="0 0 120 24"><path d="M4 12H104M96 4l12 8-12 8" stroke="#bf3f0b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div class="box b2"><h3>Серверы 1С</h3><p>плагин в EDT без доплаты до 01.02.2027; API (подключение из других программ) с 1 декабря платный, от 2 000 ₽ за ключ в месяц</p></div>
+<div class="box b2"><h3>Серверы 1С</h3><p>плагин в EDT без доплаты до {{cases.api.pluginFreeUntil}}; API (подключение из других программ) с 1 декабря платный, от {{cases.api.priceFromRub}} ₽ за ключ в месяц</p></div>
 <div class="arr">п. 10<svg width="120" height="24" viewBox="0 0 120 24"><path d="M4 12H104M96 4l12 8-12 8" stroke="#bf3f0b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div class="box b3"><h3>Права 1С на этот код</h3><p>бессрочная безвозмездная лицензия; 1С может передавать права своим сотрудникам и подрядчикам, в том числе для обучения моделей</p></div>
 </div>
@@ -173,6 +173,6 @@
 </section>
 
 </main>
-<script src="deck.js"></script>
+<script src="../deck.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Как рассказать колоде по 1С за 4-5 минут
 
-Колода: `courses/ai-sdlc/slides/sdlc-standard-and-ai/index.html`, 15 слайдов. Видео: `talk-1c.mp4` (сборка `build-video-neural.ts`; озвучка: `tts-deepgram.ts`, `tts-elevenlabs.ts` или локальная `tts-neural.ts` для Qwen; текст: `talk-spoken.txt`, при правке обновлять вместе с `talk.md`; релиз `exports-2026-12-07`). Для Qwen один раз установить JS-клиент командой `npm ci --prefix courses/ai-sdlc/slides/sdlc-standard-and-ai/video`; веса модели должны быть уже установлены локально.
+Колода: `courses/ai-sdlc/slides/sdlc-standard-and-ai/index.html`, 15 слайдов. Видео: `talk-1c.mp4` (сборка `build-video-neural.ts`; озвучка: `tools/tts-deepgram.ts`, `tools/tts-elevenlabs.ts` или локальная `tts-neural.ts` для Qwen; текст: `talk-spoken.txt`, при правке обновлять вместе с `talk.md`; релиз `exports-2026-12-12`). Для Qwen один раз установить JS-клиент командой `npm ci --prefix courses/ai-sdlc/slides/sdlc-standard-and-ai/video`; веса модели должны быть уже установлены локально.
 Строки с `>` это то, что произносить. Остальное служебное.
 
 ## Суть за 30 секунд

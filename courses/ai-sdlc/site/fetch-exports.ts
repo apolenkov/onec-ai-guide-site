@@ -27,7 +27,6 @@ const exportsList: readonly (readonly [string, string, string])[] = [
   ["training/briefing.pptx", "asset-846224230", "d865b511880f4514880afdc2f8a1f60f7801e01a563e0757f2589fd15a5ed669"],
   ["docs/decision.docx", "asset-846224239", "4b4cd720c28bf84cfc9846129f36a8cdf6bee2b85e358a0c8150bfc408858106"],
   ["docs/decision.pdf", "asset-846224244", "6d58e119e1be5d087c107b5e29e072e8f8f74700c9c19fc1f2b7a7145e0e727a"],
-  ["training/knowledge-map.pdf", "asset-846224245", "347e8ca20ebc9c979ddaea567c2ee244ef7a10bada419ea92c4a37dadd383a7e"],
   ["docs/operating-model.docx", "asset-846224284", "daa2e38292dac84cd4e143137a22fb27a0ddc034e7de7d7552237257d7e694f1"],
   ["docs/operating-model.pdf", "asset-846224289", "70024547a15d4ea151b4440fe8fb4a68659ab87e4a36c65c3596691c036f6e5f"],
   ["docs/sdlc-standard.docx", "asset-849725539", "21b358fa68db031b7df61cfe75f866e84a0896af3a2e85e851741c83a582a555"],

@@ -75,7 +75,6 @@ export const copiedFiles: [source: string, output: string][] = [
   ["slides/training/briefing.css", "training/briefing.css"],
   ["site/.exports/training/briefing.pdf", "training/briefing.pdf"],
   ["site/.exports/training/briefing.pptx", "training/briefing.pptx"],
-  ["site/.exports/training/knowledge-map.pdf", "downloads/knowledge-map.pdf"],
   ["site/atlas.js", "atlas.js"],
   ["site/overview.css", "overview.css"],
   ["site/overview-figure.css", "overview-figure.css"],

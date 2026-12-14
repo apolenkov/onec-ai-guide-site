@@ -1,14 +1,21 @@
 #!/usr/bin/env node
-/** Check links embedded in a generated deck PDF. */
+/**
+ * Lists every link URI in a built deck PDF and fails if there are none or any points to a private
+ * repository or a local file. With --http also checks that each page answers 200 without login.
+ *
+ *   node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>
+ */
 import { spawnSync } from "node:child_process";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const checkHttp = args[0] === "--http";
 if (checkHttp) args.shift();
-const pdf = resolve(args[0] ?? resolve(scriptDirectory, "../../slides/ai-in-1c-development/deck.pdf"));
+if (!args[0]) {
+  console.error("Usage: node courses/ai-sdlc/slides/check-links.ts [--http] <deck.pdf>");
+  process.exit(2);
+}
+const pdf = resolve(args[0]);
 
 const grep = spawnSync("grep", ["-aoE", "/URI ?\\([^)]*\\)", pdf], { encoding: "utf8" });
 if (grep.error) throw grep.error;

@@ -7,6 +7,7 @@ import { chapters, copiedFiles, topics } from "./build-config.ts";
 import { chapterParts, readChapter } from "./chapter-source.ts";
 import { assignHeadingIds, chapterPageAnchors, rewriteChapterLinks } from "./chapter-links.ts";
 import type { Anchor } from "./chapter-links.ts";
+import { fillData } from "../slides/data-tokens.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
 const subjectRoot = path.resolve(import.meta.dirname, "..");
@@ -346,7 +347,9 @@ for (const [source, output] of copiedFiles) {
   const inputPath = inputFor(source);
   const outputPath = path.join(absoluteOutput, output);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
-  await fs.copyFile(inputPath, outputPath);
+  // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
+  if (source.endsWith(".html")) await fs.writeFile(outputPath, fillData(await fs.readFile(inputPath, "utf8")));
+  else await fs.copyFile(inputPath, outputPath);
 }
 
 let practice = await fs.readFile(path.join(subjectRoot, "site/practice.html"), "utf8");
