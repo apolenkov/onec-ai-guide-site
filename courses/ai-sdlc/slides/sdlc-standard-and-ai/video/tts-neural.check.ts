@@ -55,6 +55,15 @@ after(() => {
   rmSync(temporary, { recursive: true, force: true });
 });
 
+/** A folder that looks like a cached model, so a start never looks in the real model cache. */
+function syntheticModel(): string {
+  const model = join(temporary, "synthetic-model");
+  mkdirSync(model, { recursive: true });
+  writeFileSync(join(model, "config.json"), "{}");
+  writeFileSync(join(model, "model.safetensors"), "synthetic fixture");
+  return model;
+}
+
 function syntheticCli(mode: "ready" | "error" | "timeout" | "held") {
   const file = join(temporary, `synthetic-${mode}.mjs`);
   const report = join(temporary, `${mode}.json`);
@@ -188,10 +197,7 @@ test("splits sentence boundaries and combines synthetic segments with 0.3 second
 
 test("launches a synthetic subprocess with offline environment and terminates only it", async () => {
   const cli = syntheticCli("ready");
-  const model = join(temporary, "synthetic-model");
-  mkdirSync(model, { recursive: true });
-  writeFileSync(join(model, "config.json"), "{}");
-  writeFileSync(join(model, "model.safetensors"), "synthetic fixture");
+  const model = syntheticModel();
   const backend = await startQwenBackend({
     cli: cli.file,
     model,
@@ -217,13 +223,13 @@ test("launches a synthetic subprocess with offline environment and terminates on
 test("reports a CLI startup error and times out a non-listening child cleanly", async () => {
   const failingCli = syntheticCli("error");
   await assert.rejects(
-    startQwenBackend({ cli: failingCli.file, startupTimeoutMs: 1500 }),
+    startQwenBackend({ cli: failingCli.file, model: syntheticModel(), startupTimeoutMs: 1500 }),
     /exited before its local server was ready.*synthetic startup failure/s,
   );
 
   const timeoutCli = syntheticCli("timeout");
   await assert.rejects(
-    startQwenBackend({ cli: timeoutCli.file, startupTimeoutMs: 300 }),
+    startQwenBackend({ cli: timeoutCli.file, model: syntheticModel(), startupTimeoutMs: 300 }),
     /Timed out after 300 ms/,
   );
   const invocation = readReport(timeoutCli.report);
@@ -236,7 +242,7 @@ test(
   async () => {
     const cli = syntheticCli("held");
     await assert.rejects(
-      startQwenBackend({ cli: cli.file, startupTimeoutMs: 10_000 }),
+      startQwenBackend({ cli: cli.file, model: syntheticModel(), startupTimeoutMs: 10_000 }),
       /exited before its local server was ready.*synthetic weights missing/s,
     );
   },
@@ -245,11 +251,11 @@ test(
 test("a startup limit that is NaN or 0 ends the wait at once", { timeout: 20_000 }, async () => {
   const cli = syntheticCli("timeout");
   await assert.rejects(
-    startQwenBackend({ cli: cli.file, startupTimeoutMs: Number.NaN }),
+    startQwenBackend({ cli: cli.file, model: syntheticModel(), startupTimeoutMs: Number.NaN }),
     /Timed out after NaN ms/,
   );
   await assert.rejects(
-    startQwenBackend({ cli: cli.file, startupTimeoutMs: 0 }),
+    startQwenBackend({ cli: cli.file, model: syntheticModel(), startupTimeoutMs: 0 }),
     /Timed out after 0 ms/,
   );
 });
@@ -262,7 +268,7 @@ function startFailureWithLimit(cli: string, limit: string): string {
     runner,
     `import { startQwenBackend } from ${JSON.stringify(module)};
 try {
-  await startQwenBackend({ cli: ${JSON.stringify(cli)} });
+  await startQwenBackend({ cli: ${JSON.stringify(cli)}, model: ${JSON.stringify(syntheticModel())} });
   process.stdout.write("started");
 } catch (error) {
   process.stdout.write(error instanceof Error ? error.message : String(error));
