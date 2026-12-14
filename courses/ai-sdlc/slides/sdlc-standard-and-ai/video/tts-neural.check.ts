@@ -246,12 +246,12 @@ process.stdout.write("200");
   try {
     process.env.PATH = `${temporary}:${originalPath}`;
     assert.equal(
-      post(
-        "https://example.invalid/endpoint",
-        { Authorization: "Bearer fake-key" },
-        "{}",
+      post({
+        url: "https://example.invalid/endpoint",
+        headers: { Authorization: "Bearer fake-key" },
+        body: "{}",
         proxy,
-      ).toString(),
+      }).toString(),
       "ok",
     );
   } finally {
