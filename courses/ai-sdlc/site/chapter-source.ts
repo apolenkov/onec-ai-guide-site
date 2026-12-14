@@ -11,7 +11,6 @@
 
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import MarkdownIt, { type Env } from "markdown-it";
 
 const continuationHeading = "\n## Продолжение главы\n";
@@ -21,27 +20,18 @@ const referenceDefinition = /^\[[^\]]+\]: \S/u;
 // Reference links resolve as in the site build, which uses markdown-it as well.
 const markdown = new MarkdownIt({ html: false, linkify: true });
 
-export async function chapterParts(
-  projectRoot: string,
-  source: string,
-): Promise<string[]> {
-  const directory = path.posix.dirname(source);
-  const stem = path.posix.basename(source, ".md");
-  const parts: [number: number, part: string][] = [];
-  for (const name of await fs.readdir(path.join(projectRoot, directory))) {
-    const match = /^(.+)-part-(\d+)\.md$/u.exec(name);
-    if (match?.[1] === stem)
-      parts.push([Number(match[2]), path.posix.join(directory, name)]);
-  }
-  return parts.sort((a, b) => a[0] - b[0]).map(([, part]) => part);
+/** A continuation file of a chapter: its path under the project root and its text. */
+export interface ChapterPart {
+  path: string;
+  text: string;
 }
 
-export async function readChapter(
-  projectRoot: string,
+/** Joins the first file of a chapter and its continuation files into the original text; throws when they do not fit. */
+export function joinChapter(
   source: string,
-): Promise<string> {
-  const text = await fs.readFile(path.join(projectRoot, source), "utf8");
-  const parts = await chapterParts(projectRoot, source);
+  text: string,
+  parts: readonly ChapterPart[],
+): string {
   if (parts.length === 0) return text;
   const end = text.indexOf(continuationHeading);
   if (end < 0)
@@ -51,23 +41,25 @@ export async function readChapter(
   let joined = text.slice(0, end + 1);
   const partLines = new Set<string>();
   for (const part of parts) {
-    const partText = await fs.readFile(path.join(projectRoot, part), "utf8");
-    const body = partText.search(/^## /mu);
+    const body = part.text.search(/^## /mu);
     if (
       body < 0 ||
-      !continuationHeader.test(partText.slice(0, body)) ||
-      !partText.endsWith("\n")
+      !continuationHeader.test(part.text.slice(0, body)) ||
+      !part.text.endsWith("\n")
     ) {
       throw new Error(
-        `${part} must start with "[Начало главы](…)", a "# " title and a "## " section, and end with a newline`,
+        `${part.path} must start with "[Начало главы](…)", a "# " title and a "## " section, and end with a newline`,
       );
     }
-    for (const line of partText.split("\n")) partLines.add(line);
-    joined += partText.slice(body);
+    for (const line of part.text.split("\n")) partLines.add(line);
+    joined += part.text.slice(body);
   }
-  const partNames = new Set(parts.map((part) => path.posix.basename(part)));
+  const partNames = new Set(
+    parts.map((part) => path.posix.basename(part.path)),
+  );
   for (const line of text.slice(end + continuationHeading.length).split("\n")) {
-    const linked = partNames.has(continuationLink.exec(line)?.[1] as string);
+    const target = continuationLink.exec(line)?.[1];
+    const linked = target !== undefined && partNames.has(target);
     const copied = referenceDefinition.test(line) && partLines.has(line);
     if (line && !linked && !copied) {
       throw new Error(
@@ -95,10 +87,36 @@ export async function readChapter(
   return joined;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+export async function chapterParts(
+  projectRoot: string,
+  source: string,
+): Promise<string[]> {
+  const directory = path.posix.dirname(source);
+  const stem = path.posix.basename(source, ".md");
+  const parts: [number: number, part: string][] = [];
+  for (const name of await fs.readdir(path.join(projectRoot, directory))) {
+    const match = /^(.+)-part-(\d+)\.md$/u.exec(name);
+    if (match?.[1] === stem)
+      parts.push([Number(match[2]), path.posix.join(directory, name)]);
+  }
+  return parts.sort((a, b) => a[0] - b[0]).map(([, part]) => part);
+}
+
+export async function readChapter(
+  projectRoot: string,
+  source: string,
+): Promise<string> {
+  const text = await fs.readFile(path.join(projectRoot, source), "utf8");
+  const parts = await Promise.all(
+    (await chapterParts(projectRoot, source)).map(async (part) => ({
+      path: part,
+      text: await fs.readFile(path.join(projectRoot, part), "utf8"),
+    })),
+  );
+  return joinChapter(source, text, parts);
+}
+
+async function main(): Promise<void> {
   const [source] = process.argv.slice(2);
   if (!source) {
     console.error(
@@ -110,3 +128,5 @@ if (
     await readChapter(path.resolve(import.meta.dirname, ".."), source),
   );
 }
+
+if (import.meta.main) await main();

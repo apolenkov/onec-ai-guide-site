@@ -1,4 +1,5 @@
 // Chapters, topic groups and copied files of the published edition.
+// A copied `<name>.browser.ts` is written as `<name>.js` by `toBrowserJs`.
 
 export type Chapter = [source: string, output: string, title: string];
 
@@ -62,6 +63,13 @@ export const chapters: Chapter[] = [
   ["docs/templates/task.md", "templates/task.html", "Карточка задачи"],
 ];
 
+/** The chapter of a source file; a source that is not published stops the build. */
+export function chapterOf(source: string): Chapter {
+  const chapter = chapters.find(([candidate]) => candidate === source);
+  if (!chapter) throw new Error(`No chapter is published from ${source}`);
+  return chapter;
+}
+
 export const topics: Topic[] = [
   {
     id: "map",
@@ -111,15 +119,22 @@ export const copiedFiles: [source: string, output: string][] = [
   ["slides/training/briefing.css", "training/briefing.css"],
   ["site/.exports/training/briefing.pdf", "training/briefing.pdf"],
   ["site/.exports/training/briefing.pptx", "training/briefing.pptx"],
-  ["site/atlas.js", "atlas.js"],
+  ["site/atlas.browser.ts", "atlas.js"],
   ["site/overview.css", "overview.css"],
   ["site/overview-figure.css", "overview-figure.css"],
   ["site/atlas.css", "atlas.css"],
-  ["site/legacy.js", "legacy.js"],
+  ["site/legacy.browser.ts", "legacy.js"],
   ["site/map.css", "map.css"],
   ["site/site.css", "site.css"],
   ["site/team-reader.css", "team-reader.css"],
-  ["site/learning-path.js", "learning-path.js"],
-  ["site/order-example.js", "order-example.js"],
-  ["site/chapter-return.js", "chapter-return.js"],
+  ["site/learning-path.browser.ts", "learning-path.js"],
+  ["site/order-example.browser.ts", "order-example.js"],
+  ["site/chapter-return.browser.ts", "chapter-return.js"],
 ];
+
+// Where each source ends up in the published site; links between chapters resolve through it.
+export const outputForSource = new Map<string, string>([
+  ...chapters.map(([source, output]): [string, string] => [source, output]),
+  ...copiedFiles.map(([source, output]): [string, string] => [source, output]),
+  ["site/atlas.html", "journey.html"],
+]);

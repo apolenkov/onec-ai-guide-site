@@ -1,7 +1,8 @@
 // Old root fragments have static named links as a fallback.
-function followBookmark() {
+function followBookmark(): void {
   const target = document.getElementById(location.hash.slice(1));
-  if (target?.dataset.bookmark) location.replace(target.dataset.bookmark);
+  const bookmark = target?.dataset.bookmark;
+  if (bookmark) location.replace(bookmark);
 }
 
 window.addEventListener("hashchange", followBookmark);

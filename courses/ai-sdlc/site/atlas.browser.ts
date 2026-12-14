@@ -1,13 +1,17 @@
 (() => {
-  const stages = Array.from(document.querySelectorAll("details.stage"));
+  const stages = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>("details.stage"),
+  );
   if (!stages.length) return;
 
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
-  const navLinks = document.querySelectorAll(".stage-nav a[href^='#']");
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>(
+    ".stage-nav a[href^='#']",
+  );
   const position = document.getElementById("reading-position");
-  const locator = position?.closest(".reader-locator");
+  const locator = position?.closest<HTMLElement>(".reader-locator");
 
-  function showStage(selected) {
+  function showStage(selected: HTMLDetailsElement | null | undefined): void {
     for (const stage of stages) {
       stage.open = stage === selected;
     }
@@ -33,12 +37,12 @@
     }
   }
 
-  function focusStage(stage) {
-    stage.querySelector("summary").focus({ preventScroll: true });
+  function focusStage(stage: HTMLDetailsElement): void {
+    stage.querySelector("summary")?.focus({ preventScroll: true });
     stage.scrollIntoView({ block: "start" });
   }
 
-  function followAddress() {
+  function followAddress(): void {
     const id = location.hash.slice(1);
     const stage = byId.get(id);
     if (stage) {
@@ -50,8 +54,11 @@
   }
 
   for (const stage of stages) {
-    for (const link of stage.querySelectorAll(".stage-references a[href]")) {
-      if (!/^(docs|templates)\//.test(link.getAttribute("href"))) continue;
+    for (const link of stage.querySelectorAll<HTMLAnchorElement>(
+      ".stage-references a[href]",
+    )) {
+      if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? ""))
+        continue;
       const url = new URL(link.href);
       url.searchParams.set("stage", stage.id);
       link.href = url.href;
@@ -68,12 +75,15 @@
       event.altKey
     )
       return;
+    if (!(event.target instanceof Element)) return;
     const summary = event.target.closest("details.stage > summary");
-    const link = event.target.closest("a[href^='#']");
+    const link = event.target.closest<HTMLAnchorElement>("a[href^='#']");
     const selected = summary
       ? summary.parentElement
-      : byId.get(link?.hash.slice(1));
-    if (!selected) return;
+      : link
+        ? byId.get(link.hash.slice(1))
+        : undefined;
+    if (!(selected instanceof HTMLDetailsElement)) return;
 
     event.preventDefault();
     const closing = summary && selected.open;

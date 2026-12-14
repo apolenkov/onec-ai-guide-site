@@ -1,40 +1,30 @@
+// The site made from the real texts of the subject: published anchors survive and context carries across chapters.
+// Runs in-process on the texts in docs/ and site/, without the exports from the release.
+
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import fs from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { promisify } from "node:util";
+import { buildPages } from "./build.ts";
 
-test("the built guide keeps published anchors and carries context across chapters", async (t) => {
-  const output = await fs.mkdtemp(path.join(os.tmpdir(), "onec-publication-"));
-  t.after(() => fs.rm(output, { recursive: true, force: true }));
-  await promisify(execFile)(process.execPath, [
-    path.join(import.meta.dirname, "build.ts"),
-    output,
-  ]);
-  const page = (name: string) =>
-    fs.readFile(path.join(output, "docs", name + ".html"), "utf8");
+test("the built guide keeps published anchors and carries context across chapters", async () => {
+  const pages = new Map(
+    (await buildPages(path.resolve(import.meta.dirname, ".."))).map(
+      ({ output, html }) => [output, html],
+    ),
+  );
+  const page = (output: string): string => {
+    const html = pages.get(output);
+    assert.ok(html, `no page ${output}`);
+    return html;
+  };
+  const decisionMore = page("docs/decision-02.html");
+  const decisionLast = page("docs/decision-03.html");
+  const evidenceMore = page("docs/evidence-02.html");
+  const pilotMore = page("docs/pilot-02.html");
+  const operatingMore = page("docs/operating-model-02.html");
+  const measurementMore = page("docs/measurement-02.html");
+  const practice = page("practice.html");
 
-  const [
-    decision,
-    decisionMore,
-    decisionLast,
-    evidenceMore,
-    pilotMore,
-    operatingMore,
-    measurementMore,
-    practice,
-  ] = await Promise.all([
-    page("decision"),
-    page("decision-02"),
-    page("decision-03"),
-    page("evidence-02"),
-    page("pilot-02"),
-    page("operating-model-02"),
-    page("measurement-02"),
-    fs.readFile(path.join(output, "practice.html"), "utf8"),
-  ]);
   assert.match(
     decisionMore,
     /На один тариф можно подключить от 1 до 100 пользователей/u,
@@ -44,9 +34,14 @@ test("the built guide keeps published anchors and carries context across chapter
     decisionMore,
     /role="region" aria-labelledby="доступ-и-цены" tabindex="0"/u,
   );
-  const tariffTable = decisionMore.match(
-    /aria-labelledby="доступ-и-цены"[^>]*><table>([\s\S]*?)<\/table>/u,
-  )![1];
+  const tariffTable =
+    /aria-labelledby="доступ-и-цены"[^>]*><table>([\s\S]*?)<\/table>/u.exec(
+      decisionMore,
+    )?.[1];
+  assert.ok(
+    tariffTable,
+    "the tariff table is on the second page of the decision",
+  );
   assert.deepEqual(
     [...tariffTable.matchAll(/<th scope="col">([^<]+)<\/th>/gu)].map(
       (match) => match[1],

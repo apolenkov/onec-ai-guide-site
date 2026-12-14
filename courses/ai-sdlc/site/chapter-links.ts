@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { Token } from "markdown-it";
+import { at } from "./checked.ts";
 
 export interface Anchor {
   output: string;
@@ -16,6 +17,12 @@ const existingHeadingIds = new Map([
   ["тарифы-публичного-api", "доступ-и-цены"],
 ]);
 
+/** A token attribute as text: markdown-it types numbers too (the start of a list), ids and hrefs are text. */
+export function attrText(token: Token, name: string): string | null {
+  const value = token.attrGet(name);
+  return value === null ? null : String(value);
+}
+
 function headingSlug(token: Token): string {
   const text = token.children?.map((child) => child.content).join("") ?? "";
   return text
@@ -28,9 +35,9 @@ function headingSlug(token: Token): string {
 export function assignHeadingIds(tokens: Token[]): void {
   const seen = new Map<string, number>();
 
-  for (const token of tokens) {
+  for (const [index, token] of tokens.entries()) {
     if (token.type !== "heading_open") continue;
-    const heading = headingSlug(tokens[tokens.indexOf(token) + 1]);
+    const heading = headingSlug(at(tokens, index + 1));
     const slug = existingHeadingIds.get(heading) ?? heading;
     if (!slug) continue;
     const occurrence = (seen.get(slug) ?? 0) + 1;
@@ -47,11 +54,11 @@ export function chapterPageAnchors(
   const anchors = new Map<string, Anchor>();
   for (const [index, tokens] of pages.entries()) {
     for (const [position, token] of tokens.entries()) {
-      const id = token.attrGet("id") as string | null;
+      const id = attrText(token, "id");
       if (token.type !== "heading_open" || !id) continue;
-      const target = { output: pageOutputs[index], id };
+      const target: Anchor = { output: at(pageOutputs, index), id };
       anchors.set(id, target);
-      const sourceId = headingSlug(tokens[position + 1]);
+      const sourceId = headingSlug(at(tokens, position + 1));
       if (!anchors.has(sourceId)) anchors.set(sourceId, target);
     }
   }
@@ -70,7 +77,8 @@ export function rewriteChapterLinks(
       if (token.children) visit(token.children);
       if (token.type !== "link_open") continue;
 
-      const href = token.attrGet("href") as string;
+      const href = attrText(token, "href");
+      if (href === null) throw new Error(`Link without href in ${source}`);
       if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) continue;
 
       const parsed = new URL(href, `https://publication.invalid/${source}`);

@@ -2,21 +2,31 @@
   const lesson = document.querySelector(".order-demo");
   if (!lesson) return;
 
-  const controls = lesson.querySelector(".demo-controls");
-  const instruction = lesson.querySelector("[data-demo-instruction]");
-  const outcome = lesson.querySelector(".demo-result");
-  const fallback = lesson.querySelector(".demo-fallback");
-  const result = lesson.querySelector("[data-demo-result]");
-  const check = lesson.querySelector("[data-demo-check]");
-  const buttons = lesson.querySelector("[data-demo-buttons]");
-  const confirm = lesson.querySelector("[data-demo-confirm]");
-  const cancel = lesson.querySelector("[data-demo-cancel]");
-  const retry = lesson.querySelector("[data-demo-retry]");
+  const part = <T extends HTMLElement>(
+    selector: string,
+    type: new () => T,
+  ): T => {
+    const element = lesson.querySelector(selector);
+    if (!(element instanceof type))
+      throw new Error(`${selector} is not a ${type.name}`);
+    return element;
+  };
 
-  const selected = (name) =>
-    lesson.querySelector(`input[name="${name}"]:checked`).value;
+  const controls = part(".demo-controls", HTMLElement);
+  const instruction = part("[data-demo-instruction]", HTMLElement);
+  const outcome = part(".demo-result", HTMLElement);
+  const fallback = part(".demo-fallback", HTMLElement);
+  const result = part("[data-demo-result]", HTMLElement);
+  const check = part("[data-demo-check]", HTMLElement);
+  const buttons = part("[data-demo-buttons]", HTMLElement);
+  const confirm = part("[data-demo-confirm]", HTMLButtonElement);
+  const cancel = part("[data-demo-cancel]", HTMLButtonElement);
+  const retry = part("[data-demo-retry]", HTMLButtonElement);
 
-  function updateResult(response) {
+  const selected = (name: string): string =>
+    part(`input[name="${name}"]:checked`, HTMLInputElement).value;
+
+  function updateResult(response?: "confirm" | "cancel"): void {
     const address = selected("lesson-address");
     const action = selected("lesson-action");
     const needsConfirmation =
@@ -67,8 +77,9 @@
 
   lesson.addEventListener("change", (event) => {
     if (
-      event.target.matches('input[name="lesson-address"]') ||
-      event.target.matches('input[name="lesson-action"]')
+      event.target instanceof Element &&
+      (event.target.matches('input[name="lesson-address"]') ||
+        event.target.matches('input[name="lesson-action"]'))
     ) {
       updateResult();
     }

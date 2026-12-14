@@ -1,26 +1,31 @@
 (() => {
-  const steps = Array.from(document.querySelectorAll("[data-step]"));
-  const navigation = document.querySelector(".guide-steps");
-  if (!steps.length || !navigation) return;
+  const steps = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-step]"),
+  );
+  const navigation = document.querySelector<HTMLElement>(".guide-steps");
+  const [firstStep] = steps;
+  if (!firstStep || !navigation) return;
 
-  const links = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+  const links = Array.from(
+    navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'),
+  );
   const downloads = document.getElementById("downloads");
-  let visibleStep = steps[0];
+  let visibleStep = firstStep;
 
-  function hashTarget(hash) {
+  const hashTarget = (hash: string): HTMLElement | null => {
     try {
       return document.getElementById(decodeURIComponent(hash.slice(1)));
     } catch {
       return null;
     }
-  }
+  };
 
-  function showStep(target) {
-    const inDownloads = target && downloads.contains(target);
+  const showStep = (target: HTMLElement | null): void => {
+    const inDownloads = target !== null && !!downloads?.contains(target);
     const keepCurrentStep = inDownloads || target === navigation;
     const selected =
-      target?.closest("[data-step]") ??
-      (keepCurrentStep ? visibleStep : steps[0]);
+      target?.closest<HTMLElement>("[data-step]") ??
+      (keepCurrentStep ? visibleStep : firstStep);
     for (const step of steps) step.hidden = step !== selected;
     for (const link of links) {
       if (link.hash === "#" + selected.id)
@@ -28,13 +33,14 @@
       else link.removeAttribute("aria-current");
     }
     visibleStep = selected;
-    if (inDownloads) document.getElementById("files").open = true;
+    const files = document.getElementById("files");
+    if (inDownloads && files instanceof HTMLDetailsElement) files.open = true;
     for (let parent = target; parent; parent = parent.parentElement) {
-      if (parent.tagName === "DETAILS") parent.open = true;
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
-  }
+  };
 
-  function followLocation() {
+  const followLocation = (): void => {
     const target = hashTarget(location.hash);
     showStep(target);
     if (!target) return;
@@ -42,7 +48,7 @@
       target.closest("[data-step]") &&
       target.matches("[data-step], h2, .legacy-anchor")
     ) {
-      const heading = visibleStep.querySelector("h2");
+      const heading = visibleStep.querySelector<HTMLElement>("h2");
       if (heading) {
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
@@ -51,7 +57,7 @@
     } else {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
-  }
+  };
 
   document.addEventListener("click", (event) => {
     if (
@@ -63,7 +69,8 @@
       event.shiftKey
     )
       return;
-    const anchor = event.target.closest('a[href^="#"]');
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (anchor) showStep(hashTarget(anchor.hash));
   });
   window.addEventListener("hashchange", followLocation);
