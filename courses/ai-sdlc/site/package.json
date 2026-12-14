@@ -1,0 +1,14 @@
+{
+  "name": "ai-sdlc-site-builder",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build the static director-facing report from the research sources.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts",
+    "test": "node --test chapter-source.check.ts publication.check.ts"
+  },
+  "devDependencies": {
+    "markdown-it": "15.0.3"
+  }
+}

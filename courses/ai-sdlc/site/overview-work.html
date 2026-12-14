@@ -1,0 +1,53 @@
+<section class="overview-section" id="tools" aria-labelledby="tools-title">
+  <h2 id="tools-title">Инструменты по задаче</h2>
+  <div class="tool-list">
+    <article class="tool-row">
+      <h3>Разобрать задачу и написать код</h3>
+      <p><strong>1С:Напарник</strong> помогает разработчику найти нужный модуль и подготовить код в 1С:EDT, среде разработки 1С. Если команда работает в Конфигураторе, начать можно с вопросов к заявке в разрешенном помощнике.</p>
+    </article>
+    <article class="tool-row">
+      <h3>Проверить код</h3>
+      <p><strong>BSL Language Server</strong> находит замечания в модулях на BSL, языке программирования 1С. Разработчик исправляет их, а коллега проверяет, соответствует ли код задаче.</p>
+    </article>
+    <article class="tool-row">
+      <h3>Проверить поведение в 1С</h3>
+      <p><strong>YAxUnit</strong> проверяет отдельные расчеты и условия. <strong>Vanessa Automation</strong> запускает сценарии проверки 1С. Например, можно проверить, появилось ли предупреждение при проведении заказа.</p>
+    </article>
+    <article class="tool-row">
+      <h3>Хранить версии и выпускать</h3>
+      <p><strong>GitFlic</strong> хранит историю исходного кода в Git и запускает автоматические проверки.
+      <strong>Astra Developer Platform</strong> включена в прайс-лист 1С Дистрибьюции с 23 ноября 2026 года. В опубликованном перечне шаблон для 1С не указан. <a href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/">1С Дистрибьюция, 25.11.2026</a>. <a href="docs/astra-platform.html?from=overview">Глава о платформе</a>.</p>
+    </article>
+  </div>
+</section>
+
+<section class="overview-section" id="team" aria-labelledby="team-title">
+  <h2 id="team-title">Как организовать работу команды</h2>
+  <ol class="team-steps">
+    <li><h3>Согласуйте результат</h3><p>Аналитик записывает в карточке одну просьбу и примеры приемки. Для заказа с пустым адресом заказчик уточняет, нужно ли остановить проведение или достаточно предупредить менеджера.</p></li>
+    <li><h3>Назначьте проверяющего</h3><p>Разработчик связывает задачу с версией в хранилище 1С (общей истории изменений конфигурации) или Git. Коллега смотрит изменение. Тестировщик воспроизводит примеры на тестовой базе и сохраняет результат.</p></li>
+    <li><h3>Свяжите обращения с версией</h3><p>Ответственный указывает выпущенную версию и как восстановиться при сбое. Поддержка связывает обращения с этой версией. Руководитель видит срок до приемки и сколько задач вернулось на исправление.</p></li>
+  </ol>
+  <p><a href="docs/team-patterns.html?from=team">Как вести задачу в хранилище 1С или Git и проверить результат</a></p>
+</section>
+
+<section id="sources" class="overview-section reading-sources" aria-labelledby="sources-title">
+  <h2 id="sources-title">Источники и материалы</h2>
+  <p>Интегратор замерил работу с ИИ на 12 задачах и сравнил ее с экспертной оценкой ручной работы. Интегратор оценивает возможное снижение бюджета проекта в 25–75%, а сокращение срока до двух раз. Согласования и ожидание остаются в проекте. <a href="docs/evidence.html#двенадцать-задач-внедрения-в-1сerp-и-ка2">Кейс и ограничения замера</a>, <a href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/">отчет интегратора</a>.</p>
+  <ul>
+    <li><a href="https://code.1c.ai/support/">Официальное руководство 1С:Напарника</a>.</li>
+    <li><a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>.</li>
+    <li><a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> и <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>.</li>
+    <li><a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic CI/CD</a>.</li>
+    <li><a href="docs/sdlc-research.html?from=overview">Исследование семи этапов, роли, метрики, данные и откат</a>.</li>
+    <li><a href="docs/tools.html?from=overview">Каталог инструментов, навыков и плагинов для 1С</a>.</li>
+  </ul>
+</section>
+
+<nav class="more-reading" aria-label="Материалы исследования">
+  <a href="journey.html#library">Все материалы исследования</a>
+  <a href="docs/evidence.html#основные-выводы">Результаты исследования для директора: кейсы и замеры</a>
+  <a href="docs/pilot.html">Порядок работы с обычной очередью</a>
+  <a href="training/briefing.html">Презентация</a>
+  <a href="practice.html#downloads">Материалы для скачивания</a>
+</nav>

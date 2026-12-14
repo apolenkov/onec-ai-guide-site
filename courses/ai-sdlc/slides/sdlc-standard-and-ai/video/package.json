@@ -1,0 +1,11 @@
+{
+  "name": "ai-sdlc-qwen-tts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tts-neural.check.ts"
+  },
+  "dependencies": {
+    "@gradio/client": "2.9.0"
+  }
+}

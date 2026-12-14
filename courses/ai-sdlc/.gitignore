@@ -1,0 +1,11 @@
+# exports, downloaded release assets and dependencies stay out of Git
+site/.exports/
+site/.exports-tag
+slides/*/deck.pdf
+slides/*/slide-*.png
+slides/*/video/*.mp4
+slides/ai-in-1c-development/qr-site.png
+slides/training/briefing.pptx
+node_modules/
+.DS_Store
+.env*
