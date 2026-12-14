@@ -154,7 +154,7 @@ courses/ai-sdlc/
 | Что собрать | Команда | Где результат |
 | --- | --- | --- |
 | Колода в PDF и PNG | `npm run deck:onec -- <папка колоды>` | `slides/<колода>/deck.pdf`, `slide-NN.png` |
-| Проверка ссылок в PDF | `npm run check-links:onec -- [--http] <путь к deck.pdf>` | отчёт в консоли |
+| Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает) | отчёт в консоли |
 | Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md` | склеенный текст главы в консоли |
 
 
