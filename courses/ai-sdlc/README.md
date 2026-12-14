@@ -73,16 +73,23 @@ courses/ai-sdlc/
 |       `-- task.md                         карточка изменения 1С
 |-- references/                             чужое, на что опирались
 |-- site/                                   сайт руководства
+|   |-- atlas.browser.ts                    раскрытие этапов на карте
 |   |-- atlas.css                           оформление карты
 |   |-- atlas.html                          journey.html: карта семи этапов
-|   |-- atlas.browser.ts                    раскрытие этапов на карте
 |   |-- build-config.ts                     список глав и копируемых файлов
 |   |-- build.ts                            собирает сайт из docs/ и site/
+|   |-- chapter-links.test.ts               тесты ссылок между главами
 |   |-- chapter-links.ts                    ссылки между главами
+|   |-- chapter-pages.test.ts               тесты страниц глав
+|   |-- chapter-pages.ts                    страницы глав
 |   |-- chapter-return.browser.ts           возврат из главы к теме
-|   |-- chapter-source.check.ts             тесты склейки
+|   |-- chapter-source.test.ts              тесты склейки
 |   |-- chapter-source.ts                   склейка главы с продолжением
+|   |-- checked.ts                          элемент списка по индексу или ошибка
+|   |-- fetch-exports.test.ts               тесты скачивания выгрузок
 |   |-- fetch-exports.ts                    скачивает DOCX, PDF, PPTX из релиза
+|   |-- landing.test.ts                     тесты главной и карты этапов
+|   |-- landing.ts                          главная, карта этапов, практика, старые закладки
 |   |-- learning-path.browser.ts            шаги учебного разбора
 |   |-- legacy.browser.ts                   старые закладки ведут на новые разделы
 |   |-- lesson-choice.html                  разбор: условия работы команды
@@ -96,7 +103,7 @@ courses/ai-sdlc/
 |   |-- overview.css                        оформление главной
 |   |-- overview.html                       главная страница
 |   |-- practice.html                       practice.html: учебный разбор заказа
-|   |-- publication.check.ts                тесты собранного сайта
+|   |-- publication.test.ts                 тесты собранного сайта
 |   |-- README.md                           сборка, тесты, публикация сайта
 |   |-- site.css                            общее оформление сайта
 |   `-- team-reader.css                     шапка главы для команды
