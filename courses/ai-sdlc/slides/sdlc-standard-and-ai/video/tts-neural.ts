@@ -317,14 +317,8 @@ export function endpointName(api: unknown): string {
 }
 
 async function outputWav(result: unknown, baseUrl: string): Promise<Buffer> {
-  if (!result || typeof result !== "object")
-    throw new Error("Qwen TTS returned no audio file");
-  const file = result as {
-    url?: unknown;
-    path?: unknown;
-    data?: unknown;
-    is_file?: unknown;
-  };
+  if (!isRecord(result)) throw new Error("Qwen TTS returned no audio file");
+  const file = result;
   if (typeof file.data === "string" && file.data.startsWith("data:audio/")) {
     return Buffer.from(file.data.slice(file.data.indexOf(",") + 1), "base64");
   }

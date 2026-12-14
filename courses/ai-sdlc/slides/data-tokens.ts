@@ -23,7 +23,7 @@ export function fillData(text: string, dataDir = DATA_DIR): string {
     for (const part of key.split(".")) {
       value =
         value && typeof value === "object"
-          ? (value as Record<string, unknown>)[part]
+          ? Reflect.get(value, part)
           : undefined;
     }
     if (typeof value !== "string" && typeof value !== "number") {
