@@ -14,7 +14,7 @@ import {
   rewriteChapterLinks,
 } from "./chapter-links.ts";
 import { at } from "./checked.ts";
-import { type Attribute, withAttrs, withFields } from "./tokens.ts";
+import { type Attribute, withAttrs, withFields } from "./markdown-tokens.ts";
 
 /** A chapter page is split before its rendered markup grows past this many bytes. */
 const pageLimit = 12_000;

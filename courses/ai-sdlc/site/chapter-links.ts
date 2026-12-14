@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Token } from "markdown-it";
 
 import { at } from "./checked.ts";
-import { type Attribute, withAttrs, withFields } from "./tokens.ts";
+import { type Attribute, withAttrs, withFields } from "./markdown-tokens.ts";
 
 export interface Anchor {
   output: string;
