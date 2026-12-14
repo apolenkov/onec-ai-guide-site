@@ -7,8 +7,8 @@
  * Numbers marked `{{file.key}}` in index.html and in the scripts of the deck folder (slides-N.browser.ts) come
  * from courses/ai-sdlc/data/<file>.yaml: the build prints a filled copy, print.html, beside index.html, with
  * those scripts inline, so styles, shared scripts and fonts resolve as in the source; the copy is removed
- * after printing and ignored by Git. A shared script the page loads from a file (../deck.js) is written from its
- * `.browser.ts` source first.
+ * after printing and ignored by Git. The page loads two shared scripts from files: ../deck.js, the pager of
+ * every deck (written from tools/deck.browser.ts), and ../links.js (written from links.browser.ts).
  * Needs Google Chrome (CHROME overrides the path), pdftoppm and pdfinfo; the
  * ai-in-1c-development deck also needs qrencode for the QR code of the site.
  */
@@ -26,6 +26,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { browserOutput, toBrowserJs } from "../../../tools/browser.ts";
+import { writeDeckScript } from "../../../tools/deck.ts";
 import { fillData } from "./data-tokens.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
@@ -36,6 +37,8 @@ const DEFAULT_CHROME =
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
 /** Any script the page loads from a file. */
 const SCRIPT_FILE = /<script src="([^"]+\.js)"><\/script>/g;
+/** The pager of the decks: one script for all of them, written from tools/deck.browser.ts. */
+const PAGER_SCRIPT = "../deck.js";
 
 /** Browser source of a page script: `slides-2.js` → `slides-2.browser.ts`. */
 export function browserSource(script: string): string {
@@ -62,7 +65,8 @@ export function scriptFiles(html: string): string[] {
 
 /**
  * Writes the filled copy of a deck page, local scripts inline, next to its source and returns its path.
- * Each shared script the copy loads from a file is written from its `.browser.ts` source.
+ * Each shared script the copy loads from a file is written: the pager from tools/deck.browser.ts, any other
+ * from its `.browser.ts` next to it.
  */
 export function writePrintPage(deckDir: string): string {
   const page = join(deckDir, "print.html");
@@ -72,6 +76,10 @@ export function writePrintPage(deckDir: string): string {
       toBrowserJs(readFileSync(join(deckDir, browserSource(src)), "utf8")),
   );
   for (const src of scriptFiles(source)) {
+    if (src === PAGER_SCRIPT) {
+      writeDeckScript(join(deckDir, ".."));
+      continue;
+    }
     const browser = join(deckDir, browserSource(src));
     if (existsSync(browser))
       writeFileSync(

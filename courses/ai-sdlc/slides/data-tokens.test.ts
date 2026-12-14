@@ -9,7 +9,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
+import { toBrowserJs } from "../../../tools/browser.ts";
+import { DECK_SOURCE } from "../../../tools/deck.ts";
 import { fillData, MARK } from "./data-tokens.ts";
 import {
   browserSource,
@@ -21,6 +23,15 @@ import {
 
 const slides = import.meta.dirname;
 const read = (rel: string): string => readFileSync(join(slides, rel), "utf8");
+
+/** An empty deck folder inside its own slides folder: the shared scripts of a build land there, not in the system folder. */
+function deckFolder(t: TestContext): string {
+  const slidesDir = mkdtempSync(join(tmpdir(), "onec-slides-"));
+  t.after(() => rmSync(slidesDir, { recursive: true, force: true }));
+  const deck = join(slidesDir, "deck-a");
+  mkdirSync(deck);
+  return deck;
+}
 
 /** Every source that carries numbers from data/ and the texts each one must show after filling. */
 const SOURCES: ReadonlyArray<readonly [string, ...string[]]> = [
@@ -69,8 +80,7 @@ test("неизвестная метка останавливает сборку"
 });
 
 test("сборка колоды печатает заполненную копию рядом с index.html", (t) => {
-  const deck = mkdtempSync(join(tmpdir(), "onec-deck-"));
-  t.after(() => rmSync(deck, { recursive: true, force: true }));
+  const deck = deckFolder(t);
   writeFileSync(
     join(deck, "index.html"),
     '<link href="deck.css"><p>{{cases.dns.hours}} ч</p><script src="../deck.js"></script>',
@@ -84,8 +94,7 @@ test("сборка колоды печатает заполненную копи
 });
 
 test("сборка колоды вставляет заполненные скрипты колоды в печатную копию", (t) => {
-  const deck = mkdtempSync(join(tmpdir(), "onec-deck-"));
-  t.after(() => rmSync(deck, { recursive: true, force: true }));
+  const deck = deckFolder(t);
   writeFileSync(
     join(deck, "index.html"),
     '<script src="slides-2.js"></script><script src="../deck.js"></script>',
@@ -100,25 +109,27 @@ test("сборка колоды вставляет заполненные скр
   );
 });
 
-test("общий скрипт, который печатная копия грузит файлом, собран из .browser.ts", (t) => {
-  const slidesDir = mkdtempSync(join(tmpdir(), "onec-slides-"));
-  t.after(() => rmSync(slidesDir, { recursive: true, force: true }));
-  const deck = join(slidesDir, "deck-a");
-  mkdirSync(deck);
+test("общие скрипты, которые печатная копия грузит файлом, написаны сборкой: листание из tools/, остальные из .browser.ts", (t) => {
+  const deck = deckFolder(t);
+  const slidesDir = join(deck, "..");
   writeFileSync(
     join(deck, "index.html"),
-    '<p>{{cases.dns.hours}}</p><script src="../deck.js"></script>',
+    '<p>{{cases.dns.hours}}</p><script src="../links.js"></script><script src="../deck.js"></script>',
   );
   writeFileSync(
-    join(slidesDir, "deck.browser.ts"),
+    join(slidesDir, "links.browser.ts"),
     "const pages: number = 1;\n",
   );
   const page = readFileSync(writePrintPage(deck), "utf8");
   for (const src of scriptFiles(page))
     assert.ok(existsSync(join(deck, src)), `нет файла ${src}`);
   assert.equal(
-    readFileSync(join(slidesDir, "deck.js"), "utf8"),
+    readFileSync(join(slidesDir, "links.js"), "utf8"),
     "const pages = 1;\n",
+  );
+  assert.equal(
+    readFileSync(join(slidesDir, "deck.js"), "utf8"),
+    toBrowserJs(readFileSync(DECK_SOURCE, "utf8")),
   );
 });
 

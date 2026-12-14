@@ -22,5 +22,7 @@ courses/onec-learning/
 перед открытием колоды выполните из корня рабочей области `npm ci` (один раз) и `npm run build:browser` — она пишет `.js` рядом с исходниками.
 Колода открывается в браузере из файла [slides/index.html](slides/index.html):
 стрелки листают слайды, кнопка «Заметки и источники» показывает пояснение к текущему слайду.
+Листание здесь своё, не общий [tools/deck.browser.ts](../../tools/deck.browser.ts): адрес слайда — его `id`, есть кнопки и счётчик,
+пока открыто окно заметок, клавиши не листают; клик по слайду и Пробел не листают совсем.
 PDF колоды лежит в релизе
 [archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12).

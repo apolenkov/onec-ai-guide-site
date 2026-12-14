@@ -113,7 +113,7 @@ courses/ai-sdlc/
     |-- check-links.ts                      проверяет ссылки в PDF
     |-- data-tokens.test.ts                 тесты подстановки
     |-- data-tokens.ts                      подставляет числа из data/
-    |-- deck.browser.ts                     листание колод, общий скрипт
+    |-- links.browser.ts                    ссылки колод: g: и m: ведут на руководство и отчёт, все открываются в новой вкладке
     |-- pptxgen.ts                          PptxGenJS для сборок PowerPoint
     |-- ai-in-1c-development/               колода «ИИ в разработке 1С», 9 слайдов
     |   |-- deck.css                        оформление
