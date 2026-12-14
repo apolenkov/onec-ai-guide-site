@@ -19,11 +19,13 @@ export interface Options {
   pdf: string;
 }
 
-/** Reads `[--online] <deck.pdf>`; undefined when the PDF is missing or the first word is another flag. */
+/** Reads `[--online] <deck.pdf>` (the flag may stand anywhere); undefined for no PDF, a second path or any other flag. */
 export function parseArgs(args: readonly string[]): Options | undefined {
-  const online = args[0] === "--online";
-  const pdf = online ? args[1] : args[0];
-  return pdf && !pdf.startsWith("--") ? { online, pdf } : undefined;
+  const flags = args.filter((arg) => arg.startsWith("--"));
+  const [pdf, ...extra] = args.filter((arg) => !arg.startsWith("--"));
+  const online = flags.length === 1;
+  const known = flags.length === 0 || (online && flags[0] === "--online");
+  return pdf && extra.length === 0 && known ? { online, pdf } : undefined;
 }
 
 /** The distinct link URIs of a PDF, sorted; bytes of each URI are read as UTF-8. */

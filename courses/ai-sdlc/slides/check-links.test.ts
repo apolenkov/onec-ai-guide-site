@@ -52,8 +52,13 @@ test("аргументы, адрес страницы и итог", () => {
     online: false,
     pdf: "deck.pdf",
   });
+  assert.deepEqual(parseArgs(["deck.pdf", "--online"]), { online: true, pdf: "deck.pdf" });
+  assert.equal(parseArgs([]), undefined);
   assert.equal(parseArgs(["--online"]), undefined);
   assert.equal(parseArgs(["--http", "deck.pdf"]), undefined);
+  assert.equal(parseArgs(["deck.pdf", "--http"]), undefined);
+  assert.equal(parseArgs(["--online", "--online", "deck.pdf"]), undefined);
+  assert.equal(parseArgs(["--online", "deck.pdf", "other.pdf"]), undefined);
   assert.equal(pageAddress("https://a.example/p#part"), "https://a.example/p");
   assert.equal(
     summary(["a", "b"], 0, undefined),
@@ -102,6 +107,7 @@ async function runCheck(flags: string[], paths: string[]): Promise<Run> {
     writeFileSync(pdf, ["%PDF-1.4", ...links, "%%EOF"].join("\n"), "latin1");
     const script = join(import.meta.dirname, "check-links.ts");
     const child = spawn(process.execPath, [script, ...flags, pdf], {
+      env: { PATH: process.env.PATH ?? "" },
       stdio: ["ignore", "pipe", "inherit"],
     });
     const [stdout, status] = await Promise.all([
@@ -132,4 +138,11 @@ test("с --online запрашиваются страницы, и только �
   assert.equal(bad.status, 1);
   assert.match(bad.stdout, /404 BASE\/missing/);
   assert.match(bad.stdout, /unavailable: 1/);
+});
+
+test("чужой флаг — подсказка и код 2, ни один адрес не запрашивается", async () => {
+  const run = await runCheck(["--http"], ["/ok"]);
+  assert.equal(run.status, 2);
+  assert.equal(run.stdout, "");
+  assert.deepEqual(run.requested, []);
 });
