@@ -18,11 +18,11 @@ test("озвучка: инструмент и голос по TTS", () => {
   const deepgram = voiceArguments("deepgram", "/w", {});
   assert.ok(deepgram);
   assert.ok(deepgram[0]?.endsWith("/tools/tts-deepgram.ts"));
-  assert.deepEqual(deepgram.slice(1), ["/w/a", "talk-spoken.txt", "flux-vladimir-ru"]);
+  assert.deepEqual(deepgram.slice(1), ["/w/a", "/w/talk-spoken.txt", "flux-vladimir-ru"]);
   assert.deepEqual(voiceArguments("qwen", "/w", {}), [
     "tts-neural.ts",
     "/w/a",
-    "talk-spoken.txt",
+    "/w/talk-spoken.txt",
     "voice/female-ref.wav",
     "voice/female-ref.txt",
   ]);
