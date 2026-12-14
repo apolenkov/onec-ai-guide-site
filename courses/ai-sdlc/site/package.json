@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.ts",
+    "fetch-exports": "node fetch-exports.ts",
     "test": "node --test chapter-source.check.ts publication.check.ts"
   },
   "devDependencies": {

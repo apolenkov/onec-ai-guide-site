@@ -4,20 +4,21 @@
 
 ```text
 courses/onec-learning/
-├── docs/          наши тексты
-│   ├── onboarding.md   что такое 1С простыми словами и маршрут на первую неделю
-│   ├── glossary.md     термины 1С в переводе на язык обычной разработки
-│   └── samples.md      пять открытых проектов 1С для разбора
-└── slides/        колода «1С и ИИ с нуля»
-    ├── index.html      слайды
-    ├── deck.css        оформление
-    ├── deck.js         листание, заметки, подвал источников при печати
-    └── notes.js        заметки и источники к слайдам
+|-- README.md             этот файл
+|-- docs/                 наши тексты
+|   |-- glossary.md       термины 1С в переводе на язык обычной разработки
+|   |-- onboarding.md     что такое 1С простыми словами и маршрут на первую неделю
+|   `-- samples.md        пять открытых проектов 1С для разбора
+`-- slides/               колода «1С и ИИ с нуля»
+    |-- deck.css          оформление слайдов
+    |-- deck.js           листание, заметки, подвал источников при печати
+    |-- index.html        слайды
+    `-- notes.js          заметки и источники к слайдам
 ```
 
 Тексты: [онбординг](docs/onboarding.md), [словарь](docs/glossary.md), [открытые проекты](docs/samples.md).
 
 Сборки нет. Колода открывается в браузере из файла [slides/index.html](slides/index.html):
 стрелки листают слайды, кнопка «Заметки и источники» показывает пояснение к текущему слайду.
-PDF колоды выгружен вручную и лежит в
-[релизе archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12).
+PDF колоды лежит в релизе
+[archive-onec-learning-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/archive-onec-learning-2026-12-12).

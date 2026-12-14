@@ -1,130 +1,163 @@
 # ИИ в работе команды 1С
 
-[Главная: выводы исследования, карта этапов разработки, инструменты и организация работы 1С](https://apolenkov.github.io/onec-ai-guide/)
-
-[Сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide/journey.html), [Практики по этапам разработки](docs/sdlc-research.md), [Возможности Astra Developer Platform для команды 1С](docs/astra-platform.md), [Учебный пример заказа](https://apolenkov.github.io/onec-ai-guide/practice.html#experience)
-
-**Россия. Обзор на 28 ноября 2026 года.** [Как выбрать решение и процесс](docs/decision.md) для команды с Конфигуратором, EDT или ограничениями на передачу кода. Сначала руководитель изучает случаи применения и выясняет, где его команда теряет время и качество.
-
-Возможный порядок после выбора использует заявки из обычной очереди. Аналитик уточняет условия приемки, разработчик поручает помощнику часть работы в BSL, второй специалист проверяет изменение, заказчик принимает поведение на тестовой базе. Выпуск и разбор обращений остаются в обычном графике команды. Этот порядок можно ввести в Конфигураторе с хранилищем или в EDT с Git.
+Руководство для команды разработки 1С: порядок работы от заявки до выпуска и где в нём помогает ИИ.
+Готовый сайт: [apolenkov.github.io/onec-ai-guide](https://apolenkov.github.io/onec-ai-guide/).
+С чего начать: [что открыть под каждую задачу](docs/reading-map.md), [сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide/journey.html), [практики по этапам](docs/sdlc-research.md), [стандарт разработки](docs/sdlc-standard/README.md), [как выбрать решение и процесс](docs/decision.md), [учебный пример заказа](https://apolenkov.github.io/onec-ai-guide/practice.html#experience).
 
 ## Что внутри
 
 ```text
 courses/ai-sdlc/
-|-- brief/
-|   `-- openspec/          требования (specs/) и открытые изменения (changes/)
-|-- data/                  общие числа слайдов
-|-- docs/                  главы, стандарт, шаблоны
-|-- references/
-|-- site/                  сайт
-`-- slides/
-    |-- ai-in-1c-development/   колода
-    |-- sdlc-standard-and-ai/   колода и видео
-    |-- training/               брифинг
-    |-- build.ts                PDF и PNG
-    |-- check-links.ts          ссылки в PDF
-    |-- data-tokens.ts          числа из data/
-    `-- deck.js                 скрипт колод
+|-- .gitignore                              не берём в Git: выгрузки и скачанное
+|-- README.md                               этот файл
+|-- brief/                                  наши задания и требования
+|   |-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
+|   `-- openspec/                           требования OpenSpec
+|       |-- config.yaml                     настройка OpenSpec
+|       |-- changes/                        изменения в работе
+|       |   `-- plan-onec-private-briefing/ колода для беседы с лидом
+|       |       |-- design.md               формат, порядок показа, проверка
+|       |       |-- proposal.md             зачем и что входит
+|       |       |-- tasks.md                что сделано и что осталось
+|       |       `-- specs/                  требования изменения
+|       |               `-- spec.md         что колода показывает
+|       `-- specs/                          действующие требования
+|           |-- publication/                требования к сайту
+|           |   `-- spec.md                 что сайт даёт читателю
+|           `-- research-library/           требования к главам
+|               `-- spec.md                 что обязаны содержать главы
+|-- data/                                   числа, которые читает сборка
+|   |-- cases.yaml                          числа случаев; колода «ИИ в 1С», брифинг
+|   |-- pilot.yaml                          сроки пилота; колода стандарта, беседа
+|   `-- site.yaml                           страницы и дни; колода «ИИ в 1С»
+|-- docs/                                   главы руководства и стандарт
+|   |-- ai-dlc.md                           переход на AWS AI-DLC, главы 1–2
+|   |-- astra-platform.md                   Astra Developer Platform и 1С
+|   |-- business-cases.md                   опыт бизнеса и пользователей
+|   |-- decision-part-2.md                  продолжение главы
+|   |-- decision.md                         как выбрать решение и процесс
+|   |-- evidence-part-2.md                  продолжение главы
+|   |-- evidence.md                         кейсы ИИ в 1С: разработка, замеры
+|   |-- first-trials.md                     что попробовать первым
+|   |-- learning.md                         учебная дорожка
+|   |-- measurement.md                      метрики процесса и ИИ
+|   |-- operating-model-part-2.md           продолжение главы
+|   |-- operating-model.md                  роли и порядок работы команды
+|   |-- pilot.md                            сквозной пример заказа
+|   |-- reading-map.md                      что открыть под каждую задачу
+|   |-- sdlc-research.md                    семь этапов разработки с ИИ
+|   |-- team-patterns-part-2.md             продолжение главы
+|   |-- team-patterns.md                    практики команды
+|   |-- tools-part-2.md                     продолжение каталога
+|   |-- tools.md                            каталог инструментов
+|   |-- ai-dlc/                             остальные главы про AI-DLC
+|   |   |-- 01-method.md                    глава 3: метод по первоисточникам
+|   |   |-- 02-onec.md                      глава 4: метод в команде 1С
+|   |   |-- 03-transition.md                глава 5: переход от SDLC
+|   |   |-- 04-background.md                глава 6: фон
+|   |   `-- 05-sources.md                   глава 8: источники
+|   |-- sdlc-standard/                      стандарт разработки 1С и ИИ
+|   |   |-- 01-example.md                   пример: доработка от заявки до выпуска
+|   |   |-- 02-roles-flow.md                роли, поток задачи, готовность
+|   |   |-- 03-code-envs-review.md          код, базы, ревью
+|   |   |-- 04-checks-build-release.md      проверки, сборка, выпуск
+|   |   |-- 05-metrics.md                   метрики стандарта
+|   |   |-- 06-ai-layer.md                  слой ИИ поверх стандарта
+|   |   |-- 07-transition-roles-risks.md    роли перехода, риски, остановка
+|   |   |-- 07-transition.md                как внедрять стандарт
+|   |   |-- 08-director-talk.md             3 минуты и вопросы директора
+|   |   |-- 09-sources.md                   источники стандарта
+|   |   `-- README.md                       стандарт на одном экране
+|   `-- templates/                          шаблоны для команды
+|       |-- pilot.csv                       журнал задач пилота
+|       `-- task.md                         карточка изменения 1С
+|-- references/                             чужое, на что опирались
+|-- site/                                   сайт руководства
+|   |-- atlas.css                           оформление карты
+|   |-- atlas.html                          journey.html: карта семи этапов
+|   |-- atlas.js                            раскрытие этапов на карте
+|   |-- build-config.ts                     список глав и копируемых файлов
+|   |-- build.ts                            собирает сайт из docs/ и site/
+|   |-- chapter-links.ts                    ссылки между главами
+|   |-- chapter-return.js                   возврат из главы к теме
+|   |-- chapter-source.check.ts             тесты склейки
+|   |-- chapter-source.ts                   склейка главы с продолжением
+|   |-- fetch-exports.ts                    скачивает DOCX, PDF, PPTX из релиза
+|   |-- learning-path.js                    шаги учебного разбора
+|   |-- legacy.js                           старые закладки ведут на новые разделы
+|   |-- lesson-choice.html                  разбор: условия работы команды
+|   |-- lesson-example.html                 разбор: заказ без адреса
+|   |-- lesson-project.html                 разбор: этапы задачи
+|   |-- map.css                             оформление карты и библиотеки
+|   |-- order-example.js                    учебный заказ в браузере
+|   |-- overview-figure.css                 оформление рисунка
+|   |-- overview-figure.html                рисунок заказа на главной
+|   |-- overview-work.html                  блок главной: инструменты
+|   |-- overview.css                        оформление главной
+|   |-- overview.html                       главная страница
+|   |-- package-lock.json                   точные версии зависимостей
+|   |-- package.json                        команды и зависимости сайта
+|   |-- practice.html                       practice.html: учебный разбор заказа
+|   |-- publication.check.ts                тесты собранного сайта
+|   |-- README.md                           сборка, тесты, публикация сайта
+|   |-- site.css                            общее оформление сайта
+|   `-- team-reader.css                     шапка главы для команды
+`-- slides/                                 колоды, брифинг, видео
+    |-- build.ts                            печатает deck.pdf и slide-NN.png
+    |-- check-links.ts                      проверяет ссылки в PDF
+    |-- data-tokens.test.ts                 тесты подстановки
+    |-- data-tokens.ts                      подставляет числа из data/
+    |-- deck.js                             листание колод, общий скрипт
+    |-- ai-in-1c-development/               колода «ИИ в разработке 1С», 9 слайдов
+    |   |-- deck.css                        оформление
+    |   `-- index.html                      слайды
+    |-- sdlc-standard-and-ai/               колода «Стандарт и ИИ», 15 слайдов
+    |   |-- deck.css                        оформление
+    |   |-- index.html                      первые слайды, подключает остальные
+    |   |-- slides-2.js                     слайды 8–12: выпуск, метрики, данные
+    |   |-- slides-3.js                     слайды 13–15: внедрение, риски
+    |   `-- video/                          видео доклада и озвучка
+    |       |-- build-video-neural.ts       собирает talk-1c.mp4
+    |       |-- package-lock.json           точные версии
+    |       |-- package.json                команды и зависимости видео
+    |       |-- README.md                   как подключить озвучку Qwen
+    |       |-- talk-spoken.txt             текст озвучки по слайдам
+    |       |-- talk.md                     текст доклада
+    |       |-- tts-neural.check.ts         тесты озвучки
+    |       |-- tts-neural.ts               озвучка локальной Qwen
+    |       `-- voice/                      образец голоса
+    |           `-- female-ref.txt          слова образца голоса
+    `-- training/                           брифинг «Как применять ИИ в 1С», 8 слайдов
+        |-- briefing.css                    оформление
+        |-- briefing.html                   слайды; их копирует сайт
+        |-- build-briefing-pptx.check.ts    тесты сборки
+        |-- build-briefing-pptx.ts          собирает PowerPoint из HTML
+        |-- package-lock.json               точные версии
+        `-- package.json                    команды и зависимости
 ```
 
-## Колоды и видео
+## Сборка
 
-**Видео доклада "Стандарт разработки 1С и ИИ поверх него":** [talk-1c.mp4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849716388). Озвучка: синтезированный голос Deepgram Flux Vladimir.
 
+| Что собрать | Команда | Где результат |
+| --- | --- | --- |
+| Колода в PDF и PNG | `npm run deck:onec -- <папка колоды>` | `slides/<колода>/deck.pdf`, `slide-NN.png` |
+| Проверка ссылок в PDF | `npm run check-links:onec -- [--http] <путь к deck.pdf>` | отчёт в консоли |
+| Брифинг в PowerPoint | `npm run build:pptx --prefix courses/ai-sdlc/slides/training` | `slides/training/briefing.pptx` |
+| Сайт | `npm run fetch-exports --prefix courses/ai-sdlc/site`, затем `npm run build --prefix courses/ai-sdlc/site -- <новый каталог>` | `index.html` в этом каталоге |
+| Видео доклада | `npm run build --prefix courses/ai-sdlc/slides/sdlc-standard-and-ai/video` | `video/talk-1c.mp4` |
+
+
+Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.
+
+## Готовые выгрузки
+
+**Видео доклада «Стандарт разработки 1С и ИИ поверх него»:** [talk-1c.mp4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849716388), озвучка Deepgram Flux Vladimir.
 **Ролик «AI-DLC в 1С»:** 81 с, 1920×1080, по-русски, [MP4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-814215961), sha256 `6e24c3beb134484266ed01ba51b82485f43a2625fe152da7a9e568ffd06a9b63`.
 
-| Колода | Исходник | PDF |
-| --- | --- | --- |
-| Стандарт разработки 1С и ИИ поверх него | [courses/ai-sdlc/slides/sdlc-standard-and-ai](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
-| ИИ в разработке 1С | [courses/ai-sdlc/slides/ai-in-1c-development](slides/ai-in-1c-development/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
-
-Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колода собирается из корня рабочей области командой `npm run deck:onec -- <папка>`: рядом с `index.html` появятся `deck.pdf` и `slide-NN.png`, в Git они не попадают. Нужны Google Chrome (путь можно задать в `CHROME`), `pdftoppm` и `pdfinfo`, для колоды `ai-in-1c-development` ещё `qrencode`. Числа на слайдах стоят метками `{{cases.…}}` и берутся из [data/cases.yaml](data/cases.yaml); `index.html`, открытый напрямую, показывает метки. Ссылки в готовом PDF проверяет `npm run check-links:onec -- [--http] <путь к deck.pdf>`.
-
-## Какие результаты уже опубликованы
-
-Пилот «Магнита»: число участников, опрос и средняя экономия — в [разборе доказательств](docs/evidence-part-2.md#пилот-в-компании-магнит).
-
-Позднее главный директор "Магнита" по цифровым технологиям сообщил о 120 подключенных сотрудниках. [Retail.ru, 08.06.2026](https://www.retail.ru/articles/chto-pomogaet-it-direktoram-v-riteyle-ne-snizhat-tempy-avtomatizatsii-pri-szhimayushchikhsya-byudzhe/).
-
-Александр Свойкин, руководитель отдела разработки компании DNS и соавтор учебного курса Инфостарта, рассказал, что документ для закупок разработали примерно за четыре часа. Заказчик принял документ, и его перенесли в рабочую базу. Свойкин оценил ручную разработку минимум в два дня, контрольного замера нет. [Новость Инфостарта о DNS, 23.10.2026](https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/).
-
-В Ресурсном центре Инфостарта специалисты проверяли на рабочих задачах MCP, протокол подключения инструментов к ИИ. В части задач они получили рабочие решения. Стабильной автоматической оценки трудозатрат получить не удалось. [Отчет Инфостарта, 16.10.2026](https://infostart.ru/journal/news/mir-1s/infostart-mcp-proverili-na-realnykh-zadachakh-1s-pervye-rezultaty-pilota_2819038/).
-
-В своей очереди учитывайте время анализа, реализации, проверки и переделок по каждому классу задач.
-
-| Что попробовать | Где это применимо в ноябре 2026 года | Как проверить на своей задаче |
-| --- | --- | --- |
-| ИИ в разработке | 1С:Напарник в EDT 2025.1 и новее. В ноябрьском выпуске 1.1.0 появились фоновые помощники. В EDT доступны навыки и права на инструменты. [Руководство](https://code.1c.ai/support/), [изменения версии](https://code.1c.ai/changelog/) | Дать фрагмент учебной конфигурации. Попросить объяснить, где выполняется проверка, и предложить тест. Открыть названный модуль и воспроизвести результат на стенде. |
-| Встраивание помощника в конвейер | 25 ноября фирма 1С объявила публичный API Напарника разработчика. Бета запланирована на **1 декабря 2026 года**. Сейчас команда может пользоваться плагином EDT. [Информационное письмо № 35186](https://1c.ru/news/info.jsp?id=35186) | После запуска проверить доступность API, тариф и работу на одной задаче. До этого сборку и тесты запускает обычный конвейер команды. |
-| Ответы по данным бизнеса | 19 ноября 1С показала Напарника пользователя в **1С:УНФ в 1С:Фреш**. В демонстрации показаны товары с наибольшими продажами и задолженность клиентов. [Описание и видео 1С](https://v8.1c.ru/news/1s-naparnik-polzovatelya-analitik-v-vashem-biznese.htm) | Сравнить ответ и стандартный отчет под одной ролью, за один период, с одинаковыми отборами. |
-| Прогноз спроса | Облачный сервис 1С:Прогнозирование продаж получает данные из ERP, УТ или КА, предлагает прогноз и позволяет эксперту скорректировать его. [Описание сервиса](https://v8.1c.ru/its/services/1s-prognozirovanie-prodazh/) | На отложенном периоде сравнить ошибки сервиса и простого сезонного прогноза по тем же товарам. Отдельно учесть ручные поправки. |
-
-## Как пользоваться материалами
-
-| Что нужно сделать | Что открыть |
+| Колода | PDF |
 | --- | --- |
-| Сопоставить варианты работы с ИИ и текущий способ разработки | [Матрица выбора](docs/decision.md), [Word](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224239), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224244) |
-| Организовать разработку в хранилище или Git, выбрать задачи для ИИ и проверить обновление | [Практики команды и пример приемки](docs/team-patterns.md) |
-| Распределить работу от заявки до сопровождения | [Порядок работы и роли](docs/operating-model.md), [Word](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224284), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224289) |
-| Обсудить порядок работы с директором и командой | [PowerPoint](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224230), [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224235), [слайды в браузере](https://apolenkov.github.io/onec-ai-guide/training/briefing.html) |
-| Найти цифру и понять, что именно измерил автор | [Разработка и бенчмарки](docs/evidence.md), [практика предприятий](docs/business-cases.md) |
-| Понять метод AWS AI-DLC и спланировать переход команды 1С | [AI-DLC в команде 1С](docs/ai-dlc.md) |
-| Выбрать помощника, навык, плагин, доступ к метаданным или инструмент тестирования | [Каталог по задачам и условиям доступа](docs/tools.md) |
-| Перейти от устной заявки к выпуску и сравнить результаты | [Сквозной пример заказа покупателя](docs/pilot.md), [Карточка задачи](docs/templates/task.md), [Метрики](docs/measurement.md), [журнал (CSV)](docs/templates/pilot.csv) |
-| Провести занятие по 1С | [Практикум, курсы, тексты, видео и презентации](docs/learning.md) |
+| [Стандарт разработки 1С и ИИ поверх него](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
+| [ИИ в разработке 1С](slides/ai-in-1c-development/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 
-### Пересборка PowerPoint для обсуждения
-
-После правок в [HTML-слайдах](slides/training/briefing.html) соберите редактируемый PowerPoint:
-
-```sh
-npm ci --prefix courses/ai-sdlc/slides/training
-npm run build:pptx --prefix courses/ai-sdlc/slides/training
-npm test --prefix courses/ai-sdlc/slides/training
-```
-
-Файл появится в `courses/ai-sdlc/slides/training/briefing.pptx`; он игнорируется Git. Числа опроса «Магнита» стоят в HTML метками `{{cases.…}}`: сборка PowerPoint и сайта берёт их из [data/cases.yaml](data/cases.yaml).
-
-## Сайт: сборка и публикация
-
-Готовый сайт доступен на [GitHub Pages](https://apolenkov.github.io/onec-ai-guide/), публичная копия — в [репозитории издания](https://github.com/apolenkov/onec-ai-guide). Исходники лежат здесь.
-
-Сборка из корня рабочей области под Node.js 26 и новее, результат — в новом каталоге:
-
-```sh
-npm ci --prefix courses/ai-sdlc/site
-node courses/ai-sdlc/site/fetch-exports.ts
-build_dir=$(mktemp -d)
-node courses/ai-sdlc/site/build.ts "$build_dir"
-```
-
-DOCX, PDF и PPTX берутся из релиза командой `node courses/ai-sdlc/site/fetch-exports.ts`. Она кладёт локальные копии в игнорируемую `courses/ai-sdlc/site/.exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `courses/ai-sdlc/site/fetch-exports.ts` и ссылки в этом README и в `CHANGELOG.md`.
-
-Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
-
-Главная страница собирается из `site/overview.html` и фрагментов `site/overview-*.html`. Подробный разбор этапов собирается из `site/atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `site/lesson-*.html` и сохраняет маршруты со старых закладок. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг `slides/training/briefing.html` сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.yaml](data/cases.yaml).
-
-### Продолжение главы в отдельном файле
-
-Если глава приближается к пределу 20 000 байт на файл, её продолжение лежит рядом в `docs/<глава>-part-2.md`. Первый файл заканчивается разделом "Продолжение главы" со ссылками на разделы продолжения. Продолжение начинается ссылкой "Начало главы" и заголовком первого уровня.
-
-Сборщик (`site/chapter-source.ts`) склеивает файлы в исходную главу и проверяет продолжения. Новый текст добавляйте в разделы второго уровня: если дописать его в служебные строки, сборка остановится с ошибкой.
-
-Определения ссылок-сносок, которыми пользуется первый файл, скопированы в конец его раздела "Продолжение главы". Сборка проверяет, что копии совпадают с определениями в продолжении и что первый файл без продолжения показывает ссылки-сноски так же, как склеенная глава. GitHub показывает первый файл отдельно; без определения ссылка останется текстом.
-
-Для ссылки на главу укажите её первый файл. Для ссылки на раздел в файле продолжения укажите этот файл и якорь заголовка: сборщик подставит адрес страницы, на которой окажется раздел.
-
-### Тесты сайта
-
-В чистой копии выполните `npm ci --prefix courses/ai-sdlc/site` и `node courses/ai-sdlc/site/fetch-exports.ts`, затем `npm test --prefix courses/ai-sdlc/site`.
-
-### Публикация
-
-Перенесите результат сборки в отдельную ветку публичного репозитория. После слияния в `main` GitHub Pages публикует сайт из корня этой ветки.
-
-## Как отбирались источники
-
-Искали российские примеры разработки и эксплуатации, включая публикации с сентября по ноябрь 2026 года. Приоритет отдавали документации фирмы 1С, репозиториям авторов, публикациям участников проектов и материалам организаторов обучения. Для старых источников важна конкретная роль в процессе: действующий стандарт, методика перехода или опыт эксплуатации. Выборка описывает конкретные внедрения и технические испытания. Доля российских команд, использующих ИИ, в этих источниках не измерялась.
-
-Проверяли, к чему относится каждое число: отдельной задаче, тестовому набору, работе поиска, прогнозу или бизнесу заказчика. Порядок работы и пример с адресом доставки подготовлены для этого комплекта. Перед выпуском команда воспроизводит проверки на своей версии платформы и конфигурации.
+Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12).
