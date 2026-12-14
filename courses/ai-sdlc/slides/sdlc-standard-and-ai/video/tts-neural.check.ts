@@ -224,6 +224,48 @@ test("reports a CLI startup error and times out a non-listening child cleanly", 
   assert.equal(invocation.ip, "127.0.0.1");
 });
 
+test("a startup limit that is NaN or 0 ends the wait at once", { timeout: 20_000 }, async () => {
+  const cli = syntheticCli("timeout");
+  await assert.rejects(
+    startQwenBackend({ cli: cli.file, startupTimeoutMs: Number.NaN }),
+    /Timed out after NaN ms/,
+  );
+  await assert.rejects(
+    startQwenBackend({ cli: cli.file, startupTimeoutMs: 0 }),
+    /Timed out after 0 ms/,
+  );
+});
+
+/** The message of the error that `startQwenBackend` fails with in a child whose environment has `limit`. */
+function startFailureWithLimit(cli: string, limit: string): string {
+  const runner = join(temporary, "start-runner.mjs");
+  const module = new URL("./tts-neural.ts", import.meta.url).href;
+  writeFileSync(
+    runner,
+    `import { startQwenBackend } from ${JSON.stringify(module)};
+try {
+  await startQwenBackend({ cli: ${JSON.stringify(cli)} });
+  process.stdout.write("started");
+} catch (error) {
+  process.stdout.write(error instanceof Error ? error.message : String(error));
+}
+process.exit(0);
+`,
+  );
+  const result = spawnSync(process.execPath, [runner], {
+    encoding: "utf8",
+    env: { ...process.env, QWEN_TTS_STARTUP_TIMEOUT_MS: limit },
+    timeout: 20_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+test("QWEN_TTS_STARTUP_TIMEOUT_MS that is not a number ends the wait at once", () => {
+  const cli = syntheticCli("timeout");
+  assert.match(startFailureWithLimit(cli.file, "abc"), /Timed out after NaN ms/);
+});
+
 test("dry-run counts lines without starting Qwen or reading the reference pair", () => {
   const spoken = join(temporary, "spoken.txt");
   writeFileSync(spoken, "Короткая синтетическая фраза.\n\nВторая строка.\n");

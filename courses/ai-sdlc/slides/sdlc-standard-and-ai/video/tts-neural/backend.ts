@@ -217,7 +217,8 @@ async function connectIfReady(url: string): Promise<GradioClient | undefined> {
 /** Asks every 250 ms until the server answers; stops the start on a spawn error, an early exit or the timeout. */
 async function awaitServer(launch: Launch, startedAt: number): Promise<GradioClient> {
   const { child, url, startupTimeoutMs } = launch;
-  if (Date.now() - startedAt >= startupTimeoutMs) {
+  // Written so that a NaN limit (QWEN_TTS_STARTUP_TIMEOUT_MS=abc) counts as passed, not as never reached.
+  if (!(Date.now() - startedAt < startupTimeoutMs)) {
     const reason = `Timed out after ${startupTimeoutMs} ms waiting for the local Qwen TTS server.`;
     return abortStart(launch, reason, true);
   }
