@@ -38,9 +38,12 @@ const SOURCES: readonly (readonly [string, ...string[]])[] = [
     "22,85 ч против 155,75 ч",
     "31 из 35",
     "с 491 до 66 ч",
+    "37 страниц на сайте",
+  ],
+  [
+    "ai-in-1c-development/slides-2.browser.ts",
     "Аналитика с 766 до 1 139 часов",
     "16 опытных разработчиков, 246 задач",
-    "37 страниц на сайте",
   ],
   [
     "training/briefing.html",
@@ -56,8 +59,8 @@ test("все метки данных в колодах и брифинге на�
     assert.ok([...source.matchAll(MARK)].length > 0, `${rel}: нет меток данных`);
     const filled = fillData(source);
     assert.ok(!filled.includes("{{"), `${rel}: осталась метка`);
-    // A page is checked by its words: Prettier may wrap lines and tags freely.
-    const words = rel.endsWith(".html")
+    // A page or a slide script is checked by its words: Prettier may wrap lines and tags freely.
+    const words = !rel.endsWith(".json")
       ? filled.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
       : filled;
     expected.forEach((text) => {

@@ -18,7 +18,8 @@ courses/ai-sdlc/slides/
 |-- sequence.ts                         запускает задачи по одной, в порядке списка
 |-- ai-in-1c-development/               колода «ИИ в разработке 1С», 9 слайдов
 |   |-- deck.css                        оформление
-|   |-- index.html                      слайды
+|   |-- index.html                      слайды 1–3, подключает остальные
+|   |-- slides-2.browser.ts             слайды 4–9: данные, выводы, внедрение
 |   `-- fonts/                          шрифты колоды
 |       |-- LICENSE.md                  лицензия шрифтов: SIL OFL 1.1
 |       |-- onest-cyrillic.woff2        Onest, кириллица
@@ -28,7 +29,8 @@ courses/ai-sdlc/slides/
 |       `-- unbounded-latin.woff2       Unbounded, латиница
 |-- sdlc-standard-and-ai/               колода «Стандарт и ИИ», 15 слайдов
 |   |-- deck.css                        оформление
-|   |-- index.html                      первые слайды, подключает остальные
+|   |-- index.html                      слайды 1–5, подключает остальные
+|   |-- slides-1.browser.ts             слайды 6–7: код, окружения
 |   |-- slides-2.browser.ts             слайды 8–12: выпуск, метрики, данные
 |   |-- slides-3.browser.ts             слайды 13–15: внедрение, риски
 |   `-- video/                          видео доклада и озвучка
