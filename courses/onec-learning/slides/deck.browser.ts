@@ -9,8 +9,7 @@ declare const slideNotes: SlideNote[];
 
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
-  if (!(element instanceof type))
-    throw new Error(`#${id} is not a ${type.name}`);
+  if (!(element instanceof type)) throw new Error(`#${id} is not a ${type.name}`);
   return element;
 }
 
@@ -46,14 +45,9 @@ slides.forEach((slide, index) => {
   running.className = "running";
   const chapter = document.createElement("span");
   chapter.textContent =
-    index < 5
-      ? "Как устроена 1С"
-      : index < 11
-        ? "ИИ в разработке 1С"
-        : "1С и ИИ с нуля";
+    index < 5 ? "Как устроена 1С" : index < 11 ? "ИИ в разработке 1С" : "1С и ИИ с нуля";
   const folio = document.createElement("span");
-  folio.textContent =
-    String(index + 1).padStart(2, "0") + " / " + slides.length;
+  folio.textContent = String(index + 1).padStart(2, "0") + " / " + slides.length;
   running.append(chapter, folio);
   slide.prepend(running);
 
@@ -66,9 +60,7 @@ slides.forEach((slide, index) => {
 function syncSlide(): void {
   current = slides.findIndex((slide) => "#" + slide.id === location.hash);
   if (current < 0) current = 0;
-  slides.forEach((slide, index) =>
-    slide.classList.toggle("active", current === index),
-  );
+  slides.forEach((slide, index) => slide.classList.toggle("active", current === index));
   prev.disabled = current === 0;
   next.disabled = current === slides.length - 1;
   counter.textContent = current + 1 + " / " + slides.length;
@@ -104,9 +96,7 @@ function resize(): void {
 }
 
 byId("notesButton", HTMLButtonElement).addEventListener("click", openNotes);
-byId("closeNotes", HTMLButtonElement).addEventListener("click", () =>
-  notes.close(),
-);
+byId("closeNotes", HTMLButtonElement).addEventListener("click", () => notes.close());
 prev.addEventListener("click", () => go(current - 1));
 next.addEventListener("click", () => go(current + 1));
 window.addEventListener("keydown", (event) => {

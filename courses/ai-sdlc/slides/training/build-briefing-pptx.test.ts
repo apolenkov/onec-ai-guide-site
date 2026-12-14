@@ -22,7 +22,5 @@ test("текст абзаца брифинга: жирный, ссылка от 
 
 test("высота блока растёт со строками", () => {
   assert.equal(estimateHeight("короткий", 18), (18 * 1.11) / 72 + 0.16);
-  assert.ok(
-    estimateHeight("слово ".repeat(40), 18) > estimateHeight("слово", 18),
-  );
+  assert.ok(estimateHeight("слово ".repeat(40), 18) > estimateHeight("слово", 18));
 });

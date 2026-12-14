@@ -3,20 +3,11 @@ const exampleRoot =
   "https://github.com/bia-technologies/yaxunit/blob/8b225d1bd5ff8682a7a393cf967946316b566f38/fixtures/demo-configuration/src/Documents/РасходТовара/";
 const sources = {
   platform: ["Платформа 1С", "https://v8.1c.ru/platforma/"],
-  stock: [
-    "Регистр накопления",
-    "https://v8.1c.ru/platforma/registr-nakopleniya/",
-  ],
+  stock: ["Регистр накопления", "https://v8.1c.ru/platforma/registr-nakopleniya/"],
   edt: ["Среда 1С:EDT", "https://edt.1c.ru/"],
   metadata: ["Описание документа", exampleRoot + "РасходТовара.mdo"],
-  movement: [
-    "Модуль, строки 69–104",
-    exampleRoot + "ObjectModule.bsl#L69-L104",
-  ],
-  refusal: [
-    "Проверка остатка в модуле",
-    exampleRoot + "ObjectModule.bsl#L137-L144",
-  ],
+  movement: ["Модуль, строки 69–104", exampleRoot + "ObjectModule.bsl#L69-L104"],
+  refusal: ["Проверка остатка в модуле", exampleRoot + "ObjectModule.bsl#L137-L144"],
   assistant: ["Руководство 1С:Напарника", "https://code.1c.ai/support/"],
   agreement: ["Соглашение 1С:Напарника", "https://code.1c.ai/user_agreement/"],
   lint: [
@@ -32,10 +23,7 @@ const sources = {
     "Учебное задание",
     "https://apolenkov.github.io/onec-ai-guide/practice.html#order-demo-title",
   ],
-  pilot: [
-    "План пилота",
-    "https://apolenkov.github.io/onec-ai-guide/docs/pilot-02.html",
-  ],
+  pilot: ["План пилота", "https://apolenkov.github.io/onec-ai-guide/docs/pilot-02.html"],
 } satisfies Record<string, readonly [title: string, url: string]>;
 
 interface SlideNote {

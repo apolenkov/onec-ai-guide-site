@@ -15,16 +15,10 @@ export function fillData(text: string, dataDir = DATA_DIR): string {
   const files = new Map<string, unknown>();
   const filled = text.replace(MARK, (mark, file: string, key: string) => {
     if (!files.has(file))
-      files.set(
-        file,
-        parse(readFileSync(join(dataDir, `${file}.yaml`), "utf8")),
-      );
+      files.set(file, parse(readFileSync(join(dataDir, `${file}.yaml`), "utf8")));
     let value = files.get(file);
     for (const part of key.split(".")) {
-      value =
-        value && typeof value === "object"
-          ? Reflect.get(value, part)
-          : undefined;
+      value = value && typeof value === "object" ? Reflect.get(value, part) : undefined;
     }
     if (typeof value !== "string" && typeof value !== "number") {
       throw new Error(`нет значения для ${mark} в data/${file}.yaml`);

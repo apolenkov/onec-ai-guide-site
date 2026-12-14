@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  endpointName,
-  isGradioClient,
-  predictionAudio,
-  splitSentences,
-} from "./tts-neural.ts";
+import { endpointName, isGradioClient, predictionAudio, splitSentences } from "./tts-neural.ts";
 
 test("ответ Gradio: конечная точка голоса и файл звука", () => {
   assert.equal(
@@ -36,10 +31,5 @@ test("клиент Gradio проверяется по методам, котор
 });
 
 test("строка озвучки делится по предложениям", () => {
-  assert.deepEqual(splitSentences("Раз. Два!  Три? Четыре"), [
-    "Раз.",
-    "Два!",
-    "Три?",
-    "Четыре",
-  ]);
+  assert.deepEqual(splitSentences("Раз. Два!  Три? Четыре"), ["Раз.", "Два!", "Три?", "Четыре"]);
 });

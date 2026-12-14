@@ -62,9 +62,7 @@ export function composeLanding(sources: LandingSources): Page[] {
     ],
     (_name, marker) => `Missing landing placeholder: ${marker}`,
   );
-  const journey = sources.atlas.replace("<!-- atlas:chapters -->", () =>
-    libraryHtml(),
-  );
+  const journey = sources.atlas.replace("<!-- atlas:chapters -->", () => libraryHtml());
   const home = fillMarks(
     sources.overview,
     "overview",

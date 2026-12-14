@@ -25,13 +25,8 @@ export const markdown = new MarkdownIt({
   breaks: false,
 });
 
-markdown.renderer.rules.table_open = (
-  tokens,
-  index,
-  _options,
-  _env,
-  renderer,
-) => `<div${renderer.renderAttrs(at(tokens, index))}><table>\n`;
+markdown.renderer.rules.table_open = (tokens, index, _options, _env, renderer) =>
+  `<div${renderer.renderAttrs(at(tokens, index))}><table>\n`;
 markdown.renderer.rules.table_close = () => "</table></div>\n";
 
 /** A chapter cut into pages: the introduction (shown on the first page of the team guide) and the page bodies. */
@@ -54,8 +49,7 @@ export interface Page {
 
 export function chapterNavigation(source: string, output: string) {
   const relative = (target: string) =>
-    path.posix.relative(path.posix.dirname(output), target) ||
-    path.posix.basename(target);
+    path.posix.relative(path.posix.dirname(output), target) || path.posix.basename(target);
   const home = relative("journey.html");
   const topic = topics.find(
     (group) => group.sources.includes(source) || group.parts?.includes(source),
@@ -113,10 +107,7 @@ export function renderPage(
   const context = teamGuide
     ? introduction
     : `<div class="chapter-context">${navigation.context}</div>`;
-  const stylesheet = path.posix.relative(
-    path.posix.dirname(output),
-    "site.css",
-  );
+  const stylesheet = path.posix.relative(path.posix.dirname(output), "site.css");
 
   return `<!doctype html>
 <html lang="ru">
@@ -146,17 +137,11 @@ ${content}
 }
 
 function renderedSize(tokens: Token[], source: string, output: string): number {
-  return Buffer.byteLength(
-    markdown.renderer.render(tokens, markdown.options, { source, output }),
-  );
+  return Buffer.byteLength(markdown.renderer.render(tokens, markdown.options, { source, output }));
 }
 
 export function scopeTableHeaders(tokens: Token[], tableIndex: number): void {
-  for (
-    let index = tableIndex + 1;
-    at(tokens, index).type !== "table_close";
-    index++
-  ) {
+  for (let index = tableIndex + 1; at(tokens, index).type !== "table_close"; index++) {
     const token = at(tokens, index);
     if (token.type === "th_open") token.attrSet("scope", "col");
     if (token.type === "td_open" && at(tokens, index - 1).type === "tr_open") {
@@ -175,9 +160,7 @@ export function labelTables(tokens: Token[]): void {
     if (token.type !== "table_open") continue;
     token.attrSet(
       "class",
-      heading !== null && compactTables.has(heading)
-        ? "table-wrap compact-table"
-        : "table-wrap",
+      heading !== null && compactTables.has(heading) ? "table-wrap compact-table" : "table-wrap",
     );
     if (!heading) continue;
     token.attrSet("role", "region");
@@ -192,11 +175,7 @@ export function splitAtHeading(tokens: Token[], level: number): Token[][] {
   let current: Token[] = [];
 
   for (const token of tokens) {
-    if (
-      token.type === "heading_open" &&
-      token.tag === `h${level}` &&
-      current.length > 0
-    ) {
+    if (token.type === "heading_open" && token.tag === `h${level}` && current.length > 0) {
       segments.push(current);
       current = [];
     }
@@ -222,18 +201,13 @@ export function sectionUnits(
       subsections.length < 2 ||
       subsections.some((part) => renderedSize(part, source, output) > limit)
     ) {
-      throw new Error(
-        `A section in ${source} is too large to publish as one unit.`,
-      );
+      throw new Error(`A section in ${source} is too large to publish as one unit.`);
     }
     return subsections;
   });
 }
 
-export function teamGuideNavigation(
-  chunks: Token[][],
-  pageOutputs: string[],
-): string {
+export function teamGuideNavigation(chunks: Token[][], pageOutputs: string[]): string {
   const destinations: [heading: string, label: string][] = [
     ["Четыре задания для ИИ, которые можно повторять", "Задания для ИИ"],
     ["Пример приемки при обновлении типовой конфигурации", "Пример со скидкой"],
@@ -270,16 +244,11 @@ export function paginateChapter(
   const teamGuide = source === "docs/team-patterns.md";
   const bodyStart = teamGuide
     ? tokens.findIndex(
-        (token) =>
-          token.level === 0 &&
-          token.type === "heading_open" &&
-          token.tag === "h2",
+        (token) => token.level === 0 && token.type === "heading_open" && token.tag === "h2",
       )
     : 0;
   if (bodyStart < 0)
-    throw new Error(
-      "The team guide needs a first section after its introduction.",
-    );
+    throw new Error("The team guide needs a first section after its introduction.");
   const introTokens = tokens.slice(0, bodyStart);
   for (const token of introTokens) {
     if (token.tag === "blockquote") token.tag = "aside";
@@ -303,10 +272,7 @@ export function paginateChapter(
   const pageOutputs = chunks.map((_, index) =>
     index === 0
       ? output
-      : output.replace(
-          /\.html$/u,
-          `-${String(index + 1).padStart(2, "0")}.html`,
-        ),
+      : output.replace(/\.html$/u, `-${String(index + 1).padStart(2, "0")}.html`),
   );
 
   const anchors = chapterPageAnchors(
@@ -331,15 +297,8 @@ export function renderChapter(
   chapterAnchors: Map<string, Map<string, Anchor>>,
   outputForSource: Map<string, string>,
 ): Page[] {
-  const { source, output, title, teamGuide, introTokens, chunks, pageOutputs } =
-    edition;
-  rewriteChapterLinks(
-    introTokens,
-    source,
-    output,
-    chapterAnchors,
-    outputForSource,
-  );
+  const { source, output, title, teamGuide, introTokens, chunks, pageOutputs } = edition;
+  rewriteChapterLinks(introTokens, source, output, chapterAnchors, outputForSource);
   const partTitles = chunks.map((part) => {
     const heading = part.findIndex(
       (token) => token.type === "heading_open" && /^h[23]$/u.test(token.tag),
@@ -351,13 +310,7 @@ export function renderChapter(
 
   for (const [index, part] of chunks.entries()) {
     const pageOutput = at(pageOutputs, index);
-    rewriteChapterLinks(
-      part,
-      source,
-      pageOutput,
-      chapterAnchors,
-      outputForSource,
-    );
+    rewriteChapterLinks(part, source, pageOutput, chapterAnchors, outputForSource);
     labelTables(part);
     const render = (segment: Token[]) =>
       markdown.renderer.render(segment, markdown.options, {
@@ -376,10 +329,7 @@ export function renderChapter(
     const pageLinks = pageOutputs
       .map((target, pageIndex) => {
         const partTitle = at(partTitles, pageIndex);
-        const relativeTarget = path.posix.relative(
-          path.posix.dirname(pageOutput),
-          target,
-        );
+        const relativeTarget = path.posix.relative(path.posix.dirname(pageOutput), target);
         const current = pageIndex === index ? ' aria-current="page"' : "";
         return `<li><a href="${relativeTarget}" data-stage-link${current}>${markdown.utils.escapeHtml(partTitle)}</a></li>`;
       })
@@ -402,19 +352,10 @@ export function renderChapter(
       articleContent += `<p class="chapter-continue"><span>Дальше в этой главе</span><a href="${nextPage}" data-stage-link>${nextTitle} →</a></p>`;
     }
     const navigation = chapterNavigation(source, pageOutput);
-    const html = renderPage(
-      title,
-      pageOutput,
-      articleContent,
-      navigation,
-      teamGuide,
-      introduction,
-    );
+    const html = renderPage(title, pageOutput, articleContent, navigation, teamGuide, introduction);
 
     if (Buffer.byteLength(html) > pageBytes) {
-      throw new Error(
-        `Generated page exceeds the 20,000-byte limit: ${pageOutput}`,
-      );
+      throw new Error(`Generated page exceeds the 20,000-byte limit: ${pageOutput}`);
     }
     pages.push({ output: pageOutput, html });
   }

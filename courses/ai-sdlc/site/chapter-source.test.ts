@@ -23,10 +23,7 @@ function chapter({
 }): () => string {
   const text = `# Глава\n\n${first}\n## Продолжение главы\n\n- [Дальше](c-part-2.md#дальше)\n${copies && `\n${copies}`}`;
   const partText = `[Начало главы](c.md)\n\n# Глава: продолжение\n\n## Дальше\n\nТекст.\n${part}`;
-  return () =>
-    joinChapter("docs/c.md", text, [
-      { path: "docs/c-part-2.md", text: partText },
-    ]);
+  return () => joinChapter("docs/c.md", text, [{ path: "docs/c-part-2.md", text: partText }]);
 }
 
 const stops = /renders differently alone than in the joined chapter/u;
@@ -90,10 +87,7 @@ test("a defined reference link passes", () => {
 });
 
 test("a removed copy of a definition stops", () => {
-  assert.throws(
-    chapter({ first: "Текст [a][ua].\n", part: `\n${ua}\n` }),
-    stops,
-  );
+  assert.throws(chapter({ first: "Текст [a][ua].\n", part: `\n${ua}\n` }), stops);
 });
 
 test("a copy moved into a code block of the first file stops", () => {

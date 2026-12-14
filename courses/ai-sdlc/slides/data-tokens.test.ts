@@ -1,12 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
@@ -56,14 +49,10 @@ const SOURCES: ReadonlyArray<readonly [string, ...string[]]> = [
 test("все метки данных в колодах и брифинге находят значение в data/", () => {
   for (const [rel, ...expected] of SOURCES) {
     const source = read(rel);
-    assert.ok(
-      [...source.matchAll(MARK)].length > 0,
-      `${rel}: нет меток данных`,
-    );
+    assert.ok([...source.matchAll(MARK)].length > 0, `${rel}: нет меток данных`);
     const filled = fillData(source);
     assert.ok(!filled.includes("{{"), `${rel}: осталась метка`);
-    for (const text of expected)
-      assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
+    for (const text of expected) assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
   }
 });
 
@@ -116,17 +105,10 @@ test("общие скрипты, которые печатная копия гр
     join(deck, "index.html"),
     '<p>{{cases.dns.hours}}</p><script src="../links.js"></script><script src="../deck.js"></script>',
   );
-  writeFileSync(
-    join(slidesDir, "links.browser.ts"),
-    "const pages: number = 1;\n",
-  );
+  writeFileSync(join(slidesDir, "links.browser.ts"), "const pages: number = 1;\n");
   const page = readFileSync(writePrintPage(deck), "utf8");
-  for (const src of scriptFiles(page))
-    assert.ok(existsSync(join(deck, src)), `нет файла ${src}`);
-  assert.equal(
-    readFileSync(join(slidesDir, "links.js"), "utf8"),
-    "const pages = 1;\n",
-  );
+  for (const src of scriptFiles(page)) assert.ok(existsSync(join(deck, src)), `нет файла ${src}`);
+  assert.equal(readFileSync(join(slidesDir, "links.js"), "utf8"), "const pages = 1;\n");
   assert.equal(
     readFileSync(join(slidesDir, "deck.js"), "utf8"),
     toBrowserJs(readFileSync(DECK_SOURCE, "utf8")),
@@ -134,8 +116,7 @@ test("общие скрипты, которые печатная копия гр
 });
 
 test("скрипты колоды встают в страницу, общие остаются файлами", () => {
-  const html =
-    '<script src="slides-2.js"></script><script src="../deck.js"></script>';
+  const html = '<script src="slides-2.js"></script><script src="../deck.js"></script>';
   assert.equal(
     inlineLocalScripts(html, (src) => `/* ${browserSource(src)} */`),
     '<script>/* slides-2.browser.ts */</script><script src="../deck.js"></script>',

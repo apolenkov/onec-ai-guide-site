@@ -1,12 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  chmodSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -46,10 +39,7 @@ function readReport(path: string): Report {
   assert.ok(typeof value === "object" && value !== null, path);
   const field = (name: string): unknown => Reflect.get(value, name);
   const args = field("args");
-  assert.ok(
-    Array.isArray(args) && args.every((arg) => typeof arg === "string"),
-    `${path}: args`,
-  );
+  assert.ok(Array.isArray(args) && args.every((arg) => typeof arg === "string"), `${path}: args`);
   const report: Report = { args };
   for (const name of TEXT_FIELDS) {
     const text = field(name);
@@ -103,27 +93,16 @@ test("builds official local CLI args with loopback binding and one worker", () =
     "1",
   ]);
   assert.equal(backendEnvironment({ HF_HUB_OFFLINE: "0" }).HF_HUB_OFFLINE, "1");
-  assert.equal(
-    backendEnvironment({ TTS_ONLINE: "1", HF_HUB_OFFLINE: "0" }).HF_HUB_OFFLINE,
-    "0",
-  );
+  assert.equal(backendEnvironment({ TTS_ONLINE: "1", HF_HUB_OFFLINE: "0" }).HF_HUB_OFFLINE, "0");
 });
 
 test("resolves cached model snapshots locally and only permits a remote ID when explicitly online", () => {
   const cache = join(temporary, "hf-cache");
-  const snapshot = join(
-    cache,
-    "models--Synthetic--Tiny",
-    "snapshots",
-    "revision",
-  );
+  const snapshot = join(cache, "models--Synthetic--Tiny", "snapshots", "revision");
   mkdirSync(snapshot, { recursive: true });
   writeFileSync(join(snapshot, "config.json"), "{}");
   writeFileSync(join(snapshot, "model.safetensors"), "synthetic fixture");
-  assert.equal(
-    resolveModelCheckpoint("Synthetic/Tiny", { HF_HUB_CACHE: cache }),
-    snapshot,
-  );
+  assert.equal(resolveModelCheckpoint("Synthetic/Tiny", { HF_HUB_CACHE: cache }), snapshot);
   assert.throws(
     () => resolveModelCheckpoint("Synthetic/Missing", { HF_HUB_CACHE: cache }),
     /not cached locally/,
@@ -204,18 +183,12 @@ test("launches a synthetic subprocess with offline environment and terminates on
     assert.equal(invocation.offline, "1");
     assert.equal(invocation.transformersOffline, "1");
     assert.equal(invocation.args[0], model);
-    assert.equal(
-      invocation.args[invocation.args.indexOf("--concurrency") + 1],
-      "1",
-    );
+    assert.equal(invocation.args[invocation.args.indexOf("--concurrency") + 1], "1");
     assert.equal(new URL(backend.url).hostname, "127.0.0.1");
   } finally {
     const childPid = backend.process.pid;
     await stopQwenBackend(backend);
-    assert.equal(
-      backend.process.exitCode !== null || backend.process.signalCode !== null,
-      true,
-    );
+    assert.equal(backend.process.exitCode !== null || backend.process.signalCode !== null, true);
     assert.ok(childPid);
   }
 });
@@ -242,14 +215,7 @@ test("dry-run counts lines without starting Qwen or reading the reference pair",
   const script = new URL("./tts-neural.ts", import.meta.url).pathname;
   const result = spawnSync(
     process.execPath,
-    [
-      script,
-      join(temporary, "out"),
-      spoken,
-      "/not/opened.wav",
-      "/not/opened.txt",
-      "--dry-run",
-    ],
+    [script, join(temporary, "out"), spoken, "/not/opened.wav", "/not/opened.txt", "--dry-run"],
     { encoding: "utf8" },
   );
   assert.equal(result.status, 0, result.stderr);

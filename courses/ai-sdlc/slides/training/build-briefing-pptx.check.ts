@@ -12,8 +12,7 @@ import { fillData } from "../data-tokens.ts";
 const root = dirname(fileURLToPath(import.meta.url));
 const inputPath = resolve(root, "briefing.html");
 const outputPath = resolve(root, "briefing.pptx");
-const publicBriefingUrl =
-  "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
+const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "@_",
@@ -41,16 +40,11 @@ function parseSlides(html: string): Slide[] {
   let current: Slide | undefined;
   const parser = new Parser({
     onopentag(name, attributes) {
-      if (
-        name === "section" &&
-        attributes.class?.split(/\s+/).includes("slide")
-      ) {
+      if (name === "section" && attributes.class?.split(/\s+/).includes("slide")) {
         current = { text: [], note: [], links: [], inNote: false };
       }
-      if (current && attributes.class?.split(/\s+/).includes("note"))
-        current.inNote = true;
-      if (current && name === "a" && attributes.href)
-        current.links.push(attributes.href);
+      if (current && attributes.class?.split(/\s+/).includes("note")) current.inNote = true;
+      if (current && name === "a" && attributes.href) current.links.push(attributes.href);
     },
     ontext(text) {
       if (current) current[current.inNote ? "note" : "text"].push(text);
@@ -68,11 +62,7 @@ function parseSlides(html: string): Slide[] {
   return slides;
 }
 
-function collectTagValues(
-  value: unknown,
-  tag: string,
-  result: unknown[] = [],
-): unknown[] {
+function collectTagValues(value: unknown, tag: string, result: unknown[] = []): unknown[] {
   if (Array.isArray(value)) {
     for (const child of value) collectTagValues(child, tag, result);
   } else if (value && typeof value === "object") {
@@ -89,8 +79,7 @@ function collectTagValues(
 }
 
 function xmlText(value: unknown): string {
-  if (typeof value === "string" || typeof value === "number")
-    return String(value);
+  if (typeof value === "string" || typeof value === "number") return String(value);
   if (Array.isArray(value)) return value.map(xmlText).join("");
   if (value && typeof value === "object" && "#text" in value)
     return typeof value["#text"] === "string" ? value["#text"] : "";
@@ -101,19 +90,11 @@ function words(text: string): string[] {
   return text.toLocaleLowerCase("ru").match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-function assertInOrder(
-  expected: string[],
-  actual: string[],
-  slideNumber: number,
-): void {
+function assertInOrder(expected: string[], actual: string[], slideNumber: number): void {
   let position = 0;
   for (const word of expected) {
     const next = actual.indexOf(word, position);
-    assert.notEqual(
-      next,
-      -1,
-      `slide ${slideNumber} is missing or reordered the word "${word}"`,
-    );
+    assert.notEqual(next, -1, `slide ${slideNumber} is missing or reordered the word "${word}"`);
     position = next + 1;
   }
 }
@@ -144,12 +125,8 @@ test("builds one editable PowerPoint slide for each HTML section in source order
   for (let index = 0; index < sourceSlides.length; index += 1) {
     const source = sourceSlides[index];
     assert(source, `no source slide ${index + 1}`);
-    const parsedSlide = parseXml(
-      await part(`ppt/slides/slide${index + 1}.xml`),
-    );
-    const actualText = collectTagValues(parsedSlide, "a:t")
-      .map(xmlText)
-      .join(" ");
+    const parsedSlide = parseXml(await part(`ppt/slides/slide${index + 1}.xml`));
+    const actualText = collectTagValues(parsedSlide, "a:t").map(xmlText).join(" ");
     assertInOrder(words(source.text.join(" ")), words(actualText), index + 1);
     assertInOrder(words(source.note.join(" ")), words(actualText), index + 1);
   }
@@ -164,21 +141,18 @@ test("every source link is clickable and points to the same resolved URL", async
     const clickTargets = collectTagValues(slideXml, "a:hlinkClick");
     const relsPath = `ppt/slides/_rels/slide${slideNumber}.xml.rels`;
     const rels = parseXml(await part(relsPath));
-    const actualLinks = collectTagValues(rels, "Relationship").flatMap(
-      (relation) =>
-        relation &&
-        typeof relation === "object" &&
-        "@_Type" in relation &&
-        "@_Target" in relation &&
-        typeof relation["@_Type"] === "string" &&
-        typeof relation["@_Target"] === "string" &&
-        relation["@_Type"].endsWith("/hyperlink")
-          ? [relation["@_Target"]]
-          : [],
+    const actualLinks = collectTagValues(rels, "Relationship").flatMap((relation) =>
+      relation &&
+      typeof relation === "object" &&
+      "@_Type" in relation &&
+      "@_Target" in relation &&
+      typeof relation["@_Type"] === "string" &&
+      typeof relation["@_Target"] === "string" &&
+      relation["@_Type"].endsWith("/hyperlink")
+        ? [relation["@_Target"]]
+        : [],
     );
-    const expectedLinks = source.links.map(
-      (href) => new URL(href, publicBriefingUrl).href,
-    );
+    const expectedLinks = source.links.map((href) => new URL(href, publicBriefingUrl).href);
 
     assert.equal(
       clickTargets.length,

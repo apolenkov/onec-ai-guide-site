@@ -67,18 +67,11 @@ test("a section list is cut before every heading of the given level", () => {
   assert.equal(splitAtHeading([], 2).length, 0);
 });
 
-const long = (heading: string, words: number) =>
-  `${heading}\n\n${"слово ".repeat(words)}\n\n`;
+const long = (heading: string, words: number) => `${heading}\n\n${"слово ".repeat(words)}\n\n`;
 
 test("a section above the limit is cut at its h3 headings; one that cannot be cut stops the build", () => {
-  const cuttable = markdown.parse(
-    `## Раздел\n\n${long("### Один", 20)}${long("### Два", 20)}`,
-    {},
-  );
-  assert.equal(
-    sectionUnits(cuttable, "docs/c.md", "docs/c.html", 400).length,
-    3,
-  );
+  const cuttable = markdown.parse(`## Раздел\n\n${long("### Один", 20)}${long("### Два", 20)}`, {});
+  assert.equal(sectionUnits(cuttable, "docs/c.md", "docs/c.html", 400).length, 3);
   const solid = markdown.parse(`## Раздел\n\n${long("", 200)}`, {});
   assert.throws(
     () => sectionUnits(solid, "docs/c.md", "docs/c.html", 300),
@@ -86,41 +79,22 @@ test("a section above the limit is cut at its h3 headings; one that cannot be cu
   );
 });
 
-const text = [
-  "# Решение",
-  "",
-  ...[1, 2, 3].map((n) => long(`## Раздел ${n}`, 20)),
-].join("\n");
+const text = ["# Решение", "", ...[1, 2, 3].map((n) => long(`## Раздел ${n}`, 20))].join("\n");
 
 test("a chapter becomes pages of at most the limit, named by their number", () => {
-  const edition = paginateChapter(
-    "docs/decision.md",
-    "docs/decision.html",
-    "Выбор",
-    text,
-    400,
-  );
+  const edition = paginateChapter("docs/decision.md", "docs/decision.html", "Выбор", text, 400);
   assert.deepEqual(edition.pageOutputs, [
     "docs/decision.html",
     "docs/decision-02.html",
     "docs/decision-03.html",
   ]);
   assert.equal(edition.teamGuide, false);
-  assert.equal(
-    edition.anchors.get("раздел-2")?.output,
-    "docs/decision-02.html",
-  );
+  assert.equal(edition.anchors.get("раздел-2")?.output, "docs/decision-02.html");
   assert.equal(edition.anchors.get("решение")?.output, "docs/decision.html");
 });
 
 test("pages link to each other and say which part of the chapter they are", () => {
-  const edition = paginateChapter(
-    "docs/decision.md",
-    "docs/decision.html",
-    "Выбор",
-    text,
-    400,
-  );
+  const edition = paginateChapter("docs/decision.md", "docs/decision.html", "Выбор", text, 400);
   const pages = renderChapter(
     edition,
     new Map([["docs/decision.md", edition.anchors]]),
@@ -132,10 +106,7 @@ test("pages link to each other and say which part of the chapter they are", () =
   assert.equal(second.output, "docs/decision-02.html");
   assert.match(first.html, /<title>Выбор · ИИ в разработке 1С<\/title>/u);
   assert.match(first.html, /часть 1 из 3/u);
-  assert.match(
-    first.html,
-    /<p class="chapter-continue">.*href="decision-02\.html"/u,
-  );
+  assert.match(first.html, /<p class="chapter-continue">.*href="decision-02\.html"/u);
   assert.match(second.html, /часть 2 из 3/u);
   assert.match(second.html, /К началу главы: Выбор/u);
   assert.match(second.html, /<script src="\.\.\/chapter-return\.js" defer>/u);
@@ -143,13 +114,7 @@ test("pages link to each other and say which part of the chapter they are", () =
 
 test("a page above the byte limit stops the build", () => {
   const huge = `# Решение\n\n## Раздел\n\n${"слово ".repeat(5000)}\n`;
-  const edition = paginateChapter(
-    "docs/decision.md",
-    "docs/decision.html",
-    "Выбор",
-    huge,
-    100_000,
-  );
+  const edition = paginateChapter("docs/decision.md", "docs/decision.html", "Выбор", huge, 100_000);
   assert.throws(
     () => renderChapter(edition, new Map(), new Map()),
     /Generated page exceeds the 20,000-byte limit: docs\/decision\.html/u,
@@ -164,10 +129,7 @@ test("a chapter outside every topic stops the build", () => {
 });
 
 test("a chapter links to its topic and to its neighbors in the library", () => {
-  const navigation = chapterNavigation(
-    "docs/decision.md",
-    "docs/decision.html",
-  );
+  const navigation = chapterNavigation("docs/decision.md", "docs/decision.html");
   assert.equal(navigation.home, "../journey.html#library-choice");
   assert.match(navigation.neighbors, /Следующая глава<\/span>Инструменты/u);
   assert.doesNotMatch(navigation.neighbors, /Предыдущая глава/u);

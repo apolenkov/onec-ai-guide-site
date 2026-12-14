@@ -7,12 +7,7 @@ import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/browser.ts";
 import { fillData } from "../slides/data-tokens.ts";
 import { chapters, copiedFiles, outputForSource } from "./build-config.ts";
 import type { Anchor } from "./chapter-links.ts";
-import {
-  paginateChapter,
-  renderChapter,
-  type Edition,
-  type Page,
-} from "./chapter-pages.ts";
+import { paginateChapter, renderChapter, type Edition, type Page } from "./chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapter-source.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 
@@ -28,8 +23,7 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
 }
 
 async function readLandingSources(root: string): Promise<LandingSources> {
-  const read = (name: string) =>
-    fs.readFile(path.join(root, "site", name), "utf8");
+  const read = (name: string) => fs.readFile(path.join(root, "site", name), "utf8");
   const [
     overview,
     overviewFigure,
@@ -66,30 +60,18 @@ export async function buildPages(root: string): Promise<Page[]> {
   const editions: Edition[] = [];
   const chapterAnchors = new Map<string, Map<string, Anchor>>();
   for (const [source, output, title] of chapters) {
-    const edition = paginateChapter(
-      source,
-      output,
-      title,
-      await readChapter(root, source),
-    );
+    const edition = paginateChapter(source, output, title, await readChapter(root, source));
     chapterAnchors.set(source, edition.anchors);
-    for (const part of await chapterParts(root, source))
-      chapterAnchors.set(part, edition.anchors);
+    for (const part of await chapterParts(root, source)) chapterAnchors.set(part, edition.anchors);
     editions.push(edition);
   }
   return [
-    ...editions.flatMap((edition) =>
-      renderChapter(edition, chapterAnchors, outputForSource),
-    ),
+    ...editions.flatMap((edition) => renderChapter(edition, chapterAnchors, outputForSource)),
     ...composeLanding(await readLandingSources(root)),
   ];
 }
 
-async function writeFileIn(
-  directory: string,
-  output: string,
-  content: string | Buffer,
-) {
+async function writeFileIn(directory: string, output: string, content: string | Buffer) {
   const outputPath = path.join(directory, output);
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
   await fs.writeFile(outputPath, content);
@@ -100,18 +82,10 @@ async function copyFiles(root: string, directory: string): Promise<void> {
     const inputPath = path.join(root, source);
     // Browser code is written in TypeScript and published as the script the pages load.
     if (BROWSER_SOURCE.test(source))
-      await writeFileIn(
-        directory,
-        output,
-        toBrowserJs(await fs.readFile(inputPath, "utf8")),
-      );
+      await writeFileIn(directory, output, toBrowserJs(await fs.readFile(inputPath, "utf8")));
     // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
     else if (source.endsWith(".html"))
-      await writeFileIn(
-        directory,
-        output,
-        fillData(await fs.readFile(inputPath, "utf8")),
-      );
+      await writeFileIn(directory, output, fillData(await fs.readFile(inputPath, "utf8")));
     else await writeFileIn(directory, output, await fs.readFile(inputPath));
   }
 }

@@ -30,8 +30,7 @@ import { writeDeckScript } from "../../../tools/deck.ts";
 import { fillData } from "./data-tokens.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
-const DEFAULT_CHROME =
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 /** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
@@ -46,14 +45,8 @@ export function browserSource(script: string): string {
 }
 
 /** Puts each script of the deck folder inline; `read` returns the browser code of one script name. */
-export function inlineLocalScripts(
-  html: string,
-  read: (script: string) => string,
-): string {
-  return html.replace(
-    LOCAL_SCRIPT,
-    (_tag, src: string) => `<script>${read(src)}</script>`,
-  );
+export function inlineLocalScripts(html: string, read: (script: string) => string): string {
+  return html.replace(LOCAL_SCRIPT, (_tag, src: string) => `<script>${read(src)}</script>`);
 }
 
 /** The scripts a page still loads from files, as written in `src`. */
@@ -70,10 +63,8 @@ export function scriptFiles(html: string): string[] {
  */
 export function writePrintPage(deckDir: string): string {
   const page = join(deckDir, "print.html");
-  const source = inlineLocalScripts(
-    readFileSync(join(deckDir, "index.html"), "utf8"),
-    (src) =>
-      toBrowserJs(readFileSync(join(deckDir, browserSource(src)), "utf8")),
+  const source = inlineLocalScripts(readFileSync(join(deckDir, "index.html"), "utf8"), (src) =>
+    toBrowserJs(readFileSync(join(deckDir, browserSource(src)), "utf8")),
   );
   for (const src of scriptFiles(source)) {
     if (src === PAGER_SCRIPT) {
@@ -82,10 +73,7 @@ export function writePrintPage(deckDir: string): string {
     }
     const browser = join(deckDir, browserSource(src));
     if (existsSync(browser))
-      writeFileSync(
-        browserOutput(browser),
-        toBrowserJs(readFileSync(browser, "utf8")),
-      );
+      writeFileSync(browserOutput(browser), toBrowserJs(readFileSync(browser, "utf8")));
   }
   writeFileSync(page, fillData(source));
   return page;
@@ -104,18 +92,14 @@ function tool(command: string, args: string[], cwd: string): string {
       stdio: ["ignore", "pipe", "ignore"],
     });
   } catch (error) {
-    throw new Error(
-      `${command} failed: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new Error(`${command} failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 export function buildDeck(deck: string): void {
   const deckDir = join(import.meta.dirname, deck);
-  if (!existsSync(join(deckDir, "index.html")))
-    throw new Error(`no deck: ${deckDir}/index.html`);
-  if (deck === "ai-in-1c-development")
-    tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
+  if (!existsSync(join(deckDir, "index.html"))) throw new Error(`no deck: ${deckDir}/index.html`);
+  if (deck === "ai-in-1c-development") tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
   const page = writePrintPage(deckDir);
   try {
     tool(
@@ -137,26 +121,14 @@ export function buildDeck(deck: string): void {
   }
   tool(
     "pdftoppm",
-    [
-      "-png",
-      "-r",
-      "72",
-      "-scale-to-x",
-      "1600",
-      "-scale-to-y",
-      "900",
-      "deck.pdf",
-      "slide",
-    ],
+    ["-png", "-r", "72", "-scale-to-x", "1600", "-scale-to-y", "900", "deck.pdf", "slide"],
     deckDir,
   );
   for (const name of readdirSync(deckDir)) {
     const padded = paddedSlideName(name);
     if (padded !== name) renameSync(join(deckDir, name), join(deckDir, padded));
   }
-  const pages = /^Pages:\s+(\d+)/m.exec(
-    tool("pdfinfo", ["deck.pdf"], deckDir),
-  )?.[1];
+  const pages = /^Pages:\s+(\d+)/m.exec(tool("pdfinfo", ["deck.pdf"], deckDir))?.[1];
   console.log(`pages: ${pages ?? "?"}`);
 }
 

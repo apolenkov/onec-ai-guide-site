@@ -10,18 +10,13 @@ import {
 
 const md = new MarkdownIt({ html: false, linkify: true });
 const parse = (text: string) => md.parse(text, {});
-const render = (tokens: ReturnType<typeof parse>) =>
-  md.renderer.render(tokens, md.options, {});
+const render = (tokens: ReturnType<typeof parse>) => md.renderer.render(tokens, md.options, {});
 
 test("headings get ids from their text; repeats are numbered, renamed headings keep their old id", () => {
-  const tokens = parse(
-    "# Один\n\n## Два\n\n## Два\n\n## Тарифы публичного API\n\n## !!!\n",
-  );
+  const tokens = parse("# Один\n\n## Два\n\n## Два\n\n## Тарифы публичного API\n\n## !!!\n");
   assignHeadingIds(tokens);
   assert.deepEqual(
-    tokens
-      .filter((token) => token.type === "heading_open")
-      .map((token) => token.attrGet("id")),
+    tokens.filter((token) => token.type === "heading_open").map((token) => token.attrGet("id")),
     ["один", "два", "два-2", "доступ-и-цены", null],
   );
 });
@@ -65,10 +60,7 @@ test("a link to a chapter section lands on the page that holds the section", () 
 });
 
 test("a link to a whole chapter goes to its first page", () => {
-  assert.match(
-    rewrite("[b](b.md)\n"),
-    /<a href="b\.html" data-stage-link="">/u,
-  );
+  assert.match(rewrite("[b](b.md)\n"), /<a href="b\.html" data-stage-link="">/u);
 });
 
 test("an outside link stays as it is", () => {
@@ -84,19 +76,14 @@ test("a link to the same page keeps only its fragment", () => {
     tokens,
     "docs/a.md",
     "docs/a.html",
-    new Map([
-      ["docs/a.md", new Map([["x", { output: "docs/a.html", id: "x" }]])],
-    ]),
+    new Map([["docs/a.md", new Map([["x", { output: "docs/a.html", id: "x" }]])]]),
     outputs,
   );
   assert.match(render(tokens), /<a href="#x">/u);
 });
 
 test("an unmapped link and a missing anchor stop the build", () => {
-  assert.throws(
-    () => rewrite("[c](c.md)\n"),
-    /Unmapped local link in docs\/a\.md: c\.md/u,
-  );
+  assert.throws(() => rewrite("[c](c.md)\n"), /Unmapped local link in docs\/a\.md: c\.md/u);
   assert.throws(
     () => rewrite("[b](b.md#нет)\n"),
     /Missing chapter anchor in docs\/a\.md: b\.md#%D0%BD%D0%B5%D1%82/u,

@@ -27,17 +27,11 @@ export interface ChapterPart {
 }
 
 /** Joins the first file of a chapter and its continuation files into the original text; throws when they do not fit. */
-export function joinChapter(
-  source: string,
-  text: string,
-  parts: readonly ChapterPart[],
-): string {
+export function joinChapter(source: string, text: string, parts: readonly ChapterPart[]): string {
   if (parts.length === 0) return text;
   const end = text.indexOf(continuationHeading);
   if (end < 0)
-    throw new Error(
-      `${source} has continuation files but no "Продолжение главы" section`,
-    );
+    throw new Error(`${source} has continuation files but no "Продолжение главы" section`);
   let joined = text.slice(0, end + 1);
   const partLines = new Set<string>();
   for (const part of parts) {
@@ -54,9 +48,7 @@ export function joinChapter(
     for (const line of part.text.split("\n")) partLines.add(line);
     joined += part.text.slice(body);
   }
-  const partNames = new Set(
-    parts.map((part) => path.posix.basename(part.path)),
-  );
+  const partNames = new Set(parts.map((part) => path.posix.basename(part.path)));
   for (const line of text.slice(end + continuationHeading.length).split("\n")) {
     const target = continuationLink.exec(line)?.[1];
     const linked = target !== undefined && partNames.has(target);
@@ -76,10 +68,7 @@ export function joinChapter(
   const alone = markdown.render(firstPart, {
     references: { ...own.references },
   });
-  if (
-    alone !==
-    markdown.render(firstPart, { references: { ...chapter.references } })
-  ) {
+  if (alone !== markdown.render(firstPart, { references: { ...chapter.references } })) {
     throw new Error(
       `${source} renders differently alone than in the joined chapter: copy the reference definitions it uses from the continuation into "Продолжение главы" exactly`,
     );
@@ -87,25 +76,18 @@ export function joinChapter(
   return joined;
 }
 
-export async function chapterParts(
-  projectRoot: string,
-  source: string,
-): Promise<string[]> {
+export async function chapterParts(projectRoot: string, source: string): Promise<string[]> {
   const directory = path.posix.dirname(source);
   const stem = path.posix.basename(source, ".md");
   const parts: [number: number, part: string][] = [];
   for (const name of await fs.readdir(path.join(projectRoot, directory))) {
     const match = /^(.+)-part-(\d+)\.md$/u.exec(name);
-    if (match?.[1] === stem)
-      parts.push([Number(match[2]), path.posix.join(directory, name)]);
+    if (match?.[1] === stem) parts.push([Number(match[2]), path.posix.join(directory, name)]);
   }
   return parts.sort((a, b) => a[0] - b[0]).map(([, part]) => part);
 }
 
-export async function readChapter(
-  projectRoot: string,
-  source: string,
-): Promise<string> {
+export async function readChapter(projectRoot: string, source: string): Promise<string> {
   const text = await fs.readFile(path.join(projectRoot, source), "utf8");
   const parts = await Promise.all(
     (await chapterParts(projectRoot, source)).map(async (part) => ({
@@ -122,9 +104,7 @@ async function main(): Promise<void> {
     console.error("Usage: npm run chapter:onec -- docs/<chapter>.md");
     process.exit(2);
   }
-  process.stdout.write(
-    await readChapter(path.resolve(import.meta.dirname, ".."), source),
-  );
+  process.stdout.write(await readChapter(path.resolve(import.meta.dirname, ".."), source));
 }
 
 if (import.meta.main) await main();

@@ -8,9 +8,10 @@ import { buildPages } from "./build.ts";
 
 test("the built guide keeps published anchors and carries context across chapters", async () => {
   const pages = new Map(
-    (await buildPages(path.resolve(import.meta.dirname, ".."))).map(
-      ({ output, html }) => [output, html],
-    ),
+    (await buildPages(path.resolve(import.meta.dirname, ".."))).map(({ output, html }) => [
+      output,
+      html,
+    ]),
   );
   const page = (output: string): string => {
     const html = pages.get(output);
@@ -25,53 +26,30 @@ test("the built guide keeps published anchors and carries context across chapter
   const measurementMore = page("docs/measurement-02.html");
   const practice = page("practice.html");
 
-  assert.match(
-    decisionMore,
-    /На один тариф можно подключить от 1 до 100 пользователей/u,
-  );
+  assert.match(decisionMore, /На один тариф можно подключить от 1 до 100 пользователей/u);
   assert.match(decisionMore, /href="#доступ-и-цены"/u);
-  assert.match(
+  assert.match(decisionMore, /role="region" aria-labelledby="доступ-и-цены" tabindex="0"/u);
+  const tariffTable = /aria-labelledby="доступ-и-цены"[^>]*><table>([\s\S]*?)<\/table>/u.exec(
     decisionMore,
-    /role="region" aria-labelledby="доступ-и-цены" tabindex="0"/u,
-  );
-  const tariffTable =
-    /aria-labelledby="доступ-и-цены"[^>]*><table>([\s\S]*?)<\/table>/u.exec(
-      decisionMore,
-    )?.[1];
-  assert.ok(
-    tariffTable,
-    "the tariff table is on the second page of the decision",
-  );
+  )?.[1];
+  assert.ok(tariffTable, "the tariff table is on the second page of the decision");
   assert.deepEqual(
-    [...tariffTable.matchAll(/<th scope="col">([^<]+)<\/th>/gu)].map(
-      (match) => match[1],
-    ),
+    [...tariffTable.matchAll(/<th scope="col">([^<]+)<\/th>/gu)].map((match) => match[1]),
     ["Тариф", "1 ключ", "10 ключей"],
   );
   assert.deepEqual(
-    [...tariffTable.matchAll(/<th scope="row">([^<]+)<\/th>/gu)].map(
-      (match) => match[1],
-    ),
+    [...tariffTable.matchAll(/<th scope="row">([^<]+)<\/th>/gu)].map((match) => match[1]),
     ["Базовый", "Проф", "Корп"],
   );
   assert.match(
     practice,
     /<div class="order-demo" role="region" aria-labelledby="order-demo-title">/u,
   );
-  assert.match(
-    decisionLast,
-    /href="pilot-02\.html#учебный-пример" data-stage-link/u,
-  );
-  assert.match(
-    decisionLast,
-    /href="evidence-02\.html#magnit" data-stage-link/u,
-  );
+  assert.match(decisionLast, /href="pilot-02\.html#учебный-пример" data-stage-link/u);
+  assert.match(decisionLast, /href="evidence-02\.html#magnit" data-stage-link/u);
   assert.match(evidenceMore, /id="magnit"/u);
   assert.match(pilotMore, /id="учебный-пример"/u);
-  assert.match(
-    pilotMore,
-    /href="operating-model-02\.html#допуск-выпуск-и-откат" data-stage-link/u,
-  );
+  assert.match(pilotMore, /href="operating-model-02\.html#допуск-выпуск-и-откат" data-stage-link/u);
   assert.match(operatingMore, /id="допуск-выпуск-и-откат"/u);
   assert.match(
     measurementMore,

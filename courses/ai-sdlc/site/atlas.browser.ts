@@ -1,13 +1,9 @@
 (() => {
-  const stages = Array.from(
-    document.querySelectorAll<HTMLDetailsElement>("details.stage"),
-  );
+  const stages = Array.from(document.querySelectorAll<HTMLDetailsElement>("details.stage"));
   if (!stages.length) return;
 
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
-  const navLinks = document.querySelectorAll<HTMLAnchorElement>(
-    ".stage-nav a[href^='#']",
-  );
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>(".stage-nav a[href^='#']");
   const position = document.getElementById("reading-position");
   const locator = position?.closest<HTMLElement>(".reader-locator");
 
@@ -25,12 +21,8 @@
     if (position && locator) {
       locator.hidden = !selected;
       if (selected) {
-        const activeLink = document.querySelector(
-          ".stage-nav [aria-current='step']",
-        );
-        const phase = activeLink
-          ?.closest(".phase-group")
-          ?.querySelector("h3")?.textContent;
+        const activeLink = document.querySelector(".stage-nav [aria-current='step']");
+        const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
         const step = `Этап ${stages.indexOf(selected) + 1} из ${stages.length}`;
         position.textContent = phase ? `${step} · ${phase}` : step;
       }
@@ -54,11 +46,8 @@
   }
 
   for (const stage of stages) {
-    for (const link of stage.querySelectorAll<HTMLAnchorElement>(
-      ".stage-references a[href]",
-    )) {
-      if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? ""))
-        continue;
+    for (const link of stage.querySelectorAll<HTMLAnchorElement>(".stage-references a[href]")) {
+      if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? "")) continue;
       const url = new URL(link.href);
       url.searchParams.set("stage", stage.id);
       link.href = url.href;

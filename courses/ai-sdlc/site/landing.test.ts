@@ -4,10 +4,7 @@ import { composeLanding, libraryHtml, type LandingSources } from "./landing.ts";
 
 test("the library lists the chapters of every topic", () => {
   const html = libraryHtml();
-  assert.match(
-    html,
-    /<section id="library-map" aria-labelledby="library-map-title">/u,
-  );
+  assert.match(html, /<section id="library-map" aria-labelledby="library-map-title">/u);
   assert.match(
     html,
     /<li><a href="docs\/sdlc-research\.html">Практики по этапам разработки<\/a><\/li>/u,
@@ -22,8 +19,7 @@ const sources: LandingSources = {
   overviewFigure: " <i>figure</i> ",
   overviewWork: " <i>work</i> ",
   atlas: `<main><!-- atlas:chapters -->${atlas}</main>`,
-  practice:
-    "<!-- lesson:example --><!-- lesson:choice --><!-- lesson:project -->",
+  practice: "<!-- lesson:example --><!-- lesson:choice --><!-- lesson:project -->",
   lessonExample: "<p>example</p>\n",
   lessonChoice: "<p>choice</p>\n",
   lessonProject: "<p>project</p>\n",

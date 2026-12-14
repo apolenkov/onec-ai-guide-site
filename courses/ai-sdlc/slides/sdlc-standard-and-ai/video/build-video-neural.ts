@@ -38,10 +38,8 @@ const N = 15;
 const OUT = "talk-1c.mp4";
 const SPOKEN = "talk-spoken.txt";
 const sample = "voice/female-ref.wav";
-const sampleSha256 =
-  "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
-const DEFAULT_CHROME =
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
+const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
@@ -69,13 +67,7 @@ export function voiceArguments(
       SPOKEN,
       env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB",
     ],
-    qwen: () => [
-      "tts-neural.ts",
-      `${workDir}/a`,
-      SPOKEN,
-      sample,
-      "voice/female-ref.txt",
-    ],
+    qwen: () => ["tts-neural.ts", `${workDir}/a`, SPOKEN, sample, "voice/female-ref.txt"],
   };
   return voices[tts]?.();
 }
@@ -145,8 +137,7 @@ function main(): void {
     if (printPage) unlinkSync(printPage);
   }
   const voice =
-    voiceArguments(tts, W, process.env) ??
-    fail("TTS must be deepgram, elevenlabs or qwen");
+    voiceArguments(tts, W, process.env) ?? fail("TTS must be deepgram, elevenlabs or qwen");
   if (tts === "qwen") {
     const samplePath = join(HERE, sample);
     if (!existsSync(samplePath)) {
@@ -162,10 +153,7 @@ function main(): void {
         sample,
       ]);
     }
-    if (
-      createHash("sha256").update(readFileSync(samplePath)).digest("hex") !==
-      sampleSha256
-    )
+    if (createHash("sha256").update(readFileSync(samplePath)).digest("hex") !== sampleSha256)
       fail(`sha256 mismatch: ${sample}`);
   }
   run(process.execPath, voice);

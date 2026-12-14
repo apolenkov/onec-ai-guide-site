@@ -12,10 +12,8 @@ const context = new URLSearchParams(location.search);
 const stage = context.get("stage");
 const stageTitle = stage === null ? undefined : stageTitles.get(stage);
 const from = context.get("from");
-const returnLinks =
-  document.querySelectorAll<HTMLAnchorElement>("[data-return-link]");
-const stageLinks =
-  document.querySelectorAll<HTMLAnchorElement>("[data-stage-link]");
+const returnLinks = document.querySelectorAll<HTMLAnchorElement>("[data-return-link]");
+const stageLinks = document.querySelectorAll<HTMLAnchorElement>("[data-stage-link]");
 
 if (stage !== null && stageTitle !== undefined) {
   for (const link of returnLinks) {
@@ -30,13 +28,8 @@ if (stage !== null && stageTitle !== undefined) {
 } else if (from === "overview" || from === "team") {
   const team = from === "team";
   for (const link of returnLinks) {
-    link.href = new URL(
-      team ? "index.html#team" : "index.html#sources",
-      link.href,
-    ).href;
-    link.textContent = team
-      ? "← К работе команды на главной"
-      : "← К источникам на главной";
+    link.href = new URL(team ? "index.html#team" : "index.html#sources", link.href).href;
+    link.textContent = team ? "← К работе команды на главной" : "← К источникам на главной";
   }
   for (const link of stageLinks) {
     const target = new URL(link.href);

@@ -9,8 +9,7 @@ import type { Presentation, Slide, TableRow, TextProps } from "../pptxgen.ts";
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
 const outputPath = resolve(scriptDirectory, "briefing.pptx");
-const publicBriefingUrl =
-  "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
+const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
 
 const COLORS = {
   forest: "173B30",
@@ -65,18 +64,12 @@ export function richTextRuns(
   }
   if (!isTag(node)) return [];
 
-  const bold =
-    inheritedBold ||
-    node.name === "strong" ||
-    node.name === "b" ||
-    node.name === "th";
+  const bold = inheritedBold || node.name === "strong" || node.name === "b" || node.name === "th";
   const href =
     node.name === "a" && node.attribs.href
       ? new URL(node.attribs.href, publicBriefingUrl).href
       : inheritedHref;
-  const runs = node.children.flatMap((child) =>
-    richTextRuns(child, bold, href),
-  );
+  const runs = node.children.flatMap((child) => richTextRuns(child, bold, href));
   if (!bold && !href) return runs;
 
   return runs.map((run) => ({
@@ -84,9 +77,7 @@ export function richTextRuns(
     options: {
       ...(run.options ?? {}),
       ...(bold ? { bold: true } : {}),
-      ...(href
-        ? { hyperlink: { url: href }, underline: { color: COLORS.ink } }
-        : {}),
+      ...(href ? { hyperlink: { url: href }, underline: { color: COLORS.ink } } : {}),
     },
   }));
 }
@@ -115,10 +106,7 @@ function addTable(slide: Slide, source: HtmlElement, top: number): number {
     w: 11.93,
     h: height,
     colW: [2.14, 2.92, 3.38, 3.49],
-    rowH: [
-      0.46,
-      ...Array.from({ length: Math.max(0, tableRows.length - 1) }, () => 0.76),
-    ],
+    rowH: [0.46, ...Array.from({ length: Math.max(0, tableRows.length - 1) }, () => 0.76)],
     fontFace: "Arial",
     fontSize: 15,
     color: COLORS.ink,
@@ -135,12 +123,7 @@ export function estimateHeight(text: string, fontSize: number): number {
   return (lines * fontSize * 1.11) / 72 + 0.16;
 }
 
-function addBodyBlock(
-  slide: Slide,
-  element: HtmlElement,
-  top: number,
-  opening: boolean,
-): number {
+function addBodyBlock(slide: Slide, element: HtmlElement, top: number, opening: boolean): number {
   if (element.name === "table") return addTable(slide, element, top) + 0.15;
 
   if (element.name === "ul" || element.name === "ol") {
@@ -227,9 +210,7 @@ function addSlide(deck: Presentation, section: HtmlElement): void {
     bodyTop += addBodyBlock(deckSlide, child, bodyTop, opening);
   }
 
-  const note = section.children
-    .filter(isTag)
-    .find((child) => hasClass(child, "note"));
+  const note = section.children.filter(isTag).find((child) => hasClass(child, "note"));
   if (note) {
     const noteColor = opening ? COLORS.light : COLORS.muted;
     const noteRuns: TextProps[] = richTextRuns(note).map((run) => ({
@@ -257,12 +238,8 @@ async function main(): Promise<void> {
     (element) => element.name === "section" && hasClass(element, "slide"),
     document.children,
   );
-  if (sections.length === 0)
-    throw new Error(`No slide sections found in ${briefingPath}`);
-  const title = DomUtils.findOne(
-    (element) => element.name === "title",
-    document.children,
-  );
+  if (sections.length === 0) throw new Error(`No slide sections found in ${briefingPath}`);
+  const title = DomUtils.findOne((element) => element.name === "title", document.children);
   if (!title) throw new Error(`No <title> in ${briefingPath}`);
 
   const deck = new PptxGenJS();

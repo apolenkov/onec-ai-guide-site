@@ -47,9 +47,7 @@ function hasMethods(value: unknown, names: readonly string[]): boolean {
 
 function isGradioModule(value: unknown): value is GradioModule {
   return (
-    hasMethods(value, ["handle_file"]) &&
-    isRecord(value) &&
-    hasMethods(value.Client, ["connect"])
+    hasMethods(value, ["handle_file"]) && isRecord(value) && hasMethods(value.Client, ["connect"])
   );
 }
 
@@ -67,9 +65,7 @@ function gradioModule(): GradioModule {
 async function connectGradio(url: string): Promise<GradioClient> {
   const client = await gradioModule().Client.connect(url);
   if (!isGradioClient(client))
-    throw new Error(
-      "@gradio/client returned a client without view_api, predict or close",
-    );
+    throw new Error("@gradio/client returned a client without view_api, predict or close");
   return client;
 }
 
@@ -90,16 +86,11 @@ interface BackendOptions {
 
 function commandPath(): string {
   return (
-    process.env.TTS_NEURAL_CLI ??
-    join(homedir(), ".local/share/tts-qwen3/.venv/bin/qwen-tts-demo")
+    process.env.TTS_NEURAL_CLI ?? join(homedir(), ".local/share/tts-qwen3/.venv/bin/qwen-tts-demo")
   );
 }
 
-export function qwenArguments(
-  port: number,
-  model = MODEL,
-  device = defaultDevice(),
-): string[] {
+export function qwenArguments(port: number, model = MODEL, device = defaultDevice()): string[] {
   return [
     model,
     "--ip",
@@ -118,9 +109,7 @@ export function qwenArguments(
 }
 
 function defaultDevice(): string {
-  return process.platform === "darwin" && process.arch === "arm64"
-    ? "mps"
-    : "cpu";
+  return process.platform === "darwin" && process.arch === "arm64" ? "mps" : "cpu";
 }
 
 async function freePort(): Promise<number> {
@@ -140,9 +129,7 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-export function backendEnvironment(
-  overrides: NodeJS.ProcessEnv = process.env,
-): NodeJS.ProcessEnv {
+export function backendEnvironment(overrides: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const environment = { ...process.env, ...overrides };
   if (environment.TTS_ONLINE !== "1") {
     environment.HF_HUB_OFFLINE = "1";
@@ -180,12 +167,9 @@ export function resolveModelCheckpoint(
   });
   const complete = snapshots.filter(
     (snapshot) =>
-      existsSync(join(snapshot, "config.json")) &&
-      existsSync(join(snapshot, "model.safetensors")),
+      existsSync(join(snapshot, "config.json")) && existsSync(join(snapshot, "model.safetensors")),
   );
-  complete.sort(
-    (left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs,
-  );
+  complete.sort((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs);
   if (complete[0]) return complete[0];
   throw new Error(
     `Qwen model ${model} is not cached locally; install its weights first, or set TTS_ONLINE=1 to allow download.`,
@@ -197,9 +181,7 @@ function errorTail(output: string): string {
   return trimmed ? `\n${trimmed.slice(-3000)}` : "";
 }
 
-export async function startQwenBackend(
-  options: BackendOptions = {},
-): Promise<QwenBackend> {
+export async function startQwenBackend(options: BackendOptions = {}): Promise<QwenBackend> {
   const cli = options.cli ?? commandPath();
   const model = resolveModelCheckpoint(
     options.model ?? process.env.QWEN_TTS_MODEL ?? MODEL,
@@ -208,9 +190,7 @@ export async function startQwenBackend(
   const device = options.device ?? process.env.TTS_DEVICE ?? defaultDevice();
   const startupTimeoutMs =
     options.startupTimeoutMs ??
-    Number(
-      process.env.QWEN_TTS_STARTUP_TIMEOUT_MS ?? DEFAULT_STARTUP_TIMEOUT_MS,
-    );
+    Number(process.env.QWEN_TTS_STARTUP_TIMEOUT_MS ?? DEFAULT_STARTUP_TIMEOUT_MS);
   try {
     accessSync(cli, constants.X_OK);
   } catch {
@@ -237,8 +217,7 @@ export async function startQwenBackend(
   try {
     const startedAt = Date.now();
     while (Date.now() - startedAt < startupTimeoutMs) {
-      if (spawnError)
-        throw new Error(`Could not start Qwen TTS CLI: ${spawnError.message}`);
+      if (spawnError) throw new Error(`Could not start Qwen TTS CLI: ${spawnError.message}`);
       if (child.exitCode !== null || child.signalCode !== null) {
         throw new Error(
           `Qwen TTS CLI exited before its local server was ready.${errorTail(output)}`,
@@ -275,16 +254,12 @@ export async function stopQwenBackend(backend: {
   if (child.exitCode !== null || child.signalCode !== null) return;
   child.kill("SIGTERM");
   await Promise.race([
-    new Promise<void>((resolveClose) =>
-      child.once("close", () => resolveClose()),
-    ),
+    new Promise<void>((resolveClose) => child.once("close", () => resolveClose())),
     delay(5000),
   ]);
   if (child.exitCode === null && child.signalCode === null) {
     child.kill("SIGKILL");
-    await new Promise<void>((resolveClose) =>
-      child.once("close", () => resolveClose()),
-    );
+    await new Promise<void>((resolveClose) => child.once("close", () => resolveClose()));
   }
 }
 
@@ -296,23 +271,17 @@ function readLines(file: string): string[] {
 }
 
 function usage(): never {
-  console.error(
-    "Usage: npm run tts:onec -- OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]",
-  );
+  console.error("Usage: npm run tts:onec -- OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]");
   process.exit(1);
 }
 
 /** The voice-clone endpoint named in the answer of `view_api()`. */
 export function endpointName(api: unknown): string {
-  const namedEndpoints =
-    isRecord(api) && isRecord(api.named_endpoints) ? api.named_endpoints : {};
+  const namedEndpoints = isRecord(api) && isRecord(api.named_endpoints) ? api.named_endpoints : {};
   const endpoint = Object.keys(namedEndpoints).find(
     (name) => name.replace(/^\//u, "") === "run_voice_clone",
   );
-  if (!endpoint)
-    throw new Error(
-      "The local Qwen Gradio demo does not expose run_voice_clone",
-    );
+  if (!endpoint) throw new Error("The local Qwen Gradio demo does not expose run_voice_clone");
   return endpoint;
 }
 
@@ -334,18 +303,12 @@ async function outputWav(result: unknown, baseUrl: string): Promise<Buffer> {
   if (url.hostname !== HOST || url.port !== base.port)
     throw new Error("Qwen TTS returned a non-local audio URL");
   const response = await fetch(url);
-  if (!response.ok)
-    throw new Error(
-      `Could not download local Qwen audio: HTTP ${response.status}`,
-    );
+  if (!response.ok) throw new Error(`Could not download local Qwen audio: HTTP ${response.status}`);
   return Buffer.from(await response.arrayBuffer());
 }
 
 function sampleRate(wav: Buffer): number {
-  if (
-    wav.toString("ascii", 0, 4) !== "RIFF" ||
-    wav.toString("ascii", 8, 12) !== "WAVE"
-  ) {
+  if (wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE") {
     throw new Error("Qwen TTS returned an invalid WAV file");
   }
   const rate = wav.readUInt32LE(24);
@@ -354,11 +317,7 @@ function sampleRate(wav: Buffer): number {
   return rate;
 }
 
-export function combineSegments(
-  files: string[],
-  target: string,
-  rate: number,
-): void {
+export function combineSegments(files: string[], target: string, rate: number): void {
   const inputs: string[] = [];
   const tracks: string[] = [];
   for (const [index, file] of files.entries()) {
@@ -366,14 +325,7 @@ export function combineSegments(
     tracks.push(`[${index}:a]`);
     if (index < files.length - 1) {
       const silenceInput = files.length + index;
-      inputs.push(
-        "-f",
-        "lavfi",
-        "-t",
-        "0.3",
-        "-i",
-        `anullsrc=r=${rate}:cl=mono`,
-      );
+      inputs.push("-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`);
       tracks.push(`[${silenceInput}:a]`);
     }
   }
@@ -398,13 +350,9 @@ export function combineSegments(
     { encoding: "utf8" },
   );
   if (result.error)
-    throw new Error(
-      `Could not run ffmpeg to combine Qwen segments: ${result.error.message}`,
-    );
+    throw new Error(`Could not run ffmpeg to combine Qwen segments: ${result.error.message}`);
   if (result.status !== 0)
-    throw new Error(
-      `ffmpeg could not combine Qwen segments: ${result.stderr.trim()}`,
-    );
+    throw new Error(`ffmpeg could not combine Qwen segments: ${result.stderr.trim()}`);
 }
 
 export function splitSentences(line: string): string[] {
@@ -416,8 +364,7 @@ export function splitSentences(line: string): string[] {
 
 /** The audio file of a prediction: the first item of its `data`. */
 export function predictionAudio(prediction: unknown): unknown {
-  if (!isRecord(prediction) || !Array.isArray(prediction.data))
-    return undefined;
+  if (!isRecord(prediction) || !Array.isArray(prediction.data)) return undefined;
   const data: unknown[] = prediction.data;
   return data[0];
 }
@@ -447,8 +394,8 @@ async function main(args: string[]): Promise<void> {
     const { handle_file } = gradioModule();
     for (const [index, line] of lines.entries()) {
       const sentences = splitSentences(line);
-      const temporaryDirectory = await import("node:fs/promises").then(
-        ({ mkdtemp }) => mkdtemp(join(tmpdir(), "qwen-line-")),
+      const temporaryDirectory = await import("node:fs/promises").then(({ mkdtemp }) =>
+        mkdtemp(join(tmpdir(), "qwen-line-")),
       );
       const segmentFiles: string[] = [];
       try {
@@ -475,13 +422,8 @@ async function main(args: string[]): Promise<void> {
         const name = `${String(index + 1).padStart(2, "0")}.wav`;
         const temporaryFile = join(temporaryDirectory, basename(name));
         const [firstSegment] = segmentFiles;
-        if (!firstSegment)
-          throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
-        combineSegments(
-          segmentFiles,
-          temporaryFile,
-          sampleRate(readFileSync(firstSegment)),
-        );
+        if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
+        combineSegments(segmentFiles, temporaryFile, sampleRate(readFileSync(firstSegment)));
         renameSync(temporaryFile, join(output, name));
         console.log(
           `${name} generated (${sentences.length} sentence${sentences.length === 1 ? "" : "s"})`,

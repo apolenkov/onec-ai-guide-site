@@ -1,14 +1,10 @@
 (() => {
-  const steps = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-step]"),
-  );
+  const steps = Array.from(document.querySelectorAll<HTMLElement>("[data-step]"));
   const navigation = document.querySelector<HTMLElement>(".guide-steps");
   const [firstStep] = steps;
   if (!firstStep || !navigation) return;
 
-  const links = Array.from(
-    navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'),
-  );
+  const links = Array.from(navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
   const downloads = document.getElementById("downloads");
   let visibleStep = firstStep;
 
@@ -24,12 +20,10 @@
     const inDownloads = target !== null && !!downloads?.contains(target);
     const keepCurrentStep = inDownloads || target === navigation;
     const selected =
-      target?.closest<HTMLElement>("[data-step]") ??
-      (keepCurrentStep ? visibleStep : firstStep);
+      target?.closest<HTMLElement>("[data-step]") ?? (keepCurrentStep ? visibleStep : firstStep);
     for (const step of steps) step.hidden = step !== selected;
     for (const link of links) {
-      if (link.hash === "#" + selected.id)
-        link.setAttribute("aria-current", "step");
+      if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
     }
     visibleStep = selected;
@@ -71,8 +65,6 @@
     if (anchor) showStep(hashTarget(anchor.hash));
   });
   window.addEventListener("hashchange", followLocation);
-  window.addEventListener("pageshow", () =>
-    showStep(hashTarget(location.hash)),
-  );
+  window.addEventListener("pageshow", () => showStep(hashTarget(location.hash)));
   followLocation();
 })();

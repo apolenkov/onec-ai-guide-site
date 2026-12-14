@@ -2,13 +2,9 @@
   const lesson = document.querySelector(".order-demo");
   if (!lesson) return;
 
-  const part = <T extends HTMLElement>(
-    selector: string,
-    type: new () => T,
-  ): T => {
+  const part = <T extends HTMLElement>(selector: string, type: new () => T): T => {
     const element = lesson.querySelector(selector);
-    if (!(element instanceof type))
-      throw new Error(`${selector} is not a ${type.name}`);
+    if (!(element instanceof type)) throw new Error(`${selector} is not a ${type.name}`);
     return element;
   };
 
@@ -29,8 +25,7 @@
   function updateResult(response?: "confirm" | "cancel"): void {
     const address = selected("lesson-address");
     const action = selected("lesson-action");
-    const needsConfirmation =
-      action === "post" && address === "empty" && !response;
+    const needsConfirmation = action === "post" && address === "empty" && !response;
     outcome.dataset.state = needsConfirmation ? "warning" : "success";
     buttons.hidden = !needsConfirmation;
     retry.hidden = !response;
@@ -49,8 +44,7 @@
 
     if (address === "filled") {
       check.textContent = "Провести заказ с адресом без предупреждения.";
-      result.textContent =
-        "Адрес заполнен. Заказ проводится без предупреждения.";
+      result.textContent = "Адрес заполнен. Заказ проводится без предупреждения.";
       return;
     }
 
@@ -62,17 +56,14 @@
     }
 
     if (response === "confirm") {
-      check.textContent =
-        "После подтверждения провести заказ по прежним правилам.";
-      result.textContent =
-        "Менеджер подтвердил действие. Заказ проведен без адреса.";
+      check.textContent = "После подтверждения провести заказ по прежним правилам.";
+      result.textContent = "Менеджер подтвердил действие. Заказ проведен без адреса.";
       return;
     }
 
     check.textContent =
       "Взять два новых заказа. Провести первый после подтверждения и оставить второй непроведенным после отмены.";
-    result.textContent =
-      "Адрес не заполнен. Перед проведением появится предупреждение.";
+    result.textContent = "Адрес не заполнен. Перед проведением появится предупреждение.";
   }
 
   lesson.addEventListener("change", (event) => {

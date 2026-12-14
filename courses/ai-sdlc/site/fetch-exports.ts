@@ -2,13 +2,7 @@
 // Restore original filenames from the archive release manifest.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
 export const tag = "exports-2026-12-12";
 
@@ -91,8 +85,7 @@ function fetchExport({ name, asset, sha256 }: ExportFile): void {
   execFileSync("gh", downloadArguments(asset, `${target}.part`), {
     stdio: "inherit",
   });
-  if (!matches(`${target}.part`, sha256))
-    throw new Error(`sha256 mismatch: ${target}.part`);
+  if (!matches(`${target}.part`, sha256)) throw new Error(`sha256 mismatch: ${target}.part`);
   renameSync(`${target}.part`, target);
 }
 

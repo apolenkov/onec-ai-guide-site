@@ -10,8 +10,7 @@ import { resolve } from "node:path";
 
 /** A link action in the PDF body: `/URI (address)` on one line. */
 const URI = /\/URI ?\(([^)\r\n]*)\)/g;
-const PRIVATE_OR_LOCAL =
-  /github\.com\/apolenkov\/(private-notes|private-course)|file:/i;
+const PRIVATE_OR_LOCAL = /github\.com\/apolenkov\/(private-notes|private-course)|file:/i;
 const ATTEMPTS = 2;
 const TIMEOUT_MS = 30_000;
 
@@ -49,9 +48,7 @@ export function summary(
   failed: number | undefined,
 ): string {
   const opened =
-    failed === undefined
-      ? "availability not checked, pass --http"
-      : `unavailable: ${failed}`;
+    failed === undefined ? "availability not checked, pass --http" : `unavailable: ${failed}`;
   return `URI: ${uris.length}, private repositories and local files: ${privateOrLocal}, ${opened}`;
 }
 
