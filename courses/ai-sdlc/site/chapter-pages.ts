@@ -299,7 +299,9 @@ function guideLink(chunks: Token[][], pageOutputs: string[], heading: string): s
   const index = chunks.findIndex((chunk) => findSection(chunk, heading) !== undefined);
   const target = findSection(chunks[index] ?? [], heading);
   if (!target) throw new Error(`Missing team guide heading: ${heading}`);
-  return `${path.posix.basename(at(pageOutputs, index))}#${attrText(target, "id")}`;
+  const id = attrText(target, "id");
+  if (id === null) throw new Error(`Team guide heading without an id: ${heading}`);
+  return `${path.posix.basename(at(pageOutputs, index))}#${id}`;
 }
 
 export function teamGuideNavigation(chunks: Token[][], pageOutputs: string[]): string {
