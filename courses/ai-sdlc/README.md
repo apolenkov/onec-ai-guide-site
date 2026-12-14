@@ -110,7 +110,14 @@ courses/ai-sdlc/
     |-- deck.js                             листание колод, общий скрипт
     |-- ai-in-1c-development/               колода «ИИ в разработке 1С», 9 слайдов
     |   |-- deck.css                        оформление
-    |   `-- index.html                      слайды
+    |   |-- index.html                      слайды
+    |   `-- fonts/                          шрифты колоды
+    |       |-- LICENSE.md                  лицензия шрифтов: SIL OFL 1.1
+    |       |-- onest-cyrillic.woff2        Onest, кириллица
+    |       |-- onest-latin-ext.woff2       Onest, латиница расширенная
+    |       |-- onest-latin.woff2           Onest, латиница
+    |       |-- unbounded-cyrillic.woff2    Unbounded, кириллица
+    |       `-- unbounded-latin.woff2       Unbounded, латиница
     |-- sdlc-standard-and-ai/               колода «Стандарт и ИИ», 15 слайдов
     |   |-- deck.css                        оформление
     |   |-- index.html                      первые слайды, подключает остальные
