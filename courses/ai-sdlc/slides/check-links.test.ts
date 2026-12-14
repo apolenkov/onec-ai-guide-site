@@ -1,3 +1,4 @@
+// Tests of the pure parts of check-links.ts: PDF links, arguments and the report line.
 import assert from "node:assert/strict";
 import test from "node:test";
 

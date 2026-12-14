@@ -1,3 +1,4 @@
+// Tests of scene length and voice tool arguments of build-video-neural.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 

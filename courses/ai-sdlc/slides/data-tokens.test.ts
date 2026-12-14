@@ -1,3 +1,4 @@
+// Tests of data marks in decks and briefing, and of the deck print page the build writes.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,17 +51,20 @@ const SOURCES: readonly (readonly [string, ...string[]])[] = [
 ];
 
 test("все метки данных в колодах и брифинге находят значение в data/", () => {
-  for (const [rel, ...expected] of SOURCES) {
+  SOURCES.forEach(([rel, ...expected]) => {
     const source = read(rel);
     assert.ok([...source.matchAll(MARK)].length > 0, `${rel}: нет меток данных`);
     const filled = fillData(source);
     assert.ok(!filled.includes("{{"), `${rel}: осталась метка`);
-    for (const text of expected) assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
-  }
+    expected.forEach((text) => {
+      assert.ok(filled.includes(text), `${rel}: нет текста «${text}»`);
+    });
+  });
 });
 
 test("страницы колоды беседы после подстановки остаются JSON", () => {
-  for (const name of ["01", "02", "08"])
+  ["01", "02", "08"].forEach((name) => {
+  });
 });
 
 test("неизвестная метка останавливает сборку", () => {
@@ -110,7 +114,9 @@ test("общие скрипты, которые печатная копия гр
   );
   writeFileSync(join(slidesDir, "links.browser.ts"), "const pages: number = 1;\n");
   const page = readFileSync(writePrintPage(deck), "utf8");
-  for (const src of scriptFiles(page)) assert.ok(existsSync(join(deck, src)), `нет файла ${src}`);
+  scriptFiles(page).forEach((src) => {
+    assert.ok(existsSync(join(deck, src)), `нет файла ${src}`);
+  });
   assert.equal(readFileSync(join(slidesDir, "links.js"), "utf8"), "const pages = 1;\n");
   assert.equal(
     readFileSync(join(slidesDir, "deck.js"), "utf8"),

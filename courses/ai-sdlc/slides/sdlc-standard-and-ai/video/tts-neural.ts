@@ -1,5 +1,6 @@
 /** One wav per spoken line through the official local Qwen3-TTS Gradio demo. */
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import {
   accessSync,
   constants,
@@ -12,15 +13,21 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { mkdtemp } from "node:fs/promises";
+import { createServer, type Server } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 import * as gradio from "@gradio/client";
 
+import { inSequence } from "../../sequence.ts";
+
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";
 const HOST = "127.0.0.1";
 const DEFAULT_STARTUP_TIMEOUT_MS = 10 * 60 * 1000;
+/** How long the end of the child's output is waited for when a start fails. */
+const OUTPUT_WAIT_MS = 2000;
 
 /**
  * The part of the Gradio JS client this wrapper uses. The typings of @gradio/client do not resolve under
@@ -70,11 +77,11 @@ async function connectGradio(url: string): Promise<GradioClient> {
   return client;
 }
 
+/** A running Qwen server: its client, its process and its address. */
 export interface QwenBackend {
   client: GradioClient;
   process: ChildProcess;
   url: string;
-  stderr: () => string;
 }
 
 interface BackendOptions {
@@ -113,35 +120,66 @@ function defaultDevice(): string {
   return process.platform === "darwin" && process.arch === "arm64" ? "mps" : "cpu";
 }
 
-async function freePort(): Promise<number> {
-  const net = await import("node:net");
-  const server = net.createServer();
-  await new Promise<void>((resolveListen, reject) => {
+function listening(server: Server): Promise<void> {
+  return new Promise<void>((resolveListen, reject) => {
     server.once("error", reject);
     server.listen(0, HOST, resolveListen);
   });
+}
+
+function closed(server: Server): Promise<void> {
+  return new Promise<void>((resolveClose, reject) => {
+    server.close((error) => {
+      if (error) reject(error);
+      else resolveClose();
+    });
+  });
+}
+
+async function freePort(): Promise<number> {
+  const server = createServer();
+  await listening(server);
   const address = server.address();
   if (!address || typeof address === "string")
     throw new Error("Could not reserve a local port for Qwen TTS");
   const port = address.port;
-  await new Promise<void>((resolveClose, reject) =>
-    server.close((error) => {
-      error ? reject(error) : resolveClose();
-    }),
-  );
+  await closed(server);
   return port;
 }
 
 export function backendEnvironment(overrides: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const environment = { ...process.env, ...overrides };
-  if (environment.TTS_ONLINE !== "1") {
-    environment.HF_HUB_OFFLINE = "1";
-    environment.TRANSFORMERS_OFFLINE = "1";
-  } else {
-    environment.HF_HUB_OFFLINE = "0";
-    environment.TRANSFORMERS_OFFLINE = "0";
+  const offline = environment.TTS_ONLINE === "1" ? "0" : "1";
+  return { ...environment, HF_HUB_OFFLINE: offline, TRANSFORMERS_OFFLINE: offline };
+}
+
+/** The Hugging Face cache folders to look in, once each. */
+function cacheDirectories(environment: NodeJS.ProcessEnv): string[] {
+  const home = environment.HF_HOME ?? join(homedir(), ".cache/huggingface");
+  const caches = [
+    environment.HF_HUB_CACHE,
+    environment.HUGGINGFACE_HUB_CACHE,
+    join(home, "hub"),
+  ].filter((value): value is string => Boolean(value));
+  return [...new Set(caches)];
+}
+
+/** The snapshot folders one cache holds of `model`. */
+function snapshotsIn(cache: string, model: string): string[] {
+  const root = join(cache, `models--${model.replaceAll("/", "--")}`, "snapshots");
+  try {
+    return readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => join(root, entry.name));
+  } catch {
+    return [];
   }
-  return environment;
+}
+
+function isComplete(snapshot: string): boolean {
+  return (
+    existsSync(join(snapshot, "config.json")) && existsSync(join(snapshot, "model.safetensors"))
+  );
 }
 
 export function resolveModelCheckpoint(
@@ -151,29 +189,11 @@ export function resolveModelCheckpoint(
   if (existsSync(model)) return resolve(model);
   if (environment.TTS_ONLINE === "1") return model;
 
-  const repoDirectory = `models--${model.replaceAll("/", "--")}`;
-  const home = environment.HF_HOME ?? join(homedir(), ".cache/huggingface");
-  const caches = [
-    environment.HF_HUB_CACHE,
-    environment.HUGGINGFACE_HUB_CACHE,
-    join(home, "hub"),
-  ].filter((value): value is string => Boolean(value));
-  const snapshots = [...new Set(caches)].flatMap((cache) => {
-    const root = join(cache, repoDirectory, "snapshots");
-    try {
-      return readdirSync(root, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => join(root, entry.name));
-    } catch {
-      return [];
-    }
-  });
-  const complete = snapshots.filter(
-    (snapshot) =>
-      existsSync(join(snapshot, "config.json")) && existsSync(join(snapshot, "model.safetensors")),
-  );
-  complete.sort((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs);
-  if (complete[0]) return complete[0];
+  const [newest] = cacheDirectories(environment)
+    .flatMap((cache) => snapshotsIn(cache, model))
+    .filter(isComplete)
+    .toSorted((left, right) => statSync(right).mtimeMs - statSync(left).mtimeMs);
+  if (newest) return newest;
   throw new Error(
     `Qwen model ${model} is not cached locally; install its weights first, or set TTS_ONLINE=1 to allow download.`,
   );
@@ -184,7 +204,12 @@ function errorTail(output: string): string {
   return trimmed ? `\n${trimmed.slice(-3000)}` : "";
 }
 
-export async function startQwenBackend(options: BackendOptions = {}): Promise<QwenBackend> {
+function hasExited(child: ChildProcess): boolean {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
+/** The options of a start over the environment over the defaults; fails when the CLI cannot run. */
+function backendSettings(options: BackendOptions) {
   const cli = options.cli ?? commandPath();
   const model = resolveModelCheckpoint(
     options.model ?? process.env.QWEN_TTS_MODEL ?? MODEL,
@@ -201,51 +226,96 @@ export async function startQwenBackend(options: BackendOptions = {}): Promise<Qw
       `Qwen TTS CLI is not executable: ${cli}. Install qwen-tts in the local Qwen environment.`,
     );
   }
+  return { cli, model, device, startupTimeoutMs };
+}
 
+/** A server that is starting: the child, where it will listen, and what to watch while it loads. */
+interface Launch {
+  child: ChildProcess;
+  url: string;
+  startupTimeoutMs: number;
+  /** Resolves with the error if the child could not be started; never rejects. */
+  failed: Promise<Error>;
+  /** The last 8000 characters the child printed to stderr; an unreadable stream gives an empty text. */
+  stderr: Promise<string>;
+}
+
+/** The last 8000 characters of the child's stderr, once the stream ends; the stream is read all the time. */
+function stderrTail(child: ChildProcess): Promise<string> {
+  const stream = child.stderr;
+  if (!stream) return Promise.resolve("");
+  return stream
+    .reduce((tail: string, chunk: Buffer) => (tail + chunk.toString()).slice(-8000), "")
+    .catch(() => "");
+}
+
+/** The error of a start that has already failed; undefined while it has not. */
+function startError(failed: Promise<Error>): Promise<Error | undefined> {
+  return Promise.race([failed, Promise.resolve(undefined)]);
+}
+
+/** Stops the child and fails the start with `reason`, and with the end of the child's output if asked. */
+async function abortStart(launch: Launch, reason: string, withOutput: boolean): Promise<never> {
+  await stopQwenBackend({ process: launch.child });
+  const output = withOutput
+    ? await Promise.race([launch.stderr, delay(OUTPUT_WAIT_MS, "", { ref: false })])
+    : "";
+  throw new Error(reason + errorTail(output));
+}
+
+/** The Gradio client once the local server answers, or undefined while it does not. */
+async function connectIfReady(url: string): Promise<GradioClient | undefined> {
+  try {
+    const response = await fetch(`${url}/config`, { signal: AbortSignal.timeout(1000) });
+    return response.ok ? await connectGradio(url) : undefined;
+  } catch {
+    // The model can take several minutes to load before Gradio starts listening.
+    return undefined;
+  }
+}
+
+/** Asks every 250 ms until the server answers; stops the start on a spawn error, an early exit or the timeout. */
+async function awaitServer(launch: Launch, startedAt: number): Promise<GradioClient> {
+  const { child, url, startupTimeoutMs } = launch;
+  if (Date.now() - startedAt >= startupTimeoutMs) {
+    const reason = `Timed out after ${startupTimeoutMs} ms waiting for the local Qwen TTS server.`;
+    return abortStart(launch, reason, true);
+  }
+  const spawnError = await startError(launch.failed);
+  if (spawnError)
+    return abortStart(launch, `Could not start Qwen TTS CLI: ${spawnError.message}`, false);
+  if (hasExited(child))
+    return abortStart(launch, "Qwen TTS CLI exited before its local server was ready.", true);
+  const outcome = await Promise.race([connectIfReady(url), launch.failed]);
+  if (outcome instanceof Error)
+    return abortStart(launch, `Could not start Qwen TTS CLI: ${outcome.message}`, false);
+  if (outcome) return outcome;
+  await delay(250);
+  return awaitServer(launch, startedAt);
+}
+
+export async function startQwenBackend(options: BackendOptions = {}): Promise<QwenBackend> {
+  const { cli, model, device, startupTimeoutMs } = backendSettings(options);
   const port = await freePort();
   const url = `http://${HOST}:${port}`;
   const child = spawn(cli, qwenArguments(port, model, device), {
     env: backendEnvironment(options.environment),
     stdio: ["ignore", "ignore", "pipe"],
   });
-  let output = "";
-  let spawnError: Error | undefined;
-  child.on("error", (error) => {
-    spawnError = error;
-  });
-  child.stderr?.on("data", (chunk: Buffer) => {
-    output = (output + chunk.toString()).slice(-8000);
-  });
+  const failed = once(child, "error").then(([error]: unknown[]) =>
+    error instanceof Error ? error : new Error(String(error)),
+  );
+  const launch = { child, url, startupTimeoutMs, failed, stderr: stderrTail(child) };
+  const client = await awaitServer(launch, Date.now());
+  return { client, process: child, url };
+}
 
-  try {
-    const startedAt = Date.now();
-    while (Date.now() - startedAt < startupTimeoutMs) {
-      if (spawnError) throw new Error(`Could not start Qwen TTS CLI: ${spawnError.message}`);
-      if (child.exitCode !== null || child.signalCode !== null) {
-        throw new Error(
-          `Qwen TTS CLI exited before its local server was ready.${errorTail(output)}`,
-        );
-      }
-      try {
-        const response = await fetch(`${url}/config`, {
-          signal: AbortSignal.timeout(1000),
-        });
-        if (response.ok) {
-          const client = await connectGradio(url);
-          return { client, process: child, url, stderr: () => output };
-        }
-      } catch {
-        // The model can take several minutes to load before Gradio starts listening.
-      }
-      await delay(250);
-    }
-    throw new Error(
-      `Timed out after ${startupTimeoutMs} ms waiting for the local Qwen TTS server.${errorTail(output)}`,
-    );
-  } catch (error) {
-    await stopQwenBackend({ process: child });
-    throw error;
-  }
+function whenClosed(child: ChildProcess): Promise<void> {
+  return new Promise<void>((resolveClose) => {
+    child.once("close", () => {
+      resolveClose();
+    });
+  });
 }
 
 export async function stopQwenBackend(backend: {
@@ -254,23 +324,12 @@ export async function stopQwenBackend(backend: {
 }): Promise<void> {
   backend.client?.close();
   const child = backend.process;
-  if (child.exitCode !== null || child.signalCode !== null) return;
+  if (hasExited(child)) return;
   child.kill("SIGTERM");
-  await Promise.race([
-    new Promise<void>((resolveClose) =>
-      child.once("close", () => {
-        resolveClose();
-      }),
-    ),
-    delay(5000),
-  ]);
-  if (child.exitCode === null && child.signalCode === null) {
+  await Promise.race([whenClosed(child), delay(5000)]);
+  if (!hasExited(child)) {
     child.kill("SIGKILL");
-    await new Promise<void>((resolveClose) =>
-      child.once("close", () => {
-        resolveClose();
-      }),
-    );
+    await whenClosed(child);
   }
 }
 
@@ -296,21 +355,21 @@ export function endpointName(api: unknown): string {
   return endpoint;
 }
 
+/** Where the audio file of a prediction lives: its own address, or a path on the local server. */
+function audioUrl(file: Record<string, unknown>, base: URL): URL {
+  if (typeof file.url === "string") return new URL(file.url, base);
+  if (typeof file.path === "string")
+    return new URL(`/gradio_api/file=${encodeURIComponent(file.path)}`, base);
+  throw new Error("Qwen TTS returned an unsupported audio result");
+}
+
 async function outputWav(result: unknown, baseUrl: string): Promise<Buffer> {
   if (!isRecord(result)) throw new Error("Qwen TTS returned no audio file");
-  const file = result;
-  if (typeof file.data === "string" && file.data.startsWith("data:audio/")) {
-    return Buffer.from(file.data.slice(file.data.indexOf(",") + 1), "base64");
+  if (typeof result.data === "string" && result.data.startsWith("data:audio/")) {
+    return Buffer.from(result.data.slice(result.data.indexOf(",") + 1), "base64");
   }
   const base = new URL(baseUrl);
-  let url: URL;
-  if (typeof file.url === "string") {
-    url = new URL(file.url, base);
-  } else if (typeof file.path === "string") {
-    url = new URL(`/gradio_api/file=${encodeURIComponent(file.path)}`, base);
-  } else {
-    throw new Error("Qwen TTS returned an unsupported audio result");
-  }
+  const url = audioUrl(result, base);
   if (url.hostname !== HOST || url.port !== base.port)
     throw new Error("Qwen TTS returned a non-local audio URL");
   const response = await fetch(url);
@@ -328,38 +387,39 @@ function sampleRate(wav: Buffer): number {
   return rate;
 }
 
-export function combineSegments(files: string[], target: string, rate: number): void {
-  const inputs: string[] = [];
-  const tracks: string[] = [];
-  for (const [index, file] of files.entries()) {
-    inputs.push("-i", file);
-    tracks.push(`[${index}:a]`);
-    if (index < files.length - 1) {
-      const silenceInput = files.length + index;
-      inputs.push("-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`);
-      tracks.push(`[${silenceInput}:a]`);
-    }
-  }
+/** The ffmpeg arguments that join the files into one wav, with 0.3 s of silence inputs between them. */
+function combineArguments(files: string[], target: string, rate: number): string[] {
+  const inputs = files.flatMap((file, index) => [
+    "-i",
+    file,
+    ...(index < files.length - 1
+      ? ["-f", "lavfi", "-t", "0.3", "-i", `anullsrc=r=${rate}:cl=mono`]
+      : []),
+  ]);
+  const tracks = files.flatMap((_file, index) => [
+    `[${index}:a]`,
+    ...(index < files.length - 1 ? [`[${files.length + index}:a]`] : []),
+  ]);
   const concat = `${tracks.join("")}concat=n=${tracks.length}:v=0:a=1[a]`;
-  const result = spawnSync(
-    "ffmpeg",
-    [
-      "-nostdin",
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      "-y",
-      ...inputs,
-      "-filter_complex",
-      concat,
-      "-map",
-      "[a]",
-      "-c:a",
-      "pcm_s16le",
-      target,
-    ],
-    { encoding: "utf8" },
-  );
+  return [
+    "-nostdin",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    ...inputs,
+    "-filter_complex",
+    concat,
+    "-map",
+    "[a]",
+    "-c:a",
+    "pcm_s16le",
+    target,
+  ];
+}
+
+export function combineSegments(files: string[], target: string, rate: number): void {
+  const result = spawnSync("ffmpeg", combineArguments(files, target, rate), { encoding: "utf8" });
   if (result.error)
     throw new Error(`Could not run ffmpeg to combine Qwen segments: ${result.error.message}`);
   if (result.status !== 0)
@@ -380,8 +440,16 @@ export function predictionAudio(prediction: unknown): unknown {
   return data[0];
 }
 
-async function main(args: string[]): Promise<void> {
-  const dryRun = args.includes("--dry-run");
+/** What the arguments of the command line name. */
+interface Job {
+  out: string;
+  spoken: string;
+  referenceWav: string;
+  referenceTextPath: string;
+}
+
+/** Reads `OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]`; prints the usage and stops when they do not fit. */
+function parseJob(args: string[]): { dryRun: boolean; job: Job } {
   const positional = args.filter((argument) => argument !== "--dry-run");
   const [out, spoken, referenceWav, referenceTextPath, ...extra] = positional;
   if (
@@ -392,57 +460,99 @@ async function main(args: string[]): Promise<void> {
     extra.length > 0
   )
     usage();
-  const lines = readLines(spoken);
+  return {
+    dryRun: args.includes("--dry-run"),
+    job: { out, spoken, referenceWav, referenceTextPath },
+  };
+}
+
+/** What a line needs to be spoken: the running server, its endpoint, the voice sample and the target folder. */
+interface Synthesis {
+  backend: QwenBackend;
+  endpoint: string;
+  handleFile: GradioModule["handle_file"];
+  referenceWav: string;
+  referenceText: string;
+  output: string;
+}
+
+/** One sentence as wav bytes, in the voice of the sample. */
+async function speak(synthesis: Synthesis, sentence: string): Promise<Buffer> {
+  const { backend, endpoint, handleFile, referenceWav, referenceText } = synthesis;
+  const prediction = await backend.client.predict(endpoint, [
+    handleFile(resolve(referenceWav)),
+    referenceText,
+    false,
+    sentence,
+    "Russian",
+  ]);
+  return outputWav(predictionAudio(prediction), backend.url);
+}
+
+/** Where the sentences of line number `index` are written, one wav each. */
+interface Segments {
+  index: number;
+  sentences: string[];
+  directory: string;
+}
+
+/** Speaks the sentences one after another and writes each as segment-NN.wav; returns the files. */
+async function writeSegments(synthesis: Synthesis, segments: Segments): Promise<string[]> {
+  const { index, sentences, directory } = segments;
+  return inSequence(sentences, async (sentence, segment) => {
+    const wav = await speak(synthesis, sentence);
+    if (wav.length < 44)
+      throw new Error(
+        `Qwen TTS returned a short WAV for line ${index + 1}, segment ${segment + 1}`,
+      );
+    const segmentFile = join(directory, `segment-${String(segment + 1).padStart(2, "0")}.wav`);
+    writeFileSync(segmentFile, wav);
+    return segmentFile;
+  });
+}
+
+/** Speaks one line sentence by sentence and writes NN.wav, joined from the sentences, to the target folder. */
+async function synthesizeLine(synthesis: Synthesis, line: string, index: number): Promise<void> {
+  const sentences = splitSentences(line);
+  const directory = await mkdtemp(join(tmpdir(), "qwen-line-"));
+  try {
+    const segmentFiles = await writeSegments(synthesis, { index, sentences, directory });
+    const name = `${String(index + 1).padStart(2, "0")}.wav`;
+    const temporaryFile = join(directory, basename(name));
+    const [firstSegment] = segmentFiles;
+    if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
+    combineSegments(segmentFiles, temporaryFile, sampleRate(readFileSync(firstSegment)));
+    renameSync(temporaryFile, join(synthesis.output, name));
+    console.log(
+      `${name} generated (${sentences.length} sentence${sentences.length === 1 ? "" : "s"})`,
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+async function main(args: string[]): Promise<void> {
+  const { dryRun, job } = parseJob(args);
+  const lines = readLines(job.spoken);
   console.log(`${lines.length} lines; local Qwen voice-clone backend`);
   if (dryRun || lines.length === 0) return;
 
-  const referenceText = readFileSync(referenceTextPath, "utf8").trim();
-  const output = resolve(out);
+  const referenceText = readFileSync(job.referenceTextPath, "utf8").trim();
+  const output = resolve(job.out);
   mkdirSync(output, { recursive: true });
   const backend = await startQwenBackend();
   try {
     const endpoint = endpointName(await backend.client.view_api());
-    const { handle_file } = gradioModule();
-    for (const [index, line] of lines.entries()) {
-      const sentences = splitSentences(line);
-      const temporaryDirectory = await import("node:fs/promises").then(({ mkdtemp }) =>
-        mkdtemp(join(tmpdir(), "qwen-line-")),
-      );
-      const segmentFiles: string[] = [];
-      try {
-        for (const [segment, sentence] of sentences.entries()) {
-          const prediction = await backend.client.predict(endpoint, [
-            handle_file(resolve(referenceWav)),
-            referenceText,
-            false,
-            sentence,
-            "Russian",
-          ]);
-          const wav = await outputWav(predictionAudio(prediction), backend.url);
-          if (wav.length < 44)
-            throw new Error(
-              `Qwen TTS returned a short WAV for line ${index + 1}, segment ${segment + 1}`,
-            );
-          const segmentFile = join(
-            temporaryDirectory,
-            `segment-${String(segment + 1).padStart(2, "0")}.wav`,
-          );
-          segmentFiles.push(segmentFile);
-          writeFileSync(segmentFile, wav);
-        }
-        const name = `${String(index + 1).padStart(2, "0")}.wav`;
-        const temporaryFile = join(temporaryDirectory, basename(name));
-        const [firstSegment] = segmentFiles;
-        if (!firstSegment) throw new Error(`Qwen TTS got no sentences for line ${index + 1}`);
-        combineSegments(segmentFiles, temporaryFile, sampleRate(readFileSync(firstSegment)));
-        renameSync(temporaryFile, join(output, name));
-        console.log(
-          `${name} generated (${sentences.length} sentence${sentences.length === 1 ? "" : "s"})`,
-        );
-      } finally {
-        rmSync(temporaryDirectory, { recursive: true, force: true });
-      }
-    }
+    const { handle_file: handleFile } = gradioModule();
+    const synthesis = {
+      backend,
+      endpoint,
+      handleFile,
+      referenceWav: job.referenceWav,
+      referenceText,
+      output,
+    };
+    await inSequence(lines, (line, index) => synthesizeLine(synthesis, line, index));
   } finally {
     await stopQwenBackend(backend);
   }

@@ -1,3 +1,4 @@
+// Tests of text runs and block height estimates of build-briefing-pptx.ts.
 import assert from "node:assert/strict";
 import test from "node:test";
 

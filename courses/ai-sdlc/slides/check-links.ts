@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Lists every link URI in a built deck PDF and fails if there are none or any points to a private
  * repository or a local file. With --http also checks that each page answers 200 without login.
@@ -63,27 +62,47 @@ export function passed(
   return uris.length > 0 && privateOrLocal === 0 && (failed ?? 0) === 0;
 }
 
-/** HTTP status of a page after redirects, or `error <reason>`; two attempts, as a browser would see it. */
-async function pageStatus(uri: string): Promise<string> {
-  let status = "";
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    try {
-      const response = await fetch(pageAddress(uri), {
-        redirect: "follow",
-        headers: { "user-agent": "Mozilla/5.0" },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      await response.body?.cancel();
-      status = String(response.status);
-    } catch (error) {
-      status = `error ${error instanceof Error ? error.message : String(error)}`;
-    }
-    if (status === "200") break;
+/** One try to open a page: its HTTP status after redirects, or `error <reason>`. */
+async function fetchStatus(uri: string): Promise<string> {
+  try {
+    const response = await fetch(pageAddress(uri), {
+      redirect: "follow",
+      headers: { "user-agent": "Mozilla/5.0" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    await response.body?.cancel();
+    return String(response.status);
+  } catch (error) {
+    return `error ${error instanceof Error ? error.message : String(error)}`;
   }
-  return status;
 }
 
-async function main(): Promise<void> {
+/** HTTP status of a page after redirects, or `error <reason>`; two attempts, as a browser would see it. */
+async function pageStatus(uri: string, attempts = ATTEMPTS): Promise<string> {
+  const status = await fetchStatus(uri);
+  return status === "200" || attempts <= 1 ? status : pageStatus(uri, attempts - 1);
+}
+
+/** Opens the pages one after another, prints each status and returns how many did not answer 200. */
+async function failedPages(uris: readonly string[]): Promise<number> {
+  const [uri, ...rest] = uris;
+  if (uri === undefined) return 0;
+  const status = await pageStatus(uri);
+  console.log(`${status} ${uri}`);
+  return (status === "200" ? 0 : 1) + (await failedPages(rest));
+}
+
+/** Opens the pages when `--http` is given; undefined when they were only listed. */
+async function checkPages(options: Options, uris: readonly string[]): Promise<number | undefined> {
+  if (!options.checkHttp) {
+    console.log(uris.join("\n"));
+    return undefined;
+  }
+  return failedPages(uris);
+}
+
+/** Runs the check and says whether the deck passed. */
+async function main(): Promise<boolean> {
   const options = parseArgs(process.argv.slice(2));
   if (!options) {
     console.error("Usage: npm run check-links:onec -- [--http] <deck.pdf>");
@@ -91,19 +110,9 @@ async function main(): Promise<void> {
   }
   const uris = pdfUris(readFileSync(resolve(options.pdf)));
   const privateOrLocal = uris.filter(isPrivateOrLocal).length;
-  let failed: number | undefined;
-  if (options.checkHttp) {
-    failed = 0;
-    for (const uri of uris) {
-      const status = await pageStatus(uri);
-      console.log(`${status} ${uri}`);
-      if (status !== "200") failed++;
-    }
-  } else {
-    console.log(uris.join("\n"));
-  }
+  const failed = await checkPages(options, uris);
   console.log(summary(uris, privateOrLocal, failed));
-  if (!passed(uris, privateOrLocal, failed)) process.exitCode = 1;
+  return passed(uris, privateOrLocal, failed);
 }
 
-if (import.meta.main) await main();
+if (import.meta.main && !(await main())) process.exitCode = 1;

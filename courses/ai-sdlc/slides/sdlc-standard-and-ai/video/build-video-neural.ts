@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and talk-spoken.txt.
 // Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tools/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
@@ -30,6 +29,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { writePrintPage } from "../../build.ts";
+import { valueOr } from "../../env.ts";
 
 /** The video folder; tools run here, so the relative paths below are the ones they always got. */
 const HERE = import.meta.dirname;
@@ -60,13 +60,13 @@ export function voiceArguments(
       TOOLS + "/tts-deepgram.ts",
       `${workDir}/a`,
       SPOKEN,
-      env.VOICE || "flux-vladimir-ru",
+      valueOr(env.VOICE, "flux-vladimir-ru"),
     ],
     elevenlabs: () => [
       TOOLS + "/tts-elevenlabs.ts",
       `${workDir}/a`,
       SPOKEN,
-      env.VOICE_ID || "zWSsRd3J6WyZFl12aGMB",
+      valueOr(env.VOICE_ID, "zWSsRd3J6WyZFl12aGMB"),
     ],
     qwen: () => ["tts-neural.ts", `${workDir}/a`, SPOKEN, sample, "voice/female-ref.txt"],
   };
@@ -97,130 +97,126 @@ const duration = (file: string): number =>
     ]).trim(),
   );
 
+/** The scene numbers 1 to N. */
+const sceneNumbers = (): number[] => Array.from({ length: N }, (_scene, index) => index + 1);
+
+/** Ready slide pictures are copied into the work folder. */
+function copyReadySlides(ready: string, workDir: string): void {
+  sceneNumbers().forEach((i) => {
+    copyFileSync(`${ready}/slide-${pad(i)}.png`, `${workDir}/slides/slide-${pad(i)}.png`);
+  });
+}
+
+/** The command line of headless Chrome that saves one picture of `url` as `slide`. */
+function chromeArguments(workDir: string, slide: string, url: string): string[] {
+  return [
+    "--headless=new",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--force-prefers-reduced-motion",
+    `--user-data-dir=${workDir}/chrome`,
+    "--window-size=1600,900",
+    "--virtual-time-budget=10000",
+    `--screenshot=${slide}`,
+    url,
+  ];
+}
+
+// slides are rendered from the deck itself (headless Chrome, own temporary profile). The deck fades a slide in
+// over .35 s; reduced motion switches the fade off (deck.css), so a capture never lands mid fade-in (slide 2
+// came out dark once). The longer virtual-time budget is a second margin for fonts and layout.
+function captureSlides(workDir: string): void {
+  const chrome = valueOr(process.env.CHROME, DEFAULT_CHROME);
+  // The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
+  const printPage = writePrintPage(DECK);
+  try {
+    sceneNumbers().forEach((i) => {
+      const slide = `${workDir}/slides/slide-${pad(i)}.png`;
+      const args = chromeArguments(workDir, slide, `file://${printPage}#${i}`);
+      execFileSync(chrome, args, { cwd: HERE, stdio: "ignore" });
+    });
+  } finally {
+    unlinkSync(printPage);
+  }
+}
+
+/** Puts the 15 slide pictures into `workDir/slides`: copied from SLIDES_DIR when it is set, else rendered. */
+function prepareSlides(workDir: string): void {
+  mkdirSync(`${workDir}/slides`, { recursive: true });
+  const ready = process.env.SLIDES_DIR && resolve(HERE, process.env.SLIDES_DIR);
+  if (ready) copyReadySlides(ready, workDir);
+  else captureSlides(workDir);
+}
+
+/** The voice sample of the qwen voice: downloaded from the release if missing, and checked by its hash. */
+function checkQwenSample(): void {
+  const samplePath = join(HERE, sample);
+  if (!existsSync(samplePath)) {
+    run("gh", [
+      "release",
+      "download",
+      "voice-sample",
+      "-R",
+      "apolenkov/onec-ai-guide-site",
+      "-p",
+      "female-ref.wav",
+      "-O",
+      sample,
+    ]);
+  }
+  if (createHash("sha256").update(readFileSync(samplePath)).digest("hex") !== sampleSha256)
+    fail(`sha256 mismatch: ${sample}`);
+}
+
+/** The ffmpeg arguments that make the clip of scene `n` from its picture and its sound, `len` seconds long. */
+function sceneArguments(workDir: string, n: string, len: string): string[] {
+  return [
+    ["-nostdin", "-v", "error", "-y", "-loop", "1", "-framerate", "25"],
+    ["-i", `${workDir}/slides/slide-${n}.png`, "-i", `${workDir}/a/${n}.wav`],
+    ["-af", "apad", "-t", len, "-vf", "scale=1600:900,format=yuv420p"],
+    ["-c:v", "libx264", "-crf", "24", "-r", "25"],
+    ["-c:a", "pcm_s16le", "-ar", "44100", "-ac", "1", `${workDir}/s-${n}.mov`],
+  ].flat();
+}
+
+function buildScene(workDir: string, i: number): void {
+  const n = pad(i);
+  // scene length: speech plus 0.6 s, rounded up to whole frames, so picture and sound of a scene are equally long.
+  // The sound stays PCM until the scenes are joined: AAC per scene leaves extra samples at every joint.
+  const len = sceneLength(duration(`${workDir}/a/${n}.wav`));
+  run("ffmpeg", sceneArguments(workDir, n, len));
+  appendFileSync(`${workDir}/list.txt`, `file 's-${n}.mov'\n`);
+}
+
+/** Joins the scene clips listed in `workDir/list.txt` into the video. */
+function joinScenes(workDir: string): void {
+  run(
+    "ffmpeg",
+    [
+      ["-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0"],
+      ["-i", `${workDir}/list.txt`, "-c:v", "copy", "-c:a", "aac", "-b:a", "128k"],
+      ["-movflags", "+faststart", OUT],
+    ].flat(),
+  );
+}
+
 function main(): void {
   process.env.LC_ALL = "en_US.UTF-8";
-  const W = `${process.env.TMPDIR || tmpdir()}/1c-neural-build.${process.pid}`;
-  const tts: string = process.env.TTS || "deepgram";
-  mkdirSync(W, { recursive: true });
+  const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${process.pid}`;
+  const tts = valueOr(process.env.TTS, "deepgram");
+  mkdirSync(workDir, { recursive: true });
   if (lines(SPOKEN).length !== N) fail(`need ${N} spoken lines`);
-  // slides are rendered from the deck itself (headless Chrome, own temporary profile). The deck fades a slide in
-  // over .35 s; reduced motion switches the fade off (deck.css), so a capture never lands mid fade-in (slide 2
-  // came out dark once). The longer virtual-time budget is a second margin for fonts and layout.
-  const chrome: string = process.env.CHROME || DEFAULT_CHROME;
-  mkdirSync(`${W}/slides`, { recursive: true });
-  // The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
-  const ready = process.env.SLIDES_DIR && resolve(HERE, process.env.SLIDES_DIR);
-  const printPage = ready ? undefined : writePrintPage(DECK);
-  try {
-    for (let i = 1; i <= N; i++) {
-      const slide = `${W}/slides/slide-${pad(i)}.png`;
-      if (ready) {
-        copyFileSync(`${ready}/slide-${pad(i)}.png`, slide);
-        continue;
-      }
-      execFileSync(
-        chrome,
-        [
-          "--headless=new",
-          "--disable-gpu",
-          "--hide-scrollbars",
-          "--force-prefers-reduced-motion",
-          `--user-data-dir=${W}/chrome`,
-          "--window-size=1600,900",
-          "--virtual-time-budget=10000",
-          `--screenshot=${slide}`,
-          `file://${printPage}#${i}`,
-        ],
-        { cwd: HERE, stdio: "ignore" },
-      );
-    }
-  } finally {
-    if (printPage) unlinkSync(printPage);
-  }
+  prepareSlides(workDir);
   const voice =
-    voiceArguments(tts, W, process.env) ?? fail("TTS must be deepgram, elevenlabs or qwen");
-  if (tts === "qwen") {
-    const samplePath = join(HERE, sample);
-    if (!existsSync(samplePath)) {
-      run("gh", [
-        "release",
-        "download",
-        "voice-sample",
-        "-R",
-        "apolenkov/onec-ai-guide-site",
-        "-p",
-        "female-ref.wav",
-        "-O",
-        sample,
-      ]);
-    }
-    if (createHash("sha256").update(readFileSync(samplePath)).digest("hex") !== sampleSha256)
-      fail(`sha256 mismatch: ${sample}`);
-  }
+    voiceArguments(tts, workDir, process.env) ?? fail("TTS must be deepgram, elevenlabs or qwen");
+  if (tts === "qwen") checkQwenSample();
   run(process.execPath, voice);
-  writeFileSync(`${W}/list.txt`, "");
-  for (let i = 1; i <= N; i++) {
-    const n = pad(i);
-    // scene length: speech plus 0.6 s, rounded up to whole frames, so picture and sound of a scene are equally long.
-    // The sound stays PCM until the scenes are joined: AAC per scene leaves extra samples at every joint.
-    const len = sceneLength(duration(`${W}/a/${n}.wav`));
-    run("ffmpeg", [
-      "-nostdin",
-      "-v",
-      "error",
-      "-y",
-      "-loop",
-      "1",
-      "-framerate",
-      "25",
-      "-i",
-      `${W}/slides/slide-${n}.png`,
-      "-i",
-      `${W}/a/${n}.wav`,
-      "-af",
-      "apad",
-      "-t",
-      len,
-      "-vf",
-      "scale=1600:900,format=yuv420p",
-      "-c:v",
-      "libx264",
-      "-crf",
-      "24",
-      "-r",
-      "25",
-      "-c:a",
-      "pcm_s16le",
-      "-ar",
-      "44100",
-      "-ac",
-      "1",
-      `${W}/s-${n}.mov`,
-    ]);
-    appendFileSync(`${W}/list.txt`, `file 's-${n}.mov'\n`);
-  }
-  run("ffmpeg", [
-    "-nostdin",
-    "-v",
-    "error",
-    "-y",
-    "-f",
-    "concat",
-    "-safe",
-    "0",
-    "-i",
-    `${W}/list.txt`,
-    "-c:v",
-    "copy",
-    "-c:a",
-    "aac",
-    "-b:a",
-    "128k",
-    "-movflags",
-    "+faststart",
-    OUT,
-  ]);
-  console.log(`work dir: ${W}`);
+  writeFileSync(`${workDir}/list.txt`, "");
+  sceneNumbers().forEach((i) => {
+    buildScene(workDir, i);
+  });
+  joinScenes(workDir);
+  console.log(`work dir: ${workDir}`);
 }
 
 if (import.meta.main) main();
