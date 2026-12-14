@@ -1,3 +1,4 @@
+// The worked example of practice.html: the manager's address and action decide the warning, the check and the result.
 (() => {
   const lesson = document.querySelector(".order-demo");
   if (!lesson) return;
@@ -22,6 +23,59 @@
   const selected = (name: string): string =>
     part(`input[name="${name}"]:checked`, HTMLInputElement).value;
 
+  /** The check to ask the AI for and the result the manager sees. */
+  interface Description {
+    check: string;
+    result: string;
+  }
+
+  const describeDraft = (address: string): Description => ({
+    check:
+      address === "empty"
+        ? "Сохранить черновик с пустым адресом без предупреждения о проведении."
+        : "Сохранить черновик с адресом без предупреждения.",
+    result:
+      address === "empty"
+        ? "Черновик сохранен. Предупреждение о проведении не появляется."
+        : "Черновик сохранен. Предупреждение не требуется.",
+  });
+
+  const describeResponse = (response: "confirm" | "cancel" | undefined): Description => {
+    if (response === "cancel") {
+      return {
+        check:
+          "Проверить, что после отмены новый заказ остался непроведенным и новых движений нет.",
+        result: "Менеджер отменил проведение. Заказ не проведен.",
+      };
+    }
+    if (response === "confirm") {
+      return {
+        check: "После подтверждения провести заказ по прежним правилам.",
+        result: "Менеджер подтвердил действие. Заказ проведен без адреса.",
+      };
+    }
+    return {
+      check:
+        "Взять два новых заказа. Провести первый после подтверждения и оставить второй непроведенным после отмены.",
+      result: "Адрес не заполнен. Перед проведением появится предупреждение.",
+    };
+  };
+
+  const describe = (
+    address: string,
+    action: string,
+    response: "confirm" | "cancel" | undefined,
+  ): Description => {
+    if (action === "draft") return describeDraft(address);
+    if (address === "filled") {
+      return {
+        check: "Провести заказ с адресом без предупреждения.",
+        result: "Адрес заполнен. Заказ проводится без предупреждения.",
+      };
+    }
+    return describeResponse(response);
+  };
+
   function updateResult(response?: "confirm" | "cancel"): void {
     const address = selected("lesson-address");
     const action = selected("lesson-action");
@@ -30,40 +84,9 @@
     buttons.hidden = !needsConfirmation;
     retry.hidden = !response;
 
-    if (action === "draft") {
-      check.textContent =
-        address === "empty"
-          ? "Сохранить черновик с пустым адресом без предупреждения о проведении."
-          : "Сохранить черновик с адресом без предупреждения.";
-      result.textContent =
-        address === "empty"
-          ? "Черновик сохранен. Предупреждение о проведении не появляется."
-          : "Черновик сохранен. Предупреждение не требуется.";
-      return;
-    }
-
-    if (address === "filled") {
-      check.textContent = "Провести заказ с адресом без предупреждения.";
-      result.textContent = "Адрес заполнен. Заказ проводится без предупреждения.";
-      return;
-    }
-
-    if (response === "cancel") {
-      check.textContent =
-        "Проверить, что после отмены новый заказ остался непроведенным и новых движений нет.";
-      result.textContent = "Менеджер отменил проведение. Заказ не проведен.";
-      return;
-    }
-
-    if (response === "confirm") {
-      check.textContent = "После подтверждения провести заказ по прежним правилам.";
-      result.textContent = "Менеджер подтвердил действие. Заказ проведен без адреса.";
-      return;
-    }
-
-    check.textContent =
-      "Взять два новых заказа. Провести первый после подтверждения и оставить второй непроведенным после отмены.";
-    result.textContent = "Адрес не заполнен. Перед проведением появится предупреждение.";
+    const text = describe(address, action, response);
+    check.textContent = text.check;
+    result.textContent = text.result;
   }
 
   lesson.addEventListener("change", (event) => {

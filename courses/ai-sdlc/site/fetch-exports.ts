@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Restore original filenames from the archive release manifest.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -93,7 +92,7 @@ function main(): void {
   process.chdir(`${import.meta.dirname}/..`);
   mkdirSync("site/.exports/docs", { recursive: true });
   mkdirSync("site/.exports/training", { recursive: true });
-  for (const file of exportsList) fetchExport(file);
+  exportsList.forEach(fetchExport);
   writeFileSync("site/.exports-tag", `${tag}\n`);
 }
 

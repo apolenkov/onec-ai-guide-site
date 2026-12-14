@@ -1,11 +1,13 @@
+// Guards of chapter-links.ts: heading ids, the pages that hold the headings and rewritten links between chapters.
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import MarkdownIt from "markdown-it";
 
 import {
+  addHeadingIds,
   type Anchor,
-  assignHeadingIds,
   chapterPageAnchors,
   rewriteChapterLinks,
 } from "./chapter-links.ts";
@@ -15,8 +17,9 @@ const parse = (text: string) => md.parse(text, {});
 const render = (tokens: ReturnType<typeof parse>) => md.renderer.render(tokens, md.options, {});
 
 test("headings get ids from their text; repeats are numbered, renamed headings keep their old id", () => {
-  const tokens = parse("# Один\n\n## Два\n\n## Два\n\n## Тарифы публичного API\n\n## !!!\n");
-  assignHeadingIds(tokens);
+  const tokens = addHeadingIds(
+    parse("# Один\n\n## Два\n\n## Два\n\n## Тарифы публичного API\n\n## !!!\n"),
+  );
   assert.deepEqual(
     tokens.filter((token) => token.type === "heading_open").map((token) => token.attrGet("id")),
     ["один", "два", "два-2", "доступ-и-цены", null],
@@ -24,10 +27,10 @@ test("headings get ids from their text; repeats are numbered, renamed headings k
 });
 
 test("an anchor knows the page of its heading, by its id and by its source slug", () => {
-  const page1 = parse("# Один\n");
-  const page2 = parse("## Тарифы публичного API\n");
-  for (const tokens of [page1, page2]) assignHeadingIds(tokens);
-  const anchors = chapterPageAnchors([page1, page2], ["a.html", "a-02.html"]);
+  const pages = ["# Один\n", "## Тарифы публичного API\n"].map((text) =>
+    addHeadingIds(parse(text)),
+  );
+  const anchors = chapterPageAnchors(pages, ["a.html", "a-02.html"]);
   assert.deepEqual(anchors.get("один"), { output: "a.html", id: "один" });
   assert.deepEqual(anchors.get("доступ-и-цены"), {
     output: "a-02.html",
@@ -37,6 +40,25 @@ test("an anchor knows the page of its heading, by its id and by its source slug"
     output: "a-02.html",
     id: "доступ-и-цены",
   });
+});
+
+test("equal headings: the first one keeps its text as an anchor, an id wins over a source slug", () => {
+  const page = addHeadingIds(parse("## Два\n\n## Два\n"));
+  const anchors = chapterPageAnchors([page], ["a.html"]);
+  assert.deepEqual(anchors.get("два"), { output: "a.html", id: "два" });
+  assert.deepEqual(anchors.get("два-2"), { output: "a.html", id: "два-2" });
+  assert.equal(anchors.size, 2);
+});
+
+test("a source slug that two pages share belongs to the page whose heading got the id", () => {
+  const tokens = addHeadingIds(parse("## Тарифы публичного API\n\n## Тарифы публичного API\n"));
+  const anchors = chapterPageAnchors(
+    [tokens.slice(0, 3), tokens.slice(3)],
+    ["a.html", "a-02.html"],
+  );
+  assert.deepEqual(anchors.get("доступ-и-цены"), { output: "a.html", id: "доступ-и-цены" });
+  assert.deepEqual(anchors.get("доступ-и-цены-2"), { output: "a-02.html", id: "доступ-и-цены-2" });
+  assert.deepEqual(anchors.get("тарифы-публичного-api"), { output: "a.html", id: "доступ-и-цены" });
 });
 
 const outputs = new Map([
@@ -49,9 +71,8 @@ const anchorsOfB = new Map<string, Anchor>([
 const chapterAnchors = new Map([["docs/b.md", anchorsOfB]]);
 
 function rewrite(text: string, output = "docs/a.html"): string {
-  const tokens = parse(text);
-  rewriteChapterLinks(tokens, "docs/a.md", output, chapterAnchors, outputs);
-  return render(tokens);
+  const context = { source: "docs/a.md", output, chapterAnchors, outputForSource: outputs };
+  return render(rewriteChapterLinks(parse(text), context));
 }
 
 test("a link to a chapter section lands on the page that holds the section", () => {
@@ -73,15 +94,13 @@ test("an outside link stays as it is", () => {
 });
 
 test("a link to the same page keeps only its fragment", () => {
-  const tokens = parse("[here](#x)\n");
-  rewriteChapterLinks(
-    tokens,
-    "docs/a.md",
-    "docs/a.html",
-    new Map([["docs/a.md", new Map([["x", { output: "docs/a.html", id: "x" }]])]]),
-    outputs,
-  );
-  assert.match(render(tokens), /<a href="#x">/u);
+  const rewritten = rewriteChapterLinks(parse("[here](#x)\n"), {
+    source: "docs/a.md",
+    output: "docs/a.html",
+    chapterAnchors: new Map([["docs/a.md", new Map([["x", { output: "docs/a.html", id: "x" }]])]]),
+    outputForSource: outputs,
+  });
+  assert.match(render(rewritten), /<a href="#x">/u);
 });
 
 test("an unmapped link and a missing anchor stop the build", () => {

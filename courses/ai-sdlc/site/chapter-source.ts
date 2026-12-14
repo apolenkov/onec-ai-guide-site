@@ -27,65 +27,91 @@ export interface ChapterPart {
   text: string;
 }
 
-/** Joins the first file of a chapter and its continuation files into the original text; throws when they do not fit. */
-export function joinChapter(source: string, text: string, parts: readonly ChapterPart[]): string {
-  if (parts.length === 0) return text;
-  const end = text.indexOf(continuationHeading);
-  if (end < 0)
+/** Where the "Продолжение главы" section starts; a chapter with continuation files must have it. */
+function sectionStart(source: string, text: string): number {
+  const start = text.indexOf(continuationHeading);
+  if (start < 0)
     throw new Error(`${source} has continuation files but no "Продолжение главы" section`);
-  let joined = text.slice(0, end + 1);
-  const partLines = new Set<string>();
-  for (const part of parts) {
-    const body = part.text.search(/^## /mu);
-    if (
-      body < 0 ||
-      !continuationHeader.test(part.text.slice(0, body)) ||
-      !part.text.endsWith("\n")
-    ) {
-      throw new Error(
-        `${part.path} must start with "[Начало главы](…)", a "# " title and a "## " section, and end with a newline`,
-      );
-    }
-    for (const line of part.text.split("\n")) partLines.add(line);
-    joined += part.text.slice(body);
+  return start;
+}
+
+/** What a continuation file adds to the chapter: its text from its first section. */
+function partBody(part: ChapterPart): string {
+  const body = part.text.search(/^## /mu);
+  const fits =
+    body >= 0 && continuationHeader.test(part.text.slice(0, body)) && part.text.endsWith("\n");
+  if (!fits) {
+    throw new Error(
+      `${part.path} must start with "[Начало главы](…)", a "# " title and a "## " section, and end with a newline`,
+    );
   }
+  return part.text.slice(body);
+}
+
+/** A line the section may not hold: only links to the continuation and exact copies of its definitions stay. */
+function strayLine(line: string, partNames: Set<string>, partLines: Set<string>): boolean {
+  const target = continuationLink.exec(line)?.[1];
+  const linked = target !== undefined && partNames.has(target);
+  const copied = referenceDefinition.test(line) && partLines.has(line);
+  return line !== "" && !linked && !copied;
+}
+
+function checkSection(source: string, section: string, parts: readonly ChapterPart[]): void {
   const partNames = new Set(parts.map((part) => path.posix.basename(part.path)));
-  for (const line of text.slice(end + continuationHeading.length).split("\n")) {
-    const target = continuationLink.exec(line)?.[1];
-    const linked = target !== undefined && partNames.has(target);
-    const copied = referenceDefinition.test(line) && partLines.has(line);
-    if (line && !linked && !copied) {
-      throw new Error(
-        `"Продолжение главы" in ${source} may hold only links to its continuation and exact copies of its reference definitions: ${line}`,
-      );
-    }
+  const partLines = new Set(parts.flatMap((part) => part.text.split("\n")));
+  const stray = section.split("\n").find((line) => strayLine(line, partNames, partLines));
+  if (stray !== undefined) {
+    throw new Error(
+      `"Продолжение главы" in ${source} may hold only links to its continuation and exact copies of its reference definitions: ${stray}`,
+    );
   }
-  // The first file alone, as GitHub shows it, must render as its part of the joined chapter.
-  const own: Env = {};
-  const chapter: Env = {};
-  markdown.parse(text, own);
-  markdown.parse(joined, chapter);
-  const firstPart = text.slice(0, end);
-  const alone = markdown.render(firstPart, {
-    references: { ...own.references },
-  });
-  if (alone !== markdown.render(firstPart, { references: { ...chapter.references } })) {
+}
+
+/** The references a text defines, found the way the site build finds them. */
+function referencesOf(text: string): Env["references"] {
+  const env: Env = {};
+  markdown.parse(text, env);
+  return env.references;
+}
+
+/** The first file of a chapter rendered with the references that `text` defines. */
+function renderWithReferences(firstPart: string, text: string): string {
+  return markdown.render(firstPart, { references: { ...referencesOf(text) } });
+}
+
+/** The first file alone, as GitHub shows it, must render as its part of the joined chapter. */
+function checkRendersAlone(source: string, text: string, joined: string): void {
+  const firstPart = text.slice(0, text.indexOf(continuationHeading));
+  if (renderWithReferences(firstPart, text) !== renderWithReferences(firstPart, joined)) {
     throw new Error(
       `${source} renders differently alone than in the joined chapter: copy the reference definitions it uses from the continuation into "Продолжение главы" exactly`,
     );
   }
+}
+
+/** Joins the first file of a chapter and its continuation files into the original text; throws when they do not fit. */
+export function joinChapter(source: string, text: string, parts: readonly ChapterPart[]): string {
+  if (parts.length === 0) return text;
+  const end = sectionStart(source, text);
+  const joined = text.slice(0, end + 1) + parts.map(partBody).join("");
+  checkSection(source, text.slice(end + continuationHeading.length), parts);
+  checkRendersAlone(source, text, joined);
   return joined;
 }
+
+const partFile = /^(.+)-part-(\d+)\.md$/u;
 
 export async function chapterParts(projectRoot: string, source: string): Promise<string[]> {
   const directory = path.posix.dirname(source);
   const stem = path.posix.basename(source, ".md");
-  const parts: [number: number, part: string][] = [];
-  for (const name of await fs.readdir(path.join(projectRoot, directory))) {
-    const match = /^(.+)-part-(\d+)\.md$/u.exec(name);
-    if (match?.[1] === stem) parts.push([Number(match[2]), path.posix.join(directory, name)]);
-  }
-  return parts.sort((a, b) => a[0] - b[0]).map(([, part]) => part);
+  const names = await fs.readdir(path.join(projectRoot, directory));
+  return names
+    .flatMap((name): [number: number, part: string][] => {
+      const match = partFile.exec(name);
+      return match?.[1] === stem ? [[Number(match[2]), path.posix.join(directory, name)]] : [];
+    })
+    .toSorted((a, b) => a[0] - b[0])
+    .map(([, part]) => part);
 }
 
 export async function readChapter(projectRoot: string, source: string): Promise<string> {
