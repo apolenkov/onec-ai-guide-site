@@ -14,14 +14,8 @@ courses/ai-sdlc/
 |   |-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
 |   `-- openspec/                           требования OpenSpec
 |       |-- config.yaml                     настройка OpenSpec
-|       |-- changes/                        изменения в работе
-|       |   `-- plan-onec-private-briefing/ колода для беседы с лидом
-|       |       |-- design.md               формат, порядок показа, проверка
-|       |       |-- proposal.md             зачем и что входит
-|       |       |-- tasks.md                что сделано и что осталось
-|       |       `-- specs/                  требования изменения
-|       |               `-- spec.md         что колода показывает
 |       `-- specs/                          действующие требования
+|           |   `-- spec.md                 что колода показывает
 |           |-- publication/                требования к сайту
 |           |   `-- spec.md                 что сайт даёт читателю
 |           `-- research-library/           требования к главам
