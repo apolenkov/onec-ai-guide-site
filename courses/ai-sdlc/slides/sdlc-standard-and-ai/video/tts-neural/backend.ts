@@ -10,7 +10,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { resolveModelCheckpoint } from "../tts-neural-model.ts";
+import { resolveModelCheckpoint } from "./model.ts";
 import { connectGradio, type GradioClient, HOST } from "./gradio.ts";
 
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";

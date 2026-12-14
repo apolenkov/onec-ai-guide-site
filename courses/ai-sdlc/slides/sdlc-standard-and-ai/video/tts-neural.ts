@@ -25,7 +25,7 @@ export {
 } from "./tts-neural/backend.ts";
 export type { GradioClient } from "./tts-neural/gradio.ts";
 export { endpointName, isGradioClient, predictionAudio } from "./tts-neural/gradio.ts";
-export { resolveModelCheckpoint } from "./tts-neural-model.ts";
+export { resolveModelCheckpoint } from "./tts-neural/model.ts";
 
 function readLines(file: string): string[] {
   return readFileSync(file, "utf8")
