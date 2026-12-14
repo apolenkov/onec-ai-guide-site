@@ -1,5 +1,7 @@
 // Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and talk-spoken.txt.
-// Voice, TTS=deepgram (default): talk-spoken.txt goes to Deepgram Flux (tools/tts-deepgram.ts, voice VOICE,
+// Voice, TTS=deepgram (paid; TTS is required, there is no default: an empty, missing or other TTS exits 64
+// before any work, so the paid service runs only when it is named): talk-spoken.txt goes to Deepgram Flux
+// (tools/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
 // so unchanged lines cost nothing; from the workspace root
 // `npm run tts:deepgram -- x courses/ai-sdlc/slides/sdlc-standard-and-ai/video/talk-spoken.txt --dry-run`
@@ -47,23 +49,37 @@ export function sceneLength(speechSeconds: number): string {
   return (Math.ceil((speechSeconds + 0.6) * 25) / 25).toFixed(2);
 }
 
+/** The arguments of the voice tool of one TTS, from the work folder and the environment. */
+type VoiceTool = (workDir: string, env: Readonly<Record<string, string | undefined>>) => string[];
+
+const VOICES = new Map<string, VoiceTool>([
+  [
+    "deepgram",
+    (workDir, env) => [
+      TOOLS + "/tts-deepgram.ts",
+      `${workDir}/a`,
+      SPOKEN,
+      valueOr(env.VOICE, "flux-vladimir-ru"),
+    ],
+  ],
+  ["qwen", (workDir) => ["tts-neural.ts", `${workDir}/a`, SPOKEN, sample, "voice/female-ref.txt"]],
+]);
+
 /** Arguments of the voice tool for `TTS`; undefined for an unknown voice. */
 export function voiceArguments(
   tts: string,
   workDir: string,
   env: Readonly<Record<string, string | undefined>>,
 ): string[] | undefined {
-  const voices: Record<string, () => string[]> = {
-    deepgram: () => [
-      TOOLS + "/tts-deepgram.ts",
-      `${workDir}/a`,
-      SPOKEN,
-      valueOr(env.VOICE, "flux-vladimir-ru"),
-    ],
-    qwen: () => ["tts-neural.ts", `${workDir}/a`, SPOKEN, sample, "voice/female-ref.txt"],
-  };
-  return voices[tts]?.();
+  return VOICES.get(tts)?.(workDir, env);
 }
+
+/** The TTS that the TTS variable names; undefined when it is empty or unknown, so a paid service runs only when named. */
+export const ttsChoice = (value: string | undefined): string | undefined =>
+  value !== undefined && VOICES.has(value) ? value : undefined;
+
+/** Exit code of a call without a known TTS (EX_USAGE). */
+const USAGE = 64;
 
 /** The environment of the programs that run: ours, with a UTF-8 locale so that ffmpeg reads the file names. */
 const childEnv = (): NodeJS.ProcessEnv => ({ ...process.env, LC_ALL: "en_US.UTF-8" });
@@ -75,10 +91,10 @@ const output = (command: string, args: string[]): string =>
   execFileSync(command, args, { cwd: HERE, encoding: "utf8", env: childEnv() });
 const lines = (file: string): string[] =>
   readFileSync(join(HERE, file), "utf8").split("\n").filter(Boolean);
-const fail = (message: string): never => {
+function fail(message: string, code = 1): never {
   console.error(message);
-  process.exit(1);
-};
+  return process.exit(code);
+}
 const duration = (file: string): number =>
   Number(
     output("ffprobe", [
@@ -196,8 +212,10 @@ function joinScenes(workDir: string): void {
 }
 
 function main(): void {
+  const tts =
+    ttsChoice(process.env.TTS) ??
+    fail("TTS must be set: TTS=deepgram (paid, see the top of this file) or TTS=qwen", USAGE);
   const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${process.pid}`;
-  const tts = valueOr(process.env.TTS, "deepgram");
   mkdirSync(workDir, { recursive: true });
   if (lines(SPOKEN).length !== N) fail(`need ${N} spoken lines`);
   prepareSlides(workDir);
