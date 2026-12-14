@@ -13,7 +13,7 @@
 ```text
 courses/ai-sdlc/
 |-- brief/
-|   `-- openspec/specs/    требования
+|   `-- openspec/          требования (specs/) и открытые изменения (changes/)
 |-- data/                  общие числа слайдов
 |-- docs/                  главы, стандарт, шаблоны
 |-- references/
@@ -39,7 +39,7 @@ courses/ai-sdlc/
 | Стандарт разработки 1С и ИИ поверх него | [courses/ai-sdlc/slides/sdlc-standard-and-ai](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
 | ИИ в разработке 1С | [courses/ai-sdlc/slides/ai-in-1c-development](slides/ai-in-1c-development/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 
-Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колода собирается из корня рабочей области командой `node courses/ai-sdlc/slides/build.ts <папка>`: рядом с `index.html` появятся `deck.pdf` и `slide-NN.png`, в Git они не попадают. Нужны Google Chrome (путь можно задать в `CHROME`), `pdftoppm` и `pdfinfo`, для колоды `ai-in-1c-development` ещё `qrencode`. Числа на слайдах стоят метками `{{cases.…}}` и берутся из [data/cases.json](data/cases.json); `index.html`, открытый напрямую, показывает метки. Ссылки в готовом PDF проверяет `node courses/ai-sdlc/slides/check-links.ts [--http] <путь к deck.pdf>`.
+Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12). Колода собирается из корня рабочей области командой `npm run deck:onec -- <папка>`: рядом с `index.html` появятся `deck.pdf` и `slide-NN.png`, в Git они не попадают. Нужны Google Chrome (путь можно задать в `CHROME`), `pdftoppm` и `pdfinfo`, для колоды `ai-in-1c-development` ещё `qrencode`. Числа на слайдах стоят метками `{{cases.…}}` и берутся из [data/cases.json](data/cases.json); `index.html`, открытый напрямую, показывает метки. Ссылки в готовом PDF проверяет `npm run check-links:onec -- [--http] <путь к deck.pdf>`.
 
 ## Какие результаты уже опубликованы
 
