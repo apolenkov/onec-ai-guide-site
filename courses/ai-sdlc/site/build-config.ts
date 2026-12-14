@@ -25,7 +25,7 @@ export const chapters: Chapter[] = [
   ["docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html", "AI-DLC по первоисточникам"],
   ["docs/ai-dlc/02-onec.md", "docs/ai-dlc/02-onec.html", "AI-DLC в команде 1С"],
   ["docs/ai-dlc/03-transition.md", "docs/ai-dlc/03-transition.html", "Переход от SDLC к AI-DLC"],
-  ["docs/ai-dlc/04-background-and-library.md", "docs/ai-dlc/04-background-and-library.html", "AI-DLC: фон и нерешенное"],
+  ["docs/ai-dlc/04-background.md", "docs/ai-dlc/04-background.html", "AI-DLC: фон и нерешенное"],
   ["docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html", "AI-DLC: источники"],
   ["docs/templates/task.md", "templates/task.html", "Карточка задачи"],
 ];
@@ -59,7 +59,7 @@ export const topics: Topic[] = [
       "docs/ai-dlc/01-method.md",
       "docs/ai-dlc/02-onec.md",
       "docs/ai-dlc/03-transition.md",
-      "docs/ai-dlc/04-background-and-library.md",
+      "docs/ai-dlc/04-background.md",
       "docs/ai-dlc/05-sources.md",
     ],
   },

@@ -2,9 +2,9 @@
 
 Для руководителя разработки 1С. Состояние на 29 ноября 2026 года.
 
-## 0. Как понят запрос
+## 1. Итог
 
-"Особенный переход на AI из DLC" здесь читается как переход на **AWS AI-DLC** (AI-Driven Development Life Cycle). Это рабочее толкование слов владельца. У метода есть авторское описание, совместные рабочие встречи и пакет правил для агентов. Организовать встречу по методу можно отдельно от установки пакета. [Описание AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/).
+**AWS AI-DLC** (AI-Driven Development Life Cycle) - метод AWS для разработки с ИИ-агентом. У метода есть авторское описание, совместные рабочие встречи и пакет правил для агентов. Организовать встречу по методу можно отдельно от установки пакета. [Описание AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/).
 
 | Что меняется | ИИ-помощник в обычном SDLC | AWS AI-DLC |
 |---|---|---|
@@ -13,8 +13,6 @@
 | Что переходит дальше | Заявка, правка и обычные материалы команды. | Цель, согласованные требования, план работы, результаты проверки и история одобрений связаны между собой. |
 
 Слева показан привычный сценарий из [порядка работы команды](operating-model.md). Справа - [ритуалы AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) и [протокол одобрения в пакете](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/04-stage-protocol.md).
-
-## 1. Итог
 
 Начните с доработки, для которой владелец продукта и инженеры согласуют цель, утвердят план агента и проверят поставку на тестовой базе. [Метод AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/), [Опыт проверки сборки 1С](https://infostart.ru/1c/articles/2825274/).  
 Расширяйте практику, если сопоставимые заявки доходят до готовности к выпуску быстрее с учетом переделок и качество выпусков сохраняется. [Что измерила Dynata](https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/), [Как DORA определяет показатели поставки](https://dora.dev/guides/dora-metrics/).
@@ -34,5 +32,5 @@
 | 3. AI-DLC по первоисточникам | [01-method.md](ai-dlc/01-method.md) |
 | 4. AI-DLC в команде 1С | [02-onec.md](ai-dlc/02-onec.md) |
 | 5. Как перейти от обычного SDLC к AI-DLC | [03-transition.md](ai-dlc/03-transition.md) |
-| 6-8. Фон, что добавить в библиотеку, нерешенное | [04-background-and-library.md](ai-dlc/04-background-and-library.md) |
-| 9. Источники | [05-sources.md](ai-dlc/05-sources.md) |
+| 6-7. Фон и нерешенное | [04-background.md](ai-dlc/04-background.md) |
+| 8. Источники | [05-sources.md](ai-dlc/05-sources.md) |
