@@ -1,35 +1,17 @@
-# Local Qwen TTS
+# Локальная озвучка Qwen
 
-the workspace root). An empty, missing or other `TTS` exits 64 before any work. The qwen option launches the installed
-official `qwen-tts-demo` CLI as a child process, calls its Gradio interface
-through the JavaScript client, and binds the demo to `127.0.0.1`. The wrapper
-sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` by default. Set
-`TTS_ONLINE=1` only when an intentional model download is wanted.
 
-The voice sample `voice/female-ref.wav` is not in Git: the first `TTS=qwen` run downloads it from the
-[voice-sample release](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/voice-sample).
+Вариант qwen запускает установленную официальную программу `qwen-tts-demo` как дочерний процесс. Обертка обращается к интерфейсу Gradio через клиент JavaScript и привязывает демо к `127.0.0.1`. По умолчанию обертка задает `HF_HUB_OFFLINE=1` и `TRANSFORMERS_OFFLINE=1`. Ставьте `TTS_ONLINE=1`, только когда нужна намеренная загрузка модели.
 
-When the voice sample is missing, `TTS=qwen` downloads it through the GitHub CLI `gh`, so the workspace
-needs an installed and authenticated `gh` with access to the release.
+Образец голоса `voice/female-ref.wav` не лежит в Git. Первый запуск `TTS=qwen` скачивает его из [релиза voice-sample](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/voice-sample).
 
-The JavaScript client `@gradio/client` is a dependency of the workspace root and comes with
-`npm ci --ignore-scripts` there. Its typings do not resolve under NodeNext, so `tts-neural/gradio.ts` declares the
-methods it uses and checks them at run time.
+Если образца голоса нет, `TTS=qwen` скачивает его через GitHub CLI `gh`. Для этого на машине должна быть установлена и авторизована программа `gh` с доступом к релизу.
 
-Install `qwen-tts` and cache `Qwen/Qwen3-TTS-12Hz-1.7B-Base` separately in the
-local `~/.local/share/tts-qwen3` environment. The wrapper does not install Python
-packages or fetch model weights by default. It resolves a cached Hugging Face
-snapshot and passes its local path to the CLI. Use `TTS_NEURAL_CLI` to point at a
-compatible `qwen-tts-demo` executable and `QWEN_TTS_MODEL` / `TTS_DEVICE` to
-builds the spoken text from `talk.md` and `spoken-words.yaml` and shows the line count without starting
-inference.
+Клиент JavaScript `@gradio/client` входит в зависимости корня рабочей области и ставится там командой `npm ci --ignore-scripts`. Его типы не разрешаются при NodeNext, поэтому `tts-neural/gradio.ts` объявляет нужные методы и проверяет их во время работы.
 
-Each non-empty spoken line becomes one WAV. The wrapper splits at sentence
-boundaries and inserts 0.3 seconds of silence between sentence audio.
 
-The official Gradio `run_voice_clone` callback does not expose a random seed
-parameter, so the wrapper sets none: repeated inference can produce different audio.
+Каждая непустая строка озвучки становится отдельным файлом WAV. Обертка делит строку по границам предложений и вставляет 0,3 секунды тишины между звуком предложений.
 
-The subprocess tests (`npm run test:onec-builds` from
-the root, together with the briefing build test; they need ffmpeg) use a synthetic loopback CLI; they neither fetch weights nor send audio off-device.
-The parsing tests in `tts-neural.test.ts` run with `npm test`.
+Официальный обратный вызов Gradio `run_voice_clone` не принимает параметр случайного зерна. Поэтому обертка его не задает, и повторный вывод речи может дать другой звук.
+
+Тесты дочернего процесса (`npm run test:onec-builds` из корня вместе с тестом сборки брифинга; им нужен ffmpeg) используют синтетическую программу CLI на локальной петле. Они не скачивают веса и не отправляют звук за пределы машины. Тесты разбора в `tts-neural.test.ts` входят в `npm test`.
