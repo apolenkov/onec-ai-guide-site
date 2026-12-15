@@ -4,8 +4,8 @@
  * Node loads the ES build of pptxgenjs, whose default export is the class itself, while the package typings
  * describe a CommonJS module, so TypeScript sees the class one level deeper, under `.default`. The check below
  * picks whichever shape is present at run time; both builds create presentations through `PptxGenJS`.
- * The settings of a deck (layout, author, title, subject, theme) are written by `describeDeck`, the only place
- * that assigns them.
+ * A deck is created inside `describeDeck`, the only place that assigns its settings (layout, author,
+ * title, subject, theme) to the local deck.
  */
 import pptxgenModule from "pptxgenjs";
 
@@ -28,11 +28,20 @@ export interface DeckSettings {
   theme?: ThemeProps;
 }
 
-/** Sets the layout, author, title, and the subject and theme when given: pptxgenjs takes them only by assignment. */
-export function describeDeck(deck: Presentation, settings: DeckSettings): void {
+/**
+ * Creates a deck, runs `configure` on it, then sets layout, author, title, and subject and theme when
+ * given: pptxgenjs takes the settings only by assignment and custom layouts only after defineLayout.
+ */
+export function describeDeck(
+  settings: DeckSettings,
+  configure?: (deck: Presentation) => void,
+): Presentation {
+  const deck = new PptxGenJS();
+  if (configure !== undefined) configure(deck);
   deck.layout = settings.layout;
   deck.author = settings.author;
   deck.title = settings.title;
   if (settings.subject !== undefined) deck.subject = settings.subject;
   if (settings.theme !== undefined) deck.theme = settings.theme;
+  return deck;
 }
