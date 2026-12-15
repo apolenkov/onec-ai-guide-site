@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
+const directory = process.env.ONEC_EXPORTS ?? "site/.exports";
 export const tag = "exports-2026-12-12";
 
 /** One export of the release: its name under `site/.exports/`, the release asset and the expected hash. */
@@ -69,7 +70,7 @@ const matches = (file: string, sha256: string): boolean =>
   existsSync(file) && sha256Of(readFileSync(file)) === sha256;
 
 function fetchExport({ name, asset, sha256 }: ExportFile): void {
-  const target = `site/.exports/${name}`;
+  const target = `${directory}/${name}`;
   if (matches(target, sha256)) return;
   execFileSync("gh", downloadArguments(asset, `${target}.part`), {
     stdio: "inherit",
@@ -80,10 +81,10 @@ function fetchExport({ name, asset, sha256 }: ExportFile): void {
 
 function main(): void {
   process.chdir(`${import.meta.dirname}/..`);
-  mkdirSync("site/.exports/docs", { recursive: true });
-  mkdirSync("site/.exports/training", { recursive: true });
+  mkdirSync(directory + "/docs", { recursive: true });
+  mkdirSync(directory + "/training", { recursive: true });
   exportsList.forEach(fetchExport);
-  writeFileSync("site/.exports-tag", `${tag}\n`);
+  writeFileSync(directory + "-tag", `${tag}\n`);
 }
 
 if (import.meta.main) main();
