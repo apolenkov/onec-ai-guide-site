@@ -19,8 +19,11 @@ test("код для браузера: типы сняты, имя без .browse
 test("собранный .js рядом с исходником не ломает линтер структуры", async () => {
   const root = join(import.meta.dirname, "../..");
   const eslint = new ESLint({ cwd: root });
+  const filePath = join(root, "tools/course/deck.js");
+  assert.equal(await eslint.isPathIgnored(filePath), true);
   const [result] = await eslint.lintText("console.log('built');\n", {
-    filePath: join(root, "tools/course/deck.js"),
+    filePath,
+    warnIgnored: false,
   });
-  assert.deepEqual(result?.messages, []);
+  assert.deepEqual(result?.messages ?? [], []);
 });
