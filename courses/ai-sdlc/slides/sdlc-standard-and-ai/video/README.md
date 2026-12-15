@@ -9,6 +9,9 @@ sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` by default. Set
 The voice sample `voice/female-ref.wav` is not in Git: the first `TTS=qwen` run downloads it from the
 [voice-sample release](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/voice-sample).
 
+When the voice sample is missing, `TTS=qwen` downloads it through the GitHub CLI `gh`, so the workspace
+needs an installed and authenticated `gh` with access to the release.
+
 The JavaScript client `@gradio/client` is a dependency of the workspace root and comes with
 `npm ci --ignore-scripts` there. Its typings do not resolve under NodeNext, so `tts-neural/gradio.ts` declares the
 methods it uses and checks them at run time.
