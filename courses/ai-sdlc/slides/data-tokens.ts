@@ -11,6 +11,8 @@ import { parse } from "yaml";
 import { isRecord } from "../../../tools/diagrams/shape.ts";
 
 const DATA_DIR = join(import.meta.dirname, "..", "data");
+const MARK_DELIMITER_LENGTH = 2;
+const ERROR_PREVIEW_LENGTH = 40;
 export const MARK = /\{\{([a-z][a-zA-Z]*)\.([a-zA-Z][a-zA-Z.]*)\}\}/g;
 
 /** The data files the marks of `text` name, each read once, in order of first mention. */
@@ -23,7 +25,7 @@ function loadFiles(text: string, dataDir: string): Map<string, unknown> {
 
 /** The value a mark `{{file.key}}` points to; a data value is a string or a number. */
 function markValue(files: ReadonlyMap<string, unknown>, mark: string): string {
-  const [file = "", ...path] = mark.slice(2, -2).split(".");
+  const [file = "", ...path] = mark.slice(MARK_DELIMITER_LENGTH, -MARK_DELIMITER_LENGTH).split(".");
   const value = path.reduce<unknown>(
     (inner, part) => (isRecord(inner) ? inner[part] : undefined),
     files.get(file),
@@ -39,6 +41,7 @@ export function fillData(text: string, dataDir = DATA_DIR): string {
   const files = loadFiles(text, dataDir);
   const filled = text.replace(MARK, (mark) => markValue(files, mark));
   const broken = filled.indexOf("{{");
-  if (broken !== -1) throw new Error(`метка без значения: ${filled.slice(broken, broken + 40)}`);
+  if (broken !== -1)
+    throw new Error(`метка без значения: ${filled.slice(broken, broken + ERROR_PREVIEW_LENGTH)}`);
   return filled;
 }

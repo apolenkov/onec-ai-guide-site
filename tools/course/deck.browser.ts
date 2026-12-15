@@ -4,6 +4,8 @@
 // A link inside a slide keeps its own click and Enter; slides other than the current one are inert.
 // The current slide is the one marked "on": show marks it and writes its number in the address; the keys and the click read the mark.
 (() => {
+  const SLIDE_WIDTH = 1600;
+  const SLIDE_HEIGHT = 900;
   type KeyAction = (e: KeyboardEvent) => void;
   const stage = document.getElementById("stage");
   if (!stage) throw new Error("deck.js: the page has no #stage");
@@ -18,7 +20,7 @@
     });
   }
   const fit = (): void => {
-    const k = Math.min(innerWidth / 1600, innerHeight / 900);
+    const k = Math.min(innerWidth / SLIDE_WIDTH, innerHeight / SLIDE_HEIGHT);
     stage.style.setProperty("transform", `translate(-50%, -50%) scale(${String(k)})`);
   };
   const addressed = (): number => (parseInt(location.hash.slice(1), 10) || 1) - 1;

@@ -89,12 +89,14 @@ interface Segments {
   directory: string;
 }
 
+const MIN_WAV_BYTES = 44;
+
 /** Speaks the sentences one after another and writes each as segment-NN.wav; returns the files. */
 async function writeSegments(synthesis: Synthesis, segments: Segments): Promise<string[]> {
   const { index, sentences, directory } = segments;
   return inSequence(sentences, async (sentence, segment) => {
     const wav = await speak(synthesis, sentence);
-    if (wav.length < 44)
+    if (wav.length < MIN_WAV_BYTES)
       throw new Error(
         `Qwen TTS returned a short WAV for line ${String(index + 1)}, segment ${String(segment + 1)}`,
       );

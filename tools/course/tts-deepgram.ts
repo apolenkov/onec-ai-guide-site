@@ -35,6 +35,8 @@ The key comes from the macOS keychain (service "deepgram"), answers are cached i
 --dry-run prints how many characters a run would spend.`;
 const PARAMS = "encoding=mp3&mip_opt_out=true";
 const USD_PER_1000 = 0.045;
+const CHARACTERS_PER_PRICE_UNIT = 1000;
+const PAYMENT_REQUIRED_STATUS = 402;
 const DEFAULT_VOICE = "flux-vladimir-ru";
 
 export interface Args {
@@ -68,13 +70,13 @@ export function cacheKey(voice: string, text: string): unknown[] {
 export function summary(lines: number, todo: number, characters: number): string {
   return (
     `${String(lines)} lines; ${String(todo)} to synthesize, ${String(characters)} characters, ` +
-    `about $${((characters / 1000) * USD_PER_1000).toFixed(2)}`
+    `about $${((characters / CHARACTERS_PER_PRICE_UNIT) * USD_PER_1000).toFixed(2)}`
   );
 }
 
 /** The 402 answer means an empty balance: tell the owner to stop. */
 function balanceHint(status: number): string | undefined {
-  return status === 402 ? ", the balance is empty: stop" : undefined;
+  return status === PAYMENT_REQUIRED_STATUS ? ", the balance is empty: stop" : undefined;
 }
 
 /** The mp3 for one line; stops the run with the reason when the request fails. */

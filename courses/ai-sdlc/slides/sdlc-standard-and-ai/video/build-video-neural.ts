@@ -48,11 +48,15 @@ const sample = "voice/female-ref.wav";
 const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
+const SPEECH_TAIL_SECONDS = 0.6;
+const FRAMES_PER_SECOND = 25;
+
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
 /** Scene length: speech plus 0.6 s, rounded up to whole frames at 25 fps. */
 export function sceneLength(speechSeconds: number): string {
-  return (Math.ceil((speechSeconds + 0.6) * 25) / 25).toFixed(2);
+  const frames = Math.ceil((speechSeconds + SPEECH_TAIL_SECONDS) * FRAMES_PER_SECOND);
+  return (frames / FRAMES_PER_SECOND).toFixed(2);
 }
 
 /** The arguments of the voice tool of one TTS, from the work folder and the environment. */

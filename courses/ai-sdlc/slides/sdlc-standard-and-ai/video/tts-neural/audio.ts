@@ -1,12 +1,24 @@
 /** The audio side of tts-neural.ts: the sample rate of a wav, the sentences of a line and their joining with ffmpeg. */
 import { spawnSync } from "node:child_process";
 
+const WAV_LAYOUT = {
+  RIFF_MAGIC_END: 4,
+  WAVE_MAGIC_START: 8,
+  WAVE_MAGIC_END: 12,
+  SAMPLE_RATE_OFFSET: 24,
+};
+const MIN_SAMPLE_RATE = 8000;
+const MAX_SAMPLE_RATE = 192000;
+
 export function sampleRate(wav: Buffer): number {
-  if (wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE") {
+  if (
+    wav.toString("ascii", 0, WAV_LAYOUT.RIFF_MAGIC_END) !== "RIFF" ||
+    wav.toString("ascii", WAV_LAYOUT.WAVE_MAGIC_START, WAV_LAYOUT.WAVE_MAGIC_END) !== "WAVE"
+  ) {
     throw new Error("Qwen TTS returned an invalid WAV file");
   }
-  const rate = wav.readUInt32LE(24);
-  if (rate < 8000 || rate > 192000)
+  const rate = wav.readUInt32LE(WAV_LAYOUT.SAMPLE_RATE_OFFSET);
+  if (rate < MIN_SAMPLE_RATE || rate > MAX_SAMPLE_RATE)
     throw new Error(`Qwen TTS returned an invalid sample rate: ${String(rate)}`);
   return rate;
 }

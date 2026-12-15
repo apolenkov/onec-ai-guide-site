@@ -7,6 +7,11 @@ interface SlideNote {
 declare const sources: Record<string, readonly [title: string, url: string]>;
 declare const slideNotes: SlideNote[];
 
+const SECOND_CHAPTER_START = 5;
+const THIRD_CHAPTER_START = 11;
+const SLIDE_WIDTH = 1280;
+const SLIDE_HEIGHT = 720;
+
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
   if (!(element instanceof type)) throw new Error(`#${id} is not a ${type.name}`);
@@ -40,8 +45,8 @@ function sourceLink(key: string): HTMLAnchorElement {
 }
 
 function chapterTitle(index: number): string {
-  if (index < 5) return "Как устроена 1С";
-  if (index < 11) return "ИИ в разработке 1С";
+  if (index < SECOND_CHAPTER_START) return "Как устроена 1С";
+  if (index < THIRD_CHAPTER_START) return "ИИ в разработке 1С";
   return "1С и ИИ с нуля";
 }
 
@@ -111,7 +116,7 @@ function openNotes(): void {
 }
 
 function resize(): void {
-  const scale = Math.min(stage.clientWidth / 1280, stage.clientHeight / 720);
+  const scale = Math.min(stage.clientWidth / SLIDE_WIDTH, stage.clientHeight / SLIDE_HEIGHT);
   stage.style.setProperty("--zoom", String(scale));
 }
 

@@ -14,9 +14,18 @@ import { connectGradio, type GradioClient, HOST } from "./gradio.ts";
 import { resolveModelCheckpoint } from "./model.ts";
 
 const MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base";
-const DEFAULT_STARTUP_TIMEOUT_MS = 10 * 60 * 1000;
+const MILLISECONDS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const STARTUP_TIMEOUT_MINUTES = 10;
+const DEFAULT_STARTUP_TIMEOUT_MS =
+  STARTUP_TIMEOUT_MINUTES * SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND;
 /** How long the end of the child's output is waited for when a start fails. */
 const OUTPUT_WAIT_MS = 2000;
+const ERROR_TAIL_CHARS = 3000;
+const STDERR_TAIL_CHARS = 8000;
+const CONNECT_TIMEOUT_MS = 1000;
+const POLL_INTERVAL_MS = 250;
+const STOP_TIMEOUT_MS = 5000;
 
 /** A running Qwen server: its client, its process and its address. */
 export interface QwenBackend {
@@ -96,7 +105,7 @@ export function backendEnvironment(overrides: NodeJS.ProcessEnv = process.env): 
 
 function errorTail(output: string): string {
   const trimmed = output.trim();
-  return trimmed ? `\n${trimmed.slice(-3000)}` : "";
+  return trimmed ? `\n${trimmed.slice(-ERROR_TAIL_CHARS)}` : "";
 }
 
 function hasExited(child: ChildProcess): boolean {
@@ -139,7 +148,7 @@ interface Launch {
 async function readTail(chunks: AsyncIterator<unknown>, tail = ""): Promise<string> {
   const step: IteratorResult<unknown> | null = await chunks.next().catch(() => null);
   if (step === null || step.done) return tail;
-  return readTail(chunks, (tail + String(step.value)).slice(-8000));
+  return readTail(chunks, (tail + String(step.value)).slice(-STDERR_TAIL_CHARS));
 }
 
 /** The last 8000 characters of the child's stderr; the stream is read all the time so the child never blocks. */
@@ -175,7 +184,9 @@ async function abortStart(launch: Launch, reason: string, withOutput: boolean): 
 /** The Gradio client once the local server answers, or undefined while it does not. */
 async function connectIfReady(url: string): Promise<GradioClient | undefined> {
   try {
-    const response = await fetch(`${url}/config`, { signal: AbortSignal.timeout(1000) });
+    const response = await fetch(`${url}/config`, {
+      signal: AbortSignal.timeout(CONNECT_TIMEOUT_MS),
+    });
     return response.ok ? await connectGradio(url) : undefined;
   } catch {
     // The model can take several minutes to load before Gradio starts listening.
@@ -200,7 +211,7 @@ async function awaitServer(launch: Launch, startedAt: number): Promise<GradioCli
   if (outcome instanceof Error)
     return abortStart(launch, `Could not start Qwen TTS CLI: ${outcome.message}`, false);
   if (outcome) return outcome;
-  await delay(250);
+  await delay(POLL_INTERVAL_MS);
   return awaitServer(launch, startedAt);
 }
 
@@ -236,7 +247,7 @@ export async function stopQwenBackend(backend: {
   const child = backend.process;
   if (hasExited(child)) return;
   child.kill("SIGTERM");
-  await Promise.race([whenClosed(child), delay(5000)]);
+  await Promise.race([whenClosed(child), delay(STOP_TIMEOUT_MS)]);
   if (!hasExited(child)) {
     child.kill("SIGKILL");
     await whenClosed(child);

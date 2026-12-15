@@ -262,6 +262,9 @@ export function labelTables(tokens: Token[]): Token[] {
   });
 }
 
+const SUBSECTION_HEADING_LEVEL = 3;
+const H1_CLOSE_TAG_LENGTH = 5;
+
 export function splitAtHeading(tokens: Token[], level: number): Token[][] {
   return splitBefore(
     tokens,
@@ -272,7 +275,7 @@ export function splitAtHeading(tokens: Token[], level: number): Token[][] {
 function cutSection(section: Token[], env: RenderEnv, limit: number): Token[][] {
   if (renderedSize(section, env) <= limit) return [section];
 
-  const subsections = splitAtHeading(section, 3);
+  const subsections = splitAtHeading(section, SUBSECTION_HEADING_LEVEL);
   if (subsections.length < 2 || subsections.some((part) => renderedSize(part, env) > limit)) {
     throw new Error(`A section in ${env.source} is too large to publish as one unit.`);
   }
@@ -405,9 +408,10 @@ function partNavigation({ edition, titles }: ChapterRender, index: number): stri
 function withPartNavigation(article: string, navigation: string): string {
   if (!navigation) return article;
   const headingEnd = article.indexOf("</h1>");
+  const afterHeading = headingEnd + H1_CLOSE_TAG_LENGTH;
   return headingEnd < 0
     ? navigation + article
-    : `${article.slice(0, headingEnd + 5)}\n${navigation}${article.slice(headingEnd + 5)}`;
+    : `${article.slice(0, afterHeading)}\n${navigation}${article.slice(afterHeading)}`;
 }
 
 function continueLink({ edition, titles }: ChapterRender, index: number): string {

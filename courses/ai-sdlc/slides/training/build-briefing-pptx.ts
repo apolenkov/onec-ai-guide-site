@@ -30,6 +30,44 @@ const COLORS = {
   ground: "EDF2EA",
 };
 
+const CONTENT_WIDTH = 11.93;
+const TABLE_LAYOUT = {
+  X: 0.7,
+  HEADER_ROW_HEIGHT: 0.46,
+  ROW_HEIGHT: 0.76,
+  FONT_SIZE: 15,
+  CELL_MARGIN_VERTICAL: 3,
+  CELL_MARGIN_HORIZONTAL: 7,
+  BORDER_WIDTH: 0.5,
+};
+const TABLE_COLUMNS = { FIRST: 2.14, SECOND: 2.92, THIRD: 3.38, FOURTH: 3.49 };
+const TEXT_METRICS = {
+  POINTS_PER_INCH: 72,
+  AVERAGE_GLYPH_EM: 0.5,
+  LINE_SPACING: 1.11,
+  ESTIMATE_PADDING: 0.16,
+};
+const TITLE_LAYOUT = {
+  X: 0.7,
+  OPENING_WIDTH: 10.8,
+  OPENING_HEIGHT: 2,
+  CONTENT_HEIGHT: 1.55,
+  OPENING_FONT_SIZE: 48,
+  CONTENT_FONT_SIZE: 33,
+};
+const BODY_LAYOUT = {
+  X: 0.72,
+  WIDTH: 11.7,
+  LEAD_FONT_SIZE: 22,
+  CONTENT_FONT_SIZE: 18,
+  LIST_ITEM_GAP: 0.08,
+  BLOCK_GAP: 0.15,
+  START_OPENING: 3.03,
+  START_LONG_TITLE: 1.83,
+  START_NORMAL: 1.5,
+  LONG_TITLE_LENGTH: 62,
+};
+
 type HtmlNode = ReturnType<typeof parseDocument>["children"][number];
 type HtmlElement = ReturnType<typeof DomUtils.findAll>[number];
 
@@ -131,8 +169,13 @@ function tableCell(cell: HtmlElement, rowIndex: number): TableCell {
       color: cell.name === "th" ? COLORS.forest : COLORS.ink,
       fill: { color: rowIndex % 2 === 0 ? COLORS.ground : COLORS.paper },
       fontFace: "Arial",
-      fontSize: 15,
-      margin: [3, 7, 3, 7],
+      fontSize: TABLE_LAYOUT.FONT_SIZE,
+      margin: [
+        TABLE_LAYOUT.CELL_MARGIN_VERTICAL,
+        TABLE_LAYOUT.CELL_MARGIN_HORIZONTAL,
+        TABLE_LAYOUT.CELL_MARGIN_VERTICAL,
+        TABLE_LAYOUT.CELL_MARGIN_HORIZONTAL,
+      ],
       valign: "middle",
     },
   };
@@ -149,28 +192,36 @@ function tableRows(source: HtmlElement): TableRow[] {
 
 function addTable(slide: Slide, source: HtmlElement, top: number): number {
   const rows = tableRows(source);
-  const height = 0.46 + Math.max(0, rows.length - 1) * 0.76;
+  const height =
+    TABLE_LAYOUT.HEADER_ROW_HEIGHT + Math.max(0, rows.length - 1) * TABLE_LAYOUT.ROW_HEIGHT;
   slide.addTable(rows, {
-    x: 0.7,
+    x: TABLE_LAYOUT.X,
     y: top,
-    w: 11.93,
+    w: CONTENT_WIDTH,
     h: height,
-    colW: [2.14, 2.92, 3.38, 3.49],
-    rowH: [0.46, ...Array.from({ length: Math.max(0, rows.length - 1) }, () => 0.76)],
+    colW: [TABLE_COLUMNS.FIRST, TABLE_COLUMNS.SECOND, TABLE_COLUMNS.THIRD, TABLE_COLUMNS.FOURTH],
+    rowH: [
+      TABLE_LAYOUT.HEADER_ROW_HEIGHT,
+      ...Array.from({ length: Math.max(0, rows.length - 1) }, () => TABLE_LAYOUT.ROW_HEIGHT),
+    ],
     fontFace: "Arial",
-    fontSize: 15,
+    fontSize: TABLE_LAYOUT.FONT_SIZE,
     color: COLORS.ink,
     margin: 0,
-    border: { type: "solid", color: "D3DED5", pt: 0.5 },
+    border: { type: "solid", color: "D3DED5", pt: TABLE_LAYOUT.BORDER_WIDTH },
     autoPage: false,
   });
   return height;
 }
 
 export function estimateHeight(text: string, fontSize: number): number {
-  const charactersPerLine = (11.7 * 72) / (fontSize * 0.5);
+  const charactersPerLine =
+    (BODY_LAYOUT.WIDTH * TEXT_METRICS.POINTS_PER_INCH) / (fontSize * TEXT_METRICS.AVERAGE_GLYPH_EM);
   const lines = Math.max(1, Math.ceil(text.length / charactersPerLine));
-  return (lines * fontSize * 1.11) / 72 + 0.16;
+  return (
+    (lines * fontSize * TEXT_METRICS.LINE_SPACING) / TEXT_METRICS.POINTS_PER_INCH +
+    TEXT_METRICS.ESTIMATE_PADDING
+  );
 }
 
 /** A body element of a slide: where it starts and whether the slide is the dark opening one. */
@@ -191,23 +242,23 @@ interface BodyText {
 
 function addBodyText(slide: Slide, runs: TextProps[], text: BodyText): void {
   slide.addText(runs, {
-    x: 0.72,
+    x: BODY_LAYOUT.X,
     y: text.top,
-    w: 11.7,
+    w: BODY_LAYOUT.WIDTH,
     h: text.height,
     fontFace: "Arial",
     fontSize: text.fontSize,
     color: text.opening ? COLORS.paper : COLORS.ink,
     margin: 0,
     valign: "top",
-    lineSpacingMultiple: 1.11,
+    lineSpacingMultiple: TEXT_METRICS.LINE_SPACING,
     paraSpaceAfter: 16,
     ...text.extra,
   });
 }
 
 function bodyFontSize(element: HtmlElement): number {
-  return hasClass(element, "lead") ? 22 : 18;
+  return hasClass(element, "lead") ? BODY_LAYOUT.LEAD_FONT_SIZE : BODY_LAYOUT.CONTENT_FONT_SIZE;
 }
 
 /** A list item with its font size and height, and (once placed) its top. */
@@ -225,7 +276,10 @@ function stackItems(top: number, items: HtmlElement[]): { entries: ListEntry[]; 
       const fontSize = bodyFontSize(item);
       const height = estimateHeight(plainText(item), fontSize);
       const entry = { item, fontSize, height, y: stack.end };
-      return { entries: [...stack.entries, entry], end: stack.end + height + 0.08 };
+      return {
+        entries: [...stack.entries, entry],
+        end: stack.end + height + BODY_LAYOUT.LIST_ITEM_GAP,
+      };
     },
     { entries: [], end: top },
   );
@@ -253,11 +307,12 @@ function addParagraph(slide: Slide, { element, top, opening }: Block): number {
   const fontSize = bodyFontSize(element);
   const height = estimateHeight(text, fontSize);
   addBodyText(slide, richTextRuns(element), { top, height, fontSize, opening });
-  return height + 0.15;
+  return height + BODY_LAYOUT.BLOCK_GAP;
 }
 
 function addBodyBlock(slide: Slide, block: Block): number {
-  if (block.element.name === "table") return addTable(slide, block.element, block.top) + 0.15;
+  if (block.element.name === "table")
+    return addTable(slide, block.element, block.top) + BODY_LAYOUT.BLOCK_GAP;
   if (block.element.name === "ul" || block.element.name === "ol") return addList(slide, block);
   return addParagraph(slide, block);
 }
@@ -274,12 +329,12 @@ function slideTitle(section: HtmlElement): HtmlElement {
 function addTitle(slide: Slide, title: HtmlElement, opening: boolean): void {
   const titleRuns: TextProps[] = richTextRuns(title);
   slide.addText(titleRuns, {
-    x: 0.7,
+    x: TITLE_LAYOUT.X,
     y: 0.55,
-    w: opening ? 10.8 : 11.93,
-    h: opening ? 2 : 1.55,
+    w: opening ? TITLE_LAYOUT.OPENING_WIDTH : CONTENT_WIDTH,
+    h: opening ? TITLE_LAYOUT.OPENING_HEIGHT : TITLE_LAYOUT.CONTENT_HEIGHT,
     fontFace: "Arial",
-    fontSize: opening ? 48 : 33,
+    fontSize: opening ? TITLE_LAYOUT.OPENING_FONT_SIZE : TITLE_LAYOUT.CONTENT_FONT_SIZE,
     color: opening ? COLORS.paper : COLORS.forest,
     bold: true,
     margin: 0,
@@ -291,8 +346,10 @@ function addTitle(slide: Slide, title: HtmlElement, opening: boolean): void {
 
 /** Where the body starts under the title: lower on the opening slide and after a long title. */
 function bodyStart(opening: boolean, titleText: string): number {
-  if (opening) return 3.03;
-  return titleText.length > 62 ? 1.83 : 1.5;
+  if (opening) return BODY_LAYOUT.START_OPENING;
+  return titleText.length > BODY_LAYOUT.LONG_TITLE_LENGTH
+    ? BODY_LAYOUT.START_LONG_TITLE
+    : BODY_LAYOUT.START_NORMAL;
 }
 
 /** The body blocks of a slide one under another, without the title and the note. */
@@ -316,9 +373,9 @@ function addNote(slide: Slide, section: HtmlElement): void {
     options: { ...(run.options ?? {}), color: noteColor },
   }));
   slide.addText(noteRuns, {
-    x: 0.72,
+    x: BODY_LAYOUT.X,
     y: 6.65,
-    w: 11.7,
+    w: BODY_LAYOUT.WIDTH,
     h: 0.5,
     fontFace: "Arial",
     fontSize: 13,

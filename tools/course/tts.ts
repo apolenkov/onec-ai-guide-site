@@ -23,6 +23,14 @@ import { join } from "node:path";
 
 import { isRecord } from "../diagrams/shape.ts";
 
+const ERROR_BODY_LIMIT = 300;
+const KIB = 1024;
+const MIB = KIB * KIB;
+const MAX_BUFFER_MIB = 64;
+const MAX_BUFFER = MAX_BUFFER_MIB * MIB;
+const HTTP_SUCCESS_MIN = 200;
+const HTTP_SUCCESS_MAX = 300;
+
 /** A line that still needs a request: its number from one, its text and its cache file. */
 export interface PendingLine {
   line: number;
@@ -125,7 +133,7 @@ export function requestFailure({
   const where = `line ${lineLabel(line)}`;
   const failure = httpFailureOf(error);
   if (failure) {
-    const detail = hint(failure.status) ?? `: ${failure.body.slice(0, 300)}`;
+    const detail = hint(failure.status) ?? `: ${failure.body.slice(0, ERROR_BODY_LIMIT)}`;
     return `${where}: ${service} answered ${String(failure.status)}${detail}`;
   }
   const reason = error instanceof Error ? error.message : String(error);
@@ -210,7 +218,7 @@ function closedStdin(error: Error | undefined): boolean {
 
 /** Run curl and return what it printed on stdout (the status code); throws if it did not run or failed. */
 function runCurl(args: string[], body: string): string {
-  const result = spawnSync("curl", args, { input: body, maxBuffer: 64 * 1024 * 1024 });
+  const result = spawnSync("curl", args, { input: body, maxBuffer: MAX_BUFFER });
   if (result.error && !closedStdin(result.error)) throw new Error(result.error.message);
   if (result.status !== 0) {
     const detail = result.stderr.toString().trim();
@@ -220,7 +228,7 @@ function runCurl(args: string[], body: string): string {
 }
 
 function isSuccess(status: number): boolean {
-  return Number.isInteger(status) && status >= 200 && status < 300;
+  return Number.isInteger(status) && status >= HTTP_SUCCESS_MIN && status < HTTP_SUCCESS_MAX;
 }
 
 /** The answer body for a 2xx status; throws `httpError` for any other (an unreadable status counts as 0). */
