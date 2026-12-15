@@ -4,7 +4,9 @@ import path from "node:path";
 
 import MarkdownIt, { type Env, type Token } from "markdown-it";
 
-import { chapterOf, type Topic, topics } from "./build-config.ts";
+import { chapterOf, type Topic, topics } from "../build-config.ts";
+import { at } from "../checked.ts";
+import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
 import {
   addHeadingIds,
   type Anchor,
@@ -13,8 +15,6 @@ import {
   type LinkContext,
   rewriteChapterLinks,
 } from "./chapter-links.ts";
-import { at } from "./checked.ts";
-import { type Attribute, withAttrs, withFields } from "./markdown-tokens.ts";
 
 /** A chapter page is split before its rendered markup grows past this many bytes. */
 const pageLimit = 12_000;
@@ -346,7 +346,7 @@ function teamGuideBodyStart(tokens: Token[]): number {
 export function paginateChapter(chapter: ChapterText, limit = pageLimit): Edition {
   const { source, output, title, text } = chapter;
   const tokens = addHeadingIds(markdown.parse(text, { source, output }));
-  const teamGuide = source === "docs/team-patterns.md";
+  const teamGuide = source === "docs/team/team.md";
   const bodyStart = teamGuide ? teamGuideBodyStart(tokens) : 0;
   const introTokens = tokens
     .slice(0, bodyStart)

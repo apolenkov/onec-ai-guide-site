@@ -1,4 +1,4 @@
-// Guards of courses/ai-sdlc/site/chapter-source.ts: run by `npm run test:unit`.
+// Guards of courses/ai-sdlc/site/chapters/chapter-source.ts: run by `npm run test:unit`.
 // Each case joins a small split chapter from text; the first test joins every chapter of docs/.
 
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { test } from "node:test";
 
 import { joinChapter, readChapter } from "./chapter-source.ts";
 
-const projectRoot = path.resolve(import.meta.dirname, "..");
+const projectRoot = path.resolve(import.meta.dirname, "..", "..");
 const fence = "```";
 
 // first: body of docs/c.md before "Продолжение главы"; copies: lines after the section links;
@@ -31,9 +31,11 @@ const stops = /renders differently alone than in the joined chapter/u;
 const ua = "[ua]: https://example.org/ua";
 
 test("every split chapter of docs/ joins", async () => {
-  const names = await fs.readdir(path.join(projectRoot, "docs"));
+  const names = await fs.readdir(path.join(projectRoot, "docs"), { recursive: true });
   const chapters = names.filter((name) => name.endsWith(".md") && !/-part-\d+\.md$/u.test(name));
-  await Promise.all(chapters.map((name) => readChapter(projectRoot, `docs/${name}`)));
+  await Promise.all(
+    chapters.map((name) => readChapter(projectRoot, path.posix.join("docs", name))),
+  );
 });
 
 test("a chapter without continuation files is returned as it is", () => {

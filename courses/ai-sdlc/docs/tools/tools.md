@@ -19,7 +19,7 @@
 
 ## Skills и набор ролей
 
-Пакет правил AWS AI-DLC версии v2.11.5 поставляет настройки для Claude Code, Codex CLI, Cursor, GitHub Copilot, opencode и Kiro. EDT и 1С:Напарник в этом перечне отсутствуют. [Совместимые агенты AWS](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/README.md), [AI-DLC в команде 1С](ai-dlc.md).
+Пакет правил AWS AI-DLC версии v2.11.5 поставляет настройки для Claude Code, Codex CLI, Cursor, GitHub Copilot, opencode и Kiro. EDT и 1С:Напарник в этом перечне отсутствуют. [Совместимые агенты AWS](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/README.md), [AI-DLC в команде 1С](../ai-dlc.md).
 
 ### `1c-ssl-skills`: узкий навык по БСП
 

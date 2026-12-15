@@ -79,7 +79,7 @@ test("a section above the limit is cut at its h3 headings; one that cannot be cu
 });
 
 const decision = (text: string) => ({
-  source: "docs/decision.md",
+  source: "docs/decision/decision.md",
   output: "docs/decision.html",
   title: "Выбор",
   text,
@@ -105,8 +105,8 @@ test("pages link to each other and say which part of the chapter they are", () =
   const edition = paginateChapter(decision(text), 400);
   const pages = renderChapter(
     edition,
-    new Map([["docs/decision.md", edition.anchors]]),
-    new Map([["docs/decision.md", "docs/decision.html"]]),
+    new Map([["docs/decision/decision.md", edition.anchors]]),
+    new Map([["docs/decision/decision.md", "docs/decision.html"]]),
   );
   const [first, second] = pages;
   assert.ok(first && second);
@@ -137,7 +137,7 @@ test("a chapter outside every topic stops the build", () => {
 });
 
 test("a chapter links to its topic and to its neighbors in the library", () => {
-  const navigation = chapterNavigation("docs/decision.md", "docs/decision.html");
+  const navigation = chapterNavigation("docs/decision/decision.md", "docs/decision.html");
   assert.equal(navigation.home, "../journey.html#library-choice");
   assert.match(navigation.neighbors, /Следующая глава<\/span>Инструменты/u);
   assert.doesNotMatch(navigation.neighbors, /Предыдущая глава/u);
