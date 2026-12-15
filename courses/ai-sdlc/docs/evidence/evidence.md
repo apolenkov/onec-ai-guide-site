@@ -70,12 +70,12 @@
 
 ## Продолжение главы
 
-- [MCP: внутренний пилот и технический пример](evidence-part-2.md#mcp-внутренний-пилот-и-технический-пример)
-- [От заявки до запроса на слияние на стенде](evidence-part-2.md#от-заявки-до-запроса-на-слияние-на-стенде)
-- [Пользовательские сценарии и опыт предприятий](evidence-part-2.md#пользовательские-сценарии-и-опыт-предприятий)
-- [Какие выводы применимы к работе команды](evidence-part-2.md#какие-выводы-применимы-к-работе-команды)
-- [Прочие источники](evidence-part-2.md#прочие-источники)
-- [Как отбирались источники](evidence-part-2.md#как-отбирались-источники)
+- [MCP: внутренний пилот и технический пример](evidence-mcp-and-enterprise-cases.md#mcp-внутренний-пилот-и-технический-пример)
+- [От заявки до запроса на слияние на стенде](evidence-mcp-and-enterprise-cases.md#от-заявки-до-запроса-на-слияние-на-стенде)
+- [Пользовательские сценарии и опыт предприятий](evidence-mcp-and-enterprise-cases.md#пользовательские-сценарии-и-опыт-предприятий)
+- [Какие выводы применимы к работе команды](evidence-mcp-and-enterprise-cases.md#какие-выводы-применимы-к-работе-команды)
+- [Прочие источники](evidence-mcp-and-enterprise-cases.md#прочие-источники)
+- [Как отбирались источники](evidence-mcp-and-enterprise-cases.md#как-отбирались-источники)
 
 [dns]: https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/
 [magnit]: https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4

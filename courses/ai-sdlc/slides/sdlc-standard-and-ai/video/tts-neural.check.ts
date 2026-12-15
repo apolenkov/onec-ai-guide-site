@@ -229,8 +229,8 @@ test("reports a CLI startup error and times out a non-listening child cleanly", 
 
   const timeoutCli = syntheticCli("timeout");
   await assert.rejects(
-    startQwenBackend({ cli: timeoutCli.file, model: syntheticModel(), startupTimeoutMs: 300 }),
-    /Timed out after 300 ms/,
+    startQwenBackend({ cli: timeoutCli.file, model: syntheticModel(), startupTimeoutMs: 2000 }),
+    /Timed out after 2000 ms/,
   );
   const invocation = readReport(timeoutCli.report);
   assert.equal(invocation.ip, "127.0.0.1");

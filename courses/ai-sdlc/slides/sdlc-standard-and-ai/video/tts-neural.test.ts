@@ -9,6 +9,8 @@ import {
   predictionAudio,
   splitSentences,
 } from "./tts-neural.ts";
+import { sampleRate } from "./tts-neural/audio.ts";
+import { outputWav } from "./tts-neural/gradio.ts";
 
 test("ответ Gradio: конечная точка голоса и файл звука", () => {
   assert.equal(
@@ -73,4 +75,45 @@ test("склейка предложений: граф читает входы в
     silence,
     "b.wav",
   ]);
+});
+
+/** A minimal RIFF/WAVE header with the given sample rate. */
+function wavHeader(rate: number): Buffer {
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0, "ascii");
+  header.write("WAVE", 8, "ascii");
+  header.writeUInt32LE(rate, 24);
+  return header;
+}
+
+test("частота wav читается из заголовка, а битый файл и странная частота отклоняются", () => {
+  assert.equal(sampleRate(wavHeader(24_000)), 24_000);
+  assert.equal(sampleRate(wavHeader(48_000)), 48_000);
+  assert.throws(() => sampleRate(Buffer.from("not a wav")), /invalid WAV/u);
+  assert.throws(() => sampleRate(wavHeader(1000)), /invalid sample rate: 1000/u);
+  assert.throws(() => sampleRate(wavHeader(200_000)), /invalid sample rate: 200000/u);
+});
+
+test("звук из data URL читается без сети, а чужой адрес и пустой ответ отклоняются", async () => {
+  const audio = Buffer.from("synthetic wav");
+  assert.deepEqual(
+    await outputWav(
+      { data: `data:audio/wav;base64,${audio.toString("base64")}` },
+      "http://127.0.0.1:7860",
+    ),
+    audio,
+  );
+  await assert.rejects(outputWav(null, "http://127.0.0.1:7860"), /no audio file/u);
+  await assert.rejects(
+    outputWav({ data: {} }, "http://127.0.0.1:7860"),
+    /unsupported audio result/u,
+  );
+  await assert.rejects(
+    outputWav({ url: "https://example.test/a.wav" }, "http://127.0.0.1:7860"),
+    /non-local audio URL/u,
+  );
+  await assert.rejects(
+    outputWav({ url: "http://127.0.0.1:9999/a.wav" }, "http://127.0.0.1:7860"),
+    /non-local audio URL/u,
+  );
 });

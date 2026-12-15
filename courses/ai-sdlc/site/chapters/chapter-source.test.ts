@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
@@ -12,7 +13,7 @@ const projectRoot = path.resolve(import.meta.dirname, "..", "..");
 const fence = "```";
 
 // first: body of docs/c.md before "Продолжение главы"; copies: lines after the section links;
-// part: sections of docs/c-part-2.md.
+// part: sections of docs/c-dalshe.md.
 function chapter({
   first,
   copies = "",
@@ -22,9 +23,9 @@ function chapter({
   copies?: string;
   part?: string;
 }): () => string {
-  const text = `# Глава\n\n${first}\n## Продолжение главы\n\n- [Дальше](c-part-2.md#дальше)\n${copies && `\n${copies}`}`;
+  const text = `# Глава\n\n${first}\n## Продолжение главы\n\n- [Дальше](c-dalshe.md#дальше)\n${copies && `\n${copies}`}`;
   const partText = `[Начало главы](c.md)\n\n# Глава: продолжение\n\n## Дальше\n\nТекст.\n${part}`;
-  return () => joinChapter("docs/c.md", text, [{ path: "docs/c-part-2.md", text: partText }]);
+  return () => joinChapter("docs/c.md", text, [{ path: "docs/c-dalshe.md", text: partText }]);
 }
 
 const stops = /renders differently alone than in the joined chapter/u;
@@ -32,10 +33,45 @@ const ua = "[ua]: https://example.org/ua";
 
 test("every split chapter of docs/ joins", async () => {
   const names = await fs.readdir(path.join(projectRoot, "docs"), { recursive: true });
-  const chapters = names.filter((name) => name.endsWith(".md") && !/-part-\d+\.md$/u.test(name));
+  const files = await Promise.all(
+    names
+      .filter((name) => name.endsWith(".md"))
+      .map(async (name) => ({
+        name,
+        text: await fs.readFile(path.join(projectRoot, "docs", name), "utf8"),
+      })),
+  );
+  const chapters = files
+    .filter(({ text }) => !text.startsWith("[Начало главы]("))
+    .map(({ name }) => name);
   await Promise.all(
     chapters.map((name) => readChapter(projectRoot, path.posix.join("docs", name))),
   );
+});
+
+test("continuation files are named by topic, not by a part number", async () => {
+  const names = await fs.readdir(path.join(projectRoot, "docs"), { recursive: true });
+  assert.deepEqual(
+    names.filter((name) => /-part-\d+\.md$/u.test(name)),
+    [],
+  );
+});
+
+test("a continuation is found by the link of the chapter, not by its file name", async () => {
+  const root = await fs.mkdtemp(path.join(tmpdir(), "chapter-source-"));
+  try {
+    await fs.mkdir(path.join(root, "docs"));
+    const first = "# Глава\n\nТекст.\n\n## Продолжение главы\n\n- [Дальше](c-dalshe.md#дальше)\n";
+    const part = "[Начало главы](c.md)\n\n# Глава: продолжение\n\n## Дальше\n\nТекст.\n";
+    await fs.writeFile(path.join(root, "docs", "c.md"), first);
+    await fs.writeFile(path.join(root, "docs", "c-dalshe.md"), part);
+    assert.equal(
+      await readChapter(root, "docs/c.md"),
+      "# Глава\n\nТекст.\n\n## Дальше\n\nТекст.\n",
+    );
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
 });
 
 test("a chapter without continuation files is returned as it is", () => {
@@ -50,7 +86,7 @@ test("the joined text drops the continuation section and the header of the part"
 test("a part may start with a section of a deeper level", () => {
   const joined = joinChapter("docs/c.md", "# Глава\n\n## Продолжение главы\n", [
     {
-      path: "docs/c-part-2.md",
+      path: "docs/c-dalshe.md",
       text: "[Начало главы](c.md)\n\n# Глава: продолжение\n\n### Дальше\n\nТекст.\n",
     },
   ]);
@@ -61,9 +97,9 @@ test("a part without a 'Начало главы' header stops", () => {
   assert.throws(
     () =>
       joinChapter("docs/c.md", "# Глава\n\n## Продолжение главы\n", [
-        { path: "docs/c-part-2.md", text: "# Глава\n\n## Дальше\n" },
+        { path: "docs/c-dalshe.md", text: "# Глава\n\n## Дальше\n" },
       ]),
-    /docs\/c-part-2\.md must start with/u,
+    /docs\/c-dalshe\.md must start with/u,
   );
 });
 
@@ -78,7 +114,7 @@ test("continuation files without a continuation section stop", () => {
   assert.throws(
     () =>
       joinChapter("docs/c.md", "# Глава\n", [
-        { path: "docs/c-part-2.md", text: "[Начало главы](c.md)\n" },
+        { path: "docs/c-dalshe.md", text: "[Начало главы](c.md)\n" },
       ]),
     /no "Продолжение главы" section/u,
   );

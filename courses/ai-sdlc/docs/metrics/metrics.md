@@ -71,4 +71,4 @@ DORA Change lead time рассчитывается по конкретному S
 
 ## Продолжение главы
 
-- [Пример чтения](metrics-part-2.md#пример-чтения)
+- [Пример чтения](metrics-reading-example-and-csv.md#пример-чтения)
