@@ -114,15 +114,16 @@ function words(text: string): string[] {
 
 /** The words of `expected` all appear in `actual`, in the same order. */
 function assertInOrder(expected: string[], actual: string[], slideNumber: number): void {
-  expected.reduce((position, word) => {
+  let position = 0;
+  expected.forEach((word) => {
     const next = actual.indexOf(word, position);
     assert.notEqual(
       next,
       -1,
       `slide ${String(slideNumber)} is missing or reordered the word "${word}"`,
     );
-    return next + 1;
-  }, 0);
+    position = next + 1;
+  });
 }
 
 /** The HTML slides, and the PowerPoint file the builder writes from them. */

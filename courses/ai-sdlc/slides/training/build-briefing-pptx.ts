@@ -14,7 +14,7 @@ import type {
   TextProps,
   TextPropsOptions,
 } from "../pptxgen.ts";
-import { describeDeck, PptxGenJS } from "../pptxgen.ts";
+import { describeDeck } from "../pptxgen.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
@@ -355,13 +355,13 @@ function bodyStart(opening: boolean, titleText: string): number {
 /** The body blocks of a slide one under another, without the title and the note. */
 function addBody(slide: Slide, section: HtmlElement, title: HtmlElement): void {
   const opening = hasClass(section, "opening");
+  let top = bodyStart(opening, plainText(title));
   section.children
     .filter(isTag)
     .filter((child) => child !== title && !hasClass(child, "note"))
-    .reduce(
-      (top, element) => top + addBodyBlock(slide, { element, top, opening }),
-      bodyStart(opening, plainText(title)),
-    );
+    .forEach((element) => {
+      top += addBodyBlock(slide, { element, top, opening });
+    });
 }
 
 function addNote(slide: Slide, section: HtmlElement): void {
@@ -413,14 +413,15 @@ function createDeck(html: string): Presentation {
   const title = DomUtils.findOne((element) => element.name === "title", document.children);
   if (!title) throw new Error(`No <title> in ${briefingPath}`);
 
-  const deck = new PptxGenJS();
-  defineMasters(deck);
-  describeDeck(deck, {
-    layout: "LAYOUT_WIDE",
-    author: "Исследование ИИ и SDLC для команд 1С",
-    subject: "Презентация для директора по разработке 1С",
-    title: DomUtils.textContent(title),
-  });
+  const deck = describeDeck(
+    {
+      layout: "LAYOUT_WIDE",
+      author: "Исследование ИИ и SDLC для команд 1С",
+      subject: "Презентация для директора по разработке 1С",
+      title: DomUtils.textContent(title),
+    },
+    defineMasters,
+  );
   sections.forEach((section) => {
     addSlide(deck, section);
   });

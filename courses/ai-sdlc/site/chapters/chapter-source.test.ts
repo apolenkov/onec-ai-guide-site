@@ -44,9 +44,10 @@ test("every split chapter of docs/ joins", async () => {
   const chapters = files
     .filter(({ text }) => !text.startsWith("[Начало главы]("))
     .map(({ name }) => name);
-  await Promise.all(
+  const joined = await Promise.all(
     chapters.map((name) => readChapter(projectRoot, path.posix.join("docs", name))),
   );
+  assert.equal(joined.length, chapters.length);
 });
 
 test("continuation files are named by topic, not by a part number", async () => {
@@ -121,17 +122,21 @@ test("continuation files without a continuation section stop", () => {
 });
 
 test("reference-like text inside code passes", () => {
-  chapter({
-    first: `${fence}text\n[x][]\n${fence}\n\nПример \`[x][y]\` в коде.\n`,
-  })();
+  assert.doesNotThrow(
+    chapter({
+      first: `${fence}text\n[x][]\n${fence}\n\nПример \`[x][y]\` в коде.\n`,
+    }),
+  );
 });
 
 test("a defined reference link passes", () => {
-  chapter({
-    first: "Текст [a][ua].\n",
-    copies: `${ua}\n`,
-    part: `\n${ua}\n`,
-  })();
+  assert.doesNotThrow(
+    chapter({
+      first: "Текст [a][ua].\n",
+      copies: `${ua}\n`,
+      part: `\n${ua}\n`,
+    }),
+  );
 });
 
 test("a removed copy of a definition stops", () => {
@@ -169,15 +174,19 @@ test("a shortcut reference with the definition only in the continuation stops", 
 });
 
 test("an indented definition in the first file passes", () => {
-  chapter({
-    first: "Текст [x][].\n\n  [x]: https://example.org/\n",
-  })();
+  assert.doesNotThrow(
+    chapter({
+      first: "Текст [x][].\n\n  [x]: https://example.org/\n",
+    }),
+  );
 });
 
 test("a label with double spaces passes", () => {
-  chapter({
-    first: "Текст [x][two  words].\n\n[two words]: https://example.org/\n",
-  })();
+  assert.doesNotThrow(
+    chapter({
+      first: "Текст [x][two  words].\n\n[two words]: https://example.org/\n",
+    }),
+  );
 });
 
 test("a copy that matches only a line in a code block of the continuation stops", () => {
