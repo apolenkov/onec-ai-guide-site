@@ -12,6 +12,7 @@ courses/onec-learning/
 `-- slides/                    колода «1С и ИИ с нуля»
     |-- deck.css               оформление слайдов
     |-- deck.browser.ts        листание, заметки, подвал источников при печати
+    |-- deck.test.ts           тесты листания, заметок и печатного подвала на подставной странице
     |-- index.html             слайды; грузит deck.js и notes.js
     `-- notes.browser.ts       заметки и источники к слайдам
 ```
@@ -20,6 +21,7 @@ courses/onec-learning/
 
 Скрипты колоды написаны на TypeScript (`*.browser.ts`), страница грузит `deck.js` и `notes.js`. Их в Git нет:
 перед открытием колоды выполните из корня рабочей области `npm ci` (один раз) и `npm run build:browser` — она пишет `.js` рядом с исходниками.
+Листание, диалог заметок и печатный подвал проверяет [slides/deck.test.ts](slides/deck.test.ts) в `npm test` без браузера.
 Колода открывается в браузере из файла [slides/index.html](slides/index.html):
 стрелки листают слайды, кнопка «Заметки и источники» показывает пояснение к текущему слайду.
 Листание здесь своё, не общий [tools/course/deck.browser.ts](../../tools/course/deck.browser.ts): адрес слайда — его `id`, есть кнопки и счётчик,

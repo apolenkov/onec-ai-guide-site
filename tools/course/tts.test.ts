@@ -40,9 +40,15 @@ import { cacheKey as deepgramKey, parseArgs as deepgramArgs, summary } from "./t
 
 const tools = dirname(fileURLToPath(import.meta.url));
 
+/**
+ * Every fake curl drains its stdin first: `post` writes the request body through the stdin pipe
+ * (`--data-binary @-`), and a fake that exits without reading can close the pipe before Node
+ * finishes writing, turning a successful curl into a spawnSync EPIPE.
+ */
 /** A curl that stores `content` as the answer and prints `status` as the HTTP code. */
 function curlAnswering(content: string, status: string): string {
   return `#!/bin/sh
+cat >/dev/null
 out=""
 while [ "$#" -gt 0 ]; do
   if [ "$1" = "-o" ]; then out="$2"; shift 2; else shift; fi
@@ -54,12 +60,14 @@ printf '${status}'
 
 /** A curl that cannot reach the server: curl's own message on stderr and exit code 7. */
 const CURL_UNREACHABLE = `#!/bin/sh
+cat >/dev/null
 printf 'curl: (7) failed to connect\\n' >&2
 exit 7
 `;
 
 /** A curl that answers the first call and cannot reach the server on every later one. */
 const CURL_STOPS_AFTER_FIRST = `#!/bin/sh
+cat >/dev/null
 count=$(cat "$CURL_COUNT" 2>/dev/null || echo 0)
 echo $((count + 1)) > "$CURL_COUNT"
 if [ "$count" -ge 1 ]; then
@@ -76,6 +84,7 @@ printf '200'
 
 /** A curl that writes its arguments to $CURL_ARGV and a copy of its config file to $CURL_CONFIG. */
 const CURL_RECORDING = `#!/bin/sh
+cat >/dev/null
 out=""
 : > "$CURL_ARGV"
 while [ "$#" -gt 0 ]; do
@@ -265,6 +274,29 @@ test("a failed request is reported as unreachable, not as an HTTP answer", () =>
     shims(bin);
     installProgram(bin, "curl", CURL_UNREACHABLE);
     const result = runDeepgram(directory, deepgramEnv(directory));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /^line 01: cannot reach Deepgram: curl: \(7\) failed to connect$/m);
+  });
+});
+
+/** A curl that exits before reading stdin: Node's write gets EPIPE, curl's stderr is the reason. */
+const CURL_UNREACHABLE_EARLY = `#!/bin/sh
+printf 'curl: (7) failed to connect\\n' >&2
+exit 7
+`;
+
+test("a curl that closes stdin before reading the body still reports its own error, not EPIPE", () => {
+  inFolder((directory) => {
+    const bin = join(directory, "bin");
+    shims(bin);
+    installProgram(bin, "curl", CURL_UNREACHABLE_EARLY);
+    const longLine = join(directory, "long.txt");
+    writeFileSync(longLine, `${"x".repeat(1024 * 1024)}\n`);
+    const result = run(
+      "tts-deepgram.ts",
+      [join(directory, "out"), longLine],
+      deepgramEnv(directory),
+    );
     assert.equal(result.status, 1);
     assert.match(result.stderr, /^line 01: cannot reach Deepgram: curl: \(7\) failed to connect$/m);
   });

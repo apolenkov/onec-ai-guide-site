@@ -203,10 +203,15 @@ function curlArguments(paths: {
   return [...base, ...noProxy, "--data-binary", "@-", url];
 }
 
+/** Node's write to a child that closed stdin; curl's own status and stderr are the real answer. */
+function closedStdin(error: Error | undefined): boolean {
+  return isRecord(error) && error.code === "EPIPE";
+}
+
 /** Run curl and return what it printed on stdout (the status code); throws if it did not run or failed. */
 function runCurl(args: string[], body: string): string {
   const result = spawnSync("curl", args, { input: body, maxBuffer: 64 * 1024 * 1024 });
-  if (result.error) throw new Error(result.error.message);
+  if (result.error && !closedStdin(result.error)) throw new Error(result.error.message);
   if (result.status !== 0) {
     const detail = result.stderr.toString().trim();
     throw new Error(detail || `curl exited with code ${String(result.status)}`);
