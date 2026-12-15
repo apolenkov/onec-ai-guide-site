@@ -131,7 +131,7 @@ async function main(): Promise<void> {
     console.error("Usage: npm run chapter:onec -- docs/<folder>/<chapter>.md");
     process.exit(2);
   }
-  process.stdout.write(await readChapter(path.resolve(import.meta.dirname, ".."), source));
+  process.stdout.write(await readChapter(path.resolve(import.meta.dirname, "..", ".."), source));
 }
 
 if (import.meta.main) await main();
