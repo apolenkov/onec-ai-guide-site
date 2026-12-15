@@ -99,7 +99,10 @@ function tool(command: string, args: string[], cwd: string): string {
       stdio: ["ignore", "pipe", "ignore"],
     });
   } catch (error) {
-    throw new Error(`${command} failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(
+      `${command} failed: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
   }
 }
 

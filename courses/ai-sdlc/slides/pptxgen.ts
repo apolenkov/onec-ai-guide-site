@@ -7,15 +7,16 @@
  * A deck is created inside `describeDeck`, the only place that assigns its settings (layout, author,
  * title, subject, theme) to the local deck.
  */
+import type * as PptxModule from "pptxgenjs";
 import pptxgenModule from "pptxgenjs";
 
-export type Presentation = import("pptxgenjs").default;
-export type Slide = import("pptxgenjs").default.Slide;
-export type TextProps = import("pptxgenjs").default.TextProps;
-export type TextPropsOptions = import("pptxgenjs").default.TextPropsOptions;
-export type TableRow = import("pptxgenjs").default.TableRow;
-export type TableCell = import("pptxgenjs").default.TableCell;
-type ThemeProps = import("pptxgenjs").default.ThemeProps;
+export type Presentation = PptxModule.default;
+export type Slide = PptxModule.default.Slide;
+export type TextProps = PptxModule.default.TextProps;
+export type TextPropsOptions = PptxModule.default.TextPropsOptions;
+export type TableRow = PptxModule.default.TableRow;
+export type TableCell = PptxModule.default.TableCell;
+type ThemeProps = PptxModule.default.ThemeProps;
 
 export const PptxGenJS = "default" in pptxgenModule ? pptxgenModule.default : pptxgenModule;
 

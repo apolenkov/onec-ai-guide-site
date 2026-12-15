@@ -298,13 +298,13 @@ function bodyStart(opening: boolean, titleText: string): number {
 /** The body blocks of a slide one under another, without the title and the note. */
 function addBody(slide: Slide, section: HtmlElement, title: HtmlElement): void {
   const opening = hasClass(section, "opening");
+  let top = bodyStart(opening, plainText(title));
   section.children
     .filter(isTag)
     .filter((child) => child !== title && !hasClass(child, "note"))
-    .reduce(
-      (top, element) => top + addBodyBlock(slide, { element, top, opening }),
-      bodyStart(opening, plainText(title)),
-    );
+    .forEach((element) => {
+      top += addBodyBlock(slide, { element, top, opening });
+    });
 }
 
 function addNote(slide: Slide, section: HtmlElement): void {
