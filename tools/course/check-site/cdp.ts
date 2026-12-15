@@ -1,0 +1,311 @@
+// Headless Chrome launcher and a small Chrome DevTools Protocol client over the built-in WebSocket.
+import { type ChildProcess, spawn } from "node:child_process";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { asRecord, type Dict, isRecord } from "../../diagrams/shape.ts";
+
+const DEFAULT_CHROME_PATHS = [
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+];
+const DEVTOOLS_PATTERN = /DevTools listening on (ws:\/\/\S+)/u;
+const PROFILE_PREFIX = "check-site-chrome-";
+const LAUNCH_TIMEOUT_MS = 15_000;
+const STOP_TIMEOUT_MS = 3_000;
+const DEFAULT_EVENT_TIMEOUT_MS = 15_000;
+const BLOCKED_URLS = ["http://*", "https://*"];
+
+export interface ChromeOptions {
+  chrome?: string;
+}
+
+export interface ChromeSession {
+  client: CdpClient;
+  close(): Promise<void>;
+}
+
+export interface CdpEvent {
+  method: string;
+  params: Dict;
+}
+
+interface EventWaiter {
+  promise: Promise<CdpEvent>;
+  cancel(): void;
+}
+
+export interface CdpClient {
+  send(method: string, params?: Dict): Promise<Dict>;
+  onEvent(listener: (event: CdpEvent) => void): () => void;
+  waitForEvent(method: string, timeoutMs?: number): EventWaiter;
+  close(): void;
+}
+
+interface PendingCall {
+  resolve(value: Dict): void;
+  reject(error: Error): void;
+}
+
+interface ClientState {
+  nextId: number;
+  pending: Map<number, PendingCall>;
+  listeners: Set<(event: CdpEvent) => void>;
+}
+
+function findChromePath(override: string | undefined, candidates: readonly string[]): string {
+  const found = candidates.find((candidate) => existsSync(candidate));
+  if (found === undefined) {
+    throw new Error(`Google Chrome not found${override ? `: ${override}` : ""}; set CHROME`);
+  }
+  return found;
+}
+
+/** Locates Google Chrome (CHROME overrides the path). */
+function findChrome(override: string | undefined = process.env.CHROME): string {
+  const candidates = [override, ...DEFAULT_CHROME_PATHS].filter(
+    (value): value is string => value !== undefined && value !== "",
+  );
+  return findChromePath(override, candidates);
+}
+
+function chromeArguments(profile: string): string[] {
+  return [
+    "--headless=new",
+    "--disable-gpu",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-extensions",
+    "--disable-background-networking",
+    "--disable-component-update",
+    "--disable-sync",
+    "--metrics-recording-only",
+    "--mute-audio",
+    "--hide-scrollbars",
+    "--remote-allow-origins=*",
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "about:blank",
+  ];
+}
+
+function handleResponse(state: ClientState, message: Dict): void {
+  if (typeof message.id !== "number") return;
+  const call = state.pending.get(message.id);
+  if (call === undefined) return;
+  state.pending.delete(message.id);
+  const error = asRecord(message.error ?? {}, "CDP error");
+  if (typeof error.message === "string") {
+    call.reject(new Error(`CDP: ${error.message}`));
+    return;
+  }
+  call.resolve(asRecord(message.result ?? {}, "CDP result"));
+}
+
+function dispatchEventMessage(state: ClientState, message: Dict): void {
+  if (typeof message.method !== "string") return;
+  const event: CdpEvent = {
+    method: message.method,
+    params: asRecord(message.params ?? {}, "CDP event params"),
+  };
+  [...state.listeners].forEach((listener) => {
+    listener(event);
+  });
+}
+
+function parseForDispatch(state: ClientState, raw: unknown): void {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(typeof raw === "string" ? raw : String(raw));
+  } catch {
+    return;
+  }
+  if (!isRecord(parsed)) return;
+  if (typeof parsed.id === "number") handleResponse(state, parsed);
+  else if (typeof parsed.method === "string") dispatchEventMessage(state, parsed);
+}
+
+function createEventWaiter(state: ClientState, method: string, timeoutMs: number): EventWaiter {
+  let cleanup = (): void => undefined;
+  const promise = new Promise<CdpEvent>((resolve, reject) => {
+    const listener = (event: CdpEvent): void => {
+      if (event.method !== method) return;
+      cleanup();
+      resolve(event);
+    };
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error(`CDP event timeout: ${method}`));
+    }, timeoutMs);
+    cleanup = (): void => {
+      clearTimeout(timer);
+      state.listeners.delete(listener);
+    };
+    state.listeners.add(listener);
+  });
+  return {
+    promise,
+    cancel: () => {
+      cleanup();
+    },
+  };
+}
+
+function cdpClient(socket: WebSocket): CdpClient {
+  const state: ClientState = { nextId: 1, pending: new Map(), listeners: new Set() };
+  socket.addEventListener("message", (event) => {
+    parseForDispatch(state, event.data);
+  });
+  const send = (method: string, params: Dict = {}): Promise<Dict> => {
+    const id = state.nextId;
+    state.nextId += 1;
+    return new Promise((resolve, reject) => {
+      state.pending.set(id, { resolve, reject });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  };
+  const onEvent = (listener: (event: CdpEvent) => void): (() => void) => {
+    state.listeners.add(listener);
+    return () => {
+      state.listeners.delete(listener);
+    };
+  };
+  return {
+    send,
+    onEvent,
+    waitForEvent: (method, timeoutMs = DEFAULT_EVENT_TIMEOUT_MS) =>
+      createEventWaiter(state, method, timeoutMs),
+    close: () => {
+      socket.close();
+    },
+  };
+}
+
+function waitOpen(socket: WebSocket): Promise<void> {
+  return new Promise((resolve, reject) => {
+    socket.addEventListener("open", () => {
+      resolve();
+    });
+    socket.addEventListener("error", () => {
+      reject(new Error("CDP WebSocket connection failed"));
+    });
+  });
+}
+
+/** Connects to a CDP WebSocket endpoint. */
+async function connectCdp(url: string): Promise<CdpClient> {
+  const socket = new WebSocket(url);
+  const client = cdpClient(socket);
+  await waitOpen(socket);
+  return client;
+}
+
+function waitDevTools(child: ChildProcess): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let buffer = "";
+    const timer = setTimeout(() => {
+      reject(new Error("Chrome did not print a DevTools address"));
+    }, LAUNCH_TIMEOUT_MS);
+    const finish = (error?: Error): void => {
+      clearTimeout(timer);
+      child.stderr?.removeListener("data", onData);
+      if (error !== undefined) reject(error);
+    };
+    const onData = (chunk: Buffer | string): void => {
+      buffer += String(chunk);
+      const match = DEVTOOLS_PATTERN.exec(buffer);
+      if (match?.[1] !== undefined) {
+        finish();
+        resolve(match[1]);
+      }
+    };
+    child.stderr?.on("data", onData);
+    child.once("error", (error) => {
+      finish(error);
+    });
+    child.once("exit", (code) => {
+      if (!DEVTOOLS_PATTERN.test(buffer))
+        finish(new Error(`Chrome exited before DevTools: ${String(code)}`));
+    });
+  });
+}
+
+function listPages(host: string): Promise<unknown> {
+  return fetch(`http://${host}/json/list`).then((response) => response.json() as Promise<unknown>);
+}
+
+function pageSocketOf(value: unknown): string | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const page = value.filter(isRecord).find((item) => item.type === "page");
+  return page !== undefined && typeof page.webSocketDebuggerUrl === "string"
+    ? page.webSocketDebuggerUrl
+    : undefined;
+}
+
+async function pageWebSocket(host: string): Promise<string> {
+  const existing = pageSocketOf(await listPages(host));
+  if (existing !== undefined) return existing;
+  const response = await fetch(`http://${host}/json/new?about:blank`, { method: "PUT" });
+  const created = pageSocketOf([await response.json()]);
+  if (created === undefined) throw new Error("Chrome has no page target");
+  return created;
+}
+
+async function enableDomains(client: CdpClient): Promise<void> {
+  await client.send("Page.enable");
+  await client.send("Runtime.enable");
+  await client.send("Network.enable");
+  await client.send("Log.enable");
+  await client.send("Network.setBlockedURLs", { urls: BLOCKED_URLS });
+}
+
+function stopChild(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+    }, STOP_TIMEOUT_MS);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    child.kill("SIGTERM");
+  });
+}
+
+async function closeSession(
+  client: CdpClient,
+  child: ChildProcess,
+  profile: string,
+): Promise<void> {
+  client.close();
+  await stopChild(child);
+  rmSync(profile, { recursive: true, force: true });
+}
+
+/** Starts headless Chrome and connects to its first page target. */
+export async function launchChrome(options: ChromeOptions = {}): Promise<ChromeSession> {
+  const chrome = findChrome(options.chrome);
+  const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX));
+  const child = spawn(chrome, chromeArguments(profile), {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  try {
+    const browserUrl = new URL(await waitDevTools(child));
+    const socketUrl = await pageWebSocket(browserUrl.host);
+    const client = await connectCdp(socketUrl);
+    await enableDomains(client);
+    return {
+      client,
+      close: () => closeSession(client, child, profile),
+    };
+  } catch (error: unknown) {
+    child.kill("SIGKILL");
+    rmSync(profile, { recursive: true, force: true });
+    throw error;
+  }
+}
