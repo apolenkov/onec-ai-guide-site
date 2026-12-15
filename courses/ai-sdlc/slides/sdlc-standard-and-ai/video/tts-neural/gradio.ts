@@ -4,6 +4,8 @@
  */
 import * as gradio from "@gradio/client";
 
+import { isRecord } from "../../../../../../tools/shape.ts";
+
 /** The address the Qwen demo listens on and the only one its audio is fetched from. */
 export const HOST = "127.0.0.1";
 
@@ -20,10 +22,6 @@ export interface GradioClient {
 export interface GradioModule {
   Client: { connect(url: string): Promise<unknown> };
   handle_file: (path: string) => unknown;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function hasMethods(value: unknown, names: readonly string[]): boolean {

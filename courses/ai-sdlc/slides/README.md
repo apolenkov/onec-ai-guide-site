@@ -5,13 +5,12 @@
 ```text
 courses/ai-sdlc/slides/
 |-- build.ts                            печатает deck.pdf и slide-NN.png
+|-- build.test.ts                       тесты очистки профиля Chrome и старых кадров
 |-- check-links.test.ts                 тесты разбора ссылок
 |-- check-links.ts                      проверяет ссылки в PDF
 |-- data-docs.test.ts                   числа глав сверены с data/cases.yaml
 |-- data-tokens.test.ts                 тесты подстановки
 |-- data-tokens.ts                      подставляет числа из data/
-|-- env.test.ts                         тесты чтения переменных среды
-|-- env.ts                              значение переменной среды: пустое считается не заданным
 |-- links.browser.ts                    ссылки колод: g: и m: ведут на руководство и отчёт, все открываются в новой вкладке
 |-- pptxgen.ts                          PptxGenJS для сборок PowerPoint
 |-- sequence.test.ts                    тесты последовательного запуска

@@ -25,6 +25,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+import { valueOr } from "../../../../../tools/env.ts";
 import {
   childEnv,
   duration as durationIn,
@@ -32,8 +33,8 @@ import {
   run as runIn,
 } from "../../../../../tools/media.ts";
 import { narratorLines, readWords, voiceText } from "../../../../../tools/talk.ts";
+import { ttsChoice as chooseTts, USAGE } from "../../../../../tools/tts.ts";
 import { writePrintPage } from "../../build.ts";
-import { valueOr } from "../../env.ts";
 
 /** The video folder; tools run here, so the relative paths below are the ones they always got. */
 const HERE = import.meta.dirname;
@@ -90,10 +91,7 @@ export function voiceArguments(
 
 /** The TTS that the TTS variable names; undefined when it is empty or unknown, so a paid service runs only when named. */
 export const ttsChoice = (value: string | undefined): string | undefined =>
-  value !== undefined && VOICES.has(value) ? value : undefined;
-
-/** Exit code of a call without a known TTS (EX_USAGE). */
-const USAGE = 64;
+  chooseTts(value, VOICES);
 
 const run = (command: string, args: string[]): void => {
   runIn(command, args, HERE);

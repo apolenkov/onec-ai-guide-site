@@ -25,6 +25,7 @@ test("ответ Gradio: конечная точка голоса и файл з
   });
   assert.equal(predictionAudio({ data: "a.wav" }), undefined);
   assert.equal(predictionAudio(null), undefined);
+  assert.equal(predictionAudio(Object.assign([], { data: ["a.wav"] })), undefined);
 });
 
 test("клиент Gradio проверяется по методам, которые нужны озвучке", () => {

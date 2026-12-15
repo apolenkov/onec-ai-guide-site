@@ -4,6 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
+import { readLines } from "../../../../../tools/tts.ts";
 import { inSequence } from "../../sequence.ts";
 import { combineSegments, sampleRate, splitSentences } from "./tts-neural/audio.ts";
 import { type QwenBackend, startQwenBackend, stopQwenBackend } from "./tts-neural/backend.ts";
@@ -26,13 +27,6 @@ export {
 export type { GradioClient } from "./tts-neural/gradio.ts";
 export { endpointName, isGradioClient, predictionAudio } from "./tts-neural/gradio.ts";
 export { resolveModelCheckpoint } from "./tts-neural/model.ts";
-
-function readLines(file: string): string[] {
-  return readFileSync(file, "utf8")
-    .split(/\r?\n/u)
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
 
 function usage(): never {
   console.error("Usage: npm run tts:onec -- OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]");

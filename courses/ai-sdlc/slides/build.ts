@@ -18,6 +18,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -27,8 +28,8 @@ import { pathToFileURL } from "node:url";
 
 import { browserOutput, toBrowserJs } from "../../../tools/browser.ts";
 import { writeDeckScript } from "../../../tools/deck.ts";
+import { valueOr } from "../../../tools/env.ts";
 import { fillData } from "./data-tokens.ts";
-import { valueOr } from "./env.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide/";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -102,26 +103,48 @@ function tool(command: string, args: string[], cwd: string): string {
   }
 }
 
-/** Prints the page to deck.pdf with headless Chrome (CHROME overrides the path). */
-function printPdf(deckDir: string, page: string): void {
-  tool(
-    valueOr(process.env.CHROME, DEFAULT_CHROME),
-    [
-      "--headless=new",
-      "--disable-gpu",
-      "--no-pdf-header-footer",
-      "--run-all-compositor-stages-before-draw",
-      `--user-data-dir=${mkdtempSync(join(tmpdir(), "deck-chrome-"))}`,
-      "--virtual-time-budget=10000",
-      `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
-      pathToFileURL(page).href,
-    ],
-    deckDir,
-  );
+interface PdfOptions {
+  deckDir: string;
+  page: string;
+  chrome?: string;
+  tempRoot?: string;
 }
 
-/** Cuts deck.pdf into slide-NN.png, 1600 by 900. */
-function renderSlides(deckDir: string): void {
+/** Prints the page to deck.pdf with headless Chrome (CHROME overrides the path). */
+export function printPdf({
+  deckDir,
+  page,
+  chrome = valueOr(process.env.CHROME, DEFAULT_CHROME),
+  tempRoot = tmpdir(),
+}: PdfOptions): void {
+  const profile = mkdtempSync(join(tempRoot, "deck-chrome-"));
+  try {
+    tool(
+      chrome,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-pdf-header-footer",
+        "--run-all-compositor-stages-before-draw",
+        `--user-data-dir=${profile}`,
+        "--virtual-time-budget=10000",
+        `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
+        pathToFileURL(page).href,
+      ],
+      deckDir,
+    );
+  } finally {
+    rmSync(profile, { recursive: true, force: true });
+  }
+}
+
+/** Cuts deck.pdf into slide-NN.png, 1600 by 900, after removing the old slide pictures. */
+export function renderSlides(deckDir: string): void {
+  readdirSync(deckDir)
+    .filter((name) => /^slide-.*\.png$/u.test(name))
+    .forEach((name) => {
+      rmSync(join(deckDir, name));
+    });
   tool(
     "pdftoppm",
     ["-png", "-r", "72", "-scale-to-x", "1600", "-scale-to-y", "900", "deck.pdf", "slide"],
@@ -139,7 +162,7 @@ export function buildDeck(deck: string): void {
   if (deck === "ai-in-1c-development") tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
   const page = writePrintPage(deckDir);
   try {
-    printPdf(deckDir, page);
+    printPdf({ deckDir, page });
   } finally {
     unlinkSync(page);
   }

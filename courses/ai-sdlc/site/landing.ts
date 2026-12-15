@@ -51,6 +51,9 @@ function fillMarks({ template, prefix, parts, missing }: MarkFill): string {
   }, template);
 }
 
+const missingLanding = (_name: string, marker: string): string =>
+  `Missing landing placeholder: ${marker}`;
+
 function composePractice(sources: LandingSources): string {
   return fillMarks({
     template: sources.practice,
@@ -60,7 +63,16 @@ function composePractice(sources: LandingSources): string {
       ["choice", sources.lessonChoice],
       ["project", sources.lessonProject],
     ],
-    missing: (_name, marker) => `Missing landing placeholder: ${marker}`,
+    missing: missingLanding,
+  });
+}
+
+function composeAtlas(sources: LandingSources): string {
+  return fillMarks({
+    template: sources.atlas,
+    prefix: "atlas",
+    parts: [["chapters", libraryHtml()]],
+    missing: missingLanding,
   });
 }
 
@@ -79,7 +91,7 @@ function composeOverview(sources: LandingSources): string {
 /** The landing page, the journey map and the practice page. */
 export function composeLanding(sources: LandingSources): Page[] {
   const practice = composePractice(sources);
-  const journey = sources.atlas.replace("<!-- atlas:chapters -->", () => libraryHtml());
+  const journey = composeAtlas(sources);
   const home = composeOverview(sources);
   const pages: Page[] = [
     { output: "index.html", html: home },

@@ -51,6 +51,10 @@ test("a missing mark or a page above 20 000 bytes stops the build", () => {
     /Missing overview placeholder: figure/u,
   );
   assert.throws(
+    () => composeLanding({ ...sources, atlas: "<main></main>" }),
+    /Missing landing placeholder: <!-- atlas:chapters -->/u,
+  );
+  assert.throws(
     () => composeLanding({ ...sources, lessonExample: "x".repeat(20_001) }),
     /Page exceeds 20,000 bytes: practice\.html/u,
   );
