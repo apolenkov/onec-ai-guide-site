@@ -18,7 +18,7 @@ export type TableRow = PptxModule.default.TableRow;
 export type TableCell = PptxModule.default.TableCell;
 type ThemeProps = PptxModule.default.ThemeProps;
 
-export const PptxGenJS = "default" in pptxgenModule ? pptxgenModule.default : pptxgenModule;
+const PptxGenJS = "default" in pptxgenModule ? pptxgenModule.default : pptxgenModule;
 
 /** What a deck says about itself; `subject` and `theme` stay as the library has them when they are left out. */
 export interface DeckSettings {
