@@ -1,6 +1,10 @@
-// Tests of browser.ts: the types of a browser source are stripped, the output name has no .browser.
+// Tests of browser.ts: the types of a browser source are stripped, the output name has no .browser,
+// and the built .js next to .browser.ts does not break the structure linter.
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import test from "node:test";
+
+import { ESLint } from "eslint";
 
 import { browserOutput, toBrowserJs } from "./browser.ts";
 
@@ -10,4 +14,13 @@ test("код для браузера: типы сняты, имя без .browse
   );
   assert.equal(js.trim(), "const total = [1, 2].reduce((sum, n) => sum + n, 0);");
   assert.equal(browserOutput("courses/x/slides/deck.browser.ts"), "courses/x/slides/deck.js");
+});
+
+test("собранный .js рядом с исходником не ломает линтер структуры", async () => {
+  const root = join(import.meta.dirname, "../..");
+  const eslint = new ESLint({ cwd: root });
+  const [result] = await eslint.lintText("console.log('built');\n", {
+    filePath: join(root, "tools/course/deck.js"),
+  });
+  assert.deepEqual(result?.messages, []);
 });
