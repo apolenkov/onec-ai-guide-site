@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { toBrowserJs } from "./browser.ts";
+import { toBrowserJs } from "../lib/browser.ts";
 
 export const DECK_SOURCE = join(import.meta.dirname, "deck.browser.ts");
 

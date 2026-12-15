@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 
-import { toBrowserJs } from "../../../tools/browser.ts";
-import { DECK_SOURCE } from "../../../tools/deck.ts";
+import { DECK_SOURCE } from "../../../tools/course/deck.ts";
+import { toBrowserJs } from "../../../tools/lib/browser.ts";
 import {
   browserSource,
   inlineLocalScripts,

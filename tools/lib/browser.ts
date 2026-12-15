@@ -29,7 +29,7 @@ export function browserOutput(path: string): string {
 }
 
 function main(): void {
-  const root = join(import.meta.dirname, "..");
+  const root = join(import.meta.dirname, "../..");
   const sources = execFileSync("git", ["ls-files", "-z"], {
     cwd: root,
     encoding: "utf8",

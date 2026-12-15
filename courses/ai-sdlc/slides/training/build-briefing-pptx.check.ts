@@ -10,7 +10,7 @@ import { XMLParser } from "fast-xml-parser";
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 import JSZip from "jszip";
 
-import { isRecord } from "../../../../tools/shape.ts";
+import { isRecord } from "../../../../tools/diagrams/shape.ts";
 import { fillData } from "../data-tokens.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));

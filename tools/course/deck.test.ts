@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test, { type Mock, mock } from "node:test";
 import vm from "node:vm";
 
-import { toBrowserJs } from "./browser.ts";
+import { toBrowserJs } from "../lib/browser.ts";
 import { DECK_SOURCE, writeDeckScript } from "./deck.ts";
 
 function inFolder(run: (folder: string) => void): void {

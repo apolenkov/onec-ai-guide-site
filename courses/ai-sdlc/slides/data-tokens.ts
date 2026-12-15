@@ -8,7 +8,7 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-import { isRecord } from "../../../tools/shape.ts";
+import { isRecord } from "../../../tools/diagrams/shape.ts";
 
 const DATA_DIR = join(import.meta.dirname, "..", "data");
 export const MARK = /\{\{([a-z][a-zA-Z]*)\.([a-zA-Z][a-zA-Z.]*)\}\}/g;

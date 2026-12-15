@@ -7,7 +7,7 @@ import test, { type TestContext } from "node:test";
 
 import { DomUtils, parseDocument } from "htmlparser2";
 
-import { toBrowserJs } from "../../../tools/browser.ts";
+import { toBrowserJs } from "../../../tools/lib/browser.ts";
 import { browserSource, scriptFiles, writePrintPage } from "./build.ts";
 import { fillData } from "./data-tokens.ts";
 

@@ -4,7 +4,7 @@
  */
 import * as gradio from "@gradio/client";
 
-import { isRecord } from "../../../../../../tools/shape.ts";
+import { isRecord } from "../../../../../../tools/diagrams/shape.ts";
 
 /** The address the Qwen demo listens on and the only one its audio is fetched from. */
 export const HOST = "127.0.0.1";

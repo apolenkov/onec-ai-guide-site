@@ -1,8 +1,8 @@
 // Builds talk-1c.mp4 from the slides of ../index.html (filled from data/) and the narrator lines of talk.md.
-// The spoken text is built from talk.md and spoken-words.yaml (tools/talk.ts) into the work folder.
+// The spoken text is built from talk.md and spoken-words.yaml (tools/course/talk.ts) into the work folder.
 // Voice, TTS=deepgram (paid; TTS is required, there is no default: an empty, missing or other TTS exits 64
 // before any work, so the paid service runs only when it is named): the spoken text goes to Deepgram Flux
-// (tools/tts-deepgram.ts, voice VOICE,
+// (tools/course/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
 // A changed talk text goes to Deepgram only after a new yes from the owner.
 // SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (`npm run deck:onec` or the release)
@@ -25,15 +25,15 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { valueOr } from "../../../../../tools/env.ts";
+import { narratorLines, readWords, voiceText } from "../../../../../tools/course/talk.ts";
+import { ttsChoice as chooseTts, USAGE } from "../../../../../tools/course/tts.ts";
+import { valueOr } from "../../../../../tools/lib/env.ts";
 import {
   childEnv,
   duration as durationIn,
   fail,
   run as runIn,
-} from "../../../../../tools/media.ts";
-import { narratorLines, readWords, voiceText } from "../../../../../tools/talk.ts";
-import { ttsChoice as chooseTts, USAGE } from "../../../../../tools/tts.ts";
+} from "../../../../../tools/lib/media.ts";
 import { writePrintPage } from "../../build.ts";
 
 /** The video folder; tools run here, so the relative paths below are the ones they always got. */
@@ -62,7 +62,7 @@ const VOICES = new Map<string, VoiceTool>([
   [
     "deepgram",
     (workDir, env) => [
-      TOOLS + "/tts-deepgram.ts",
+      TOOLS + "/course/tts-deepgram.ts",
       `${workDir}/a`,
       `${workDir}/${SPOKEN}`,
       valueOr(env.VOICE, "flux-vladimir-ru"),

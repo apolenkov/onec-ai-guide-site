@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { narratorLines, readWords, writtenWords } from "../../../../../tools/talk.ts";
+import { narratorLines, readWords, writtenWords } from "../../../../../tools/course/talk.ts";
 import { spokenText } from "./build-video-neural.ts";
 
 const talk = readFileSync(new URL("talk.md", import.meta.url), "utf8");

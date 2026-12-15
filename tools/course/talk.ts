@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 import { parse } from "yaml";
 
-import { asRecord, stringAt } from "./shape.ts";
+import { asRecord, stringAt } from "../diagrams/shape.ts";
 
 /** How the written forms of the narrator lines sound: written form to spoken form. */
 export type Words = Record<string, string>;

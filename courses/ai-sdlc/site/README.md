@@ -62,7 +62,7 @@ courses/ai-sdlc/site/
 └── team-reader.css              оформление страниц, собранных для чтения командой
 ```
 
-Код страниц, который работает в браузере, лежит как `atlas.browser.ts`, `chapter-return.browser.ts`, `learning-path.browser.ts` и `order-example.browser.ts`. Страницы грузят `<имя>.js`: `build.ts` пишет его в сайт, снимая типы функцией `toBrowserJs` из [tools/browser.ts](../../../tools/browser.ts). Готовых `.js` в Git нет.
+Код страниц, который работает в браузере, лежит как `atlas.browser.ts`, `chapter-return.browser.ts`, `learning-path.browser.ts` и `order-example.browser.ts`. Страницы грузят `<имя>.js`: `build.ts` пишет его в сайт, снимая типы функцией `toBrowserJs` из [tools/lib/browser.ts](../../../tools/lib/browser.ts). Готовых `.js` в Git нет.
 
 ## Продолжение главы в отдельном файле
 

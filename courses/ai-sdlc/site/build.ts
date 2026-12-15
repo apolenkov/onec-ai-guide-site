@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/browser.ts";
+import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/lib/browser.ts";
 import { fillData } from "../slides/data-tokens.ts";
 import { type Chapter, chapters, copiedFiles, outputForSource } from "./build-config.ts";
 import type { Anchor } from "./chapter-links.ts";

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { isRecord } from "../../../../../tools/shape.ts";
+import { isRecord } from "../../../../../tools/diagrams/shape.ts";
 import {
   backendEnvironment,
   combineSegments,
@@ -321,10 +321,10 @@ process.stdout.write("200");
   chmodSync(curl, 0o700);
 }
 
-/** Runs `post` from tools/tts.ts in a child whose PATH finds the fake curl first; returns what it printed. */
+/** Runs `post` from tools/course/tts.ts in a child whose PATH finds the fake curl first; returns what it printed. */
 function postThroughFakeCurl(proxy: string): string {
   const runner = join(temporary, "post-runner.mjs");
-  const module = new URL("../../../../../tools/tts.ts", import.meta.url).href;
+  const module = new URL("../../../../../tools/course/tts.ts", import.meta.url).href;
   writeFileSync(
     runner,
     `import { post } from ${JSON.stringify(module)};

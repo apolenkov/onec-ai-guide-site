@@ -17,7 +17,7 @@ test("сцена видео: речь плюс 0,6 с, до целого кад�
 test("озвучка: инструмент и голос по TTS", () => {
   const deepgram = voiceArguments("deepgram", "/w", {});
   assert.ok(deepgram);
-  assert.ok(deepgram[0]?.endsWith("/tools/tts-deepgram.ts"));
+  assert.ok(deepgram[0]?.endsWith("/tools/course/tts-deepgram.ts"));
   assert.deepEqual(deepgram.slice(1), ["/w/a", "/w/talk-spoken.txt", "flux-vladimir-ru"]);
   assert.deepEqual(voiceArguments("qwen", "/w", {}), [
     "tts-neural.ts",

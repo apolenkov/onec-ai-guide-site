@@ -21,7 +21,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { isRecord } from "./shape.ts";
+import { isRecord } from "../diagrams/shape.ts";
 
 /** A line that still needs a request: its number from one, its text and its cache file. */
 export interface PendingLine {

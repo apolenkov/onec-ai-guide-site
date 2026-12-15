@@ -7,7 +7,7 @@
  * from courses/ai-sdlc/data/<file>.yaml: the build prints a filled copy, print.html, beside index.html, with
  * those scripts inline, so styles, shared scripts and fonts resolve as in the source; the copy is removed
  * after printing and ignored by Git. The page loads two shared scripts from files: ../deck.js, the pager of
- * every deck (written from tools/deck.browser.ts), and ../links.js (written from links.browser.ts).
+ * every deck (written from tools/course/deck.browser.ts), and ../links.js (written from links.browser.ts).
  * Needs Google Chrome (CHROME overrides the path), pdftoppm and pdfinfo; the
  * ai-in-1c-development deck also needs qrencode for the QR code of the site.
  */
@@ -26,9 +26,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { browserOutput, toBrowserJs } from "../../../tools/browser.ts";
-import { writeDeckScript } from "../../../tools/deck.ts";
-import { valueOr } from "../../../tools/env.ts";
+import { writeDeckScript } from "../../../tools/course/deck.ts";
+import { browserOutput, toBrowserJs } from "../../../tools/lib/browser.ts";
+import { valueOr } from "../../../tools/lib/env.ts";
 import { fillData } from "./data-tokens.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide-site/";
@@ -38,7 +38,7 @@ const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Ch
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
 /** Any script the page loads from a file. */
 const SCRIPT_FILE = /<script src="([^"]+\.js)"><\/script>/g;
-/** The pager of the decks: one script for all of them, written from tools/deck.browser.ts. */
+/** The pager of the decks: one script for all of them, written from tools/course/deck.browser.ts. */
 const PAGER_SCRIPT = "../deck.js";
 
 /** Browser source of a page script: `slides-2.js` → `slides-2.browser.ts`. */
@@ -71,7 +71,7 @@ function writeSharedScript(deckDir: string, src: string): void {
 
 /**
  * Writes the filled copy of a deck page, local scripts inline, next to its source and returns its path.
- * Each shared script the copy loads from a file is written: the pager from tools/deck.browser.ts, any other
+ * Each shared script the copy loads from a file is written: the pager from tools/course/deck.browser.ts, any other
  * from its `.browser.ts` next to it.
  */
 export function writePrintPage(deckDir: string): string {

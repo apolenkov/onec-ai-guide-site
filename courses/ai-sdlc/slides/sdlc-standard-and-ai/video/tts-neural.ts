@@ -4,7 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 
-import { readLines } from "../../../../../tools/tts.ts";
+import { readLines } from "../../../../../tools/course/tts.ts";
 import { inSequence } from "../../sequence.ts";
 import { combineSegments, sampleRate, splitSentences } from "./tts-neural/audio.ts";
 import { type QwenBackend, startQwenBackend, stopQwenBackend } from "./tts-neural/backend.ts";
