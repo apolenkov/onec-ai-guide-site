@@ -12,14 +12,14 @@
 | Где принимают решение      | Каждый специалист применяет подсказку в своем задании. | Владельцы решения вместе разбирают требования и конструкцию. Агент сохраняет выбор.                       |
 | Что переходит дальше       | Заявка, правка и обычные материалы команды.            | Цель, согласованные требования, план работы, результаты проверки и история одобрений связаны между собой. |
 
-Слева показан привычный сценарий из [порядка работы команды](operating-model.md). Справа - [ритуалы AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) и [протокол одобрения в пакете](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/04-stage-protocol.md).
+Слева показан привычный сценарий из [порядка работы команды](operating-model/operating-model.md). Справа - [ритуалы AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) и [протокол одобрения в пакете](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/04-stage-protocol.md).
 
 Начните с доработки, для которой владелец продукта и инженеры согласуют цель, утвердят план агента и проверят поставку на тестовой базе. [Метод AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/), [Опыт проверки сборки 1С](https://infostart.ru/1c/articles/2825274/).  
 Расширяйте практику, если сопоставимые заявки доходят до готовности к выпуску быстрее с учетом переделок и качество выпусков сохраняется. [Что измерила Dynata](https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/), [Как DORA определяет показатели поставки](https://dora.dev/guides/dora-metrics/).
 
 ## 2. Пять шагов для команды 1С
 
-1. **Выберите обычную заявку.** Зафиксируйте ожидаемое поведение, текущий срок и труд по похожим заявкам. Назначьте человека, который примет результат. [База, порядок и единицы замера](measurement.md).
+1. **Выберите обычную заявку.** Зафиксируйте ожидаемое поведение, текущий срок и труд по похожим заявкам. Назначьте человека, который примет результат. [База, порядок и единицы замера](metrics/metrics.md).
 2. **Соберите стенд.** Укажите версию конфигурации и расширений, разрешенный маршрут данных и способ проверки. Коллега должен суметь собрать и проверить тот же файл. [Пакетный режим 1С](https://1c-dn.com/1c_enterprise/designer_batch_mode/), [Ошибка со старой сборкой](https://infostart.ru/1c/articles/2825274/).
 3. **Проведите Mob Elaboration.** Владелец продукта, аналитик, разработчик и тестировщик отвечают на вопросы агента. Они утверждают границы доработки и пример приемки. [Ритуал AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/).
 4. **Проведите Mob Construction.** До первой правки разработчик утверждает план агента и записывает одобрение в заявке. Агент предлагает правку и тесты. Разработчик проверяет BSL и изменения метаданных, другой разработчик проводит ревью, тестировщик воспроизводит пользовательский сценарий. Решение о выпуске принимает команда. [Construction](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/04-stages/construction.md), [Vanessa Automation](https://github.com/Pr-Mex/vanessa-automation).

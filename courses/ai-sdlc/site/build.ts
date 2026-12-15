@@ -6,9 +6,14 @@ import path from "node:path";
 import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/lib/browser.ts";
 import { fillData } from "../slides/data-tokens.ts";
 import { type Chapter, chapters, copiedFiles, outputForSource } from "./build-config.ts";
-import type { Anchor } from "./chapter-links.ts";
-import { type Edition, type Page, paginateChapter, renderChapter } from "./chapter-pages.ts";
-import { chapterParts, readChapter } from "./chapter-source.ts";
+import type { Anchor } from "./chapters/chapter-links.ts";
+import {
+  type Edition,
+  type Page,
+  paginateChapter,
+  renderChapter,
+} from "./chapters/chapter-pages.ts";
+import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
@@ -25,7 +30,7 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
 async function readLandingSources(root: string): Promise<LandingSources> {
   // Landing parts carry numbers from data/ as {{file.key}} marks.
   const read = async (name: string) =>
-    fillData(await fs.readFile(path.join(root, "site", name), "utf8"));
+    fillData(await fs.readFile(path.join(root, "site", "pages", name), "utf8"));
   return {
     overview: await read("overview.html"),
     overviewFigure: await read("overview-figure.html"),

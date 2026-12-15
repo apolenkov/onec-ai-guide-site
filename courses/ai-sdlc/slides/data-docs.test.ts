@@ -17,7 +17,7 @@ test("evidence.md: числа интегратора совпадают с data/
       "в {{cases.integrator.budgetCutPercent}}%, а сокращение срока {{cases.integrator.termCut}}",
     ].join("\n"),
   ).split("\n");
-  const chapter = readFileSync(join(DOCS, "evidence.md"), "utf8");
+  const chapter = readFileSync(join(DOCS, "evidence", "evidence.md"), "utf8");
   expected.forEach((phrase) => {
     assert.ok(chapter.includes(phrase), phrase);
   });
@@ -71,7 +71,7 @@ test("evidence-part-2.md: пилот Магнита совпадает с data/c
       "В среднем ответившие оценили экономию примерно в {{cases.magnit.hoursPerWeek}} часа в неделю. " +
       "Из них {{cases.magnit.zeroSavings}} указали нулевую экономию.",
   );
-  const chapter = readFileSync(join(DOCS, "evidence-part-2.md"), "utf8");
+  const chapter = readFileSync(join(DOCS, "evidence", "evidence-part-2.md"), "utf8");
   assert.ok(chapter.includes(phrase), phrase);
   assert.ok(chapter.includes(`замер ${fillData("{{cases.prism.date}}")}`), "дата замера PRISM");
 });
@@ -85,7 +85,7 @@ test("evidence.md: числа и дата PRISM совпадают с data/cases
       "| GigaChat 3.5 Ultra | {{cases.prism.gigachatSolved}}/{{cases.prism.tasks}} |",
     ].join("\n"),
   ).split("\n");
-  const chapter = plain(readFileSync(join(DOCS, "evidence.md"), "utf8"));
+  const chapter = plain(readFileSync(join(DOCS, "evidence", "evidence.md"), "utf8"));
   filled.forEach((phrase) => {
     assert.ok(chapter.includes(plain(phrase)), phrase);
   });
@@ -99,7 +99,7 @@ test("evidence.md: числа и дата PRISM совпадают с data/cases
 });
 
 test("decision.md: срок и цена публичного API совпадают с data/cases.yaml", () => {
-  const chapter = plain(readFileSync(join(DOCS, "decision.md"), "utf8"));
+  const chapter = plain(readFileSync(join(DOCS, "decision", "decision.md"), "utf8"));
   const until = russianDate(fillData("{{cases.api.pluginFreeUntil}}"));
   assert.ok(chapter.includes(`до ${until} года`), until);
   assert.ok(chapter.includes(`| Базовый | ${fillData("{{cases.api.priceFromRub}}")} ₽`));

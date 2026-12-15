@@ -6,8 +6,9 @@
 courses/ai-sdlc/slides/
 |-- build.ts                            печатает deck.pdf и slide-NN.png
 |-- build.test.ts                       тесты очистки профиля Chrome и старых кадров
-|-- check-links.test.ts                 тесты разбора ссылок
-|-- check-links.ts                      проверяет ссылки в PDF
+|-- check-links/                        проверка ссылок в PDF
+|   |-- check-links.ts                  проверяет ссылки в PDF
+|   `-- check-links.test.ts             тесты разбора ссылок
 |-- data-docs.test.ts                   числа глав сверены с data/cases.yaml
 |-- data-tokens.test.ts                 тесты подстановки
 |-- data-tokens.ts                      подставляет числа из data/

@@ -2,7 +2,7 @@
 // No files, no network.
 
 import { chapterOf, topics } from "./build-config.ts";
-import { markdown, type Page } from "./chapter-pages.ts";
+import { markdown, type Page } from "./chapters/chapter-pages.ts";
 
 /** The texts the three pages are made of. */
 export interface LandingSources {

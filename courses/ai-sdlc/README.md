@@ -2,7 +2,7 @@
 
 Руководство для команды разработки 1С: порядок работы от заявки до выпуска и где в нём помогает ИИ.
 Готовый сайт: [apolenkov.github.io/onec-ai-guide-site](https://apolenkov.github.io/onec-ai-guide-site/).
-С чего начать: [что открыть под каждую задачу](docs/reading-map.md), [сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide-site/journey.html), [практики по этапам](docs/sdlc-research.md), [стандарт разработки](docs/sdlc-standard/README.md), [как выбрать решение и процесс](docs/decision.md), [учебный пример заказа](https://apolenkov.github.io/onec-ai-guide-site/practice.html#experience).
+С чего начать: [что открыть под каждую задачу](docs/reading-map.md), [сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide-site/journey.html), [практики по этапам](docs/sdlc-research/sdlc-research.md), [стандарт разработки](docs/sdlc-standard/README.md), [как выбрать решение и процесс](docs/decision/decision.md), [учебный пример заказа](https://apolenkov.github.io/onec-ai-guide-site/practice.html#experience).
 
 ## Что внутри
 
@@ -25,27 +25,38 @@ courses/ai-sdlc/
 |   |-- pilot.yaml                          сроки пилота; колода стандарта, беседа
 |   `-- site.yaml                           страницы и дни; колода «ИИ в 1С»
 |-- docs/                                   главы руководства и стандарт
-|   |-- ai-dlc.md                           переход на AWS AI-DLC, главы 1–2
-|   |-- astra-platform.md                   Astra Developer Platform и 1С
-|   |-- business-cases.md                   опыт бизнеса и пользователей
-|   |-- decision-part-2.md                  продолжение главы
-|   |-- decision.md                         как выбрать решение и процесс
-|   |-- evidence-part-2.md                  продолжение главы
-|   |-- evidence.md                         кейсы ИИ в 1С: разработка, замеры
-|   |-- learning-part-2.md                  продолжение главы
-|   |-- learning.md                         учебная дорожка
-|   |-- measurement-part-2.md               продолжение главы
-|   |-- operating-model-part-2.md           продолжение главы
-|   |-- measurement.md                      метрики процесса и ИИ
-|   |-- operating-model.md                  роли и порядок работы команды
-|   |-- pilot-part-2.md                     продолжение главы
-|   |-- pilot.md                            сквозной пример заказа
 |   |-- reading-map.md                      что открыть под каждую задачу
-|   |-- sdlc-research.md                    семь этапов разработки с ИИ
-|   |-- team-patterns-part-2.md             продолжение главы
-|   |-- team-patterns.md                    практики команды
-|   |-- tools-part-2.md                     продолжение каталога
-|   |-- tools.md                            каталог инструментов
+|   |-- ai-dlc.md                           переход на AWS AI-DLC, главы 1–2
+|   |-- astra-platform/
+|   |   `-- astra-platform.md               Astra Developer Platform и 1С
+|   |-- business-cases/
+|   |   `-- business-cases.md               опыт бизнеса и пользователей
+|   |-- decision/
+|   |   |-- decision-part-2.md              продолжение главы
+|   |   `-- decision.md                     как выбрать решение и процесс
+|   |-- evidence/
+|   |   |-- evidence-part-2.md              продолжение главы
+|   |   `-- evidence.md                     кейсы ИИ в 1С: разработка, замеры
+|   |-- learning/
+|   |   |-- learning-part-2.md              продолжение главы
+|   |   `-- learning.md                     учебная дорожка
+|   |-- metrics/
+|   |   |-- metrics-part-2.md               продолжение главы
+|   |   `-- metrics.md                      метрики процесса и ИИ
+|   |-- operating-model/
+|   |   |-- operating-model-part-2.md       продолжение главы
+|   |   `-- operating-model.md              роли и порядок работы команды
+|   |-- pilot/
+|   |   |-- pilot-part-2.md                 продолжение главы
+|   |   `-- pilot.md                        сквозной пример заказа
+|   |-- sdlc-research/
+|   |   `-- sdlc-research.md                семь этапов разработки с ИИ
+|   |-- team/
+|   |   |-- team-part-2.md                  продолжение главы
+|   |   `-- team.md                         практики команды
+|   |-- tools/
+|   |   |-- tools-part-2.md                 продолжение каталога
+|   |   `-- tools.md                        каталог инструментов
 |   |-- ai-dlc/                             остальные главы про AI-DLC
 |   |   |-- 01-method.md                    глава 3: метод по первоисточникам
 |   |   |-- 02-onec-part-2.md               продолжение главы
@@ -54,24 +65,33 @@ courses/ai-sdlc/
 |   |   |-- 04-background.md                глава 6: фон
 |   |   `-- 05-sources.md                   глава 8: источники
 |   |-- sdlc-standard/                      стандарт разработки 1С и ИИ
-|   |   |-- 01-example-part-2.md            продолжение
-|   |   |-- 01-example.md                   пример: доработка от заявки до выпуска
-|   |   |-- 02-roles-flow-part-2.md         продолжение
-|   |   |-- 02-roles-flow.md                роли, поток задачи, готовность
-|   |   |-- 03-code-envs-review-part-2.md   продолжение
-|   |   |-- 03-code-envs-review.md          код, базы, ревью
-|   |   |-- 04-checks-build-release-part-2.md продолжение
-|   |   |-- 04-checks-build-release.md      проверки, сборка, выпуск
-|   |   |-- 05-metrics.md                   метрики стандарта
-|   |   |-- 06-ai-layer-part-2.md           продолжение
-|   |   |-- 06-ai-layer-part-3.md           продолжение
-|   |   |-- 06-ai-layer.md                  слой ИИ поверх стандарта
-|   |   |-- 07-transition-part-2.md         продолжение
-|   |   |-- 07-transition-roles-risks.md    роли перехода, риски, остановка
-|   |   |-- 07-transition.md                как внедрять стандарт
-|   |   |-- 08-director-talk.md             3 минуты и вопросы директора
-|   |   |-- 09-sources.md                   источники стандарта
-|   |   `-- README.md                       стандарт на одном экране
+|   |   |-- README.md                       стандарт на одном экране
+|   |   |-- ai-layer/
+|   |   |   |-- 06-ai-layer-part-2.md       продолжение
+|   |   |   |-- 06-ai-layer-part-3.md       продолжение
+|   |   |   `-- 06-ai-layer.md              слой ИИ поверх стандарта
+|   |   |-- checks-build-release/
+|   |   |   |-- 04-checks-build-release-part-2.md продолжение
+|   |   |   `-- 04-checks-build-release.md  проверки, сборка, выпуск
+|   |   |-- code-envs-review/
+|   |   |   |-- 03-code-envs-review-part-2.md продолжение
+|   |   |   `-- 03-code-envs-review.md      код, базы, ревью
+|   |   |-- director-talk/
+|   |   |   `-- 08-director-talk.md         3 минуты и вопросы директора
+|   |   |-- example/
+|   |   |   |-- 01-example-part-2.md        продолжение
+|   |   |   `-- 01-example.md               пример: доработка от заявки до выпуска
+|   |   |-- metrics/
+|   |   |   `-- metrics.md                  метрики стандарта
+|   |   |-- roles-flow/
+|   |   |   |-- 02-roles-flow-part-2.md     продолжение
+|   |   |   `-- 02-roles-flow.md            роли, поток задачи, готовность
+|   |   |-- sources/
+|   |   |   `-- 09-sources.md               источники стандарта
+|   |   `-- transition/
+|   |       |-- 07-transition-part-2.md     продолжение
+|   |       |-- 07-transition-roles-risks.md роли перехода, риски, остановка
+|   |       `-- 07-transition.md            как внедрять стандарт
 |   `-- templates/                          шаблоны для команды
 |       |-- pilot.csv                       журнал задач пилота
 |       `-- task.md                         карточка изменения 1С
@@ -87,7 +107,7 @@ courses/ai-sdlc/
 | --------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Колода в PDF и PNG    | `npm run deck:onec -- <папка колоды>`                                                                 | `slides/<колода>/deck.pdf`, `slide-NN.png`      |
 | Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает)           | отчёт в консоли                                 |
-| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md`                                                             | склеенный текст главы в консоли                 |
+| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>/<глава>.md`                                                     | склеенный текст главы в консоли                 |
 
 
 Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.
