@@ -21,9 +21,9 @@ const sources = {
   ],
   guide: [
     "Учебное задание",
-    "https://apolenkov.github.io/onec-ai-guide/practice.html#order-demo-title",
+    "https://apolenkov.github.io/onec-ai-guide-site/practice.html#order-demo-title",
   ],
-  pilot: ["План пилота", "https://apolenkov.github.io/onec-ai-guide/docs/pilot-02.html"],
+  pilot: ["План пилота", "https://apolenkov.github.io/onec-ai-guide-site/docs/pilot-02.html"],
 } satisfies Record<string, readonly [title: string, url: string]>;
 
 interface SlideNote {

@@ -11,7 +11,7 @@ test("текст абзаца брифинга: жирный, ссылка от 
     '<p>Итог:\n  <b>13</b> из <a href="../docs/pilot.html">пилота</a></p>',
   ).children;
   assert.ok(paragraph);
-  const link = "https://apolenkov.github.io/onec-ai-guide/docs/pilot.html";
+  const link = "https://apolenkov.github.io/onec-ai-guide-site/docs/pilot.html";
   assert.deepEqual(richTextRuns(paragraph), [
     { text: "Итог: " },
     { text: "13", options: { bold: true } },

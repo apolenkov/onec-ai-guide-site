@@ -11,6 +11,7 @@ courses/ai-sdlc/slides/
 |-- data-docs.test.ts                   числа глав сверены с data/cases.yaml
 |-- data-tokens.test.ts                 тесты подстановки
 |-- data-tokens.ts                      подставляет числа из data/
+|-- deck-split.test.ts                  тесты колод с продолжением: страница и печатная копия показывают все слайды по порядку
 |-- links.browser.ts                    ссылки колод: g: и m: ведут на руководство и отчёт, все открываются в новой вкладке
 |-- pptxgen.ts                          PptxGenJS для сборок PowerPoint
 |-- sequence.test.ts                    тесты последовательного запуска

@@ -53,7 +53,7 @@
 </ol></div>
 <div><h3>Документы и для кого они</h3><ul class="docs"><li>Сквозной пример<span>все</span></li><li>Роли и поток<span>руководитель, команда</span></li><li>Код, окружения, ревью<span>разработчики, администратор</span></li><li>Проверки и выпуск<span>разработчики, ответственный за выпуск</span></li><li>Метрики<span>директор, руководитель</span></li><li>Слой ИИ<span>руководитель, ИБ</span></li><li>Как внедрять<span>руководитель</span></li></ul></div>
 </div></div>
-<footer><span>Стандарт SDLC 1С. Руководство для команды: <a href="g:">apolenkov.github.io/onec-ai-guide</a></span></footer>
+<footer><span>Стандарт SDLC 1С. Руководство для команды: <a href="g:">apolenkov.github.io/onec-ai-guide-site</a></span></footer>
 </section>
 `,
   );

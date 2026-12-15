@@ -1,8 +1,8 @@
 # ИИ в работе команды 1С
 
 Руководство для команды разработки 1С: порядок работы от заявки до выпуска и где в нём помогает ИИ.
-Готовый сайт: [apolenkov.github.io/onec-ai-guide](https://apolenkov.github.io/onec-ai-guide/).
-С чего начать: [что открыть под каждую задачу](docs/reading-map.md), [сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide/journey.html), [практики по этапам](docs/sdlc-research.md), [стандарт разработки](docs/sdlc-standard/README.md), [как выбрать решение и процесс](docs/decision.md), [учебный пример заказа](https://apolenkov.github.io/onec-ai-guide/practice.html#experience).
+Готовый сайт: [apolenkov.github.io/onec-ai-guide-site](https://apolenkov.github.io/onec-ai-guide-site/).
+С чего начать: [что открыть под каждую задачу](docs/reading-map.md), [сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide-site/journey.html), [практики по этапам](docs/sdlc-research.md), [стандарт разработки](docs/sdlc-standard/README.md), [как выбрать решение и процесс](docs/decision.md), [учебный пример заказа](https://apolenkov.github.io/onec-ai-guide-site/practice.html#experience).
 
 ## Что внутри
 
@@ -75,7 +75,6 @@ courses/ai-sdlc/
 |   `-- templates/                          шаблоны для команды
 |       |-- pilot.csv                       журнал задач пилота
 |       `-- task.md                         карточка изменения 1С
-|-- references/                             чужое, на что опирались
 |-- site/                                   сайт руководства: страницы, сборка, тесты; файлы — в site/README.md
 `-- slides/                                 колоды, брифинг, видео; дерево — в slides/README.md
 ```
@@ -84,11 +83,11 @@ courses/ai-sdlc/
 
 Все команды из корня рабочей области под Node.js 26 и новее. Сначала `npm ci --ignore-scripts` в корне: зависимости курса, сайта и колод в одном `package.json` корня.
 
-| Что собрать           | Команда                                                                                               | Где результат                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Колода в PDF и PNG    | `npm run deck:onec -- <папка колоды>`                                                                 | `slides/<колода>/deck.pdf`, `slide-NN.png`  |
-| Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает)           | отчёт в консоли                             |
-| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md`                                                             | склеенный текст главы в консоли             |
+| Что собрать           | Команда                                                                                               | Где результат                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Колода в PDF и PNG    | `npm run deck:onec -- <папка колоды>`                                                                 | `slides/<колода>/deck.pdf`, `slide-NN.png`      |
+| Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает)           | отчёт в консоли                                 |
+| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>.md`                                                             | склеенный текст главы в консоли                 |
 
 
 Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.

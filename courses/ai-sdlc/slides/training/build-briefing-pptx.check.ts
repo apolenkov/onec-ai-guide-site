@@ -16,7 +16,7 @@ import { fillData } from "../data-tokens.ts";
 const root = dirname(fileURLToPath(import.meta.url));
 const inputPath = resolve(root, "briefing.html");
 const outputPath = resolve(root, "briefing.pptx");
-const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
+const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide-site/training/briefing.html";
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "@_",

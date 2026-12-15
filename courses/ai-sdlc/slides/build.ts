@@ -31,7 +31,7 @@ import { writeDeckScript } from "../../../tools/deck.ts";
 import { valueOr } from "../../../tools/env.ts";
 import { fillData } from "./data-tokens.ts";
 
-const SITE = "https://apolenkov.github.io/onec-ai-guide/";
+const SITE = "https://apolenkov.github.io/onec-ai-guide-site/";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 /** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */

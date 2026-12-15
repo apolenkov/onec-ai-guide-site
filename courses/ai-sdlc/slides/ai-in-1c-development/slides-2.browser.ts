@@ -89,7 +89,7 @@
 <li><h3><a href="g:templates/pilot.csv">Журнал задач</a></h3><p>Куда записать время участников, проверки и ошибки после выпуска.</p></li>
 <li><h3><a href="g:practice.html">Учебный разбор</a></h3><p>Как разобрать заказ от первого вопроса к ИИ до проверки перед выпуском.</p></li>
 </ul>
-<div class="site"><img src="qr-site.png" alt="QR-код сайта руководства"><a href="g:">apolenkov.github.io/onec-ai-guide</a></div>
+<div class="site"><img src="qr-site.png" alt="QR-код сайта руководства"><a href="g:">apolenkov.github.io/onec-ai-guide-site</a></div>
 </div>
 <footer><span>Руководство для команды 1С</span></footer>
 </section>
@@ -98,7 +98,7 @@
 <h2>Первоисточники</h2>
 <div class="body"><table class="src">
 <tbody>
-<tr><td>Руководство для команды</td><td><a href="g:">apolenkov.github.io/onec-ai-guide</a></td></tr>
+<tr><td>Руководство для команды</td><td><a href="g:">apolenkov.github.io/onec-ai-guide-site</a></td></tr>
 <tr><td>Замер METR</td><td><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">metr.org, 10.07.2025</a></td></tr>
 <tr><td>Обновление METR</td><td><a href="https://metr.org/blog/2026-02-24-uplift-update/">metr.org, 24.02.2026</a></td></tr>
 <tr><td>Опрос "Магнита", слайд 16</td><td><a href="m:">доклад Magnit Tech на сайте 1С</a></td></tr>

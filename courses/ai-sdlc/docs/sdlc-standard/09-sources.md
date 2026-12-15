@@ -8,8 +8,8 @@
 
 | Источник | Где | Статус 06.12.2026 |
 | --- | --- | --- |
-| [Открытое издание библиотеки](https://apolenkov.github.io/onec-ai-guide/) | README | открыт |
-| [Открытое издание: опыт команд](https://apolenkov.github.io/onec-ai-guide/practice.html#experience) | 01 | открыт |
+| [Открытое издание библиотеки](https://apolenkov.github.io/onec-ai-guide-site/) | README | открыт |
+| [Открытое издание: опыт команд](https://apolenkov.github.io/onec-ai-guide-site/practice.html#experience) | 01 | открыт |
 | [Хранилище: версии](https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/devtools/i8102289.htm) | 01, 03, 04 | открыт |
 | [Руководство администратора 8.3.27: пакетный режим, /DumpConfigToFiles](https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/) | 01, 03, 04 | открыт |
 | [BSL Language Server: режим analyze](https://1c-syntax.github.io/bsl-language-server/) | 01, 04 | открыт |

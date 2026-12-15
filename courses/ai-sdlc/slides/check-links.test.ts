@@ -40,7 +40,7 @@ test("закрытые репозитории и локальные файлы �
   assert.ok(isPrivateOrLocal("https://github.com/apolenkov/private-notes/issues/1"));
   assert.ok(isPrivateOrLocal("https://github.com/Apolenkov/ai-sdlc"));
   assert.ok(isPrivateOrLocal("file:///Users/x/deck.html"));
-  assert.ok(!isPrivateOrLocal("https://apolenkov.github.io/onec-ai-guide/"));
+  assert.ok(!isPrivateOrLocal("https://apolenkov.github.io/onec-ai-guide-site/"));
 });
 
 test("аргументы, адрес страницы и итог", () => {

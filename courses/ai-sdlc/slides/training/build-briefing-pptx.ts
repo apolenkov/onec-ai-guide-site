@@ -19,7 +19,7 @@ import { describeDeck, PptxGenJS } from "../pptxgen.ts";
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
 const outputPath = resolve(scriptDirectory, "briefing.pptx");
-const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide/training/briefing.html";
+const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide-site/training/briefing.html";
 
 const COLORS = {
   forest: "173B30",
