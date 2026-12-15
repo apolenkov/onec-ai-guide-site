@@ -32,34 +32,34 @@ courses/ai-sdlc/
 |   |-- business-cases/
 |   |   `-- business-cases.md               опыт бизнеса и пользователей
 |   |-- decision/
-|   |   |-- decision-part-2.md              продолжение главы
+|   |   |-- decision-process-cases-and-fix.md процесс, кейсы, фиксация решения
 |   |   `-- decision.md                     как выбрать решение и процесс
 |   |-- evidence/
-|   |   |-- evidence-part-2.md              продолжение главы
+|   |   |-- evidence-mcp-and-enterprise-cases.md MCP, предприятия, выводы, источники
 |   |   `-- evidence.md                     кейсы ИИ в 1С: разработка, замеры
 |   |-- learning/
-|   |   |-- learning-part-2.md              продолжение главы
+|   |   |-- learning-host-materials-and-results.md материалы ведущему, итог занятия
 |   |   `-- learning.md                     учебная дорожка
 |   |-- metrics/
-|   |   |-- metrics-part-2.md               продолжение главы
+|   |   |-- metrics-reading-example-and-csv.md пример чтения и словарь CSV
 |   |   `-- metrics.md                      метрики процесса и ИИ
 |   |-- operating-model/
-|   |   |-- operating-model-part-2.md       продолжение главы
+|   |   |-- operating-model-examples-and-rollback.md примеры, выпуск и откат
 |   |   `-- operating-model.md              роли и порядок работы команды
 |   |-- pilot/
-|   |   |-- pilot-part-2.md                 продолжение главы
+|   |   |-- pilot-release-and-rollback.md        выпуск и откат
 |   |   `-- pilot.md                        сквозной пример заказа
 |   |-- sdlc-research/
 |   |   `-- sdlc-research.md                семь этапов разработки с ИИ
 |   |-- team/
-|   |   |-- team-part-2.md                  продолжение главы
+|   |   |-- team-checks-acceptance-and-metrics.md проверки, приёмка, результат
 |   |   `-- team.md                         практики команды
 |   |-- tools/
-|   |   |-- tools-part-2.md                 продолжение каталога
+|   |   |-- tools-ide-1c-testing-and-benchmarks.md IDE, продукт 1С, тесты, бенчмарки
 |   |   `-- tools.md                        каталог инструментов
 |   |-- ai-dlc/                             остальные главы про AI-DLC
 |   |   |-- 01-method.md                    глава 3: метод по первоисточникам
-|   |   |-- 02-onec-part-2.md               продолжение главы
+|   |   |-- 02-onec-napernik-and-teams.md        Напарник и опыт команд 1С
 |   |   |-- 02-onec.md                      глава 4: метод в команде 1С
 |   |   |-- 03-transition.md                глава 5: переход от SDLC
 |   |   |-- 04-background.md                глава 6: фон
@@ -67,29 +67,29 @@ courses/ai-sdlc/
 |   |-- sdlc-standard/                      стандарт разработки 1С и ИИ
 |   |   |-- README.md                       стандарт на одном экране
 |   |   |-- ai-layer/
-|   |   |   |-- 06-ai-layer-part-2.md       продолжение
-|   |   |   |-- 06-ai-layer-part-3.md       продолжение
+|   |   |   |-- 06-ai-layer-services-and-configs.md сервисы, модели, конфигурации
+|   |   |   |-- 06-ai-layer-law-and-measurement.md  закон, ИБ, измерение
 |   |   |   `-- 06-ai-layer.md              слой ИИ поверх стандарта
 |   |   |-- checks-build-release/
-|   |   |   |-- 04-checks-build-release-part-2.md продолжение
+|   |   |   |-- 04-checks-build-release-support-and-incidents.md сопровождение, инциденты
 |   |   |   `-- 04-checks-build-release.md  проверки, сборка, выпуск
 |   |   |-- code-envs-review/
-|   |   |   |-- 03-code-envs-review-part-2.md продолжение
+|   |   |   |-- 03-code-envs-review-test-bases-and-review.md базы, данные, ревью
 |   |   |   `-- 03-code-envs-review.md      код, базы, ревью
 |   |   |-- director-talk/
 |   |   |   `-- 08-director-talk.md         3 минуты и вопросы директора
 |   |   |-- example/
-|   |   |   |-- 01-example-part-2.md        продолжение
+|   |   |   |-- 01-example-transition-assessment.md оценка перехода
 |   |   |   `-- 01-example.md               пример: доработка от заявки до выпуска
 |   |   |-- metrics/
 |   |   |   `-- metrics.md                  метрики стандарта
 |   |   |-- roles-flow/
-|   |   |   |-- 02-roles-flow-part-2.md     продолжение
+|   |   |   |-- 02-roles-flow-task-classes-and-rhythm.md классы задач, ритм
 |   |   |   `-- 02-roles-flow.md            роли, поток задачи, готовность
 |   |   |-- sources/
 |   |   |   `-- 09-sources.md               источники стандарта
 |   |   `-- transition/
-|   |       |-- 07-transition-part-2.md     продолжение
+|   |       |-- 07-transition-v-edt.md этап В и расширение EDT
 |   |       |-- 07-transition-roles-risks.md роли перехода, риски, остановка
 |   |       `-- 07-transition.md            как внедрять стандарт
 |   `-- templates/                          шаблоны для команды

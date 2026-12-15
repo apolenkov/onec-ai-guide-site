@@ -7,6 +7,8 @@ import test from "node:test";
 import { fillData } from "./data-tokens.ts";
 
 const DOCS = join(import.meta.dirname, "..", "docs");
+const EVIDENCE = join(DOCS, "evidence", "evidence.md");
+const EVIDENCE_MORE = join(DOCS, "evidence", "evidence-mcp-and-enterprise-cases.md");
 
 test("evidence.md: числа интегратора совпадают с data/cases.yaml", () => {
   const expected = fillData(
@@ -15,9 +17,11 @@ test("evidence.md: числа интегратора совпадают с data/
       "{{cases.integrator.tasks}} задач заняли {{cases.integrator.hoursWithAi}} ч с ИИ",
       "оценили в {{cases.integrator.hoursManual}} ч",
       "в {{cases.integrator.budgetCutPercent}}%, а сокращение срока {{cases.integrator.termCut}}",
+      "отбор по организации за {{cases.integrator.filterHoursWithAi}} часа при ручной оценке в {{cases.integrator.filterHoursManual}} часа",
+      "Прототип калькулятора занял {{cases.integrator.prototypeHoursWithAi}} часа при оценке в {{cases.integrator.prototypeHoursManual}} часа",
     ].join("\n"),
   ).split("\n");
-  const chapter = readFileSync(join(DOCS, "evidence", "evidence.md"), "utf8");
+  const chapter = readFileSync(EVIDENCE, "utf8");
   expected.forEach((phrase) => {
     assert.ok(chapter.includes(phrase), phrase);
   });
@@ -65,30 +69,37 @@ function russianDate(dayMonthYear: string): string {
   return `${String(Number(day))} ${name} ${year}`;
 }
 
-test("evidence-part-2.md: пилот Магнита совпадает с data/cases.yaml", () => {
+test("evidence.md: примеры интегратора совпадают с data/cases.yaml", () => {
+  const chapter = plain(readFileSync(EVIDENCE, "utf8"));
   const phrase = fillData(
-    "По гистограмме слайда 16 в опросе участвовали {{cases.magnit.surveyed}} человека. " +
-      "В среднем ответившие оценили экономию примерно в {{cases.magnit.hoursPerWeek}} часа в неделю. " +
-      "Из них {{cases.magnit.zeroSavings}} указали нулевую экономию.",
+    "Например, специалисты добавили отбор по организации за {{cases.integrator.filterHoursWithAi}} часа при ручной оценке в {{cases.integrator.filterHoursManual}} часа. Прототип калькулятора занял {{cases.integrator.prototypeHoursWithAi}} часа при оценке в {{cases.integrator.prototypeHoursManual}} часа.",
   );
-  const chapter = readFileSync(join(DOCS, "evidence", "evidence-part-2.md"), "utf8");
-  assert.ok(chapter.includes(phrase), phrase);
-  assert.ok(chapter.includes(`замер ${fillData("{{cases.prism.date}}")}`), "дата замера PRISM");
+  assert.ok(chapter.includes(plain(phrase)), phrase);
 });
 
-test("evidence.md: числа и дата PRISM совпадают с data/cases.yaml", () => {
-  const filled = fillData(
+test("evidence.md: числа PRISM и прогона через API совпадают с data/cases.yaml", () => {
+  const chapter = plain(readFileSync(EVIDENCE, "utf8"));
+  const phrases = fillData(
     [
-      "содержит {{cases.prism.tasks}} задач",
-      "В наборе были {{cases.prism.algorithmicTasks}} алгоритмических и {{cases.prism.platformTasks}} платформенных задач",
-      "| 1С:Напарник, агент EDT | {{cases.prism.napernikSolved}}/{{cases.prism.tasks}} |",
-      "| GigaChat 3.5 Ultra | {{cases.prism.gigachatSolved}}/{{cases.prism.tasks}} |",
+      "Срез витрины v1.10.0 содержит {{cases.prism.tasks}} задач и {{cases.prism.testCases}} тест-кейса.",
+      "В витрине указаны {{cases.prism.models}} моделей и {{cases.prism.generations}} генераций.",
+      "В наборе были {{cases.prism.algorithmicTasks}} алгоритмических и {{cases.prism.platformTasks}} платформенных задач.",
+      "Использовался {{cases.prism.hiddenTests}} скрытый тест.",
+      "| 1С:Напарник, агент EDT | {{cases.prism.napernikSolved}}/{{cases.prism.tasks}} | {{cases.prism.napernikAlgorithmic}}/{{cases.prism.algorithmicTasks}} | {{cases.prism.napernikPlatform}}/{{cases.prism.platformTasks}} |",
+      "| GigaChat 3.5 Ultra | {{cases.prism.gigachatSolved}}/{{cases.prism.tasks}} | {{cases.prism.gigachatAlgorithmic}}/{{cases.prism.algorithmicTasks}} | {{cases.prism.gigachatPlatform}}/{{cases.prism.platformTasks}} |",
+      "| Alice AI LLM Flash | {{cases.prism.aliceSolved}}/{{cases.prism.tasks}} | {{cases.prism.aliceAlgorithmic}}/{{cases.prism.algorithmicTasks}} | {{cases.prism.alicePlatform}}/{{cases.prism.platformTasks}} |",
+      "| GigaChat 3 Pro | {{cases.prism.gigachatProSolved}}/{{cases.prism.tasks}} | {{cases.prism.gigachatProAlgorithmic}}/{{cases.prism.algorithmicTasks}} | {{cases.prism.gigachatProPlatform}}/{{cases.prism.platformTasks}} |",
+      "| YandexGPT 5.1 Pro | {{cases.prism.yandexGptSolved}}/{{cases.prism.tasks}} | {{cases.prism.yandexGptAlgorithmic}}/{{cases.prism.algorithmicTasks}} | {{cases.prism.yandexGptPlatform}}/{{cases.prism.platformTasks}} |",
+      "Напарник через платный API решил {{cases.prism.infostartApiSolved}} из {{cases.prism.tasks}} задач и получил итоговый балл {{cases.prism.infostartApiScore}}.",
     ].join("\n"),
   ).split("\n");
-  const chapter = plain(readFileSync(join(DOCS, "evidence", "evidence.md"), "utf8"));
-  filled.forEach((phrase) => {
+  phrases.forEach((phrase) => {
     assert.ok(chapter.includes(plain(phrase)), phrase);
   });
+});
+
+test("evidence.md: числа и дата стороннего прогона PRISM совпадают с data/cases.yaml", () => {
+  const chapter = plain(readFileSync(EVIDENCE, "utf8"));
   assert.ok(
     chapter.includes(`Замер выполнен ${russianDate(fillData("{{cases.prism.date}}"))} года`),
   );
@@ -96,6 +107,36 @@ test("evidence.md: числа и дата PRISM совпадают с data/cases
     Number(fillData("{{cases.prism.algorithmicTasks}}")) +
     Number(fillData("{{cases.prism.platformTasks}}"));
   assert.equal(expectedSum, Number(fillData("{{cases.prism.tasks}}")));
+});
+
+test("evidence.md: числа DNS совпадают с data/cases.yaml", () => {
+  const chapter = plain(readFileSync(EVIDENCE, "utf8"));
+  const phrase = fillData(
+    "Объем составил около {{cases.dns.lines}} строк кода. Ручную разработку Свойкин оценил минимум в два дня.",
+  );
+  assert.ok(chapter.includes(phrase), phrase);
+  const tasks = fillData(
+    "Из {{cases.dns.agentTasks}} задач агенты выполнили {{cases.dns.agentTasksDone}}.",
+  );
+  assert.ok(chapter.includes(tasks), tasks);
+});
+
+test("evidence-mcp-and-enterprise-cases.md: пилот Магнита совпадает с data/cases.yaml", () => {
+  const chapter = plain(readFileSync(EVIDENCE_MORE, "utf8"));
+  const phrase = fillData(
+    "«Магнит» начал с {{cases.magnit.startPeople}} человек. " +
+      "В фокусе пилота было {{cases.magnit.focusPeople}} человека из {{cases.magnit.focusTeams}} команд, " +
+      "в первую волну масштабирования подключили еще {{cases.magnit.firstWavePeople}} (слайд 2). " +
+      "На слайде 8 указаны {{cases.magnit.slideEightPeople}} участников из {{cases.magnit.slideEightTeams}} команд. " +
+      "По гистограмме слайда 16 в опросе участвовали {{cases.magnit.surveyed}} человека. " +
+      "В среднем ответившие оценили экономию примерно в {{cases.magnit.hoursPerWeek}} часа в неделю. " +
+      "Из них {{cases.magnit.zeroSavings}} указали нулевую экономию.",
+  );
+  assert.ok(chapter.includes(phrase), phrase);
+  const later = fillData("сообщил о {{cases.magnit.connectedLater}} подключенных сотрудниках");
+  assert.ok(chapter.includes(later), later);
+  const date = fillData("замер {{cases.prism.date}}");
+  assert.ok(chapter.includes(date), "дата замера PRISM");
 });
 
 test("decision.md: срок и цена публичного API совпадают с data/cases.yaml", () => {

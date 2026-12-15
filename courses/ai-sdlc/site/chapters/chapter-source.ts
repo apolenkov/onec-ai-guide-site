@@ -1,6 +1,6 @@
-// A chapter close to the 20 000-byte file limit continues in <chapter>-part-<n>.md
-// files next to it. The build joins them back into the original text, so published
-// pages and anchors do not change. The join drops only what serves readers of the
+// A chapter close to the 20 000-byte file limit continues in files named by their topic
+// next to it, linked from the "Продолжение главы" section. The build joins them back into
+// the original text, so published pages and anchors do not change. The join drops only what serves readers of the
 // sources on GitHub: the chapter's closing "Продолжение главы" section (links to its
 // continuation and copies of the reference definitions the first file uses) and, in
 // each continuation, the "Начало главы" link and the title. Anything else in these
@@ -99,19 +99,23 @@ export function joinChapter(source: string, text: string, parts: readonly Chapte
   return joined;
 }
 
-const partFile = /^(.+)-part-(\d+)\.md$/u;
+/** The continuation files named by the links of the "Продолжение главы" section of `text`. */
+function continuationTargets(source: string, text: string): string[] {
+  const start = text.indexOf(continuationHeading);
+  if (start < 0) return [];
+  const section = text.slice(start + continuationHeading.length);
+  const targets = section.split("\n").flatMap((line) => {
+    const target = continuationLink.exec(line)?.[1];
+    return target === undefined ? [] : [target];
+  });
+  return [...new Set(targets)].map((target) =>
+    path.posix.normalize(path.posix.join(path.posix.dirname(source), target)),
+  );
+}
 
 export async function chapterParts(projectRoot: string, source: string): Promise<string[]> {
-  const directory = path.posix.dirname(source);
-  const stem = path.posix.basename(source, ".md");
-  const names = await fs.readdir(path.join(projectRoot, directory));
-  return names
-    .flatMap((name): [number: number, part: string][] => {
-      const match = partFile.exec(name);
-      return match?.[1] === stem ? [[Number(match[2]), path.posix.join(directory, name)]] : [];
-    })
-    .toSorted((a, b) => a[0] - b[0])
-    .map(([, part]) => part);
+  const text = await fs.readFile(path.join(projectRoot, source), "utf8");
+  return continuationTargets(source, text);
 }
 
 export async function readChapter(projectRoot: string, source: string): Promise<string> {
