@@ -171,6 +171,7 @@ async function runHistory(
   } catch (error: unknown) {
     errors.push(`history failed: ${errorMessage(error)}`);
   }
+  errors.push(...driver.takeErrors());
   driver.clearEvents();
   return errors;
 }

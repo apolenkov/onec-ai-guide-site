@@ -155,11 +155,22 @@ function createEventWaiter(state: ClientState, method: string, timeoutMs: number
   };
 }
 
-function cdpClient(socket: WebSocket): CdpClient {
-  const state: ClientState = { nextId: 1, pending: new Map(), listeners: new Set() };
+/** Feeds messages into the client and rejects the waiting calls when the connection drops. */
+function attachSocket(socket: WebSocket, state: ClientState): void {
   socket.addEventListener("message", (event) => {
     parseForDispatch(state, event.data);
   });
+  socket.addEventListener("close", () => {
+    state.pending.forEach((call) => {
+      call.reject(new Error("CDP connection closed"));
+    });
+    state.pending.clear();
+  });
+}
+
+function cdpClient(socket: WebSocket): CdpClient {
+  const state: ClientState = { nextId: 1, pending: new Map(), listeners: new Set() };
+  attachSocket(socket, state);
   const send = (method: string, params: Dict = {}): Promise<Dict> => {
     const id = state.nextId;
     state.nextId += 1;
