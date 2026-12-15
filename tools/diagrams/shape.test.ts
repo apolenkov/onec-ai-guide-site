@@ -97,6 +97,16 @@ test("a list of points is a list of pairs of numbers", () => {
   assert.throws(() => pointsAt(data, "notList", "f"), /notList is not a list/);
 });
 
+test("a point pair has exactly two finite numbers", () => {
+  const data = asRecord(
+    { extra: [[0, 0, 1]], nan: [[Number.NaN, 0]], infinite: [[0, Number.POSITIVE_INFINITY]] },
+    "f",
+  );
+  assert.throws(() => pointsAt(data, "extra", "f"), /extra\[0\] is not a pair of numbers/);
+  assert.throws(() => pointsAt(data, "nan", "f"), /nan\[0\] is not a pair of numbers/);
+  assert.throws(() => pointsAt(data, "infinite", "f"), /infinite\[0\] is not a pair of numbers/);
+});
+
 test("a value taken out of a record is checked with the place that names it", () => {
   assert.equal(asNumber(3, "rows[0][1]"), 3);
   assert.throws(() => asNumber("3", "rows[0][1]"), /^Error: rows\[0\]\[1\] is not a number$/);
@@ -106,6 +116,11 @@ test("a value taken out of a record is checked with the place that names it", ()
   assert.throws(
     () => asTextOrNumber(null, "rows[0][0]"),
     /^Error: rows\[0\]\[0\] is not a text or a number$/,
+  );
+  assert.throws(() => asTextOrNumber(Number.NaN, "x"), /^Error: x is not a text or a number$/);
+  assert.throws(
+    () => asTextOrNumber(Number.POSITIVE_INFINITY, "x"),
+    /^Error: x is not a text or a number$/,
   );
 });
 

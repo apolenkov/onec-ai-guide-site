@@ -17,10 +17,12 @@ export function asRecord(value: unknown, where: string): Dict {
   return value;
 }
 
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
+
 export function numberAt(record: Dict, key: string, where: string): number {
   const value = record[key];
-  if (typeof value !== "number" || !Number.isFinite(value))
-    throw new Error(`${where}: ${key} is not a number`);
+  if (!isFiniteNumber(value)) throw new Error(`${where}: ${key} is not a number`);
   return value;
 }
 
@@ -69,7 +71,7 @@ export function pointsAt(record: Dict, key: string, where: string): [number, num
   return listAt(record, key, where).map((item, index) => {
     const pair: unknown[] = Array.isArray(item) ? item : [];
     const [px, py] = pair;
-    if (typeof px !== "number" || typeof py !== "number")
+    if (pair.length !== 2 || !isFiniteNumber(px) || !isFiniteNumber(py))
       throw new Error(`${where}: ${key}[${String(index)}] is not a pair of numbers`);
     return [px, py];
   });
@@ -77,16 +79,15 @@ export function pointsAt(record: Dict, key: string, where: string): [number, num
 
 /** A number that is already taken out of the record, a list item for example. */
 export function asNumber(value: unknown, where: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value))
-    throw new Error(`${where} is not a number`);
+  if (!isFiniteNumber(value)) throw new Error(`${where} is not a number`);
   return value;
 }
 
 /** A text or a number, such as the label of a chart row. */
 export function asTextOrNumber(value: unknown, where: string): string | number {
-  if (typeof value !== "string" && typeof value !== "number")
-    throw new Error(`${where} is not a text or a number`);
-  return value;
+  if (typeof value === "string") return value;
+  if (isFiniteNumber(value)) return value;
+  throw new Error(`${where} is not a text or a number`);
 }
 
 /** Stops on a key the schema does not know, so a typo or a new field is not dropped silently. */
