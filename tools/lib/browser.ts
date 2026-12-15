@@ -1,0 +1,48 @@
+/**
+ * Browser code is written in TypeScript as `<name>.browser.ts`; pages load `<name>.js`.
+ * `npm run build:browser` writes each `.js` next to its source; the `.js` files are not kept in git.
+ * Builds that inline browser code call `toBrowserJs` themselves.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import ts from "typescript";
+
+export const BROWSER_SOURCE = /\.browser\.ts$/;
+
+/** Strips the types of one browser source; the result runs in the browser as a classic script. */
+export function toBrowserJs(source: string): string {
+  return ts.transpileModule(source, {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2024,
+      module: ts.ModuleKind.Preserve,
+      alwaysStrict: false,
+      removeComments: false,
+    },
+  }).outputText;
+}
+
+/** Output path of a browser source: `deck.browser.ts` → `deck.js`. */
+export function browserOutput(path: string): string {
+  return path.replace(BROWSER_SOURCE, ".js");
+}
+
+function main(): void {
+  const root = join(import.meta.dirname, "..");
+  const sources = execFileSync("git", ["ls-files", "-z"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\0")
+    .filter((path) => path.endsWith(".browser.ts"));
+  sources.forEach((path) => {
+    writeFileSync(
+      join(root, browserOutput(path)),
+      toBrowserJs(readFileSync(join(root, path), "utf8")),
+    );
+  });
+  console.log(`собрано файлов для браузера: ${String(sources.length)}`);
+}
+
+if (import.meta.main) main();
