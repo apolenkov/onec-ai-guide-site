@@ -1,4 +1,4 @@
-// The talk of the 1С deck: the text built for the voice from talk.md is the one the published video was voiced
+// The talk of the 1C deck: the text built for the voice from talk.md is the one the published video was voiced
 // from, it has no Latin letter or digit left, and every form of spoken-words.yaml is used.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

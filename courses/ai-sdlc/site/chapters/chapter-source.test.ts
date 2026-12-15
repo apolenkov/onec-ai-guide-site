@@ -12,7 +12,7 @@ import { joinChapter, readChapter } from "./chapter-source.ts";
 const projectRoot = path.resolve(import.meta.dirname, "..", "..");
 const fence = "```";
 
-// first: body of docs/c.md before "Продолжение главы"; copies: lines after the section links;
+// allow-cyrillic: quotes the heading the code searches. first: body of docs/c.md before "Продолжение главы"; copies: lines after the section links;
 // part: sections of docs/c-dalshe.md.
 function chapter({
   first,

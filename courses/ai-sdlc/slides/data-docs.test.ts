@@ -27,7 +27,7 @@ test("evidence.md: числа интегратора совпадают с data/
   });
 });
 
-  // В тексте рамки диапазоны через дефис, в данных — через тире.
+  // In the frame text ranges use a hyphen, in the data an en dash.
   const expected = fillData(
     [
       "длительность пилота ({{pilot.weeks}} недель)",
@@ -61,7 +61,7 @@ const MONTHS = [
   "декабря",
 ];
 
-/** "18.09.2026" -> "18 сентября 2026": the long Russian date the chapters write. */
+/** allow-cyrillic: shows the Russian date the function returns. "18.09.2026" -> "18 сентября 2026": the long Russian date the chapters write. */
 function russianDate(dayMonthYear: string): string {
   const [day = "", month = "", year = ""] = dayMonthYear.split(".");
   const name = MONTHS[Number(month) - 1];

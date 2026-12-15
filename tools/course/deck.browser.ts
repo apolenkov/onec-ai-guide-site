@@ -1,6 +1,6 @@
 // Browser code of the decks: arrows, click, F for full screen, the slide number in the address.
 // The page loads deck.js; the build writes it from this file (tools/course/deck.ts).
-// The footer of a slide shows "N из M" when #stage has the data-page-numbers attribute.
+// allow-cyrillic: quotes the Russian footer text the code builds. The footer of a slide shows "N из M" when #stage has the data-page-numbers attribute.
 // A link inside a slide keeps its own click and Enter; slides other than the current one are inert.
 // The current slide is the one marked "on": show marks it and writes its number in the address; the keys and the click read the mark.
 (() => {

@@ -1,13 +1,16 @@
-// A chapter close to the 20 000-byte file limit continues in files named by their topic
-// next to it, linked from the "Продолжение главы" section. The build joins them back into
-// the original text, so published pages and anchors do not change. The join drops only what serves readers of the
-// sources on GitHub: the chapter's closing "Продолжение главы" section (links to its
-// continuation and copies of the reference definitions the first file uses) and, in
-// each continuation, the "Начало главы" link and the title. Anything else in these
-// places stops the build, and so does a reference link of the first file that GitHub,
-// showing the file alone, would not resolve as the joined chapter does.
-// Inspect the joined text directly:
-//   npm run chapter:onec -- docs/<folder>/<chapter>.md
+/*
+ * allow-cyrillic: quotes the Russian chapter headings the code searches.
+ * A chapter close to the 20 000-byte file limit continues in files named by their topic
+ * next to it, linked from the "Продолжение главы" section. The build joins them back into
+ * the original text, so published pages and anchors do not change. The join drops only what serves readers of the
+ * sources on GitHub: the chapter's closing "Продолжение главы" section (links to its
+ * continuation and copies of the reference definitions the first file uses) and, in
+ * each continuation, the "Начало главы" link and the title. Anything else in these
+ * places stops the build, and so does a reference link of the first file that GitHub,
+ * showing the file alone, would not resolve as the joined chapter does.
+ * Inspect the joined text directly:
+ *   npm run chapter:onec -- docs/<folder>/<chapter>.md
+ */
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -27,7 +30,7 @@ export interface ChapterPart {
   text: string;
 }
 
-/** Where the "Продолжение главы" section starts; a chapter with continuation files must have it. */
+/** allow-cyrillic: quotes the heading literal the code searches. Where the "Продолжение главы" section starts; a chapter with continuation files must have it. */
 function sectionStart(source: string, text: string): number {
   const start = text.indexOf(continuationHeading);
   if (start < 0)
@@ -99,7 +102,7 @@ export function joinChapter(source: string, text: string, parts: readonly Chapte
   return joined;
 }
 
-/** The continuation files named by the links of the "Продолжение главы" section of `text`. */
+/** allow-cyrillic: quotes the heading literal the code searches. The continuation files named by the links of the "Продолжение главы" section of `text`. */
 function continuationTargets(source: string, text: string): string[] {
   const start = text.indexOf(continuationHeading);
   if (start < 0) return [];
