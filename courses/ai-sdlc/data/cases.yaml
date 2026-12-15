@@ -24,6 +24,7 @@ prism: # сторонний прогон PRISM
   tasks: 35
   napernikSolved: 31
   gigachatSolved: 19
+  algorithmicTasks: 15
   platformTasks: 20
 iteal: # часы в месяц в одной компании, январь и август 2026
   devStart: 491
