@@ -1,6 +1,8 @@
 // The step guide of practice.html: one step is shown at a time, the address and the links say which.
+const STEP_SELECTOR = "[data-step]";
+
 (() => {
-  const steps = Array.from(document.querySelectorAll<HTMLElement>("[data-step]"));
+  const steps = Array.from(document.querySelectorAll<HTMLElement>(STEP_SELECTOR));
   const navigation = document.querySelector<HTMLElement>(".guide-steps");
   const [firstStep] = steps;
   if (!firstStep || !navigation) return;
@@ -25,7 +27,7 @@
   const stepOf = (target: HTMLElement | null): HTMLElement => {
     const keepCurrentStep = inDownloads(target) || target === navigation;
     return (
-      target?.closest<HTMLElement>("[data-step]") ?? (keepCurrentStep ? visibleStep() : firstStep)
+      target?.closest<HTMLElement>(STEP_SELECTOR) ?? (keepCurrentStep ? visibleStep() : firstStep)
     );
   };
 
@@ -70,7 +72,7 @@
     const target = hashTarget(location.hash);
     showStep(target);
     if (!target) return;
-    if (target.closest("[data-step]") && target.matches("[data-step], h2")) {
+    if (target.closest(STEP_SELECTOR) && target.matches(`${STEP_SELECTOR}, h2`)) {
       focusHeading();
       navigation.scrollIntoView({ block: "start", behavior: "instant" });
     } else {
