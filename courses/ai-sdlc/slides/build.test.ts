@@ -1,12 +1,13 @@
 // Tests of the deck export cleanup: the Chrome profile and old slide pictures do not stay behind.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import * as nodeFs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test, { mock, type TestContext } from "node:test";
+import test, { type TestContext } from "node:test";
 
 import { isRecord } from "../../../tools/diagrams/shape.ts";
-import { printPdf, renderSlides } from "./build.ts";
+import { printPdf } from "./build.ts";
 
 function executable(path: string, body: string): string {
   nodeFs.writeFileSync(path, `#!/bin/sh\n${body}\n`);
@@ -51,14 +52,17 @@ test("renderSlides removes old slide pictures before cutting the new ones", (t) 
   nodeFs.mkdirSync(deck);
   nodeFs.writeFileSync(join(deck, "slide-09.png"), "stale");
   executable(join(bin, "pdftoppm"), 'for last in "$@"; do :; done\n: > "${last}-1.png"');
-  t.after(() => {
-    mock.restoreAll();
-  });
-  mock.property(process, "env", {
-    ...process.env,
-    PATH: `${bin}:${process.env.PATH ?? ""}`,
-  });
-  renderSlides(deck);
+  // A child process: on Linux a mocked process.env does not change where programs are looked up.
+  const module = JSON.stringify(new URL("build.ts", import.meta.url).href);
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `const { renderSlides } = await import(${module}); renderSlides(${JSON.stringify(deck)});`,
+    ],
+    { env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` }, stdio: "pipe" },
+  );
   assert.deepEqual(nodeFs.readdirSync(deck), ["slide-01.png"]);
 });
 
