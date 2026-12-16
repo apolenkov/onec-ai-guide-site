@@ -438,3 +438,22 @@ pre {
     max-height: none;
   }
 }
+
+@media (max-width: 560px) {
+  .lesson-content pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+
+  th,
+  td {
+    padding: 5px 4px;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+}
