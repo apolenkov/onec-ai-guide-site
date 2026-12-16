@@ -1,6 +1,6 @@
-[Начало главы](evidence.md)
-
 # Кейсы ИИ в 1С в России: продолжение
+
+[Начало главы](evidence.md)
 
 ## MCP: внутренний пилот и технический пример
 
@@ -72,7 +72,6 @@ MCP (Model Context Protocol) позволяет ИИ-помощнику обра
 
 Проверяли, к чему относится каждое число: отдельной задаче, тестовому набору, работе поиска, прогнозу или бизнесу заказчика. Порядок работы и пример с адресом доставки подготовлены для этого комплекта. Перед выпуском команда воспроизводит проверки на своей версии платформы и конфигурации.
 
-[dns]: https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/
 [magnit]: https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4
 [mcp]: https://infostart.ru/journal/news/mir-1s/infostart-mcp-proverili-na-realnykh-zadachakh-1s-pervye-rezultaty-pilota_2819038/
 [b24]: https://infostart.ru/journal/news/mir-1s/ot-base64-do-bom-opyt-razrabotki-integratsii-1s-s-bitriks24-s-infostart-mcp_2826881/
