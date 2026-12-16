@@ -28,12 +28,23 @@ test("the course build writes the pages, resources and both deck scripts", (t) =
     assert.equal(existsSync(join(dir, name)), true, name);
   }
   checkCoursePages(dir);
+  checkDeckAssets(dir);
   const deck = readFileSync(join(dir, "deck.js"), "utf8");
   const notes = readFileSync(join(dir, "notes.js"), "utf8");
   assert.match(deck, /querySelectorAll/);
   assert.doesNotMatch(deck, /declare const sources/u);
   assert.match(notes, /slideNotes/);
 });
+
+function checkDeckAssets(dir: string): void {
+  for (const name of ["index.html", "deck.css"]) {
+    assert.equal(
+      readFileSync(join(dir, name), "utf8"),
+      readFileSync(join(import.meta.dirname, name), "utf8"),
+      name,
+    );
+  }
+}
 
 function checkCoursePages(dir: string): void {
   const read = (name: string) => readFileSync(join(dir, name), "utf8");
