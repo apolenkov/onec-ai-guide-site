@@ -1,4 +1,4 @@
-// Runs external programs (media tools, Chrome, draw.io): UTF-8 locale, timeout with SIGKILL of the own process group
+// Runs external programs (media tools, Chrome, draw.io): UTF-8 locale, SIGKILL after a timeout
 // and one logged retry after a timeout.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
@@ -32,19 +32,6 @@ export interface RetryOptions {
 
 export type AttemptResult<T> = { ok: true; value: T } | { ok: false; failure: CommandFailure };
 
-/** Signals the own process group of a positive pid; ESRCH means the group is already gone. */
-export function killProcessGroup(
-  pid: number | undefined,
-  signal: NodeJS.Signals = "SIGKILL",
-): void {
-  if (pid === undefined || pid <= 0) return;
-  try {
-    process.kill(-pid, signal);
-  } catch (error: unknown) {
-    if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
-  }
-}
-
 /** Runs one external command with a timeout; returns a failure instead of throwing. */
 export function runCommandAttempt(job: CommandAttempt): CommandFailure | undefined {
   const options = {
@@ -53,10 +40,8 @@ export function runCommandAttempt(job: CommandAttempt): CommandFailure | undefin
     env: job.env,
     timeout: job.timeoutMs,
     killSignal: "SIGKILL" as const,
-    detached: process.platform !== "win32",
   };
   const result = spawnSync(job.command, job.args, options);
-  killProcessGroup(result.pid);
   if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") {
     return { timedOut: true, message: `${job.step} timed out after ${String(job.timeoutMs)} ms` };
   }
