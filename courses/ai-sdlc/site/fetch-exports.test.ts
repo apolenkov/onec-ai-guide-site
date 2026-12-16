@@ -202,7 +202,11 @@ test("the built site has no docx or pptx and every download link exists", (t) =>
   assert.ok(paths.some((file) => file.endsWith("training/briefing.pdf")));
   const briefing = fs.readFileSync(join(output, "training/briefing.html"), "utf8");
   assert.match(briefing, /href="\.\.\/index\.html#library-files">← К карте курса/u);
-  assert.match(briefing, /href="\.\.\/practice\.html">Следующий шаг: практика/u);
+  assert.match(
+    briefing,
+    /<header class="deck-header">[\s\S]*?href="\.\.\/practice\.html">Следующий шаг: практика/u,
+  );
+  assert.ok(paths.some((file) => file.endsWith("/practice.html")));
   assert.deepEqual(
     paths.filter((file) => /\.(?:docx|pptx)$/iu.test(file)),
     [],

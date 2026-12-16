@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
-import { chapterOf, topics } from "./build-config.ts";
+import { chapterOf, chapterOrder, topics } from "./build-config.ts";
 
 type PageOf = (output: string) => string;
 
@@ -115,34 +115,126 @@ test("the course map has exactly one transition to every chapter of the library"
   }
 });
 
-test("every built page has a next step", async () => {
+interface PageLink {
+  href: string;
+  text: string;
+}
+
+function linksInBlock(html: string, block: RegExp): PageLink[] {
+  const content = block.exec(html)?.[1] ?? "";
+  return [...content.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a\s*>/gu)].map(
+    (match) => ({
+      href: match[1] ?? "",
+      text: (match[2] ?? "")
+        .replace(/<[^>]+>/gu, "")
+        .replace(/\s+/gu, " ")
+        .trim(),
+    }),
+  );
+}
+
+function chapterNextLinks(html: string): PageLink[] {
+  const continuation = linksInBlock(html, /<p class="chapter-continue">([\s\S]*?)<\/p>/u);
+  if (continuation.length > 0) return continuation;
+  return linksInBlock(html, /<details class="topic-neighbors" open>([\s\S]*?)<\/details>/u).filter(
+    (link) => /Следующая глава|Следующий шаг/u.test(link.text),
+  );
+}
+
+function coursePageOf(output: string, href: string): string | undefined {
+  const target = new URL(href, `file:///course/${output}`);
+  if (!target.pathname.startsWith("/course/")) return undefined;
+  return decodeURIComponent(target.pathname.slice("/course/".length));
+}
+
+function nextLinksForPage(output: string, html: string, special: Map<string, RegExp>): PageLink[] {
+  const block = special.get(output);
+  return block === undefined ? chapterNextLinks(html) : linksInBlock(html, block);
+}
+
+test("every built page has a real next step link inside its block", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const firstSource = chapterOrder[0];
+  assert.ok(firstSource);
+  const [, firstChapter] = chapterOf(firstSource);
   const special = new Map<string, RegExp>([
-    ["index.html", /class="hero-link" href="journey\.html"/u],
-    ["journey.html", /class="stage-nav"[\s\S]*href="#design"/u],
-    ["practice.html", /class="guide-steps"[\s\S]*href="#choice"/u],
+    ["index.html", /<div class="hero-actions">([\s\S]*?)<\/div>/u],
+    ["journey.html", /<p class="atlas-next">([\s\S]*?)<\/p>/u],
+    ["practice.html", /<p class="guide-next">([\s\S]*?)<\/p>/u],
   ]);
-  const chapterNext = [
-    /class="chapter-continue"[\s\S]*href="/u,
-    /<details class="topic-neighbors" open>[\s\S]*?(?:Следующая глава|Следующий шаг)/u,
-  ];
+  const expectedTargets = new Map<string, string>([
+    ["index.html", "journey.html"],
+    ["journey.html", "practice.html"],
+    ["practice.html", firstChapter],
+  ]);
+  const pageOutputs = new Set(pages.map(({ output }) => output));
   for (const { output, html } of pages) {
-    const pattern = special.get(output);
-    assert.ok(pattern ? pattern.test(html) : chapterNext.some((item) => item.test(html)), output);
+    const links = nextLinksForPage(output, html, special);
+    assert.equal(links.length, 1, `${output}: expected one next step link in its block`);
+    const link = links[0];
+    assert.ok(link, output);
+    const target = coursePageOf(output, link.href);
+    assert.ok(target !== undefined && pageOutputs.has(target), `${output} -> ${link.href}`);
+    assert.notEqual(target, output, output);
+    assert.equal(expectedTargets.get(output) ?? target, target, output);
   }
 });
 
+const UNDERLINE = /text-decoration\s*:\s*underline/su;
+const NAV_LINK_CHECKS: readonly [file: string, selector: string][] = [
+  ["overview.css", "a"],
+  ["overview.css", ".overview-header nav a"],
+  ["overview.css", ".process-group li a"],
+  ["atlas.css", ".atlas a"],
+  ["atlas.css", ".atlas-brand"],
+  ["atlas.css", ".phase-group a"],
+  ["atlas.css", ".stage-next"],
+  ["map.css", ".map-page .course-map-link"],
+  ["map.css", ".guide-steps a"],
+  ["map.css", ".guide-next a"],
+  ["site.css", "a"],
+  ["site.css", ".brand"],
+  ["site.css", "body.chapter .chapter-return-link"],
+  ["site.css", "body.chapter .topic-neighbors a"],
+  ["site.css", "body.chapter .chapter-start a"],
+  ["site.css", "body.chapter .chapter-continue a"],
+  ["site.css", "body.chapter .part-navigation a"],
+  ["briefing.css", "a"],
+];
+
+async function readNavigationStyles(): Promise<{ name: string; text: string }[]> {
+  const stylesDir = path.join(import.meta.dirname, "styles");
+  const styleNames = (await fs.readdir(stylesDir)).filter((name) => name.endsWith(".css"));
+  const siteStyles = await Promise.all(
+    styleNames.map(async (name) => ({
+      name,
+      text: await fs.readFile(path.join(stylesDir, name), "utf8"),
+    })),
+  );
+  const briefing = {
+    name: "briefing.css",
+    text: await fs.readFile(
+      path.resolve(import.meta.dirname, "../slides/training/briefing.css"),
+      "utf8",
+    ),
+  };
+  return [...siteStyles, briefing];
+}
+
+function hasUnderlinedSelector(css: string, selector: string): boolean {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  return new RegExp(`(?:^|\\n)${escaped}\\s*\\{[^}]*${UNDERLINE.source}`, "su").test(css);
+}
+
 test("navigation links are visibly links without hover", async () => {
-  const readStyle = (name: string) =>
-    fs.readFile(path.join(import.meta.dirname, "styles", name), "utf8");
-  const [atlas, map, site] = await Promise.all([
-    readStyle("atlas.css"),
-    readStyle("map.css"),
-    readStyle("site.css"),
-  ]);
-  assert.match(atlas, /\.phase-group a \{[^}]*text-decoration: underline/su);
-  assert.match(map, /\.guide-steps a \{[^}]*text-decoration: underline/su);
-  assert.match(site, /body\.chapter \.topic-neighbors a \{[^}]*text-decoration: underline/su);
+  const styles = await readNavigationStyles();
+  for (const { name, text } of styles) {
+    assert.doesNotMatch(text, /text-decoration\s*:\s*none/iu, name);
+  }
+  for (const [file, selector] of NAV_LINK_CHECKS) {
+    const css = styles.find((item) => item.name === file)?.text ?? "";
+    assert.equal(hasUnderlinedSelector(css, selector), true, `${file}: ${selector}`);
+  }
 });
 
 function internalHtmlTargets(html: string): string[] {
