@@ -18,8 +18,11 @@ const DEVTOOLS_PATTERN = /DevTools listening on (ws:\/\/\S+)/u;
 const PROFILE_PREFIX = "check-site-chrome-";
 const LAUNCH_TIMEOUT_MS = 15_000;
 const STOP_TIMEOUT_MS = 3_000;
+const STOP_KILL_WAIT_MS = 1_000;
+const STOP_POLL_MS = 20;
 const DEFAULT_EVENT_TIMEOUT_MS = 15_000;
 const BLOCKED_URLS = ["http://*", "https://*"];
+const GUARD_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 export interface ChromeOptions {
   chrome?: string;
@@ -287,28 +290,94 @@ async function enableDomains(client: CdpClient): Promise<void> {
   await client.send("Network.setBlockedURLs", { urls: BLOCKED_URLS });
 }
 
-function stopChild(child: ChildProcess): Promise<void> {
-  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      killProcessGroup(child.pid, "SIGKILL");
-    }, STOP_TIMEOUT_MS);
-    child.once("exit", () => {
-      clearTimeout(timer);
-      resolve();
-    });
-    killProcessGroup(child.pid, "SIGTERM");
+    setTimeout(resolve, ms);
   });
 }
 
-async function closeSession(
-  client: CdpClient,
-  child: ChildProcess,
-  profile: string,
-): Promise<void> {
+function groupAlive(pid: number): boolean {
+  if (pid <= 0) return false;
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitGroupGone(pid: number, deadline: number): Promise<void> {
+  while (groupAlive(pid) && Date.now() < deadline) await wait(STOP_POLL_MS);
+}
+
+async function waitChildExit(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  await new Promise<void>((resolve) => {
+    child.once("exit", () => {
+      resolve();
+    });
+  });
+}
+
+async function stopChild(child: ChildProcess): Promise<void> {
+  const pid = child.pid;
+  if (pid === undefined || pid <= 0) return;
+  killProcessGroup(pid, "SIGTERM");
+  await waitGroupGone(pid, Date.now() + STOP_TIMEOUT_MS);
+  if (groupAlive(pid)) killProcessGroup(pid, "SIGKILL");
+  await waitGroupGone(pid, Date.now() + STOP_KILL_WAIT_MS);
+  await waitChildExit(child);
+}
+
+interface ChromeGuard {
+  dispose(): void;
+}
+
+/** Removes this Chrome process group on exit or a fatal signal; signals are re-raised after cleanup. */
+function guardChrome(child: ChildProcess, profile: string): ChromeGuard {
+  let active = true;
+  const cleanup = (): void => {
+    if (!active) return;
+    active = false;
+    killProcessGroup(child.pid);
+    rmSync(profile, { recursive: true, force: true });
+  };
+  const onExit = (): void => {
+    cleanup();
+  };
+  const signalHandlers: { signal: NodeJS.Signals; handler: () => void }[] = [];
+  const dispose = (): void => {
+    active = false;
+    process.removeListener("exit", onExit);
+    for (const { signal, handler } of signalHandlers) process.removeListener(signal, handler);
+  };
+  for (const signal of GUARD_SIGNALS) {
+    const handler = (): void => {
+      cleanup();
+      dispose();
+      process.kill(process.pid, signal);
+    };
+    signalHandlers.push({ signal, handler });
+    process.on(signal, handler);
+  }
+  process.on("exit", onExit);
+  return { dispose };
+}
+
+interface OwnedChrome {
+  child: ChildProcess;
+  profile: string;
+  guard: ChromeGuard;
+}
+
+async function closeSession(client: CdpClient, owned: OwnedChrome): Promise<void> {
   client.close();
-  await stopChild(child);
-  rmSync(profile, { recursive: true, force: true });
+  try {
+    await stopChild(owned.child);
+  } finally {
+    rmSync(owned.profile, { recursive: true, force: true });
+    owned.guard.dispose();
+  }
 }
 
 async function launchOnce(chrome: string, profile: string): Promise<ChromeSession> {
@@ -316,6 +385,7 @@ async function launchOnce(chrome: string, profile: string): Promise<ChromeSessio
     stdio: ["ignore", "ignore", "pipe"],
     detached: process.platform !== "win32",
   });
+  const owned: OwnedChrome = { child, profile, guard: guardChrome(child, profile) };
   try {
     const browserUrl = new URL(await waitDevTools(child));
     const socketUrl = await pageWebSocket(browserUrl.host);
@@ -323,9 +393,10 @@ async function launchOnce(chrome: string, profile: string): Promise<ChromeSessio
     await enableDomains(client);
     return {
       client,
-      close: () => closeSession(client, child, profile),
+      close: () => closeSession(client, owned),
     };
   } catch (error: unknown) {
+    owned.guard.dispose();
     killProcessGroup(child.pid);
     rmSync(profile, { recursive: true, force: true });
     throw error;

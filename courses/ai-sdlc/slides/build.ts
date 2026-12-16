@@ -35,6 +35,7 @@ import {
   type AttemptResult,
   runCommandAttempt,
   runWithRetry,
+  validatePdf,
   workDirectory,
 } from "../../../tools/lib/media.ts";
 import { fillData } from "./data-tokens.ts";
@@ -42,7 +43,6 @@ import { fillData } from "./data-tokens.ts";
 const SITE = "https://apolenkov.github.io/onec-ai-guide-site/";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const CHROME_TIMEOUT_MS = 30_000;
-const PDF_HEADER = "%PDF-";
 
 /** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
@@ -156,8 +156,7 @@ function pdfAttempt(job: PdfAttemptJob): AttemptResult<void> {
       step: "Chrome print deck.pdf",
     });
     if (failure !== undefined) return { ok: false, failure };
-    if (!existsSync(output) || !readFileSync(output, "latin1").startsWith(PDF_HEADER))
-      throw new Error("Chrome did not write deck.pdf");
+    validatePdf(output, "Chrome did not write deck.pdf", { pages: true });
     renameSync(output, join(job.deckDir, "deck.pdf"));
     return { ok: true, value: undefined };
   });

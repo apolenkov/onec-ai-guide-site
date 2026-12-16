@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 
+import { twoPages } from "../../../tools/build/check/pdf-fixture.ts";
 import { isRecord } from "../../../tools/diagrams/shape.ts";
 import { printPdf } from "./build.ts";
 
@@ -29,9 +30,13 @@ test("printPdf removes its temporary Chrome profile on success and failure", (t)
   const deck = join(root, "deck");
   nodeFs.mkdirSync(profiles);
   nodeFs.mkdirSync(deck);
+  const valid = join(root, "valid.pdf");
+  nodeFs.writeFileSync(valid, twoPages("BT /F 24 Tf 72 720 Td (New) Tj ET"));
   const chrome = executable(
     join(root, "chrome"),
-    'for a in "$@"; do case "$a" in --print-to-pdf=*) printf \'%s\\n\' \'%PDF-1.4\' > "${a#--print-to-pdf=}";; esac; done',
+    'for a in "$@"; do case "$a" in --print-to-pdf=*) cat ' +
+      JSON.stringify(valid) +
+      ' > "${a#--print-to-pdf=}";; esac; done',
   );
   printPdf({ deckDir: deck, page: join(deck, "index.html"), chrome, tempRoot: profiles });
   assert.deepEqual(nodeFs.readdirSync(profiles), []);
@@ -44,6 +49,29 @@ test("printPdf removes its temporary Chrome profile on success and failure", (t)
       tempRoot: profiles,
     });
   });
+  assert.deepEqual(nodeFs.readdirSync(profiles), []);
+});
+
+test("printPdf rejects a 19-byte truncated PDF at code 0 and keeps the old deck.pdf", (t) => {
+  const root = tempRoot(t, "deck-short-");
+  const profiles = join(root, "profiles");
+  const deck = join(root, "deck");
+  nodeFs.mkdirSync(profiles);
+  nodeFs.mkdirSync(deck);
+  const old = twoPages("BT /F 24 Tf 72 720 Td (Old) Tj ET");
+  nodeFs.writeFileSync(join(deck, "deck.pdf"), old);
+  const short = join(root, "short.pdf");
+  nodeFs.writeFileSync(short, "%PDF-1.7\nTRUNCATED\n");
+  const chrome = executable(
+    join(root, "chrome-short"),
+    'for a in "$@"; do case "$a" in --print-to-pdf=*) cat ' +
+      JSON.stringify(short) +
+      ' > "${a#--print-to-pdf=}";; esac; done',
+  );
+  assert.throws(() => {
+    printPdf({ deckDir: deck, page: join(deck, "index.html"), chrome, tempRoot: profiles });
+  }, /Chrome did not write deck\.pdf/u);
+  assert.equal(nodeFs.readFileSync(join(deck, "deck.pdf"), "utf8"), old);
   assert.deepEqual(nodeFs.readdirSync(profiles), []);
 });
 

@@ -1,12 +1,16 @@
 // Runs external programs (media tools, Chrome, draw.io): UTF-8 locale, timeout with SIGKILL of the own process group
 // and one logged retry after a timeout.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
-const DEFAULT_RETRIES = 1;
+const MAX_RETRIES = 1;
 const DRAWIO_TIMEOUT_MS = 120_000;
 const DRAWIO_KEYCHAIN_FLAG = "--use-mock-keychain";
+const PDF_HEADER = "%PDF-";
+const PDF_EOF = "%%EOF";
+const PDF_TAIL_BYTES = 1024;
+const PDF_PAGES_LINE = /^Pages:\s+(\d+)/mu;
 
 export interface CommandFailure {
   timedOut: boolean;
@@ -24,29 +28,20 @@ export interface CommandAttempt {
 
 export interface RetryOptions {
   log?: ((line: string) => void) | undefined;
-  retries?: number | undefined;
 }
 
 export type AttemptResult<T> = { ok: true; value: T } | { ok: false; failure: CommandFailure };
 
-/** Stops `pid` and its process group; a missing process is not an error. */
+/** Signals the own process group of a positive pid; ESRCH means the group is already gone. */
 export function killProcessGroup(
   pid: number | undefined,
   signal: NodeJS.Signals = "SIGKILL",
 ): void {
-  if (pid === undefined) return;
-  if (process.platform !== "win32") {
-    try {
-      process.kill(-pid, signal);
-      return;
-    } catch {
-      // Fall through to the direct process.
-    }
-  }
+  if (pid === undefined || pid <= 0) return;
   try {
-    process.kill(pid, signal);
-  } catch {
-    // The process is already gone.
+    process.kill(-pid, signal);
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
   }
 }
 
@@ -61,8 +56,8 @@ export function runCommandAttempt(job: CommandAttempt): CommandFailure | undefin
     detached: process.platform !== "win32",
   };
   const result = spawnSync(job.command, job.args, options);
+  killProcessGroup(result.pid);
   if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") {
-    killProcessGroup(result.pid);
     return { timedOut: true, message: `${job.step} timed out after ${String(job.timeoutMs)} ms` };
   }
   if (result.error !== undefined) {
@@ -99,14 +94,40 @@ export function workDirectory<T>(parent: string, prefix: string, run: (directory
 
 /** Runs `attempt` until it succeeds; retries only a timeout, at most once and with an output line. */
 export function runWithRetry<T>(options: RetryOptions, attempt: () => AttemptResult<T>): T {
-  const retries = options.retries ?? DEFAULT_RETRIES;
   const log = commandLogger(options.log);
   for (let index = 0; ; index += 1) {
     const outcome = attempt();
     if (outcome.ok) return outcome.value;
     const failure = outcome.failure;
-    if (!failure.timedOut || index >= retries) throw new Error(failure.message);
-    log(`${failure.message}; retry ${String(index + 1)} of ${String(retries)}`);
+    if (!failure.timedOut || index >= MAX_RETRIES) throw new Error(failure.message);
+    log(`${failure.message}; retry ${String(index + 1)} of ${String(MAX_RETRIES)}`);
+  }
+}
+
+export interface PdfCheck {
+  env?: NodeJS.ProcessEnv | undefined;
+  pages?: boolean | undefined;
+}
+
+function pdfPageCount(file: string, env: NodeJS.ProcessEnv | undefined): number {
+  const info = spawnSync("pdfinfo", [file], {
+    encoding: "utf8",
+    env,
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  const pages = Number(PDF_PAGES_LINE.exec(info.stdout)?.[1]);
+  return Number.isFinite(pages) ? pages : 0;
+}
+
+/** The one PDF check: header, %%EOF in the last 1024 bytes and, where needed, at least one pdfinfo page. */
+export function validatePdf(file: string, message: string, check: PdfCheck = {}): void {
+  if (!existsSync(file)) throw new Error(message);
+  const data = readFileSync(file, "latin1");
+  if (!data.startsWith(PDF_HEADER) || !data.slice(-PDF_TAIL_BYTES).includes(PDF_EOF)) {
+    throw new Error(message);
+  }
+  if (check.pages === true && pdfPageCount(file, check.env) < 1) {
+    throw new Error(`pdfinfo reports no pages in ${basename(file)}`);
   }
 }
 

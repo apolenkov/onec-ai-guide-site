@@ -54,6 +54,7 @@ const sample = resolve(cache, "voice/female-ref.wav");
 const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const CHROME_TIMEOUT_MS = 30_000;
+const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a", "hex");
 
 const SPEECH_TAIL_SECONDS = 0.6;
 const FRAMES_PER_SECOND = 25;
@@ -149,7 +150,7 @@ interface CaptureJob {
   url: string;
 }
 
-function captureSlide(job: CaptureJob): AttemptResult<void> {
+export function captureSlide(job: CaptureJob): AttemptResult<void> {
   return workDirectory(job.workDir, "slide-capture-", (attempt) => {
     const slide = join(attempt, "slide.png");
     const failure = runCommandAttempt({
@@ -161,7 +162,10 @@ function captureSlide(job: CaptureJob): AttemptResult<void> {
       step: `Chrome screenshot ${basename(job.target)}`,
     });
     if (failure !== undefined) return { ok: false, failure };
-    if (!existsSync(slide)) throw new Error(`Chrome did not write ${basename(job.target)}`);
+    const data = existsSync(slide) ? readFileSync(slide) : Buffer.alloc(0);
+    if (data.length === 0 || !data.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
+      throw new Error(`Chrome did not write a PNG: ${basename(job.target)}`);
+    }
     renameSync(slide, job.target);
     return { ok: true, value: undefined };
   });
