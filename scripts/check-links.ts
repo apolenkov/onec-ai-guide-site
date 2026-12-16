@@ -237,6 +237,11 @@ async function checkFragment(input: TargetCheck): Promise<string | null> {
   return targets.has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
 }
 
+// A Markdown link on GitHub shows a directory's README.md; a link to the published site opens its index.html.
+function opensReadmeOnGitHub(file: string, raw: string): boolean {
+  return file.endsWith(MARKDOWN) && !raw.startsWith(SITE_URL);
+}
+
 async function checkLink(context: LinkContext, file: string, raw: string): Promise<string | null> {
   const repositoryPrefix = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
   if (repositoryPrefix !== undefined) {
@@ -249,7 +254,7 @@ async function checkLink(context: LinkContext, file: string, raw: string): Promi
   const fragment = decode(url.hash.slice(1));
   if (pathname === null || fragment === null) return "malformed percent-encoding";
   const targetPath = pathname.slice(1) || INDEX_FILE;
-  const target = await existingFile(context.root, targetPath, file.endsWith(MARKDOWN));
+  const target = await existingFile(context.root, targetPath, opensReadmeOnGitHub(file, raw));
   if (target === null) return `missing file ${targetPath}`;
   if (fragment === "" || !TARGET_EXTENSION.test(target)) return null;
   return checkFragment({ context, target, url, fragment });

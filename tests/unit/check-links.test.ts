@@ -146,6 +146,30 @@ test("a Markdown directory link uses README.md when index.html also exists", asy
   assert.deepEqual((await checkLinks(root)).errors, []);
 });
 
+test("a Markdown link to the published site opens index.html, not README.md", async () => {
+  const root = await siteWith({
+    "docs/README.md": "# Docs\n## Readme section",
+    "docs/index.html": page('<h2 id="page-section">Page</h2>'),
+    "README.md": [
+      `[page](${SITE_URL}docs/#page-section)`,
+      `[readme](${SITE_URL}docs/#readme-section)`,
+    ].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, [
+    `README.md:2 ${SITE_URL}docs/#readme-section\n  missing fragment #readme-section in docs/index.html`,
+  ]);
+});
+
+test("a Markdown link to the published site fails for a directory with only README.md", async () => {
+  const root = await siteWith({
+    "onlymd/README.md": "# Only markdown",
+    "README.md": `[onlymd](${SITE_URL}onlymd/)`,
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, [`README.md:1 ${SITE_URL}onlymd/\n  missing file onlymd/`]);
+});
+
 test("Markdown links are checked, code examples are not", async () => {
   const readme = [
     "# Readme",
