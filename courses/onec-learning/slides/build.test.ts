@@ -1,4 +1,4 @@
-// Tests of build.ts: the deck output has the page, stylesheet and compiled browser scripts.
+// Tests of build.ts: the offline route, legacy slides and compiled deck scripts.
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,21 +7,52 @@ import test from "node:test";
 
 import { buildLearningDeck, parseOutput } from "./build.ts";
 
-test("the deck build writes the page, stylesheet and both scripts", (t) => {
+test("the course build writes the pages, resources and both deck scripts", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "onec-learning-build-"));
   t.after(() => {
     rmSync(dir, { recursive: true, force: true });
   });
   buildLearningDeck(dir);
-  for (const name of ["index.html", "deck.css", "deck.js", "notes.js"]) {
+  for (const name of [
+    "index.html",
+    "setup.html",
+    "lab.html",
+    "audit.html",
+    "audit.md",
+    "course.css",
+    "primer.html",
+    "deck.css",
+    "deck.js",
+    "notes.js",
+  ]) {
     assert.equal(existsSync(join(dir, name)), true, name);
   }
+  checkCoursePages(dir);
   const deck = readFileSync(join(dir, "deck.js"), "utf8");
   const notes = readFileSync(join(dir, "notes.js"), "utf8");
   assert.match(deck, /querySelectorAll/);
   assert.doesNotMatch(deck, /declare const sources/u);
   assert.match(notes, /slideNotes/);
 });
+
+function checkCoursePages(dir: string): void {
+  const read = (name: string) => readFileSync(join(dir, name), "utf8");
+  const pages = ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"];
+  for (const name of pages) {
+    const html = read(name);
+    const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu)].map((match) => match[1]);
+    assert.equal(new Set(hrefs).size, hrefs.length, name);
+    if (name !== "index.html") assert.ok(hrefs.includes("index.html"), name);
+  }
+  const map = read("index.html");
+  const primer = read("primer.html");
+  for (let slide = 1; slide <= 12; slide += 1) {
+    const id = `s${String(slide)}`;
+    assert.ok(map.includes(`id="${id}"`) && map.includes(`href="primer.html#${id}"`));
+    assert.ok(primer.includes(`id="${id}"`));
+  }
+  assert.match(read("audit.html"), /href="audit\.md" download/u);
+}
 
 test("the output directory comes from --result or the first positional argument", () => {
   assert.equal(parseOutput(["--result", "/tmp/a"]), "/tmp/a");
