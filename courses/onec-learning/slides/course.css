@@ -63,6 +63,12 @@ h2 {
   font-size: clamp(1.0625rem, 2vw, 1.35rem);
 }
 
+.map-note {
+  max-width: 55ch;
+  margin-block-start: 0.8rem;
+  color: var(--muted);
+}
+
 .course-map,
 .lesson,
 .path-bar > div {
@@ -323,14 +329,21 @@ h2 {
 }
 
 .scope-box,
-.source-date {
+.source-date,
+.author-note {
   color: var(--muted);
 }
 
-.scope-box {
+.scope-box,
+.result-note {
   padding: 12px 15px;
   border-inline-start: 3px solid var(--accent);
   background: var(--ground);
+}
+
+.lesson-content pre.scheme {
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 details {
@@ -376,6 +389,8 @@ td {
   border-block-end: 1px solid var(--line);
   text-align: start;
   vertical-align: top;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 th {
@@ -395,7 +410,9 @@ code {
 pre {
   padding: 12px;
   background: var(--ground);
+  overflow-x: auto;
   overflow-wrap: normal;
+  white-space: pre;
 }
 
 .next-step {
@@ -423,5 +440,22 @@ pre {
   .outline {
     position: static;
     max-height: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .lesson-content pre.scheme {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+
+  th,
+  td {
+    padding: 5px 4px;
   }
 }
