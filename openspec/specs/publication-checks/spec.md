@@ -8,7 +8,7 @@ Gate every change to the published guide: internal links and fragments resolve, 
 
 ### Requirement: Every change is checked before publication
 
-Every pull request and every push to `main` SHALL run script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL fail the run.
+Every pull request and every manual dispatch of CI SHALL run script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL fail the run.
 
 #### Scenario: A change breaks an internal anchor
 
@@ -38,7 +38,7 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 #### Scenario: An external source stops answering
 
 - **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
-- **THEN** the weekly link run fails and names the file and the link, and pull requests are not blocked.
+- **THEN** the manual link run fails and names the file and the link, and pull requests are not blocked.
 
 ### Requirement: The current PDFs can be reprinted
 

@@ -2,8 +2,6 @@
 
 _A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english)._
 
-[![CI](https://github.com/apolenkov/onec-ai-guide-site/actions/workflows/ci.yml/badge.svg)](https://github.com/apolenkov/onec-ai-guide-site/actions/workflows/ci.yml)
-
 Открытое руководство для команд 1С: где ИИ помогает на пути задачи от заявки до сопровождения, как выбрать инструмент при ограничениях на данные и как проверить результат. Темы: 1С:Напарник, EDT и Конфигуратор, хранилище и Git, BSL Language Server, YAxUnit и Vanessa Automation, выпуск и восстановление базы, метрики.
 
 **Сайт:** [https://apolenkov.github.io/onec-ai-guide-site/](https://apolenkov.github.io/onec-ai-guide-site/)
@@ -92,7 +90,7 @@ openspec/                                   требования к издани
 Решения записаны в `design.md` архивных OpenSpec changes:
 
 - [заказ с пустым адресом](openspec/changes/archive/2026-12-06-align-order-warning-only/design.md): 1С показывает предупреждение и проводит заказ без подтверждения, функция решения не принимает флаг подтверждения;
-- [проверки публикации](openspec/changes/archive/2026-12-06-add-publication-checks/design.md): внутренние ссылки блокируют PR, внешние проверяет `lychee` раз в неделю и перед выпуском, чтобы сбой чужого сайта не останавливал PR;
+- [проверки публикации](openspec/changes/archive/2026-12-06-add-publication-checks/design.md): внутренние ссылки блокируют PR, внешние проверяет `lychee` по ручному запуску (`gh workflow run links.yml`) и перед выпуском, чтобы сбой чужого сайта не останавливал PR;
 - [правило заказа на языке 1С](openspec/changes/archive/2026-12-06-add-onec-order-rule/design.md): тест идет на OneScript без платформы 1С, выпуск закреплен и проверяется по SHA-256.
 
 Границы проверок: OneScript и BSL Language Server проверяют функцию решения и код 1С, но не запускают форму документа и не доказывают проведение заказа на платформе 1С.
