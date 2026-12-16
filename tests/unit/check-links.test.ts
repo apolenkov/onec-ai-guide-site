@@ -1,15 +1,19 @@
+// Tests the internal link and anchor checker against synthetic site trees.
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { checkLinks } from "../../scripts/check-links.ts";
-import { REPOSITORY_URL, SITE_URL, listFiles, toPosix } from "../../scripts/lib/site.ts";
 
-const roots = [];
+import { checkLinks } from "../../scripts/check-links.ts";
+import { listFiles, REPOSITORY_URL, SITE_URL, toPosix } from "../../scripts/lib/site.ts";
+
+type SiteFiles = Readonly<Record<string, string>>;
+
+const roots: string[] = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
 
-async function siteWith(files) {
+async function siteWith(files: SiteFiles): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "check-links-"));
   roots.push(root);
   for (const [name, text] of Object.entries(files)) {
@@ -19,12 +23,21 @@ async function siteWith(files) {
   return root;
 }
 
-const page = (body) => `<!doctype html><html lang="ru"><head><title>t</title></head><body>\n${body}\n</body></html>`;
-const target = page('<h2 id="rules">Rules</h2><a name="old-anchor"></a><meta name="viewport"><input name="address">');
+const page = (body: string): string =>
+  `<!doctype html><html lang="ru"><head><title>t</title></head><body>\n${body}\n</body></html>`;
+const target = page(
+  '<h2 id="rules">Rules</h2><a name="old-anchor"></a><meta name="viewport"><input name="address">',
+);
 
-async function errorsFor(link) {
+async function errorsFor(link: string): Promise<string[]> {
   const root = await siteWith({ "docs/target.html": target, "index.html": page(link) });
   return (await checkLinks(root)).errors;
+}
+
+async function singleError(link: string): Promise<string> {
+  const [error] = await errorsFor(link);
+  assert.ok(error);
+  return error;
 }
 
 test("a link to an existing file and id passes", async () => {
@@ -35,20 +48,28 @@ test("an <a name> anchor is a valid fragment", async () => {
   assert.deepEqual(await errorsFor('<a href="docs/target.html#old-anchor">ok</a>'), []);
 });
 
-for (const [name, fragment] of [["<meta name>", "viewport"], ["<input name>", "address"]]) {
+const NON_FRAGMENT_ATTRIBUTES = [
+  ["<meta name>", "viewport"],
+  ["<input name>", "address"],
+] as const;
+
+for (const [name, fragment] of NON_FRAGMENT_ATTRIBUTES) {
   test(`${name} is not a fragment target`, async () => {
-    const [error] = await errorsFor(`<a href="docs/target.html#${fragment}">x</a>`);
-    assert.match(error, new RegExp(`^index\\.html:2 .*\\n  missing fragment #${fragment} in docs/target\\.html$`));
+    const error = await singleError(`<a href="docs/target.html#${fragment}">x</a>`);
+    assert.match(
+      error,
+      new RegExp(`^index\\.html:2 .*\\n  missing fragment #${fragment} in docs/target\\.html$`),
+    );
   });
 }
 
 test("a missing file is reported with its source line", async () => {
-  const [error] = await errorsFor('<a href="docs/gone.html">x</a>');
+  const error = await singleError('<a href="docs/gone.html">x</a>');
   assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file docs\/gone\.html$/);
 });
 
 test("a link inside <noscript> is checked", async () => {
-  const [error] = await errorsFor('<noscript><a href="docs/gone.html">x</a></noscript>');
+  const error = await singleError('<noscript><a href="docs/gone.html">x</a></noscript>');
   assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file/);
 });
 
@@ -57,18 +78,18 @@ test("a link inside an HTML comment is ignored", async () => {
 });
 
 test("malformed percent-encoding is reported, not thrown", async () => {
-  const [error] = await errorsFor('<a href="docs/%zz.html">x</a>');
+  const error = await singleError('<a href="docs/%zz.html">x</a>');
   assert.match(error, /malformed percent-encoding/);
 });
 
 test("a root-relative link is reported", async () => {
-  const [error] = await errorsFor('<a href="/docs/target.html">x</a>');
+  const error = await singleError('<a href="/docs/target.html">x</a>');
   assert.match(error, /root-relative/);
 });
 
 test("a link to the published site is checked against local files", async () => {
   assert.deepEqual(await errorsFor(`<a href="${SITE_URL}docs/target.html#rules">ok</a>`), []);
-  const [error] = await errorsFor(`<a href="${SITE_URL}docs/gone.html">x</a>`);
+  const error = await singleError(`<a href="${SITE_URL}docs/gone.html">x</a>`);
   assert.match(error, /missing file docs\/gone\.html/);
 });
 
@@ -76,10 +97,17 @@ test("a link to a file of this repository on GitHub is checked against local fil
   const root = await siteWith({
     "examples/rule/README.md": "# Rule",
     "tests/one.mjs": "",
-    "index.html": page(`<a href="${REPOSITORY_URL}tree/main/examples/rule">ok</a> <a href="${REPOSITORY_URL}tree/main/tests">dir</a> <a href="${REPOSITORY_URL}blob/main/index.html#L2">line</a> <a href="${REPOSITORY_URL}blob/main/examples/gone.os">x</a>`),
+    "index.html": page(
+      `<a href="${REPOSITORY_URL}tree/main/examples/rule">ok</a> ` +
+        `<a href="${REPOSITORY_URL}tree/main/tests">dir</a> ` +
+        `<a href="${REPOSITORY_URL}blob/main/index.html#L2">line</a> ` +
+        `<a href="${REPOSITORY_URL}blob/main/examples/gone.os">x</a>`,
+    ),
   });
   const { errors } = await checkLinks(root);
-  assert.deepEqual(errors, [`index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`]);
+  assert.deepEqual(errors, [
+    `index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`,
+  ]);
 });
 
 test("paths use / on every system", async () => {
@@ -89,7 +117,12 @@ test("paths use / on every system", async () => {
 });
 
 test("external links are not checked and not counted as checked", async () => {
-  const root = await siteWith({ "index.html": page('<a href="https://example.com/gone">x</a> <a href="mailto:a@example.com">m</a> <a href="#top">t</a><span id="top"></span>') });
+  const root = await siteWith({
+    "index.html": page(
+      '<a href="https://example.com/gone">x</a> <a href="mailto:a@example.com">m</a> ' +
+        '<a href="#top">t</a><span id="top"></span>',
+    ),
+  });
   assert.deepEqual(await checkLinks(root), { errors: [], checked: 1, external: 2, files: 1 });
 });
 
@@ -103,64 +136,156 @@ test("a Markdown link to a directory opens its README.md, an HTML link does not"
   assert.deepEqual(errors, ["index.html:2 examples/rule/\n  missing file examples/rule/"]);
 });
 
-test("Markdown links are checked, code examples are not", async () => {
-  const readme = ["# Readme", "[ok](docs/target.html#rules)", "`[example](docs/gone.html)`", "[broken](docs/gone.html)", '<img src="docs/gone.png" alt="">'].join("\n");
-  const root = await siteWith({ "docs/target.html": target, "README.md": readme });
-  const { errors } = await checkLinks(root);
-  assert.equal(errors.length, 2);
-  assert.match(errors[0], /^README\.md:4 docs\/gone\.html/);
-  assert.match(errors[1], /^README\.md:5 docs\/gone\.png/);
-});
-
-test("a fragment in a Markdown file is a heading as GitHub numbers it, or a line", async () => {
-  const guide = [
-    "# Guide: AI in 1C",
-    "[self](#guide-ai-in-1c)",
-    "## Пример: заказ без адреса (1С)",
-    "## Checks",
-    "## Checks",
-    "```sh",
-    "# Not a heading",
-    "```",
-    "## Last ##",
-    "## Q&amp;A [on GitHub](https://github.com)",
-    "````md",
-    "```js",
-    "# Still inside",
-    "```",
-    "````",
-    "## After",
-    "```",
-    "```js",
-    "# Inside a plain fence",
-    "```",
-    "## See <https://example.com>",
-    "## Use `a<b>` here",
-    "## A&#x26;B",
-    "## Past the fence",
-  ].join("\n");
-  const encoded = encodeURIComponent("пример-заказ-без-адреса-1с");
-  // A line anchor works only in the source view; the rendered file does not scroll to it.
-  const fragments = ["пример-заказ-без-адреса-1с", encoded, "checks", "checks-1", "last", "qa-on-github", "after", "see-httpsexamplecom", "use-ab-here", "ab", "past-the-fence"];
-  fragments.push("?plain=1#L2", "?plain=1#L2-L5");
-  const links = fragments.map((fragment) => (fragment.startsWith("?") ? `guide.md${fragment}` : `guide.md#${fragment}`));
-  const root = await siteWith({ "guide.md": guide, "README.md": links.map((link) => `[x](${link})`).join("\n") });
+test("a Markdown directory link uses README.md when index.html also exists", async () => {
+  const root = await siteWith({
+    "docs/README.md": "# Docs\n## Readme section",
+    "docs/index.html": page('<h2 id="page-section">Page</h2>'),
+    "README.md": "[docs](docs/#readme-section)",
+    "index.html": page('<a href="docs/#page-section">page</a>'),
+  });
   assert.deepEqual((await checkLinks(root)).errors, []);
 });
 
-test("a renamed or invented Markdown heading is reported with its source line", async () => {
-  const guide = ["# Guide", "## New name", "```", "## In a fence", "```", "## Checks", "## Checks", "[self](#gone)", "````", "```js", "# Inside", "```", "````", "```", "```js", "# Inside a plain fence", "```"].join("\n");
-  const links = ["guide.md#old-name", "guide.md#in-a-fence", "guide.md#checks-2", "guide.md#New-name", "guide.md#L2", "guide.md#inside", "guide.md#inside-a-plain-fence"];
-  const root = await siteWith({ "guide.md": guide, "README.md": links.map((link) => `[x](${link})`).join("\n") });
+test("a Markdown link to the published site opens index.html, not README.md", async () => {
+  const root = await siteWith({
+    "docs/README.md": "# Docs\n## Readme section",
+    "docs/index.html": page('<h2 id="page-section">Page</h2>'),
+    "README.md": [
+      `[page](${SITE_URL}docs/#page-section)`,
+      `[readme](${SITE_URL}docs/#readme-section)`,
+    ].join("\n"),
+  });
   const { errors } = await checkLinks(root);
   assert.deepEqual(errors, [
-    "README.md:1 guide.md#old-name\n  missing fragment #old-name in guide.md",
-    "README.md:2 guide.md#in-a-fence\n  missing fragment #in-a-fence in guide.md",
-    "README.md:3 guide.md#checks-2\n  missing fragment #checks-2 in guide.md",
-    "README.md:4 guide.md#New-name\n  missing fragment #New-name in guide.md",
-    "README.md:5 guide.md#L2\n  missing fragment #L2 in guide.md",
-    "README.md:6 guide.md#inside\n  missing fragment #inside in guide.md",
-    "README.md:7 guide.md#inside-a-plain-fence\n  missing fragment #inside-a-plain-fence in guide.md",
-    "guide.md:8 #gone\n  missing fragment #gone in guide.md",
+    `README.md:2 ${SITE_URL}docs/#readme-section\n  missing fragment #readme-section in docs/index.html`,
   ]);
+});
+
+test("a Markdown link to the published site fails for a directory with only README.md", async () => {
+  const root = await siteWith({
+    "onlymd/README.md": "# Only markdown",
+    "README.md": `[onlymd](${SITE_URL}onlymd/)`,
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, [`README.md:1 ${SITE_URL}onlymd/\n  missing file onlymd/`]);
+});
+
+test("Markdown links are checked, code examples are not", async () => {
+  const readme = [
+    "# Readme",
+    "[ok](docs/target.html#rules)",
+    "`[example](docs/gone.html)`",
+    "[broken](docs/gone.html)",
+    '<img src="docs/gone.png" alt="">',
+  ].join("\n");
+  const root = await siteWith({ "docs/target.html": target, "README.md": readme });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0] ?? "", /^README\.md:4 docs\/gone\.html/);
+  assert.match(errors[1] ?? "", /^README\.md:5 docs\/gone\.png/);
+});
+
+const GUIDE = [
+  "# Guide: AI in 1C",
+  "[self](#guide-ai-in-1c)",
+  "## Пример: заказ без адреса (1С)",
+  "## Checks",
+  "## Checks",
+  "```sh",
+  "# Not a heading",
+  "```",
+  "## Last ##",
+  "## Q&amp;A [on GitHub](https://github.com)",
+  "````md",
+  "```js",
+  "# Still inside",
+  "```",
+  "````",
+  "## After",
+  "```",
+  "```js",
+  "# Inside a plain fence",
+  "```",
+  "## See <https://example.com>",
+  "## Use `a<b>` here",
+  "## A&#x26;B",
+  "## Past the fence",
+].join("\n");
+const ENCODED_RUSSIAN = encodeURIComponent("пример-заказ-без-адреса-1с");
+const GUIDE_FRAGMENTS = [
+  "пример-заказ-без-адреса-1с",
+  ENCODED_RUSSIAN,
+  "checks",
+  "checks-1",
+  "last",
+  "qa-on-github",
+  "after",
+  "see-httpsexamplecom",
+  "use-ab-here",
+  "ab",
+  "past-the-fence",
+  "?plain=1#L2",
+  "?plain=1#L2-L5",
+];
+
+function fragmentLink(fragment: string): string {
+  return fragment.startsWith("?") ? `guide.md${fragment}` : `guide.md#${fragment}`;
+}
+
+test("a fragment in a Markdown file is a heading as GitHub numbers it, or a line", async () => {
+  const links = GUIDE_FRAGMENTS.map(fragmentLink);
+  const root = await siteWith({
+    "guide.md": GUIDE,
+    "README.md": links.map((link) => `[x](${link})`).join("\n"),
+  });
+  assert.deepEqual((await checkLinks(root)).errors, []);
+});
+
+const BAD_GUIDE = [
+  "# Guide",
+  "## New name",
+  "```",
+  "## In a fence",
+  "```",
+  "## Checks",
+  "## Checks",
+  "[self](#gone)",
+  "````",
+  "```js",
+  "# Inside",
+  "```",
+  "````",
+  "```",
+  "```js",
+  "# Inside a plain fence",
+  "```",
+].join("\n");
+const BAD_LINKS = [
+  "guide.md#old-name",
+  "guide.md#in-a-fence",
+  "guide.md#checks-2",
+  "guide.md#New-name",
+  "guide.md#L2",
+  "guide.md#inside",
+  "guide.md#inside-a-plain-fence",
+];
+
+const BAD_FRAGMENT_ERRORS = [
+  "README.md:1 guide.md#old-name\n  missing fragment #old-name in guide.md",
+  "README.md:2 guide.md#in-a-fence\n  missing fragment #in-a-fence in guide.md",
+  "README.md:3 guide.md#checks-2\n  missing fragment #checks-2 in guide.md",
+  "README.md:4 guide.md#New-name\n  missing fragment #New-name in guide.md",
+  "README.md:5 guide.md#L2\n  missing fragment #L2 in guide.md",
+  "README.md:6 guide.md#inside\n  missing fragment #inside in guide.md",
+  "README.md:7 guide.md#inside-a-plain-fence\n  missing fragment #inside-a-plain-fence in guide.md",
+  "guide.md:8 #gone\n  missing fragment #gone in guide.md",
+];
+
+test("a renamed or invented Markdown heading is reported with its source line", async () => {
+  const root = await siteWith({
+    "guide.md": BAD_GUIDE,
+    "README.md": BAD_LINKS.map((link) => `[x](${link})`).join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, BAD_FRAGMENT_ERRORS);
 });

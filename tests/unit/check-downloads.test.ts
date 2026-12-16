@@ -1,10 +1,24 @@
+// Tests the download checks: PDF text matching, DOCX/PPTX facts and manifest coverage.
 import assert from "node:assert/strict";
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { checkDownloads, containsFact, contentBlocks, printedText } from "../../scripts/check-downloads.ts";
+
+import {
+  checkDownloads,
+  containsFact,
+  contentBlocks,
+  type DownloadManifest,
+  parseManifest,
+  printedText,
+} from "../../scripts/check-downloads.ts";
 import { ROOT } from "../../scripts/lib/site.ts";
+
+interface PriceFact {
+  readonly tariff: string;
+  readonly monthlyPrice: string | null;
+}
 
 test("a fact matches only as a whole", () => {
   assert.equal(containsFact("Редакция от 4 декабря 2026 года.", "4 декабря 2026"), true);
@@ -24,22 +38,30 @@ test("chapter navigation is not part of the printed text", () => {
     <p hidden>Скрытый абзац.</p>
     <table><tr><th>Цена</th><td>2&nbsp;000&nbsp;₽</td></tr></table>
   </main>`;
-  assert.deepEqual(contentBlocks(html).map((block) => block.text), ["Абзац главы.", "Цена", "2 000 ₽"]);
+  assert.deepEqual(
+    contentBlocks(html).map((block) => block.text),
+    ["Абзац главы.", "Цена", "2 000 ₽"],
+  );
   assert.doesNotMatch(printedText(html), /Тема|К началу главы|Скрытый/);
   assert.match(printedText(html), /Глава/);
 });
 
 // The real HTML and downloads, copied so that each test can change one file.
-const manifest = JSON.parse(await readFile(path.join(ROOT, "scripts/download-facts.json"), "utf8"));
+const manifest = parseManifest(
+  await readFile(path.join(ROOT, "scripts/download-facts.json"), "utf8"),
+);
 const published = [
   "scripts/download-facts.json",
   ...manifest.archived.files,
   ...manifest.editions.flatMap((edition) => [...edition.html, ...edition.downloads]),
 ];
-const roots = [];
+const roots: string[] = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
 
-async function publishedCopy(change = async () => {}) {
+type Change = (root: string) => Promise<void>;
+const NO_CHANGE: Change = () => Promise.resolve();
+
+async function publishedCopy(change: Change = NO_CHANGE): Promise<string[]> {
   const root = await mkdtemp(path.join(tmpdir(), "check-downloads-"));
   roots.push(root);
   for (const file of published) {
@@ -52,18 +74,45 @@ async function publishedCopy(change = async () => {}) {
 
 // The dated values the tests change are read from the facts list, so a routine update of a date or a price
 // needs no change here. The subscription terms stay literal: in the HTML they are running text split by markup.
-const editionFacts = (html) => manifest.editions.find((edition) => edition.html.includes(html)).facts;
-const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const briefingDate = editionFacts("training/briefing.html").find((fact) => /^\d{1,2} [а-я]+ \d{4}$/.test(fact));
-const [tariff, monthlyPrice] = editionFacts("docs/decision.html")
-  .map((fact) => [fact, /^\S+ ([\d ]+ ₽) [\d ]+ ₽$/.exec(fact)?.[1]])
-  .find(([, price]) => price);
-const nbsp = (text) => text.replaceAll(" ", "&nbsp;");
+function editionFacts(html: string): readonly string[] {
+  const edition = manifest.editions.find((item) => item.html.includes(html));
+  if (edition === undefined) throw new Error(`no edition for ${html}`);
+  return edition.facts;
+}
 
-async function rewrite(root, file, pattern, replacement) {
-  const source = await readFile(path.join(root, file), "utf8");
-  assert.match(source, pattern, `${file} no longer has the text this test changes`);
-  await writeFile(path.join(root, file), source.replace(pattern, replacement));
+const escapePattern = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const briefingDate = editionFacts("training/briefing.html").find((fact) =>
+  /^\d{1,2} [а-я]+ \d{4}$/.test(fact),
+);
+const decisionFacts = editionFacts("docs/decision.html");
+const PRICE_PATTERN = /^\S+ ([\d ]+ ₽) [\d ]+ ₽$/;
+const priceFact: PriceFact | undefined = decisionFacts
+  .map((fact): PriceFact => ({
+    tariff: fact,
+    monthlyPrice: PRICE_PATTERN.exec(fact)?.[1] ?? null,
+  }))
+  .find((item) => item.monthlyPrice !== null);
+const tariff = priceFact?.tariff;
+const monthlyPrice = priceFact?.monthlyPrice ?? undefined;
+const nbsp = (text: string): string => text.replaceAll(" ", "&nbsp;");
+
+interface RewriteRequest {
+  readonly file: string;
+  readonly pattern: RegExp;
+  readonly replacement: string;
+}
+
+async function rewrite(root: string, request: RewriteRequest): Promise<void> {
+  const source = await readFile(path.join(root, request.file), "utf8");
+  assert.match(source, request.pattern, `${request.file} no longer has the text this test changes`);
+  await writeFile(
+    path.join(root, request.file),
+    source.replace(request.pattern, request.replacement),
+  );
+}
+
+function rewriteChange(request: RewriteRequest): (root: string) => Promise<void> {
+  return (root) => rewrite(root, request);
 }
 
 test("the published downloads agree with the HTML", async () => {
@@ -72,80 +121,187 @@ test("the published downloads agree with the HTML", async () => {
 
 test("a new edition date only in the HTML fails", async () => {
   assert.ok(briefingDate, "training/briefing.html lists no date fact");
-  const errors = await publishedCopy((root) => rewrite(root, "training/briefing.html", new RegExp(`(?<!\\d)${escapePattern(briefingDate)}`), `1${briefingDate}`));
-  assert.ok(errors.some((error) => error.startsWith("training/briefing.pdf: text differs from the HTML")), errors.join("\n"));
-  assert.ok(errors.some((error) => error.includes(`no longer contains "${briefingDate}"`)), errors.join("\n"));
+  const errors = await publishedCopy(
+    rewriteChange({
+      file: "training/briefing.html",
+      pattern: new RegExp(`(?<!\\d)${escapePattern(briefingDate)}`),
+      replacement: `1${briefingDate}`,
+    }),
+  );
+  assert.ok(
+    errors.some((error) => error.startsWith("training/briefing.pdf: text differs from the HTML")),
+    errors.join("\n"),
+  );
+  assert.ok(
+    errors.some((error) => error.includes(`no longer contains "${briefingDate}"`)),
+    errors.join("\n"),
+  );
 });
 
 test("a new price only in the HTML fails", async () => {
   assert.ok(tariff, "docs/decision.html lists no tariff price fact");
-  const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", new RegExp(`(?<![\\d;])${escapePattern(nbsp(monthlyPrice))}`), `1${nbsp(monthlyPrice)}`));
-  assert.ok(errors.some((error) => error.startsWith("docs/decision.pdf: text differs from the HTML")), errors.join("\n"));
-  assert.ok(errors.some((error) => error.includes(`no longer contains "${tariff}"`)), errors.join("\n"));
+  assert.ok(monthlyPrice, "docs/decision.html lists no monthly price");
+  const errors = await publishedCopy(
+    rewriteChange({
+      file: "docs/decision.html",
+      pattern: new RegExp(`(?<![\\d;])${escapePattern(nbsp(monthlyPrice))}`),
+      replacement: `1${nbsp(monthlyPrice)}`,
+    }),
+  );
+  assert.ok(
+    errors.some((error) => error.startsWith("docs/decision.pdf: text differs from the HTML")),
+    errors.join("\n"),
+  );
+  assert.ok(
+    errors.some((error) => error.includes(`no longer contains "${tariff}"`)),
+    errors.join("\n"),
+  );
 });
 
+const flexiblePhrase = (text: string): RegExp =>
+  new RegExp(text.split(" ").map(escapePattern).join("\\s+"), "u");
+
+const SUBSCRIPTION_CASES = [
+  [
+    flexiblePhrase("оформляют на 1, 6 или 12 месяцев"),
+    "оформляют на 3, 6 или 12 месяцев",
+    "тариф API оформляют на 1, 6 или 12 месяцев",
+  ],
+  [
+    flexiblePhrase("от 1 до 100 пользователей"),
+    "от 1 до 200 пользователей",
+    "от 1 до 100 пользователей",
+  ],
+  [
+    flexiblePhrase("5-часовой и недельный лимиты зависят"),
+    "5-часовой и суточный лимиты зависят",
+    "5-часовой и недельный лимиты зависят от тарифа",
+  ],
+] as const;
+
 test("a new subscription term or limit only in the HTML fails", async () => {
-  for (const [pattern, replacement, fact] of [
-    [/оформляют на 1, 6 или 12 месяцев/, "оформляют на 3, 6 или 12 месяцев", "тариф API оформляют на 1, 6 или 12 месяцев"],
-    [/от 1 до 100 пользователей/, "от 1 до 200 пользователей", "от 1 до 100 пользователей"],
-    [/5-часовой и недельный лимиты зависят/, "5-часовой и суточный лимиты зависят", "5-часовой и недельный лимиты зависят от тарифа"],
-  ]) {
-    const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", pattern, replacement));
-    assert.ok(errors.some((error) => error.includes(`no longer contains "${fact}"`)), errors.join("\n"));
+  for (const [pattern, replacement, fact] of SUBSCRIPTION_CASES) {
+    const errors = await publishedCopy(
+      rewriteChange({ file: "docs/decision.html", pattern, replacement }),
+    );
+    assert.ok(
+      errors.some((error) => error.includes(`no longer contains "${fact}"`)),
+      errors.join("\n"),
+    );
   }
 });
 
+async function addSentence(root: string): Promise<void> {
+  const file = "docs/operating-model.html";
+  const source = await readFile(path.join(root, file), "utf8");
+  const block = contentBlocks(source).find((item) => item.text.length > 60);
+  assert.ok(block);
+  const lines = source.split("\n");
+  lines[block.line - 1] = (lines[block.line - 1] ?? "").replace(
+    "<p>",
+    "<p>Новое предложение без печатной копии. ",
+  );
+  await writeFile(path.join(root, file), lines.join("\n"));
+}
+
 test("a sentence added only to the HTML of a printed edition fails", async () => {
-  const errors = await publishedCopy(async (root) => {
-    const file = "docs/operating-model.html";
-    const source = await readFile(path.join(root, file), "utf8");
-    const { line } = contentBlocks(source).find((block) => block.text.length > 60);
-    const lines = source.split("\n");
-    lines[line - 1] = lines[line - 1].replace("<p>", "<p>Новое предложение без печатной копии. ");
-    await writeFile(path.join(root, file), lines.join("\n"));
-  });
+  const errors = await publishedCopy(addSentence);
   assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(errors[0], /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the PDF: .*Новое предложение без печатной копии/);
+  assert.match(
+    errors[0] ?? "",
+    /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the PDF: .*Новое предложение без печатной копии/,
+  );
 });
+
+async function deleteParagraph(root: string): Promise<void> {
+  const file = "docs/operating-model.html";
+  const source = await readFile(path.join(root, file), "utf8");
+  const lines = source.split("\n");
+  const block = contentBlocks(source).find(
+    (item) => item.text.length > 60 && (lines[item.line - 1] ?? "").includes("<p"),
+  );
+  assert.ok(block);
+  const startLineOffset = lines
+    .slice(0, block.line - 1)
+    .reduce((total, line) => total + line.length + 1, 0);
+  const open = source.indexOf("<p", startLineOffset);
+  const close = source.indexOf("</p>", open);
+  assert.ok(open >= 0 && close > open);
+  const updated = `${source.slice(0, open)}${source.slice(close + "</p>".length)}`;
+  await writeFile(path.join(root, file), updated);
+}
 
 test("a paragraph deleted only from the HTML of a printed edition fails", async () => {
-  const errors = await publishedCopy(async (root) => {
-    const file = "docs/operating-model.html";
-    const source = await readFile(path.join(root, file), "utf8");
-    const lines = source.split("\n");
-    const { line } = contentBlocks(source).find((block) => block.text.length > 60 && /^\s*<p>.*<\/p>\s*$/.test(lines[block.line - 1]));
-    lines.splice(line - 1, 1);
-    await writeFile(path.join(root, file), lines.join("\n"));
-  });
+  const errors = await publishedCopy(deleteParagraph);
   assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(errors[0], /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the HTML: /);
+  assert.match(
+    errors[0] ?? "",
+    /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the HTML: /,
+  );
 });
 
-test("a tariff deleted only from the HTML and the fact list fails", async () => {
-  const errors = await publishedCopy(async (root) => {
-    await rewrite(root, "docs/decision.html", /<tr>(?:(?!<\/tr>)[\s\S])*?>Корп<[\s\S]*?<\/tr>\s*/, "");
-    const manifestFile = path.join(root, "scripts/download-facts.json");
-    const list = JSON.parse(await readFile(manifestFile, "utf8"));
-    for (const edition of list.editions) edition.facts = edition.facts.filter((fact) => !fact.startsWith("Корп "));
-    await writeFile(manifestFile, JSON.stringify(list));
+async function deleteTariff(root: string): Promise<void> {
+  await rewrite(root, {
+    file: "docs/decision.html",
+    pattern: /<tr>(?:(?!<\/tr>)[\s\S])*?>Корп<[\s\S]*?<\/tr>\s*/,
+    replacement: "",
   });
+  const manifestFile = path.join(root, "scripts/download-facts.json");
+  const list: DownloadManifest = parseManifest(await readFile(manifestFile, "utf8"));
+  const updated: DownloadManifest = {
+    editions: list.editions.map((edition) => ({
+      ...edition,
+      facts: edition.facts.filter((fact) => !fact.startsWith("Корп ")),
+    })),
+    archived: list.archived,
+  };
+  await writeFile(manifestFile, JSON.stringify(updated));
+}
+
+test("a tariff deleted only from the HTML and the fact list fails", async () => {
+  const errors = await publishedCopy(deleteTariff);
   assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(errors[0], /^docs\/decision\.pdf: text differs from the HTML.*\n {2}not in the HTML: .*Корп/);
+  assert.match(
+    errors[0] ?? "",
+    /^docs\/decision\.pdf: text differs from the HTML.*\n {2}not in the HTML: .*Корп/,
+  );
 });
 
 test("a subheading deleted only from the HTML fails even if the chapter navigation names it", async () => {
-  const errors = await publishedCopy((root) => rewrite(root, "docs/operating-model.html", /<h2[^>]*>Что изучить перед выбором<\/h2>\s*/, ""));
+  const errors = await publishedCopy(
+    rewriteChange({
+      file: "docs/operating-model.html",
+      pattern: /<h2[^>]*>Что изучить перед выбором<\/h2>\s*/,
+      replacement: "",
+    }),
+  );
   assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(errors[0], /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the HTML: "Что изучить перед выбором"/);
+  assert.match(
+    errors[0] ?? "",
+    /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the HTML: "Что изучить перед выбором"/,
+  );
 });
 
 test("a number removed from a table heading fails; list numbers drawn by CSS do not", async () => {
-  const errors = await publishedCopy((root) => rewrite(root, "training/briefing.html", />1\. Требования</, ">Требования<"));
+  const errors = await publishedCopy(
+    rewriteChange({
+      file: "training/briefing.html",
+      pattern: />1\. Требования</,
+      replacement: ">Требования<",
+    }),
+  );
   assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(errors[0], /^training\/briefing\.pdf: text differs from the HTML.*\n {2}not in the HTML: "1\. Требования/);
+  assert.match(
+    errors[0] ?? "",
+    /^training\/briefing\.pdf: text differs from the HTML.*\n {2}not in the HTML: "1\. Требования/,
+  );
 });
 
+async function copyExtraDownload(root: string): Promise<void> {
+  await copyFile(path.join(root, "docs/decision.pdf"), path.join(root, "docs/extra.pdf"));
+}
+
 test("a download missing from the list fails", async () => {
-  const errors = await publishedCopy((root) => copyFile(path.join(root, "docs/decision.pdf"), path.join(root, "docs/extra.pdf")));
+  const errors = await publishedCopy(copyExtraDownload);
   assert.deepEqual(errors, ["docs/extra.pdf: not listed in scripts/download-facts.json"]);
 });

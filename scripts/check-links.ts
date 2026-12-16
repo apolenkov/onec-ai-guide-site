@@ -6,101 +6,162 @@
 // External links are not checked here; see CONTRIBUTING.md.
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+
+import type { HtmlElement, HtmlNode } from "./lib/html.ts";
 import { attribute, elements, parseDocument, parseHtmlFragment } from "./lib/html.ts";
-import { REPOSITORY_URL, ROOT, SITE_URL, decodeEntities, lineOf, listFiles } from "./lib/site.ts";
+import { decodeEntities, lineOf, listFiles, REPOSITORY_URL, ROOT, SITE_URL } from "./lib/site.ts";
+
+interface LinkRecord {
+  readonly raw: string;
+  readonly line: number;
+}
+
+interface CheckResult {
+  readonly errors: string[];
+  readonly checked: number;
+  readonly external: number;
+  readonly files: number;
+}
+
+interface FileResult {
+  readonly errors: string[];
+  readonly checked: number;
+  readonly external: number;
+}
+
+interface LinkContext {
+  readonly root: string;
+  readonly targets: Map<string, Set<string>>;
+}
+
+interface ResolvedReference {
+  readonly reference: string;
+  readonly base: URL;
+}
+
+interface TargetCheck {
+  readonly context: LinkContext;
+  readonly target: string;
+  readonly url: URL;
+  readonly fragment: string;
+}
 
 const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
 const MARKDOWN_LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const BASE = "http://site.invalid/";
+const INDEX_FILE = "index.html";
+const MARKDOWN = ".md";
+const SOURCE_VIEW_SEARCH = "?plain=1";
+const TARGET_EXTENSION = /\.(?:html|md)$/;
 // GitHub shows a file under blob/ and a directory, with its README.md, under tree/.
 const REPOSITORY_FILES = ["blob/main/", "tree/main/"].map((part) => REPOSITORY_URL + part);
-
-/** Fragments a browser scrolls to: any id, and name only on <a>. */
-export function fragmentTargets(html) {
-  const targets = new Set();
-  for (const element of elements(parseDocument(html))) {
-    const id = attribute(element, "id");
-    if (id) targets.add(id);
-    const name = element.tagName === "a" ? attribute(element, "name") : undefined;
-    if (name) targets.add(name);
-  }
-  return targets;
-}
-
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HEADING = /^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 // GitHub shows a Markdown file rendered; only its source view (?plain=1) scrolls to a line.
 const LINE_ANCHOR = /^L\d+(?:-L\d+)?$/;
 
+function nonEmptyAttribute(element: HtmlElement, name: string): string | null {
+  const value = attribute(element, name);
+  return value === undefined || value === "" ? null : value;
+}
+
+function elementTargets(element: HtmlElement): string[] {
+  const id = nonEmptyAttribute(element, "id");
+  const anchorName = element.tagName === "a" ? nonEmptyAttribute(element, "name") : null;
+  return [id, anchorName].filter((name): name is string => name !== null);
+}
+
+/** Fragments a browser scrolls to: any id, and name only on <a>. */
+export function fragmentTargets(html: string): Set<string> {
+  const targets = [...elements(parseDocument(html))].flatMap(elementTargets);
+  return new Set(targets);
+}
+
 /** The anchor GitHub makes from the text of a heading: lower case, punctuation removed, spaces to hyphens. */
-function headingSlug(heading) {
+function headingSlug(heading: string): string {
   return heading
-    .replace(/`([^`]+)`/g, (span, code) => code.replace(/[<>]/g, ""))
+    .replace(/`([^`]+)`/g, (_, code: string) => code.replace(/[<>]/g, ""))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<(https?:\/\/[^>\s]+)>/gi, "$1")
     .replace(/<\/?[a-z][^>]*>/gi, "")
-    .replace(/&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi, (entity) => decodeEntities(entity))
+    .replace(/&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi, (entity: string) => decodeEntities(entity))
     .replace(/[`*~]/g, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
     .replaceAll(" ", "-");
 }
 
+function addHeadingAnchor(line: string, anchors: Set<string>, seen: Map<string, number>): void {
+  const heading = HEADING.exec(line);
+  const text = heading?.[1];
+  if (text === undefined) return;
+  const slug = headingSlug(text);
+  const count = seen.get(slug) ?? 0;
+  seen.set(slug, count + 1);
+  anchors.add(count ? `${slug}-${String(count)}` : slug);
+}
+
+function nextFence(line: string, fence: string | null): string | null {
+  const match = FENCE.exec(line);
+  const marker = match?.[1];
+  const rest = match?.[2] ?? "";
+  if (fence !== null) {
+    const closes =
+      marker !== undefined &&
+      marker.startsWith(fence.charAt(0)) &&
+      marker.length >= fence.length &&
+      rest.trim() === "";
+    return closes ? null : fence;
+  }
+  return marker ?? null;
+}
+
 /** Anchors GitHub makes for the ATX headings of a Markdown file; a repeated heading gets -1, -2 and so on. */
-export function markdownAnchors(markdown) {
-  const anchors = new Set();
-  const seen = new Map();
-  let fence = null;
+export function markdownAnchors(markdown: string): Set<string> {
+  const anchors = new Set<string>();
+  const seen = new Map<string, number>();
+  let fence: string | null = null;
   for (const line of markdown.split(/\r?\n/)) {
-    const [, marker, rest] = FENCE.exec(line) ?? [];
-    if (fence) {
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !rest.trim()) fence = null;
-      continue;
-    }
-    if (marker) {
-      fence = marker;
-      continue;
-    }
-    const heading = HEADING.exec(line);
-    if (!heading) continue;
-    const slug = headingSlug(heading[1]);
-    const count = seen.get(slug) ?? 0;
-    seen.set(slug, count + 1);
-    anchors.add(count ? `${slug}-${count}` : slug);
+    const next = nextFence(line, fence);
+    if (next !== fence || fence !== null) fence = next;
+    else addHeadingAnchor(line, anchors, seen);
   }
   return anchors;
 }
 
-function htmlLinks(tree) {
-  const links = [];
-  for (const element of elements(tree)) {
-    for (const name of LINK_ATTRIBUTES) {
-      const raw = attribute(element, name);
-      if (raw !== undefined) links.push({ raw, line: element.sourceCodeLocation.attrs[name].startLine });
-    }
+function elementLinks(element: HtmlElement): LinkRecord[] {
+  const links: LinkRecord[] = [];
+  for (const name of LINK_ATTRIBUTES) {
+    const raw = attribute(element, name);
+    const line = element.sourceCodeLocation?.attrs?.[name]?.startLine;
+    if (raw !== undefined && line !== undefined) links.push({ raw, line });
   }
   return links;
 }
 
+function htmlLinks(tree: HtmlNode): LinkRecord[] {
+  return [...elements(tree)].flatMap(elementLinks);
+}
+
 // Blanks out Markdown code so examples are not read as links; newlines stay for line numbers.
-function withoutMarkdownCode(text) {
-  return text.replace(/```[\s\S]*?```|`[^`\n]+`/g, (code) => code.replace(/[^\n]/g, " "));
+function withoutMarkdownCode(text: string): string {
+  return text.replace(/```[\s\S]*?```|`[^`\n]+`/g, (code: string) => code.replace(/[^\n]/g, " "));
 }
 
 /** Links in an HTML or Markdown file, with line numbers. */
-export function linksIn(file, source) {
-  if (!file.endsWith(".md")) return htmlLinks(parseDocument(source));
+export function linksIn(file: string, source: string): LinkRecord[] {
+  if (!file.endsWith(MARKDOWN)) return htmlLinks(parseDocument(source));
   const text = withoutMarkdownCode(source);
   const links = Array.from(text.matchAll(MARKDOWN_LINK), (match) => ({
-    raw: decodeEntities(match[1]),
+    raw: decodeEntities(match[1] ?? ""),
     line: lineOf(text, match.index),
   }));
   return links.concat(htmlLinks(parseHtmlFragment(text)));
 }
 
-function decode(part) {
+function decode(part: string): string | null {
   try {
     return decodeURIComponent(part);
   } catch {
@@ -109,90 +170,151 @@ function decode(part) {
 }
 
 // A directory opens its index.html on the site; on GitHub, a Markdown link to it shows its README.md.
-async function existingFile(root, relativePath, fromMarkdown) {
+async function existingFile(
+  root: string,
+  relativePath: string,
+  fromMarkdown = false,
+): Promise<string | null> {
   const info = await stat(path.join(root, relativePath)).catch(() => null);
   if (info?.isDirectory()) {
-    const index = await existingFile(root, path.posix.join(relativePath, "index.html"));
-    return index ?? (fromMarkdown ? existingFile(root, path.posix.join(relativePath, "README.md")) : null);
+    if (fromMarkdown) {
+      const readme = await existingFile(root, path.posix.join(relativePath, "README.md"), false);
+      return readme ?? existingFile(root, path.posix.join(relativePath, INDEX_FILE), false);
+    }
+    return existingFile(root, path.posix.join(relativePath, INDEX_FILE), false);
   }
   return info?.isFile() ? relativePath : null;
 }
 
 /** True for a link this script resolves against local files; other schemes and sites are external. */
-function isLocal(raw) {
-  return !EXTERNAL.test(raw) || raw.startsWith(SITE_URL) || REPOSITORY_FILES.some((prefix) => raw.startsWith(prefix));
+function isLocal(raw: string): boolean {
+  return (
+    !EXTERNAL.test(raw) ||
+    raw.startsWith(SITE_URL) ||
+    REPOSITORY_FILES.some((prefix) => raw.startsWith(prefix))
+  );
+}
+
+async function targetsOf(context: LinkContext, file: string): Promise<Set<string>> {
+  const cached = context.targets.get(file);
+  if (cached !== undefined) return cached;
+  const source = await readFile(path.join(context.root, file), "utf8");
+  const targets = file.endsWith(MARKDOWN) ? markdownAnchors(source) : fragmentTargets(source);
+  context.targets.set(file, targets);
+  return targets;
+}
+
+function resolveSiteReference(file: string, raw: string): ResolvedReference {
+  if (raw.startsWith(SITE_URL)) {
+    return { reference: raw.slice(SITE_URL.length), base: new URL(BASE) };
+  }
+  return { reference: raw, base: new URL(file, BASE) };
+}
+
+async function checkRepositoryLink(
+  root: string,
+  raw: string,
+  prefix: string,
+): Promise<string | null> {
+  // GitHub lists any directory, and a line anchor (#L2) of a source view is not a heading, so only the path is checked.
+  const { pathname } = new URL(raw.slice(prefix.length), BASE);
+  const repositoryPath = decode(pathname);
+  if (repositoryPath === null) return "malformed percent-encoding";
+  const info = await stat(path.join(root, repositoryPath)).catch(() => null);
+  return info ? null : `missing file ${repositoryPath.slice(1)}`;
+}
+
+async function checkFragment(input: TargetCheck): Promise<string | null> {
+  const { context, target, url, fragment } = input;
+  if (
+    target.endsWith(MARKDOWN) &&
+    url.search === SOURCE_VIEW_SEARCH &&
+    LINE_ANCHOR.test(fragment)
+  ) {
+    return null;
+  }
+  const targets = await targetsOf(context, target);
+  return targets.has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
+}
+
+// A Markdown link on GitHub shows a directory's README.md; a link to the published site opens its index.html.
+function opensReadmeOnGitHub(file: string, raw: string): boolean {
+  return file.endsWith(MARKDOWN) && !raw.startsWith(SITE_URL);
+}
+
+async function checkLink(context: LinkContext, file: string, raw: string): Promise<string | null> {
+  const repositoryPrefix = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
+  if (repositoryPrefix !== undefined) {
+    return checkRepositoryLink(context.root, raw, repositoryPrefix);
+  }
+  if (raw.startsWith("/")) return "root-relative links leave the project site on GitHub Pages";
+  const { reference, base } = resolveSiteReference(file, raw);
+  const url = new URL(reference, base);
+  const pathname = decode(url.pathname);
+  const fragment = decode(url.hash.slice(1));
+  if (pathname === null || fragment === null) return "malformed percent-encoding";
+  const targetPath = pathname.slice(1) || INDEX_FILE;
+  const target = await existingFile(context.root, targetPath, opensReadmeOnGitHub(file, raw));
+  if (target === null) return `missing file ${targetPath}`;
+  if (fragment === "" || !TARGET_EXTENSION.test(target)) return null;
+  return checkFragment({ context, target, url, fragment });
+}
+
+function isCheckableLink(link: LinkRecord): boolean {
+  return link.raw !== "" && link.raw !== "#";
+}
+
+interface LinkOutcome {
+  readonly link: LinkRecord;
+  readonly internal: boolean;
+  readonly error: string | null;
+}
+
+async function classifyLink(
+  context: LinkContext,
+  file: string,
+  link: LinkRecord,
+): Promise<LinkOutcome> {
+  if (!isLocal(link.raw)) return { link, internal: false, error: null };
+  return { link, internal: true, error: await checkLink(context, file, link.raw) };
+}
+
+function outcomeError(file: string, outcome: LinkOutcome): string {
+  return `${file}:${String(outcome.link.line)} ${outcome.link.raw}\n  ${outcome.error ?? ""}`;
+}
+
+async function checkFile(context: LinkContext, file: string): Promise<FileResult> {
+  const source = await readFile(path.join(context.root, file), "utf8");
+  const links = linksIn(file, source).filter(isCheckableLink);
+  const outcomes = await Promise.all(links.map((link) => classifyLink(context, file, link)));
+  const errors = outcomes
+    .filter((outcome) => outcome.error !== null)
+    .map((outcome) => outcomeError(file, outcome));
+  const checked = outcomes.filter((outcome) => outcome.internal).length;
+  return { errors, checked, external: outcomes.length - checked };
 }
 
 /** Checks every internal link in the HTML and Markdown files under root. */
-export async function checkLinks(root = ROOT) {
-  const targetCache = new Map();
-  async function targetsOf(file) {
-    if (!targetCache.has(file)) {
-      const source = await readFile(path.join(root, file), "utf8");
-      targetCache.set(file, file.endsWith(".md") ? markdownAnchors(source) : fragmentTargets(source));
-    }
-    return targetCache.get(file);
-  }
-
-  /** Returns an error message for a broken internal link, or null. */
-  async function checkLink(file, raw) {
-    let reference = raw;
-    let base = new URL(file, BASE);
-    const repositoryFiles = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
-    if (repositoryFiles) {
-      // GitHub lists any directory, and a line anchor (#L2) of a source view is not a heading, so only the path is checked.
-      const { pathname } = new URL(raw.slice(repositoryFiles.length), BASE);
-      const repositoryPath = decode(pathname);
-      if (repositoryPath === null) return "malformed percent-encoding";
-      const info = await stat(path.join(root, repositoryPath)).catch(() => null);
-      return info ? null : `missing file ${repositoryPath.slice(1)}`;
-    }
-    if (raw.startsWith(SITE_URL)) {
-      reference = raw.slice(SITE_URL.length);
-      base = new URL(BASE);
-    } else if (raw.startsWith("/")) {
-      return "root-relative links leave the project site on GitHub Pages";
-    }
-
-    const url = new URL(reference, base);
-    const pathname = decode(url.pathname);
-    const fragment = decode(url.hash.slice(1));
-    if (pathname === null || fragment === null) return "malformed percent-encoding";
-
-    const targetPath = pathname.slice(1) || "index.html";
-    const target = await existingFile(root, targetPath, file.endsWith(".md"));
-    if (!target) return `missing file ${targetPath}`;
-    if (!fragment || !/\.(?:html|md)$/.test(target)) return null;
-    if (target.endsWith(".md") && url.search === "?plain=1" && LINE_ANCHOR.test(fragment)) return null;
-    return (await targetsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
-  }
-
-  const files = await listFiles([".html", ".md"], root);
-  const errors = [];
-  let checked = 0;
-  let external = 0;
-  for (const file of files) {
-    const source = await readFile(path.join(root, file), "utf8");
-    for (const { raw, line } of linksIn(file, source)) {
-      if (!raw || raw === "#") continue;
-      if (!isLocal(raw)) {
-        external += 1;
-        continue;
-      }
-      checked += 1;
-      const error = await checkLink(file, raw);
-      if (error) errors.push(`${file}:${line} ${raw}\n  ${error}`);
-    }
-  }
+export async function checkLinks(root = ROOT): Promise<CheckResult> {
+  const files = await listFiles([".html", MARKDOWN], root);
+  const context: LinkContext = { root, targets: new Map<string, Set<string>>() };
+  const results = await Promise.all(files.map((file) => checkFile(context, file)));
+  const checked = results.reduce((total, result) => total + result.checked, 0);
+  const external = results.reduce((total, result) => total + result.external, 0);
+  const errors = results.flatMap((result) => result.errors);
   return { errors, checked, external, files: files.length };
 }
 
 if (import.meta.main) {
   const { errors, checked, external, files } = await checkLinks();
-  if (errors.length) {
+  if (errors.length > 0) {
     console.error(errors.join("\n"));
-    console.error(`\n${errors.length} broken of ${checked} internal links in ${files} files.`);
+    console.error(
+      `\n${String(errors.length)} broken of ${String(checked)} internal links in ${String(files)} files.`,
+    );
     process.exit(1);
   }
-  console.log(`All ${checked} internal links in ${files} files resolve. ${external} external links are not checked here.`);
+  console.log(
+    `All ${String(checked)} internal links in ${String(files)} files resolve. ${String(external)} external links are not checked here.`,
+  );
 }

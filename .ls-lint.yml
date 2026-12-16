@@ -1,0 +1,36 @@
+# Naming rules: kebab-case for files and folders, with documented standard exceptions.
+ls:
+  # GitHub discovers workflows under the literal .github directory.
+  .dir: kebab-case | regex:^\.github$
+  .ts: kebab-case
+  .test.ts: kebab-case
+  .spec.ts: kebab-case
+  # Repository documentation names follow the repository and GitHub conventions.
+  .md: kebab-case | regex:^(README|CHANGELOG|SECURITY|CONTRIBUTING|REVIEW)$
+  .json: kebab-case
+  .yaml: kebab-case
+  .yml: kebab-case
+  .txt: kebab-case
+  .csv: kebab-case
+  .html: kebab-case
+  .css: kebab-case
+  .js: kebab-case
+  .bsl: kebab-case
+  .os: kebab-case
+  .docx: kebab-case
+  .pptx: kebab-case
+  .pdf: kebab-case
+  .gif: kebab-case
+
+ignore:
+  # Git service data is not part of the working tree.
+  - .git
+  # Installed packages are not repository files.
+  - node_modules
+  # Local test and coverage output is generated.
+  - test-results
+  - playwright-report
+  - coverage
+  # License files keep the names required by their licenses.
+  - LICENSE
+  - LICENSE-CC-BY-4.0

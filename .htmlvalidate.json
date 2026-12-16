@@ -1,16 +1,12 @@
 {
-  "extends": [
-    "html-validate:recommended"
-  ],
+  "extends": ["html-validate:recommended"],
   "rules": {
     "doctype-style": "off",
     "void-style": "off",
     "prefer-native-element": [
       "error",
       {
-        "exclude": [
-          "region"
-        ]
+        "exclude": ["region"]
       }
     ],
     "valid-id": [

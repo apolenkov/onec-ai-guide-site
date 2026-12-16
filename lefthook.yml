@@ -1,0 +1,28 @@
+# Hooks are installed by npm ci; do not bypass them with --no-verify.
+# The pre-commit hook runs fast checks in parallel, within 10 seconds; it does not edit files.
+pre-commit:
+  parallel: true
+  commands:
+    eslint:
+      glob: "**/*.{ts,mts,js,mjs}"
+      run: npx --no-install eslint --max-warnings 0 {staged_files}
+    prettier:
+      glob: "**/*.{ts,mts,js,mjs,html,css,md,json,yml,yaml}"
+      run: npx --no-install prettier --check {staged_files}
+    spell:
+      glob: "**/*.ts"
+      run: npx --no-install cspell --no-progress --no-summary {staged_files}
+    stylelint:
+      glob: "**/*.css"
+      run: npx --no-install stylelint {staged_files}
+    html:
+      glob: "**/*.html"
+      run: npx --no-install html-validate {staged_files}
+    types:
+      run: npm run typecheck
+    ls-lint:
+      run: npm run ls-lint
+pre-push:
+  jobs:
+    - name: test
+      run: npm test

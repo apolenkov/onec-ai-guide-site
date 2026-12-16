@@ -1,25 +1,50 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <title>Страница не найдена · ИИ в разработке 1С</title>
-</head>
-<body>
-  <main>
-    <h1>Страница не найдена</h1>
-    <p>Печатные материалы переехали в раздел выпусков.</p>
-    <ul>
-      <li><a data-path="docs/decision.pdf" href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/decision.pdf">Сравнение вариантов</a></li>
-      <li><a data-path="docs/operating-model.pdf" href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/operating-model.pdf">Порядок работы команды</a></li>
-      <li><a data-path="training/briefing.pdf" href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/briefing.pdf">Презентация</a></li>
-      <li><a data-path="downloads/knowledge-map.pdf" href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/knowledge-map.pdf">Архивная карта</a></li>
-    </ul>
-    <a href="https://apolenkov.github.io/onec-ai-guide-site/">К руководству</a>
-  </main>
-  <script>
-    for (const link of document.querySelectorAll("a[data-path]")) {
-      if (location.pathname === "/onec-ai-guide-site/" + link.dataset.path) location.replace(link.href);
-    }
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Страница не найдена · ИИ в разработке 1С</title>
+  </head>
+  <body>
+    <main>
+      <h1>Страница не найдена</h1>
+      <p>Печатные материалы переехали в раздел выпусков.</p>
+      <ul>
+        <li>
+          <a
+            data-path="docs/decision.pdf"
+            href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/decision.pdf"
+            >Сравнение вариантов</a
+          >
+        </li>
+        <li>
+          <a
+            data-path="docs/operating-model.pdf"
+            href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/operating-model.pdf"
+            >Порядок работы команды</a
+          >
+        </li>
+        <li>
+          <a
+            data-path="training/briefing.pdf"
+            href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/briefing.pdf"
+            >Презентация</a
+          >
+        </li>
+        <li>
+          <a
+            data-path="downloads/knowledge-map.pdf"
+            href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/knowledge-map.pdf"
+            >Архивная карта</a
+          >
+        </li>
+      </ul>
+      <a href="https://apolenkov.github.io/onec-ai-guide-site/">К руководству</a>
+    </main>
+    <script>
+      for (const link of document.querySelectorAll("a[data-path]")) {
+        if (location.pathname === "/onec-ai-guide-site/" + link.dataset.path)
+          location.replace(link.href);
+      }
+    </script>
+  </body>
 </html>

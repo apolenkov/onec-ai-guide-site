@@ -5,161 +5,412 @@
 //   subheading of the HTML must appear in the PDF, and every line of the PDF must appear in the
 //   printed part of the HTML. Chapter navigation is left out in both directions.
 // - DOCX and PPTX are laid out separately, so they must contain the dated facts listed for them:
-//   prices, limits and dates. A fact matches only as a whole: "4 декабря" does not match "14 декабря".
+//   prices, limits and dates. A fact matches only as a whole: a shorter date does not match a longer one.
 // Needs pdftotext (poppler-utils) and unzip on PATH.
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { attribute, elements, nodeText, parseDocument } from "./lib/html.ts";
-import { NAVIGATION_CLASSES, ROOT, decodeEntities, listFiles, normalizeText } from "./lib/site.ts";
 
+import type { HtmlChildNode, HtmlElement, HtmlNode } from "./lib/html.ts";
+import { attribute, children, elements, isElement, nodeText, parseDocument } from "./lib/html.ts";
+import { decodeEntities, listFiles, NAVIGATION_CLASSES, normalizeText, ROOT } from "./lib/site.ts";
+
+export interface DownloadEdition {
+  readonly html: readonly string[];
+  readonly downloads: readonly string[];
+  readonly facts: readonly string[];
+}
+
+export interface DownloadManifest {
+  readonly editions: readonly DownloadEdition[];
+  readonly archived: { readonly files: readonly string[] };
+}
+
+interface ContentBlock {
+  readonly text: string;
+  readonly line: number;
+  readonly orderedItem: boolean;
+}
+
+interface Page {
+  readonly file: string;
+  readonly source: string;
+}
+
+interface EditionContext {
+  readonly edition: DownloadEdition;
+  readonly pages: readonly Page[];
+}
+
+interface CheckResult {
+  readonly errors: string[];
+  readonly factChecks: number;
+  readonly textChecks: number;
+  readonly downloads: number;
+}
+
+interface EditionResult {
+  readonly errors: string[];
+  readonly factChecks: number;
+  readonly textChecks: number;
+  readonly downloads: readonly string[];
+}
+
+interface DifferenceResult {
+  readonly errors: readonly string[];
+  readonly checks: number;
+}
+
+type TextExtractor = (file: string) => string;
+type VisitElement = (element: HtmlElement, parent: HtmlNode) => void;
+
+const MANIFEST_PATH = "scripts/download-facts.json";
+const UTF8 = "utf8";
+const NEWLINE = "\n";
 const NAVIGATION = new Set(NAVIGATION_CLASSES);
 const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "header", "footer"]);
 // h1 is left out: in a continuation part it repeats the chapter title with a part marker.
-const BLOCKS = new Set(["p", "li", "td", "th", "dt", "dd", "h2", "h3", "h4", "h5", "h6", "figcaption", "blockquote"]);
+const BLOCKS = new Set([
+  "p",
+  "li",
+  "td",
+  "th",
+  "dt",
+  "dd",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "figcaption",
+  "blockquote",
+]);
 const MISSING_SHOWN = 5;
+const MIN_BLOCK_LENGTH = 3;
+const TEXT_PREVIEW_LENGTH = 90;
 // Numbers of ordered lists come from CSS counters, so the PDF has them and the HTML text does not.
 // A number is dropped only from a line that starts an item of an ordered list.
 const LIST_NUMBER = /^\d{1,2}\.\s+/;
+const MAX_OUTPUT_BYTES = 67_108_864;
+const SPACES_AND_HYPHENS = /[\s\u00ad\-\u2010\u2011]/g;
+const CLASS_SEPARATOR = /\s+/;
+const PDF_LINE_BREAK = /[\n\f]/;
+const TAG_PATTERN = /<[^>]+>/g;
+
+function escapePattern(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 /** True when the fact occurs as a whole, not as part of a longer number or word. */
-export function containsFact(text, fact) {
-  const escaped = fact.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export function containsFact(text: string, fact: string): boolean {
+  const escaped = escapePattern(fact);
   return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(text);
 }
 
 /** Text without spaces, hyphens and case, so line breaks and hyphenation in print do not matter. */
-export function squash(text) {
-  return normalizeText(text).toLowerCase().replace(/[\s\u00ad\-\u2010\u2011]/g, "");
+export function squash(text: string): string {
+  return normalizeText(text).toLowerCase().replace(SPACES_AND_HYPHENS, "");
+}
+
+function isSkippedElement(element: HtmlElement): boolean {
+  if (SKIPPED.has(element.tagName) || attribute(element, "hidden") !== undefined) return true;
+  const classes = (attribute(element, "class") ?? "").split(CLASS_SEPARATOR);
+  return classes.some((name) => NAVIGATION.has(name));
+}
+
+interface PrintContext {
+  readonly visitElement: VisitElement;
+  readonly text: string[];
+}
+
+function visitPrintedChild(child: HtmlChildNode, parent: HtmlNode, context: PrintContext): void {
+  if (child.nodeName === "#text" && "value" in child) context.text.push(child.value);
+  if (!isElement(child) || isSkippedElement(child)) return;
+  context.visitElement(child, parent);
+  visitPrinted(child, context);
+}
+
+function visitPrinted(node: HtmlNode, context: PrintContext): void {
+  for (const child of children(node)) visitPrintedChild(child, node, context);
 }
 
 /**
  * Walks the printed part of a page: the main content without chapter navigation, hidden and
  * script elements. Calls visitElement(element, parent) for each element; returns the text.
  */
-function walkPrinted(html, visitElement) {
+function walkPrinted(html: string, visitElement: VisitElement): string {
   const tree = parseDocument(html);
   const main = [...elements(tree)].find((element) => element.tagName === "main") ?? tree;
-  const text = [];
-  (function visit(node) {
-    for (const child of node.childNodes ?? []) {
-      if (child.nodeName === "#text") text.push(child.value);
-      if (!child.tagName || SKIPPED.has(child.tagName) || attribute(child, "hidden") !== undefined) continue;
-      const classes = (attribute(child, "class") ?? "").split(/\s+/);
-      if (classes.some((name) => NAVIGATION.has(name))) continue;
-      visitElement(child, node);
-      visit(child);
-    }
-  })(main);
-  return text.join(" ");
+  const context: PrintContext = { visitElement, text: [] };
+  visitPrinted(main, context);
+  return context.text.join(" ");
+}
+
+function ignoreVisited(): void {
+  return undefined;
 }
 
 /** All printed text of a page, h1 included, in page order. */
-export const printedText = (html) => walkPrinted(html, () => {});
+export function printedText(html: string): string {
+  return walkPrinted(html, ignoreVisited);
+}
 
 /**
  * Paragraphs, list items, table cells and subheadings of the main content, with line numbers.
  * orderedItem marks items of an ordered list.
  */
-export function contentBlocks(html) {
-  const blocks = [];
+export function contentBlocks(html: string): ContentBlock[] {
+  const blocks: ContentBlock[] = [];
   walkPrinted(html, (element, parent) => {
     if (!BLOCKS.has(element.tagName)) return;
     const text = normalizeText(nodeText(element));
-    const orderedItem = element.tagName === "li" && parent.tagName === "ol";
-    if (text.length >= 3) blocks.push({ text, line: element.sourceCodeLocation.startLine, orderedItem });
+    const orderedItem = element.tagName === "li" && isElement(parent) && parent.tagName === "ol";
+    const line = element.sourceCodeLocation?.startLine ?? 1;
+    if (text.length >= MIN_BLOCK_LENGTH) blocks.push({ text, line, orderedItem });
   });
   return blocks;
 }
 
-/** Compares every download under root with its HTML edition. */
-export async function checkDownloads(root = ROOT) {
-  const manifest = JSON.parse(await readFile(path.join(root, "scripts/download-facts.json"), "utf8"));
-  const run = (command, args) => execFileSync(command, args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  // Content-stream order, one printed line per line of text.
-  const pdfText = (file) => run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-  function officeText(file, partPattern, paragraphEnd) {
+function stringList(value: unknown, label: string): string[] {
+  if (!Array.isArray(value)) throw new Error(`${label} must be a list`);
+  const items: readonly unknown[] = value;
+  return items.map((item) => {
+    if (typeof item !== "string") throw new Error(`${label} must contain strings`);
+    return item;
+  });
+}
+
+function parseEdition(value: unknown): DownloadEdition {
+  if (!isRecord(value)) throw new Error("download edition must be an object");
+  return {
+    html: stringList(value.html, "edition.html"),
+    downloads: stringList(value.downloads, "edition.downloads"),
+    facts: stringList(value.facts, "edition.facts"),
+  };
+}
+
+export function parseManifest(source: string): DownloadManifest {
+  const value: unknown = JSON.parse(source);
+  if (!isRecord(value) || !Array.isArray(value.editions) || !isRecord(value.archived)) {
+    throw new Error(`${MANIFEST_PATH} must contain editions and archived files`);
+  }
+  const editions: readonly unknown[] = value.editions;
+  return {
+    editions: editions.map(parseEdition),
+    archived: { files: stringList(value.archived.files, "archived.files") },
+  };
+}
+
+function createExtractors(root: string): Readonly<Record<string, TextExtractor>> {
+  const run = (command: string, args: readonly string[]): string =>
+    execFileSync(command, args, {
+      cwd: root,
+      encoding: UTF8,
+      maxBuffer: MAX_OUTPUT_BYTES,
+    });
+  const pdfText = (file: string): string => run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
+  const officeText = (file: string, partPattern: RegExp, paragraphEnd: string): string => {
     const parts = run("unzip", ["-Z1", file])
-      .split("\n")
+      .split(NEWLINE)
       .filter((part) => partPattern.test(part))
       .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
     // Office XML is not HTML. Runs inside a paragraph are joined without spaces; paragraphs are
     // separated by a newline.
-    const xml = parts.map((part) => run("unzip", ["-p", file, part])).join("\n");
-    return decodeEntities(xml.replaceAll(paragraphEnd, "\n").replace(/<[^>]+>/g, ""));
-  }
-
-  const extractors = {
+    const xml = parts.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE);
+    return decodeEntities(xml.replaceAll(paragraphEnd, NEWLINE).replace(TAG_PATTERN, ""));
+  };
+  return {
     ".pdf": pdfText,
     ".docx": (file) => officeText(file, /^word\/document\.xml$/, "</w:p>"),
     ".pptx": (file) => officeText(file, /^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
   };
-  const rawText = (file) => {
-    const extract = extractors[path.extname(file)];
-    if (!extract) throw new Error(`no text extractor for ${file}`);
-    return extract(file);
-  };
+}
 
-  const errors = [];
-  const covered = new Set(manifest.archived.files);
-  const compared = new Set();
+function rawText(extractors: Readonly<Record<string, TextExtractor>>, file: string): string {
+  const extract = extractors[path.extname(file)];
+  if (extract === undefined) throw new Error(`no text extractor for ${file}`);
+  return extract(file);
+}
+
+async function loadPages(root: string, edition: DownloadEdition): Promise<Page[]> {
+  return Promise.all(
+    edition.html.map(async (file) => ({
+      file,
+      source: await readFile(path.join(root, file), UTF8),
+    })),
+  );
+}
+
+function htmlFactErrors(context: EditionContext): string[] {
+  const { edition, pages } = context;
+  const htmlText = normalizeText(
+    pages.map(({ source }) => nodeText(parseDocument(source))).join(" "),
+  );
+  return edition.facts
+    .filter((fact) => !containsFact(htmlText, fact))
+    .map((fact) => `${edition.html.join(" + ")}: no longer contains "${fact}"; update the list`);
+}
+
+function downloadFactResult(
+  context: EditionContext,
+  download: string,
+  raw: string,
+): { errors: string[]; checks: number } {
+  const text = normalizeText(raw);
+  const errors = context.edition.facts
+    .filter((fact) => !containsFact(text, fact))
+    .map((fact) => `${download}: missing "${fact}" from ${context.edition.html[0] ?? ""}`);
+  return { errors, checks: context.edition.facts.length };
+}
+
+function orderedListItems(pages: readonly Page[]): string[] {
+  return pages
+    .flatMap(({ source }) => contentBlocks(source))
+    .filter((block) => block.orderedItem)
+    .map((block) => squash(block.text));
+}
+
+function blockMessage(file: string, block: ContentBlock): string {
+  return `not in the PDF: ${file}:${String(block.line)} "${block.text.slice(0, TEXT_PREVIEW_LENGTH)}"`;
+}
+
+function sourceBlockResult(
+  file: string,
+  source: string,
+  printed: string,
+): { differences: string[]; checks: number } {
+  const blocks = contentBlocks(source);
+  const differences = blocks
+    .filter((block) => !printed.includes(squash(block.text)))
+    .map((block) => blockMessage(file, block));
+  return { differences, checks: blocks.length };
+}
+
+function blockDifferences(
+  pages: readonly Page[],
+  printed: string,
+): { differences: string[]; checks: number } {
+  const results = pages.map(({ file, source }) => sourceBlockResult(file, source, printed));
+  return {
+    differences: results.flatMap((result) => result.differences),
+    checks: results.reduce((total, result) => total + result.checks, 0),
+  };
+}
+
+function normalizedLine(line: string, orderedItems: readonly string[]): string {
+  const printedLine = squash(line);
+  const unnumbered = squash(line.trim().replace(LIST_NUMBER, ""));
+  const ordered =
+    unnumbered !== printedLine && orderedItems.some((item) => item.startsWith(unnumbered));
+  return ordered ? unnumbered : printedLine;
+}
+
+function lineMessage(line: string): string {
+  return `not in the HTML: "${normalizeText(line).slice(0, TEXT_PREVIEW_LENGTH)}"`;
+}
+
+interface LineResult {
+  readonly checked: boolean;
+  readonly error: string | null;
+}
+
+function checkLine(line: string, html: string, orderedItems: readonly string[]): LineResult {
+  const printedLine = normalizedLine(line, orderedItems);
+  if (printedLine === "") return { checked: false, error: null };
+  return { checked: true, error: html.includes(printedLine) ? null : lineMessage(line) };
+}
+
+function lineDifferences(
+  raw: string,
+  html: string,
+  orderedItems: readonly string[],
+): { differences: string[]; checks: number } {
+  const differences: string[] = [];
+  let checks = 0;
+  for (const line of raw.split(PDF_LINE_BREAK)) {
+    const result = checkLine(line, html, orderedItems);
+    if (result.checked) checks += 1;
+    if (result.error !== null) differences.push(result.error);
+  }
+  return { differences, checks };
+}
+
+function moreSuffix(count: number): string {
+  return count > MISSING_SHOWN ? `\n  … and ${String(count - MISSING_SHOWN)} more` : "";
+}
+
+function comparePdf(context: EditionContext, download: string, raw: string): DifferenceResult {
+  const text = normalizeText(raw);
+  const printed = squash(text);
+  const html = squash(context.pages.map(({ source }) => printedText(source)).join(" "));
+  const orderedItems = orderedListItems(context.pages);
+  const blocks = blockDifferences(context.pages, printed);
+  const lines = lineDifferences(raw, html, orderedItems);
+  const differences = [...blocks.differences, ...lines.differences];
+  const checks = blocks.checks + lines.checks;
+  if (differences.length === 0) return { errors: [], checks };
+  const shown = differences.slice(0, MISSING_SHOWN).join("\n  ");
+  const error = `${download}: text differs from the HTML; reprint it\n  ${shown}${moreSuffix(differences.length)}`;
+  return { errors: [error], checks };
+}
+
+async function checkEdition(
+  root: string,
+  edition: DownloadEdition,
+  extractors: Readonly<Record<string, TextExtractor>>,
+): Promise<EditionResult> {
+  const pages = await loadPages(root, edition);
+  const context: EditionContext = { edition, pages };
+  const errors = htmlFactErrors(context);
+  const downloads: string[] = [];
   let factChecks = 0;
   let textChecks = 0;
+  for (const download of edition.downloads) {
+    downloads.push(download);
+    const raw = rawText(extractors, download);
+    const facts = downloadFactResult(context, download, raw);
+    errors.push(...facts.errors);
+    factChecks += facts.checks;
+    if (download.endsWith(".pdf")) {
+      const pdf = comparePdf(context, download, raw);
+      errors.push(...pdf.errors);
+      textChecks += pdf.checks;
+    }
+  }
+  return { errors, factChecks, textChecks, downloads };
+}
 
+/** Compares every download under root with its HTML edition. */
+export async function checkDownloads(root = ROOT): Promise<CheckResult> {
+  const manifestSource = await readFile(path.join(root, MANIFEST_PATH), UTF8);
+  const manifest = parseManifest(manifestSource);
+  const extractors = createExtractors(root);
+  const results: EditionResult[] = [];
   for (const edition of manifest.editions) {
-    const pages = await Promise.all(edition.html.map(async (file) => ({ file, source: await readFile(path.join(root, file), "utf8") })));
-    const htmlText = normalizeText(pages.map(({ source }) => nodeText(parseDocument(source))).join(" "));
-    for (const fact of edition.facts) {
-      if (!containsFact(htmlText, fact)) errors.push(`${edition.html.join(" + ")}: no longer contains "${fact}"; update the list`);
-    }
-    for (const download of edition.downloads) {
-      covered.add(download);
-      compared.add(download);
-      const raw = rawText(download);
-      const text = normalizeText(raw);
-      for (const fact of edition.facts) {
-        factChecks += 1;
-        if (!containsFact(text, fact)) errors.push(`${download}: missing "${fact}" from ${edition.html[0]}`);
-      }
-      if (!download.endsWith(".pdf")) continue;
-      const printed = squash(text);
-      // What the PDF may contain: the printed text of every part, without chapter navigation.
-      const html = squash(pages.map(({ source }) => printedText(source)).join(" "));
-      const orderedItems = pages.flatMap(({ source }) => contentBlocks(source)).filter((block) => block.orderedItem).map((block) => squash(block.text));
-      const differences = [];
-      for (const { file, source } of pages) {
-        for (const block of contentBlocks(source)) {
-          textChecks += 1;
-          if (!printed.includes(squash(block.text))) differences.push(`not in the PDF: ${file}:${block.line} "${block.text.slice(0, 90)}"`);
-        }
-      }
-      for (const line of raw.split(/[\n\f]/)) {
-        let printedLine = squash(line);
-        const unnumbered = squash(line.trim().replace(LIST_NUMBER, ""));
-        if (unnumbered !== printedLine && orderedItems.some((item) => item.startsWith(unnumbered))) printedLine = unnumbered;
-        if (!printedLine) continue;
-        textChecks += 1;
-        if (!html.includes(printedLine)) differences.push(`not in the HTML: "${normalizeText(line).slice(0, 90)}"`);
-      }
-      if (differences.length) {
-        const more = differences.length > MISSING_SHOWN ? `\n  … and ${differences.length - MISSING_SHOWN} more` : "";
-        errors.push(`${download}: text differs from the HTML; reprint it\n  ${differences.slice(0, MISSING_SHOWN).join("\n  ")}${more}`);
-      }
-    }
+    results.push(await checkEdition(root, edition, extractors));
   }
-
-  for (const download of await listFiles([".pdf", ".docx", ".pptx"], root)) {
-    if (!covered.has(download)) errors.push(`${download}: not listed in scripts/download-facts.json`);
-  }
-  return { errors, factChecks, textChecks, downloads: compared.size };
+  const resultDownloads = results.flatMap((result) => result.downloads);
+  const covered = new Set([...manifest.archived.files, ...resultDownloads]);
+  const extraErrors = (await listFiles([".pdf", ".docx", ".pptx"], root))
+    .filter((download) => !covered.has(download))
+    .map((download) => `${download}: not listed in ${MANIFEST_PATH}`);
+  const errors = [...results.flatMap((result) => result.errors), ...extraErrors];
+  const factChecks = results.reduce((total, result) => total + result.factChecks, 0);
+  const textChecks = results.reduce((total, result) => total + result.textChecks, 0);
+  return { errors, factChecks, textChecks, downloads: new Set(resultDownloads).size };
 }
 
 if (import.meta.main) {
   const { errors, factChecks, textChecks, downloads } = await checkDownloads();
-  if (errors.length) {
-    console.error(errors.join("\n"));
+  if (errors.length > 0) {
+    console.error(errors.join(NEWLINE));
     process.exit(1);
   }
-  console.log(`${factChecks} fact checks and ${textChecks} printed-text checks passed across ${downloads} downloads.`);
+  console.log(
+    `${String(factChecks)} fact checks and ${String(textChecks)} printed-text checks passed across ${String(downloads)} downloads.`,
+  );
 }

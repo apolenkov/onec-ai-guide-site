@@ -1,29 +1,68 @@
+// Tests the Dependabot configuration contract for every pinned ecosystem.
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
+
 import { ROOT } from "../../scripts/lib/site.ts";
 
 // What the repository pins, and the file that shows it pins that ecosystem.
-const PINNED = { "github-actions": ".github/workflows", npm: "package-lock.json" };
+const PINNED: Readonly<Record<string, string>> = {
+  "github-actions": ".github/workflows",
+  npm: "package-lock.json",
+};
 
-/** What is wrong with the Dependabot file for the given ecosystems: missing, not monthly or not grouped. */
-function problems(config, ecosystems) {
-  const entries = config.split(/^ {2}- /m).slice(1);
-  return ecosystems.flatMap((ecosystem) => {
-    const entry = entries.find((block) => new RegExp(`^\\s*(?:- )?package-ecosystem:\\s*["']?${ecosystem}["']?\\s*$`, "m").test(block));
-    if (!entry) return [`${ecosystem}: no entry`];
-    return [/^\s+interval:\s*["']?monthly["']?\s*$/m.test(entry) ? null : `${ecosystem}: not monthly`, /^( +)groups:\n\1 +\S/m.test(entry) ? null : `${ecosystem}: not grouped`].filter(Boolean);
+const ENTRY_SEPARATOR = /^ {2}- /m;
+const ENTRY_PATTERN = /^\s*(?:- )?package-ecosystem:\s*["']?([^"'\s]+)["']?\s*$/m;
+const MONTHLY_PATTERN = /^\s+interval:\s*["']?monthly["']?\s*$/m;
+const GROUPED_PATTERN = /^( +)groups:\n\1 +\S/m;
+
+function entryFor(config: string, ecosystem: string): string | undefined {
+  const entries = config.split(ENTRY_SEPARATOR).slice(1);
+  return entries.find((block) => {
+    const match = ENTRY_PATTERN.exec(block);
+    return match?.[1] === ecosystem;
   });
 }
 
-test("Dependabot covers every pinned ecosystem, monthly and grouped", async () => {
-  const pinned = [];
+function entryProblems(config: string, ecosystem: string): string[] {
+  const entry = entryFor(config, ecosystem);
+  if (entry === undefined) return [`${ecosystem}: no entry`];
+  const problems: string[] = [];
+  if (!MONTHLY_PATTERN.test(entry)) problems.push(`${ecosystem}: not monthly`);
+  if (!GROUPED_PATTERN.test(entry)) problems.push(`${ecosystem}: not grouped`);
+  return problems;
+}
+
+/** What is wrong with the Dependabot file for the given ecosystems: missing, not monthly or not grouped. */
+function problems(config: string, ecosystems: readonly string[]): string[] {
+  return ecosystems.flatMap((ecosystem) => entryProblems(config, ecosystem));
+}
+
+async function pinnedEcosystems(): Promise<string[]> {
+  const pinned: string[] = [];
   for (const [ecosystem, marker] of Object.entries(PINNED)) {
-    if (await access(path.join(ROOT, marker)).then(() => true, () => false)) pinned.push(ecosystem);
+    if (
+      await access(path.join(ROOT, marker)).then(
+        () => true,
+        () => false,
+      )
+    ) {
+      pinned.push(ecosystem);
+    }
   }
-  assert.deepEqual(pinned, Object.keys(PINNED), "a pinned ecosystem has lost its marker file; update PINNED");
-  assert.deepEqual(problems(await readFile(path.join(ROOT, ".github/dependabot.yml"), "utf8"), pinned), []);
+  return pinned;
+}
+
+test("Dependabot covers every pinned ecosystem, monthly and grouped", async () => {
+  const pinned = await pinnedEcosystems();
+  assert.deepEqual(
+    pinned,
+    Object.keys(PINNED),
+    "a pinned ecosystem has lost its marker file; update PINNED",
+  );
+  const config = await readFile(path.join(ROOT, ".github/dependabot.yml"), "utf8");
+  assert.deepEqual(problems(config, pinned), []);
 });
 
 test("a missing, daily or ungrouped ecosystem is reported", () => {
@@ -41,7 +80,11 @@ test("a missing, daily or ungrouped ecosystem is reported", () => {
     "      interval: monthly",
     "",
   ].join("\n");
-  assert.deepEqual(problems(config, ["github-actions", "npm", "pip"]), ["github-actions: not monthly", "npm: not grouped", "pip: no entry"]);
+  assert.deepEqual(problems(config, ["github-actions", "npm", "pip"]), [
+    "github-actions: not monthly",
+    "npm: not grouped",
+    "pip: no entry",
+  ]);
 });
 
 test("quotes and key order do not matter, an empty groups key does", () => {

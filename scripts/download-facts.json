@@ -2,14 +2,8 @@
   "$comment": "Facts and business rules that each download must share with the HTML it was made from. Update the HTML, the download and this list together.",
   "editions": [
     {
-      "html": [
-        "docs/decision.html",
-        "docs/decision-02.html"
-      ],
-      "downloads": [
-        "docs/decision.pdf",
-        "docs/decision.docx"
-      ],
+      "html": ["docs/decision.html", "docs/decision-02.html"],
+      "downloads": ["docs/decision.pdf", "docs/decision.docx"],
       "facts": [
         "Редакция от 4 декабря 2026",
         "доступ без доплаты до 1 февраля 2027",
@@ -26,14 +20,8 @@
       ]
     },
     {
-      "html": [
-        "docs/operating-model.html",
-        "docs/operating-model-02.html"
-      ],
-      "downloads": [
-        "docs/operating-model.pdf",
-        "docs/operating-model.docx"
-      ],
+      "html": ["docs/operating-model.html", "docs/operating-model-02.html"],
+      "downloads": ["docs/operating-model.pdf", "docs/operating-model.docx"],
       "facts": [
         "4 декабря 2026",
         "23.10.2026",
@@ -44,13 +32,8 @@
       ]
     },
     {
-      "html": [
-        "training/briefing.html"
-      ],
-      "downloads": [
-        "training/briefing.pdf",
-        "training/briefing.pptx"
-      ],
+      "html": ["training/briefing.html"],
+      "downloads": ["training/briefing.pdf", "training/briefing.pptx"],
       "facts": [
         "4 декабря 2026",
         "бюджет может снизиться на 25–75%",
@@ -63,8 +46,6 @@
   ],
   "archived": {
     "$comment": "Dated snapshots kept for old links; they are not updated with the guide.",
-    "files": [
-      "downloads/knowledge-map.pdf"
-    ]
+    "files": ["downloads/knowledge-map.pdf"]
   }
 }

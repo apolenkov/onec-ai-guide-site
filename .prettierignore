@@ -1,0 +1,13 @@
+# Generated and dependency directories are not formatted.
+node_modules/
+test-results/
+playwright-report/
+coverage/
+dist/
+.build/
+
+# These compact hand-maintained pages exceed the 20 000-byte commit limit after Prettier
+# indentation and line wrapping; their original layout stays unchanged.
+index.html
+journey.html
+practice.html
