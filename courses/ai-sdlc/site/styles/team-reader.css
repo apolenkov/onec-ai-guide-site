@@ -58,7 +58,9 @@
   font: 680 0.96rem/1.3 var(--ui);
   text-underline-offset: 0.25em;
 }
-.guide-topics a:hover,
+.guide-topics a:hover {
+  text-decoration-thickness: 2px;
+}
 .team-reader article h2 {
   scroll-margin-block-start: 1rem;
   letter-spacing: -0.035em;
