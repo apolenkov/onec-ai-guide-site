@@ -18,7 +18,8 @@ import path from "node:path";
 import MarkdownIt, { type Env } from "markdown-it";
 
 const continuationHeading = "\n## Продолжение главы\n";
-const continuationHeader = /^\[Начало главы\]\([^)]+\)\n\n# [^\n]+\n\n$/u;
+const continuationHeader =
+  /^(?:\[Начало главы\]\([^)]+\)\n\n# [^\n]+|# [^\n]+\n\n\[Начало главы\]\([^)]+\))\n\n$/u;
 const continuationLink = /^- \[[^\]]+\]\(([^)#\s]+)#[^)\s]+\)$/u;
 const referenceDefinition = /^\[[^\]]+\]: \S/u;
 // Reference links resolve as in the site build, which uses markdown-it as well.
