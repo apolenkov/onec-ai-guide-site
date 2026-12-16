@@ -172,12 +172,6 @@ p {
   margin-top: 0;
 }
 
-.hero h1 {
-  margin: 24px 0 21px;
-  font: 680 clamp(3.5rem, 7vw, 6.3rem)/0.98 var(--ui);
-  letter-spacing: -0.075em;
-}
-
 .hero-lead {
   max-width: 620px;
   margin-bottom: 20px;
@@ -1022,6 +1016,8 @@ body.chapter article a {
 
 /* Director landing page: clear actions and readable process details. */
 .hero h1 {
+  margin: 24px 0 21px;
+  font: 680 clamp(3.5rem, 7vw, 6.3rem)/0.98 var(--ui);
   max-width: 12ch;
   font-size: clamp(3.1rem, 6.2vw, 5.55rem);
   line-height: 1.02;

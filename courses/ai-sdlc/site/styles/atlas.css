@@ -581,20 +581,14 @@
     padding: 7px 9px;
   }
   .phase-group::after {
-    top: auto;
-    right: auto;
-    bottom: -9px;
-    left: -9px;
+    inset: auto auto -9px -9px;
     width: 9px;
     height: 9px;
     border-top: 0;
     border-left: 1px solid #82916d;
   }
   .phase-group::before {
-    top: auto;
-    right: auto;
-    bottom: -10px;
-    left: -2px;
+    inset: auto auto -10px -2px;
     transform: rotate(135deg);
   }
   .phase-group h3 {
@@ -651,8 +645,6 @@
   .library-list {
     grid-column: 1;
     grid-row: auto;
-  }
-  .library-list {
     margin-top: 5px;
   }
   .atlas-footer {

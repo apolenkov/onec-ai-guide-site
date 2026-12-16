@@ -185,9 +185,6 @@ body.map-page {
 .demo-field {
   display: grid;
   gap: 7px;
-}
-
-.demo-field {
   min-width: 0;
   margin: 0;
   padding: 14px 16px;

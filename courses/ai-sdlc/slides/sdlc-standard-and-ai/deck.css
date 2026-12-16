@@ -763,21 +763,6 @@ i.x {
   grid-template-columns: repeat(3, 1fr);
   gap: 44px;
 }
-.stg .card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border-top: 8px solid var(--c);
-}
-.stg h3 {
-  font: 600 23px/1.25 var(--h);
-}
-.stg li {
-  font-size: 18px;
-  line-height: 1.35;
-  padding-left: 18px;
-  position: relative;
-}
 .stg li::before {
   content: "";
   position: absolute;
@@ -939,26 +924,6 @@ i.x {
   min-height: 56px;
   box-shadow: var(--sh);
 }
-.bar1 {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  background: var(--ext-soft);
-  border-radius: 10px;
-  padding: 12px 20px;
-  font-size: 19px;
-  margin-bottom: 20px;
-}
-.bar2 {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  border: 2px dashed #8a99ab;
-  border-radius: 10px;
-  padding: 12px 20px;
-  font-size: 19px;
-  margin-top: 20px;
-}
 .stg .vh {
   font-size: 16px;
   color: var(--muted);
@@ -1014,9 +979,6 @@ i.x {
   height: 86px;
   padding: 10px 18px;
 }
-.rts.sm p {
-  font-size: 16px;
-}
 .db {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1036,31 +998,8 @@ i.x {
   font-size: 17px;
   margin-bottom: 2px;
 }
-.exit .wh {
-  display: block;
-  margin-top: 6px;
-  font-size: 15px;
-  color: var(--muted);
-}
-.stg .exit {
-  font-size: 17px;
-  padding: 10px 14px;
-}
-.stg .card {
-  gap: 8px;
-  padding: 20px 22px;
-}
 .stg ul {
   margin: 0;
-}
-.stg li {
-  font-size: 17px;
-}
-.tempo {
-  margin-top: 16px;
-  font-size: 18px;
-  line-height: 1.4;
-  color: var(--muted);
 }
 .tempo b {
   color: var(--ink, #233645);
@@ -1076,29 +1015,51 @@ i.x {
 }
 .stg li {
   font-size: 16px;
+  line-height: 1.35;
+  padding-left: 18px;
+  position: relative;
 }
 .stg h3 {
-  font-size: 21px;
+  font: 600 21px/1.25 var(--h);
 }
 .stg .card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 8px solid var(--c);
   padding: 16px 20px;
 }
 .exit .wh {
+  display: block;
+  margin-top: 6px;
   font-size: 13px;
+  color: var(--muted);
 }
 .bar1 {
-  font-size: 17px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--ext-soft);
+  border-radius: 10px;
   padding: 9px 18px;
+  font-size: 17px;
   margin-bottom: 16px;
 }
 .bar2 {
-  font-size: 17px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 2px dashed #8a99ab;
+  border-radius: 10px;
   padding: 9px 18px;
+  font-size: 17px;
   margin-top: 14px;
 }
 .tempo {
-  font-size: 16px;
   margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 .rts.sm p {
   font-size: 15px;

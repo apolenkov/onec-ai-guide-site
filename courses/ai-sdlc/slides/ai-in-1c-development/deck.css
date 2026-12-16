@@ -517,8 +517,7 @@ footer .pg {
 .lanes {
   display: grid;
   grid-template-columns: 136px repeat(8, minmax(0, 1fr));
-  column-gap: 10px;
-  row-gap: 10px;
+  gap: 10px;
   position: relative;
 }
 .lanes .st {
@@ -769,7 +768,6 @@ td {
     position: relative;
     opacity: 1;
     visibility: visible;
-    page-break-after: always;
     break-after: page;
     height: 900px;
     width: 1600px;
