@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
+import { chapterOf, topics } from "./build-config.ts";
 
 type PageOf = (output: string) => string;
 
@@ -97,3 +98,28 @@ test("every page and nested continuation has one default link to a real place on
   const practice = pages.find(({ output }) => output === "practice.html");
   assert.match(practice?.html ?? "", /href="templates\/task\.html\?from=workflow"/u);
 });
+
+test("the course map has exactly one transition to every chapter of the library", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const home = pages.find(({ output }) => output === "index.html");
+  assert.ok(home);
+  const counts = internalHtmlTargets(home.html).reduce((map, output) => {
+    map.set(output, (map.get(output) ?? 0) + 1);
+    return map;
+  }, new Map<string, number>());
+  for (const topic of topics) {
+    for (const source of topic.sources) {
+      const [, output] = chapterOf(source);
+      assert.equal(counts.get(output), 1, output);
+    }
+  }
+});
+
+function internalHtmlTargets(html: string): string[] {
+  return [...html.matchAll(/<a\b[^>]*href="([^"]+)"/gu)]
+    .map((match) => match[1] ?? "")
+    .filter((href) => !href.startsWith("#") && !/^[a-z][a-z0-9+.-]*:/iu.test(href))
+    .map((href) => new URL(href, "file:///course/index.html"))
+    .filter((target) => target.pathname.endsWith(".html"))
+    .map((target) => target.pathname.replace(/^\/course\//u, ""));
+}
