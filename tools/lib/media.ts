@@ -100,6 +100,8 @@ function pdfPageCount(file: string, env: NodeJS.ProcessEnv | undefined): number 
     env,
     stdio: ["ignore", "pipe", "ignore"],
   });
+  // A failed pdfinfo may still print a page count; only its zero exit code counts.
+  if (info.error !== undefined || info.status !== 0) return 0;
   const pages = Number(PDF_PAGES_LINE.exec(info.stdout)?.[1]);
   return Number.isFinite(pages) ? pages : 0;
 }
