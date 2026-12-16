@@ -63,6 +63,12 @@ h2 {
   font-size: clamp(1.0625rem, 2vw, 1.35rem);
 }
 
+.map-note {
+  max-width: 55ch;
+  margin-block-start: 0.8rem;
+  color: var(--muted);
+}
+
 .course-map,
 .lesson,
 .path-bar > div {
@@ -323,14 +329,21 @@ h2 {
 }
 
 .scope-box,
-.source-date {
+.source-date,
+.author-note {
   color: var(--muted);
 }
 
-.scope-box {
+.scope-box,
+.result-note {
   padding: 12px 15px;
   border-inline-start: 3px solid var(--accent);
   background: var(--ground);
+}
+
+.lesson-content pre.scheme {
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 details {
