@@ -209,6 +209,7 @@ interface FakePage {
   elements: Record<string, FakeElement>;
   listen: Listen;
   assigned: Mock<(url: string) => void>;
+  narrow?: boolean;
   hash: string;
 }
 
@@ -271,7 +272,7 @@ function pageContext(page: FakePage): Record<string, unknown> {
       getElementById: (id: string): FakeElement | undefined => elements[id],
       createElement: (tag: string): FakeElement => fakeElement(tag),
     },
-    window: { addEventListener: listen },
+    window: { addEventListener: listen, matchMedia: () => ({ matches: page.narrow ?? false }) },
     location: fakeLocation(assigned, listen, hash),
     ResizeObserver: resizeObserver,
     HTMLElement: HTMLElementStub,
@@ -517,6 +518,14 @@ test("resize sets the zoom from the stage size", () => {
   const zoom = deck.stage.style.setProperty.mock.calls.at(-1);
   assert.equal(zoom?.arguments[0], "--zoom");
   assert.equal(zoom.arguments[1], "0.5");
+});
+
+test("a phone screen keeps the slide at its natural size", () => {
+  const page = { ...fakePage(12, "#s1"), narrow: true };
+  loadDeck(page);
+  const zoom = page.stage.style.setProperty.mock.calls.at(-1);
+  assert.equal(zoom?.arguments[0], "--zoom");
+  assert.equal(zoom.arguments[1], "1");
 });
 
 test("the deck stops when a slide has no notes", () => {

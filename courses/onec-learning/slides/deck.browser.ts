@@ -116,14 +116,8 @@ function openNotes(): void {
   notes.showModal();
 }
 
-interface MediaWindow {
-  matchMedia?: (query: string) => { matches: boolean };
-}
-
 function resize(): void {
-  const media = (window as unknown as MediaWindow).matchMedia;
-  const narrow = media?.(NARROW_SCREEN).matches ?? false;
-  const scale = narrow
+  const scale = window.matchMedia(NARROW_SCREEN).matches
     ? 1
     : Math.min(stage.clientWidth / SLIDE_WIDTH, stage.clientHeight / SLIDE_HEIGHT);
   stage.style.setProperty("--zoom", String(scale));
