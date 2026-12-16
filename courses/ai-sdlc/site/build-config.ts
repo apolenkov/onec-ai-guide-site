@@ -5,7 +5,7 @@ import { exportsList } from "./fetch-exports.ts";
 
 export type Chapter = [source: string, output: string, title: string];
 
-export interface TopicPartGroup {
+interface TopicPartGroup {
   chapter: string;
   sources: string[];
 }
