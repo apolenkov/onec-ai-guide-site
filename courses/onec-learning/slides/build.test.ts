@@ -51,7 +51,26 @@ function checkCoursePages(dir: string): void {
     assert.ok(map.includes(`id="${id}"`) && map.includes(`href="primer.html#${id}"`));
     assert.ok(primer.includes(`id="${id}"`));
   }
-  assert.match(read("audit.html"), /href="audit\.md" download/u);
+  assert.equal((map.match(/class="primary"/gu) ?? []).length, 1, "index.html");
+  checkNavigation(read);
+  checkAuditBoundaries(read("audit.html"));
+}
+
+function checkNavigation(read: (name: string) => string): void {
+  const nextSteps: readonly (readonly [string, RegExp])[] = [
+    ["setup.html", /class="primary" href="lab\.html"/u],
+    ["lab.html", /class="primary" href="audit\.html"/u],
+    ["audit.html", /class="primary" href="primer\.html"/u],
+    ["primer.html", /href="setup\.html"/u],
+  ];
+  for (const [name, pattern] of nextSteps) assert.match(read(name), pattern, name);
+}
+
+function checkAuditBoundaries(audit: string): void {
+  assert.ok(audit.indexOf('class="scope-box"') < audit.indexOf('id="scope"'));
+  for (const phrase of ["Только чтение", "копии учебной базы", "рабочие данные", "рабочей базе"])
+    assert.ok(audit.includes(phrase), phrase);
+  assert.match(audit, /href="audit\.md" download/u);
 }
 
 test("the output directory comes from --result or the first positional argument", () => {
