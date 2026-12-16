@@ -128,6 +128,7 @@ export function printPdf({
       chrome,
       [
         "--headless=new",
+        "--use-mock-keychain",
         "--disable-gpu",
         "--no-pdf-header-footer",
         "--run-all-compositor-stages-before-draw",

@@ -125,6 +125,7 @@ function copyReadySlides(ready: string, workDir: string): void {
 function chromeArguments(workDir: string, slide: string, url: string): string[] {
   return [
     "--headless=new",
+    "--use-mock-keychain",
     "--disable-gpu",
     "--hide-scrollbars",
     "--force-prefers-reduced-motion",

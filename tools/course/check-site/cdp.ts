@@ -76,6 +76,7 @@ function findChrome(override: string | undefined = process.env.CHROME): string {
 function chromeArguments(profile: string): string[] {
   return [
     "--headless=new",
+    "--use-mock-keychain",
     "--disable-gpu",
     "--no-first-run",
     "--no-default-browser-check",
