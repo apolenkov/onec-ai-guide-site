@@ -177,11 +177,11 @@ async function existingFile(
 ): Promise<string | null> {
   const info = await stat(path.join(root, relativePath)).catch(() => null);
   if (info?.isDirectory()) {
-    const index = await existingFile(root, path.posix.join(relativePath, INDEX_FILE), false);
-    const readme = fromMarkdown
-      ? await existingFile(root, path.posix.join(relativePath, "README.md"), false)
-      : null;
-    return index ?? readme;
+    if (fromMarkdown) {
+      const readme = await existingFile(root, path.posix.join(relativePath, "README.md"), false);
+      return readme ?? existingFile(root, path.posix.join(relativePath, INDEX_FILE), false);
+    }
+    return existingFile(root, path.posix.join(relativePath, INDEX_FILE), false);
   }
   return info?.isFile() ? relativePath : null;
 }

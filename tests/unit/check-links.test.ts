@@ -136,6 +136,16 @@ test("a Markdown link to a directory opens its README.md, an HTML link does not"
   assert.deepEqual(errors, ["index.html:2 examples/rule/\n  missing file examples/rule/"]);
 });
 
+test("a Markdown directory link uses README.md when index.html also exists", async () => {
+  const root = await siteWith({
+    "docs/README.md": "# Docs\n## Readme section",
+    "docs/index.html": page('<h2 id="page-section">Page</h2>'),
+    "README.md": "[docs](docs/#readme-section)",
+    "index.html": page('<a href="docs/#page-section">page</a>'),
+  });
+  assert.deepEqual((await checkLinks(root)).errors, []);
+});
+
 test("Markdown links are checked, code examples are not", async () => {
   const readme = [
     "# Readme",
