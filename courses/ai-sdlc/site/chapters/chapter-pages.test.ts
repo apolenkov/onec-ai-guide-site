@@ -115,6 +115,8 @@ test("pages link to each other and say which part of the chapter they are", () =
   assert.match(first.html, /<title>Выбор · ИИ в разработке 1С<\/title>/u);
   assert.match(first.html, /часть 1 из 3/u);
   assert.match(first.html, /<p class="chapter-continue">.*href="decision-02\.html"/u);
+  assert.match(first.html, /<li><span aria-current="page">/u);
+  assert.doesNotMatch(first.html, /<a href="decision\.html"[^>]*aria-current="page"/u);
   assert.match(second.html, /часть 2 из 3/u);
   assert.match(second.html, /К началу главы: Выбор/u);
   assert.match(second.html, /<script src="\.\.\/chapter-return\.js" defer>/u);
@@ -139,8 +141,22 @@ test("a chapter outside every topic stops the build", () => {
 test("a chapter links to its topic and to its neighbors in the library", () => {
   const navigation = chapterNavigation("docs/decision/decision.md", "docs/decision.html");
   assert.equal(navigation.home, "../index.html#chapter-docs-decision");
+  assert.match(navigation.neighbors, /<details class="topic-neighbors" open>/u);
   assert.match(navigation.neighbors, /Следующая глава<\/span>Инструменты/u);
   assert.doesNotMatch(navigation.neighbors, /Предыдущая глава/u);
+});
+
+test("the next step goes to the next topic, the next part and finally to practice", () => {
+  const lastOfTopic = chapterNavigation(
+    "docs/astra-platform/astra-platform.md",
+    "docs/astra-platform.html",
+  );
+  assert.match(lastOfTopic.neighbors, /Следующая глава<\/span>Разработка и бенчмарки/u);
+  const part = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
+  assert.match(part.neighbors, /Следующая глава<\/span>Карточка задачи/u);
+  const last = chapterNavigation("docs/templates/task.md", "templates/task.html");
+  assert.match(last.neighbors, /href="\.\.\/practice\.html" data-next-step>/u);
+  assert.match(last.neighbors, /Следующий шаг<\/span>Практика/u);
 });
 
 test("the team guide names the headings it links to", () => {

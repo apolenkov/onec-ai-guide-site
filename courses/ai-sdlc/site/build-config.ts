@@ -91,6 +91,17 @@ export const topics: Topic[] = [
   },
 ];
 
+function topicChapterOrder(topic: Topic): string[] {
+  return topic.sources.flatMap((source) => {
+    const stem = source.replace(/\.md$/u, "");
+    const parts = (topic.parts ?? []).filter((part) => part.startsWith(`${stem}/`));
+    return [source, ...parts];
+  });
+}
+
+/** The reading order of chapters, including the parts of split chapters. */
+export const chapterOrder: readonly string[] = topics.flatMap(topicChapterOrder);
+
 /** Anchor of a chapter's entry on the course map, also used from continuation pages. */
 export function chapterMapId(source: string): string {
   const [, output] = chapterOf(source);

@@ -115,6 +115,20 @@ test("the course map has exactly one transition to every chapter of the library"
   }
 });
 
+test("every built page has a next step", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const special = new Map<string, RegExp>([
+    ["index.html", /class="hero-link" href="journey\.html"/u],
+    ["journey.html", /class="stage-nav"[\s\S]*href="#design"/u],
+    ["practice.html", /class="guide-steps"[\s\S]*href="#choice"/u],
+  ]);
+  const chapterNext =
+    /<details class="topic-neighbors" open>[\s\S]*?(?:Следующая глава|Следующий шаг)/u;
+  for (const { output, html } of pages) {
+    assert.match(html, special.get(output) ?? chapterNext, output);
+  }
+});
+
 test("navigation links are visibly links without hover", async () => {
   const readStyle = (name: string) =>
     fs.readFile(path.join(import.meta.dirname, "styles", name), "utf8");
