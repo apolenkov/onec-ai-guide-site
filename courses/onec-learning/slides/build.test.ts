@@ -115,7 +115,7 @@ test("course texts avoid author-experience wording and use the review date", () 
   ];
   for (const path of files) {
     const text = courseText(path);
-    assert.doesNotMatch(text, /опыт автора|по опыту автора/iu, path);
+    assert.doesNotMatch(text, /(?:по )?опы(?:т|ту)\s+автора/iu, path);
     assert.doesNotMatch(text, /16\.12\.2026/u, path);
   }
   for (const page of ["setup.html", "lab.html", "audit.html"]) {
