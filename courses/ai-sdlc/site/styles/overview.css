@@ -30,6 +30,7 @@ p {
 }
 a {
   color: inherit;
+  text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
@@ -67,7 +68,6 @@ summary:focus-visible {
   font-size: 0.79rem;
   font-weight: 700;
   letter-spacing: 0.025em;
-  text-decoration: none;
 }
 .brand-mark {
   display: grid;

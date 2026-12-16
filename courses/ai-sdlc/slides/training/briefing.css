@@ -26,6 +26,7 @@ p {
 }
 a {
   color: inherit;
+  text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 a:focus-visible {

@@ -26,6 +26,7 @@
 }
 .atlas a {
   color: #255c49;
+  text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }
@@ -366,10 +367,18 @@
     650 0.8rem/1.35 "DM Sans",
     Arial,
     sans-serif;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .stage-next:hover {
   background: var(--a-deep);
+}
+.atlas-next {
+  margin: 18px 0 0;
+}
+.atlas-next .stage-next {
+  display: inline-flex;
+  margin-top: 0;
 }
 .stage-references {
   grid-column: 1 / -1;
