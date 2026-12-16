@@ -1,5 +1,5 @@
 // Builds training/briefing.pptx, an editable PowerPoint copy of briefing.html with its data marks filled.
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,7 +18,10 @@ import { describeDeck } from "../pptxgen.ts";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const briefingPath = resolve(scriptDirectory, "briefing.html");
-const outputPath = resolve(scriptDirectory, "briefing.pptx");
+const outputPath = resolve(
+  scriptDirectory,
+  "../../../../.cache/build/standalone/courses/ai-sdlc/slides/training/briefing.pptx",
+);
 const publicBriefingUrl = "https://apolenkov.github.io/onec-ai-guide-site/training/briefing.html";
 
 const COLORS = {
@@ -430,6 +433,7 @@ function createDeck(html: string): Presentation {
 
 async function main(): Promise<void> {
   const deck = createDeck(fillData(await readFile(briefingPath, "utf8")));
+  await mkdir(dirname(outputPath), { recursive: true });
   await deck.writeFile({ fileName: outputPath, compression: true });
 }
 

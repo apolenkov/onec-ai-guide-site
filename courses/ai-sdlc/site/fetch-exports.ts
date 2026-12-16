@@ -3,10 +3,10 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
-const directory = process.env.ONEC_EXPORTS ?? "site/.exports";
+const directory = process.env.ONEC_EXPORTS ?? "../../.cache/onec-exports";
 export const tag = "exports-2026-12-12";
 
-/** One export of the release: its name under `site/.exports/`, the release asset and the expected hash. */
+/** One export of the release: its name under the export cache, the release asset and the expected hash. */
 export interface ExportFile {
   name: string;
   asset: string;

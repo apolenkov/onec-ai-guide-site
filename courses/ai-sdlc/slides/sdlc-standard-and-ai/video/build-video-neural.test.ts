@@ -23,7 +23,7 @@ test("озвучка: инструмент и голос по TTS", () => {
     "tts-neural.ts",
     "/w/a",
     "/w/talk-spoken.txt",
-    "voice/female-ref.wav",
+    join(import.meta.dirname, "../../../../../.cache/voice/female-ref.wav"),
     "voice/female-ref.txt",
   ]);
   assert.equal(voiceArguments("other", "/w", {}), undefined);

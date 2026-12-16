@@ -13,7 +13,9 @@
  */
 import { execFileSync } from "node:child_process";
 import {
+  cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -23,7 +25,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { writeDeckScript } from "../../../tools/course/deck.ts";
@@ -159,18 +161,44 @@ export function renderSlides(deckDir: string): void {
   });
 }
 
+export function stageDeck(deck: string, root: string): string {
+  if (!/^[a-z0-9-]+$/u.test(deck)) throw Error("invalid deck name");
+  const source = join(import.meta.dirname, deck);
+  const deckDir = join(root, "courses/ai-sdlc/slides", deck);
+  cpSync(source, deckDir, { recursive: true, filter: (path) => basename(path) !== "video" });
+  cpSync(join(import.meta.dirname, "links.browser.ts"), join(deckDir, "../links.browser.ts"));
+  cpSync(
+    join(import.meta.dirname, "../../../tools/fonts/montserrat"),
+    join(root, "tools/fonts/montserrat"),
+    { recursive: true },
+  );
+  return deckDir;
+}
 export function buildDeck(deck: string): void {
-  const deckDir = join(import.meta.dirname, deck);
+  const cache = join(import.meta.dirname, "../../../.cache");
+  mkdirSync(cache, { recursive: true });
+  const stage = mkdtempSync(join(cache, "onec-deck-"));
+  try {
+    const deckDir = stageDeck(deck, stage);
+    const target = join(cache, "build/standalone/courses/ai-sdlc/slides", deck);
+    mkdirSync(target, { recursive: true });
+    renderDeck(deckDir, target);
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+}
+function renderDeck(deckDir: string, target: string): void {
+  const deck = basename(deckDir);
   if (!existsSync(join(deckDir, "index.html"))) throw new Error(`no deck: ${deckDir}/index.html`);
   if (deck === "ai-in-1c-development") tool("qrencode", ["-o", "qr-site.png", SITE], deckDir);
   const page = writePrintPage(deckDir);
   try {
-    printPdf({ deckDir, page });
+    printPdf({ deckDir: target, page, tempRoot: deckDir });
   } finally {
     unlinkSync(page);
   }
-  renderSlides(deckDir);
-  const pages = /^Pages:\s+(\d+)/m.exec(tool("pdfinfo", ["deck.pdf"], deckDir))?.[1];
+  renderSlides(target);
+  const pages = /^Pages:\s+(\d+)/m.exec(tool("pdfinfo", ["deck.pdf"], target))?.[1];
   console.log(`pages: ${pages ?? "?"}`);
 }
 

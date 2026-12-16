@@ -22,7 +22,6 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 import { narratorLines, readWords, voiceText } from "../../../../../tools/course/talk.ts";
@@ -34,17 +33,20 @@ import {
   fail,
   run as runIn,
 } from "../../../../../tools/lib/media.ts";
-import { writePrintPage } from "../../build.ts";
+import { stageDeck, writePrintPage } from "../../build.ts";
 
 /** The video folder; tools run here, so the relative paths below are the ones they always got. */
 const HERE = import.meta.dirname;
-const DECK = join(HERE, "..");
+const cache = resolve(HERE, "../../../../../.cache");
 const TOOLS = join(HERE, "../../../../../tools");
 const N = 15;
-const OUT = "talk-1c.mp4";
+const OUT = resolve(
+  cache,
+  "build/standalone/courses/ai-sdlc/slides/sdlc-standard-and-ai/talk-1c.mp4",
+);
 const SPOKEN = "talk-spoken.txt";
 const TALK = join(HERE, "talk.md");
-const sample = "voice/female-ref.wav";
+const sample = resolve(cache, "voice/female-ref.wav");
 const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
@@ -140,7 +142,7 @@ function chromeArguments(workDir: string, slide: string, url: string): string[] 
 function captureSlides(workDir: string): void {
   const chrome = valueOr(process.env.CHROME, DEFAULT_CHROME);
   // The numbers of the deck are marks ({{file.key}}) filled from data/: the capture opens the filled copy.
-  const printPage = writePrintPage(DECK);
+  const printPage = writePrintPage(stageDeck("sdlc-standard-and-ai", workDir));
   try {
     sceneNumbers().forEach((i) => {
       const slide = `${workDir}/slides/slide-${pad(i)}.png`;
@@ -162,7 +164,8 @@ function prepareSlides(workDir: string): void {
 
 /** The voice sample of the qwen voice: downloaded from the release if missing, and checked by its hash. */
 function checkQwenSample(): void {
-  const samplePath = join(HERE, sample);
+  const samplePath = sample;
+  mkdirSync(join(cache, "voice"), { recursive: true });
   if (!existsSync(samplePath)) {
     run("gh", [
       "release",
@@ -216,7 +219,7 @@ function main(): void {
   const tts =
     ttsChoice(process.env.TTS) ??
     fail("TTS must be set: TTS=deepgram (paid, see the top of this file) or TTS=qwen", USAGE);
-  const workDir = `${valueOr(process.env.TMPDIR, tmpdir())}/1c-neural-build.${String(process.pid)}`;
+  const workDir = `${cache}/1c-neural-build.${String(process.pid)}`;
   const talk = readFileSync(TALK, "utf8");
   if (narratorLines(talk).length !== N) fail(`need ${String(N)} narrator lines in talk.md`);
   mkdirSync(workDir, { recursive: true });
@@ -233,6 +236,7 @@ function main(): void {
   sceneNumbers().forEach((i) => {
     buildScene(workDir, i);
   });
+  mkdirSync(resolve(OUT, ".."), { recursive: true });
   joinScenes(workDir);
   console.log(`work dir: ${workDir}`);
 }

@@ -9,12 +9,13 @@
 ```sh
 npm ci
 npm run fetch:onec-exports
-build_dir=$(mktemp -d)
+mkdir -p .cache/build/standalone/
+build_dir=$(mktemp -d .cache/build/standalone/site-XXXXXX)
 ```
 
 Вложенных `package.json` нет: первая команда ставит пакеты корня. Из них `yaml` читает числа из `data/*.yaml` и подставляет их вместо меток `{{файл.ключ}}`, `markdown-it` собирает главы, `typescript` снимает типы с кода страниц.
 
-DOCX, PDF и PPTX берутся из релиза командой `npm run fetch:onec-exports`. Она кладёт локальные копии в игнорируемый `site/.exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `fetch-exports.ts` и ссылки на выгрузки в [reading-map.md](../docs/reading-map.md) и в разделе «Готовые выгрузки» [README курса](../README.md). Запись в `CHANGELOG.md` — только при отправке людям.
+DOCX, PDF и PPTX берутся из релиза командой `npm run fetch:onec-exports`. Она кладёт локальные копии в игнорируемый `.cache/onec-exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `fetch-exports.ts` и ссылки на выгрузки в [reading-map.md](../docs/reading-map.md) и в разделе «Готовые выгрузки» [README курса](../README.md). Запись в `CHANGELOG.md` — только при отправке людям.
 
 Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
 

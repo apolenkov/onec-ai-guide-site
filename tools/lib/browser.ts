@@ -1,11 +1,11 @@
 /**
  * Browser code is written in TypeScript as `<name>.browser.ts`; pages load `<name>.js`.
- * `npm run build:browser` writes each `.js` next to its source; the `.js` files are not kept in git.
+ * `npm run build:browser` writes each `.js` in the browser cache; the `.js` files are not kept in git.
  * Builds that inline browser code call `toBrowserJs` themselves.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import ts from "typescript";
 
@@ -37,10 +37,9 @@ function main(): void {
     .split("\0")
     .filter((path) => path.endsWith(".browser.ts"));
   sources.forEach((path) => {
-    writeFileSync(
-      join(root, browserOutput(path)),
-      toBrowserJs(readFileSync(join(root, path), "utf8")),
-    );
+    const target = join(root, ".cache/browser", browserOutput(path));
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, toBrowserJs(readFileSync(join(root, path), "utf8")));
   });
   console.log(`собрано файлов для браузера: ${String(sources.length)}`);
 }
