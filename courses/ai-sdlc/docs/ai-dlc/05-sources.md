@@ -1,10 +1,10 @@
-[Оглавление](../ai-dlc.md)
-
 # 8. Источники
+
+[Оглавление](../ai-dlc.md)
 
 Дата обращения ко всем источникам - **29.11.2026**. Для справочников AWS Labs указана дата закрепленной версии. Для страниц без даты публикации стоит "б/д".
 
-### Метод и результаты участников
+## Метод и результаты участников
 
 - [Raja SP, AWS DevOps Blog. Introducing AI-DLC](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) - 31.07.2025.
 - [Raja SP, AWS Builder Center. Reimagining Software Engineering](https://builder.aws.com/content/30HonEOE2KzaYCYlyDRdbE25yxz/ai-driven-development-life-cycle-reimagining-software-engineering) - 23.07.2025, обновлено 24.07.2025.
@@ -13,7 +13,7 @@
 - [Canly. Ретроспектива практикума AI-DLC](https://note.com/canly/n/n85ba9c85de57?hl=en) - 15.05.2026.
 - [mybest. Опыт команды на практикуме AI-DLC](https://note.com/mybest_product/n/n5113e47ef2da?hl=en) - 14.09.2026.
 
-### Выпуски и справочники AWS Labs
+## Выпуски и справочники AWS Labs
 
 Документация, README и лицензия ниже приведены в редакции v2.11.5 от 25.11.2026.
 
@@ -34,7 +34,7 @@
 - [AWS Labs. Стадии construction](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/04-stages/construction.md).
 - [AWS Labs. Стадии operation](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/04-stages/operation.md).
 
-### 1С и инструменты проверки
+## 1С и инструменты проверки
 
 - [1С. Пакетный режим Конфигуратора](https://1c-dn.com/1c_enterprise/designer_batch_mode/) - б/д.
 - [1С. Выгрузка и загрузка конфигурации в файлах](https://1c-dn.com/1c_enterprise/dumping_and_restoring_configuration_files/) - б/д.
@@ -52,7 +52,7 @@
 - [Илья Елагин. ИИ-агент написал обработку для девяти типовых](https://infostart.ru/1c/articles/2825274/) - 22.10.2026.
 - [Инфостарт. Опыт подготовки ТЗ по УТ 10.3](https://infostart.ru/journal/news/mir-1s/kak-infostart-mcp-pomog-podgotovit-tz-po-ut-10-3_2839242/) - 06.11.2026.
 
-### Измерения и риски
+## Измерения и риски
 
 - [DORA. Continuous integration](https://dora.dev/capabilities/continuous-integration/) - б/д.
 - [DORA. Показатели поставки ПО](https://dora.dev/guides/dora-metrics/) - б/д.

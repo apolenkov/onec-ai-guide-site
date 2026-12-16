@@ -1,8 +1,8 @@
-[Оглавление](../ai-dlc.md)
-
 # 3. AI-DLC по первоисточникам (A1)
 
-### Что предложил Raja SP
+[Оглавление](../ai-dlc.md)
+
+## Что предложил Raja SP
 
 В статье Builder Center от 23 июля и в статье AWS DevOps Blog от 31 июля 2025 года один автор описал **Inception, Construction, Operations**. В Inception команда переводит бизнес-цель в требования и части работы. В Construction проектирует, реализует и проверяет каждую часть. В Operations использует тот же контекст при подготовке и сопровождении выпуска. Обе публикации выражают позицию автора метода. [Первоначальная публикация](https://builder.aws.com/content/30HonEOE2KzaYCYlyDRdbE25yxz/ai-driven-development-life-cycle-reimagining-software-engineering), [Статья AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/).
 
@@ -14,7 +14,7 @@
 
 **Mob Construction** - совместная работа над реализацией. Агент предлагает модель, конструкцию, код и тесты. Архитектор или разработчик разбирает варианты с коллегами, команда проверяет результат и решает, что принять. [Два ритуала в описании AWS](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/), [Роли и ход работы](https://prod.d13rzhkk8cj2z0.amplifyapp.com/aidlc.pdf).
 
-### Что в последнем выпуске
+## Что в последнем выпуске
 
 **Пять фаз и 33 стадии - верно для каталога** стабильной версии **v2.11.5** от 25.11.2026. В описании архитектуры сказано: "33 stage files across 5 phase directories". Каждый идентификатор стадии учтен один раз. Я отдельно пересчитал идентификаторы в таблицах фаз. Следом, 29.11.2026, вышла предварительная сборка **v2.11.6-preview.20261128.1** (дата в имени тега - 28.11). В ее описании архитектуры тот же счет. Дальше в отчете используется стабильная версия. [Релиз](https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.5), [Предварительная сборка](https://github.com/awslabs/aidlc-workflows/releases/tag/v2.11.6-preview.20261128.1), [Архитектура стабильной версии](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/01-architecture.md), [Архитектура предварительной сборки](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.6-preview.20261128.1/docs/reference/01-architecture.md).
 
@@ -38,7 +38,7 @@ Classic пропускает Ideation и заканчивает на Build and T
 
 **Что остается после встречи.** Для каждой цели пакет ведет запись в `aidlc/spaces/…/intents/…`. Там лежат `aidlc-state.md`, журнал решений в `audit/` и материалы стадий. Требования, план и результаты проверок нужны следующему исполнителю. `stage-graph.json` описывает каталог, а `runtime-graph.json` показывает путь конкретной задачи. Для 1С к записи стоит приложить версию конфигурации, состав расширений и идентификатор испытанной сборки. [Артефакты на диске](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/01-architecture.md), [Граф запуска](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/reference/13-runtime-graph.md), [Почему важна связь с поставкой](https://infostart.ru/1c/articles/2825274/).
 
-### Установка пакета и поддерживаемые агенты
+## Установка пакета и поддерживаемые агенты
 
 AWS Labs распространяет правила и исполняемый пакет по лицензии **MIT No Attribution (MIT-0)**. В поставке есть настройки Claude Code (`claude`), Codex CLI (`codex`), Cursor (`cursor`), GitHub Copilot (`copilot`), opencode (`opencode`), Kiro IDE и Kiro CLI на движке v3 (`kiro`), прежнего Kiro CLI (`kiro-v2`). EDT и 1С:Напарник в перечне отсутствуют. Условия передачи проектных данных определяет также поставщик выбранной модели. [Текст лицензии](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/LICENSE), [Совместимые агенты и команды](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/README.md), [Пример условий сервиса 1С](https://code.1c.ai/user_agreement/).
 
@@ -46,7 +46,7 @@ AWS Labs распространяет правила и исполняемый �
 
 В чате Codex вход - `$aidlc`, в Claude Code - `/aidlc`. Проверка готовности у AWS заканчивается реальным вопросом агента и принятым ответом человека. Для изолированной сети предусмотрена установка из заранее доставленного комплекта. Маршрут запросов выбранной модели проверяют отдельно. [Инструкция AWS Labs](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/guide/01-getting-started.md), [Установка без сети](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/README.md), [Проверка перед рабочей встречей](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/docs/guide/facilitator-guide.md).
 
-### Данные о применении и критика
+## Данные о применении и критика
 
 | Кто сообщает                   | Что наблюдали                                                                                                                                                                                                                                 | Как читать результат                                                                                                                                                                                                                                                                                                                                    |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
