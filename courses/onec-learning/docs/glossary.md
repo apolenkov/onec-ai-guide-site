@@ -13,7 +13,7 @@
 | 1С:EDT                     | Отдельная среда разработки с проектами и поддержкой Git.                                                                      |
 | Выгрузка в XML             | Представление конфигурации в папках с XML, модулями BSL и ресурсами. Можно читать изменения в Git.                            |
 | Расширение конфигурации    | Подключаемое дополнение к базовой конфигурации, примерно как плагин. Может добавлять объекты и менять поведение.              |
-| `.cf` / `.cfe`             | Файл конфигурации `.cf` и файл расширения `.cfe`; `.cfe` встречается в примере YAxUnit.                                       |
+| `.cf` / `.cfe`             | Файл конфигурации `.cf`; файл расширения `.cfe` (по опыту автора и примеру YAxUnit).                                          |
 
 Источники к разделу [проект конфигурации в EDT](https://its.1c.ru/db/content/edtdoc/src/topics/i032.html), [1C:EDT и Git](https://v8.1c.ru/platforma/1c-enterprise-development-tools/), [варианты работы системы](https://v8.1c.ru/platforma/varianty-raboty-sistemy/), [обновление конфигурации](https://v8.1c.ru/platforma/obnovlenie-konfiguracii/), [выгрузка и загрузка](https://v8.1c.ru/platforma/vygruzka-i-zagruzka-konfiguracii-v-fayly/), [расширения](https://v8.1c.ru/platforma/rasshireniya/), [сохранение конфигурации](https://v8.1c.ru/platforma/sohranenie-i-zagruzka-konfiguraciy/), [пример YAxUnit](samples.md#3-yaxunit).
 
@@ -50,3 +50,5 @@
 | Запрос                      | SQL-подобный способ читать данные из таблиц, которые платформа предоставляет по модели 1С.               |
 
 Источники к разделу [встроенный язык](https://v8.1c.ru/platforma/vstroennyy-yazyk/), [механизм запросов](https://v8.1c.ru/platforma/mehanizm-zaprosov/), [модули и формы в двух форматах](samples.md#1-vanessa-runner), [общий модуль в EDT](samples.md#2-1сгитконвертер).
+
+Термины о модулях, формах и директивах `&НаКлиенте` / `&НаСервере`, у которых нет ссылки на официальную страницу, — опыт автора по открытым примерам.
