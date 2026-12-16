@@ -13,9 +13,9 @@
 | 1С:EDT                     | Отдельная среда разработки с проектами и поддержкой Git.                                                                      |
 | Выгрузка в XML             | Представление конфигурации в папках с XML, модулями BSL и ресурсами. Можно читать изменения в Git.                            |
 | Расширение конфигурации    | Подключаемое дополнение к базовой конфигурации, примерно как плагин. Может добавлять объекты и менять поведение.              |
-| `.cf` / `.cfe`             | Файлы поставки конфигурации и расширения соответственно.                                                                      |
+| `.cf` / `.cfe`             | Файл конфигурации `.cf` и файл расширения `.cfe`; `.cfe` встречается в примере YAxUnit.                                       |
 
-Источники к разделу [руководство EDT](https://its.1c.ru/db/content/edtdoc/src/topics/i032.html), [выгрузка и загрузка](https://v8.1c.ru/platforma/vygruzka-i-zagruzka-konfiguracii-v-fayly/), [расширения](https://v8.1c.ru/platforma/rasshireniya/), [сборка файлов поставки в YAxUnit](samples.md#3-yaxunit).
+Источники к разделу [проект конфигурации в EDT](https://its.1c.ru/db/content/edtdoc/src/topics/i032.html), [1C:EDT и Git](https://v8.1c.ru/platforma/1c-enterprise-development-tools/), [варианты работы системы](https://v8.1c.ru/platforma/varianty-raboty-sistemy/), [обновление конфигурации](https://v8.1c.ru/platforma/obnovlenie-konfiguracii/), [выгрузка и загрузка](https://v8.1c.ru/platforma/vygruzka-i-zagruzka-konfiguracii-v-fayly/), [расширения](https://v8.1c.ru/platforma/rasshireniya/), [сохранение конфигурации](https://v8.1c.ru/platforma/sohranenie-i-zagruzka-konfiguraciy/), [пример YAxUnit](samples.md#3-yaxunit).
 
 ## Данные и интерфейс
 
@@ -36,7 +36,7 @@
 | Роль               | Набор прав на чтение, изменение и другие операции с объектами.                                                                        |
 | Обработка          | Утилита для операции над данными, например загрузки прайс-листа. Может быть встроенной или внешней.                                   |
 
-Источники к разделу [объекты конфигурации](https://v8.1c.ru/platforma/obekty-konfiguracii/), [регистр накопления](https://v8.1c.ru/platforma/registr-nakopleniya/), [пример проведения](samples.md#3-yaxunit).
+Источники к разделу [объекты конфигурации](https://v8.1c.ru/platforma/obekty-konfiguracii/), [справочники](https://v8.1c.ru/platforma/spravochniki/), [документы](https://v8.1c.ru/platforma/dokumenty/), [перечисления](https://v8.1c.ru/platforma/perechisleniya/), [регистр накопления](https://v8.1c.ru/platforma/registr-nakopleniya/), [регистр сведений](https://v8.1c.ru/platforma/registr-svedeniy/), [подсистемы](https://v8.1c.ru/platforma/podsistemy/), [администрирование](https://v8.1c.ru/platforma/instrumenty-administratora/), [пример проведения](samples.md#3-yaxunit).
 
 ## Код
 
@@ -49,4 +49,4 @@
 | `&НаКлиенте` / `&НаСервере` | Указания, где выполняется метод, например в интерфейсе пользователя или на стороне сервера.              |
 | Запрос                      | SQL-подобный способ читать данные из таблиц, которые платформа предоставляет по модели 1С.               |
 
-Источники к разделу [встроенный язык](https://v8.1c.ru/platforma/vstroennyy-yazyk/), [модули и формы в двух форматах](samples.md#1-vanessa-runner), [общий модуль в EDT](samples.md#2-1сгитконвертер).
+Источники к разделу [встроенный язык](https://v8.1c.ru/platforma/vstroennyy-yazyk/), [механизм запросов](https://v8.1c.ru/platforma/mehanizm-zaprosov/), [модули и формы в двух форматах](samples.md#1-vanessa-runner), [общий модуль в EDT](samples.md#2-1сгитконвертер).
