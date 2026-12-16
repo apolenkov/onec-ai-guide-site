@@ -1,6 +1,6 @@
 # ИИ в разработке 1С
 
-*A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english).*
+_A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english)._
 
 [![CI](https://github.com/apolenkov/onec-ai-guide-site/actions/workflows/ci.yml/badge.svg)](https://github.com/apolenkov/onec-ai-guide-site/actions/workflows/ci.yml)
 
@@ -18,11 +18,11 @@
 
 **Ожидаемый результат.**
 
-| Адрес | Действие менеджера | Что делает 1С |
-|---|---|---|
-| Заполнен | Провести | Проводит заказ без предупреждения |
-| Пустой | Провести | Предупреждает и проводит заказ без подтверждения |
-| Любой | Записать черновик | Сохраняет черновик без предупреждения |
+| Адрес    | Действие менеджера | Что делает 1С                                    |
+| -------- | ------------------ | ------------------------------------------------ |
+| Заполнен | Провести           | Проводит заказ без предупреждения                |
+| Пустой   | Провести           | Предупреждает и проводит заказ без подтверждения |
+| Любой    | Записать черновик  | Сохраняет черновик без предупреждения            |
 
 Если ИИ предложит обязательное подтверждение или запрет только из-за пустого адреса, это нарушит строку «Пустой, провести». Строки таблицы и политика `warning-only` записаны в [`examples/order-address/cases.json`](examples/order-address/cases.json); модульный тест сверяет файл с README. С этими строками работают два теста:
 

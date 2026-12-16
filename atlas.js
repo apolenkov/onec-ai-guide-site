@@ -2,7 +2,7 @@
   const stages = Array.from(document.querySelectorAll("details.stage"));
   if (!stages.length) return;
 
-  const byId = new Map(stages.map(stage => [stage.id, stage]));
+  const byId = new Map(stages.map((stage) => [stage.id, stage]));
   const navLinks = document.querySelectorAll(".stage-nav a[href^='#']");
   const position = document.getElementById("reading-position");
   const locator = position?.closest(".reader-locator");
@@ -54,9 +54,16 @@
     }
   }
 
-  document.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-        event.ctrlKey || event.shiftKey || event.altKey) return;
+  document.addEventListener("click", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     const summary = event.target.closest("details.stage > summary");
     const link = event.target.closest("a[href^='#']");
     const selected = summary ? summary.parentElement : byId.get(link?.hash.slice(1));

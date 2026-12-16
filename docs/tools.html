@@ -1,92 +1,260 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Инструменты · ИИ в разработке 1С</title>
-  <link rel="stylesheet" href="../site.css">
-</head>
-<body class="chapter">
-  <a class="skip-link" href="#main">К содержанию</a>
-  <header class="site-header">
-    <a class="chapter-return-link" href="../journey.html#library-choice" data-return-link>← К теме: Выбор решения</a>
-  </header>
-  <main class="reader" id="main">
-    <div class="chapter-context"><p>Выбор решения</p></div>
-    <article class="main-article">
-<h1 id="каталог-инструментов-для-разработки-1с-с-ии">Каталог инструментов для разработки 1С с ИИ</h1>
-<details class="part-navigation"><summary>Содержание главы · часть 1 из 3</summary><nav aria-label="Части главы"><ol>
-<li><a href="tools.html" data-stage-link aria-current="page">Как выбирать</a></li>
-<li><a href="tools-02.html" data-stage-link>IDE и статические проверки</a></li>
-<li><a href="tools-03.html" data-stage-link>Как применять инструменты в работе команды</a></li>
-</ol></nav></details>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Инструменты · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body class="chapter">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="site-header">
+      <a class="chapter-return-link" href="../journey.html#library-choice" data-return-link
+        >← К теме: Выбор решения</a
+      >
+    </header>
+    <main class="reader" id="main">
+      <div class="chapter-context"><p>Выбор решения</p></div>
+      <article class="main-article">
+        <h1 id="каталог-инструментов-для-разработки-1с-с-ии">
+          Каталог инструментов для разработки 1С с ИИ
+        </h1>
+        <details class="part-navigation">
+          <summary>Содержание главы · часть 1 из 3</summary>
+          <nav aria-label="Части главы">
+            <ol>
+              <li><a href="tools.html" data-stage-link aria-current="page">Как выбирать</a></li>
+              <li><a href="tools-02.html" data-stage-link>IDE и статические проверки</a></li>
+              <li>
+                <a href="tools-03.html" data-stage-link
+                  >Как применять инструменты в работе команды</a
+                >
+              </li>
+            </ol>
+          </nav>
+        </details>
 
-<p>Возможности описаны по материалам авторов и поставщиков. Для выбора проверьте совместимость инструмента со своей версией 1С.</p>
-<h2 id="как-выбирать">Как выбирать</h2>
-<div class="table-wrap" role="region" aria-labelledby="как-выбирать" tabindex="0"><table>
-<thead>
-<tr>
-<th>Задача команды</th>
-<th>Инструмент и где взять</th>
-<th>Как проверить результат</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Уточнить требования и разбить работу</td>
-<td>Встроенные команды и навыки <a href="https://code.1c.ai/support/">1С:Напарника</a> в EDT, либо роли и навыки из <a href="https://github.com/comol/ai_rules_1c"><code>ai_rules_1c</code></a></td>
-<td>Заказчик подтверждает критерии приемки. Проверьте лицензию <code>ai_rules_1c</code> до копирования его файлов</td>
-</tr>
-<tr>
-<td>Исследовать метаданные и API платформы</td>
-<td><a href="https://code.1c.ai/support/">1С:Напарник</a> в EDT или <a href="https://github.com/Regsorm/bsl-context"><code>bsl-context</code> MCP</a></td>
-<td>Сверьте имя объекта, сигнатуру метода и версию платформы с метаданными и синтакс-помощником целевой базы</td>
-</tr>
-<tr>
-<td>Изменить код с учетом БСП</td>
-<td><a href="https://github.com/brake71/1c-ssl-skills/tree/v0.17/skills/bsp">Skill по БСП</a> для версии БСП 3.1.11; установщик для Codex, Claude Code и OpenCode опубликован в репозитории</td>
-<td>Сверьте сигнатуры с XML-выгрузкой используемой БСП, запустите анализ BSL и проверьте diff</td>
-</tr>
-<tr>
-<td>Найти ошибки и навигацию в BSL</td>
-<td><a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a> и его расширение для <a href="https://github.com/1c-syntax/claude-code-bsl-lsp">Claude Code</a></td>
-<td>Запустите диагностику на измененных модулях и зафиксируйте версию сервера и настройки проекта</td>
-</tr>
-<tr>
-<td>Проверить логику и пользовательский сценарий</td>
-<td><a href="https://github.com/bia-technologies/yaxunit">YAxUnit</a> для unit-тестов; <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для функциональных сценариев</td>
-<td>Получите отчет тестов на целевой тестовой базе, сохраните данные, версии платформы и конфигурации</td>
-</tr>
-<tr>
-<td>Выбрать модель для BSL-задач</td>
-<td><a href="https://prism.genlab-1c.ru/">PRISM</a> и его <a href="https://github.com/genlab-1c/prism">репозиторий</a></td>
-<td>Сопоставьте опубликованный набор с задачами команды, затем проверьте кандидатов на одинаковых обезличенных задачах</td>
-</tr>
-</tbody>
-</table></div>
-<p>Лицензия определяет условия кода. Отдельно проверьте условия модели, права агента и MCP-инструментов, сетевой маршрут и передаваемые данные. Одна и та же инструкция может работать с разными моделями и правами, а название плагина не определяет маршрут данных. Корпоративные договоры и настройки доступа в исследовании не проверялись.</p>
-<h2 id="skills-и-набор-ролей">Skills и набор ролей</h2>
-<h3 id="1c-ssl-skills-узкий-навык-по-бсп"><code>1c-ssl-skills</code>: узкий навык по БСП</h3>
-<p>Переносимый skill для Codex, Claude Code и OpenCode. Содержит <code>skills/bsp/SKILL.md</code>, 24 справки и <code>scripts/bsp_api.py</code> для сверки API с XML-выгрузкой БСП. Лицензия MIT. Автор указывает БСП 3.1.11, для другой версии сверяйте содержание с поставкой.</p>
-<p>Проверены тег <code>v0.17</code> и commit <code>579d8a49d1a125ce3cb424ede8032118d798d8f3</code> от 22 ноября 2026 года через GitHub API. Точный файл <a href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/skills/bsp/SKILL.md"><code>skills/bsp/SKILL.md</code></a>. Установку и выполнение не проводили.</p>
-<p>Источник: <a href="https://github.com/brake71/1c-ssl-skills/tree/579d8a49d1a125ce3cb424ede8032118d798d8f3">README и состав</a>, <a href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/LICENSE">лицензия MIT</a>.</p>
-<h3 id="airules1c-правила-команды-и-роли-для-разных-агентов"><code>ai_rules_1c</code>: правила, команды и роли для разных агентов</h3>
-<p>Набор процессов, команд и ролей <code>planner</code>, <code>architect</code>, <code>developer</code>, <code>tester</code>, <code>code-reviewer</code>, с навыками тестов и поиска кода. Commit <code>f4dbf88a4d77231bd310f11598515d4b7522ec70</code> от 26 ноября 2026 года, проверен через GitHub API. Примеры: <a href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents/planner.md"><code>content/agents/planner.md</code></a>, <a href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/skills/1c-business-tests/SKILL.md"><code>content/skills/1c-business-tests/SKILL.md</code></a>.</p>
-<p>README перечисляет Claude Code, Codex, Cursor, OpenCode, DeepSeek Harness, Kimi, Qwen и другие агенты. Инсталлятор переносит команды, адаптеры, правила и навыки в форматы клиента. Набор помогает задать планирование, разработку, тесты и ревью; фактическое применение зависит от клиента, выбранной модели и ее прав.</p>
-<p>GitHub API не распознал лицензию, корневой <code>LICENSE</code> не найден. Пакет и команды не запускали. До выяснения лицензии ссылайтесь на оригинал, не копируйте файлы.</p>
-<p>Источники: <a href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/README.md"><code>README.md</code> на проверенном commit</a>, <a href="https://github.com/comol/ai_rules_1c/tree/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents">каталог ролей</a>, <a href="https://github.com/comol/ai_rules_1c/tree/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/skills">каталог навыков</a>.</p>
-<h2 id="mcp-с-контекстом-платформы">MCP с контекстом платформы</h2>
-<h3 id="bsl-context-локальная-справка-и-валидация-bsl"><code>bsl-context</code>: локальная справка и валидация BSL</h3>
-<p>MCP-сервер индексирует <code>shcntx_ru.hbk</code> установленной платформы. Он ищет типы и методы, показывает члены типов, конструкторы и значения перечислений, проверяет вызовы, выражения и целые модули BSL. Также находит зарезервированные имена. Требуются Rust и локальная платформа, справка в репозитории не поставляется. <code>platform_path</code> задают явно, поскольку API зависит от версии.</p>
-<p>Доступны stdio и локальный Streamable HTTP. Инструменты работают со справкой и диагностикой, без исполнения BSL в ИБ. Проверьте whitelist и сетевой bind. Лицензия MIT.</p>
-<p>Commit <code>ae7e07759d6c1eec6a75b261daa0af67e9298202</code> от 27 ноября проверен через GitHub API. Тегированной версии нет. Сервер не собирали и не подключали к IDE. См. <a href="https://github.com/Regsorm/bsl-context/blob/ae7e07759d6c1eec6a75b261daa0af67e9298202/README.md"><code>README.md</code> на commit</a>.</p>
-<p>Источники: <a href="https://github.com/Regsorm/bsl-context/tree/ae7e07759d6c1eec6a75b261daa0af67e9298202">README и перечень MCP-инструментов</a>, <a href="https://github.com/Regsorm/bsl-context/blob/ae7e07759d6c1eec6a75b261daa0af67e9298202/LICENSE">лицензия MIT</a>.</p>
-<p class="chapter-continue"><span>Дальше в этой главе</span><a href="tools-02.html" data-stage-link>IDE и статические проверки →</a></p>
-    </article>
-    <details class="topic-neighbors"><summary>Другие главы темы: Выбор решения</summary><nav aria-label="Другие главы темы: Выбор решения"><a href="decision.html" data-stage-link><span>Предыдущая глава</span>Выбор решения и процесса</a></nav></details>
-  </main>
-  <footer class="site-footer"><a href="../journey.html#library-choice" data-return-link>К теме: Выбор решения</a><span>Источники указаны в тексте</span></footer>
-  <script src="../chapter-return.js" defer></script>
-</body>
+        <p>
+          Возможности описаны по материалам авторов и поставщиков. Для выбора проверьте
+          совместимость инструмента со своей версией 1С.
+        </p>
+        <h2 id="как-выбирать">Как выбирать</h2>
+        <div class="table-wrap" role="region" aria-labelledby="как-выбирать" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Задача команды</th>
+                <th>Инструмент и где взять</th>
+                <th>Как проверить результат</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Уточнить требования и разбить работу</td>
+                <td>
+                  Встроенные команды и навыки
+                  <a href="https://code.1c.ai/support/">1С:Напарника</a> в EDT, либо роли и навыки
+                  из <a href="https://github.com/comol/ai_rules_1c"><code>ai_rules_1c</code></a>
+                </td>
+                <td>
+                  Заказчик подтверждает критерии приемки. Проверьте лицензию
+                  <code>ai_rules_1c</code> до копирования его файлов
+                </td>
+              </tr>
+              <tr>
+                <td>Исследовать метаданные и API платформы</td>
+                <td>
+                  <a href="https://code.1c.ai/support/">1С:Напарник</a> в EDT или
+                  <a href="https://github.com/Regsorm/bsl-context"><code>bsl-context</code> MCP</a>
+                </td>
+                <td>
+                  Сверьте имя объекта, сигнатуру метода и версию платформы с метаданными и
+                  синтакс-помощником целевой базы
+                </td>
+              </tr>
+              <tr>
+                <td>Изменить код с учетом БСП</td>
+                <td>
+                  <a href="https://github.com/brake71/1c-ssl-skills/tree/v0.17/skills/bsp"
+                    >Skill по БСП</a
+                  >
+                  для версии БСП 3.1.11; установщик для Codex, Claude Code и OpenCode опубликован в
+                  репозитории
+                </td>
+                <td>
+                  Сверьте сигнатуры с XML-выгрузкой используемой БСП, запустите анализ BSL и
+                  проверьте diff
+                </td>
+              </tr>
+              <tr>
+                <td>Найти ошибки и навигацию в BSL</td>
+                <td>
+                  <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>
+                  и его расширение для
+                  <a href="https://github.com/1c-syntax/claude-code-bsl-lsp">Claude Code</a>
+                </td>
+                <td>
+                  Запустите диагностику на измененных модулях и зафиксируйте версию сервера и
+                  настройки проекта
+                </td>
+              </tr>
+              <tr>
+                <td>Проверить логику и пользовательский сценарий</td>
+                <td>
+                  <a href="https://github.com/bia-technologies/yaxunit">YAxUnit</a> для unit-тестов;
+                  <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для
+                  функциональных сценариев
+                </td>
+                <td>
+                  Получите отчет тестов на целевой тестовой базе, сохраните данные, версии платформы
+                  и конфигурации
+                </td>
+              </tr>
+              <tr>
+                <td>Выбрать модель для BSL-задач</td>
+                <td>
+                  <a href="https://prism.genlab-1c.ru/">PRISM</a> и его
+                  <a href="https://github.com/genlab-1c/prism">репозиторий</a>
+                </td>
+                <td>
+                  Сопоставьте опубликованный набор с задачами команды, затем проверьте кандидатов на
+                  одинаковых обезличенных задачах
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Лицензия определяет условия кода. Отдельно проверьте условия модели, права агента и
+          MCP-инструментов, сетевой маршрут и передаваемые данные. Одна и та же инструкция может
+          работать с разными моделями и правами, а название плагина не определяет маршрут данных.
+          Корпоративные договоры и настройки доступа в исследовании не проверялись.
+        </p>
+        <h2 id="skills-и-набор-ролей">Skills и набор ролей</h2>
+        <h3 id="1c-ssl-skills-узкий-навык-по-бсп">
+          <code>1c-ssl-skills</code>: узкий навык по БСП
+        </h3>
+        <p>
+          Переносимый skill для Codex, Claude Code и OpenCode. Содержит
+          <code>skills/bsp/SKILL.md</code>, 24 справки и <code>scripts/bsp_api.py</code> для сверки
+          API с XML-выгрузкой БСП. Лицензия MIT. Автор указывает БСП 3.1.11, для другой версии
+          сверяйте содержание с поставкой.
+        </p>
+        <p>
+          Проверены тег <code>v0.17</code> и commit
+          <code>579d8a49d1a125ce3cb424ede8032118d798d8f3</code> от 22 ноября 2026 года через GitHub
+          API. Точный файл
+          <a
+            href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/skills/bsp/SKILL.md"
+            ><code>skills/bsp/SKILL.md</code></a
+          >. Установку и выполнение не проводили.
+        </p>
+        <p>
+          Источник:
+          <a
+            href="https://github.com/brake71/1c-ssl-skills/tree/579d8a49d1a125ce3cb424ede8032118d798d8f3"
+            >README и состав</a
+          >,
+          <a
+            href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/LICENSE"
+            >лицензия MIT</a
+          >.
+        </p>
+        <h3 id="airules1c-правила-команды-и-роли-для-разных-агентов">
+          <code>ai_rules_1c</code>: правила, команды и роли для разных агентов
+        </h3>
+        <p>
+          Набор процессов, команд и ролей <code>planner</code>, <code>architect</code>,
+          <code>developer</code>, <code>tester</code>, <code>code-reviewer</code>, с навыками тестов
+          и поиска кода. Commit <code>f4dbf88a4d77231bd310f11598515d4b7522ec70</code> от 26 ноября
+          2026 года, проверен через GitHub API. Примеры:
+          <a
+            href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents/planner.md"
+            ><code>content/agents/planner.md</code></a
+          >,
+          <a
+            href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/skills/1c-business-tests/SKILL.md"
+            ><code>content/skills/1c-business-tests/SKILL.md</code></a
+          >.
+        </p>
+        <p>
+          README перечисляет Claude Code, Codex, Cursor, OpenCode, DeepSeek Harness, Kimi, Qwen и
+          другие агенты. Инсталлятор переносит команды, адаптеры, правила и навыки в форматы
+          клиента. Набор помогает задать планирование, разработку, тесты и ревью; фактическое
+          применение зависит от клиента, выбранной модели и ее прав.
+        </p>
+        <p>
+          GitHub API не распознал лицензию, корневой <code>LICENSE</code> не найден. Пакет и команды
+          не запускали. До выяснения лицензии ссылайтесь на оригинал, не копируйте файлы.
+        </p>
+        <p>
+          Источники:
+          <a
+            href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/README.md"
+            ><code>README.md</code> на проверенном commit</a
+          >,
+          <a
+            href="https://github.com/comol/ai_rules_1c/tree/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents"
+            >каталог ролей</a
+          >,
+          <a
+            href="https://github.com/comol/ai_rules_1c/tree/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/skills"
+            >каталог навыков</a
+          >.
+        </p>
+        <h2 id="mcp-с-контекстом-платформы">MCP с контекстом платформы</h2>
+        <h3 id="bsl-context-локальная-справка-и-валидация-bsl">
+          <code>bsl-context</code>: локальная справка и валидация BSL
+        </h3>
+        <p>
+          MCP-сервер индексирует <code>shcntx_ru.hbk</code> установленной платформы. Он ищет типы и
+          методы, показывает члены типов, конструкторы и значения перечислений, проверяет вызовы,
+          выражения и целые модули BSL. Также находит зарезервированные имена. Требуются Rust и
+          локальная платформа, справка в репозитории не поставляется.
+          <code>platform_path</code> задают явно, поскольку API зависит от версии.
+        </p>
+        <p>
+          Доступны stdio и локальный Streamable HTTP. Инструменты работают со справкой и
+          диагностикой, без исполнения BSL в ИБ. Проверьте whitelist и сетевой bind. Лицензия MIT.
+        </p>
+        <p>
+          Commit <code>ae7e07759d6c1eec6a75b261daa0af67e9298202</code> от 27 ноября проверен через
+          GitHub API. Тегированной версии нет. Сервер не собирали и не подключали к IDE. См.
+          <a
+            href="https://github.com/Regsorm/bsl-context/blob/ae7e07759d6c1eec6a75b261daa0af67e9298202/README.md"
+            ><code>README.md</code> на commit</a
+          >.
+        </p>
+        <p>
+          Источники:
+          <a
+            href="https://github.com/Regsorm/bsl-context/tree/ae7e07759d6c1eec6a75b261daa0af67e9298202"
+            >README и перечень MCP-инструментов</a
+          >,
+          <a
+            href="https://github.com/Regsorm/bsl-context/blob/ae7e07759d6c1eec6a75b261daa0af67e9298202/LICENSE"
+            >лицензия MIT</a
+          >.
+        </p>
+        <p class="chapter-continue">
+          <span>Дальше в этой главе</span
+          ><a href="tools-02.html" data-stage-link>IDE и статические проверки →</a>
+        </p>
+      </article>
+      <details class="topic-neighbors">
+        <summary>Другие главы темы: Выбор решения</summary>
+        <nav aria-label="Другие главы темы: Выбор решения">
+          <a href="decision.html" data-stage-link
+            ><span>Предыдущая глава</span>Выбор решения и процесса</a
+          >
+        </nav>
+      </details>
+    </main>
+    <footer class="site-footer">
+      <a href="../journey.html#library-choice" data-return-link>К теме: Выбор решения</a
+      ><span>Источники указаны в тексте</span>
+    </footer>
+    <script src="../chapter-return.js" defer></script>
+  </body>
 </html>

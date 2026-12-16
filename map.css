@@ -193,9 +193,6 @@ body.map-page {
 .demo-field {
   display: grid;
   gap: 7px;
-}
-
-.demo-field {
   min-width: 0;
   margin: 0;
   padding: 14px 16px;
@@ -654,16 +651,13 @@ body.map-page {
 
   .step-actions a {
     min-height: 46px;
+    width: 50%;
+    padding-inline: 9px;
+    text-align: center;
   }
 
   .step-actions {
     align-items: stretch;
-  }
-
-  .step-actions a {
-    width: 50%;
-    padding-inline: 9px;
-    text-align: center;
   }
 
   .guide-library ul {

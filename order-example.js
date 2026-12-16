@@ -10,8 +10,7 @@
   const check = lesson.querySelector("[data-demo-check]");
   const warning = lesson.querySelector("[data-demo-warning]");
 
-  const selected = (name) =>
-    lesson.querySelector(`input[name="${name}"]:checked`).value;
+  const selected = (name) => lesson.querySelector(`input[name="${name}"]:checked`).value;
 
   function updateResult() {
     const address = selected("lesson-address");
@@ -37,8 +36,7 @@
 
     check.textContent =
       "На тестовой базе показать предупреждение и провести заказ без дополнительного ответа пользователя. Остальные проверки действуют как прежде.";
-    result.textContent =
-      "Предупреждает и проводит заказ без подтверждения.";
+    result.textContent = "Предупреждает и проводит заказ без подтверждения.";
   }
 
   lesson.addEventListener("change", (event) => {
