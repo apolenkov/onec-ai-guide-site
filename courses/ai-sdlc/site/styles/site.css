@@ -679,7 +679,8 @@ body.chapter .topic-neighbors nav {
 body.chapter .topic-neighbors a {
   color: #315b49;
   font-weight: 650;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 body.chapter .topic-neighbors a span {
   display: block;

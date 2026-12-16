@@ -94,7 +94,8 @@ body.map-page {
   padding: 9px 14px;
   border-right: 1px solid var(--map-line);
   color: var(--map-ink);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .guide-steps a:last-child {

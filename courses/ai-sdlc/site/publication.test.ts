@@ -115,6 +115,19 @@ test("the course map has exactly one transition to every chapter of the library"
   }
 });
 
+test("navigation links are visibly links without hover", async () => {
+  const readStyle = (name: string) =>
+    fs.readFile(path.join(import.meta.dirname, "styles", name), "utf8");
+  const [atlas, map, site] = await Promise.all([
+    readStyle("atlas.css"),
+    readStyle("map.css"),
+    readStyle("site.css"),
+  ]);
+  assert.match(atlas, /\.phase-group a \{[^}]*text-decoration: underline/su);
+  assert.match(map, /\.guide-steps a \{[^}]*text-decoration: underline/su);
+  assert.match(site, /body\.chapter \.topic-neighbors a \{[^}]*text-decoration: underline/su);
+});
+
 function internalHtmlTargets(html: string): string[] {
   return [...html.matchAll(/<a\b[^>]*href="([^"]+)"/gu)]
     .map((match) => match[1] ?? "")
