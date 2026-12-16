@@ -42,7 +42,7 @@ If the standard Playwright browser cannot be installed locally, `PLAYWRIGHT_CHRO
 
 Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a month for GitHub Actions and one for npm. It does not update the OneScript and BSL Language Server versions in `.github/workflows/ci.yml` or the Node.js version in `.node-version`: change those, and the two `*_SHA256` values next to them, by hand.
 
-External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A weekly run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
+External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
 
 ```sh
 lychee --no-progress './**/*.html' README.md
