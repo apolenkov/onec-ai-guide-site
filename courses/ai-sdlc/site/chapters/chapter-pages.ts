@@ -4,7 +4,7 @@ import path from "node:path";
 
 import MarkdownIt, { type Env, type Token } from "markdown-it";
 
-import { chapterOf, type Topic, topics } from "../build-config.ts";
+import { chapterMapId, chapterOf, type Topic, topics } from "../build-config.ts";
 import { at } from "../checked.ts";
 import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
 import {
@@ -65,7 +65,6 @@ export interface Page {
 /** The links of a chapter page to its topic and to the chapters next to it. */
 interface ChapterNavigation {
   home: string;
-  returnText: string;
   return: string;
   context: string;
   neighbors: string;
@@ -98,24 +97,24 @@ function neighborLink(output: string, { source, direction }: Neighbor): string {
 }
 
 export function chapterNavigation(source: string, output: string): ChapterNavigation {
-  const home = relativeTo(output, "journey.html");
+  const index = relativeTo(output, "index.html");
   const topic = topics.find(
     (group) => group.sources.includes(source) || group.parts?.includes(source),
   );
   if (!topic) throw new Error(`No topic is assigned to ${source}`);
 
   const topicTitle = markdown.utils.escapeHtml(topic.title);
-  const returnHref = `${home}#library-${topic.id}`;
-  const returnText = `К теме: ${topicTitle}`;
+  const entry = topic.sources.includes(source) ? chapterMapId(source) : `library-${topic.id}`;
+  const home = `${index}#${entry}`;
+  const returnHref = relativeTo(output, "journey.html");
   const links = neighborsOf(topic, source).map((neighbor) => neighborLink(output, neighbor));
   const neighbors = links.length
     ? `<details class="topic-neighbors"><summary>Другие главы темы: ${topicTitle}</summary><nav aria-label="Другие главы темы: ${topicTitle}">${links.join("")}</nav></details>`
     : "";
 
   return {
-    home: returnHref,
-    returnText,
-    return: `<a class="chapter-return-link" href="${returnHref}" data-return-link>← ${returnText}</a>`,
+    home,
+    return: `<a class="chapter-return-link" href="${returnHref}" data-return-link hidden>К месту чтения</a>`,
     context: `<p>${topicTitle}</p>`,
     neighbors,
   };
@@ -150,13 +149,11 @@ function renderBody({ output, content, navigation, teamGuide, introduction }: Pa
   const context = teamGuide
     ? introduction
     : `<div class="chapter-context">${navigation.context}</div>`;
-  const guideHome = teamGuide
-    ? '\n    <a class="guide-home" href="../index.html">Обзор 1С и ИИ</a>'
-    : "";
   const script = path.posix.relative(path.posix.dirname(output), "chapter-return.js");
   return `<body class="chapter${teamGuide ? " team-reader" : ""}">
   <a class="skip-link" href="#main">К содержанию</a>
-  <header class="site-header">${guideHome}
+  <header class="site-header">
+    <a class="chapter-return-link" href="${navigation.home}" data-course-map>← К карте курса</a>
     ${navigation.return}
   </header>
   <main class="reader" id="main">${context ? `\n    ${context}` : ""}
@@ -165,7 +162,7 @@ ${content}
     </article>
     ${navigation.neighbors}
   </main>
-  <footer class="site-footer"><a href="${navigation.home}" data-return-link>${navigation.returnText}</a><span>Источники указаны в тексте</span></footer>
+  <footer class="site-footer"><span>Источники указаны в тексте</span></footer>
   <script src="${script}" defer></script>
 </body>
 </html>

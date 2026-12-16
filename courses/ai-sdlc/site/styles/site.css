@@ -606,27 +606,15 @@ p {
   font: 500 0.78rem/1.4 var(--ui);
 }
 
-.site-footer > a {
-  color: var(--lime);
-  text-decoration: underline;
-}
-
-.footer-brand {
-  color: var(--white);
-  font-size: 0.8rem;
-}
-
-.footer-brand .brand-mark {
-  width: 29px;
-  height: 29px;
-  font-size: 0.67rem;
-}
-
 body.chapter {
   background: var(--paper);
 }
 
 body.chapter .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  gap: 12px;
   min-height: 70px;
 }
 
@@ -642,6 +630,14 @@ body.chapter .chapter-return-link {
   text-underline-offset: 4px;
 }
 
+body.chapter .chapter-return-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+body.chapter .chapter-return-link:focus-visible {
+  outline-color: var(--lime);
+}
 body.chapter .chapter-return-link:hover {
   color: var(--lime);
 }

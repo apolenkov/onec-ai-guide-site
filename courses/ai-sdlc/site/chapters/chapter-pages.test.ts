@@ -138,7 +138,7 @@ test("a chapter outside every topic stops the build", () => {
 
 test("a chapter links to its topic and to its neighbors in the library", () => {
   const navigation = chapterNavigation("docs/decision/decision.md", "docs/decision.html");
-  assert.equal(navigation.home, "../journey.html#library-choice");
+  assert.equal(navigation.home, "../index.html#chapter-docs-decision");
   assert.match(navigation.neighbors, /Следующая глава<\/span>Инструменты/u);
   assert.doesNotMatch(navigation.neighbors, /Предыдущая глава/u);
 });

@@ -15,6 +15,7 @@
   background: var(--cream);
   color: var(--ink);
   scroll-behavior: smooth;
+  scroll-padding-top: 74px;
 }
 *,
 *::before,
@@ -47,12 +48,16 @@ summary:focus-visible {
   padding: 0 clamp(22px, 7vw, 102px);
 }
 .overview-header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   min-height: 74px;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   border-bottom: 1px solid #bdc8b8;
+  background: var(--cream);
 }
 .overview-brand {
   display: inline-flex;
@@ -85,10 +90,11 @@ summary:focus-visible {
   color: var(--forest);
   font-size: 0.8rem;
   font-weight: 700;
-  text-decoration: none;
+  text-decoration: underline;
 }
 .skip-link {
   position: absolute;
+  z-index: 3;
   inset: 12px auto auto 12px;
   transform: translateY(-180%);
   padding: 10px;
@@ -117,6 +123,10 @@ summary:focus-visible {
     sans-serif;
   letter-spacing: -0.04em;
   text-wrap: balance;
+}
+.course-goal {
+  margin: 0 0 8px;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
 }
 .hero-conclusion {
   max-width: 59ch;
@@ -149,6 +159,10 @@ summary:focus-visible {
 .hero-actions .hero-link {
   background: var(--forest);
   color: var(--paper);
+  gap: 10px;
+}
+.hero-actions .hero-link:hover {
+  background: var(--forest-soft);
 }
 .example-links {
   display: grid;
@@ -209,9 +223,10 @@ summary:focus-visible {
   border: 1px solid #668071;
   color: var(--paper);
   font-size: 0.8rem;
-  text-decoration: none;
+  text-decoration: underline;
 }
-.process-group li a:hover {
+.process-group li a:hover,
+.process-group li a:target {
   border-color: var(--yellow);
   background: #21483b;
 }
@@ -312,16 +327,54 @@ summary:focus-visible {
 .reading-sources li + li {
   margin-top: 7px;
 }
-.more-reading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 25px;
-  padding: 24px 0 34px;
+/* Keep the linked chapters readable as the map collapses to one column. */
+.course-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  align-items: start;
+  gap: 16px;
 }
-.more-reading a {
+.course-library-grid > section {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--forest);
+  background: var(--paper);
+}
+.course-library-grid h3 {
+  margin: 0 0 8px;
   color: var(--forest);
-  font-size: 0.87rem;
-  font-weight: 700;
+  font-size: 1rem;
+}
+.course-library-grid ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course-library-grid a,
+.example-links a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding-block: 8px;
+  color: var(--forest);
+}
+.course-library-grid a:hover,
+.example-links a:hover,
+.overview-header nav a:hover {
+  text-decoration-thickness: 2px;
+}
+.course-library-grid li + li {
+  border-top: 1px solid var(--rule);
+}
+.course-library-grid section:target,
+.course-library-grid a:target,
+.example-links a:target {
+  background: #fff5cb;
+}
+.course-library-grid a[id],
+.example-links a[id] {
+  scroll-margin-top: 18px;
 }
 @media (max-width: 900px) {
   .overview-start {
@@ -331,6 +384,9 @@ summary:focus-visible {
   }
 }
 @media (max-width: 760px) {
+  :root {
+    scroll-padding-top: 111px;
+  }
   .overview {
     padding-inline: 22px;
   }

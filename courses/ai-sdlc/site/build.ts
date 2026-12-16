@@ -89,7 +89,15 @@ async function readCopied(root: string, source: string): Promise<string | Buffer
   // Browser code is written in TypeScript and published as the script the pages load.
   if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
   // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
-  if (source.endsWith(".html")) return fillData(await fs.readFile(inputPath, "utf8"));
+  if (source.endsWith(".html")) {
+    const html = fillData(await fs.readFile(inputPath, "utf8"));
+    return source === "slides/training/briefing.html"
+      ? html.replace(
+          'href="../index.html">К обзору исследования',
+          'href="../index.html#library-files">← К карте курса',
+        )
+      : html;
+  }
   return fs.readFile(inputPath);
 }
 

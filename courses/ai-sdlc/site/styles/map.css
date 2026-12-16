@@ -12,7 +12,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 24px;
+  scroll-padding-top: 76px;
 }
 
 body.map-page {
@@ -26,8 +26,16 @@ body.map-page {
 }
 
 .map-page .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   min-height: 68px;
   padding-inline: max(22px, calc((100% - 1080px) / 2));
+}
+
+.map-page .course-map-link {
+  min-height: 44px;
+  text-decoration: underline;
 }
 
 .map-page .edition {
@@ -67,7 +75,7 @@ body.map-page {
 .guide-steps {
   position: sticky;
   z-index: 5;
-  top: 8px;
+  top: 68px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 830px;
@@ -232,7 +240,6 @@ body.map-page {
 .demo-field select:focus-visible,
 .demo-confirm:focus-visible,
 .demo-secondary:focus-visible,
-.step-actions a:focus-visible,
 .guide-steps a:focus-visible,
 .choice-card > summary:focus-visible,
 .project-card > summary:focus-visible,
@@ -362,8 +369,7 @@ body.map-page {
 }
 
 .demo-confirm,
-.demo-secondary,
-.step-actions a {
+.demo-secondary {
   display: inline-flex;
   min-height: 43px;
   align-items: center;
@@ -395,8 +401,7 @@ body.map-page {
   background: #e3eadd;
 }
 
-.demo-confirm:hover,
-.step-actions a:hover {
+.demo-confirm:hover {
   background: var(--map-deep);
   color: var(--map-white);
 }
@@ -531,26 +536,6 @@ body.map-page {
   font-weight: 620;
 }
 
-.step-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  max-width: 870px;
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px solid var(--map-line);
-}
-
-.step-actions .prev-step {
-  border-color: #b9c5b8;
-  background: transparent;
-  color: var(--map-ink);
-}
-
-.step-actions .prev-step:hover {
-  background: #eef1e7;
-}
-
 .guide-library {
   max-width: 870px;
   margin-top: 29px;
@@ -610,7 +595,7 @@ body.map-page {
   }
 
   .guide-steps {
-    top: 4px;
+    top: 68px;
     margin: 10px 0 17px;
   }
 
@@ -716,24 +701,13 @@ body.map-page {
   }
 
   .demo-confirm,
-  .demo-secondary,
-  .step-actions a {
+  .demo-secondary {
     min-height: 46px;
   }
 
   .demo-actions {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .step-actions {
-    align-items: stretch;
-  }
-
-  .step-actions a {
-    width: 50%;
-    padding-inline: 9px;
-    text-align: center;
   }
 
   .guide-library ul {

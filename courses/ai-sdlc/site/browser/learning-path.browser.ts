@@ -8,6 +8,7 @@ const STEP_SELECTOR = "[data-step]";
   if (!firstStep || !navigation) return;
 
   const links = Array.from(navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+  const mapLink = document.querySelector<HTMLAnchorElement>("[data-course-map]");
   const downloads = document.getElementById("downloads");
 
   const visibleStep = (): HTMLElement => steps.find((step) => !step.hidden) ?? firstStep;
@@ -54,6 +55,7 @@ const STEP_SELECTOR = "[data-step]";
     steps.forEach((step) => {
       step.toggleAttribute("hidden", step !== selected);
     });
+    if (mapLink) mapLink.hash = `practice-${selected.id}`;
     markLinks(selected);
     const files = document.getElementById("files");
     if (inDownloads(target) && files instanceof HTMLDetailsElement)

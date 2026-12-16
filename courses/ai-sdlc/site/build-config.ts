@@ -91,6 +91,12 @@ export const topics: Topic[] = [
   },
 ];
 
+/** Anchor of a chapter's entry on the course map, also used from continuation pages. */
+export function chapterMapId(source: string): string {
+  const [, output] = chapterOf(source);
+  return `chapter-${output.replaceAll("/", "-").replace(/\.html$/u, "")}`;
+}
+
 const exportPrefix = "site/.exports/";
 
 export const copiedFiles: [source: string, output: string][] = [

@@ -1,7 +1,7 @@
 // The three pages of the site that are not chapters: the landing page, the journey map and the practice page.
 // No files, no network.
 
-import { chapterOf, topics } from "./build-config.ts";
+import { chapterMapId, chapterOf, topics } from "./build-config.ts";
 import { markdown, type Page } from "./chapters/chapter-pages.ts";
 
 /** The texts the three pages are made of. */
@@ -18,13 +18,13 @@ export interface LandingSources {
 
 const pageBytes = 20_000;
 
-/** The library of chapters by topic, inserted into the journey map. */
+/** The library of chapters by topic, inserted into the course map on the home page. */
 export function libraryHtml(): string {
   return topics
     .map(({ id, title, sources }) => {
       const chapterLinks = sources.map((source) => {
         const [, output, label] = chapterOf(source);
-        return `<li><a href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
+        return `<li><a id="${chapterMapId(source)}" href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
       });
       return `<section id="library-${id}" aria-labelledby="library-${id}-title">
         <h3 id="library-${id}-title">${markdown.utils.escapeHtml(title)}</h3>
@@ -68,10 +68,14 @@ function composePractice(sources: LandingSources): string {
 }
 
 function composeAtlas(sources: LandingSources): string {
+  const shortcuts = topics.map(
+    ({ id, title }) =>
+      `<a id="library-${id}" href="index.html#library-${id}"><span id="library-${id}-title">${markdown.utils.escapeHtml(title)}</span></a>`,
+  );
   return fillMarks({
     template: sources.atlas,
     prefix: "atlas",
-    parts: [["chapters", libraryHtml()]],
+    parts: [["chapters", shortcuts.join("\n      ")]],
     missing: missingLanding,
   });
 }
@@ -83,6 +87,7 @@ function composeOverview(sources: LandingSources): string {
     parts: [
       ["figure", sources.overviewFigure],
       ["work", sources.overviewWork],
+      ["chapters", libraryHtml()],
     ],
     missing: (name) => `Missing overview placeholder: ${name}`,
   });

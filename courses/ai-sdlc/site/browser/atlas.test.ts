@@ -1,4 +1,4 @@
-// Tests of atlas.browser.ts: one stage is open at a time, the address names it, links carry the stage.
+// Tests of atlas.browser.ts: one stage is open at a time, the address names it, the return follows it.
 import assert from "node:assert/strict";
 import test, { type Mock, mock } from "node:test";
 
@@ -7,7 +7,6 @@ import {
   eventPlayer,
   type Handler,
   HTMLDetailsElementStub,
-  lastAttribute,
   lastToggle,
   type Listen,
   runBrowser,
@@ -18,21 +17,13 @@ interface FakeSummary {
   focus: Mock<(options: unknown) => void>;
 }
 
-interface RefLink {
-  readonly href: string;
-  getAttribute: (name: string) => string | null;
-  setAttribute: Mock<(name: string, value: string) => void>;
-}
-
 interface Stage {
   readonly fakeRole: "details";
   readonly id: string;
   readonly summary: FakeSummary;
-  readonly references: RefLink[];
   readonly open: boolean;
   toggleAttribute: Mock<(name: string, force: boolean) => void>;
   querySelector: (selector: string) => FakeSummary | undefined;
-  querySelectorAll: (selector: string) => RefLink[];
   scrollIntoView: Mock<(options: unknown) => void>;
 }
 
@@ -50,15 +41,7 @@ interface NavLink {
   closest: (selector: string) => Phase | null;
 }
 
-function fakeRefLink(href: string): RefLink {
-  return {
-    href: new URL(href, "https://site.test/journey.html").href,
-    getAttribute: (name) => (name === "href" ? href : null),
-    setAttribute: mock.fn<(name: string, value: string) => void>(),
-  };
-}
-
-function fakeStage(id: string, references: RefLink[]): Stage {
+function fakeStage(id: string): Stage {
   const summaryFocus = mock.fn<(options: unknown) => void>();
   const toggleAttribute = mock.fn<(name: string, force: boolean) => void>();
   const node: Stage = {
@@ -67,7 +50,6 @@ function fakeStage(id: string, references: RefLink[]): Stage {
     get summary(): FakeSummary {
       return { parentElement: node, focus: summaryFocus };
     },
-    references,
     get open(): boolean {
       return (
         toggleAttribute.mock.calls.filter((call) => call.arguments[0] === "open").at(-1)
@@ -76,7 +58,6 @@ function fakeStage(id: string, references: RefLink[]): Stage {
     },
     toggleAttribute,
     querySelector: (selector) => (selector === "summary" ? node.summary : undefined),
-    querySelectorAll: (selector) => (selector === ".stage-references a[href]" ? references : []),
     scrollIntoView: mock.fn<(options: unknown) => void>(),
   };
   return node;
@@ -113,6 +94,7 @@ function ariaCurrent(link: NavLink): string | null | undefined {
 interface Page {
   stages: Stage[];
   navLinks: NavLink[];
+  mapLink: { hash: string };
   position: { replaceChildren: Mock<(text: string) => void> };
   locator: { toggleAttribute: Mock<(name: string, force: boolean) => void> };
   pushState: Mock<(state: null, title: string, url: string) => void>;
@@ -122,6 +104,7 @@ interface Page {
 }
 
 function pageParts(stages: Stage[], navLinks: NavLink[]) {
+  const mapLink = { hash: "map" };
   const locator = { toggleAttribute: mock.fn<(name: string, force: boolean) => void>() };
   const position = {
     replaceChildren: mock.fn<(text: string) => void>(),
@@ -134,22 +117,19 @@ function pageParts(stages: Stage[], navLinks: NavLink[]) {
       if (selector === ".stage-nav a[href^='#']") return navLinks;
       return [];
     },
-    querySelector: (selector: string) =>
-      selector === ".stage-nav [aria-current='step']" ? active() : undefined,
+    querySelector: (selector: string) => {
+      if (selector === "[data-course-map]") return mapLink;
+      return selector === ".stage-nav [aria-current='step']" ? active() : undefined;
+    },
     getElementById: (id: string) => (id === "reading-position" ? position : undefined),
   };
-  return { locator, position, document };
+  return { mapLink, locator, position, document };
 }
 
 function stageSet(): { stages: Stage[]; navLinks: NavLink[] } {
   const phases = [fakePhase("Понять задачу"), fakePhase("Понять задачу"), undefined];
   const ids = ["requirements", "design", "code"];
-  const references = [
-    [fakeRefLink("docs/tools.html"), fakeRefLink("https://external.test/a")],
-    [fakeRefLink("templates/task.html")],
-    [fakeRefLink("templates/task.html")],
-  ];
-  const stages = ids.map((id, index) => fakeStage(id, references[index] ?? []));
+  const stages = ids.map(fakeStage);
   const navLinks = ids.map((id, index) => fakeNavLink(id, phases[index]));
   return { stages, navLinks };
 }
@@ -201,7 +181,7 @@ function runAtlas({ document, listen, hash, pushState }: AtlasRun): void {
 
 function open(initialHash: string): Page {
   const { stages, navLinks } = stageSet();
-  const { locator, position, document } = pageParts(stages, navLinks);
+  const { mapLink, locator, position, document } = pageParts(stages, navLinks);
   const listen = mock.fn<(type: string, handler: Handler) => void>();
   const hash = mock.fn<(next: string) => void>();
   hash(initialHash);
@@ -213,6 +193,7 @@ function open(initialHash: string): Page {
   return {
     stages,
     navLinks,
+    mapLink,
     position,
     locator,
     pushState,
@@ -244,6 +225,7 @@ test("the address opens one stage, marks its link and shows the reading position
   );
   assert.equal(positionText(page), "Этап 2 из 3 · Понять задачу");
   assert.equal(page.stages[1]?.scrollIntoView.mock.callCount(), 1);
+  assert.equal(page.mapLink.hash, "stage-design");
 });
 
 test("an unknown address opens the first stage, and #stages closes all with the locator hidden", () => {
@@ -255,24 +237,6 @@ test("an unknown address opens the first stage, and #stages closes all with the 
   assert.equal(overview.position.replaceChildren.mock.callCount(), 0);
   const noPhase = open("#code");
   assert.equal(positionText(noPhase), "Этап 3 из 3");
-});
-
-test("carrying the stage adds it to chapter and template links only", () => {
-  const page = open("#design");
-  const references = page.stages[1]?.references ?? [];
-  assert.equal(
-    lastAttribute(references[0] ?? fakeRefLink("templates/task.html"), "href"),
-    "https://site.test/templates/task.html?stage=design",
-  );
-  const firstStage = page.stages[0]?.references ?? [];
-  assert.equal(
-    lastAttribute(firstStage[0] ?? fakeRefLink("docs/tools.html"), "href"),
-    "https://site.test/docs/tools.html?stage=requirements",
-  );
-  assert.equal(
-    lastAttribute(firstStage[1] ?? fakeRefLink("https://external.test/a"), "href"),
-    undefined,
-  );
 });
 
 test("clicking a summary closes or opens its stage and focuses the opened summary", () => {

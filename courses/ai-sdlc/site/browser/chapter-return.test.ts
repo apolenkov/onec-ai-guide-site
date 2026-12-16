@@ -1,95 +1,65 @@
-// Tests of chapter-return.browser.ts: the way back from a chapter carries the stage or the page it came from.
+// Return addresses keep their place under both local files and published pages.
 import assert from "node:assert/strict";
-import test, { type Mock, mock } from "node:test";
+import test, { mock } from "node:test";
 
-import { lastAttribute, runBrowser } from "./fixtures.ts";
+import { runBrowser } from "./fixtures.ts";
 
-interface FakeLink {
-  readonly href: string;
-  setAttribute: Mock<(name: string, value: string) => void>;
-  replaceChildren: Mock<(text: string) => void>;
-}
-
-function fakeLink(href: string): FakeLink {
-  const setAttribute = mock.fn<(name: string, value: string) => void>();
-  const replaceChildren = mock.fn<(text: string) => void>();
-  return {
-    get href(): string {
-      return (
-        setAttribute.mock.calls.filter((call) => call.arguments[0] === "href").at(-1)
-          ?.arguments[1] ?? href
-      );
-    },
-    setAttribute,
-    replaceChildren,
+function open(search: string, root = "file:///course/") {
+  const map = new URL(root + "index.html#library-workflow");
+  const back = {
+    href: root + "journey.html",
+    hidden: true,
+    replaceChildren: mock.fn<(label: string) => void>(),
   };
-}
-
-function value(link: FakeLink, name: string): string | undefined {
-  return lastAttribute(link, name);
-}
-
-function label(link: FakeLink): string | undefined {
-  return link.replaceChildren.mock.calls.at(-1)?.arguments[0];
-}
-
-function open(search: string): { returnLinks: FakeLink[]; stageLinks: FakeLink[] } {
-  const returnLinks = [fakeLink("https://example.test/docs/pilot.html")];
-  const stageLinks = [fakeLink("https://example.test/docs/measurement.html")];
-  const querySelectorAll = (selector: string): FakeLink[] => {
-    if (selector === "[data-return-link]") return returnLinks;
-    if (selector === "[data-stage-link]") return stageLinks;
-    return [];
+  const next = new URL(root + "docs/measurement.html#time");
+  const stageLink = {
+    get href() {
+      return next.href;
+    },
+    setAttribute: (_name: string, href: string) => {
+      next.href = href;
+    },
   };
   runBrowser("chapter-return.browser.ts", {
     location: { search },
     URL,
     URLSearchParams,
-    document: { querySelectorAll },
+    document: {
+      querySelector: (selector: string) => (selector === "[data-course-map]" ? map : back),
+      querySelectorAll: () => [stageLink],
+    },
   });
-  return { returnLinks, stageLinks };
+  return { map, back, next };
 }
 
-test("a chapter opened from a stage returns to that stage and keeps it in its links", () => {
-  const { returnLinks, stageLinks } = open("?stage=code");
-  const [back] = returnLinks;
-  const [stage] = stageLinks;
-  assert.ok(back && stage);
-  assert.equal(value(back, "href"), "https://example.test/docs/pilot.html#code");
-  assert.equal(label(back), '← К этапу "Код"');
-  assert.equal(value(stage, "href"), "https://example.test/docs/measurement.html?stage=code");
+test("a chapter opened from a stage returns to the map entry or the stage it came from", () => {
+  const { map, back, next } = open("?stage=code");
+  assert.equal(map.href, "file:///course/index.html#stage-code");
+  assert.equal(back.href, "file:///course/journey.html#code");
+  assert.equal(back.hidden, false);
+  assert.equal(next.href, "file:///course/docs/measurement.html?stage=code#time");
 });
 
-test("a chapter opened from the overview returns to the sources of the main page", () => {
-  const { returnLinks, stageLinks } = open("?from=overview");
-  const [back] = returnLinks;
-  const [stage] = stageLinks;
-  assert.ok(back && stage);
-  assert.equal(value(back, "href"), "https://example.test/docs/index.html#sources");
-  assert.equal(label(back), "← К источникам на главной");
-  assert.equal(value(stage, "href"), "https://example.test/docs/measurement.html?from=overview");
+test("a chapter opened from practice returns to its step and keeps it in related links", () => {
+  const { map, back, next } = open("?from=workflow", "https://example.test/site/");
+  assert.equal(map.href, "https://example.test/site/index.html#practice-workflow");
+  assert.equal(back.href, "https://example.test/site/practice.html#workflow");
+  assert.equal(back.hidden, false);
+  assert.equal(next.search, "?from=workflow");
 });
 
-test("a chapter opened from the team page returns to the team section", () => {
-  const { returnLinks, stageLinks } = open("?from=team");
-  const [back] = returnLinks;
-  const [stage] = stageLinks;
-  assert.ok(back && stage);
-  assert.equal(value(back, "href"), "https://example.test/docs/index.html#team");
-  assert.equal(label(back), "← К работе команды на главной");
-  assert.equal(value(stage, "href"), "https://example.test/docs/measurement.html?from=team");
+test("overview and team links return to their section of the map", () => {
+  const overview = open("?from=overview");
+  const team = open("?stage=missing&from=team");
+  assert.equal(overview.map.hash, "#sources");
+  assert.equal(team.map.hash, "#team");
+  assert.equal(team.next.search, "?from=team");
+  assert.ok(overview.back.hidden && team.back.hidden);
 });
 
-test("an unknown stage falls back to the overview or leaves the links intact", () => {
-  const known = open("?stage=missing&from=team");
-  const [back] = known.returnLinks;
-  assert.ok(back);
-  assert.equal(value(back, "href"), "https://example.test/docs/index.html#team");
-  const plain = open("");
-  const [untouched] = plain.returnLinks;
-  assert.ok(untouched);
-  assert.deepEqual(
-    [value(untouched, "href"), untouched.replaceChildren.mock.callCount()],
-    [undefined, 0],
-  );
+test("an unknown context leaves only the default map link", () => {
+  const { map, back, next } = open("?stage=unknown&from=unknown");
+  assert.equal(map.hash, "#library-workflow");
+  assert.equal(next.search, "");
+  assert.equal(back.hidden, true);
 });

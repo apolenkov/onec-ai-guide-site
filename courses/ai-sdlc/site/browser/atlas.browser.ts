@@ -1,10 +1,11 @@
-// The journey map of atlas.html: one stage is open at a time, the address says which, and links to chapters carry the stage.
+// The journey map of atlas.html: one stage is open at a time, the address says which, and the return follows it.
 (() => {
   const stages = Array.from(document.querySelectorAll<HTMLDetailsElement>("details.stage"));
   if (!stages.length) return;
 
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
   const navLinks = document.querySelectorAll<HTMLAnchorElement>(".stage-nav a[href^='#']");
+  const mapLink = document.querySelector<HTMLAnchorElement>("[data-course-map]");
   const position = document.getElementById("reading-position");
   const locator = position?.closest<HTMLElement>(".reader-locator");
 
@@ -32,6 +33,7 @@
     stages.forEach((stage) => {
       stage.toggleAttribute("open", stage === selected);
     });
+    if (mapLink) mapLink.hash = selected ? `stage-${selected.id}` : "map";
     markLinks(selected);
     showPosition(selected);
   }
@@ -50,16 +52,6 @@
     } else {
       showStage(id === "stages" ? null : stages[0]);
     }
-  }
-
-  // A link to a chapter or a template remembers the stage it was followed from.
-  function carryStage(stage: HTMLDetailsElement): void {
-    stage.querySelectorAll<HTMLAnchorElement>(".stage-references a[href]").forEach((link) => {
-      if (!/^(docs|templates)\//.test(link.getAttribute("href") ?? "")) return;
-      const url = new URL(link.href);
-      url.searchParams.set("stage", stage.id);
-      link.setAttribute("href", url.href);
-    });
   }
 
   function isPlainClick(event: MouseEvent): boolean {
@@ -95,7 +87,6 @@
     toggleStage(selected, summary !== null && selected.open);
   }
 
-  stages.forEach(carryStage);
   document.addEventListener("click", followClick);
   window.addEventListener("hashchange", followAddress);
   followAddress();

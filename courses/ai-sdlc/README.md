@@ -1,7 +1,7 @@
 # ИИ в работе команды 1С
 
 Руководство для команды разработки 1С: порядок работы от заявки до выпуска и где в нём помогает ИИ.
-Готовый сайт: [apolenkov.github.io/onec-ai-guide-site](https://apolenkov.github.io/onec-ai-guide-site/).
+[Карта курса](https://apolenkov.github.io/onec-ai-guide-site/) объединяет семь этапов, практику, главы и файлы.
 С чего начать: [что открыть под каждую задачу](docs/reading-map.md), [сквозной разбор по семи этапам](https://apolenkov.github.io/onec-ai-guide-site/journey.html), [практики по этапам](docs/sdlc-research/sdlc-research.md), [стандарт разработки](docs/sdlc-standard/README.md), [как выбрать решение и процесс](docs/decision/decision.md), [учебный пример заказа](https://apolenkov.github.io/onec-ai-guide-site/practice.html#experience).
 
 ## Что внутри

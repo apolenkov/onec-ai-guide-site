@@ -1,3 +1,6 @@
+.atlas-page {
+  margin: 0;
+}
 .atlas {
   --a-ink: #18362d;
   --a-muted: #52675d;
@@ -59,6 +62,9 @@
   color: var(--a-white);
 }
 .atlas-header {
+  position: sticky;
+  z-index: 4;
+  top: 0;
   min-height: 64px;
 }
 .atlas-brand {
@@ -71,14 +77,8 @@
     "Helvetica Neue",
     Arial,
     sans-serif;
-  text-decoration: none;
-}
-.atlas-library-link {
-  color: #e5edcd !important;
-  font:
-    600 0.78rem/1.4 "DM Sans",
-    Arial,
-    sans-serif;
+  min-height: 44px;
+  text-decoration: underline;
 }
 .atlas-mark {
   display: inline-grid;
@@ -146,7 +146,7 @@
 .atlas-map {
   padding: 17px 0 60px;
   border-top: 1px solid var(--a-line);
-  scroll-margin-top: 14px;
+  scroll-margin-top: 74px;
 }
 .atlas-section-head {
   display: flex;
@@ -179,7 +179,7 @@
 .reader-locator {
   position: sticky;
   z-index: 2;
-  top: 0;
+  top: 70px;
   display: flex;
   min-height: 39px;
   align-items: center;
@@ -284,7 +284,7 @@
 .stage {
   border-top: 1px solid var(--a-line);
   background: var(--a-white);
-  scroll-margin-top: 50px;
+  scroll-margin-top: 112px;
 }
 .stage > summary {
   display: grid;
@@ -415,34 +415,28 @@
   gap: 10px 30px;
   padding: 28px 0 45px;
   border-top: 1px solid var(--a-line);
-  scroll-margin-top: 18px;
+  scroll-margin-top: 83px;
+}
+.atlas-library:not(:target, :has(:target)) {
+  display: none;
 }
 .library-list {
   grid-column: 2;
   grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
-.library-list > section {
-  padding-block: 12px;
-  border-top: 1px solid var(--a-line);
-  scroll-margin-top: 18px;
+.library-list > a {
+  padding-block: 7px;
+  scroll-margin-top: 83px;
 }
-.library-list > section:target {
-  border-top-color: #4b6735;
+.library-list > a span {
+  scroll-margin-top: 83px;
 }
-.library-list h3 {
-  margin: 0 0 8px;
-  font:
-    650 0.94rem/1.35 "DM Sans",
-    Arial,
-    sans-serif;
-}
-.library-list ul {
-  margin: 0;
-  padding: 0 0 13px 2px;
-}
-.library-list li {
-  font-size: 0.85rem;
-  line-height: 1.4;
+.library-list > a:target,
+.library-list > a:has(:target) {
+  font-weight: 700;
 }
 .atlas-footer {
   min-height: 68px;
@@ -513,9 +507,6 @@
   .atlas-brand {
     gap: 8px;
     font-size: 0.8rem;
-  }
-  .atlas-library-link {
-    font-size: 0.72rem;
   }
   .atlas-mark {
     width: 29px;

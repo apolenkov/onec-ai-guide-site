@@ -76,3 +76,24 @@ test("the built guide keeps published anchors and carries context across chapter
   );
   checkChapterLinks(page);
 });
+
+test("every page and nested continuation has one default link to a real place on the course map", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const home = pages.find(({ output }) => output === "index.html");
+  assert.ok(home);
+  const homeIds = new Set([...home.html.matchAll(/ id="([^"]+)"/gu)].map((match) => match[1]));
+  assert.equal(homeIds.size, [...home.html.matchAll(/ id="([^"]+)"/gu)].length);
+  for (const { output, html } of pages.filter((page) => page !== home)) {
+    const links = [...html.matchAll(/href="([^"]+)" data-course-map/gu)];
+    assert.equal(links.length, 1, output);
+    const link = links[0]?.[1];
+    assert.ok(link, output);
+    const target = new URL(link, `file:///course/${output}`);
+    assert.equal(target.pathname, "/course/index.html", output);
+    assert.ok(homeIds.has(target.hash.slice(1)), `${output}: ${target.hash}`);
+  }
+  const journey = pages.find(({ output }) => output === "journey.html");
+  assert.match(journey?.html ?? "", /href="docs\/tools\.html\?stage=design"/u);
+  const practice = pages.find(({ output }) => output === "practice.html");
+  assert.match(practice?.html ?? "", /href="templates\/task\.html\?from=workflow"/u);
+});

@@ -10,18 +10,17 @@ test("the library lists the chapters of every topic", () => {
   assert.match(html, /<section id="library-map" aria-labelledby="library-map-title">/u);
   assert.match(
     html,
-    /<li><a href="docs\/sdlc-research\.html">Практики по этапам разработки<\/a><\/li>/u,
+    /<li><a id="chapter-docs-sdlc-research" href="docs\/sdlc-research\.html">Практики по этапам разработки<\/a><\/li>/u,
   );
 });
 
-const atlas = '<div id="library-map"></div>';
 const home = '<a href="journey.html">k</a>';
 
 const sources: LandingSources = {
-  overview: `<body><!-- overview:figure --><!-- overview:work -->${home}</body>`,
+  overview: `<body><!-- overview:figure --><!-- overview:work --><!-- overview:chapters -->${home}</body>`,
   overviewFigure: " <i>figure</i> ",
   overviewWork: " <i>work</i> ",
-  atlas: `<main><!-- atlas:chapters -->${atlas}</main>`,
+  atlas: `<main><!-- atlas:chapters --></main>`,
   practice: "<!-- lesson:example --><!-- lesson:choice --><!-- lesson:project -->",
   lessonExample: "<p>example</p>\n",
   lessonChoice: "<p>choice</p>\n",
@@ -37,7 +36,9 @@ test("the landing page, the journey map and the practice page are made from thei
   const [index, journey, practice] = pages.map((page) => page.html);
   assert.ok(index && journey && practice);
   assert.match(index, /<i>figure<\/i><i>work<\/i>/u);
-  assert.match(journey, /<section id="library-map"/u);
+  assert.match(index, /<section id="library-map"/u);
+  assert.match(journey, /<a id="library-map" href="index.html#library-map">/u);
+  assert.doesNotMatch(journey, /href="docs\/sdlc-research\.html"/u);
   assert.equal(practice, "<p>example</p><p>choice</p><p>project</p>");
 });
 
