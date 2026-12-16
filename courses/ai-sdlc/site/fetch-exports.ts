@@ -1,7 +1,8 @@
 // Restore original filenames from the archive release manifest.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
 const directory = process.env.ONEC_EXPORTS ?? "../../.cache/onec-exports";
 export const tag = "exports-2026-12-12";
@@ -20,24 +21,9 @@ export const exportsList: readonly ExportFile[] = [
     sha256: "643582320e6096f7fce1c2f0926341d8ce6aaed636a4e48a5ea34d0220b7f6cd",
   },
   {
-    name: "training/briefing.pptx",
-    asset: "asset-846224230",
-    sha256: "d865b511880f4514880afdc2f8a1f60f7801e01a563e0757f2589fd15a5ed669",
-  },
-  {
-    name: "docs/decision.docx",
-    asset: "asset-846224239",
-    sha256: "4b4cd720c28bf84cfc9846129f36a8cdf6bee2b85e358a0c8150bfc408858106",
-  },
-  {
     name: "docs/decision.pdf",
     asset: "asset-846224244",
     sha256: "6d58e119e1be5d087c107b5e29e072e8f8f74700c9c19fc1f2b7a7145e0e727a",
-  },
-  {
-    name: "docs/operating-model.docx",
-    asset: "asset-846224284",
-    sha256: "daa2e38292dac84cd4e143137a22fb27a0ddc034e7de7d7552237257d7e694f1",
   },
   {
     name: "docs/operating-model.pdf",
@@ -69,21 +55,33 @@ export function downloadArguments(asset: string, target: string): string[] {
 const matches = (file: string, sha256: string): boolean =>
   existsSync(file) && sha256Of(readFileSync(file)) === sha256;
 
-function fetchExport({ name, asset, sha256 }: ExportFile): void {
-  const target = `${directory}/${name}`;
-  if (matches(target, sha256)) return;
-  execFileSync("gh", downloadArguments(asset, `${target}.part`), {
-    stdio: "inherit",
+/** Downloads missing exports into `targetDirectory`, checking every hash and verifying cached files. */
+export function fetchExports(
+  targetDirectory: string,
+  list: readonly ExportFile[] = exportsList,
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  list.forEach(({ name, asset, sha256 }) => {
+    const target = `${targetDirectory}/${name}`;
+    if (matches(target, sha256)) return;
+    mkdirSync(dirname(target), { recursive: true });
+    const partial = `${target}.part`;
+    execFileSync("gh", downloadArguments(asset, partial), {
+      stdio: "inherit",
+      env,
+    });
+    if (!matches(partial, sha256)) {
+      rmSync(partial, { force: true });
+      throw new Error(`sha256 mismatch: ${partial}`);
+    }
+    renameSync(partial, target);
   });
-  if (!matches(`${target}.part`, sha256)) throw new Error(`sha256 mismatch: ${target}.part`);
-  renameSync(`${target}.part`, target);
 }
 
 function main(): void {
   process.chdir(`${import.meta.dirname}/..`);
-  mkdirSync(directory + "/docs", { recursive: true });
-  mkdirSync(directory + "/training", { recursive: true });
-  exportsList.forEach(fetchExport);
+  mkdirSync(directory, { recursive: true });
+  fetchExports(directory, exportsList);
   writeFileSync(directory + "-tag", `${tag}\n`);
 }
 

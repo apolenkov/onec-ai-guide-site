@@ -123,3 +123,5 @@ courses/ai-sdlc/
 | [ИИ в разработке 1С](slides/ai-in-1c-development/index.html)                      | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 
 Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12).
+
+Документы курса в выдаче — только PDF: брифинг, матрица выбора и порядок работы команды.

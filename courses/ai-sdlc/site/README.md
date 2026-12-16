@@ -15,9 +15,9 @@ build_dir=$(mktemp -d .cache/build/standalone/site-XXXXXX)
 
 Вложенных `package.json` нет: первая команда ставит пакеты корня. Из них `yaml` читает числа из `data/*.yaml` и подставляет их вместо меток `{{файл.ключ}}`, `markdown-it` собирает главы, `typescript` снимает типы с кода страниц.
 
-DOCX, PDF и PPTX берутся из релиза командой `npm run fetch:onec-exports`. Она кладёт локальные копии в игнорируемый `.cache/onec-exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег в `fetch-exports.ts` и ссылки на выгрузки в [reading-map.md](../docs/reading-map.md) и в разделе «Готовые выгрузки» [README курса](../README.md). Запись в `CHANGELOG.md` — только при отправке людям.
+Три PDF (`training/briefing.pdf`, `docs/decision.pdf`, `docs/operating-model.pdf`) берутся из релиза командой `npm run fetch:onec-exports`. Она кладёт локальные копии в игнорируемый `.cache/onec-exports/`, сборщик берёт их оттуда. При публикации нового набора обновите тег и список в `fetch-exports.ts` и ссылки на выгрузки в [reading-map.md](../docs/reading-map.md) и в разделе «Готовые выгрузки» [README курса](../README.md). Запись в `CHANGELOG.md` — только при отправке людям.
 
-Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и DOCX/PDF/PPTX.
+Откройте `index.html` сборки: проверьте обзор, порядок глав, ссылки между частями, скачивание CSV и PDF.
 
 Главная страница собирается из `overview.html` и фрагментов `overview-*.html`. Подробный разбор этапов собирается из `atlas.html` и доступен на `journey.html`. Учебный разбор доступен на `practice.html`: сборщик вставляет в него три раздела из `lesson-*.html`. Проверьте предупреждение, подтверждение и отмену проведения заказа без адреса, выбор условий команды, раскрытие этапов проекта и возврат из глав. Без JavaScript содержание каждого шага читается последовательно. Брифинг [slides/training/briefing.html](../slides/training/briefing.html) сборщик копирует в `training/briefing.html`, подставляя числа из [data/cases.yaml](../data/cases.yaml).
 
@@ -31,8 +31,8 @@ courses/ai-sdlc/site/
 ├── build-config.ts              данные: главы, темы, копируемые файлы
 ├── build.ts                     ввод-вывод: читает исходники, пишет сайт, копирует файлы; main() под import.meta.main
 ├── checked.ts                   элемент списка по индексу, который гарантирует разметка, или понятная ошибка
-├── fetch-exports.ts             ввод-вывод: скачивает DOCX, PDF и PPTX из релиза
-├── fetch-exports.test.ts        тесты хеша файла, аргументов gh и списка выгрузок
+├── fetch-exports.ts             ввод-вывод: скачивает три PDF из релиза
+├── fetch-exports.test.ts        тесты выгрузки трёх PDF, хеша файла и аргументов gh
 ├── landing.ts                   чистая логика: главная, карта этапов, практика
 ├── landing.test.ts              тесты библиотеки глав и страниц из их частей
 ├── markdown-tokens.ts           чистая логика: копии токенов markdown-it с изменёнными полями (токены не меняются на месте)
