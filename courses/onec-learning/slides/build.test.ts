@@ -178,3 +178,130 @@ test("the output directory comes from --result or the first positional argument"
   assert.throws(() => parseOutput([]), /Usage/u);
   assert.throws(() => parseOutput(["--result", "  "]), /Usage/u);
 });
+
+const NARROW_CSS = courseText("slides/deck.css");
+const NARROW_HTML = courseText("slides/primer.html");
+const BRACE_STEPS: Readonly<Record<string, number>> = { "{": 1, "}": -1 };
+
+function closingBrace(source: string, open: number): number {
+  let depth = 0;
+  const tail = source.slice(open);
+  for (let offset = 0; offset < tail.length; offset += 1) {
+    depth += BRACE_STEPS[tail[offset] ?? ""] ?? 0;
+    if (depth === 0) return open + offset;
+  }
+  throw new Error("unclosed media query");
+}
+
+function mediaBlock(source: string, query: string): string {
+  const start = source.indexOf(query);
+  assert.notEqual(start, -1, `missing media query ${query}`);
+  const open = source.indexOf("{", start);
+  assert.notEqual(open, -1, `missing opening brace for ${query}`);
+  return source.slice(open + 1, closingBrace(source, open));
+}
+
+function declarations(block: string): Map<string, string> {
+  const result = new Map<string, string>();
+  const rule = /([^{}]+)\{([^{}]*)\}/gu;
+  for (const match of block.matchAll(rule)) {
+    const selectors = match[1] ?? "";
+    const body = (match[2] ?? "").replace(/\s+/gu, " ").trim();
+    for (const selector of selectors.split(",")) {
+      const key = selector.replace(/\s+/gu, " ").trim();
+      result.set(key, [result.get(key), body].filter(Boolean).join("; "));
+    }
+  }
+  return result;
+}
+
+function hasDeclaration(style: string | undefined, property: string, value: string): boolean {
+  const pattern = new RegExp(`(?:^|;)\\s*${property}\\s*:\\s*${value}\\s*(?:;|$)`, "u");
+  return pattern.test(style ?? "");
+}
+
+const NARROW = declarations(mediaBlock(NARROW_CSS, "@media screen and (max-width: 700px)"));
+
+test("narrow screen rules override the fixed slide size and zoom", () => {
+  const slide = NARROW.get(".slide");
+  assert.ok(slide, "missing narrow .slide rule");
+  assert.equal(hasDeclaration(slide, "height", "auto"), true);
+  assert.equal(hasDeclaration(slide, "width", "100%"), true);
+  assert.equal(hasDeclaration(slide, "max-width", "100%"), true);
+  assert.equal(hasDeclaration(slide, "transform", "none"), true);
+  assert.equal(hasDeclaration(slide, "position", "static"), true);
+  assert.equal(hasDeclaration(slide, "overflow", "visible"), true);
+  assert.equal(hasDeclaration(slide, "height", "720px"), false);
+  assert.doesNotMatch(slide, /scale\(/u);
+  const stage = NARROW.get("#stage");
+  assert.equal(hasDeclaration(stage, "height", "auto"), true);
+  assert.equal(hasDeclaration(stage, "overflow", "visible"), true);
+});
+
+test("the narrow page does not scroll sideways and wide code scrolls inside its block", () => {
+  const page = [NARROW.get("html"), NARROW.get("body")].join("; ");
+  assert.match(page, /overflow-x\s*:\s*(?:clip|hidden)/u);
+  const terminal = NARROW.get(".terminal");
+  assert.equal(hasDeclaration(terminal, "overflow-x", "auto"), true);
+  assert.equal(hasDeclaration(terminal, "max-width", "100%"), true);
+  assert.equal(hasDeclaration(NARROW.get(".terminal code"), "white-space", "nowrap"), true);
+  assert.match(
+    NARROW_HTML,
+    /<meta name="viewport" content="width=device-width, initial-scale=1" \/>/u,
+  );
+});
+
+test("the narrow layout rebuilds schemes and the table vertically", () => {
+  const gridSelectors = [
+    ".layers > div",
+    ".flow",
+    ".branches",
+    ".relay",
+    ".route",
+    ".decisions",
+    ".trial",
+    ".toolgrid",
+    ".fork",
+    ".summary > div",
+  ];
+  for (const selector of gridSelectors) {
+    const style = NARROW.get(selector);
+    assert.ok(style, `missing narrow ${selector} rule`);
+    assert.match(style, /grid-template-columns\s*:\s*1fr/u, selector);
+  }
+  assert.equal(hasDeclaration(NARROW.get(".cases thead"), "display", "none"), true);
+  assert.equal(
+    hasDeclaration(NARROW.get(".cases td::before"), "content", "attr\\(data-label\\)"),
+    true,
+  );
+  assert.equal((NARROW_HTML.match(/<td data-label="/gu) ?? []).length, 6);
+});
+
+test("narrow regular text stays at least 16px and labels at least 13px", () => {
+  const sizes: [string, number][] = [
+    ["p", 16],
+    [".lead", 16],
+    [".under", 16],
+    [".layers span", 16],
+    [".card p", 16],
+    [".cases td", 16],
+    [".outputs p", 16],
+    [".decisions p", 16],
+    [".trialtask p", 16],
+    [".measure p", 16],
+    [".summary span", 16],
+    ["button", 16],
+    ["#counter", 16],
+    [".running", 16],
+    ["small", 13],
+    [".layers em", 13],
+    [".terminal label", 13],
+    [".cases td::before", 13],
+  ];
+  for (const [selector, minimum] of sizes) {
+    const style = NARROW.get(selector) ?? "";
+    const match = /font-size\s*:\s*(\d+(?:\.\d+)?)px/u.exec(style);
+    assert.ok(match, `missing narrow font-size for ${selector}`);
+    assert.ok(Number(match[1]) >= minimum, `${selector} is below ${String(minimum)}px`);
+  }
+});

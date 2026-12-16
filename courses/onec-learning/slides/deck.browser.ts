@@ -11,6 +11,7 @@ const SECOND_CHAPTER_START = 5;
 const THIRD_CHAPTER_START = 11;
 const SLIDE_WIDTH = 1280;
 const SLIDE_HEIGHT = 720;
+const NARROW_SCREEN = "(max-width: 700px)";
 
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
@@ -115,8 +116,16 @@ function openNotes(): void {
   notes.showModal();
 }
 
+interface MediaWindow {
+  matchMedia?: (query: string) => { matches: boolean };
+}
+
 function resize(): void {
-  const scale = Math.min(stage.clientWidth / SLIDE_WIDTH, stage.clientHeight / SLIDE_HEIGHT);
+  const media = (window as unknown as MediaWindow).matchMedia;
+  const narrow = media?.(NARROW_SCREEN).matches ?? false;
+  const scale = narrow
+    ? 1
+    : Math.min(stage.clientWidth / SLIDE_WIDTH, stage.clientHeight / SLIDE_HEIGHT);
   stage.style.setProperty("--zoom", String(scale));
 }
 
