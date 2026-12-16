@@ -17,8 +17,25 @@ body {
   color: var(--ink);
   font-family: Inter, Arial, sans-serif;
 }
+.primer-return {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: #172823;
+}
+.primer-return a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #fff;
+  text-underline-offset: 0.18em;
+}
 #stage {
-  height: calc(100dvh - 60px);
+  height: calc(100dvh - 104px);
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -634,6 +651,8 @@ button {
   color: inherit;
   border: 1px solid #92a697;
   border-radius: 6px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 7px 12px;
   cursor: pointer;
 }
@@ -692,6 +711,24 @@ dialog a {
     font-size: 14px;
   }
 }
+@media screen and (scripting: none) {
+  #stage {
+    height: auto;
+    overflow: auto;
+  }
+
+  .slide {
+    display: block;
+    position: static;
+    margin: 0 auto 12px;
+    scroll-margin-block-start: 44px;
+    transform: none;
+  }
+
+  nav {
+    display: none;
+  }
+}
 @page {
   size: 1280px 720px;
   margin: 0;
@@ -721,6 +758,7 @@ dialog a {
   .slide:last-child {
     break-after: auto;
   }
+  .primer-return,
   nav,
   dialog {
     display: none !important;
