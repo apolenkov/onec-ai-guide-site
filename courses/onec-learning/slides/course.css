@@ -410,7 +410,9 @@ code {
 pre {
   padding: 12px;
   background: var(--ground);
+  overflow-x: auto;
   overflow-wrap: normal;
+  white-space: pre;
 }
 
 .next-step {
@@ -442,7 +444,7 @@ pre {
 }
 
 @media (max-width: 560px) {
-  .lesson-content pre {
+  .lesson-content pre.scheme {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
