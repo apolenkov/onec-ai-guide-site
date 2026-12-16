@@ -1,5 +1,5 @@
 // Tests of browser.ts: the types of a browser source are stripped, the output name has no .browser,
-// and the built .js next to .browser.ts does not break the structure linter.
+// and a .js next to .browser.ts is an error because the build writes to .cache/browser.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import test from "node:test";
@@ -16,14 +16,11 @@ test("код для браузера: типы сняты, имя без .browse
   assert.equal(browserOutput("courses/x/slides/deck.browser.ts"), "courses/x/slides/deck.js");
 });
 
-test("собранный .js рядом с исходником не ломает линтер структуры", async () => {
+test("файл .js рядом с исходником отклоняет линтер структуры, сборка пишет в кеш", async () => {
   const root = join(import.meta.dirname, "../..");
   const eslint = new ESLint({ cwd: root });
-  const filePath = join(root, "tools/course/deck.js");
-  assert.equal(await eslint.isPathIgnored(filePath), true);
-  const [result] = await eslint.lintText("console.log('built');\n", {
-    filePath,
-    warnIgnored: false,
-  });
-  assert.deepEqual(result?.messages ?? [], []);
+  const beside = join(root, "tools/course/deck.js");
+  const [result] = await eslint.lintText("console.log('built');\n", { filePath: beside });
+  assert.ok(result?.messages.some((m) => m.ruleId === "project-structure/folder-structure"));
+  assert.equal(await eslint.isPathIgnored(join(root, ".cache/browser/tools/course/deck.js")), true);
 });
