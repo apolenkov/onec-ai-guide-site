@@ -5,12 +5,19 @@ import { exportsList } from "./fetch-exports.ts";
 
 export type Chapter = [source: string, output: string, title: string];
 
+export interface TopicPartGroup {
+  chapter: string;
+  sources: string[];
+}
+
 export interface Topic {
   id: string;
   title: string;
   sources: string[];
-  parts?: string[];
+  parts?: TopicPartGroup[];
 }
+
+const SPLIT_CHAPTER = "docs/ai-dlc.md";
 
 export const chapters: Chapter[] = [
   [
@@ -36,7 +43,7 @@ export const chapters: Chapter[] = [
   ["docs/pilot/pilot.md", "docs/pilot.html", "Порядок разработки доработок 1С"],
   ["docs/metrics/metrics.md", "docs/measurement.html", "Измерение результата"],
   ["docs/learning/learning.md", "docs/learning.html", "Обучение"],
-  ["docs/ai-dlc.md", "docs/ai-dlc.html", "Переход на AWS AI-DLC"],
+  [SPLIT_CHAPTER, "docs/ai-dlc.html", "Переход на AWS AI-DLC"],
   ["docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html", "AI-DLC по первоисточникам"],
   ["docs/ai-dlc/02-onec.md", "docs/ai-dlc/02-onec.html", "AI-DLC в команде 1С"],
   ["docs/ai-dlc/03-transition.md", "docs/ai-dlc/03-transition.html", "Переход от SDLC к AI-DLC"],
@@ -77,30 +84,72 @@ export const topics: Topic[] = [
       "docs/pilot/pilot.md",
       "docs/metrics/metrics.md",
       "docs/learning/learning.md",
-      "docs/ai-dlc.md",
+      SPLIT_CHAPTER,
       "docs/templates/task.md",
     ],
     // Parts of a split chapter: reachable from its first page, not listed in the library.
     parts: [
-      "docs/ai-dlc/01-method.md",
-      "docs/ai-dlc/02-onec.md",
-      "docs/ai-dlc/03-transition.md",
-      "docs/ai-dlc/04-background.md",
-      "docs/ai-dlc/05-sources.md",
+      {
+        chapter: SPLIT_CHAPTER,
+        sources: [
+          "docs/ai-dlc/01-method.md",
+          "docs/ai-dlc/02-onec.md",
+          "docs/ai-dlc/03-transition.md",
+          "docs/ai-dlc/04-background.md",
+          "docs/ai-dlc/05-sources.md",
+        ],
+      },
     ],
   },
 ];
 
+export function topicHasSource(topic: Topic, source: string): boolean {
+  return (
+    topic.sources.includes(source) ||
+    (topic.parts ?? []).some((group) => group.sources.includes(source))
+  );
+}
+
 function topicChapterOrder(topic: Topic): string[] {
-  return topic.sources.flatMap((source) => {
-    const stem = source.replace(/\.md$/u, "");
-    const parts = (topic.parts ?? []).filter((part) => part.startsWith(`${stem}/`));
-    return [source, ...parts];
-  });
+  const groups = topic.parts ?? [];
+  const unknownChapters = groups
+    .map((group) => group.chapter)
+    .filter((chapter) => !topic.sources.includes(chapter));
+  if (unknownChapters.length > 0) {
+    throw new Error(
+      `Parts in topic ${topic.id} name chapters missing from sources: ${unknownChapters.join(", ")}`,
+    );
+  }
+  return topic.sources.flatMap((source) => [
+    source,
+    ...groups.filter((group) => group.chapter === source).flatMap((group) => group.sources),
+  ]);
+}
+
+/** Builds the reading order and rejects missing, extra or duplicated chapters and parts. */
+export function buildChapterOrder(
+  topicList: readonly Topic[],
+  chapterList: readonly Chapter[],
+): readonly string[] {
+  const order = topicList.flatMap(topicChapterOrder);
+  const duplicates = [...new Set(order.filter((source, index) => order.indexOf(source) !== index))];
+  if (duplicates.length > 0) {
+    throw new Error(`Chapter appears in chapterOrder more than once: ${duplicates.join(", ")}`);
+  }
+  const published = chapterList.map(([source]) => source);
+  const missing = published.filter((source) => !order.includes(source));
+  if (missing.length > 0) {
+    throw new Error(`chapterOrder is missing chapters: ${missing.join(", ")}`);
+  }
+  const extra = order.filter((source) => !published.includes(source));
+  if (extra.length > 0) {
+    throw new Error(`chapterOrder names unpublished chapters: ${extra.join(", ")}`);
+  }
+  return order;
 }
 
 /** The reading order of chapters, including the parts of split chapters. */
-export const chapterOrder: readonly string[] = topics.flatMap(topicChapterOrder);
+export const chapterOrder: readonly string[] = buildChapterOrder(topics, chapters);
 
 /** Anchor of a chapter's entry on the course map, also used from continuation pages. */
 export function chapterMapId(source: string): string {

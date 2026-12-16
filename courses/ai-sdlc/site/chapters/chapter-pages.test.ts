@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { buildChapterOrder, chapterOrder, chapters, type Topic, topics } from "../build-config.ts";
 import { addHeadingIds } from "./chapter-links.ts";
 import {
   chapterNavigation,
@@ -108,8 +109,8 @@ test("pages link to each other and say which part of the chapter they are", () =
     new Map([["docs/decision/decision.md", edition.anchors]]),
     new Map([["docs/decision/decision.md", "docs/decision.html"]]),
   );
-  const [first, second] = pages;
-  assert.ok(first && second);
+  const [first, second, last] = pages;
+  assert.ok(first && second && last);
   assert.equal(pages.length, 3);
   assert.equal(second.output, "docs/decision-02.html");
   assert.match(first.html, /<title>Выбор · ИИ в разработке 1С<\/title>/u);
@@ -117,6 +118,9 @@ test("pages link to each other and say which part of the chapter they are", () =
   assert.match(first.html, /<p class="chapter-continue">.*href="decision-02\.html"/u);
   assert.match(first.html, /<li><span aria-current="page">/u);
   assert.doesNotMatch(first.html, /<a href="decision\.html"[^>]*aria-current="page"/u);
+  assert.doesNotMatch(first.html, /Следующая глава<\/span>/u);
+  assert.doesNotMatch(second.html, /Следующая глава<\/span>/u);
+  assert.match(last.html, /Следующая глава<\/span>Инструменты/u);
   assert.match(second.html, /часть 2 из 3/u);
   assert.match(second.html, /К началу главы: Выбор/u);
   assert.match(second.html, /<script src="\.\.\/chapter-return\.js" defer>/u);
@@ -142,21 +146,90 @@ test("a chapter links to its topic and to its neighbors in the library", () => {
   const navigation = chapterNavigation("docs/decision/decision.md", "docs/decision.html");
   assert.equal(navigation.home, "../index.html#chapter-docs-decision");
   assert.match(navigation.neighbors, /<details class="topic-neighbors" open>/u);
+  assert.match(navigation.neighbors, /Предыдущая глава<\/span>Бизнес-процессы/u);
   assert.match(navigation.neighbors, /Следующая глава<\/span>Инструменты/u);
-  assert.doesNotMatch(navigation.neighbors, /Предыдущая глава/u);
 });
 
-test("the next step goes to the next topic, the next part and finally to practice", () => {
+test("the first chapter has no previous link", () => {
+  const first = chapterNavigation("docs/sdlc-research/sdlc-research.md", "docs/sdlc-research.html");
+  assert.doesNotMatch(first.neighbors, /Предыдущая глава/u);
+  assert.match(first.neighbors, /Следующая глава<\/span>Astra Developer Platform и 1С/u);
+});
+
+test("the reading order walks chapter, parts, next chapter and practice in both directions", () => {
+  const chapter = chapterNavigation("docs/ai-dlc.md", "docs/ai-dlc.html");
+  assert.match(chapter.neighbors, /Предыдущая глава<\/span>Обучение/u);
+  assert.match(
+    chapter.neighbors,
+    /href="ai-dlc\/01-method\.html"[^>]*>.*Следующая глава<\/span>[^<]*по первоисточникам/u,
+  );
+  const part = chapterNavigation("docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html");
+  assert.match(part.neighbors, /Предыдущая глава<\/span>Переход на AWS/u);
+  assert.match(
+    part.neighbors,
+    /href="02-onec\.html"[^>]*>.*Следующая глава<\/span>[^<]*в команде 1С/u,
+  );
+  const lastPart = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
+  assert.match(lastPart.neighbors, /Предыдущая глава<\/span>[^<]*фон и нерешенное/u);
+  assert.match(
+    lastPart.neighbors,
+    /href="\.\.\/\.\.\/templates\/task\.html"[^>]*>.*Следующая глава<\/span>Карточка задачи/u,
+  );
+  const last = chapterNavigation("docs/templates/task.md", "templates/task.html");
+  assert.match(last.neighbors, /Предыдущая глава<\/span>[^<]*источники/u);
+  assert.match(last.neighbors, /href="\.\.\/practice\.html" data-next-step>/u);
+  assert.match(last.neighbors, /Следующий шаг<\/span>Практика/u);
   const lastOfTopic = chapterNavigation(
     "docs/astra-platform/astra-platform.md",
     "docs/astra-platform.html",
   );
   assert.match(lastOfTopic.neighbors, /Следующая глава<\/span>Разработка и бенчмарки/u);
-  const part = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
-  assert.match(part.neighbors, /Следующая глава<\/span>Карточка задачи/u);
-  const last = chapterNavigation("docs/templates/task.md", "templates/task.html");
-  assert.match(last.neighbors, /href="\.\.\/practice\.html" data-next-step>/u);
-  assert.match(last.neighbors, /Следующий шаг<\/span>Практика/u);
+});
+
+test("chapterOrder keeps every published chapter once", () => {
+  assert.equal(chapterOrder.length, chapters.length);
+  assert.equal(new Set(chapterOrder).size, chapters.length);
+  assert.deepEqual([...chapterOrder].toSorted(), chapters.map(([source]) => source).toSorted());
+});
+
+test("chapterOrder rejects missing and extra chapters", () => {
+  const withoutDecisionTopics = topics.map((topic) => ({
+    ...topic,
+    sources: topic.sources.filter((source) => source !== "docs/decision/decision.md"),
+  }));
+  assert.throws(
+    () => buildChapterOrder(withoutDecisionTopics, chapters),
+    /chapterOrder is missing chapters: docs\/decision\/decision\.md/u,
+  );
+  const withoutDecisionChapters = chapters.filter(
+    ([source]) => source !== "docs/decision/decision.md",
+  );
+  assert.throws(
+    () => buildChapterOrder(topics, withoutDecisionChapters),
+    /chapterOrder names unpublished chapters: docs\/decision\/decision\.md/u,
+  );
+});
+
+test("chapterOrder rejects duplicate chapters and parts without a chapter", () => {
+  const duplicate: Topic = {
+    id: "duplicate",
+    title: "Повтор",
+    sources: ["docs/decision/decision.md"],
+  };
+  assert.throws(
+    () => buildChapterOrder([...topics, duplicate], chapters),
+    /Chapter appears in chapterOrder more than once: docs\/decision\/decision\.md/u,
+  );
+  const withUnknownParts: Topic = {
+    id: "bad-parts",
+    title: "Части",
+    sources: ["docs/decision/decision.md"],
+    parts: [{ chapter: "docs/missing.md", sources: ["docs/decision/extra.md"] }],
+  };
+  assert.throws(
+    () => buildChapterOrder([...topics, withUnknownParts], chapters),
+    /Parts in topic bad-parts name chapters missing from sources: docs\/missing\.md/u,
+  );
 });
 
 test("the team guide names the headings it links to", () => {

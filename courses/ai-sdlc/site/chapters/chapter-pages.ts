@@ -4,7 +4,7 @@ import path from "node:path";
 
 import MarkdownIt, { type Env, type Token } from "markdown-it";
 
-import { chapterMapId, chapterOf, chapterOrder, type Topic, topics } from "../build-config.ts";
+import { chapterMapId, chapterOf, chapterOrder, topicHasSource, topics } from "../build-config.ts";
 import { at } from "../checked.ts";
 import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
 import {
@@ -79,11 +79,15 @@ function relativeTo(output: string, target: string): string {
   return path.posix.relative(path.posix.dirname(output), target) || path.posix.basename(target);
 }
 
-function neighborsOf(topic: Topic, source: string): Neighbor[] {
-  const index = topic.sources.indexOf(source);
-  if (index < 0) return [];
-  const previous = topic.sources[index - 1];
-  return previous === undefined ? [] : [{ source: previous, direction: "Предыдущая глава" }];
+function chapterIndex(source: string): number {
+  const index = chapterOrder.indexOf(source);
+  if (index < 0) throw new Error(`No reading order is assigned to ${source}`);
+  return index;
+}
+
+function neighborAt(source: string, offset: number, direction: string): Neighbor | undefined {
+  const neighbor = chapterOrder[chapterIndex(source) + offset];
+  return neighbor === undefined ? undefined : { source: neighbor, direction };
 }
 
 function neighborLink(output: string, { source, direction }: Neighbor): string {
@@ -91,20 +95,8 @@ function neighborLink(output: string, { source, direction }: Neighbor): string {
   return `<a href="${relativeTo(output, target)}" data-stage-link><span>${direction}</span>${markdown.utils.escapeHtml(title)}</a>`;
 }
 
-function nextNeighbor(topic: Topic, source: string): Neighbor | undefined {
-  const topicIndex = topic.sources.indexOf(source);
-  if (topicIndex >= 0) {
-    const topicNext = topic.sources[topicIndex + 1];
-    if (topicNext !== undefined) return { source: topicNext, direction: "Следующая глава" };
-  }
-  const index = chapterOrder.indexOf(source);
-  if (index < 0) throw new Error(`No reading order is assigned to ${source}`);
-  const next = chapterOrder[index + 1];
-  return next === undefined ? undefined : { source: next, direction: "Следующая глава" };
-}
-
-function nextStepLink(topic: Topic, source: string, output: string): string {
-  const next = nextNeighbor(topic, source);
+function nextStepLink(source: string, output: string): string {
+  const next = neighborAt(source, 1, "Следующая глава");
   if (next !== undefined) return neighborLink(output, next);
   return `<a href="${relativeTo(output, "practice.html")}" data-next-step><span>Следующий шаг</span>Практика: как применять ИИ в разработке 1С</a>`;
 }
@@ -115,18 +107,17 @@ export function chapterNavigation(
   includeNext = true,
 ): ChapterNavigation {
   const index = relativeTo(output, "index.html");
-  const topic = topics.find(
-    (group) => group.sources.includes(source) || group.parts?.includes(source),
-  );
+  const topic = topics.find((group) => topicHasSource(group, source));
   if (!topic) throw new Error(`No topic is assigned to ${source}`);
 
   const topicTitle = markdown.utils.escapeHtml(topic.title);
   const entry = topic.sources.includes(source) ? chapterMapId(source) : `library-${topic.id}`;
   const home = `${index}#${entry}`;
   const returnHref = relativeTo(output, "journey.html");
+  const previous = neighborAt(source, -1, "Предыдущая глава");
   const links = [
-    ...neighborsOf(topic, source).map((neighbor) => neighborLink(output, neighbor)),
-    ...(includeNext ? [nextStepLink(topic, source, output)] : []),
+    ...(previous === undefined ? [] : [neighborLink(output, previous)]),
+    ...(includeNext ? [nextStepLink(source, output)] : []),
   ];
   const neighbors = links.length
     ? `<details class="topic-neighbors" open><summary>Соседние главы курса</summary><nav aria-label="Соседние главы курса">${links.join("")}</nav></details>`
