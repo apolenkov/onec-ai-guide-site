@@ -1,5 +1,151 @@
-// Runs the programs of a media build (ffmpeg, ffprobe, pdfinfo) with a UTF-8 locale and stops the build with a message.
-import { execFileSync } from "node:child_process";
+// Runs external programs (media tools, Chrome, draw.io): UTF-8 locale, timeout with SIGKILL of the own process group
+// and one logged retry after a timeout.
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, renameSync, rmSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+
+const DEFAULT_RETRIES = 1;
+const DRAWIO_TIMEOUT_MS = 120_000;
+const DRAWIO_KEYCHAIN_FLAG = "--use-mock-keychain";
+
+export interface CommandFailure {
+  timedOut: boolean;
+  message: string;
+}
+
+export interface CommandAttempt {
+  command: string;
+  args: readonly string[];
+  cwd?: string | undefined;
+  env?: NodeJS.ProcessEnv | undefined;
+  timeoutMs: number;
+  step: string;
+}
+
+export interface RetryOptions {
+  log?: ((line: string) => void) | undefined;
+  retries?: number | undefined;
+}
+
+export type AttemptResult<T> = { ok: true; value: T } | { ok: false; failure: CommandFailure };
+
+/** Stops `pid` and its process group; a missing process is not an error. */
+export function killProcessGroup(
+  pid: number | undefined,
+  signal: NodeJS.Signals = "SIGKILL",
+): void {
+  if (pid === undefined) return;
+  if (process.platform !== "win32") {
+    try {
+      process.kill(-pid, signal);
+      return;
+    } catch {
+      // Fall through to the direct process.
+    }
+  }
+  try {
+    process.kill(pid, signal);
+  } catch {
+    // The process is already gone.
+  }
+}
+
+/** Runs one external command with a timeout; returns a failure instead of throwing. */
+export function runCommandAttempt(job: CommandAttempt): CommandFailure | undefined {
+  const options = {
+    stdio: "ignore" as const,
+    cwd: job.cwd,
+    env: job.env,
+    timeout: job.timeoutMs,
+    killSignal: "SIGKILL" as const,
+    detached: process.platform !== "win32",
+  };
+  const result = spawnSync(job.command, job.args, options);
+  if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") {
+    killProcessGroup(result.pid);
+    return { timedOut: true, message: `${job.step} timed out after ${String(job.timeoutMs)} ms` };
+  }
+  if (result.error !== undefined) {
+    return { timedOut: false, message: `${job.step} failed to start: ${result.error.message}` };
+  }
+  if (result.signal !== null) {
+    return { timedOut: false, message: `${job.step} stopped by ${result.signal}` };
+  }
+  if (result.status !== 0) {
+    return { timedOut: false, message: `${job.step} exited with code ${String(result.status)}` };
+  }
+  return undefined;
+}
+
+/** The output line of a retry; stderr when the caller passed no logger. */
+function commandLogger(log: ((line: string) => void) | undefined): (line: string) => void {
+  return (
+    log ??
+    ((line: string) => {
+      console.error(line);
+    })
+  );
+}
+
+/** Creates a fresh directory under `parent` and removes it after `run`, also on an error. */
+export function workDirectory<T>(parent: string, prefix: string, run: (directory: string) => T): T {
+  const directory = mkdtempSync(join(parent, prefix));
+  try {
+    return run(directory);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+/** Runs `attempt` until it succeeds; retries only a timeout, at most once and with an output line. */
+export function runWithRetry<T>(options: RetryOptions, attempt: () => AttemptResult<T>): T {
+  const retries = options.retries ?? DEFAULT_RETRIES;
+  const log = commandLogger(options.log);
+  for (let index = 0; ; index += 1) {
+    const outcome = attempt();
+    if (outcome.ok) return outcome.value;
+    const failure = outcome.failure;
+    if (!failure.timedOut || index >= retries) throw new Error(failure.message);
+    log(`${failure.message}; retry ${String(index + 1)} of ${String(retries)}`);
+  }
+}
+
+export interface DrawioExport {
+  program: string;
+  file: string;
+  target: string;
+  args: (output: string) => readonly string[];
+  validate: (output: string) => void;
+  env?: NodeJS.ProcessEnv | undefined;
+  timeoutMs?: number | undefined;
+  log?: ((line: string) => void) | undefined;
+}
+
+function drawioAttempt(options: DrawioExport, work: string): AttemptResult<void> {
+  return workDirectory(work, "attempt-", (attempt) => {
+    const output = join(attempt, basename(options.target));
+    const failure = runCommandAttempt({
+      command: options.program,
+      args: [DRAWIO_KEYCHAIN_FLAG, ...options.args(output)],
+      env: options.env,
+      timeoutMs: options.timeoutMs ?? DRAWIO_TIMEOUT_MS,
+      step: `draw.io export ${options.file}`,
+    });
+    if (failure !== undefined) return { ok: false, failure };
+    options.validate(output);
+    renameSync(output, resolve(options.target));
+    return { ok: true, value: undefined };
+  });
+}
+
+/** The one draw.io launch: mock keychain, timeout, group kill, one logged retry and a fresh output per attempt. */
+export function exportDrawio(options: DrawioExport): void {
+  const target = resolve(options.target);
+  mkdirSync(dirname(target), { recursive: true });
+  workDirectory(dirname(target), ".drawio-export-", (work) => {
+    runWithRetry({ log: options.log }, () => drawioAttempt(options, work));
+  });
+}
 
 /** The environment of the programs that run: ours, with a UTF-8 locale so that ffmpeg reads the file names. */
 export const childEnv = (): NodeJS.ProcessEnv => ({ ...process.env, LC_ALL: "en_US.UTF-8" });

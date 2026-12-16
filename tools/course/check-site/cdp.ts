@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { asRecord, type Dict, isRecord } from "../../diagrams/shape.ts";
+import { killProcessGroup } from "../../lib/media.ts";
 
 const DEFAULT_CHROME_PATHS = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -216,11 +217,22 @@ async function connectCdp(url: string): Promise<CdpClient> {
   return client;
 }
 
+function startTimeout(): Error {
+  return Object.assign(
+    new Error(`Chrome start (DevTools) timed out after ${String(LAUNCH_TIMEOUT_MS)} ms`),
+    { code: "ETIMEDOUT" },
+  );
+}
+
+function isStartTimeout(error: unknown): boolean {
+  return error instanceof Error && (error as NodeJS.ErrnoException).code === "ETIMEDOUT";
+}
+
 function waitDevTools(child: ChildProcess): Promise<string> {
   return new Promise((resolve, reject) => {
     let buffer = "";
     const timer = setTimeout(() => {
-      reject(new Error("Chrome did not print a DevTools address"));
+      finish(startTimeout());
     }, LAUNCH_TIMEOUT_MS);
     const finish = (error?: Error): void => {
       clearTimeout(timer);
@@ -279,13 +291,13 @@ function stopChild(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
-      child.kill("SIGKILL");
+      killProcessGroup(child.pid, "SIGKILL");
     }, STOP_TIMEOUT_MS);
     child.once("exit", () => {
       clearTimeout(timer);
       resolve();
     });
-    child.kill("SIGTERM");
+    killProcessGroup(child.pid, "SIGTERM");
   });
 }
 
@@ -299,12 +311,10 @@ async function closeSession(
   rmSync(profile, { recursive: true, force: true });
 }
 
-/** Starts headless Chrome and connects to its first page target. */
-export async function launchChrome(options: ChromeOptions = {}): Promise<ChromeSession> {
-  const chrome = findChrome(options.chrome);
-  const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX));
+async function launchOnce(chrome: string, profile: string): Promise<ChromeSession> {
   const child = spawn(chrome, chromeArguments(profile), {
     stdio: ["ignore", "ignore", "pipe"],
+    detached: process.platform !== "win32",
   });
   try {
     const browserUrl = new URL(await waitDevTools(child));
@@ -316,8 +326,28 @@ export async function launchChrome(options: ChromeOptions = {}): Promise<ChromeS
       close: () => closeSession(client, child, profile),
     };
   } catch (error: unknown) {
-    child.kill("SIGKILL");
+    killProcessGroup(child.pid);
     rmSync(profile, { recursive: true, force: true });
     throw error;
   }
+}
+
+function retryAllowed(error: unknown, attempt: number): boolean {
+  return attempt < 1 && isStartTimeout(error);
+}
+
+async function launchWithRetry(chrome: string, attempt: number): Promise<ChromeSession> {
+  const profile = mkdtempSync(join(tmpdir(), PROFILE_PREFIX));
+  try {
+    return await launchOnce(chrome, profile);
+  } catch (error: unknown) {
+    if (!retryAllowed(error, attempt)) throw error;
+    console.error(`${String(error)}; retry ${String(attempt + 1)} of 1`);
+    return await launchWithRetry(chrome, attempt + 1);
+  }
+}
+
+/** Starts headless Chrome and connects to its first page target; a start timeout gets one logged retry. */
+export async function launchChrome(options: ChromeOptions = {}): Promise<ChromeSession> {
+  return await launchWithRetry(findChrome(options.chrome), 0);
 }

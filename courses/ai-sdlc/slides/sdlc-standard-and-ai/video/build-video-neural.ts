@@ -11,7 +11,6 @@
 // Its CLI/weights are installed in the local ~/.local/share/tts-qwen3 environment;
 // no model is downloaded unless TTS_ONLINE=1 is explicitly set.
 // The qwen voice sample female-ref.wav is not in Git: the first qwen run downloads it from the release.
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   appendFileSync,
@@ -19,19 +18,24 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 import { narratorLines, readWords, voiceText } from "../../../../../tools/course/talk.ts";
 import { ttsChoice as chooseTts, USAGE } from "../../../../../tools/course/tts.ts";
 import { valueOr } from "../../../../../tools/lib/env.ts";
 import {
+  type AttemptResult,
   childEnv,
   duration as durationIn,
   fail,
   run as runIn,
+  runCommandAttempt,
+  runWithRetry,
+  workDirectory,
 } from "../../../../../tools/lib/media.ts";
 import { stageDeck, writePrintPage } from "../../build.ts";
 
@@ -49,6 +53,7 @@ const TALK = join(HERE, "talk.md");
 const sample = resolve(cache, "voice/female-ref.wav");
 const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_TIMEOUT_MS = 30_000;
 
 const SPEECH_TAIL_SECONDS = 0.6;
 const FRAMES_PER_SECOND = 25;
@@ -122,19 +127,44 @@ function copyReadySlides(ready: string, workDir: string): void {
 }
 
 /** The command line of headless Chrome that saves one picture of `url` as `slide`. */
-function chromeArguments(workDir: string, slide: string, url: string): string[] {
+function chromeArguments(profile: string, slide: string, url: string): string[] {
   return [
     "--headless=new",
     "--use-mock-keychain",
     "--disable-gpu",
     "--hide-scrollbars",
     "--force-prefers-reduced-motion",
-    `--user-data-dir=${workDir}/chrome`,
+    `--user-data-dir=${profile}`,
     "--window-size=1600,900",
     "--virtual-time-budget=10000",
     `--screenshot=${slide}`,
     url,
   ];
+}
+
+interface CaptureJob {
+  chrome: string;
+  workDir: string;
+  target: string;
+  url: string;
+}
+
+function captureSlide(job: CaptureJob): AttemptResult<void> {
+  return workDirectory(job.workDir, "slide-capture-", (attempt) => {
+    const slide = join(attempt, "slide.png");
+    const failure = runCommandAttempt({
+      command: job.chrome,
+      args: chromeArguments(join(attempt, "chrome"), slide, job.url),
+      cwd: HERE,
+      env: childEnv(),
+      timeoutMs: CHROME_TIMEOUT_MS,
+      step: `Chrome screenshot ${basename(job.target)}`,
+    });
+    if (failure !== undefined) return { ok: false, failure };
+    if (!existsSync(slide)) throw new Error(`Chrome did not write ${basename(job.target)}`);
+    renameSync(slide, job.target);
+    return { ok: true, value: undefined };
+  });
 }
 
 // slides are rendered from the deck itself (headless Chrome, own temporary profile). The deck fades a slide in
@@ -147,8 +177,8 @@ function captureSlides(workDir: string): void {
   try {
     sceneNumbers().forEach((i) => {
       const slide = `${workDir}/slides/slide-${pad(i)}.png`;
-      const args = chromeArguments(workDir, slide, `file://${printPage}#${String(i)}`);
-      execFileSync(chrome, args, { cwd: HERE, stdio: "ignore", env: childEnv() });
+      const url = `file://${printPage}#${String(i)}`;
+      runWithRetry({}, () => captureSlide({ chrome, workDir, target: slide, url }));
     });
   } finally {
     unlinkSync(printPage);

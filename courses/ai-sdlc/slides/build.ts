@@ -31,10 +31,18 @@ import { pathToFileURL } from "node:url";
 import { writeDeckScript } from "../../../tools/course/deck.ts";
 import { browserOutput, toBrowserJs } from "../../../tools/lib/browser.ts";
 import { valueOr } from "../../../tools/lib/env.ts";
+import {
+  type AttemptResult,
+  runCommandAttempt,
+  runWithRetry,
+  workDirectory,
+} from "../../../tools/lib/media.ts";
 import { fillData } from "./data-tokens.ts";
 
 const SITE = "https://apolenkov.github.io/onec-ai-guide-site/";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_TIMEOUT_MS = 30_000;
+const PDF_HEADER = "%PDF-";
 
 /** A script of the deck folder itself, `<script src="slides-2.js">`; the shared `../deck.js` stays a file. */
 const LOCAL_SCRIPT = /<script src="([^"/]+\.js)"><\/script>/g;
@@ -115,6 +123,46 @@ interface PdfOptions {
   tempRoot?: string;
 }
 
+interface PdfAttemptJob {
+  chrome: string;
+  deckDir: string;
+  page: string;
+  work: string;
+}
+
+function chromePrintArgs(page: string, profile: string, output: string): string[] {
+  return [
+    "--headless=new",
+    "--use-mock-keychain",
+    "--disable-gpu",
+    "--no-pdf-header-footer",
+    "--run-all-compositor-stages-before-draw",
+    `--user-data-dir=${profile}`,
+    "--virtual-time-budget=10000",
+    `--print-to-pdf=${output}`,
+    pathToFileURL(page).href,
+  ];
+}
+
+function pdfAttempt(job: PdfAttemptJob): AttemptResult<void> {
+  return workDirectory(job.work, "attempt-", (attempt) => {
+    const profile = mkdtempSync(join(attempt, "profile-"));
+    const output = join(attempt, "deck.pdf");
+    const failure = runCommandAttempt({
+      command: job.chrome,
+      args: chromePrintArgs(job.page, profile, output),
+      cwd: job.deckDir,
+      timeoutMs: CHROME_TIMEOUT_MS,
+      step: "Chrome print deck.pdf",
+    });
+    if (failure !== undefined) return { ok: false, failure };
+    if (!existsSync(output) || !readFileSync(output, "latin1").startsWith(PDF_HEADER))
+      throw new Error("Chrome did not write deck.pdf");
+    renameSync(output, join(job.deckDir, "deck.pdf"));
+    return { ok: true, value: undefined };
+  });
+}
+
 /** Prints the page to deck.pdf with headless Chrome (CHROME overrides the path). */
 export function printPdf({
   deckDir,
@@ -122,26 +170,9 @@ export function printPdf({
   chrome = valueOr(process.env.CHROME, DEFAULT_CHROME),
   tempRoot = tmpdir(),
 }: PdfOptions): void {
-  const profile = mkdtempSync(join(tempRoot, "deck-chrome-"));
-  try {
-    tool(
-      chrome,
-      [
-        "--headless=new",
-        "--use-mock-keychain",
-        "--disable-gpu",
-        "--no-pdf-header-footer",
-        "--run-all-compositor-stages-before-draw",
-        `--user-data-dir=${profile}`,
-        "--virtual-time-budget=10000",
-        `--print-to-pdf=${join(deckDir, "deck.pdf")}`,
-        pathToFileURL(page).href,
-      ],
-      deckDir,
-    );
-  } finally {
-    rmSync(profile, { recursive: true, force: true });
-  }
+  workDirectory(tempRoot, "deck-chrome-", (work) => {
+    runWithRetry({}, () => pdfAttempt({ chrome, deckDir, page, work }));
+  });
 }
 
 /** Cuts deck.pdf into slide-NN.png, 1600 by 900, after removing the old slide pictures. */

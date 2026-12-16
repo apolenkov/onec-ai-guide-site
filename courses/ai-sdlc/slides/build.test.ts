@@ -29,7 +29,10 @@ test("printPdf removes its temporary Chrome profile on success and failure", (t)
   const deck = join(root, "deck");
   nodeFs.mkdirSync(profiles);
   nodeFs.mkdirSync(deck);
-  const chrome = executable(join(root, "chrome"), "exit 0");
+  const chrome = executable(
+    join(root, "chrome"),
+    'for a in "$@"; do case "$a" in --print-to-pdf=*) printf \'%s\\n\' \'%PDF-1.4\' > "${a#--print-to-pdf=}";; esac; done',
+  );
   printPdf({ deckDir: deck, page: join(deck, "index.html"), chrome, tempRoot: profiles });
   assert.deepEqual(nodeFs.readdirSync(profiles), []);
   const broken = executable(join(root, "chrome-fail"), "exit 1");
