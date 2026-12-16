@@ -389,6 +389,8 @@ td {
   border-block-end: 1px solid var(--line);
   text-align: start;
   vertical-align: top;
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 th {
@@ -453,7 +455,5 @@ pre {
   th,
   td {
     padding: 5px 4px;
-    overflow-wrap: break-word;
-    hyphens: manual;
   }
 }
