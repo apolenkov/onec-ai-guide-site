@@ -68,6 +68,8 @@
 
 Из 24 задач агенты выполнили 22. Две проверки разработчик провел вручную. Контрольного замера нет. Трудозатраты по ролям, дефекты и стоимость модели публикация не приводит. Инфостарт приводит сведения о приемке и переносе со слов Свойкина.
 
+[dns]: https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/
+
 ## Продолжение главы
 
 - [MCP: внутренний пилот и технический пример](evidence-mcp-and-enterprise-cases.md#mcp-внутренний-пилот-и-технический-пример)
@@ -77,7 +79,6 @@
 - [Прочие источники](evidence-mcp-and-enterprise-cases.md#прочие-источники)
 - [Как отбирались источники](evidence-mcp-and-enterprise-cases.md#как-отбирались-источники)
 
-[dns]: https://infostart.ru/journal/news/mir-1s/kak-s-pomoshchyu-ii-agentov-sozdali-novyy-dokument-v-1s-za-chetyre-chasa-vmesto-dvukh-dney_2826336/
 [magnit]: https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4
 [mcp]: https://infostart.ru/journal/news/mir-1s/infostart-mcp-proverili-na-realnykh-zadachakh-1s-pervye-rezultaty-pilota_2819038/
 [p3]: https://infostart.ru/1c/articles/2794367/
