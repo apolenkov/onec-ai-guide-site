@@ -122,10 +122,13 @@ test("every built page has a next step", async () => {
     ["journey.html", /class="stage-nav"[\s\S]*href="#design"/u],
     ["practice.html", /class="guide-steps"[\s\S]*href="#choice"/u],
   ]);
-  const chapterNext =
-    /<details class="topic-neighbors" open>[\s\S]*?(?:Следующая глава|Следующий шаг)/u;
+  const chapterNext = [
+    /class="chapter-continue"[\s\S]*href="/u,
+    /<details class="topic-neighbors" open>[\s\S]*?(?:Следующая глава|Следующий шаг)/u,
+  ];
   for (const { output, html } of pages) {
-    assert.match(html, special.get(output) ?? chapterNext, output);
+    const pattern = special.get(output);
+    assert.ok(pattern ? pattern.test(html) : chapterNext.some((item) => item.test(html)), output);
   }
 });
 

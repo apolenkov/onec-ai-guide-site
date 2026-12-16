@@ -91,17 +91,29 @@ function neighborLink(output: string, { source, direction }: Neighbor): string {
   return `<a href="${relativeTo(output, target)}" data-stage-link><span>${direction}</span>${markdown.utils.escapeHtml(title)}</a>`;
 }
 
-function nextStepLink(source: string, output: string): string {
+function nextNeighbor(topic: Topic, source: string): Neighbor | undefined {
+  const topicIndex = topic.sources.indexOf(source);
+  if (topicIndex >= 0) {
+    const topicNext = topic.sources[topicIndex + 1];
+    if (topicNext !== undefined) return { source: topicNext, direction: "Следующая глава" };
+  }
   const index = chapterOrder.indexOf(source);
   if (index < 0) throw new Error(`No reading order is assigned to ${source}`);
   const next = chapterOrder[index + 1];
-  if (next !== undefined) {
-    return neighborLink(output, { source: next, direction: "Следующая глава" });
-  }
+  return next === undefined ? undefined : { source: next, direction: "Следующая глава" };
+}
+
+function nextStepLink(topic: Topic, source: string, output: string): string {
+  const next = nextNeighbor(topic, source);
+  if (next !== undefined) return neighborLink(output, next);
   return `<a href="${relativeTo(output, "practice.html")}" data-next-step><span>Следующий шаг</span>Практика: как применять ИИ в разработке 1С</a>`;
 }
 
-export function chapterNavigation(source: string, output: string): ChapterNavigation {
+export function chapterNavigation(
+  source: string,
+  output: string,
+  includeNext = true,
+): ChapterNavigation {
   const index = relativeTo(output, "index.html");
   const topic = topics.find(
     (group) => group.sources.includes(source) || group.parts?.includes(source),
@@ -114,9 +126,11 @@ export function chapterNavigation(source: string, output: string): ChapterNaviga
   const returnHref = relativeTo(output, "journey.html");
   const links = [
     ...neighborsOf(topic, source).map((neighbor) => neighborLink(output, neighbor)),
-    nextStepLink(source, output),
+    ...(includeNext ? [nextStepLink(topic, source, output)] : []),
   ];
-  const neighbors = `<details class="topic-neighbors" open><summary>Соседние главы курса</summary><nav aria-label="Соседние главы курса">${links.join("")}</nav></details>`;
+  const neighbors = links.length
+    ? `<details class="topic-neighbors" open><summary>Соседние главы курса</summary><nav aria-label="Соседние главы курса">${links.join("")}</nav></details>`
+    : "";
 
   return {
     home,
@@ -442,7 +456,7 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
     title,
     output,
     content,
-    navigation: chapterNavigation(source, output),
+    navigation: chapterNavigation(source, output, index + 1 >= edition.pageOutputs.length),
     teamGuide,
     introduction,
   });
