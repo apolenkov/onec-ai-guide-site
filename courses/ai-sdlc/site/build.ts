@@ -16,6 +16,7 @@ import {
 } from "./chapters/chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
+import { renderTemplatePages } from "./template-pages.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
 const subjectRoot = path.resolve(import.meta.dirname, "..");
@@ -74,6 +75,7 @@ export async function buildPages(root: string): Promise<Page[]> {
   );
   return [
     ...cut.flatMap(({ edition }) => renderChapter(edition, { chapterAnchors, outputForSource })),
+    ...(await renderTemplatePages(root, { chapterAnchors, outputForSource })),
     ...composeLanding(await readLandingSources(root)),
   ];
 }

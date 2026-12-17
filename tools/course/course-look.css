@@ -186,6 +186,51 @@ pre code {
   margin-top: 6px;
 }
 
+/* Self-check blocks in chapter articles and lessons share one look: gaps between questions, a 44px hit area, a visible focus ring and a gap before the next heading. */
+body .main-article details,
+body .lesson-content details {
+  margin-block: var(--course-space-3);
+  padding: 0 var(--course-space-3);
+  border: 1px solid var(--course-line);
+  border-radius: var(--course-radius-sm);
+  background: var(--course-paper-2);
+}
+
+body .main-article details + details,
+body .lesson-content details + details {
+  margin-block-start: var(--course-space-4);
+}
+
+body .main-article details > summary,
+body .lesson-content details > summary {
+  display: flex;
+  min-height: var(--course-control-height);
+  align-items: center;
+  padding-block: var(--course-space-2);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+body .main-article details > summary:focus-visible,
+body .lesson-content details > summary:focus-visible {
+  outline: 3px solid var(--course-focus);
+  outline-offset: 2px;
+}
+
+body .main-article details > :not(summary),
+body .lesson-content details > :not(summary) {
+  margin-block: 0 0.8em;
+}
+
+body .main-article details + h2,
+body .main-article details + h3,
+body .main-article details + h4,
+body .lesson-content details + h2,
+body .lesson-content details + h3,
+body .lesson-content details + h4 {
+  margin-block-start: var(--course-space-8);
+}
+
 .skip-link {
   position: absolute;
   z-index: 1100;

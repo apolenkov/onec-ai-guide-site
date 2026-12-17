@@ -17,20 +17,32 @@ export interface Topic {
   parts?: TopicPartGroup[];
 }
 
+export interface TemplatePage {
+  source: string;
+  output: string;
+  title: string;
+  kind: "template" | "example";
+  /** The chapter that assigns the task with this template or sample. */
+  chapter: string;
+  /** The heading id of that task section. */
+  section: string;
+  /** The downloadable Markdown file of a template. */
+  download?: string;
+  next: { output: string; title: string };
+}
+
 const SPLIT_CHAPTER = "docs/ai-dlc.md";
+const SDLC_RESEARCH = "docs/sdlc-research/sdlc-research.md";
+const DECISION = "docs/decision/decision.md";
 
 export const chapters: Chapter[] = [
-  [
-    "docs/sdlc-research/sdlc-research.md",
-    "docs/sdlc-research.html",
-    "Практики по этапам разработки",
-  ],
+  [SDLC_RESEARCH, "docs/sdlc-research.html", "Практики по этапам разработки"],
   [
     "docs/astra-platform/astra-platform.md",
     "docs/astra-platform.html",
     "Astra Developer Platform и 1С",
   ],
-  ["docs/decision/decision.md", "docs/decision.html", "Выбор решения и процесса"],
+  [DECISION, "docs/decision.html", "Выбор решения и процесса"],
   [
     "docs/operating-model/operating-model.md",
     "docs/operating-model.html",
@@ -63,7 +75,7 @@ export const topics: Topic[] = [
   {
     id: "map",
     title: "Этапы и платформы",
-    sources: ["docs/sdlc-research/sdlc-research.md", "docs/astra-platform/astra-platform.md"],
+    sources: [SDLC_RESEARCH, "docs/astra-platform/astra-platform.md"],
   },
   {
     id: "experience",
@@ -73,7 +85,7 @@ export const topics: Topic[] = [
   {
     id: "choice",
     title: "Выбор решения",
-    sources: ["docs/decision/decision.md", "docs/tools/tools.md"],
+    sources: [DECISION, "docs/tools/tools.md"],
   },
   {
     id: "workflow",
@@ -157,6 +169,53 @@ export function chapterMapId(source: string): string {
   return `chapter-${output.replaceAll("/", "-").replace(/\.html$/u, "")}`;
 }
 
+export const templatePages: readonly TemplatePage[] = [
+  {
+    source: "docs/templates/stage-map.md",
+    output: "templates/stage-map.html",
+    title: "Карта семи этапов",
+    kind: "template",
+    chapter: SDLC_RESEARCH,
+    section: "задание-карта-семи-этапов-для-своей-заявки",
+    download: "templates/stage-map.md",
+    next: {
+      output: "templates/stage-map-example.html",
+      title: "Карта семи этапов: заполненный образец",
+    },
+  },
+  {
+    source: "docs/templates/stage-map-example.md",
+    output: "templates/stage-map-example.html",
+    title: "Карта семи этапов: заполненный образец",
+    kind: "example",
+    chapter: SDLC_RESEARCH,
+    section: "задание-карта-семи-этапов-для-своей-заявки",
+    next: { output: "docs/astra-platform.html", title: "Astra Developer Platform и 1С" },
+  },
+  {
+    source: "docs/templates/choice-sheet.md",
+    output: "templates/choice-sheet.html",
+    title: "Лист выбора",
+    kind: "template",
+    chapter: DECISION,
+    section: "задание-лист-выбора",
+    download: "templates/choice-sheet.md",
+    next: {
+      output: "templates/choice-sheet-example.html",
+      title: "Лист выбора: заполненный образец",
+    },
+  },
+  {
+    source: "docs/templates/choice-sheet-example.md",
+    output: "templates/choice-sheet-example.html",
+    title: "Лист выбора: заполненный образец",
+    kind: "example",
+    chapter: DECISION,
+    section: "задание-лист-выбора",
+    next: { output: "docs/tools.html", title: "Инструменты" },
+  },
+];
+
 const exportPrefix = "site/.exports/";
 
 export const copiedFiles: [source: string, output: string][] = [
@@ -164,9 +223,7 @@ export const copiedFiles: [source: string, output: string][] = [
   ["../../tools/course/course-look.css", "course-look.css"],
   ["docs/templates/pilot.csv", "templates/pilot.csv"],
   ["docs/templates/stage-map.md", "templates/stage-map.md"],
-  ["docs/templates/stage-map-example.md", "templates/stage-map-example.md"],
   ["docs/templates/choice-sheet.md", "templates/choice-sheet.md"],
-  ["docs/templates/choice-sheet-example.md", "templates/choice-sheet-example.md"],
   ...exportsList.map(({ name }): [string, string] => [`${exportPrefix}${name}`, name]),
   ["slides/training/briefing.html", "training/briefing.html"],
   ["slides/training/briefing.css", "training/briefing.css"],
@@ -183,8 +240,12 @@ export const copiedFiles: [source: string, output: string][] = [
 ];
 
 // Where each source ends up in the published site; links between chapters resolve through it.
-export const outputForSource = new Map<string, string>([
+const publishedSources = new Map<string, string>([
   ...chapters.map(([source, output]): [string, string] => [source, output]),
-  ...copiedFiles.map(([source, output]): [string, string] => [source, output]),
+  ...templatePages.map(({ source, output }): [string, string] => [source, output]),
   ["site/pages/atlas.html", "journey.html"],
 ]);
+for (const [source, output] of copiedFiles) {
+  if (!publishedSources.has(source)) publishedSources.set(source, output);
+}
+export const outputForSource = publishedSources;
