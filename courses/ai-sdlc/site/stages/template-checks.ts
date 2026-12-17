@@ -152,6 +152,8 @@ export function checkTrainingPlanTemplate(template: string, example: string): vo
   for (const text of [template, example]) {
     assert.ok(text.includes("«не проверено»"), "нет пометки «не проверено»");
   }
+  // T4 is the case of a user without the posting right, so the manager alone cannot run T1–T5.
+  assert.ok(!example.includes("T1–T5 под ролью менеджера"), "T4 проверяют без права проведения");
   const review = ["Что помогло:", "Что пришлось исправить:", "Что учесть в следующей задаче:"];
   assert.ok(
     review.every((phrase) => example.includes(phrase)),

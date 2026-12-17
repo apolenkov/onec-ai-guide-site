@@ -6,10 +6,10 @@
 
 ## Метод и результаты участников
 
-- [Raja SP, AWS DevOps Blog. Introducing AI-DLC](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) — 31.07.2025; 17.12.2026 ссылка не открылась — не проверено.
+- [Raja SP, AWS DevOps Blog. Introducing AI-DLC](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) — 31.07.2025.
 - [Raja SP, AWS Builder Center. Reimagining Software Engineering](https://builder.aws.com/content/30HonEOE2KzaYCYlyDRdbE25yxz/ai-driven-development-life-cycle-reimagining-software-engineering) — 23.07.2025, обновлено 24.07.2025.
 - [Raja SP. AI-Driven Development Lifecycle, методический документ](https://prod.d13rzhkk8cj2z0.amplifyapp.com/aidlc.pdf) — 2025, на документ ссылается июльская статья автора.
-- [Dynata и AWS. Внедрение AI-DLC с Kiro](https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/) — 15.10.2026; 17.12.2026 ссылка не открылась — не проверено.
+- [Dynata и AWS. Внедрение AI-DLC с Kiro](https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/) — 15.10.2026.
 - [Canly. Ретроспектива практикума AI-DLC](https://note.com/canly/n/n85ba9c85de57?hl=en) — 15.05.2026.
 - [mybest. Опыт команды на практикуме AI-DLC](https://note.com/mybest_product/n/n5113e47ef2da?hl=en) — 14.09.2026.
 

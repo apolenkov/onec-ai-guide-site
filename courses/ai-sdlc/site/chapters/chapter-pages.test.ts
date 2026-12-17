@@ -241,7 +241,7 @@ test("the optional AI-DLC track stays published and walks on its own", () => {
   assert.match(part.next, /href="02-onec\.html"[^>]*>.*<span>Далее<\/span>[^<]*в команде 1С/u);
   const lastPart = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
   assert.match(lastPart.back, /<span>Назад<\/span>[^<]*фон и нерешенное/u);
-  assert.match(lastPart.next, /href="\.\.\/\.\.\/practice\.html" data-next-step>/u);
+  assert.match(lastPart.next, /href="\.\.\/\.\.\/index\.html#map" data-next-step>/u);
   for (const source of optionalTrack.sources) {
     assert.ok(!chapterOrder.includes(source), source);
     const navigation = chapterNavigation(source, chapterOf(source)[1]);

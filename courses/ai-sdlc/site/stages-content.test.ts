@@ -55,7 +55,7 @@ const stages: readonly StageContent[] = [
     resultFile: "training-plan.md",
     templateFile: "training-plan.md",
     exampleFile: "training-plan-example.md",
-    taskWords: ["свою небольшую задачу", "учебный заказ без адреса", "30–45 минут", "T1–T5"],
+    taskWords: ["свою небольшую", "возьмите другую задачу", "30–45 минут", "T1–T5"],
     exampleLink: "../pilot/pilot.md#учебный-пример",
   },
 ];

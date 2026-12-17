@@ -125,6 +125,10 @@ function neighborLink(output: string, { source, direction }: Neighbor): string {
 function nextStepLink(source: string, output: string): string {
   const next = neighborAt(source, 1, "Далее");
   if (next !== undefined) return neighborLink(output, next);
+  // The optional track starts from the map, so its last chapter brings the reader back there.
+  if (routeOf(source).optional) {
+    return `<a class="course-button" href="${relativeTo(output, "index.html")}#map" data-next-step><span>Далее</span> Карта курса →</a>`;
+  }
   return `<a class="course-button" href="${relativeTo(output, "practice.html")}" data-next-step><span>Далее</span> Практика: как применять ИИ в разработке 1С →</a>`;
 }
 
