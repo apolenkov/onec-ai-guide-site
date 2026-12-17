@@ -28,14 +28,6 @@
   color: inherit;
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin-top: 22px;
-}
-
 .overview-map {
   padding: 24px 20px 22px;
   overflow: hidden;
@@ -91,6 +83,15 @@
   color: var(--course-poster-paper);
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.process-group .course-start a {
+  background: var(--course-poster-gold);
+  color: var(--course-poster-route);
+}
+
+.process-group .course-start a span {
+  color: inherit;
 }
 
 .process-group li a:hover,

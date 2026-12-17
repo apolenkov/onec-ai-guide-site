@@ -4,29 +4,17 @@
   if (!stages.length) return;
 
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
-  const navLinks = document.querySelectorAll<HTMLAnchorElement>(".stage-nav a[href^='#']");
   const mapLink = document.querySelector<HTMLAnchorElement>("[data-course-map]");
   const stageStep = document.querySelector<HTMLElement>("[data-stage-step]");
   const position = document.getElementById("reading-position");
   const locator = position?.closest<HTMLElement>(".reader-locator");
-
-  function markLinks(selected: HTMLDetailsElement | null | undefined): void {
-    navLinks.forEach((link) => {
-      if (link.hash.slice(1) === selected?.id) {
-        link.setAttribute("aria-current", "step");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
-  }
 
   function stageStepText(selected: HTMLDetailsElement): string {
     return `Этап ${String(stages.indexOf(selected) + 1)} из ${String(stages.length)}`;
   }
 
   function updateStageStep(selected: HTMLDetailsElement | null | undefined): void {
-    if (!stageStep || !selected) return;
-    stageStep.replaceChildren(stageStepText(selected));
+    stageStep?.replaceChildren(selected ? stageStepText(selected) : "Все этапы");
   }
 
   function showPosition(selected: HTMLDetailsElement | null | undefined): void {
@@ -34,8 +22,7 @@
     if (!position || !locator) return;
     locator.toggleAttribute("hidden", !selected);
     if (!selected) return;
-    const activeLink = document.querySelector(".stage-nav [aria-current='step']");
-    const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
+    const phase = selected.dataset.phase;
     const step = stageStepText(selected);
     position.replaceChildren(phase ? `${step} · ${phase}` : step);
   }
@@ -43,9 +30,10 @@
   function showStage(selected: HTMLDetailsElement | null | undefined): void {
     stages.forEach((stage) => {
       stage.toggleAttribute("open", stage === selected);
+      if (stage === selected) stage.setAttribute("aria-current", "step");
+      else stage.removeAttribute("aria-current");
     });
     if (mapLink) mapLink.hash = selected ? `stage-${selected.id}` : "map";
-    markLinks(selected);
     showPosition(selected);
   }
 

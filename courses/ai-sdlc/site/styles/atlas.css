@@ -67,72 +67,6 @@
   font-size: 0.82rem;
 }
 
-.stage-nav {
-  display: grid;
-  grid-template-columns: 2fr 3fr 2fr;
-  gap: 22px;
-  margin: 0 0 22px;
-}
-
-.phase-group {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 3px 13px;
-  padding: 12px 13px 10px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: var(--course-surface);
-}
-
-.phase-group:nth-child(2) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.phase-group:nth-child(3) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.phase-group h3 {
-  grid-column: 1 / -1;
-  margin: 0 0 3px;
-  color: var(--course-green);
-  font-size: 0.72rem;
-  letter-spacing: 0.035em;
-}
-
-.phase-group a {
-  display: flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 4px;
-  color: var(--course-ink-strong);
-  font-size: 0.875rem;
-  font-weight: 620;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
-.phase-group a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.phase-group a span {
-  color: var(--course-green);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.phase-group a[aria-current="step"] {
-  border-radius: var(--course-radius-xs);
-  background: var(--course-green-soft);
-  color: var(--course-green);
-  font-weight: 750;
-  text-decoration: underline;
-}
-
 .reader-locator {
   position: sticky;
   z-index: 2;
@@ -157,6 +91,7 @@
 }
 
 .reader-locator a {
+  text-decoration: underline;
   flex: 0 0 auto;
 }
 
@@ -358,14 +293,6 @@
   background: var(--course-surface);
 }
 
-@media (max-width: 1100px) {
-  .phase-group,
-  .phase-group:nth-child(2),
-  .phase-group:nth-child(3) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 850px) {
   .atlas-intro {
     grid-template-columns: 1fr;
@@ -374,10 +301,6 @@
 
   .atlas-note {
     grid-column: 1;
-  }
-
-  .stage-nav {
-    gap: 12px;
   }
 
   .stage-body {
@@ -408,23 +331,6 @@
 
   .atlas-section-head > p {
     margin-top: 3px;
-  }
-
-  .stage-nav {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .phase-group,
-  .phase-group:nth-child(2),
-  .phase-group:nth-child(3) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 9px;
-    padding: 9px 10px;
-  }
-
-  .phase-group a {
-    min-height: 36px;
-    font-size: 0.78rem;
   }
 
   .stage > summary {

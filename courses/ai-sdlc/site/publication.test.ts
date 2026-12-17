@@ -105,6 +105,25 @@ test("every page and nested continuation has one default link to a real place on
   assert.match(practice?.html ?? "", /href="templates\/task\.html\?from=workflow"/u);
 });
 
+test("one course map links straight to each stage once", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const home = pages.find(({ output }) => output === "index.html");
+  const journey = pages.find(({ output }) => output === "journey.html");
+  assert.ok(home && journey);
+  const stages = [...journey.html.matchAll(/<details class="stage" id="([^"]+)"/gu)].map(
+    ([, id]) => {
+      assert.ok(id);
+      return `journey.html#${id}`;
+    },
+  );
+  assert.equal(stages.length, 7);
+  const starts = [...home.html.matchAll(/href="(journey\.html[^"]*)"/gu)].map(([, href]) => href);
+  // The first stage opens by default. Keep the example above it in view.
+  assert.equal(stages[0], "journey.html#requirements");
+  assert.deepEqual(starts, ["journey.html", ...stages.slice(1)]);
+  assert.doesNotMatch(journey.html, /<nav[^>]*class="stage-nav"/u);
+});
+
 test("the course map has exactly one transition to every chapter of the library", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const home = pages.find(({ output }) => output === "index.html");
@@ -168,7 +187,7 @@ test("every built page has a real next step link inside its block", async () => 
   assert.ok(firstSource);
   const [, firstChapter] = chapterOf(firstSource);
   const special = new Map<string, RegExp>([
-    ["index.html", /<div class="hero-actions">([\s\S]*?)<\/div>/u],
+    ["index.html", /<li class="course-start">([\s\S]*?)<\/li>/u],
     ["journey.html", /<p class="atlas-next">([\s\S]*?)<\/p>/u],
     ["practice.html", /<p class="guide-next">([\s\S]*?)<\/p>/u],
   ]);
@@ -194,7 +213,8 @@ const UNDERLINE = /text-decoration\s*:\s*underline/su;
 const NAV_LINK_CHECKS: readonly [file: string, selector: string][] = [
   ["course-look.css", "a"],
   ["overview.css", ".overview-section a:not(.course-button)"],
-  ["atlas.css", ".phase-group a"],
+  ["atlas.css", ".reader-locator a"],
+  ["overview.css", ".process-group li a"],
   ["site.css", "body.chapter .part-navigation a"],
   ["team-reader.css", ".guide-topics a"],
   ["briefing.css", "a"],

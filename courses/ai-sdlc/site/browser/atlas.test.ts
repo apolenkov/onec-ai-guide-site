@@ -21,24 +21,14 @@ interface Stage {
   readonly fakeRole: "details";
   readonly id: string;
   readonly summary: FakeSummary;
+  readonly dataset: { phase?: string };
+  current?: string;
+  setAttribute: (name: string, value: string) => void;
+  removeAttribute: (name: string) => void;
   readonly open: boolean;
   toggleAttribute: Mock<(name: string, force: boolean) => void>;
   querySelector: (selector: string) => FakeSummary | undefined;
   scrollIntoView: Mock<(options: unknown) => void>;
-}
-
-interface Phase {
-  querySelector: (selector: string) => { textContent: string } | undefined;
-}
-
-interface NavLink {
-  readonly href: string;
-  readonly hash: string;
-  readonly phase: Phase | undefined;
-  setAttribute: Mock<(name: string, value: string) => void>;
-  removeAttribute: Mock<(name: string) => void>;
-  changes: Mock<(name: string, value: string | null) => void>;
-  closest: (selector: string) => Phase | null;
 }
 
 function fakeStage(id: string): Stage {
@@ -47,6 +37,13 @@ function fakeStage(id: string): Stage {
   const node: Stage = {
     fakeRole: "details",
     id,
+    dataset: id === "code" ? {} : { phase: "Понять задачу" },
+    setAttribute(name, value) {
+      if (name === "aria-current") node.current = value;
+    },
+    removeAttribute(name) {
+      if (name === "aria-current") delete node.current;
+    },
     get summary(): FakeSummary {
       return { parentElement: node, focus: summaryFocus };
     },
@@ -63,38 +60,10 @@ function fakeStage(id: string): Stage {
   return node;
 }
 
-function fakePhase(title: string): Phase {
-  return {
-    querySelector: (selector) => (selector === "h3" ? { textContent: title } : undefined),
-  };
-}
-
-function fakeNavLink(id: string, phase: Phase | undefined): NavLink {
-  const changes = mock.fn<(name: string, value: string | null) => void>();
-  return {
-    href: `#${id}`,
-    hash: `#${id}`,
-    phase,
-    changes,
-    setAttribute: mock.fn((name: string, value: string) => {
-      changes(name, value);
-    }),
-    removeAttribute: mock.fn((name: string) => {
-      changes(name, null);
-    }),
-    closest: (selector) => (selector === ".phase-group" ? (phase ?? null) : null),
-  };
-}
-
-function ariaCurrent(link: NavLink): string | null | undefined {
-  return link.changes.mock.calls.filter((call) => call.arguments[0] === "aria-current").at(-1)
-    ?.arguments[1];
-}
-
 interface Page {
   stages: Stage[];
-  navLinks: NavLink[];
   mapLink: { hash: string };
+  stageStep: { replaceChildren: Mock<(text: string) => void> };
   position: { replaceChildren: Mock<(text: string) => void> };
   locator: { toggleAttribute: Mock<(name: string, force: boolean) => void> };
   pushState: Mock<(state: null, title: string, url: string) => void>;
@@ -103,35 +72,26 @@ interface Page {
   click: (target: unknown, overrides?: object) => { prevented: boolean };
 }
 
-function pageParts(stages: Stage[], navLinks: NavLink[]) {
+function pageParts(stages: Stage[]) {
   const mapLink = { hash: "map" };
+  const stageStep = { replaceChildren: mock.fn<(text: string) => void>() };
   const locator = { toggleAttribute: mock.fn<(name: string, force: boolean) => void>() };
   const position = {
     replaceChildren: mock.fn<(text: string) => void>(),
     closest: (selector: string) => (selector === ".reader-locator" ? locator : null),
   };
-  const active = (): NavLink | undefined => navLinks.find((link) => ariaCurrent(link) === "step");
   const document = {
     querySelectorAll: (selector: string) => {
       if (selector === "details.stage") return stages;
-      if (selector === ".stage-nav a[href^='#']") return navLinks;
       return [];
     },
     querySelector: (selector: string) => {
-      if (selector === "[data-course-map]") return mapLink;
-      return selector === ".stage-nav [aria-current='step']" ? active() : undefined;
+      if (selector === "[data-stage-step]") return stageStep;
+      return selector === "[data-course-map]" ? mapLink : undefined;
     },
     getElementById: (id: string) => (id === "reading-position" ? position : undefined),
   };
-  return { mapLink, locator, position, document };
-}
-
-function stageSet(): { stages: Stage[]; navLinks: NavLink[] } {
-  const phases = [fakePhase("Понять задачу"), fakePhase("Понять задачу"), undefined];
-  const ids = ["requirements", "design", "code"];
-  const stages = ids.map(fakeStage);
-  const navLinks = ids.map((id, index) => fakeNavLink(id, phases[index]));
-  return { stages, navLinks };
+  return { mapLink, stageStep, locator, position, document };
 }
 
 function clickOn(
@@ -180,8 +140,8 @@ function runAtlas({ document, listen, hash, pushState }: AtlasRun): void {
 }
 
 function open(initialHash: string): Page {
-  const { stages, navLinks } = stageSet();
-  const { mapLink, locator, position, document } = pageParts(stages, navLinks);
+  const stages = ["requirements", "design", "code"].map(fakeStage);
+  const { mapLink, stageStep, locator, position, document } = pageParts(stages);
   const listen = mock.fn<(type: string, handler: Handler) => void>();
   const hash = mock.fn<(next: string) => void>();
   hash(initialHash);
@@ -192,8 +152,8 @@ function open(initialHash: string): Page {
   const event = eventPlayer(listen);
   return {
     stages,
-    navLinks,
     mapLink,
+    stageStep,
     position,
     locator,
     pushState,
@@ -214,10 +174,18 @@ function positionText(page: Page): string | undefined {
 }
 
 function activeId(page: Page): string | undefined {
-  return page.navLinks.find((link) => ariaCurrent(link) === "step")?.hash.slice(1);
+  return page.stages.find((stage) => stage.current === "step")?.id;
 }
 
-test("the address opens one stage, marks its link and shows the reading position", () => {
+test("starting the course keeps the example in view with requirements open", () => {
+  const page = open("");
+  assert.deepEqual(openIds(page), ["requirements"]);
+  assert.equal(page.stages[0]?.scrollIntoView.mock.callCount(), 0);
+  assert.equal(page.mapLink.hash, "stage-requirements");
+  assert.equal(page.stageStep.replaceChildren.mock.calls.at(-1)?.arguments[0], "Этап 1 из 3");
+});
+
+test("the address opens one stage, marks the stage and shows the reading position", () => {
   const page = open("#design");
   assert.deepEqual(
     [openIds(page), activeId(page), lastToggle(page.locator, "hidden")],
@@ -235,6 +203,7 @@ test("an unknown address opens the first stage, and #stages closes all with the 
   const overview = open("#stages");
   assert.deepEqual([openIds(overview), lastToggle(overview.locator, "hidden")], [[], true]);
   assert.equal(overview.position.replaceChildren.mock.callCount(), 0);
+  assert.equal(overview.stageStep.replaceChildren.mock.calls.at(-1)?.arguments[0], "Все этапы");
   const noPhase = open("#code");
   assert.equal(positionText(noPhase), "Этап 3 из 3");
 });
@@ -265,8 +234,7 @@ test("clicking a summary closes or opens its stage and focuses the opened summar
 
 test("clicking a link to a stage opens it and ignores modified or non-element clicks", () => {
   const page = open("#design");
-  const link = page.navLinks[2];
-  assert.ok(link);
+  const link = { hash: "#code" };
   const target = {
     fakeRole: "element",
     closest: (selector: string) => (selector === "a[href^='#']" ? link : null),
