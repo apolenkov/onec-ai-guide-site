@@ -133,12 +133,12 @@ function linksInBlock(html: string, block: RegExp): PageLink[] {
   );
 }
 
+function courseFooterLinks(html: string): PageLink[] {
+  return linksInBlock(html, /<nav class="course-footer"[^>]*>([\s\S]*?)<\/nav>/u);
+}
+
 function chapterNextLinks(html: string): PageLink[] {
-  const continuation = linksInBlock(html, /<p class="chapter-continue">([\s\S]*?)<\/p>/u);
-  if (continuation.length > 0) return continuation;
-  return linksInBlock(html, /<details class="topic-neighbors" open>([\s\S]*?)<\/details>/u).filter(
-    (link) => /Следующая глава|Следующий шаг/u.test(link.text),
-  );
+  return courseFooterLinks(html).filter((link) => link.text.startsWith("Далее"));
 }
 
 function coursePageOf(output: string, href: string): string | undefined {
@@ -182,23 +182,12 @@ test("every built page has a real next step link inside its block", async () => 
 
 const UNDERLINE = /text-decoration\s*:\s*underline/su;
 const NAV_LINK_CHECKS: readonly [file: string, selector: string][] = [
-  ["overview.css", "a"],
-  ["overview.css", ".overview-header nav a"],
-  ["overview.css", ".process-group li a"],
-  ["atlas.css", ".atlas a"],
-  ["atlas.css", ".atlas-brand"],
+  ["course-look.css", "a"],
+  ["overview.css", ".overview-section a:not(.course-button)"],
   ["atlas.css", ".phase-group a"],
-  ["atlas.css", ".stage-next"],
-  ["map.css", ".map-page .course-map-link"],
   ["map.css", ".guide-steps a"],
-  ["map.css", ".guide-next a"],
-  ["site.css", "a"],
-  ["site.css", ".brand"],
-  ["site.css", "body.chapter .chapter-return-link"],
-  ["site.css", "body.chapter .topic-neighbors a"],
-  ["site.css", "body.chapter .chapter-start a"],
-  ["site.css", "body.chapter .chapter-continue a"],
   ["site.css", "body.chapter .part-navigation a"],
+  ["team-reader.css", ".guide-topics a"],
   ["briefing.css", "a"],
 ];
 
@@ -211,6 +200,13 @@ async function readNavigationStyles(): Promise<{ name: string; text: string }[]>
       text: await fs.readFile(path.join(stylesDir, name), "utf8"),
     })),
   );
+  const shared = {
+    name: "course-look.css",
+    text: await fs.readFile(
+      path.resolve(import.meta.dirname, "../../../tools/course/course-look.css"),
+      "utf8",
+    ),
+  };
   const briefing = {
     name: "briefing.css",
     text: await fs.readFile(
@@ -218,7 +214,7 @@ async function readNavigationStyles(): Promise<{ name: string; text: string }[]>
       "utf8",
     ),
   };
-  return [...siteStyles, briefing];
+  return [shared, ...siteStyles, briefing];
 }
 
 function hasUnderlinedSelector(css: string, selector: string): boolean {
@@ -229,11 +225,48 @@ function hasUnderlinedSelector(css: string, selector: string): boolean {
 test("navigation links are visibly links without hover", async () => {
   const styles = await readNavigationStyles();
   for (const { name, text } of styles) {
-    assert.doesNotMatch(text, /text-decoration\s*:\s*none/iu, name);
+    assert.doesNotMatch(
+      text,
+      /(?:^|\n)\s*a\s*\{[^}]*text-decoration\s*:\s*none/iu,
+      `${name}: generic link underline removed`,
+    );
   }
   for (const [file, selector] of NAV_LINK_CHECKS) {
     const css = styles.find((item) => item.name === file)?.text ?? "";
     assert.equal(hasUnderlinedSelector(css, selector), true, `${file}: ${selector}`);
+  }
+  const shared = styles.find((item) => item.name === "course-look.css")?.text ?? "";
+  assert.match(shared, /\.course-button,[\s\S]*?\{[^}]*border:\s*1px solid/su);
+  assert.match(shared, /\.course-back\s*\{[^}]*border:\s*1px solid[^}]*background:/su);
+});
+
+test("every page links the shared course look stylesheet", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  for (const { output, html } of pages) {
+    assert.match(
+      html,
+      /<link rel="stylesheet" href="(?:[^"]*\/)?course-look\.css"\s*\/?>/u,
+      output,
+    );
+  }
+});
+
+test("every chapter footer has back and next links", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const chapterPages = pages.filter(
+    ({ output }) => output.startsWith("docs/") || output.startsWith("templates/"),
+  );
+  for (const { output, html } of chapterPages) {
+    const links = courseFooterLinks(html);
+    assert.ok(
+      links.some((link) => link.text.startsWith("Назад") || link.text.startsWith("← Карта курса")),
+      `${output}: no back link in footer`,
+    );
+    assert.equal(
+      links.filter((link) => link.text.startsWith("Далее")).length,
+      1,
+      `${output}: expected one next link in footer`,
+    );
   }
 });
 

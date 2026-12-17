@@ -1,44 +1,24 @@
 :root {
-  --ink: #17342e;
-  --forest: #204b3e;
-  --milk: #f7f4e9;
-  --paper: #fffdf4;
-  --mint: #dfecce;
-  --lime: #d7ed91;
-  --rule: #bfc9b7;
-  --rust: #a03f25;
+  --ink: var(--course-ink-strong);
+  --forest: var(--course-green);
+  --milk: var(--course-paper-0);
+  --paper: var(--course-surface);
+  --mint: var(--course-green-soft);
+  --lime: var(--course-poster-gold);
+  --rule: var(--course-line);
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: #172823;
+  padding-top: 76px;
+  background: var(--course-paper-0);
   color: var(--ink);
-  font-family: Inter, Arial, sans-serif;
-}
-.primer-return {
-  display: flex;
-  flex-wrap: wrap;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 24px;
-  padding: 4px 12px;
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  background: #172823;
-}
-.primer-return a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: #fff;
-  text-underline-offset: 0.18em;
+  font-family: var(--course-font-body);
 }
 #stage {
-  height: calc(100dvh - 104px);
+  height: calc(100dvh - 136px);
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -151,7 +131,7 @@ code {
 }
 .dark .running,
 .cover .running {
-  border-color: #769081;
+  border-color: color-mix(in srgb, var(--course-poster-paper) 45%, var(--course-poster-route));
 }
 .dark .running::before,
 .cover .running::before {
@@ -204,7 +184,7 @@ code {
   align-items: baseline;
 }
 .receipt-row {
-  border-top: 1px dashed #8a9b8a;
+  border-top: 1px dashed var(--course-line-strong);
   padding: 15px 0;
   font-size: 19px;
 }
@@ -291,7 +271,7 @@ code {
 }
 .card.paper {
   background: var(--paper);
-  border-top: 5px solid var(--rust);
+  border-top: 5px solid var(--course-amber);
   padding-top: 23px;
 }
 .card.ink {
@@ -321,7 +301,7 @@ code {
   height: 85px;
   color: var(--lime);
   background: var(--forest);
-  border-top: 8px double #749375;
+  border-top: 8px double var(--course-line-strong);
   display: grid;
   place-items: center;
   margin: 28px 0 24px;
@@ -345,7 +325,7 @@ code {
 .ledger span {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid #698978;
+  border-bottom: 1px solid color-mix(in srgb, var(--course-poster-paper) 55%, transparent);
   padding: 4px 0;
 }
 .folder {
@@ -380,7 +360,7 @@ code {
 }
 .filetag {
   display: block;
-  color: var(--rust);
+  color: var(--course-amber-text);
   font:
     bold 17px Menlo,
     monospace;
@@ -419,13 +399,13 @@ code {
   font-size: 25px;
 }
 .terminal {
-  background: #102720;
-  border: 1px solid #789580;
+  background: var(--course-poster-route);
+  border: 1px solid color-mix(in srgb, var(--course-poster-paper) 45%, var(--course-poster-route));
   margin-top: 38px;
   padding: 23px 27px 27px;
 }
 .terminal small {
-  color: #b9cbb6;
+  color: var(--course-poster-paper);
   margin-bottom: 25px;
 }
 .terminal div {
@@ -442,7 +422,7 @@ code {
   opacity: 0.8;
 }
 .terminal .highlight {
-  background: #355945;
+  background: color-mix(in srgb, var(--course-green) 70%, var(--course-poster-route));
 }
 .terminal b {
   color: var(--lime);
@@ -618,7 +598,7 @@ code {
   gap: 18px;
   align-items: center;
   padding: 21px 0;
-  border-top: 1px solid #759282;
+  border-top: 1px solid color-mix(in srgb, var(--course-poster-paper) 45%, transparent);
 }
 .summary b {
   font:
@@ -633,7 +613,7 @@ code {
 }
 .summary span {
   font-size: 21px;
-  color: #dbe7cc;
+  color: var(--course-poster-paper);
 }
 .print-sources {
   display: none;
@@ -644,15 +624,14 @@ nav {
   justify-content: center;
   align-items: center;
   gap: 14px;
-  color: #fff;
+  background: var(--course-paper-0);
+  color: var(--course-ink-strong);
 }
 button {
-  font:
-    16px Arial,
-    sans-serif;
-  background: transparent;
-  color: inherit;
-  border: 1px solid #92a697;
+  font: 16px var(--course-font-body);
+  background: var(--course-surface);
+  color: var(--course-ink-strong);
+  border: 1px solid var(--course-line-strong);
   border-radius: 6px;
   min-height: 44px;
   min-width: 44px;
@@ -661,7 +640,7 @@ button {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #d49747;
+  outline: 3px solid var(--course-blue);
   outline-offset: 3px;
 }
 button:disabled {
@@ -683,7 +662,7 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: #08160fcc;
+  background: color-mix(in srgb, var(--course-graphite) 82%, transparent);
 }
 dialog button {
   float: right;
@@ -704,7 +683,7 @@ dialog li + li {
   margin-top: 6px;
 }
 dialog a {
-  color: #215442;
+  color: var(--course-green);
 }
 @media (max-width: 430px) {
   nav {
@@ -939,31 +918,34 @@ dialog a {
   .relay p {
     font-size: 18px;
   }
+  body {
+    padding-top: 84px;
+  }
   .terminal {
     max-width: 100%;
     margin-top: 20px;
     padding: 16px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow-x: visible;
   }
   .terminal small {
     margin-bottom: 12px;
     font-size: 14px;
   }
   .terminal div {
-    min-width: max-content;
+    min-width: 0;
     gap: 10px;
     padding: 8px 10px;
     font-size: 16px;
     line-height: 1.45;
-    white-space: nowrap;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .terminal label {
     font-size: 13px;
   }
   .terminal code {
-    white-space: nowrap;
-    overflow-wrap: normal;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .cases {
     width: 100%;

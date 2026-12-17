@@ -9,6 +9,7 @@ const STEP_SELECTOR = "[data-step]";
 
   const links = Array.from(navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
   const mapLink = document.querySelector<HTMLAnchorElement>("[data-course-map]");
+  const stepLabel = document.querySelector<HTMLElement>("[data-practice-step]");
   const downloads = document.getElementById("downloads");
 
   const visibleStep = (): HTMLElement => steps.find((step) => !step.hidden) ?? firstStep;
@@ -56,6 +57,11 @@ const STEP_SELECTOR = "[data-step]";
       step.toggleAttribute("hidden", step !== selected);
     });
     if (mapLink) mapLink.hash = `practice-${selected.id}`;
+    if (stepLabel) {
+      stepLabel.replaceChildren(
+        `Шаг ${String(steps.indexOf(selected) + 1)} из ${String(steps.length)}`,
+      );
+    }
     markLinks(selected);
     const files = document.getElementById("files");
     if (inDownloads(target) && files instanceof HTMLDetailsElement)

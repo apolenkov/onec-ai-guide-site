@@ -1,21 +1,8 @@
-:root {
-  color-scheme: light;
-  --ink: #233645;
-  --muted: #4d6271;
-  --accent: #ad1834;
-  --paper: #fff;
-  --ground: #f0f3f5;
-  --line: #c6d0d8;
-  font:
-    100%/1.55 system-ui,
-    sans-serif;
-  color: var(--ink);
-  background: var(--paper);
-  scroll-padding-block-start: 68px;
-}
-
-* {
-  box-sizing: border-box;
+.course-map,
+.lesson {
+  width: min(var(--course-shell-max), calc(100% - (2 * var(--course-gutter))));
+  margin-inline: auto;
+  padding-block: var(--course-nav-reserve) 64px;
 }
 
 body,
@@ -27,91 +14,61 @@ figure {
   margin: 0;
 }
 
-a {
-  color: #244e69;
-  text-underline-offset: 0.18em;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-:where(a, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-
-h1,
-h2 {
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: clamp(2rem, 5vw, 4.75rem);
-}
-
-h2 {
-  font-size: clamp(1.35rem, 2.5vw, 2rem);
-}
-
 .lead {
-  max-width: 55ch;
-  margin-block-start: 0.8rem;
-  color: var(--muted);
-  font-size: clamp(1.0625rem, 2vw, 1.35rem);
+  max-width: 70ch;
+  margin-block-start: 17px;
+  color: var(--course-muted);
+  font-size: var(--course-lead-size);
 }
 
 .map-note {
-  max-width: 55ch;
-  margin-block-start: 0.8rem;
-  color: var(--muted);
+  max-width: 70ch;
+  margin-block-start: 10px;
+  color: var(--course-ink-strong);
 }
 
-.course-map,
-.lesson,
-.path-bar > div {
-  width: min(100% - 32px, 1180px);
-  margin-inline: auto;
-}
-
-.course-map {
-  padding-block: clamp(24px, 7vw, 90px) 36px;
+.map-note strong,
+.lead strong {
+  color: var(--course-ink-strong);
 }
 
 .map-intro {
-  max-width: 50rem;
-  padding-block-start: 14px;
-  border-block-start: 4px solid var(--accent);
+  max-width: none;
 }
 
 .map-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   align-items: start;
-  gap: clamp(22px, 6vw, 88px);
-  margin-block-start: clamp(24px, 5vw, 56px);
+  gap: var(--course-space-6);
+  margin-block-start: var(--course-space-4);
 }
 
 .course-route ol {
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: lesson;
 }
 
 .course-route li {
   display: flex;
   align-items: baseline;
-  gap: 0.75rem;
-  padding: 10px 0;
-  border-block-start: 1px solid var(--line);
+  gap: var(--course-space-3);
+  padding: 14px 0;
+  border-block-start: 1px solid var(--course-line);
   counter-increment: lesson;
+}
+
+.course-route li:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
 }
 
 .course-route li::before {
   content: counter(lesson, decimal-leading-zero);
-  color: var(--accent);
+  color: var(--course-green);
+  font-family: var(--course-font-mono);
   font-size: 0.83rem;
   font-weight: 750;
 }
@@ -124,14 +81,11 @@ h2 {
 
 .course-route strong {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: var(--course-space-2);
 }
 
 .course-route li > a,
 .map-footer a,
-.path-bar a,
-.outline a,
-.next-step a,
 .legacy-slides a {
   display: inline-flex;
   min-width: 44px;
@@ -139,29 +93,8 @@ h2 {
   align-items: center;
 }
 
-.primary {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 15px;
-  border-radius: 3px;
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.primary:hover {
-  background: #345068;
-  text-decoration: underline;
-}
-
 .stock-board {
-  padding: clamp(16px, 3vw, 32px);
-  border-block-start: 4px solid var(--accent);
-  background: var(--ground);
+  background: var(--course-surface);
 }
 
 .stock-board figcaption {
@@ -172,26 +105,25 @@ h2 {
 .stock-board dl div {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding-block: 7px;
-  border-block-start: 1px solid var(--line);
+  gap: var(--course-space-2);
+  padding-block: 8px;
+  border-block-start: 1px solid var(--course-line);
 }
 
 .stock-board dd {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  margin: 0;
+  gap: var(--course-space-2);
   font-variant-numeric: tabular-nums;
 }
 
 .stock-board dd span {
-  color: var(--muted);
+  color: var(--course-muted);
 }
 
 .stock-total strong,
 .stock-board p {
-  color: var(--accent);
+  color: var(--course-amber-text);
 }
 
 .stock-board p {
@@ -200,9 +132,15 @@ h2 {
 }
 
 .map-footer {
-  margin-block-start: 24px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--line);
+  margin-block-start: var(--course-space-6);
+  padding-block-start: var(--course-space-4);
+  border-block-start: 1px solid var(--course-line);
+}
+
+.map-footer a {
+  max-width: 70ch;
+  color: var(--course-green);
+  font-weight: 650;
 }
 
 .legacy-slides p:not(:target) {
@@ -212,71 +150,44 @@ h2 {
 .legacy-slides p:target {
   margin-block-end: 20px;
   padding-inline: 12px;
-  background: var(--ground);
-}
-
-.path-bar {
-  position: sticky;
-  z-index: 2;
-  inset-block-start: 0;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.path-bar > div {
-  display: flex;
-  min-height: 52px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.path-bar a {
-  color: inherit;
-  font-weight: 650;
-}
-
-.path-bar a:focus-visible {
-  outline-color: #ffbac7;
-}
-
-.path-bar span {
-  flex: none;
-  font-size: 0.89rem;
-}
-
-.lesson {
-  padding-block: clamp(24px, 5vw, 62px) 45px;
+  background: var(--course-paper-2);
 }
 
 .lesson-intro {
-  max-width: 72ch;
-  margin-block-end: 26px;
+  max-width: none;
+  margin-block-end: var(--course-space-4);
 }
 
 .lesson-intro h1 {
-  max-width: 19ch;
-  font-size: clamp(1.9rem, 4.4vw, 3.8rem);
+  max-width: 20ch;
 }
 
 .lesson-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 72ch);
+  grid-template-columns: 260px minmax(0, 1fr);
   align-items: start;
-  gap: clamp(22px, 5vw, 64px);
+  gap: var(--course-space-6);
 }
 
 .outline {
   position: sticky;
-  top: 68px;
-  max-height: calc(100dvh - 84px);
+  top: 92px;
+  max-height: calc(100dvh - 112px);
+  padding: var(--course-card-padding);
   overflow: auto;
-  border-block-start: 3px solid var(--accent);
-  background: var(--ground);
+  border: var(--course-card-border);
+  border-block-start: 3px solid var(--course-green);
+  border-radius: var(--course-card-radius);
+  background: var(--course-surface);
 }
 
 .outline details {
-  padding: 0 14px 7px;
+  padding: 0 14px 10px;
+  background: transparent;
+}
+
+.outline summary {
+  padding-block: 10px;
 }
 
 .outline ol {
@@ -285,17 +196,37 @@ h2 {
 }
 
 .outline li + li {
-  border-block-start: 1px solid var(--line);
+  border-block-start: 1px solid var(--course-line);
+}
+
+.outline a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
 }
 
 .lesson-content {
   min-width: 0;
+  padding: var(--course-card-padding);
+  border: var(--course-card-border);
+  border-radius: var(--course-card-radius);
+  background: var(--course-surface);
   overflow-wrap: anywhere;
 }
 
 .lesson-content > section {
   padding-block: clamp(18px, 3vw, 30px);
-  border-block-start: 1px solid var(--line);
+  border-block-start: 1px solid var(--course-line);
+}
+
+.lesson-content > section:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.lesson-content > section > h2 {
+  margin-block-end: 14px;
+  font-size: var(--course-h2-size);
 }
 
 .lesson-content :is(p, ol, ul, pre, dl, .table-scroll, details) {
@@ -312,12 +243,12 @@ h2 {
 
 .model > div {
   padding: 10px 13px;
-  border-inline-start: 3px solid var(--accent);
-  background: var(--ground);
+  border-inline-start: 3px solid var(--course-green);
+  background: var(--course-paper-2);
 }
 
 .model > div + div {
-  margin-block-start: 8px;
+  margin-block-start: var(--course-space-2);
 }
 
 .model dt {
@@ -331,14 +262,19 @@ h2 {
 .scope-box,
 .source-date,
 .author-note {
-  color: var(--muted);
+  color: var(--course-muted);
 }
 
 .scope-box,
 .result-note {
   padding: 12px 15px;
-  border-inline-start: 3px solid var(--accent);
-  background: var(--ground);
+  border-inline-start: 3px solid var(--course-green);
+  background: var(--course-green-soft);
+}
+
+.scope-box {
+  border-inline-start-color: var(--course-amber);
+  background: var(--course-amber-soft);
 }
 
 .lesson-content pre.scheme {
@@ -347,12 +283,13 @@ h2 {
 }
 
 details {
-  background: var(--ground);
+  background: var(--course-paper-2);
 }
 
 .lesson-content details {
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--course-line);
+  border-radius: var(--course-radius-sm);
 }
 
 summary {
@@ -366,14 +303,12 @@ summary:hover {
   text-decoration: underline;
 }
 
-.table-scroll,
-pre {
-  max-width: 100%;
-  overflow: auto;
-}
-
 .table-scroll {
-  border: 1px solid var(--line);
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--course-line);
+  border-radius: var(--course-radius-sm);
+  background: var(--course-surface);
 }
 
 table {
@@ -386,7 +321,7 @@ table {
 th,
 td {
   padding: 8px 11px;
-  border-block-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--course-line);
   text-align: start;
   vertical-align: top;
   overflow-wrap: break-word;
@@ -394,25 +329,12 @@ td {
 }
 
 th {
-  background: var(--ground);
+  background: var(--course-paper-2);
+  font-weight: 700;
 }
 
 tr:last-child > td {
   border-block-end: 0;
-}
-
-code {
-  font:
-    0.9em/1.5 ui-monospace,
-    monospace;
-}
-
-pre {
-  padding: 12px;
-  background: var(--ground);
-  overflow-x: auto;
-  overflow-wrap: normal;
-  white-space: pre;
 }
 
 .next-step {
@@ -420,15 +342,17 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-block-start: 20px;
-  border-block-start: 1px solid var(--line);
+  gap: var(--course-space-3);
 }
 
 .next-step p {
   flex-basis: 100%;
   margin: 0;
-  color: var(--muted);
+  color: var(--course-muted);
+}
+
+.source-date {
+  margin-block-start: var(--course-space-6);
 }
 
 @media (max-width: 760px) {
@@ -441,21 +365,48 @@ pre {
     position: static;
     max-height: none;
   }
+
+  .lesson-intro h1 {
+    max-width: none;
+  }
 }
 
-@media (max-width: 560px) {
-  .lesson-content pre.scheme {
+@media (max-width: 700px) {
+  pre.scheme {
+    font-size: 0.78rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .table-scroll {
+    overflow-x: visible;
   }
 
   table {
     min-width: 0;
     font-size: 0.78rem;
+    line-height: 1.35;
   }
 
   th,
   td {
-    padding: 5px 4px;
+    padding: 8px 6px;
+  }
+
+  th {
+    vertical-align: bottom;
+  }
+
+  th:not(:last-child),
+  td:not(:last-child) {
+    border-inline-end: 1px solid var(--course-line);
+  }
+}
+
+@media (max-width: 420px) {
+  th,
+  td {
+    padding-inline: 5px;
+    font-size: 0.75rem;
   }
 }

@@ -29,6 +29,7 @@ test("the course build writes the pages, resources and both deck scripts", (t) =
     "lab.html",
     "audit.html",
     "audit.md",
+    "course-look.css",
     "course.css",
     "primer.html",
     "deck.css",
@@ -92,6 +93,18 @@ function checkAuditBoundaries(audit: string): void {
     assert.ok(audit.includes(phrase), phrase);
   assert.match(audit, /href="audit\.md" download/u);
 }
+
+test("the course pages share one look stylesheet and the first screen answers three questions", () => {
+  for (const page of ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"]) {
+    assert.match(courseText(`slides/${page}`), /href="course-look\.css"/u, page);
+  }
+  const index = courseText("slides/index.html");
+  for (const phrase of ["Для кого.", "С чего начать.", "Что получится."])
+    assert.ok(index.includes(phrase), phrase);
+  const lab = visibleText(courseText("slides/lab.html"));
+  assert.match(lab, /отбор \(фильтр строк в отчёте\)/u);
+  assert.match(lab, /синонимом \(отображаемым именем объекта\)/u);
+});
 
 test("the lesson model nests configuration and data inside the infobase", () => {
   const setup = courseText("slides/setup.html");
@@ -240,13 +253,15 @@ test("narrow screen rules override the fixed slide size and zoom", () => {
   assert.equal(hasDeclaration(stage, "overflow", "visible"), true);
 });
 
-test("the narrow page does not scroll sideways and wide code scrolls inside its block", () => {
+test("the narrow page does not scroll sideways and code wraps inside its block", () => {
   const page = [NARROW.get("html"), NARROW.get("body")].join("; ");
   assert.match(page, /overflow-x\s*:\s*(?:clip|hidden)/u);
   const terminal = NARROW.get(".terminal");
-  assert.equal(hasDeclaration(terminal, "overflow-x", "auto"), true);
   assert.equal(hasDeclaration(terminal, "max-width", "100%"), true);
-  assert.equal(hasDeclaration(NARROW.get(".terminal code"), "white-space", "nowrap"), true);
+  assert.equal(hasDeclaration(terminal, "overflow-x", "visible"), true);
+  const code = NARROW.get(".terminal code");
+  assert.equal(hasDeclaration(code, "white-space", "pre-wrap"), true);
+  assert.equal(hasDeclaration(code, "overflow-wrap", "anywhere"), true);
   assert.match(
     NARROW_HTML,
     /<meta name="viewport" content="width=device-width, initial-scale=1" \/>/u,

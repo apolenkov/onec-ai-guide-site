@@ -4,10 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Карта курса · 1С от операции до аудита</title>
+    <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="course.css" />
   </head>
 
   <body>
+    <header class="course-topbar">
+      <a class="course-back" href="#map" aria-current="page">← Карта курса</a>
+      <span class="course-name">1С от операции до аудита</span>
+    </header>
     <main class="course-map" id="map">
       <div class="legacy-slides">
         <p id="s1"><a href="primer.html#s1">Открыть прежнюю презентацию на слайде 1</a></p>
@@ -23,19 +28,24 @@
         <p id="s11"><a href="primer.html#s11">Открыть прежнюю презентацию на слайде 11</a></p>
         <p id="s12"><a href="primer.html#s12">Открыть прежнюю презентацию на слайде 12</a></p>
       </div>
-      <header class="map-intro">
+      <header class="map-intro course-hero">
         <h1>1С от операции до аудита</h1>
         <p class="lead">
-          Разберитесь, как 1С считает остатки, и проверьте отчёт, который перепутал два склада.
+          <strong>Для кого.</strong> Для тех, кто знакомится с 1С и хочет понять, как платформа
+          считает остатки и проверяет отчёт.
         </p>
         <p class="map-note">
-          1С:Предприятие — платформа для учётных программ: склада, продаж и бухгалтерии. В курсе вы
-          соберёте учебную базу и увидите, откуда берётся остаток.
+          <strong>С чего начать.</strong> Начните с урока «Подготовьте учебную базу», затем пройдите
+          складскую операцию и проверку отчёта.
+        </p>
+        <p class="map-note">
+          <strong>Что получится.</strong> Вы соберёте учебную базу, проведёте три документа,
+          объясните остатки 7, 4 и 11 и оформите находку о неверном отчёте.
         </p>
       </header>
 
       <div class="map-layout">
-        <nav class="course-route" aria-label="Маршрут из трёх уроков">
+        <nav class="course-route course-card" aria-label="Маршрут из трёх уроков">
           <ol>
             <li>
               <div>
@@ -50,7 +60,7 @@
           </ol>
         </nav>
 
-        <figure class="stock-board">
+        <figure class="stock-board course-card">
           <figcaption>Один товар на двух складах</figcaption>
           <dl>
             <div>

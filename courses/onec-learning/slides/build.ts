@@ -15,6 +15,7 @@ const SITE_FILES = [
   "course.css",
   "primer.html",
   "deck.css",
+  "../../../tools/course/course-look.css",
 ] as const;
 const SCRIPT_NAMES = ["deck", "notes"] as const;
 const EXIT_USAGE = 2;

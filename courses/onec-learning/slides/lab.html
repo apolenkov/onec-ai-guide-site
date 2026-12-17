@@ -4,15 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Проведите складскую операцию · 1С от операции до аудита</title>
+    <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="course.css" />
   </head>
 
   <body>
-    <header class="path-bar">
-      <div><a href="index.html">← К карте курса</a><span>Шаг 2 из 3</span></div>
+    <header class="course-topbar">
+      <a class="course-back" href="index.html">← Карта курса</a>
+      <span class="course-name">1С от операции до аудита</span>
+      <span class="course-step">Шаг 2 из 3</span>
     </header>
     <main class="lesson">
-      <header class="lesson-intro">
+      <header class="lesson-intro course-hero">
         <h1>Проведите складскую операцию</h1>
         <p class="lead">
           Проследите путь от документа до остатка и выясните, почему в отчёте по складу А оказалось
@@ -86,8 +89,8 @@
               <li>Перенесите в ведомость склад, позицию, время и количество со знаком.</li>
               <li>На 10:03 получите остатки А — 7 и Б — 4.</li>
               <li>
-                Сложите остатки и получите 11. Если итог подписан «Склад А», проверьте отбор перед
-                суммированием.
+                Сложите остатки и получите 11. Если итог подписан «Склад А», проверьте отбор (фильтр
+                строк в отчёте) перед суммированием.
               </li>
             </ol>
             <p>
@@ -109,8 +112,8 @@
                 «Управляемое приложение» (режим запуска, в котором интерфейс строится на управляемых
                 формах). Создайте подсистему (раздел меню, куда собраны объекты) для справочников,
                 документа и отчёта с именем
-                <code>УчебныйСклад</code> и синонимом «Учебный склад». Реквизит — это поле объекта,
-                например <code>Склад</code> у документа.
+                <code>УчебныйСклад</code> и синонимом (отображаемым именем объекта) «Учебный склад».
+                Реквизит — это поле объекта, например <code>Склад</code> у документа.
               </p>
               <ol>
                 <li>
@@ -300,8 +303,8 @@
           <p class="source-date">
             Материалы 1С сверены <time datetime="2026-12-17">17.12.2026</time>.
           </p>
-          <nav class="next-step" aria-label="Переход между уроками">
-            <a href="setup.html">← Назад: учебная база</a>
+          <nav class="next-step course-footer" aria-label="Переход между уроками">
+            <a class="course-button course-button-quiet" href="setup.html">← Назад: учебная база</a>
             <a class="primary" href="audit.html"
               >Далее: проверка отчёта <span aria-hidden="true">→</span></a
             >

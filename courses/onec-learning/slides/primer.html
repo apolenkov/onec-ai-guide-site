@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>1С и ИИ с нуля</title>
+    <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="deck.css" />
     <script src="notes.js" defer></script>
     <script src="deck.js" defer></script>
   </head>
   <body>
-    <header class="primer-return">
-      <a href="index.html">← К карте курса</a>
+    <header class="course-topbar">
+      <a class="course-back" href="index.html">← Карта курса</a>
+      <span class="course-name">1С и ИИ с нуля</span>
     </header>
     <main id="stage" aria-label="Презентация">
       <section class="slide cover" id="s1">
@@ -275,9 +277,9 @@
       </section>
     </main>
     <nav aria-label="Управление показом">
-      <button id="prev" aria-label="Предыдущий слайд">←</button>
+      <button id="prev" aria-label="Предыдущий слайд">← Назад</button>
       <output id="counter" aria-live="polite"></output>
-      <button id="next" aria-label="Следующий слайд">→</button>
+      <button id="next" aria-label="Следующий слайд">Далее →</button>
       <button id="notesButton">Заметки и источники</button>
     </nav>
     <dialog id="notes">

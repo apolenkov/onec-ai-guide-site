@@ -160,6 +160,7 @@ export function chapterMapId(source: string): string {
 const exportPrefix = "site/.exports/";
 
 export const copiedFiles: [source: string, output: string][] = [
+  ["../../tools/course/course-look.css", "course-look.css"],
   ["docs/templates/pilot.csv", "templates/pilot.csv"],
   ...exportsList.map(({ name }): [string, string] => [`${exportPrefix}${name}`, name]),
   ["slides/training/briefing.html", "training/briefing.html"],

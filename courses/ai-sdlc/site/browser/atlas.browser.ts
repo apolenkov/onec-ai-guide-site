@@ -6,6 +6,7 @@
   const byId = new Map(stages.map((stage) => [stage.id, stage]));
   const navLinks = document.querySelectorAll<HTMLAnchorElement>(".stage-nav a[href^='#']");
   const mapLink = document.querySelector<HTMLAnchorElement>("[data-course-map]");
+  const stageStep = document.querySelector<HTMLElement>("[data-stage-step]");
   const position = document.getElementById("reading-position");
   const locator = position?.closest<HTMLElement>(".reader-locator");
 
@@ -19,13 +20,23 @@
     });
   }
 
+  function stageStepText(selected: HTMLDetailsElement): string {
+    return `Этап ${String(stages.indexOf(selected) + 1)} из ${String(stages.length)}`;
+  }
+
+  function updateStageStep(selected: HTMLDetailsElement | null | undefined): void {
+    if (!stageStep || !selected) return;
+    stageStep.replaceChildren(stageStepText(selected));
+  }
+
   function showPosition(selected: HTMLDetailsElement | null | undefined): void {
+    updateStageStep(selected);
     if (!position || !locator) return;
     locator.toggleAttribute("hidden", !selected);
     if (!selected) return;
     const activeLink = document.querySelector(".stage-nav [aria-current='step']");
     const phase = activeLink?.closest(".phase-group")?.querySelector("h3")?.textContent;
-    const step = `Этап ${String(stages.indexOf(selected) + 1)} из ${String(stages.length)}`;
+    const step = stageStepText(selected);
     position.replaceChildren(phase ? `${step} · ${phase}` : step);
   }
 

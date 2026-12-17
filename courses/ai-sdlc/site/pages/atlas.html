@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173b30">
+  <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Карта применения ИИ в разработке 1С: от требований до сопровождения.">
   <title>ИИ в разработке 1С по этапам</title>
+  <link rel="stylesheet" href="course-look.css">
   <link rel="stylesheet" href="atlas.css">
   <script defer src="atlas.js"></script>
 </head>
 <body class="atlas-page">
-<main class="atlas" id="map">
-  <a class="atlas-skip" href="#stages">К этапам разработки</a>
-  <header class="atlas-header">
-    <a class="atlas-brand" href="index.html#map" data-course-map><span class="atlas-mark" aria-hidden="true">1С</span> К карте курса</a>
+  <a class="skip-link" href="#stages">К этапам разработки</a>
+  <header class="course-topbar" aria-label="Навигация курса">
+    <a class="course-back" href="index.html#map" data-course-map>← Карта курса</a>
+    <span class="course-name">ИИ в разработке 1С</span>
+    <span class="course-step" data-stage-step>Этап 1 из 7</span>
   </header>
+<main class="atlas course-shell" id="map">
 
   <section class="atlas-intro" aria-labelledby="atlas-title">
     <h1 id="atlas-title">От запроса до сопровождения</h1>
@@ -83,12 +86,11 @@
       <details class="stage" id="support" open>
         <summary><span class="stage-number">07</span><span class="stage-title">Сопровождение</span><span class="stage-teaser">Отследить предупреждения и обращения</span><span class="stage-indicator" aria-hidden="true"></span></summary>
         <div class="stage-body"><p><b>ИИ разбирает обращения</b>Группирует обезличенные сообщения менеджеров. Например, выделяет жалобы на предупреждение при записи черновика.</p><p><b>Поддержка</b>Проверяет такое обращение на копии базы и связывает его с версией обновления.</p><p class="stage-tool"><b>Инструмент</b>Система учета обращений и разрешенный текстовый помощник.</p><p class="stage-result"><b>Результат</b>Если ошибка подтвердилась, в работу возвращается заявка с шагами воспроизведения и тестом для следующего выпуска.</p>
-          <a class="stage-next" href="index.html#library">К главам и файлам</a>
+          <a class="course-button stage-next" href="index.html#library">К главам и файлам</a>
           <details class="stage-references"><summary>Источники к этапу</summary><ul><li><a href="https://v8.1c.ru/platforma/iskusstvennyy-intellekt/">ИИ в платформе 1С: опубликованное описание</a><span>ИИ в продуктах платформы 1С.</span></li><li><a href="docs/measurement.html?stage=support">Метрики времени, затрат и качества</a><span>Что наблюдать и сравнивать.</span></li></ul></details>
         </div>
       </details>
     </div>
-    <p class="atlas-next"><a class="stage-next" href="practice.html" data-next-step>Следующий шаг: практика →</a></p>
   </section>
 
   <section class="atlas-library" aria-labelledby="library-title" id="library">
@@ -100,6 +102,10 @@
     </div>
   </section>
 
+  <nav class="course-footer" aria-label="Навигация по курсу">
+    <a class="course-button course-button-quiet" href="index.html#map">← Карта курса</a>
+    <p class="atlas-next"><a class="course-button stage-next" href="practice.html" data-next-step>Следующий шаг: практика →</a></p>
+  </nav>
   <footer class="atlas-footer"><span>Публичные источники и практики разработки</span></footer>
 </main>
 </body>

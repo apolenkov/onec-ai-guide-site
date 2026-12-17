@@ -7,6 +7,7 @@ import MarkdownIt, { type Env, type Token } from "markdown-it";
 import { chapterMapId, chapterOf, chapterOrder, topicHasSource, topics } from "../build-config.ts";
 import { at } from "../checked.ts";
 import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
+import { chapterFooter } from "./chapter-footer.ts";
 import {
   addHeadingIds,
   type Anchor,
@@ -62,12 +63,13 @@ export interface Page {
   html: string;
 }
 
-/** The links of a chapter page to its topic and to the chapters next to it. */
+/** The links of a chapter page to the map, its topic and the reading order. */
 interface ChapterNavigation {
   home: string;
   return: string;
   context: string;
-  neighbors: string;
+  back: string;
+  next: string;
 }
 
 interface Neighbor {
@@ -92,13 +94,15 @@ function neighborAt(source: string, offset: number, direction: string): Neighbor
 
 function neighborLink(output: string, { source, direction }: Neighbor): string {
   const [, target, title] = chapterOf(source);
-  return `<a href="${relativeTo(output, target)}" data-stage-link><span>${direction}</span>${markdown.utils.escapeHtml(title)}</a>`;
+  const style = direction === "Назад" ? "course-button course-button-quiet" : "course-button";
+  const arrow = direction === "Назад" ? "" : " →";
+  return `<a class="${style}" href="${relativeTo(output, target)}" data-stage-link><span>${direction}</span> ${markdown.utils.escapeHtml(title)}${arrow}</a>`;
 }
 
 function nextStepLink(source: string, output: string): string {
-  const next = neighborAt(source, 1, "Следующая глава");
+  const next = neighborAt(source, 1, "Далее");
   if (next !== undefined) return neighborLink(output, next);
-  return `<a href="${relativeTo(output, "practice.html")}" data-next-step><span>Следующий шаг</span>Практика: как применять ИИ в разработке 1С</a>`;
+  return `<a class="course-button" href="${relativeTo(output, "practice.html")}" data-next-step><span>Далее</span> Практика: как применять ИИ в разработке 1С →</a>`;
 }
 
 export function chapterNavigation(
@@ -114,20 +118,19 @@ export function chapterNavigation(
   const entry = topic.sources.includes(source) ? chapterMapId(source) : `library-${topic.id}`;
   const home = `${index}#${entry}`;
   const returnHref = relativeTo(output, "journey.html");
-  const previous = neighborAt(source, -1, "Предыдущая глава");
-  const links = [
-    ...(previous === undefined ? [] : [neighborLink(output, previous)]),
-    ...(includeNext ? [nextStepLink(source, output)] : []),
-  ];
-  const neighbors = links.length
-    ? `<details class="topic-neighbors" open><summary>Соседние главы курса</summary><nav aria-label="Соседние главы курса">${links.join("")}</nav></details>`
-    : "";
+  const previous = neighborAt(source, -1, "Назад");
+  const back =
+    previous === undefined
+      ? `<a class="course-button course-button-quiet" href="${index}#map">← Карта курса</a>`
+      : neighborLink(output, previous);
+  const next = includeNext ? nextStepLink(source, output) : "";
 
   return {
     home,
-    return: `<a class="chapter-return-link" href="${returnHref}" data-return-link hidden>К месту чтения</a>`,
+    return: `<a class="course-back course-return-context" href="${returnHref}" data-return-link hidden>К месту чтения</a>`,
     context: `<p>${topicTitle}</p>`,
-    neighbors,
+    back,
+    next,
   };
 }
 
@@ -137,12 +140,14 @@ interface PageParts {
   output: string;
   content: string;
   navigation: ChapterNavigation;
+  footer: string;
   teamGuide: boolean;
   introduction: string;
 }
 
 function renderHead({ title, output, teamGuide }: PageParts): string {
   const stylesheet = path.posix.relative(path.posix.dirname(output), "site.css");
+  const shared = path.posix.relative(path.posix.dirname(output), "course-look.css");
   const teamStyles = teamGuide ? '\n  <link rel="stylesheet" href="../team-reader.css">' : "";
   return `<!doctype html>
 <html lang="ru">
@@ -151,29 +156,37 @@ function renderHead({ title, output, teamGuide }: PageParts): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>${markdown.utils.escapeHtml(title)} · ИИ в разработке 1С</title>
+  <link rel="stylesheet" href="${shared}">
   <link rel="stylesheet" href="${stylesheet}">${teamStyles}
 </head>
 `;
 }
 
-function renderBody({ output, content, navigation, teamGuide, introduction }: PageParts): string {
+function renderBody({
+  output,
+  content,
+  navigation,
+  footer,
+  teamGuide,
+  introduction,
+}: PageParts): string {
   const context = teamGuide
     ? introduction
     : `<div class="chapter-context">${navigation.context}</div>`;
   const script = path.posix.relative(path.posix.dirname(output), "chapter-return.js");
   return `<body class="chapter${teamGuide ? " team-reader" : ""}">
   <a class="skip-link" href="#main">К содержанию</a>
-  <header class="site-header">
-    <a class="chapter-return-link" href="${navigation.home}" data-course-map>← К карте курса</a>
+  <header class="course-topbar" aria-label="Навигация курса">
+    <a class="course-back chapter-return-link" href="${navigation.home}" data-course-map>← Карта курса</a>
+    <span class="course-name">ИИ в разработке 1С</span>
     ${navigation.return}
   </header>
-  <main class="reader" id="main">${context ? `\n    ${context}` : ""}
+  <main class="reader course-shell" id="main">${context ? `\n    ${context}` : ""}
     <article class="main-article">
 ${content}
     </article>
-    ${navigation.neighbors}
+    ${footer}
   </main>
-  <footer class="site-footer"><span>Источники указаны в тексте</span></footer>
   <script src="${script}" defer></script>
 </body>
 </html>
@@ -422,11 +435,17 @@ function withPartNavigation(article: string, navigation: string): string {
     : `${article.slice(0, afterHeading)}\n${navigation}${article.slice(afterHeading)}`;
 }
 
-function continueLink({ edition, titles }: ChapterRender, index: number): string {
-  if (index + 1 >= edition.pageOutputs.length) return "";
-  const nextPage = path.posix.basename(at(edition.pageOutputs, index + 1));
-  const nextTitle = markdown.utils.escapeHtml(at(titles, index + 1));
-  return `<p class="chapter-continue"><span>Дальше в этой главе</span><a href="${nextPage}" data-stage-link>${nextTitle} →</a></p>`;
+function pageFooter(context: ChapterRender, index: number, navigation: ChapterNavigation): string {
+  const { edition, titles } = context;
+  const output = at(edition.pageOutputs, index);
+  return chapterFooter({
+    pageOutputs: edition.pageOutputs,
+    titles,
+    index,
+    output,
+    back: navigation.back,
+    next: navigation.next,
+  });
 }
 
 function renderPart(context: ChapterRender, part: Token[], index: number): Page {
@@ -442,12 +461,14 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
     : "";
   const article = continuationHead(edition, index) + render(tokens);
   const navigation = showGuideIntro ? "" : partNavigation(context, index);
-  const content = withPartNavigation(article, navigation) + continueLink(context, index);
+  const content = withPartNavigation(article, navigation);
+  const chapterLinks = chapterNavigation(source, output, index + 1 >= edition.pageOutputs.length);
   const html = renderPage({
     title,
     output,
     content,
-    navigation: chapterNavigation(source, output, index + 1 >= edition.pageOutputs.length),
+    navigation: chapterLinks,
+    footer: pageFooter(context, index, chapterLinks),
     teamGuide,
     introduction,
   });
