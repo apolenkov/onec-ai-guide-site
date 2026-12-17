@@ -36,7 +36,7 @@ test("printPdf removes its temporary Chrome profile on success and failure", (t)
     join(root, "chrome"),
     'for a in "$@"; do case "$a" in --print-to-pdf=*) cat ' +
       JSON.stringify(valid) +
-      ' > "${a#--print-to-pdf=}";; esac; done',
+      ` > "\${a#--print-to-pdf=}";; esac; done`,
   );
   printPdf({ deckDir: deck, page: join(deck, "index.html"), chrome, tempRoot: profiles });
   assert.deepEqual(nodeFs.readdirSync(profiles), []);
@@ -66,7 +66,7 @@ test("printPdf rejects a 19-byte truncated PDF at code 0 and keeps the old deck.
     join(root, "chrome-short"),
     'for a in "$@"; do case "$a" in --print-to-pdf=*) cat ' +
       JSON.stringify(short) +
-      ' > "${a#--print-to-pdf=}";; esac; done',
+      ` > "\${a#--print-to-pdf=}";; esac; done`,
   );
   assert.throws(() => {
     printPdf({ deckDir: deck, page: join(deck, "index.html"), chrome, tempRoot: profiles });
@@ -82,7 +82,7 @@ test("renderSlides removes old slide pictures before cutting the new ones", (t) 
   nodeFs.mkdirSync(bin);
   nodeFs.mkdirSync(deck);
   nodeFs.writeFileSync(join(deck, "slide-09.png"), "stale");
-  executable(join(bin, "pdftoppm"), 'for last in "$@"; do :; done\n: > "${last}-1.png"');
+  executable(join(bin, "pdftoppm"), `for last in "$@"; do :; done\n: > "\${last}-1.png"`);
   // A child process: on Linux a mocked process.env does not change where programs are looked up.
   const module = JSON.stringify(new URL("build.ts", import.meta.url).href);
   execFileSync(

@@ -20,7 +20,7 @@ const STOP_TIMEOUT_MS = 3_000;
 const STOP_KILL_WAIT_MS = 1_000;
 const STOP_POLL_MS = 20;
 const DEFAULT_EVENT_TIMEOUT_MS = 15_000;
-const BLOCKED_URLS = ["http://*", "https://*"];
+const BLOCKED_URLS = [`http://*`, "https://*"];
 const GUARD_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 export interface ChromeOptions {

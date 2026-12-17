@@ -69,7 +69,7 @@ function chromeWriting(base: string, name: string, content: Buffer): string {
     chrome,
     '#!/bin/sh\nfor a in "$@"; do case "$a" in --screenshot=*) cat ' +
       JSON.stringify(source) +
-      ' > "${a#--screenshot=}";; esac; done\n',
+      ` > "\${a#--screenshot=}";; esac; done\n`,
     { mode: 0o755 },
   );
   return chrome;
