@@ -11,7 +11,8 @@ const CDP_URL = new URL("./cdp.ts", import.meta.url).href;
 const CHROME_STUB = `#!/bin/sh
 sleep 60 &
 worker=$!
-printf '%d %d\\n' "$$" "$worker" > "$TRACE"
+printf '%d %d\\n' "$$" "$worker" > "$TRACE.part"
+mv "$TRACE.part" "$TRACE"
 wait "$worker"
 `;
 
@@ -52,10 +53,17 @@ function readProcesses(trace: string): number[] {
   return readFileSync(trace, "utf8").trim().split(/\s+/).map(Number);
 }
 
+function traceProcesses(trace: string): number[] | undefined {
+  if (!existsSync(trace)) return undefined;
+  const parts = readFileSync(trace, "utf8").trim().split(/\s+/);
+  if (parts.length < 2 || !parts.every((part) => /^\d+$/u.test(part))) return undefined;
+  return parts.map(Number);
+}
+
 async function waitTrace(trace: string): Promise<void> {
   const deadline = Date.now() + 5_000;
-  while (!existsSync(trace) && Date.now() < deadline) await delay(20);
-  assert.ok(existsSync(trace), "fake Chrome did not start");
+  while (traceProcesses(trace) === undefined && Date.now() < deadline) await delay(20);
+  assert.ok(traceProcesses(trace) !== undefined, "fake Chrome did not report both pids");
 }
 
 function sentinel(t: TestContext): number {
@@ -66,10 +74,21 @@ function sentinel(t: TestContext): number {
   return proc.pid ?? 0;
 }
 
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch (cause) {
+    if ((cause as NodeJS.ErrnoException).code === "ESRCH") return false;
+    throw cause;
+  }
+  return true;
+}
+
 async function assertGroupStopped(trace: string, sentinelPid: number): Promise<void> {
-  await delay(150);
   const ids = readProcesses(trace);
   assert.ok(ids.length >= 2);
+  const deadline = Date.now() + 5_000;
+  while (ids.some(processAlive) && Date.now() < deadline) await delay(20);
   for (const pid of ids) {
     assert.throws(
       () => {
