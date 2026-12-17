@@ -338,16 +338,20 @@ body .lesson-content details + h4 {
     color 160ms ease;
 }
 
-.course-back:hover,
-.course-back[aria-current="page"] {
+.course-back:hover {
   border-color: var(--course-green);
   background: var(--course-green-soft);
   color: var(--course-green);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-green) 11%, transparent);
 }
 
-.course-back[aria-current="page"] {
+.course-back[aria-current="page"],
+.course-back[aria-current="page"]:hover {
   padding: 7px 10px;
+  border-color: var(--course-line);
+  background: var(--course-page-bg);
+  color: var(--course-ink-strong);
+  box-shadow: none;
 }
 
 .course-name {
@@ -564,6 +568,10 @@ body .lesson-content details + h4 {
   .course-topbar:has(.course-step) .course-name {
     flex: 1 1 100%;
     order: 3;
+  }
+
+  .course-topbar:has(.course-back[aria-current="page"]) {
+    column-gap: var(--course-space-3);
   }
 }
 
