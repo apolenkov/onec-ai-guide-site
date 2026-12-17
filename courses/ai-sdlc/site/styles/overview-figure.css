@@ -1,6 +1,6 @@
 .order-figure {
   width: 100%;
-  max-width: 470px;
+  max-width: none;
   margin: 0;
   color: var(--course-ink-strong);
   font-family: var(--course-font-body);

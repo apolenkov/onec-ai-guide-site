@@ -17,7 +17,11 @@ const SITE_FILES = [
   "deck.css",
   "../../../tools/course/course-look.css",
 ] as const;
-const SCRIPT_NAMES = ["deck", "notes"] as const;
+const SCRIPTS = [
+  ["deck.browser.ts", "deck.js"],
+  ["notes.browser.ts", "notes.js"],
+  ["../../../tools/course/code-scroll.browser.ts", "code-scroll.js"],
+] as const;
 const EXIT_USAGE = 2;
 
 function writeText(target: string, name: string, content: string): void {
@@ -31,9 +35,9 @@ export function buildLearningDeck(outputDir: string): void {
   SITE_FILES.forEach((name) => {
     writeText(target, basename(name), readFileSync(join(SLIDES_DIR, name), "utf8"));
   });
-  SCRIPT_NAMES.forEach((name) => {
-    const source = readFileSync(join(SLIDES_DIR, `${name}.browser.ts`), "utf8");
-    writeText(target, `${name}.js`, toBrowserJs(source));
+  SCRIPTS.forEach(([source, output]) => {
+    const text = readFileSync(join(SLIDES_DIR, source), "utf8");
+    writeText(target, output, toBrowserJs(text));
   });
 }
 

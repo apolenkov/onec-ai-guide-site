@@ -185,7 +185,6 @@ const NAV_LINK_CHECKS: readonly [file: string, selector: string][] = [
   ["course-look.css", "a"],
   ["overview.css", ".overview-section a:not(.course-button)"],
   ["atlas.css", ".phase-group a"],
-  ["map.css", ".guide-steps a"],
   ["site.css", "body.chapter .part-navigation a"],
   ["team-reader.css", ".guide-topics a"],
   ["briefing.css", "a"],
@@ -248,7 +247,66 @@ test("every page links the shared course look stylesheet", async () => {
       /<link rel="stylesheet" href="(?:[^"]*\/)?course-look\.css"\s*\/?>/u,
       output,
     );
+    assert.match(
+      html,
+      /<script (?:src|defer src)="(?:[^"]*\/)?code-scroll\.js"(?: defer)?>/u,
+      output,
+    );
   }
+});
+
+test("the map page shows the current place without a back arrow", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const home = pages.find(({ output }) => output === "index.html");
+  assert.ok(home);
+  assert.match(
+    home.html,
+    /<a class="course-back" href="#map" aria-current="page">Карта курса<\/a>/u,
+  );
+  assert.doesNotMatch(home.html, /← Карта курса/u);
+});
+
+test("chapter pages keep the hero and card layout and the map stage place", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
+  const chapter = page("docs/sdlc-research.html");
+  assert.match(chapter, /<header class="chapter-hero course-hero">/u);
+  assert.match(chapter, /<div class="chapter-context"><p>Этапы и платформы<\/p><\/div>/u);
+  assert.match(chapter, /<span class="course-step">Этап 6 из 7<\/span>/u);
+  assert.match(chapter, /<article class="main-article course-card">/u);
+  assert.match(page("docs/evidence.html"), /<span class="course-step">Этап 4 из 7<\/span>/u);
+  assert.match(
+    page("docs/decision.html"),
+    /<span class="course-step">Тема · Выбор решения<\/span>/u,
+  );
+  assert.match(page("docs/tools.html"), /<span class="course-step">Тема · Выбор решения<\/span>/u);
+});
+
+test("practice tabs have no underline, keep the green active state and visible focus", async () => {
+  const css = await fs.readFile(path.join(import.meta.dirname, "styles", "map.css"), "utf8");
+  const tabs = /\.guide-steps a\s*\{([^}]*)\}/u.exec(css)?.[1] ?? "";
+  assert.match(tabs, /text-decoration:\s*none/u);
+  assert.doesNotMatch(tabs, /text-decoration:\s*underline/u);
+  assert.match(css, /\.guide-steps a:focus-visible\s*\{[^}]*outline:\s*3px solid/u);
+  assert.match(
+    css,
+    /\.guide-steps a\[aria-current="step"\]\s*\{[^}]*background:\s*var\(--course-green\)/su,
+  );
+});
+
+test("the order figure uses the full grid column", async () => {
+  const css = await fs.readFile(
+    path.join(import.meta.dirname, "styles", "overview-figure.css"),
+    "utf8",
+  );
+  const figure = /\.order-figure\s*\{([^}]*)\}/u.exec(css)?.[1] ?? "";
+  assert.match(figure, /max-width:\s*none/u);
+});
+
+test("the first screen paragraphs use one muted color", async () => {
+  const css = await fs.readFile(path.join(import.meta.dirname, "styles", "overview.css"), "utf8");
+  assert.match(css, /\.overview-hero p\s*\{[^}]*color:\s*var\(--course-muted\)/su);
+  assert.match(css, /\.overview-hero strong\s*\{[^}]*color:\s*inherit/su);
 });
 
 test("every chapter footer has back and next links", async () => {

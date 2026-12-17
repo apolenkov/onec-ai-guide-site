@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 0.85fr);
   column-gap: clamp(1.5rem, 5vw, 4rem);
   align-content: start;
-  padding-block: clamp(1rem, 3vw, 2.4rem) clamp(1.2rem, 3vw, 2.2rem);
+  padding-block: 0;
 }
 
 .guide-intro h1 {
@@ -11,6 +11,10 @@
   max-width: 21ch;
   margin: 0;
   color: var(--course-ink-strong);
+  font-size: var(--course-h1-size);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
 
 .guide-intro > p {
@@ -56,6 +60,8 @@
   flex-wrap: wrap;
   gap: 0.1rem clamp(1.2rem, 4vw, 3rem);
   align-items: center;
+  max-width: 75ch;
+  margin: 0 0 var(--course-space-4);
   padding: 0.45rem 0;
   border-block: 1px solid var(--course-line);
 }
@@ -102,7 +108,7 @@
 @media (max-width: 740px) {
   .guide-intro {
     display: block;
-    padding-block: 0.5rem 1.15rem;
+    padding-block: 0;
   }
 
   .guide-intro aside {

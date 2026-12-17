@@ -6,11 +6,12 @@
     <title>Карта курса · 1С от операции до аудита</title>
     <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="course.css" />
+    <script src="code-scroll.js" defer></script>
   </head>
 
   <body>
     <header class="course-topbar">
-      <a class="course-back" href="#map" aria-current="page">← Карта курса</a>
+      <a class="course-back" href="#map" aria-current="page">Карта курса</a>
       <span class="course-name">1С от операции до аудита</span>
     </header>
     <main class="course-map" id="map">
@@ -42,19 +43,15 @@
           <strong>Что получится.</strong> Вы соберёте учебную базу, проведёте три документа,
           объясните остатки 7, 4 и 11 и оформите находку о неверном отчёте.
         </p>
+        <a class="primary" href="setup.html" data-next-step
+          >Начать курс <span aria-hidden="true">→</span></a
+        >
       </header>
 
       <div class="map-layout">
         <nav class="course-route course-card" aria-label="Маршрут из трёх уроков">
           <ol>
-            <li>
-              <div>
-                <strong>Подготовьте учебную базу</strong
-                ><a class="primary" href="setup.html"
-                  >Начать курс <span aria-hidden="true">→</span></a
-                >
-              </div>
-            </li>
+            <li><a href="setup.html">Подготовьте учебную базу</a></li>
             <li><a href="lab.html">Проведите складскую операцию</a></li>
             <li><a href="audit.html">Проверьте отчёт и оформите находку</a></li>
           </ol>

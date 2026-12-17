@@ -14,6 +14,7 @@ import {
   renderChapter,
 } from "./chapters/chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
+import { parseStageMap } from "./chapters/stage-map.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
@@ -69,9 +70,13 @@ export async function buildPages(root: string): Promise<Page[]> {
       ]),
     ),
   );
+  const sources = await readLandingSources(root);
+  const stageMap = parseStageMap(sources.atlas);
   return [
-    ...cut.flatMap(({ edition }) => renderChapter(edition, chapterAnchors, outputForSource)),
-    ...composeLanding(await readLandingSources(root)),
+    ...cut.flatMap(({ edition }) =>
+      renderChapter(edition, { chapterAnchors, outputForSource, stageMap }),
+    ),
+    ...composeLanding(sources),
   ];
 }
 

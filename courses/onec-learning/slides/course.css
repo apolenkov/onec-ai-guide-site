@@ -24,12 +24,16 @@ figure {
 .map-note {
   max-width: 70ch;
   margin-block-start: 10px;
-  color: var(--course-ink-strong);
+  color: var(--course-muted);
 }
 
 .map-note strong,
 .lead strong {
-  color: var(--course-ink-strong);
+  color: inherit;
+}
+
+.map-intro .primary {
+  margin-top: var(--course-space-4);
 }
 
 .map-intro {
@@ -372,25 +376,34 @@ tr:last-child > td {
 }
 
 @media (max-width: 700px) {
-  pre.scheme {
-    font-size: 0.78rem;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  .outline,
+  .lesson-content {
+    padding: var(--course-space-4);
+  }
+
+  .lesson-content pre.scheme {
+    font-size: 0.75rem;
+    white-space: pre;
+    overflow-wrap: normal;
   }
 
   .table-scroll {
-    overflow-x: visible;
+    max-width: 100%;
+    overflow-x: auto;
   }
 
   table {
+    width: 100%;
     min-width: 0;
-    font-size: 0.78rem;
+    table-layout: fixed;
+    font-size: 0.75rem;
     line-height: 1.35;
   }
 
   th,
   td {
-    padding: 8px 6px;
+    padding: 6px 4px;
+    overflow-wrap: anywhere;
   }
 
   th {
@@ -400,13 +413,5 @@ tr:last-child > td {
   th:not(:last-child),
   td:not(:last-child) {
     border-inline-end: 1px solid var(--course-line);
-  }
-}
-
-@media (max-width: 420px) {
-  th,
-  td {
-    padding-inline: 5px;
-    font-size: 0.75rem;
   }
 }
