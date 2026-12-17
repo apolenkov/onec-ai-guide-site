@@ -346,6 +346,8 @@ body .lesson-content details + h4 {
 }
 
 .course-back[aria-current="page"] {
+  padding: 7px 10px;
+  font-size: 13px;
   border-color: var(--course-green);
   background: var(--course-green-soft);
   color: var(--course-green);
@@ -568,6 +570,34 @@ body .lesson-content details + h4 {
 
   .course-topbar:has(.course-back[aria-current="page"]) {
     column-gap: var(--course-space-3);
+  }
+}
+
+/* The two course maps follow the AI PDLC landing page. Lesson pages keep their reading scale. */
+.course-hero:is(.overview-hero, .map-intro) {
+  --course-h1-size: clamp(2.25rem, 3.9vw, 3.6rem);
+  padding: var(--course-space-6);
+}
+
+.course-hero:is(.overview-hero, .map-intro) h1 {
+  font-size: var(--course-h1-size);
+}
+
+@media (560px < width <= 1120px) {
+  .course-hero:is(.overview-hero, .map-intro) {
+    --course-h1-size: clamp(1.5rem, 3.75vw, 2.5rem);
+    padding: var(--course-space-4);
+  }
+}
+
+@media (max-width: 560px) {
+  .course-hero:is(.overview-hero, .map-intro) {
+    --course-h1-size: clamp(1.375rem, 6vw, 1.75rem);
+    padding: var(--course-space-3);
+  }
+
+  .course-back[aria-current="page"] {
+    padding: 6px 8px;
   }
 }
 
