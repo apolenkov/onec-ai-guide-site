@@ -55,3 +55,5 @@ BSL LS         --> правило анализа и BSL-файл для его �
 - В [`docs/index.md`](https://github.com/1c-syntax/bsl-language-server/blob/e146f70113c236562053bd17239a84c734cd1547/docs/index.md) найди `--analyze`, `--srcDir` и `--reporter`. По этим параметрам видно, как передать папку с исходниками и получить отчет для CI.
 
 Публикует сообщество `1c-syntax`. [Репозиторий](https://github.com/1c-syntax/bsl-language-server), [коммит `e146f70`](https://github.com/1c-syntax/bsl-language-server/commit/e146f70113c236562053bd17239a84c734cd1547), [данные GitHub](https://api.github.com/repos/1c-syntax/bsl-language-server).
+
+Ссылки на открытые проекты проверены 17.12.2026.

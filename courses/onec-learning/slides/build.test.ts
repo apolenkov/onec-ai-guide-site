@@ -136,6 +136,8 @@ test("course texts avoid author-experience wording and use the review date", () 
       page,
     );
   }
+  for (const path of ["docs/glossary.md", "docs/onboarding.md", "docs/samples.md"])
+    assert.match(courseText(path), /17\.12\.2026/u, path);
 });
 
 test("each document names its warehouse and report numbers stay in the report", () => {

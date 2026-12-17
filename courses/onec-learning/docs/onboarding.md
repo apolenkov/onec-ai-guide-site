@@ -78,3 +78,5 @@ npm test, eslint, CI                      YAxUnit (тесты), BSL Language Ser
 | 5    | Разбери по YAML, из чего CI YAxUnit получает `.cfe` и куда кладет отчет. На сайте пройди случай заказа без адреса и набросай проверки для подтверждения, отмены и сохранения черновика. [Сборка и тесты](samples.md#3-yaxunit), [учебный заказ](https://apolenkov.github.io/onec-ai-guide-site/practice.html#order-demo-title). |
 
 Сайт "1С и ИИ" дает учебный сценарий заказа и объясняет роль линтера, тестов и ревью. [Карта этапов](https://apolenkov.github.io/onec-ai-guide-site/journey.html#tests), [словарь](glossary.md).
+
+Материалы 1С сверены 17.12.2026.
