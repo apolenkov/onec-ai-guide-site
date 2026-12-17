@@ -4,7 +4,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 
+import { toBrowserJs } from "../../../tools/lib/browser.ts";
 import { buildLearningDeck, parseOutput } from "./build.ts";
 
 const COURSE_ROOT = join(import.meta.dirname, "..");
@@ -15,6 +17,80 @@ function courseText(path: string): string {
 
 function visibleText(html: string): string {
   return html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+}
+
+interface ScrollHint {
+  className: string;
+  textContent: string;
+  removed: boolean;
+  classList: { contains(name: string): boolean };
+  remove(): void;
+}
+
+interface ScrollBlock {
+  clientWidth: number;
+  scrollWidth: number;
+  readonly hint: ScrollHint | null;
+  readonly previousElementSibling: ScrollHint | null;
+  before(node: ScrollHint): void;
+}
+
+function scrollHint(): ScrollHint {
+  const hint: ScrollHint = {
+    className: "",
+    textContent: "",
+    removed: false,
+    classList: { contains: (name: string): boolean => hint.className === name },
+    remove(): void {
+      hint.removed = true;
+    },
+  };
+  return hint;
+}
+
+function scrollBlock(clientWidth: number, scrollWidth: number): ScrollBlock {
+  let hint: ScrollHint | null = null;
+  const active = (): ScrollHint | null => (hint === null || hint.removed ? null : hint);
+  return {
+    clientWidth,
+    scrollWidth,
+    get hint(): ScrollHint | null {
+      return active();
+    },
+    get previousElementSibling(): ScrollHint | null {
+      return active();
+    },
+    before(node: ScrollHint): void {
+      hint = node;
+    },
+  };
+}
+
+function runCodeScroll(
+  blocks: readonly ScrollBlock[],
+  media: { matches: boolean },
+  tables: readonly ScrollBlock[] = [],
+): () => void {
+  const source = readFileSync(
+    join(import.meta.dirname, "../../../tools/course/code-scroll.browser.ts"),
+    "utf8",
+  );
+  let listener: (() => void) | undefined;
+  const document = {
+    querySelectorAll: (selector: string): readonly ScrollBlock[] =>
+      selector === ".table-wrap" ? tables : blocks,
+    createElement: (): ScrollHint => scrollHint(),
+  };
+  const window = {
+    matchMedia: (): { matches: boolean } => media,
+    addEventListener: (type: string, handler: () => void): void => {
+      if (type === "resize") listener = handler;
+    },
+  };
+  vm.runInNewContext(toBrowserJs(source), { document, window });
+  return () => {
+    listener?.();
+  };
 }
 
 test("the course build writes the pages, resources and both deck scripts", (t) => {
@@ -33,6 +109,7 @@ test("the course build writes the pages, resources and both deck scripts", (t) =
     "course.css",
     "primer.html",
     "deck.css",
+    "code-scroll.js",
     "deck.js",
     "notes.js",
   ]) {
@@ -57,23 +134,34 @@ function checkDeckAssets(dir: string): void {
   }
 }
 
-function checkCoursePages(dir: string): void {
-  const read = (name: string) => readFileSync(join(dir, name), "utf8");
-  const pages = ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"];
-  for (const name of pages) {
-    const html = read(name);
+const COURSE_PAGES = ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"];
+
+function checkCourseLinks(dir: string): void {
+  COURSE_PAGES.forEach((name) => {
+    const html = readFileSync(join(dir, name), "utf8");
     const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu)].map((match) => match[1]);
-    assert.equal(new Set(hrefs).size, hrefs.length, name);
+    const repeated = [...new Set(hrefs.filter((href, index) => hrefs.indexOf(href) !== index))];
+    assert.deepEqual(repeated, [], name);
+    assert.match(html, /<script src="code-scroll\.js" defer><\/script>/u, name);
     if (name !== "index.html") assert.ok(hrefs.includes("index.html"), name);
-  }
-  const map = read("index.html");
-  const primer = read("primer.html");
+  });
+}
+
+function checkLegacySlides(dir: string): void {
+  const map = readFileSync(join(dir, "index.html"), "utf8");
+  const primer = readFileSync(join(dir, "primer.html"), "utf8");
   for (let slide = 1; slide <= 12; slide += 1) {
     const id = `s${String(slide)}`;
     assert.ok(map.includes(`id="${id}"`) && map.includes(`href="primer.html#${id}"`));
     assert.ok(primer.includes(`id="${id}"`));
   }
   assert.equal((map.match(/class="primary"/gu) ?? []).length, 1, "index.html");
+}
+
+function checkCoursePages(dir: string): void {
+  const read = (name: string) => readFileSync(join(dir, name), "utf8");
+  checkCourseLinks(dir);
+  checkLegacySlides(dir);
   checkNavigation(read);
   checkAuditBoundaries(read("audit.html"));
 }
@@ -94,6 +182,46 @@ function checkAuditBoundaries(audit: string): void {
   assert.match(audit, /href="audit\.md" download/u);
 }
 
+test("the shared code scroll script marks only wide code blocks on narrow screens", () => {
+  const wide = scrollBlock(296, 558);
+  const fit = scrollBlock(322, 322);
+  const media = { matches: true };
+  const resize = runCodeScroll([wide, fit], media);
+  const firstHint = wide.hint;
+  assert.ok(firstHint);
+  assert.equal(firstHint.textContent, "Код можно сдвинуть вбок");
+  assert.equal(firstHint.className, "code-scroll-hint");
+  assert.equal(fit.hint, null);
+  media.matches = false;
+  resize();
+  assert.equal(wide.hint, null);
+  media.matches = true;
+  resize();
+  assert.ok(wide.hint);
+  wide.scrollWidth = 296;
+  resize();
+  assert.equal(wide.hint, null);
+});
+
+test("the shared scroll script names a wide table in its hint", () => {
+  const wide = scrollBlock(322, 480);
+  const fit = scrollBlock(322, 322);
+  runCodeScroll([], { matches: true }, [wide, fit]);
+  assert.equal(wide.hint?.textContent, "Таблицу можно сдвинуть вбок");
+  assert.equal(fit.hint, null);
+});
+
+test("the shared look scrolls code on one line and styles the visible hint", () => {
+  const shared = courseText("../../tools/course/course-look.css");
+  assert.match(shared, /pre \{[^}]*overflow-x: auto;[^}]*white-space: pre;/su);
+  assert.match(shared, /pre \{[^}]*padding: 10px 8px;[^}]*font-size: 0.75rem;/su);
+  assert.match(shared, /\.code-scroll-hint \{[^}]*color: var\(--course-ink-strong\);/su);
+  const courseCss = courseText("slides/course.css");
+  assert.match(courseCss, /\.lead \{[^}]*color: var\(--course-muted\);/su);
+  assert.match(courseCss, /\.map-note \{[^}]*color: var\(--course-muted\);/su);
+  assert.match(courseCss, /\.map-note strong,\s*\.lead strong \{[^}]*color: inherit;/su);
+});
+
 test("the course pages share one look stylesheet and the first screen answers three questions", () => {
   for (const page of ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"]) {
     assert.match(courseText(`slides/${page}`), /href="course-look\.css"/u, page);
@@ -101,6 +229,13 @@ test("the course pages share one look stylesheet and the first screen answers th
   const index = courseText("slides/index.html");
   for (const phrase of ["Для кого.", "С чего начать.", "Что получится."])
     assert.ok(index.includes(phrase), phrase);
+  assert.match(index, /aria-current="page">Карта курса<\/a>/u);
+  assert.doesNotMatch(index, /← Карта курса/u);
+  assert.ok(index.includes('<p class="lead">'));
+  const route = /<nav class="course-route[^>]*>([\s\S]*?)<\/nav>/u.exec(index)?.[1] ?? "";
+  assert.match(route, /<a class="primary" href="setup\.html"/u);
+  for (const lesson of ["setup", "lab", "audit"])
+    assert.equal(index.split(`href="${lesson}.html"`).length - 1, 1, `one entry to ${lesson}`);
   const lab = visibleText(courseText("slides/lab.html"));
   assert.match(lab, /отбор \(фильтр строк в отчёте\)/u);
   assert.match(lab, /синонимом \(отображаемым именем объекта\)/u);
@@ -108,7 +243,7 @@ test("the course pages share one look stylesheet and the first screen answers th
 
 test("the lesson model nests configuration and data inside the infobase", () => {
   const setup = courseText("slides/setup.html");
-  const scheme = /<pre class="scheme">([\s\S]*?)<\/pre>/u.exec(setup)?.[1] ?? "";
+  const scheme = /<pre class="scheme"[^>]*>([\s\S]*?)<\/pre>/u.exec(setup)?.[1] ?? "";
   assert.ok(scheme.indexOf("Платформа 1С:Предприятие") < scheme.indexOf("Информационной базой"));
   assert.ok(scheme.indexOf("Информационной базой") < scheme.indexOf("«Учебный склад»"));
   assert.ok(scheme.indexOf("«Учебный склад»") < scheme.indexOf("Конфигурация"));
@@ -253,15 +388,18 @@ test("narrow screen rules override the fixed slide size and zoom", () => {
   assert.equal(hasDeclaration(stage, "overflow", "visible"), true);
 });
 
-test("the narrow page does not scroll sideways and code wraps inside its block", () => {
+test("the narrow page does not scroll sideways and code scrolls inside its block", () => {
   const page = [NARROW.get("html"), NARROW.get("body")].join("; ");
   assert.match(page, /overflow-x\s*:\s*(?:clip|hidden)/u);
   const terminal = NARROW.get(".terminal");
   assert.equal(hasDeclaration(terminal, "max-width", "100%"), true);
-  assert.equal(hasDeclaration(terminal, "overflow-x", "visible"), true);
+  assert.equal(hasDeclaration(terminal, "overflow-x", "auto"), true);
   const code = NARROW.get(".terminal code");
-  assert.equal(hasDeclaration(code, "white-space", "pre-wrap"), true);
-  assert.equal(hasDeclaration(code, "overflow-wrap", "anywhere"), true);
+  assert.equal(hasDeclaration(code, "font-size", "0.75rem"), true);
+  assert.equal(hasDeclaration(code, "white-space", "pre"), true);
+  assert.equal(hasDeclaration(code, "overflow-wrap", "normal"), true);
+  assert.match(NARROW_HTML, /<div class="terminal" tabindex="0" aria-label="Код">/u);
+  assert.match(NARROW_HTML, /<script src="code-scroll\.js" defer><\/script>/u);
   assert.match(
     NARROW_HTML,
     /<meta name="viewport" content="width=device-width, initial-scale=1" \/>/u,

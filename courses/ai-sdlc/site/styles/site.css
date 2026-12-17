@@ -14,10 +14,7 @@ body.chapter .chapter-return-link {
 }
 
 body.chapter .chapter-context {
-  width: 100%;
-  max-width: 74ch;
-  margin: 0 auto;
-  padding-top: 4px;
+  margin: 0 0 var(--course-space-3);
   color: var(--course-muted);
   font-size: 0.82rem;
   font-weight: 650;
@@ -33,21 +30,75 @@ body.chapter .chapter-context p::before {
   content: "Тема · ";
 }
 
-body.chapter .main-article {
-  width: 100%;
-  max-width: 74ch;
-  margin-inline: auto;
-  padding-top: 20px;
+body.chapter .chapter-hero {
+  margin-bottom: var(--course-space-4);
 }
 
-body.chapter article h1 {
+.chapter-hero > h1 {
   max-width: 24ch;
-  margin-bottom: 16px;
+  margin: 0;
+}
+
+.chapter-start {
+  margin: 0 0 var(--course-space-3);
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+body.chapter .part-navigation {
+  max-width: 75ch;
+  margin: var(--course-space-4) 0 0;
+  padding: 10px 14px;
+  border: var(--course-card-border);
+  border-radius: var(--course-radius-sm);
+  background: var(--course-surface);
+  color: var(--course-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+body.chapter .part-navigation summary {
+  cursor: pointer;
+  color: var(--course-ink-strong);
+  font-weight: 650;
+}
+
+body.chapter .part-navigation ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.chapter .part-navigation a {
+  display: inline-block;
+  padding: 3px 0;
+  text-decoration: underline;
+}
+
+body.chapter .part-navigation [aria-current="page"] {
+  color: var(--course-ink-strong);
+  font-weight: 700;
+}
+
+body.chapter .main-article {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 var(--course-space-6);
+  padding: var(--course-card-padding);
+}
+
+body.chapter .main-article > * {
+  max-width: 75ch;
 }
 
 body.chapter article h2 {
-  margin: 2em 0 0.7em;
+  margin: 1.8em 0 0.6em;
   color: var(--course-ink-strong);
+  font-size: var(--course-h2-size);
 }
 
 body.chapter article h3 {
@@ -81,6 +132,10 @@ body.chapter article pre {
   color: var(--course-ink-strong);
 }
 
+body.chapter .main-article > .code-scroll-hint + pre {
+  margin-top: 6px;
+}
+
 body.chapter article :not(pre) > code {
   padding: 0.1em 0.28em;
   border-radius: var(--course-radius-xs);
@@ -90,13 +145,6 @@ body.chapter article :not(pre) > code {
 
 body.chapter article a {
   overflow-wrap: anywhere;
-}
-
-.chapter-start {
-  margin: 0 0 1rem;
-  font-size: 0.82rem;
-  font-weight: 550;
-  line-height: 1.4;
 }
 
 .table-wrap {
@@ -162,60 +210,15 @@ body.chapter article hr {
   background: var(--course-line);
 }
 
-body.chapter .part-navigation {
-  margin: 1.1rem 0 1.4rem;
-  padding: 10px 14px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-surface);
-  color: var(--course-muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-body.chapter .part-navigation summary {
-  cursor: pointer;
-  color: var(--course-ink-strong);
-  font-weight: 650;
-}
-
-body.chapter .part-navigation ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px 12px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-body.chapter .part-navigation a {
-  display: inline-block;
-  padding: 3px 0;
-  text-decoration: underline;
-}
-
-body.chapter .part-navigation [aria-current="page"] {
-  color: var(--course-ink-strong);
-  font-weight: 700;
-}
-
 body.chapter .course-footer {
   width: 100%;
-  max-width: 74ch;
-  margin-inline: auto;
-}
-
-.site-header {
-  display: none;
+  max-width: none;
+  margin-inline: 0;
 }
 
 @media (max-width: 780px) {
   body.chapter {
     font-size: 17px;
-  }
-
-  body.chapter .course-footer {
-    max-width: none;
   }
 }
 
@@ -224,11 +227,28 @@ body.chapter .course-footer {
     padding-bottom: 40px;
   }
 
-  body.chapter article .table-wrap table {
-    min-width: 560px;
+  body.chapter .main-article {
+    padding: var(--course-space-4);
   }
 
+  body.chapter article table,
+  body.chapter article .table-wrap table,
   body.chapter article .compact-table table {
+    width: 100%;
     min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  body.chapter article th,
+  body.chapter article td,
+  body.chapter article .compact-table th,
+  body.chapter article .compact-table td {
+    padding: 6px 4px;
+    overflow-wrap: normal;
+  }
+
+  body.chapter article td a {
+    overflow-wrap: normal;
   }
 }

@@ -25,7 +25,7 @@
 }
 
 .overview-hero strong {
-  color: var(--course-ink-strong);
+  color: inherit;
 }
 
 .hero-actions {

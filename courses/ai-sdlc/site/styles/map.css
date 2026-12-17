@@ -55,8 +55,7 @@
   padding: 9px 14px;
   border-right: 1px solid var(--course-line);
   color: var(--course-ink-strong);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  text-decoration: none;
 }
 
 .guide-steps a:last-child {
@@ -67,6 +66,11 @@
 .guide-steps a:focus-visible {
   background: var(--course-green-soft);
   color: var(--course-green);
+}
+
+.guide-steps a:focus-visible {
+  outline: 3px solid var(--course-focus);
+  outline-offset: 3px;
 }
 
 .guide-steps a[aria-current="step"] {

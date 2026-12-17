@@ -102,18 +102,25 @@ test("a chapter becomes pages of at most the limit, named by their number", () =
   assert.equal(edition.anchors.get("решение")?.output, "docs/decision.html");
 });
 
+function checkChapterShell(html: string): void {
+  assert.match(html, /<header class="chapter-hero course-hero">/u);
+  assert.match(html, /<div class="chapter-context"><p>Выбор решения<\/p><\/div>/u);
+  assert.match(html, /<span class="course-step">Глава 5 из 18<\/span>/u);
+  assert.match(html, /<article class="main-article course-card">/u);
+}
+
 test("pages link to each other and say which part of the chapter they are", () => {
   const edition = paginateChapter(decision(text), 400);
-  const pages = renderChapter(
-    edition,
-    new Map([["docs/decision/decision.md", edition.anchors]]),
-    new Map([["docs/decision/decision.md", "docs/decision.html"]]),
-  );
+  const pages = renderChapter(edition, {
+    chapterAnchors: new Map([["docs/decision/decision.md", edition.anchors]]),
+    outputForSource: new Map([["docs/decision/decision.md", "docs/decision.html"]]),
+  });
   const [first, second, last] = pages;
   assert.ok(first && second && last);
   assert.equal(pages.length, 3);
   assert.equal(second.output, "docs/decision-02.html");
   assert.match(first.html, /<title>Выбор · ИИ в разработке 1С<\/title>/u);
+  checkChapterShell(first.html);
   assert.match(first.html, /часть 1 из 3/u);
   assert.match(
     first.html,
@@ -134,7 +141,11 @@ test("a page above the byte limit stops the build", () => {
   const huge = `# Решение\n\n## Раздел\n\n${"слово ".repeat(5000)}\n`;
   const edition = paginateChapter(decision(huge), 100_000);
   assert.throws(
-    () => renderChapter(edition, new Map(), new Map()),
+    () =>
+      renderChapter(edition, {
+        chapterAnchors: new Map(),
+        outputForSource: new Map(),
+      }),
     /Generated page exceeds the 20,000-byte limit: docs\/decision\.html/u,
   );
 });
@@ -161,6 +172,19 @@ test("the first chapter has no previous link", () => {
   assert.doesNotMatch(first.back, /<span>Назад<\/span>/u);
   assert.match(first.back, /href="\.\.\/index\.html#map"[^>]*>← Карта курса/u);
   assert.match(first.next, /<span>Далее<\/span> Astra Developer Platform и 1С/u);
+});
+
+test("the header badge counts chapters in the reading order", () => {
+  const place = (source: string, output: string): string => chapterNavigation(source, output).place;
+  const total = String(chapterOrder.length);
+  assert.equal(
+    place("docs/sdlc-research/sdlc-research.md", "docs/sdlc-research.html"),
+    `Глава 1 из ${total}`,
+  );
+  assert.equal(
+    place("docs/templates/task.md", "templates/task.html"),
+    `Глава ${total} из ${total}`,
+  );
 });
 
 test("the reading order walks chapter, parts, next chapter and practice in both directions", () => {

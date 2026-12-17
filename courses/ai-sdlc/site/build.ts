@@ -73,7 +73,7 @@ export async function buildPages(root: string): Promise<Page[]> {
     ),
   );
   return [
-    ...cut.flatMap(({ edition }) => renderChapter(edition, chapterAnchors, outputForSource)),
+    ...cut.flatMap(({ edition }) => renderChapter(edition, { chapterAnchors, outputForSource })),
     ...composeLanding(await readLandingSources(root)),
   ];
 }

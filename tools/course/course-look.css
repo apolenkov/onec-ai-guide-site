@@ -156,6 +156,7 @@ pre {
   margin: 0;
   padding: 12px;
   overflow-x: auto;
+  white-space: pre;
   border: 1px solid var(--course-line);
   border-radius: var(--course-radius-sm);
   background: var(--course-paper-2);
@@ -167,6 +168,22 @@ pre {
 pre code {
   font-size: inherit;
   white-space: inherit;
+  overflow-wrap: normal;
+}
+
+.code-scroll-hint {
+  max-width: 75ch;
+  margin: 0 0 6px;
+  color: var(--course-ink-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.code-scroll-hint + pre,
+.code-scroll-hint + .table-wrap,
+.code-scroll-hint + .terminal {
+  margin-top: 6px;
 }
 
 .skip-link {
@@ -262,11 +279,16 @@ pre code {
     color 160ms ease;
 }
 
-.course-back:hover {
-  border-color: color-mix(in srgb, var(--course-green) 48%, var(--course-line));
+.course-back:hover,
+.course-back[aria-current="page"] {
+  border-color: var(--course-green);
   background: var(--course-green-soft);
   color: var(--course-green);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-green) 11%, transparent);
+}
+
+.course-back[aria-current="page"] {
+  padding: 7px 10px;
 }
 
 .course-name {
@@ -439,10 +461,13 @@ pre code {
     padding: var(--course-space-4);
   }
 
-  pre,
+  pre {
+    padding: 10px 8px;
+    font-size: 0.75rem;
+  }
+
   pre code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    font-size: 0.75rem;
   }
 }
 

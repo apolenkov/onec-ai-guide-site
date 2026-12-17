@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="deck.css" />
     <script src="notes.js" defer></script>
     <script src="deck.js" defer></script>
+    <script src="code-scroll.js" defer></script>
   </head>
   <body>
     <header class="course-topbar">
@@ -130,7 +131,7 @@
         <p class="lead">
           Вопрос к ИИ: «Покажи строку, по которой видно, что товар уходит со склада».
         </p>
-        <div class="terminal">
+        <div class="terminal" tabindex="0" aria-label="Код">
           <small>РасходТовара / ObjectModule.bsl</small>
           <div><label>97</label><code>Движение = Движения.ТоварныеЗапасы.Добавить();</code></div>
           <div class="highlight">
