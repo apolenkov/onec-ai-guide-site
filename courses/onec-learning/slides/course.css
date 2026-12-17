@@ -32,10 +32,6 @@ figure {
   color: inherit;
 }
 
-.map-intro .primary {
-  margin-top: var(--course-space-4);
-}
-
 .map-intro {
   max-width: none;
 }

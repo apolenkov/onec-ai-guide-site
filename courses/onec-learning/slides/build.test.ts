@@ -141,7 +141,7 @@ function checkCourseLinks(dir: string): void {
     const html = readFileSync(join(dir, name), "utf8");
     const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu)].map((match) => match[1]);
     const repeated = [...new Set(hrefs.filter((href, index) => hrefs.indexOf(href) !== index))];
-    assert.deepEqual(repeated, name === "index.html" ? ["setup.html"] : [], name);
+    assert.deepEqual(repeated, [], name);
     assert.match(html, /<script src="code-scroll\.js" defer><\/script>/u, name);
     if (name !== "index.html") assert.ok(hrefs.includes("index.html"), name);
   });
@@ -231,10 +231,11 @@ test("the course pages share one look stylesheet and the first screen answers th
     assert.ok(index.includes(phrase), phrase);
   assert.match(index, /aria-current="page">Карта курса<\/a>/u);
   assert.doesNotMatch(index, /← Карта курса/u);
-  const lead = index.includes('<p class="lead">');
-  assert.equal(lead && index.includes('<a class="primary" href="setup.html"'), true);
+  assert.ok(index.includes('<p class="lead">'));
   const route = /<nav class="course-route[^>]*>([\s\S]*?)<\/nav>/u.exec(index)?.[1] ?? "";
-  assert.equal((route.match(/<a href="(?:setup|lab|audit)\.html"/gu) ?? []).length, 3);
+  assert.match(route, /<a class="primary" href="setup\.html"/u);
+  for (const lesson of ["setup", "lab", "audit"])
+    assert.equal(index.split(`href="${lesson}.html"`).length - 1, 1, `one entry to ${lesson}`);
   const lab = visibleText(courseText("slides/lab.html"));
   assert.match(lab, /отбор \(фильтр строк в отчёте\)/u);
   assert.match(lab, /синонимом \(отображаемым именем объекта\)/u);
