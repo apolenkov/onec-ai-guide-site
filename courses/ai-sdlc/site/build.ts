@@ -9,6 +9,7 @@ import { type Chapter, chapters, copiedFiles, outputForSource } from "./build-co
 import type { Anchor } from "./chapters/chapter-links.ts";
 import {
   type Edition,
+  markdown,
   type Page,
   paginateChapter,
   renderChapter,
@@ -18,6 +19,8 @@ import { composeLanding, type LandingSources } from "./landing.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
 const subjectRoot = path.resolve(import.meta.dirname, "..");
+// Self-check answers in chapters are closed HTML details; chapter sources keep no other raw HTML.
+markdown.set({ html: true });
 
 async function ensureEmptyOutput(directory: string): Promise<void> {
   await fs.mkdir(directory, { recursive: true });

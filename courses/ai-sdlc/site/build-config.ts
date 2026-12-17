@@ -162,6 +162,10 @@ const exportPrefix = "site/.exports/";
 export const copiedFiles: [source: string, output: string][] = [
   ["../../tools/course/course-look.css", "course-look.css"],
   ["docs/templates/pilot.csv", "templates/pilot.csv"],
+  ["docs/templates/stage-map.md", "templates/stage-map.md"],
+  ["docs/templates/stage-map-example.md", "templates/stage-map-example.md"],
+  ["docs/templates/choice-sheet.md", "templates/choice-sheet.md"],
+  ["docs/templates/choice-sheet-example.md", "templates/choice-sheet-example.md"],
   ...exportsList.map(({ name }): [string, string] => [`${exportPrefix}${name}`, name]),
   ["slides/training/briefing.html", "training/briefing.html"],
   ["slides/training/briefing.css", "training/briefing.css"],
