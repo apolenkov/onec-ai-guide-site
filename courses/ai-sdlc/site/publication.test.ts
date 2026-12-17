@@ -195,6 +195,7 @@ test("every built page has a real next step link inside its block", async () => 
     ["index.html", "journey.html"],
     ["journey.html", "practice.html"],
     ["practice.html", firstChapter],
+    ["templates/task.html", "index.html"],
   ]);
   const pageOutputs = new Set(pages.map(({ output }) => output));
   for (const { output, html } of pages) {
@@ -205,6 +206,7 @@ test("every built page has a real next step link inside its block", async () => 
     const target = coursePageOf(output, link.href);
     assert.ok(target !== undefined && pageOutputs.has(target), `${output} -> ${link.href}`);
     assert.notEqual(target, output, output);
+    if (output === "templates/task.html") assert.equal(link.href, "../index.html#map");
     assert.equal(expectedTargets.get(output) ?? target, target, output);
   }
 });
@@ -421,6 +423,33 @@ test("every chapter footer has back and next links", async () => {
       `${output}: expected one next link in footer`,
     );
   }
+});
+
+function checkReadingPath(page: PageOf, order: readonly string[]): void {
+  const [first] = order;
+  assert.ok(first);
+  let current = chapterOf(first)[1];
+  const seen = new Set<string>();
+  while (current !== "index.html") {
+    assert.ok(!seen.has(current), current);
+    seen.add(current);
+    const [next] = chapterNextLinks(page(current));
+    assert.ok(next, current);
+    const target = coursePageOf(current, next.href);
+    assert.ok(target, current);
+    if (target === "index.html") break;
+    const [back] = courseFooterLinks(page(target));
+    assert.ok(back, target);
+    assert.equal(coursePageOf(target, back.href), current, target);
+    current = target;
+  }
+  for (const source of order) assert.ok(seen.has(chapterOf(source)[1]), source);
+}
+
+test("back retraces every page of a split chapter on both tracks", async () => {
+  const page = await builtSite();
+  checkReadingPath(page, chapterOrder);
+  checkReadingPath(page, optionalChapterOrder);
 });
 
 function internalHtmlTargets(html: string): string[] {

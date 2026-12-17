@@ -5,7 +5,6 @@ import path from "node:path";
 
 import {
   chapterMapId,
-  chapterOf,
   type TemplatePage,
   templatePages,
   topicHasSource,
@@ -46,9 +45,22 @@ function downloadLink(page: TemplatePage): string {
 function templateFooter(page: TemplatePage, chapterHref: string, topic: string): string {
   const nextHref = path.posix.relative(path.posix.dirname(page.output), page.next.output);
   const nextTitle = markdown.utils.escapeHtml(page.next.title);
-  const back = `<a class="course-button course-button-quiet" href="${chapterHref}"><span>Назад</span> К разделу «${topic}»</a>`;
-  const next = `<a class="course-button" href="${nextHref}"><span>Далее</span> ${nextTitle} →</a>`;
+  const back = `<a class="course-button course-button-quiet" data-exercise-back href="${chapterHref}"><span>Назад</span> К разделу «${topic}»</a>`;
+  const next = `<a class="course-button" data-exercise-next href="${nextHref}"><span>Далее</span> ${nextTitle} →</a>`;
   return `<nav class="course-footer" aria-label="Навигация по шаблону">${back}${next}</nav>`;
+}
+
+function chapterReturnHref(
+  page: TemplatePage,
+  chapterAnchors: Map<string, Map<string, Anchor>>,
+): string {
+  const anchors = chapterAnchors.get(page.chapter);
+  if (!anchors) throw new Error(`No chapter anchors for ${page.chapter} in ${page.source}`);
+  const anchor = anchors.get(page.section);
+  if (!anchor) {
+    throw new Error(`Missing chapter anchor in ${page.source}: ${page.chapter}#${page.section}`);
+  }
+  return `${relativeTo(page.output, anchor.output)}#${anchor.id}`;
 }
 
 function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLinks): Page {
@@ -57,10 +69,9 @@ function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLin
     rewriteChapterLinks(addHeadingIds(markdown.parse(text, env)), { ...env, ...links }),
   );
   const split = splitArticle(renderTokens(tokens, env), page.title);
-  const chapterOutput = chapterOf(page.chapter)[1];
-  const chapterHref = `${relativeTo(page.output, chapterOutput)}#${page.section}`;
+  const chapterHref = chapterReturnHref(page, links.chapterAnchors);
   const topic = markdown.utils.escapeHtml(topicTitleOf(page));
-  const returnLink = `<p class="chapter-start"><a href="${chapterHref}">← К разделу «${topic}»</a></p>\n`;
+  const returnLink = `<p class="chapter-start"><a data-exercise-back href="${chapterHref}">← К разделу «${topic}»</a></p>\n`;
   const html = renderChapterPage({
     title: page.title,
     output: page.output,

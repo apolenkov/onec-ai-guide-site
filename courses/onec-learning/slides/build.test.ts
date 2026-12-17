@@ -314,9 +314,10 @@ test("primer is optional material and does not join the lesson chain", () => {
   assert.match(setup, /class="primary" href="lab\.html"/u);
   assert.match(lab, /class="primary" href="audit\.html"/u);
   assert.match(audit, /class="primary" href="index\.html#map"/u);
-  assert.doesNotMatch(audit, /class="primary" href="primer\.html"/u);
-  assert.match(audit, /Дополнительно:[\s\S]*href="primer\.html"[\s\S]*презентация/u);
+  assert.doesNotMatch(audit, /class="primary" href="primer\.html[?"]/u);
+  assert.match(audit, /Дополнительно:[\s\S]*href="primer\.html\?from=audit"[\s\S]*презентация/u);
   assert.doesNotMatch(primer, /href="setup\.html"/u);
+  assert.match(primer, /href="audit\.html#check"/u);
   assert.doesNotMatch(primer, /Далее:/u);
   assert.match(courseText("slides/index.html"), /<main class="course-map" id="map">/u);
 });

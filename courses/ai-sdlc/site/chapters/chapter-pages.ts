@@ -21,7 +21,6 @@ import {
   type Anchor,
   attrText,
   chapterPageAnchors,
-  type LinkContext,
   rewriteChapterLinks,
 } from "./chapter-links.ts";
 
@@ -83,6 +82,7 @@ export interface ChapterNavigation {
 
 export interface ChapterNavigationOptions {
   includeNext?: boolean;
+  lastPages?: ReadonlyMap<string, string> | undefined;
 }
 
 interface Neighbor {
@@ -115,8 +115,13 @@ function neighborAt(source: string, offset: number, direction: string): Neighbor
   return neighbor === undefined ? undefined : { source: neighbor, direction };
 }
 
-function neighborLink(output: string, { source, direction }: Neighbor): string {
-  const [, target, title] = chapterOf(source);
+function neighborLink(
+  output: string,
+  { source, direction }: Neighbor,
+  lastPages?: ReadonlyMap<string, string>,
+): string {
+  const [, first, title] = chapterOf(source);
+  const target = lastPages?.get(source) ?? first;
   const style = direction === "Назад" ? "course-button course-button-quiet" : "course-button";
   const arrow = direction === "Назад" ? "" : " →";
   return `<a class="${style}" href="${relativeTo(output, target)}" data-stage-link><span>${direction}</span> ${markdown.utils.escapeHtml(title)}${arrow}</a>`;
@@ -125,11 +130,8 @@ function neighborLink(output: string, { source, direction }: Neighbor): string {
 function nextStepLink(source: string, output: string): string {
   const next = neighborAt(source, 1, "Далее");
   if (next !== undefined) return neighborLink(output, next);
-  // The optional track starts from the map, so its last chapter brings the reader back there.
-  if (routeOf(source).optional) {
-    return `<a class="course-button" href="${relativeTo(output, "index.html")}#map" data-next-step><span>Далее</span> Карта курса →</a>`;
-  }
-  return `<a class="course-button" href="${relativeTo(output, "practice.html")}" data-next-step><span>Далее</span> Практика: как применять ИИ в разработке 1С →</a>`;
+  const finish = routeOf(source).optional ? "Карта курса" : "Завершить курс и вернуться к карте";
+  return `<a class="course-button" href="${relativeTo(output, "index.html")}#map" data-next-step><span>Далее</span> ${finish} →</a>`;
 }
 
 function routeGroup(source: string): RouteGroup {
@@ -160,7 +162,7 @@ export function chapterNavigation(
   const back =
     previous === undefined
       ? `<a class="course-button course-button-quiet" href="${index}#map">← Карта курса</a>`
-      : neighborLink(output, previous);
+      : neighborLink(output, previous, options.lastPages);
   const next = (options.includeNext ?? true) ? nextStepLink(source, output) : "";
 
   return {
@@ -365,7 +367,7 @@ export function paginateChapter(chapter: ChapterText, limit = pageLimit): Editio
 /** What the pages of one chapter share while they are rendered. */
 interface ChapterRender {
   edition: Edition;
-  links: Pick<LinkContext, "chapterAnchors" | "outputForSource">;
+  links: RenderChapterOptions;
   /** The introduction with its links rewritten. */
   introTokens: Token[];
   /** The title of every page: its first heading, or the title of the chapter. */
@@ -452,6 +454,7 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
   const { source, title, teamGuide } = edition;
   const output = at(edition.pageOutputs, index);
   const chapterLinks = chapterNavigation(source, output, {
+    lastPages: context.links.lastPages,
     includeNext: index + 1 >= edition.pageOutputs.length,
   });
   const html = renderChapterPage({
@@ -469,6 +472,7 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
 }
 
 export interface RenderChapterOptions {
+  lastPages?: ReadonlyMap<string, string>;
   chapterAnchors: Map<string, Map<string, Anchor>>;
   outputForSource: Map<string, string>;
 }
@@ -476,10 +480,7 @@ export interface RenderChapterOptions {
 /** Rewrites the links of a chapter to the pages they land on and renders every page of it. */
 export function renderChapter(edition: Edition, options: RenderChapterOptions): Page[] {
   const { source, output, title, teamGuide, introTokens, chunks, pageOutputs } = edition;
-  const links = {
-    chapterAnchors: options.chapterAnchors,
-    outputForSource: options.outputForSource,
-  };
+  const links = options;
   const context: ChapterRender = {
     edition,
     links,

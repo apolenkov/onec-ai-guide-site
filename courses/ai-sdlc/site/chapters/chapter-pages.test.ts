@@ -211,7 +211,7 @@ test("the header badge counts chapters in the reading order of each route", () =
   );
 });
 
-test("the reading order walks chapter, next chapter and practice in both directions", () => {
+test("the reading order walks from the first chapter through the last and back to the map", () => {
   const learning = chapterNavigation("docs/learning/learning.md", "docs/learning.html");
   assert.match(learning.back, /<span>Назад<\/span>[^<]*Измерение результата/u);
   assert.match(
@@ -220,8 +220,8 @@ test("the reading order walks chapter, next chapter and practice in both directi
   );
   const last = chapterNavigation("docs/templates/task.md", "templates/task.html");
   assert.match(last.back, /<span>Назад<\/span>[^<]*Обучение/u);
-  assert.match(last.next, /href="\.\.\/practice\.html" data-next-step>/u);
-  assert.match(last.next, /<span>Далее<\/span> Практика/u);
+  assert.match(last.next, /href="\.\.\/index\.html#map" data-next-step>/u);
+  assert.match(last.next, /<span>Далее<\/span> Завершить курс/u);
   const lastOfTopic = chapterNavigation(
     "docs/astra-platform/astra-platform.md",
     "docs/astra-platform.html",

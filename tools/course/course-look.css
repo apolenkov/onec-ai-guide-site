@@ -345,13 +345,10 @@ body .lesson-content details + h4 {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--course-green) 11%, transparent);
 }
 
-.course-back[aria-current="page"],
-.course-back[aria-current="page"]:hover {
-  padding: 7px 10px;
-  border-color: var(--course-line);
-  background: var(--course-page-bg);
-  color: var(--course-ink-strong);
-  box-shadow: none;
+.course-back[aria-current="page"] {
+  border-color: var(--course-green);
+  background: var(--course-green-soft);
+  color: var(--course-green);
 }
 
 .course-name {
@@ -517,7 +514,11 @@ body .lesson-content details + h4 {
   }
 
   .course-hero {
-    padding: 24px 18px;
+    padding: 16px;
+  }
+
+  .course-hero h1 {
+    font-size: clamp(1.5rem, 6.5vw, 2.1rem);
   }
 
   .course-card {

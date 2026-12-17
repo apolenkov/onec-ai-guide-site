@@ -93,6 +93,17 @@ figure {
   align-items: center;
 }
 
+.course-route li > a.primary {
+  border-color: var(--course-poster-route);
+  background: var(--course-poster-gold);
+  color: var(--course-poster-route);
+}
+
+.course-route li > a.primary:hover {
+  background: var(--course-poster-route);
+  color: var(--course-poster-paper);
+}
+
 .stock-board {
   background: var(--course-surface);
 }

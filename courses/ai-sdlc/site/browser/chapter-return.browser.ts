@@ -53,7 +53,27 @@
     return mapId ? { mapId, key: "from", value: from } : undefined;
   }
 
-  const origin = readOrigin(new URLSearchParams(location.search));
+  function resumeExercise(part: string): void {
+    const back = document.querySelectorAll<HTMLAnchorElement>("[data-exercise-back]");
+    for (const link of back) {
+      const chapter = new URL(link.href);
+      chapter.pathname = chapter.pathname.replace(/\.html$/u, `-${part}.html`);
+      chapter.hash = "";
+      link.href = chapter.href;
+      link.textContent = "Назад к заданию в главе";
+    }
+    const next = document.querySelector<HTMLAnchorElement>("[data-exercise-next]");
+    if (next && back.length > 0 && next.getAttribute("href")?.endsWith("-example.html")) {
+      const example = new URL(next.href);
+      example.searchParams.set("part", part);
+      next.href = example.href;
+    }
+  }
+
+  const query = new URLSearchParams(location.search);
+  const part = query.get("part");
+  if (part && /^\d{2}$/u.test(part)) resumeExercise(part);
+  const origin = readOrigin(query);
   const map = document.querySelector<HTMLAnchorElement>("[data-course-map]");
   if (!origin || !map) return;
   map.hash = origin.mapId;

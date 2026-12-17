@@ -122,12 +122,21 @@ function linkHref(
   return `${relative}${url.search}${anchor ? `#${anchor.id}` : url.hash}`;
 }
 
+function rememberExercisePart(link: ResolvedLink, output: string): void {
+  // Link the exercise back to the precise continuation from which it was opened.
+  const part = /-(\d+)\.html$/u.exec(output)?.[1];
+  if (part && !link.anchors && /^templates\/.+\.html$/u.test(link.target)) {
+    link.url.searchParams.set("part", part);
+  }
+}
+
 function rewriteLink(token: Token, context: LinkContext): Token {
   const href = attrText(token, "href");
   if (href === null) throw new Error(`Link without href in ${context.source}`);
   if (outsideLink.test(href)) return token;
 
   const link = resolveLink(href, context);
+  rememberExercisePart(link, context.output);
   const samePage = href.startsWith("#") && link.target === context.output;
   const stageLink: Attribute[] = link.anchors && !samePage ? [["data-stage-link", ""]] : [];
   return withAttrs(token, [["href", linkHref(link, context.output, samePage)], ...stageLink]);

@@ -27,6 +27,8 @@ const counter = byId("counter", HTMLOutputElement);
 const notes = byId("notes", HTMLDialogElement);
 const noteText = byId("noteText", HTMLElement);
 
+if (location.search === "?from=audit") byId("auditReturn", HTMLElement).hidden = false;
+
 function noteOf(index: number): SlideNote {
   const note = slideNotes[index];
   if (!note) throw new Error(`no notes for slide ${String(index + 1)}`);

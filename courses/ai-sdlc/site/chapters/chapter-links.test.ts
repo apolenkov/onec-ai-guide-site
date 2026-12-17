@@ -110,3 +110,13 @@ test("an unmapped link and a missing anchor stop the build", () => {
     /Missing chapter anchor in docs\/a\.md: b\.md#%D0%BD%D0%B5%D1%82/u,
   );
 });
+
+test("an exercise opened from a continuation keeps its page number", () => {
+  const rewritten = rewriteChapterLinks(parse("[form](templates/example.md)\n"), {
+    source: "docs/a.md",
+    output: "docs/a-03.html",
+    chapterAnchors: new Map(),
+    outputForSource: new Map([["docs/templates/example.md", "templates/example.html"]]),
+  });
+  assert.ok(render(rewritten).includes('href="../templates/example.html?part=03"'));
+});
