@@ -65,20 +65,22 @@ test("an unknown context leaves only the default map link", () => {
 });
 
 test("the template and its example return to the exact chapter continuation", () => {
-  const back = { href: "file:///course/docs/evidence.html#exercise", textContent: "" };
-  const next = {
-    href: "file:///course/templates/case-card-example.html",
-    getAttribute: () => "case-card-example.html",
-  };
-  runBrowser("chapter-return.browser.ts", {
-    location: { search: "?part=03" },
-    URL,
-    URLSearchParams,
-    document: {
-      querySelector: (selector: string) => (selector === "[data-exercise-next]" ? next : null),
-      querySelectorAll: (selector: string) => (selector === "[data-exercise-back]" ? [back] : []),
-    },
-  });
-  assert.equal(back.href, "file:///course/docs/evidence-03.html");
-  assert.equal(next.href, "file:///course/templates/case-card-example.html?part=03");
+  for (const chapter of ["evidence.html", "evidence-02.html"]) {
+    const back = { href: `file:///course/docs/${chapter}#exercise`, textContent: "" };
+    const next = {
+      href: "file:///course/templates/case-card-example.html",
+      getAttribute: () => "case-card-example.html",
+    };
+    runBrowser("chapter-return.browser.ts", {
+      location: { search: "?part=03" },
+      URL,
+      URLSearchParams,
+      document: {
+        querySelector: (selector: string) => (selector === "[data-exercise-next]" ? next : null),
+        querySelectorAll: (selector: string) => (selector === "[data-exercise-back]" ? [back] : []),
+      },
+    });
+    assert.equal(back.href, "file:///course/docs/evidence-03.html");
+    assert.equal(next.href, "file:///course/templates/case-card-example.html?part=03");
+  }
 });

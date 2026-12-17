@@ -57,7 +57,7 @@
     const back = document.querySelectorAll<HTMLAnchorElement>("[data-exercise-back]");
     for (const link of back) {
       const chapter = new URL(link.href);
-      chapter.pathname = chapter.pathname.replace(/\.html$/u, `-${part}.html`);
+      chapter.pathname = chapter.pathname.replace(/(?:-\d{2})?\.html$/u, `-${part}.html`);
       chapter.hash = "";
       link.href = chapter.href;
       link.textContent = "Назад к заданию в главе";
