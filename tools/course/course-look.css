@@ -211,6 +211,20 @@ body .lesson-content details > summary {
   font-weight: 700;
 }
 
+/* The flex row hides the native marker, so the course draws its own. */
+body .main-article details > summary::before,
+body .lesson-content details > summary::before {
+  flex: none;
+  margin-inline-end: var(--course-space-2);
+  color: var(--course-green);
+  content: "▸";
+}
+
+body .main-article details[open] > summary::before,
+body .lesson-content details[open] > summary::before {
+  content: "▾";
+}
+
 body .main-article details > summary:focus-visible,
 body .lesson-content details > summary:focus-visible {
   outline: 3px solid var(--course-focus);
