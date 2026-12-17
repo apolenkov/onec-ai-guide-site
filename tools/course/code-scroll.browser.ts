@@ -1,8 +1,10 @@
-// Adds a visible scroll hint above code blocks that are wider than their box on narrow screens.
+// Adds a visible scroll hint above code blocks and tables wider than their box on narrow screens.
 const HINT_CLASS = "code-scroll-hint";
-const HINT_TEXT = "Код можно сдвинуть вбок";
 const NARROW_QUERY = "(max-width: 700px)";
-const BLOCKS_SELECTOR = "pre, .terminal";
+const HINTS = [
+  ["pre, .terminal", "Код можно сдвинуть вбок"],
+  [".table-wrap", "Таблицу можно сдвинуть вбок"],
+] as const;
 
 function hintBefore(block: HTMLElement): Element | null {
   const previous = block.previousElementSibling;
@@ -10,7 +12,7 @@ function hintBefore(block: HTMLElement): Element | null {
   return previous.classList.contains(HINT_CLASS) ? previous : null;
 }
 
-function updateHint(block: HTMLElement, show: boolean): void {
+function updateHint(block: HTMLElement, text: string, show: boolean): void {
   const hint = hintBefore(block);
   if (!show) {
     if (hint !== null) hint.remove();
@@ -19,15 +21,17 @@ function updateHint(block: HTMLElement, show: boolean): void {
   if (hint !== null) return;
   const added = document.createElement("p");
   added.className = HINT_CLASS;
-  added.textContent = HINT_TEXT;
+  added.textContent = text;
   block.before(added);
 }
 
 function update(): void {
   const narrow = window.matchMedia(NARROW_QUERY).matches;
-  document.querySelectorAll<HTMLElement>(BLOCKS_SELECTOR).forEach((block) => {
-    const wider = block.scrollWidth > block.clientWidth + 1;
-    updateHint(block, narrow && wider);
+  HINTS.forEach(([selector, text]) => {
+    document.querySelectorAll<HTMLElement>(selector).forEach((block) => {
+      const wider = block.scrollWidth > block.clientWidth + 1;
+      updateHint(block, text, narrow && wider);
+    });
   });
 }
 

@@ -66,7 +66,11 @@ function scrollBlock(clientWidth: number, scrollWidth: number): ScrollBlock {
   };
 }
 
-function runCodeScroll(blocks: readonly ScrollBlock[], media: { matches: boolean }): () => void {
+function runCodeScroll(
+  blocks: readonly ScrollBlock[],
+  media: { matches: boolean },
+  tables: readonly ScrollBlock[] = [],
+): () => void {
   const source = readFileSync(
     join(import.meta.dirname, "../../../tools/course/code-scroll.browser.ts"),
     "utf8",
@@ -74,7 +78,7 @@ function runCodeScroll(blocks: readonly ScrollBlock[], media: { matches: boolean
   let listener: (() => void) | undefined;
   const document = {
     querySelectorAll: (selector: string): readonly ScrollBlock[] =>
-      selector === "pre, .terminal" ? blocks : [],
+      selector === ".table-wrap" ? tables : blocks,
     createElement: (): ScrollHint => scrollHint(),
   };
   const window = {
@@ -197,6 +201,14 @@ test("the shared code scroll script marks only wide code blocks on narrow screen
   wide.scrollWidth = 296;
   resize();
   assert.equal(wide.hint, null);
+});
+
+test("the shared scroll script names a wide table in its hint", () => {
+  const wide = scrollBlock(322, 480);
+  const fit = scrollBlock(322, 322);
+  runCodeScroll([], { matches: true }, [wide, fit]);
+  assert.equal(wide.hint?.textContent, "Таблицу можно сдвинуть вбок");
+  assert.equal(fit.hint, null);
 });
 
 test("the shared look scrolls code on one line and styles the visible hint", () => {

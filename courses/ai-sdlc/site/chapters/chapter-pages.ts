@@ -24,7 +24,6 @@ import {
   type LinkContext,
   rewriteChapterLinks,
 } from "./chapter-links.ts";
-import { chapterPlace, type StageMap } from "./stage-map.ts";
 
 /** A chapter page is split before its rendered markup grows past this many bytes. */
 const pageLimit = 12_000;
@@ -84,7 +83,6 @@ export interface ChapterNavigation {
 
 export interface ChapterNavigationOptions {
   includeNext?: boolean;
-  stageMap?: StageMap;
 }
 
 interface Neighbor {
@@ -143,8 +141,8 @@ export function chapterNavigation(
       ? `<a class="course-button course-button-quiet" href="${index}#map">← Карта курса</a>`
       : neighborLink(output, previous);
   const next = (options.includeNext ?? true) ? nextStepLink(source, output) : "";
-  const [, chapterOutput] = chapterOf(source);
-  const place = chapterPlace(chapterOutput, topicTitle, options.stageMap);
+  // The badge counts chapters in the reading order, the same order the next links follow.
+  const place = `Глава ${String(chapterOrder.indexOf(source) + 1)} из ${String(chapterOrder.length)}`;
 
   return {
     home,
@@ -349,7 +347,6 @@ export function paginateChapter(chapter: ChapterText, limit = pageLimit): Editio
 interface ChapterRender {
   edition: Edition;
   links: Pick<LinkContext, "chapterAnchors" | "outputForSource">;
-  stageMap: StageMap;
   /** The introduction with its links rewritten. */
   introTokens: Token[];
   /** The title of every page: its first heading, or the title of the chapter. */
@@ -437,7 +434,6 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
   const output = at(edition.pageOutputs, index);
   const chapterLinks = chapterNavigation(source, output, {
     includeNext: index + 1 >= edition.pageOutputs.length,
-    stageMap: context.stageMap,
   });
   const html = renderChapterPage({
     title,
@@ -456,7 +452,6 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
 export interface RenderChapterOptions {
   chapterAnchors: Map<string, Map<string, Anchor>>;
   outputForSource: Map<string, string>;
-  stageMap: StageMap;
 }
 
 /** Rewrites the links of a chapter to the pages they land on and renders every page of it. */
@@ -469,7 +464,6 @@ export function renderChapter(edition: Edition, options: RenderChapterOptions): 
   const context: ChapterRender = {
     edition,
     links,
-    stageMap: options.stageMap,
     introTokens: rewriteChapterLinks(introTokens, { source, output, ...links }),
     titles: pageTitles(chunks, title),
     guideNav: teamGuide ? teamGuideNavigation(chunks, pageOutputs) : "",

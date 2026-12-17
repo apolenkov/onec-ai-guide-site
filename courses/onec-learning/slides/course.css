@@ -395,7 +395,6 @@ tr:last-child > td {
   table {
     width: 100%;
     min-width: 0;
-    table-layout: fixed;
     font-size: 0.75rem;
     line-height: 1.35;
   }
@@ -403,7 +402,7 @@ tr:last-child > td {
   th,
   td {
     padding: 6px 4px;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 
   th {

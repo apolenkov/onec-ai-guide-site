@@ -266,20 +266,25 @@ test("the map page shows the current place without a back arrow", async () => {
   assert.doesNotMatch(home.html, /← Карта курса/u);
 });
 
-test("chapter pages keep the hero and card layout and the map stage place", async () => {
+test("chapter pages keep the hero and card layout and their place in the course", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
   const chapter = page("docs/sdlc-research.html");
   assert.match(chapter, /<header class="chapter-hero course-hero">/u);
   assert.match(chapter, /<div class="chapter-context"><p>Этапы и платформы<\/p><\/div>/u);
-  assert.match(chapter, /<span class="course-step">Этап 6 из 7<\/span>/u);
+  assert.match(chapter, /<span class="course-step">Глава 1 из 18<\/span>/u);
   assert.match(chapter, /<article class="main-article course-card">/u);
-  assert.match(page("docs/evidence.html"), /<span class="course-step">Этап 4 из 7<\/span>/u);
-  assert.match(
-    page("docs/decision.html"),
-    /<span class="course-step">Тема · Выбор решения<\/span>/u,
-  );
-  assert.match(page("docs/tools.html"), /<span class="course-step">Тема · Выбор решения<\/span>/u);
+  assert.match(page("docs/evidence.html"), /<span class="course-step">Глава 3 из 18<\/span>/u);
+  assert.match(page("docs/decision.html"), /<span class="course-step">Глава 5 из 18<\/span>/u);
+  assert.match(page("docs/tools.html"), /<span class="course-step">Глава 6 из 18<\/span>/u);
+});
+
+test("narrow tables keep whole words and scroll inside their box", async () => {
+  const css = await fs.readFile(path.join(import.meta.dirname, "styles", "site.css"), "utf8");
+  assert.match(css, /\.table-wrap\s*\{[^}]*overflow-x:\s*auto/u);
+  const narrow = css.slice(css.indexOf("@media (max-width: 700px)"));
+  assert.match(narrow, /\.compact-table td\s*\{[^}]*overflow-wrap:\s*normal/u);
+  assert.doesNotMatch(narrow, /table-layout:\s*fixed/u);
 });
 
 test("practice tabs have no underline, keep the green active state and visible focus", async () => {

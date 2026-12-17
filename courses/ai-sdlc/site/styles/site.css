@@ -236,7 +236,6 @@ body.chapter .course-footer {
   body.chapter article .compact-table table {
     width: 100%;
     min-width: 0;
-    table-layout: fixed;
     font-size: 0.75rem;
     line-height: 1.4;
   }
@@ -246,6 +245,10 @@ body.chapter .course-footer {
   body.chapter article .compact-table th,
   body.chapter article .compact-table td {
     padding: 6px 4px;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+  }
+
+  body.chapter article td a {
+    overflow-wrap: normal;
   }
 }
