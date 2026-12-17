@@ -518,7 +518,7 @@ body .lesson-content details + h4 {
   }
 
   .course-hero h1 {
-    font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+    font-size: clamp(1.4rem, 6vw, 2.1rem);
   }
 
   .course-card {
@@ -545,11 +545,6 @@ body .lesson-content details + h4 {
   .course-step,
   .course-name {
     font-size: 12px;
-  }
-
-  .course-back,
-  .course-step {
-    padding: 6px;
   }
 
   .course-topbar:has(.course-step) {
