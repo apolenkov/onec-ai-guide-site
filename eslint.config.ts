@@ -170,6 +170,22 @@ export default defineConfig(
     },
   },
   {
+    files: TEST_FILES,
+    rules: {
+      "sonarjs/no-exclusive-tests": "error",
+      "sonarjs/no-skipped-tests": "error",
+      "sonarjs/no-duplicate-test-title": "error",
+      "sonarjs/no-empty-test-title": "error",
+      "sonarjs/no-trivial-assertions": "error",
+      "sonarjs/inverted-assertion-arguments": "error",
+      "sonarjs/no-incomplete-assertions": "error",
+      "sonarjs/assertions-in-test-cases": "error",
+      "sonarjs/async-test-assertions": "error",
+      "sonarjs/no-incompatible-assertion-types": "error",
+      "sonarjs/hooks-before-test-cases": "error",
+    },
+  },
+  {
     files: CONFIG_FILES,
     // Configuration loaders require a default export; color literals still need names.
     rules: { "no-restricted-syntax": ["error", namedColor] },

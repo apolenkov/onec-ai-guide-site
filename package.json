@@ -12,7 +12,7 @@
     "restore:pdf": "node scripts/restore-pdf.ts",
     "pretest:unit": "npm run restore:pdf",
     "precheck:downloads": "npm run restore:pdf",
-    "test:unit": "node --test 'tests/unit/*.test.ts'",
+    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=\"scripts/**/*.ts\" --test-coverage-include-all --test-coverage-lines=73 'tests/unit/*.test.ts'",
     "check:links": "node scripts/check-links.ts",
     "check:downloads": "node scripts/check-downloads.ts",
     "test:e2e": "playwright test",
