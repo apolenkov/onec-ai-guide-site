@@ -1,7 +1,7 @@
 // The three pages of the site that are not chapters: the landing page, the journey map and the practice page.
 // No files, no network.
 
-import { chapterMapId, chapterOf, topics } from "./build-config.ts";
+import { chapterMapId, chapterOf, optionalTrack, topics } from "./build-config.ts";
 import { markdown, type Page } from "./chapters/chapter-pages.ts";
 
 /** The texts the three pages are made of. */
@@ -18,20 +18,28 @@ export interface LandingSources {
 
 const pageBytes = 20_000;
 
-/** The library of chapters by topic, inserted into the course map on the home page. */
+/** The library of chapters by topic and the optional track, inserted into the course map on the home page. */
 export function libraryHtml(): string {
-  return topics
-    .map(({ id, title, sources }) => {
-      const chapterLinks = sources.map((source) => {
-        const [, output, label] = chapterOf(source);
-        return `<li><a id="${chapterMapId(source)}" href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
-      });
-      return `<section id="library-${id}" aria-labelledby="library-${id}-title">
+  const mandatory = topics.map(({ id, title, sources }) => {
+    const chapterLinks = sources.map((source) => {
+      const [, output, label] = chapterOf(source);
+      return `<li><a id="${chapterMapId(source)}" href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
+    });
+    return `<section id="library-${id}" aria-labelledby="library-${id}-title">
         <h3 id="library-${id}-title">${markdown.utils.escapeHtml(title)}</h3>
         <ul>${chapterLinks.join("")}</ul>
       </section>`;
-    })
-    .join("\n      ");
+  });
+  const optionalLinks = optionalTrack.sources.map((source) => {
+    const [, output, label] = chapterOf(source);
+    return `<li><a id="${chapterMapId(source)}" href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
+  });
+  const optional = `<section id="library-${optionalTrack.id}" aria-labelledby="library-${optionalTrack.id}-title">
+        <h3 id="library-${optionalTrack.id}-title">${markdown.utils.escapeHtml(optionalTrack.title)}</h3>
+        <p>${markdown.utils.escapeHtml(optionalTrack.note)}</p>
+        <ul>${optionalLinks.join("")}</ul>
+      </section>`;
+  return [...mandatory, optional].join("\n      ");
 }
 
 /** What a page is filled with: `parts` go in place of the `<!-- <prefix>:<name> -->` marks of the template. */

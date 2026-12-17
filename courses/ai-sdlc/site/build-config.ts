@@ -34,6 +34,8 @@ export interface TemplatePage {
 const SPLIT_CHAPTER = "docs/ai-dlc.md";
 const SDLC_RESEARCH = "docs/sdlc-research/sdlc-research.md";
 const DECISION = "docs/decision/decision.md";
+const EVIDENCE = "docs/evidence/evidence.md";
+const LEARNING = "docs/learning/learning.md";
 
 export const chapters: Chapter[] = [
   [SDLC_RESEARCH, "docs/sdlc-research.html", "Практики по этапам разработки"],
@@ -49,12 +51,12 @@ export const chapters: Chapter[] = [
     "Как устроена работа команды",
   ],
   ["docs/team/team.md", "docs/team-patterns.html", "Как организовать разработку 1С с ИИ"],
-  ["docs/evidence/evidence.md", "docs/evidence.html", "Разработка и бенчмарки"],
+  [EVIDENCE, "docs/evidence.html", "Разработка и бенчмарки"],
   ["docs/business-cases/business-cases.md", "docs/business-cases.html", "Бизнес-процессы"],
   ["docs/tools/tools.md", "docs/tools.html", "Инструменты"],
   ["docs/pilot/pilot.md", "docs/pilot.html", "Порядок разработки доработок 1С"],
   ["docs/metrics/metrics.md", "docs/measurement.html", "Измерение результата"],
-  ["docs/learning/learning.md", "docs/learning.html", "Обучение"],
+  [LEARNING, "docs/learning.html", "Обучение"],
   [SPLIT_CHAPTER, "docs/ai-dlc.html", "Переход на AWS AI-DLC"],
   ["docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html", "AI-DLC по первоисточникам"],
   ["docs/ai-dlc/02-onec.md", "docs/ai-dlc/02-onec.html", "AI-DLC в команде 1С"],
@@ -96,30 +98,51 @@ export const topics: Topic[] = [
       "docs/pilot/pilot.md",
       "docs/metrics/metrics.md",
       "docs/learning/learning.md",
-      SPLIT_CHAPTER,
       "docs/templates/task.md",
-    ],
-    // Parts of a split chapter: reachable from its first page, not listed in the library.
-    parts: [
-      {
-        chapter: SPLIT_CHAPTER,
-        sources: [
-          "docs/ai-dlc/01-method.md",
-          "docs/ai-dlc/02-onec.md",
-          "docs/ai-dlc/03-transition.md",
-          "docs/ai-dlc/04-background.md",
-          "docs/ai-dlc/05-sources.md",
-        ],
-      },
     ],
   },
 ];
+
+/** The optional track: the full AI-DLC chapters stay published, but outside the mandatory route. */
+export interface OptionalTrack {
+  id: string;
+  title: string;
+  note: string;
+  sources: string[];
+}
+
+export const optionalTrack: OptionalTrack = {
+  id: "ai-dlc",
+  title: "AI-DLC по желанию",
+  note: "Полный разбор AWS AI-DLC для тех, кто планирует переход. В обязательном маршруте остается короткий вход в главе «Обучение».",
+  sources: [
+    SPLIT_CHAPTER,
+    "docs/ai-dlc/01-method.md",
+    "docs/ai-dlc/02-onec.md",
+    "docs/ai-dlc/03-transition.md",
+    "docs/ai-dlc/04-background.md",
+    "docs/ai-dlc/05-sources.md",
+  ],
+};
 
 export function topicHasSource(topic: Topic, source: string): boolean {
   return (
     topic.sources.includes(source) ||
     (topic.parts ?? []).some((group) => group.sources.includes(source))
   );
+}
+
+export interface RouteGroup {
+  id: string;
+  title: string;
+  sources: string[];
+}
+
+/** The mandatory topic or optional track a published chapter belongs to. */
+export function routeGroupOf(source: string): RouteGroup | undefined {
+  const topic = topics.find((group) => topicHasSource(group, source));
+  if (topic) return topic;
+  return optionalTrack.sources.includes(source) ? optionalTrack : undefined;
 }
 
 function topicChapterOrder(topic: Topic): string[] {
@@ -138,12 +161,14 @@ function topicChapterOrder(topic: Topic): string[] {
   ]);
 }
 
-/** Builds the reading order and rejects missing, extra or duplicated chapters and parts. */
+/** Builds the mandatory reading order and rejects missing, extra or duplicated chapters and parts. */
 export function buildChapterOrder(
   topicList: readonly Topic[],
   chapterList: readonly Chapter[],
+  optionalSources: readonly string[] = [],
 ): readonly string[] {
-  const order = topicList.flatMap(topicChapterOrder);
+  const mandatory = topicList.flatMap(topicChapterOrder);
+  const order = [...mandatory, ...optionalSources];
   const duplicates = [...new Set(order.filter((source, index) => order.indexOf(source) !== index))];
   if (duplicates.length > 0) {
     throw new Error(`Chapter appears in chapterOrder more than once: ${duplicates.join(", ")}`);
@@ -157,11 +182,18 @@ export function buildChapterOrder(
   if (extra.length > 0) {
     throw new Error(`chapterOrder names unpublished chapters: ${extra.join(", ")}`);
   }
-  return order;
+  return mandatory;
 }
 
-/** The reading order of chapters, including the parts of split chapters. */
-export const chapterOrder: readonly string[] = buildChapterOrder(topics, chapters);
+/** The reading order of the mandatory route, including the parts of split chapters. */
+export const chapterOrder: readonly string[] = buildChapterOrder(
+  topics,
+  chapters,
+  optionalTrack.sources,
+);
+
+/** The reading order of the optional AI-DLC track. */
+export const optionalChapterOrder: readonly string[] = optionalTrack.sources;
 
 /** Anchor of a chapter's entry on the course map, also used from continuation pages. */
 export function chapterMapId(source: string): string {
@@ -214,6 +246,50 @@ export const templatePages: readonly TemplatePage[] = [
     section: "задание-лист-выбора",
     next: { output: "docs/tools.html", title: "Инструменты" },
   },
+  {
+    source: "docs/templates/case-card.md",
+    output: "templates/case-card.html",
+    title: "Карточка кейса",
+    kind: "template",
+    chapter: EVIDENCE,
+    section: "задание-карточка-кейса",
+    download: "templates/case-card.md",
+    next: {
+      output: "templates/case-card-example.html",
+      title: "Карточка кейса: заполненный образец",
+    },
+  },
+  {
+    source: "docs/templates/case-card-example.md",
+    output: "templates/case-card-example.html",
+    title: "Карточка кейса: заполненный образец",
+    kind: "example",
+    chapter: EVIDENCE,
+    section: "задание-карточка-кейса",
+    next: { output: "docs/business-cases.html", title: "Бизнес-процессы" },
+  },
+  {
+    source: "docs/templates/training-plan.md",
+    output: "templates/training-plan.html",
+    title: "План первого прохода",
+    kind: "template",
+    chapter: LEARNING,
+    section: "задание-план-первого-прохода",
+    download: "templates/training-plan.md",
+    next: {
+      output: "templates/training-plan-example.html",
+      title: "План первого прохода: заполненный образец",
+    },
+  },
+  {
+    source: "docs/templates/training-plan-example.md",
+    output: "templates/training-plan-example.html",
+    title: "План первого прохода: заполненный образец",
+    kind: "example",
+    chapter: LEARNING,
+    section: "задание-план-первого-прохода",
+    next: { output: "templates/task.html", title: "Карточка задачи" },
+  },
 ];
 
 const exportPrefix = "site/.exports/";
@@ -224,6 +300,8 @@ export const copiedFiles: [source: string, output: string][] = [
   ["docs/templates/pilot.csv", "templates/pilot.csv"],
   ["docs/templates/stage-map.md", "templates/stage-map.md"],
   ["docs/templates/choice-sheet.md", "templates/choice-sheet.md"],
+  ["docs/templates/case-card.md", "templates/case-card.md"],
+  ["docs/templates/training-plan.md", "templates/training-plan.md"],
   ...exportsList.map(({ name }): [string, string] => [`${exportPrefix}${name}`, name]),
   ["slides/training/briefing.html", "training/briefing.html"],
   ["slides/training/briefing.css", "training/briefing.css"],

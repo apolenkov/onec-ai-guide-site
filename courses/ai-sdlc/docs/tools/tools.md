@@ -16,7 +16,7 @@
 
 MCP (Model Context Protocol) позволяет помощнику обращаться к внешним инструментам. Лицензия определяет условия кода. Проверьте условия модели, права агента и MCP-инструментов, сетевой маршрут и передаваемые данные; название плагина не определяет маршрут. Корпоративные договоры и доступ не проверялись.
 
-Пакет правил AWS AI-DLC версии v2.11.5 поставляет настройки для Claude Code, Codex CLI, Cursor, GitHub Copilot, opencode и Kiro. EDT и 1С:Напарник в этом перечне отсутствуют, «Астра ИИ Код» в нем тоже нет. [Совместимые агенты AWS](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.11.5/README.md), [AI-DLC в команде 1С](../ai-dlc.md).
+Пакет правил AWS AI-DLC версии v2.12.0 поставляет настройки для Claude Code, Codex CLI, Cursor, GitHub Copilot, opencode и Kiro. EDT и 1С:Напарник в этом перечне отсутствуют, «Астра ИИ Код» в нем тоже нет. [Совместимые агенты AWS](https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/README.md), [AI-DLC в команде 1С](../ai-dlc.md).
 
 На 17.12.2026 в [официальном списке стран Anthropic](https://www.anthropic.com/supported-countries) России нет: Claude Code в России не поддерживается. [Supported Regions Policy, ред. 12.11.2026](https://www.anthropic.com/supported-countries) ограничивает также использование юрлицами, зарегистрированными или контролируемыми из России, где бы ни находились их сотрудники. Для Cursor [публикация на Хабре от 05.09.2026](https://habr.com/ru/articles/1078814/) сообщает об отключении с 04.09.2026 без официального объявления; считайте это ограничение непроверенным по первоисточнику. Доступность Codex CLI (OpenAI), GitHub Copilot и Kiro в России отдельно не проверялась — проверьте условия провайдера до выбора.
 

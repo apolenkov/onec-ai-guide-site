@@ -9,7 +9,13 @@ import { test } from "node:test";
 import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
-import { chapterOf, chapterOrder, topics } from "./build-config.ts";
+import {
+  chapterOf,
+  chapterOrder,
+  optionalChapterOrder,
+  optionalTrack,
+  topics,
+} from "./build-config.ts";
 
 type PageOf = (output: string) => string;
 
@@ -49,8 +55,8 @@ function checkTariffTable(page: PageOf): void {
 function checkChapterLinks(page: PageOf): void {
   const decisionLast = page("docs/decision-03.html");
   assert.match(decisionLast, /href="pilot-02\.html#учебный-пример" data-stage-link/u);
-  assert.match(decisionLast, /href="evidence-02\.html#magnit" data-stage-link/u);
-  assert.match(page("docs/evidence-02.html"), /id="magnit"/u);
+  assert.match(decisionLast, /href="evidence-04\.html#magnit" data-stage-link/u);
+  assert.match(page("docs/evidence-04.html"), /id="magnit"/u);
   const pilotMore = page("docs/pilot-02.html");
   assert.match(pilotMore, /id="учебный-пример"/u);
   assert.match(pilotMore, /href="operating-model-02\.html#допуск-выпуск-и-откат" data-stage-link/u);
@@ -112,6 +118,10 @@ test("the course map has exactly one transition to every chapter of the library"
       const [, output] = chapterOf(source);
       assert.equal(counts.get(output), 1, output);
     }
+  }
+  for (const source of optionalTrack.sources) {
+    const [, output] = chapterOf(source);
+    assert.equal(counts.get(output), 1, output);
   }
 });
 
@@ -270,13 +280,60 @@ test("chapter pages keep the hero and card layout and their place in the course"
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
   const chapter = page("docs/sdlc-research.html");
+  const total = String(chapterOrder.length);
   assert.match(chapter, /<header class="chapter-hero course-hero">/u);
   assert.match(chapter, /<div class="chapter-context"><p>Этапы и платформы<\/p><\/div>/u);
-  assert.match(chapter, /<span class="course-step">Глава 1 из 18<\/span>/u);
+  assert.ok(chapter.includes(`<span class="course-step">Глава 1 из ${total}</span>`));
   assert.match(chapter, /<article class="main-article course-card">/u);
-  assert.match(page("docs/evidence.html"), /<span class="course-step">Глава 3 из 18<\/span>/u);
-  assert.match(page("docs/decision.html"), /<span class="course-step">Глава 5 из 18<\/span>/u);
-  assert.match(page("docs/tools.html"), /<span class="course-step">Глава 6 из 18<\/span>/u);
+  const place = (source: string): string =>
+    `Глава ${String(chapterOrder.indexOf(source) + 1)} из ${total}`;
+  assert.ok(
+    page("docs/evidence.html").includes(
+      `<span class="course-step">${place("docs/evidence/evidence.md")}</span>`,
+    ),
+  );
+  assert.ok(
+    page("docs/decision.html").includes(
+      `<span class="course-step">${place("docs/decision/decision.md")}</span>`,
+    ),
+  );
+  assert.ok(
+    page("docs/tools.html").includes(
+      `<span class="course-step">${place("docs/tools/tools.md")}</span>`,
+    ),
+  );
+});
+
+test("chapter badges come from the mandatory and optional route data", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
+  for (const source of chapterOrder) {
+    const [, output] = chapterOf(source);
+    const badge = `Глава ${String(chapterOrder.indexOf(source) + 1)} из ${String(chapterOrder.length)}`;
+    assert.ok(page(output).includes(`<span class="course-step">${badge}</span>`), output);
+  }
+  for (const source of optionalChapterOrder) {
+    const [, output] = chapterOf(source);
+    const badge = `По желанию · глава ${String(optionalChapterOrder.indexOf(source) + 1)} из ${String(optionalChapterOrder.length)}`;
+    assert.ok(page(output).includes(`<span class="course-step">${badge}</span>`), output);
+  }
+});
+
+test("the mandatory learning entry links to the optional AI-DLC track, whose chapters stay available", async () => {
+  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
+  const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
+  const learning = page("docs/learning.html");
+  assert.match(learning, /href="ai-dlc\.html"[^>]*>«Переход команды 1С на AWS AI-DLC»/u);
+  assert.match(learning, /AI-DLC[^<]*по желанию/u);
+  const home = page("index.html");
+  assert.match(home, /<section id="library-ai-dlc" aria-labelledby="library-ai-dlc-title">/u);
+  assert.ok(home.includes('href="docs/ai-dlc.html"'));
+  assert.ok(home.includes('href="docs/ai-dlc/05-sources.html"'));
+  for (const { output } of optionalChapterOrder.map((source) => ({
+    output: chapterOf(source)[1],
+  }))) {
+    assert.ok(page(output).includes('<span class="course-step">По желанию · глава '), output);
+  }
 });
 
 test("narrow tables keep whole words and scroll inside their box", async () => {
@@ -285,6 +342,19 @@ test("narrow tables keep whole words and scroll inside their box", async () => {
   const narrow = css.slice(css.indexOf("@media (max-width: 700px)"));
   assert.match(narrow, /\.compact-table td\s*\{[^}]*overflow-wrap:\s*normal/u);
   assert.doesNotMatch(narrow, /table-layout:\s*fixed/u);
+});
+
+test("the briefing narrow tables keep whole words and scroll inside the table box", async () => {
+  const css = await fs.readFile(
+    path.join(import.meta.dirname, "../slides/training/briefing.css"),
+    "utf8",
+  );
+  assert.match(css, /th,\s*td\s*\{[^}]*overflow-wrap:\s*normal/su);
+  assert.match(css, /th,\s*td\s*\{[^}]*hyphens:\s*manual/su);
+  assert.doesNotMatch(css, /table-layout:\s*fixed/u);
+  const narrow = css.slice(css.indexOf("@media (max-width: 620px)"));
+  assert.match(narrow, /table\s*\{[^}]*display:\s*block/u);
+  assert.match(narrow, /table\s*\{[^}]*overflow-x:\s*auto/u);
 });
 
 test("practice tabs have no underline, keep the green active state and visible focus", async () => {

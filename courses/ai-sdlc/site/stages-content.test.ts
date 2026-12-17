@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { buildPages } from "./build.ts";
 import { chapterOf, copiedFiles, templatePages } from "./build-config.ts";
 import type { Page } from "./chapters/chapter-pages.ts";
+import { sectionOf, tableRows } from "./stages/stage-text.ts";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
 
@@ -16,6 +17,11 @@ interface StageContent {
   templateFile: string;
   exampleFile: string;
   taskWords: readonly string[];
+  exampleLink: string;
+  distinct?: {
+    taskCase: string;
+    sampleCase: string;
+  };
 }
 
 const stages: readonly StageContent[] = [
@@ -25,6 +31,7 @@ const stages: readonly StageContent[] = [
     templateFile: "stage-map.md",
     exampleFile: "stage-map-example.md",
     taskWords: ["свою заявку", "учебный заказ без адреса", "30-45 минут"],
+    exampleLink: "../pilot/pilot.md#учебный-пример",
   },
   {
     source: "docs/decision/decision.md",
@@ -32,38 +39,31 @@ const stages: readonly StageContent[] = [
     templateFile: "choice-sheet.md",
     exampleFile: "choice-sheet-example.md",
     taskWords: ["свою заявку", "учебный заказ без адреса", "30-45 минут"],
+    exampleLink: "../pilot/pilot.md#учебный-пример",
+  },
+  {
+    source: "docs/evidence/evidence.md",
+    resultFile: "case-card.md",
+    templateFile: "case-card.md",
+    exampleFile: "case-card-example.md",
+    taskWords: ["свой", "сторонний прогон PRISM", "30–45 минут", "годится ли нам и почему"],
+    exampleLink: "#разработка-с-агентами-dns",
+    distinct: { taskCase: "сторонний прогон PRISM", sampleCase: "12 задач" },
+  },
+  {
+    source: "docs/learning/learning.md",
+    resultFile: "training-plan.md",
+    templateFile: "training-plan.md",
+    exampleFile: "training-plan-example.md",
+    taskWords: ["свою небольшую задачу", "учебный заказ без адреса", "30–45 минут", "T1–T5"],
+    exampleLink: "../pilot/pilot.md#учебный-пример",
   },
 ];
 
 const fiveParts = ["Цель", "Пример", "Задание", "Проверьте себя", "Результат ученика"];
 
-function sectionOf(text: string, prefix: string): string {
-  const lines = text.split("\n");
-  const start = lines.findIndex((line) => line.startsWith(`## ${prefix}`));
-  assert.ok(start >= 0, `нет раздела "${prefix}"`);
-  const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
-  return lines
-    .slice(start + 1, end < 0 ? undefined : end)
-    .join("\n")
-    .trim();
-}
-
 function markdownLinkExists(text: string, relative: string): boolean {
   return text.includes(`](${relative})`);
-}
-
-function tableCells(line: string): string[] {
-  return line
-    .slice(1, -1)
-    .split("|")
-    .map((cell) => cell.trim());
-}
-
-function tableRows(text: string): string[][] {
-  return text
-    .split("\n")
-    .filter((line) => line.startsWith("|") && !/^\|[\s:-]+\|/u.test(line))
-    .map(tableCells);
 }
 
 function assertFiveParts(stage: StageContent, text: string): void {
@@ -79,8 +79,8 @@ function assertFiveParts(stage: StageContent, text: string): void {
     .filter(Boolean);
   assert.ok(sentences.length >= 1 && sentences.length <= 2, `${stage.source}: цель не 1-2 фразы`);
   assert.ok(
-    markdownLinkExists(parts.get("Пример") ?? "", "../pilot/pilot.md#учебный-пример"),
-    `${stage.source}: пример не ссылается на канон`,
+    markdownLinkExists(parts.get("Пример") ?? "", stage.exampleLink),
+    `${stage.source}: пример не ссылается на источник`,
   );
   const task = parts.get("Задание") ?? "";
   stage.taskWords.forEach((word) => {

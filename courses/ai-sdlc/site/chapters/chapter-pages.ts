@@ -8,9 +8,9 @@ import {
   chapterMapId,
   chapterOf,
   chapterOrder,
-  type Topic,
-  topicHasSource,
-  topics,
+  optionalChapterOrder,
+  type RouteGroup,
+  routeGroupOf,
 } from "../build-config.ts";
 import { at } from "../checked.ts";
 import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
@@ -94,14 +94,24 @@ function relativeTo(output: string, target: string): string {
   return path.posix.relative(path.posix.dirname(output), target) || path.posix.basename(target);
 }
 
-function chapterIndex(source: string): number {
-  const index = chapterOrder.indexOf(source);
-  if (index < 0) throw new Error(`No reading order is assigned to ${source}`);
-  return index;
+interface ChapterRoute {
+  order: readonly string[];
+  index: number;
+  optional: boolean;
+}
+
+function routeOf(source: string): ChapterRoute {
+  const mandatoryIndex = chapterOrder.indexOf(source);
+  if (mandatoryIndex >= 0) return { order: chapterOrder, index: mandatoryIndex, optional: false };
+  const optionalIndex = optionalChapterOrder.indexOf(source);
+  if (optionalIndex >= 0)
+    return { order: optionalChapterOrder, index: optionalIndex, optional: true };
+  throw new Error(`No reading order is assigned to ${source}`);
 }
 
 function neighborAt(source: string, offset: number, direction: string): Neighbor | undefined {
-  const neighbor = chapterOrder[chapterIndex(source) + offset];
+  const route = routeOf(source);
+  const neighbor = route.order[route.index + offset];
   return neighbor === undefined ? undefined : { source: neighbor, direction };
 }
 
@@ -118,10 +128,16 @@ function nextStepLink(source: string, output: string): string {
   return `<a class="course-button" href="${relativeTo(output, "practice.html")}" data-next-step><span>Далее</span> Практика: как применять ИИ в разработке 1С →</a>`;
 }
 
-function topicOf(source: string): Topic {
-  const topic = topics.find((group) => topicHasSource(group, source));
-  if (!topic) throw new Error(`No topic is assigned to ${source}`);
-  return topic;
+function routeGroup(source: string): RouteGroup {
+  const group = routeGroupOf(source);
+  if (!group) throw new Error(`No topic is assigned to ${source}`);
+  return group;
+}
+
+function chapterPlace(route: ChapterRoute): string {
+  // The badge counts chapters in the reading order of the route, the same order the next links follow.
+  const badge = `${String(route.index + 1)} из ${String(route.order.length)}`;
+  return route.optional ? `По желанию · глава ${badge}` : `Глава ${badge}`;
 }
 
 export function chapterNavigation(
@@ -130,9 +146,10 @@ export function chapterNavigation(
   options: ChapterNavigationOptions = {},
 ): ChapterNavigation {
   const index = relativeTo(output, "index.html");
-  const topic = topicOf(source);
-  const topicTitle = markdown.utils.escapeHtml(topic.title);
-  const entry = topic.sources.includes(source) ? chapterMapId(source) : `library-${topic.id}`;
+  const group = routeGroup(source);
+  const route = routeOf(source);
+  const topicTitle = markdown.utils.escapeHtml(group.title);
+  const entry = group.sources.includes(source) ? chapterMapId(source) : `library-${group.id}`;
   const home = `${index}#${entry}`;
   const returnHref = relativeTo(output, "journey.html");
   const previous = neighborAt(source, -1, "Назад");
@@ -141,14 +158,12 @@ export function chapterNavigation(
       ? `<a class="course-button course-button-quiet" href="${index}#map">← Карта курса</a>`
       : neighborLink(output, previous);
   const next = (options.includeNext ?? true) ? nextStepLink(source, output) : "";
-  // The badge counts chapters in the reading order, the same order the next links follow.
-  const place = `Глава ${String(chapterOrder.indexOf(source) + 1)} из ${String(chapterOrder.length)}`;
 
   return {
     home,
     return: `<a class="course-back course-return-context" href="${returnHref}" data-return-link hidden>К месту чтения</a>`,
     context: `<p>${topicTitle}</p>`,
-    place,
+    place: chapterPlace(route),
     back,
     next,
   };

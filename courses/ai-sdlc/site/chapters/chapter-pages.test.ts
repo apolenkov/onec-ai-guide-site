@@ -3,7 +3,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildChapterOrder, chapterOrder, chapters, type Topic, topics } from "../build-config.ts";
+import {
+  buildChapterOrder,
+  chapterOf,
+  chapterOrder,
+  chapters,
+  optionalChapterOrder,
+  optionalTrack,
+  type Topic,
+  topics,
+} from "../build-config.ts";
 import { addHeadingIds } from "./chapter-links.ts";
 import {
   chapterNavigation,
@@ -105,7 +114,13 @@ test("a chapter becomes pages of at most the limit, named by their number", () =
 function checkChapterShell(html: string): void {
   assert.match(html, /<header class="chapter-hero course-hero">/u);
   assert.match(html, /<div class="chapter-context"><p>Выбор решения<\/p><\/div>/u);
-  assert.match(html, /<span class="course-step">Глава 5 из 18<\/span>/u);
+  assert.match(
+    html,
+    new RegExp(
+      `<span class="course-step">Глава ${String(chapterOrder.indexOf("docs/decision/decision.md") + 1)} из ${String(chapterOrder.length)}<\\/span>`,
+      "u",
+    ),
+  );
   assert.match(html, /<article class="main-article course-card">/u);
 }
 
@@ -174,7 +189,7 @@ test("the first chapter has no previous link", () => {
   assert.match(first.next, /<span>Далее<\/span> Astra Developer Platform и 1С/u);
 });
 
-test("the header badge counts chapters in the reading order", () => {
+test("the header badge counts chapters in the reading order of each route", () => {
   const place = (source: string, output: string): string => chapterNavigation(source, output).place;
   const total = String(chapterOrder.length);
   assert.equal(
@@ -185,26 +200,26 @@ test("the header badge counts chapters in the reading order", () => {
     place("docs/templates/task.md", "templates/task.html"),
     `Глава ${total} из ${total}`,
   );
+  const optionalTotal = String(optionalChapterOrder.length);
+  assert.equal(
+    place("docs/ai-dlc.md", "docs/ai-dlc.html"),
+    `По желанию · глава 1 из ${optionalTotal}`,
+  );
+  assert.equal(
+    place("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html"),
+    `По желанию · глава ${optionalTotal} из ${optionalTotal}`,
+  );
 });
 
-test("the reading order walks chapter, parts, next chapter and practice in both directions", () => {
-  const chapter = chapterNavigation("docs/ai-dlc.md", "docs/ai-dlc.html");
-  assert.match(chapter.back, /<span>Назад<\/span> Обучение/u);
+test("the reading order walks chapter, next chapter and practice in both directions", () => {
+  const learning = chapterNavigation("docs/learning/learning.md", "docs/learning.html");
+  assert.match(learning.back, /<span>Назад<\/span>[^<]*Измерение результата/u);
   assert.match(
-    chapter.next,
-    /href="ai-dlc\/01-method\.html"[^>]*>.*<span>Далее<\/span>[^<]*по первоисточникам/u,
-  );
-  const part = chapterNavigation("docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html");
-  assert.match(part.back, /<span>Назад<\/span> Переход на AWS/u);
-  assert.match(part.next, /href="02-onec\.html"[^>]*>.*<span>Далее<\/span>[^<]*в команде 1С/u);
-  const lastPart = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
-  assert.match(lastPart.back, /<span>Назад<\/span>[^<]*фон и нерешенное/u);
-  assert.match(
-    lastPart.next,
-    /href="\.\.\/\.\.\/templates\/task\.html"[^>]*>.*<span>Далее<\/span> Карточка задачи/u,
+    learning.next,
+    /href="\.\.\/templates\/task\.html"[^>]*>.*<span>Далее<\/span> Карточка задачи/u,
   );
   const last = chapterNavigation("docs/templates/task.md", "templates/task.html");
-  assert.match(last.back, /<span>Назад<\/span>[^<]*источники/u);
+  assert.match(last.back, /<span>Назад<\/span>[^<]*Обучение/u);
   assert.match(last.next, /href="\.\.\/practice\.html" data-next-step>/u);
   assert.match(last.next, /<span>Далее<\/span> Практика/u);
   const lastOfTopic = chapterNavigation(
@@ -214,10 +229,34 @@ test("the reading order walks chapter, parts, next chapter and practice in both 
   assert.match(lastOfTopic.next, /<span>Далее<\/span> Разработка и бенчмарки/u);
 });
 
-test("chapterOrder keeps every published chapter once", () => {
-  assert.equal(chapterOrder.length, chapters.length);
-  assert.equal(new Set(chapterOrder).size, chapters.length);
-  assert.deepEqual([...chapterOrder].toSorted(), chapters.map(([source]) => source).toSorted());
+test("the optional AI-DLC track stays published and walks on its own", () => {
+  const first = chapterNavigation("docs/ai-dlc.md", "docs/ai-dlc.html");
+  assert.match(first.back, /href="\.\.\/index\.html#map"[^>]*>← Карта курса/u);
+  assert.match(
+    first.next,
+    /href="ai-dlc\/01-method\.html"[^>]*>.*<span>Далее<\/span>[^<]*по первоисточникам/u,
+  );
+  const part = chapterNavigation("docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html");
+  assert.match(part.back, /<span>Назад<\/span> Переход на AWS/u);
+  assert.match(part.next, /href="02-onec\.html"[^>]*>.*<span>Далее<\/span>[^<]*в команде 1С/u);
+  const lastPart = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
+  assert.match(lastPart.back, /<span>Назад<\/span>[^<]*фон и нерешенное/u);
+  assert.match(lastPart.next, /href="\.\.\/\.\.\/practice\.html" data-next-step>/u);
+  for (const source of optionalTrack.sources) {
+    assert.ok(!chapterOrder.includes(source), source);
+    const navigation = chapterNavigation(source, chapterOf(source)[1]);
+    assert.match(navigation.context, /AI-DLC по желанию/u);
+    assert.match(navigation.place, /^По желанию · глава /u);
+  }
+});
+
+test("chapterOrder keeps every published chapter once across both routes", () => {
+  const all = [...chapterOrder, ...optionalChapterOrder];
+  assert.equal(all.length, chapters.length);
+  assert.equal(new Set(all).size, chapters.length);
+  assert.deepEqual([...all].toSorted(), chapters.map(([source]) => source).toSorted());
+  assert.equal(optionalChapterOrder.length, optionalTrack.sources.length);
+  for (const source of optionalTrack.sources) assert.ok(!chapterOrder.includes(source), source);
 });
 
 test("chapterOrder rejects missing and extra chapters", () => {
@@ -226,14 +265,14 @@ test("chapterOrder rejects missing and extra chapters", () => {
     sources: topic.sources.filter((source) => source !== "docs/decision/decision.md"),
   }));
   assert.throws(
-    () => buildChapterOrder(withoutDecisionTopics, chapters),
+    () => buildChapterOrder(withoutDecisionTopics, chapters, optionalTrack.sources),
     /chapterOrder is missing chapters: docs\/decision\/decision\.md/u,
   );
   const withoutDecisionChapters = chapters.filter(
     ([source]) => source !== "docs/decision/decision.md",
   );
   assert.throws(
-    () => buildChapterOrder(topics, withoutDecisionChapters),
+    () => buildChapterOrder(topics, withoutDecisionChapters, optionalTrack.sources),
     /chapterOrder names unpublished chapters: docs\/decision\/decision\.md/u,
   );
 });
@@ -245,7 +284,7 @@ test("chapterOrder rejects duplicate chapters and parts without a chapter", () =
     sources: ["docs/decision/decision.md"],
   };
   assert.throws(
-    () => buildChapterOrder([...topics, duplicate], chapters),
+    () => buildChapterOrder([...topics, duplicate], chapters, optionalTrack.sources),
     /Chapter appears in chapterOrder more than once: docs\/decision\/decision\.md/u,
   );
   const withUnknownParts: Topic = {
@@ -255,7 +294,7 @@ test("chapterOrder rejects duplicate chapters and parts without a chapter", () =
     parts: [{ chapter: "docs/missing.md", sources: ["docs/decision/extra.md"] }],
   };
   assert.throws(
-    () => buildChapterOrder([...topics, withUnknownParts], chapters),
+    () => buildChapterOrder([...topics, withUnknownParts], chapters, optionalTrack.sources),
     /Parts in topic bad-parts name chapters missing from sources: docs\/missing\.md/u,
   );
 });

@@ -59,7 +59,7 @@ prism: # сторонний прогон PRISM и прогон Инфостар�
   hiddenTests: 171
   infostartApiSolved: 26
   infostartApiScore: "8,62"
-iteal: # часы в месяц в одной компании, январь и август 2026
+iteal: # часы в месяц в одной компании, январь и август 2026; учет iTeal, статья 21.09.2026 https://iteal.ru/blog/ai-v-komande-1c/, без контрольной группы
   devStart: 491
   devEnd: 66
   analyticsStart: "766"
