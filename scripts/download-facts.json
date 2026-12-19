@@ -2,29 +2,36 @@
   "$comment": "Facts and business rules that each download must share with the HTML it was made from. Update the HTML, the download and this list together.",
   "editions": [
     {
-      "html": ["docs/decision.html", "docs/decision-02.html"],
-      "downloads": ["docs/decision.pdf", "docs/decision.docx"],
+      "html": [
+        "docs/decision.html",
+        "docs/decision-02.html",
+        "docs/decision-03.html",
+        "docs/decision-04.html"
+      ],
+      "downloads": ["docs/decision.pdf"],
       "facts": [
-        "Редакция от 4 декабря 2026",
-        "доступ без доплаты до 1 февраля 2027",
-        "бета-версии с 1 декабря 2026",
-        "Письмо 1С №35186 от 25 ноября 2026",
+        "Редакция от 17 декабря 2026 года.",
+        "без доплаты до 1 февраля 2027 года",
+        "бета с 1 декабря 2026 года",
+        "Письмо 1С №35186 от 25.11.2026, уточнено 15.12.2026",
         "Базовый 2 000 ₽ 18 000 ₽",
         "Проф 4 500 ₽ 40 500 ₽",
         "Корп 10 000 ₽ 90 000 ₽",
-        "тариф API оформляют на 1, 6 или 12 месяцев",
         "от 1 до 100 пользователей",
-        "5-часовой и недельный лимиты зависят от тарифа",
-        "Новость Инфостарта, 23.10.2026",
-        "Заказ без адреса проводится без подтверждения."
+        "оформляют на 1, 6 или 12 месяцев",
+        "5-часовые и недельные лимиты зависят от тарифа",
+        "заказ проводится без подтверждения"
       ]
     },
     {
-      "html": ["docs/operating-model.html", "docs/operating-model-02.html"],
-      "downloads": ["docs/operating-model.pdf", "docs/operating-model.docx"],
+      "html": [
+        "docs/operating-model.html",
+        "docs/operating-model-02.html",
+        "docs/operating-model-03.html"
+      ],
+      "downloads": ["docs/operating-model.pdf"],
       "facts": [
         "4 декабря 2026",
-        "23.10.2026",
         "Возврат версии кода и восстановление базы планируйте отдельно.",
         "Если такие документы есть, проверьте перенос или повторный ввод на отдельной восстановленной базе.",
         "После восстановления верните заказ и сверьте его состояние и движения.",
@@ -33,7 +40,7 @@
     },
     {
       "html": ["training/briefing.html"],
-      "downloads": ["training/briefing.pdf", "training/briefing.pptx"],
+      "downloads": ["training/briefing.pdf"],
       "facts": [
         "4 декабря 2026",
         "бюджет может снизиться на 25–75%",

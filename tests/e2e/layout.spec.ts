@@ -42,14 +42,16 @@ const VIEWPORTS = [
 ] as const;
 
 for (const viewport of VIEWPORTS) {
-  test(`landing routes are on the first screen at ${String(viewport.width)}×${String(viewport.height)}`, async ({
+  test(`the course start routes are on the first screen at ${String(viewport.width)}×${String(viewport.height)}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("index.html");
-    await expect(page.getByRole("link", { name: "Выбрать подход" })).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("link", { name: "Открыть карту работы" })).toBeInViewport({
+    await expect(page.getByRole("link", { name: "Начать с требований" })).toBeInViewport({
       ratio: 1,
     });
+    await expect(
+      page.getByRole("heading", { name: "От заявки до сопровождения" }),
+    ).toBeInViewport();
   });
 }

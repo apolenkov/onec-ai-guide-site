@@ -9,12 +9,13 @@
   </head>
   <body>
     <header class="deck-header">
-      <a href="../index.html">К обзору исследования</a>
-      <nav aria-label="Скачать презентацию">
+      <a href="../index.html#library-files">← К карте курса</a>
+      <nav aria-label="Следующий шаг и скачивание">
+        <a href="../practice.html">Следующий шаг: практика →</a>
         <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/briefing.pdf"
+          href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/briefing.pdf"
           >PDF</a
-        ><a href="briefing.pptx">PowerPoint</a>
+        >
       </nav>
     </header>
     <main class="deck" aria-label="Презентация для директора по разработке 1С">
@@ -47,7 +48,7 @@
           <li>
             <strong>Опрос в «Магните».</strong> Из 44 участников 13 указали нулевую экономию.
             Средняя самооценка около 2 ч в неделю.
-            <a href="../docs/evidence-02.html#magnit">Данные опроса и доклад</a>.
+            <a href="../docs/evidence-04.html#magnit">Данные опроса и доклад</a>.
           </li>
         </ul>
         <p class="note">
@@ -58,50 +59,42 @@
       <section class="slide" aria-labelledby="slide-3">
         <h2 id="slide-3">Команда согласует правило до правки кода</h2>
         <p>Жизненный цикл разработки (SDLC) охватывает путь от заявки до сопровождения.</p>
-        <div
-          class="table-wrap"
-          role="region"
-          aria-label="Таблица: этапы от требований до кода"
-          tabindex="0"
-        >
-          <table aria-label="Этапы от требований до кода">
-            <thead>
-              <tr>
-                <th scope="col">Этап</th>
-                <th scope="col">Что делает ИИ</th>
-                <th scope="col">Что решает человек</th>
-                <th scope="col">Инструмент</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">1. Требования</th>
-                <td>Предлагает вопросы и примеры.</td>
-                <td>Заказчик задает правило и принимает примеры.</td>
-                <td>Разрешенный помощник для текста.</td>
-              </tr>
-              <tr>
-                <th scope="row">2. Проектирование</th>
-                <td>Ищет место для проверки адреса.</td>
-                <td>Разработчик выбирает, где менять программу.</td>
-                <td>
-                  <a href="https://code.1c.ai/support/">1С:Напарник</a> в 1С:EDT, среде разработки
-                  1С.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">3. Код</th>
-                <td>Пишет черновик правки.</td>
-                <td>Разработчик сверяет его с правилами и сохраняет версию.</td>
-                <td>
-                  <a href="https://code.1c.ai/support/">1С:Напарник</a> пишет код.
-                  <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>
-                  проверяет BSL, встроенный язык 1С.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <table aria-label="Этапы от требований до кода">
+          <thead>
+            <tr>
+              <th scope="col">Этап</th>
+              <th scope="col">Что делает ИИ</th>
+              <th scope="col">Что решает человек</th>
+              <th scope="col">Инструмент</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1. Требования</th>
+              <td>Предлагает вопросы и примеры.</td>
+              <td>Заказчик задает правило и принимает примеры.</td>
+              <td>Разрешенный помощник для текста.</td>
+            </tr>
+            <tr>
+              <th scope="row">2. Проектирование</th>
+              <td>Ищет место для проверки адреса.</td>
+              <td>Разработчик выбирает, где менять программу.</td>
+              <td>
+                <a href="https://code.1c.ai/support/">1С:Напарник</a> в 1С:EDT, среде разработки 1С.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">3. Код</th>
+              <td>Пишет черновик правки.</td>
+              <td>Разработчик сверяет его с правилами и сохраняет версию.</td>
+              <td>
+                <a href="https://code.1c.ai/support/">1С:Напарник</a> пишет код.
+                <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>
+                проверяет BSL, встроенный язык 1С.
+              </td>
+            </tr>
+          </tbody>
+        </table>
         <p class="note">
           <a href="../journey.html#requirements">Карта этапов с примерами и источниками</a>
         </p>
@@ -109,62 +102,54 @@
 
       <section class="slide" aria-labelledby="slide-4">
         <h2 id="slide-4">Люди проверяют версию, выпускают ее и разбирают сбои</h2>
-        <div
-          class="table-wrap"
-          role="region"
-          aria-label="Таблица: этапы от проверки кода до сопровождения"
-          tabindex="0"
-        >
-          <table aria-label="Этапы от проверки кода до сопровождения">
-            <thead>
-              <tr>
-                <th scope="col">Этап</th>
-                <th scope="col">Что делает ИИ</th>
-                <th scope="col">Что решает человек</th>
-                <th scope="col">Инструмент</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">4. Ревью</th>
-                <td>Ищет расхождения с заявкой.</td>
-                <td>Коллега проверяет замечания и принимает правку.</td>
-                <td>
-                  Сравнение версий в
-                  <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a>.
-                  Анализ кода в
-                  <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a
-                  >.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">5. Тесты</th>
-                <td>Предлагает случаи для проверки.</td>
-                <td>Тестировщик проверяет их в тестовой базе.</td>
-                <td>
-                  <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> для правил,
-                  <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для
-                  действий пользователя.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">6. Поставка</th>
-                <td>Готовит описание обновления.</td>
-                <td>Ответственный сверяет версию, проверки и порядок восстановления.</td>
-                <td>
-                  <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> хранит версии
-                  кода и запускает проверки.
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">7. Сопровождение</th>
-                <td>Группирует обезличенные обращения.</td>
-                <td>Поддержка воспроизводит сбой и возвращает задачу в очередь.</td>
-                <td>Система учета обращений и разрешенный помощник.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <table aria-label="Этапы от проверки кода до сопровождения">
+          <thead>
+            <tr>
+              <th scope="col">Этап</th>
+              <th scope="col">Что делает ИИ</th>
+              <th scope="col">Что решает человек</th>
+              <th scope="col">Инструмент</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">4. Ревью</th>
+              <td>Ищет расхождения с заявкой.</td>
+              <td>Коллега проверяет замечания и принимает правку.</td>
+              <td>
+                Сравнение версий в
+                <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a>. Анализ
+                кода в
+                <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">5. Тесты</th>
+              <td>Предлагает случаи для проверки.</td>
+              <td>Тестировщик проверяет их в тестовой базе.</td>
+              <td>
+                <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> для правил,
+                <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для
+                действий пользователя.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">6. Поставка</th>
+              <td>Готовит описание обновления.</td>
+              <td>Ответственный сверяет версию, проверки и порядок восстановления.</td>
+              <td>
+                <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> хранит версии
+                кода и запускает проверки.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">7. Сопровождение</th>
+              <td>Группирует обезличенные обращения.</td>
+              <td>Поддержка воспроизводит сбой и возвращает задачу в очередь.</td>
+              <td>Система учета обращений и разрешенный помощник.</td>
+            </tr>
+          </tbody>
+        </table>
         <p class="note"><a href="../journey.html#review">Карта этапов с источниками</a></p>
       </section>
 
@@ -208,7 +193,7 @@
           </li>
         </ul>
         <p class="note">
-          <a href="../docs/decision.html#что-передает-1снапарник"
+          <a href="../docs/decision-02.html#что-передает-1снапарник"
             >Условия и ссылки на соглашение 1С</a
           >
         </p>

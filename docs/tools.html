@@ -5,36 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Инструменты · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-choice" data-return-link
-        >← К теме: Выбор решения</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-tools"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 6 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Выбор решения</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Выбор решения</p></div>
         <h1 id="каталог-инструментов-для-разработки-1с-с-ии">
           Каталог инструментов для разработки 1С с ИИ
         </h1>
         <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 3</summary>
+          <summary>Содержание главы · часть 1 из 2</summary>
           <nav aria-label="Части главы">
             <ol>
-              <li><a href="tools.html" data-stage-link aria-current="page">Как выбирать</a></li>
-              <li><a href="tools-02.html" data-stage-link>IDE и статические проверки</a></li>
-              <li>
-                <a href="tools-03.html" data-stage-link
-                  >Как применять инструменты в работе команды</a
-                >
-              </li>
+              <li><span aria-current="page">Как выбирать</span></li>
+              <li><a href="tools-02.html" data-stage-link>Официальный продукт 1С</a></li>
             </ol>
           </nav>
         </details>
+      </header>
 
+      <article class="main-article course-card">
         <p>
           Возможности описаны по материалам авторов и поставщиков. Для выбора проверьте
           совместимость инструмента со своей версией 1С.
@@ -54,45 +60,74 @@
                 <td>Уточнить требования и разбить работу</td>
                 <td>
                   Встроенные команды и навыки
-                  <a href="https://code.1c.ai/support/">1С:Напарника</a> в EDT, либо роли и навыки
-                  из <a href="https://github.com/comol/ai_rules_1c"><code>ai_rules_1c</code></a>
+                  <a href="https://code.1c.ai/support/">1С:Напарника</a> в EDT либо роли и навыки из
+                  <a
+                    href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/README.md"
+                    ><code>ai_rules_1c</code></a
+                  >
+                  (commit <code>f4dbf88</code>, 26.11.2026; для Claude Code, Codex, Cursor,
+                  OpenCode, DeepSeek Harness, Kimi, Qwen и других агентов; файла
+                  <code>LICENSE</code> нет, в README написано: «Никакой лицензии, берите и
+                  используйте как хотите» — стандартной лицензии для корпоративного репозитория нет)
                 </td>
-                <td>
-                  Заказчик подтверждает критерии приемки. Проверьте лицензию
-                  <code>ai_rules_1c</code> до копирования его файлов
-                </td>
+                <td>Заказчик подтверждает критерии приемки. Набор не запускали</td>
               </tr>
               <tr>
                 <td>Исследовать метаданные и API платформы</td>
-                <td>
-                  <a href="https://code.1c.ai/support/">1С:Напарник</a> в EDT или
-                  <a href="https://github.com/Regsorm/bsl-context"><code>bsl-context</code> MCP</a>
-                </td>
+                <td><a href="https://code.1c.ai/support/">1С:Напарник</a> в EDT</td>
                 <td>
                   Сверьте имя объекта, сигнатуру метода и версию платформы с метаданными и
-                  синтакс-помощником целевой базы
+                  синтакс-помощником целевой базы. Сервер не собирали и не подключали
+                </td>
+              </tr>
+              <tr>
+                <td>Проверить API платформы и код BSL</td>
+                <td>
+                  <a
+                    href="https://github.com/Regsorm/bsl-context/tree/ae7e07759d6c1eec6a75b261daa0af67e9298202"
+                    ><code>bsl-context</code> MCP</a
+                  >
+                  (MIT; commit <code>ae7e077</code>, 27.11.2026; Rust и локальная платформа, справка
+                  <code>shcntx_ru.hbk</code>; только справка платформы и текстовая проверка BSL, не
+                  метаданные конфигурации; 1С при этом не запускается;
+                  <code>platform_path</code> задают явно, в сетевом режиме проверьте
+                  <code>host</code>, <code>allowed_hosts</code> и whitelist инструментов
+                  (<code>[tools].enabled</code>))
+                </td>
+                <td>
+                  Сверьте имя объекта, сигнатуру метода и версию платформы с установленной версией
+                  1С. Сервер не собирали и не подключали
                 </td>
               </tr>
               <tr>
                 <td>Изменить код с учетом БСП</td>
                 <td>
-                  <a href="https://github.com/brake71/1c-ssl-skills/tree/v0.17/skills/bsp"
+                  <a
+                    href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/skills/bsp/SKILL.md"
                     >Skill по БСП</a
                   >
-                  для версии БСП 3.1.11; установщик для Codex, Claude Code и OpenCode опубликован в
-                  репозитории
+                  (навык по Библиотеке стандартных подсистем 1С) из
+                  <a
+                    href="https://github.com/brake71/1c-ssl-skills/tree/579d8a49d1a125ce3cb424ede8032118d798d8f3"
+                    ><code>1c-ssl-skills</code></a
+                  >
+                  версии v0.17 (MIT; commit <code>579d8a4</code>, 22.11.2026; для Codex, Claude Code
+                  и OpenCode; БСП 3.1.11, 24 справки и <code>bsp_api.py</code>)
                 </td>
                 <td>
-                  Сверьте сигнатуры с XML-выгрузкой используемой БСП, запустите анализ BSL и
-                  проверьте diff
+                  Сверьте сигнатуры с XML-выгрузкой своей БСП, запустите анализ BSL и проверьте
+                  diff. Установку не проводили
                 </td>
               </tr>
               <tr>
                 <td>Найти ошибки и навигацию в BSL</td>
                 <td>
                   <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>
-                  и его расширение для
-                  <a href="https://github.com/1c-syntax/claude-code-bsl-lsp">Claude Code</a>
+                  и его расширения:
+                  <a href="https://github.com/1c-syntax/vsc-language-1c-bsl"
+                    >Language 1C (BSL) для VS Code</a
+                  >
+                  и <a href="https://github.com/1c-syntax/claude-code-bsl-lsp">для Claude Code</a>
                 </td>
                 <td>
                   Запустите диагностику на измененных модулях и зафиксируйте версию сервера и
@@ -126,135 +161,87 @@
           </table>
         </div>
         <p>
-          Лицензия определяет условия кода. Отдельно проверьте условия модели, права агента и
-          MCP-инструментов, сетевой маршрут и передаваемые данные. Одна и та же инструкция может
-          работать с разными моделями и правами, а название плагина не определяет маршрут данных.
-          Корпоративные договоры и настройки доступа в исследовании не проверялись.
-        </p>
-        <h2 id="skills-и-набор-ролей">Skills и набор ролей</h2>
-        <h3 id="1c-ssl-skills-узкий-навык-по-бсп">
-          <code>1c-ssl-skills</code>: узкий навык по БСП
-        </h3>
-        <p>
-          Переносимый skill для Codex, Claude Code и OpenCode. Содержит
-          <code>skills/bsp/SKILL.md</code>, 24 справки и <code>scripts/bsp_api.py</code> для сверки
-          API с XML-выгрузкой БСП. Лицензия MIT. Автор указывает БСП 3.1.11, для другой версии
-          сверяйте содержание с поставкой.
+          MCP (Model Context Protocol) позволяет помощнику обращаться к внешним инструментам.
+          Лицензия определяет условия кода. Проверьте условия модели, права агента и
+          MCP-инструментов, сетевой маршрут и передаваемые данные; название плагина не определяет
+          маршрут. Корпоративные договоры и доступ не проверялись.
         </p>
         <p>
-          Проверены тег <code>v0.17</code> и commit
-          <code>579d8a49d1a125ce3cb424ede8032118d798d8f3</code> от 22 ноября 2026 года через GitHub
-          API. Точный файл
-          <a
-            href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/skills/bsp/SKILL.md"
-            ><code>skills/bsp/SKILL.md</code></a
-          >. Установку и выполнение не проводили.
+          Пакет правил AWS AI-DLC версии v2.12.0 поставляет настройки для Claude Code, Codex CLI,
+          Cursor, GitHub Copilot, opencode и Kiro. EDT и 1С:Напарник в этом перечне отсутствуют,
+          «Астра ИИ Код» в нем тоже нет.
+          <a href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/README.md"
+            >Совместимые агенты AWS</a
+          >, <a href="ai-dlc.html" data-stage-link="">AI-DLC в команде 1С</a>.
         </p>
         <p>
-          Источник:
-          <a
-            href="https://github.com/brake71/1c-ssl-skills/tree/579d8a49d1a125ce3cb424ede8032118d798d8f3"
-            >README и состав</a
-          >,
-          <a
-            href="https://github.com/brake71/1c-ssl-skills/blob/579d8a49d1a125ce3cb424ede8032118d798d8f3/LICENSE"
-            >лицензия MIT</a
-          >.
+          На 17.12.2026 в
+          <a href="https://www.anthropic.com/supported-countries"
+            >официальном списке стран Anthropic</a
+          >
+          России нет: Claude Code в России не поддерживается.
+          <a href="https://www.anthropic.com/supported-countries"
+            >Supported Regions Policy, ред. 12.11.2026</a
+          >
+          ограничивает также использование юрлицами, зарегистрированными или контролируемыми из
+          России, где бы ни находились их сотрудники. Для Cursor
+          <a href="https://habr.com/ru/articles/1078814/">публикация на Хабре от 05.09.2026</a>
+          сообщает об отключении с 04.09.2026 без официального объявления; считайте это ограничение
+          непроверенным по первоисточнику. Доступность Codex CLI (OpenAI), GitHub Copilot и Kiro в
+          России отдельно не проверялась — проверьте условия провайдера до выбора.
         </p>
-        <h3 id="airules1c-правила-команды-и-роли-для-разных-агентов">
-          <code>ai_rules_1c</code>: правила, команды и роли для разных агентов
-        </h3>
+        <h2 id="ide-и-статические-проверки">IDE и статические проверки</h2>
+        <h3 id="bsl-language-server">BSL Language Server</h3>
         <p>
-          Набор процессов, команд и ролей <code>planner</code>, <code>architect</code>,
-          <code>developer</code>, <code>tester</code>, <code>code-reviewer</code>, с навыками тестов
-          и поиска кода. Commit <code>f4dbf88a4d77231bd310f11598515d4b7522ec70</code> от 26 ноября
-          2026 года, проверен через GitHub API. Примеры:
-          <a
-            href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents/planner.md"
-            ><code>content/agents/planner.md</code></a
-          >,
-          <a
-            href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/skills/1c-business-tests/SKILL.md"
-            ><code>content/skills/1c-business-tests/SKILL.md</code></a
-          >.
+          <code>1c-syntax/bsl-language-server</code> дает LSP-диагностику и навигацию для BSL и
+          OneScript. Интеграции есть для VS Code, EDT, SonarQube и других LSP-клиентов. Те же
+          проверки можно запускать в CI. Конкретные правила и пороги качества настраиваются в
+          конфигурации проекта.
         </p>
         <p>
-          README перечисляет Claude Code, Codex, Cursor, OpenCode, DeepSeek Harness, Kimi, Qwen и
-          другие агенты. Инсталлятор переносит команды, адаптеры, правила и навыки в форматы
-          клиента. Набор помогает задать планирование, разработку, тесты и ревью; фактическое
-          применение зависит от клиента, выбранной модели и ее прав.
+          Сверяйте релиз и канал на странице
+          <a href="https://github.com/1c-syntax/bsl-language-server/releases">Releases</a>, а
+          правила анализа настройте под проект. Лицензия исходников
+          <a href="https://github.com/1c-syntax/bsl-language-server/blob/develop/license/HEADER.txt"
+            ><code>LGPL-3.0-or-later</code></a
+          >. Перед распространением бинарника проверьте <code>COPYING.md</code> и лицензии
+          включенных компонентов.
+        </p>
+        <h3 id="claude-code-plugin-для-bsl-lsp">Claude Code plugin для BSL LSP</h3>
+        <p>
+          Плагин
+          <a href="https://github.com/1c-syntax/claude-code-bsl-lsp"
+            ><code>1c-syntax/claude-code-bsl-lsp</code></a
+          >
+          связывает Claude Code с BSL Language Server. Поддерживает диагностику, переходы к
+          определениям, поиск ссылок, code actions, форматирование и символы для <code>.bsl</code> и
+          <code>.os</code>. Лицензия MIT. При запуске скачивает последнюю версию сервера из GitHub
+          Releases, поэтому для повторяемости фиксируйте версию.
         </p>
         <p>
-          GitHub API не распознал лицензию, корневой <code>LICENSE</code> не найден. Пакет и команды
-          не запускали. До выяснения лицензии ссылайтесь на оригинал, не копируйте файлы.
+          Работает на macOS, Linux и Windows; Windows требует Git Bash или PowerShell 6+. Плагин не
+          устанавливали и диагностику не запускали.
         </p>
+        <h3 id="набор-расширений-vs-code">Набор расширений VS Code</h3>
         <p>
-          Источники:
-          <a
-            href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/README.md"
-            ><code>README.md</code> на проверенном commit</a
-          >,
-          <a
-            href="https://github.com/comol/ai_rules_1c/tree/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents"
-            >каталог ролей</a
-          >,
-          <a
-            href="https://github.com/comol/ai_rules_1c/tree/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/skills"
-            >каталог навыков</a
-          >.
-        </p>
-        <h2 id="mcp-с-контекстом-платформы">MCP с контекстом платформы</h2>
-        <h3 id="bsl-context-локальная-справка-и-валидация-bsl">
-          <code>bsl-context</code>: локальная справка и валидация BSL
-        </h3>
-        <p>
-          MCP-сервер индексирует <code>shcntx_ru.hbk</code> установленной платформы. Он ищет типы и
-          методы, показывает члены типов, конструкторы и значения перечислений, проверяет вызовы,
-          выражения и целые модули BSL. Также находит зарезервированные имена. Требуются Rust и
-          локальная платформа, справка в репозитории не поставляется.
-          <code>platform_path</code> задают явно, поскольку API зависит от версии.
-        </p>
-        <p>
-          Доступны stdio и локальный Streamable HTTP. Инструменты работают со справкой и
-          диагностикой, без исполнения BSL в ИБ. Проверьте whitelist и сетевой bind. Лицензия MIT.
-        </p>
-        <p>
-          Commit <code>ae7e07759d6c1eec6a75b261daa0af67e9298202</code> от 27 ноября проверен через
-          GitHub API. Тегированной версии нет. Сервер не собирали и не подключали к IDE. См.
-          <a
-            href="https://github.com/Regsorm/bsl-context/blob/ae7e07759d6c1eec6a75b261daa0af67e9298202/README.md"
-            ><code>README.md</code> на commit</a
-          >.
-        </p>
-        <p>
-          Источники:
-          <a
-            href="https://github.com/Regsorm/bsl-context/tree/ae7e07759d6c1eec6a75b261daa0af67e9298202"
-            >README и перечень MCP-инструментов</a
-          >,
-          <a
-            href="https://github.com/Regsorm/bsl-context/blob/ae7e07759d6c1eec6a75b261daa0af67e9298202/LICENSE"
-            >лицензия MIT</a
-          >.
-        </p>
-        <p class="chapter-continue">
-          <span>Дальше в этой главе</span
-          ><a href="tools-02.html" data-stage-link>IDE и статические проверки →</a>
+          <a href="https://github.com/yellow-hammer/vscode-1c-platform-extension-pack"
+            ><code>vscode-1c-platform-extension-pack</code></a
+          >
+          включает BSL, команды для проектов и отладки, MCP-вызовы Platform Tools. README заявляет
+          VS Code, Cursor, Windsurf и VSCodium, версия VS Code от 1.60. Лицензия набора MIT;
+          проверьте лицензии включенных расширений отдельно. MCP работает через Platform Tools и не
+          заменяет проверку BSL.
         </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Выбор решения</summary>
-        <nav aria-label="Другие главы темы: Выбор решения">
-          <a href="decision.html" data-stage-link
-            ><span>Предыдущая глава</span>Выбор решения и процесса</a
-          >
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="decision-04.html" data-stage-link
+          ><span>Назад</span> Выбор решения и процесса</a
+        ><a class="course-button" href="tools-02.html" data-stage-link
+          ><span>Далее</span> Официальный продукт 1С →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-choice" data-return-link>К теме: Выбор решения</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Переход на AWS AI-DLC · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body class="chapter">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-ai-dlc"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">По желанию · глава 1 из 6</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
+      >
+    </header>
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>AI-DLC по желанию</p></div>
+        <h1 id="переход-команды-1с-на-aws-ai-dlc">Переход команды 1С на AWS AI-DLC</h1>
+      </header>
+
+      <article class="main-article course-card">
+        <p>Для руководителя разработки 1С. Состояние на 17 декабря 2026 года.</p>
+        <h2 id="1-итог">1. Итог</h2>
+        <p>
+          <strong>AWS AI-DLC</strong> (AI-Driven Development Life Cycle) — метод AWS для разработки
+          с ИИ-агентом. У метода есть авторское описание, совместные рабочие встречи и пакет правил
+          для агентов. Организовать встречу по методу можно отдельно от установки пакета.
+          <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
+            >Описание AWS</a
+          >.
+        </p>
+        <div class="table-wrap" role="region" aria-labelledby="1-итог" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Что меняется</th>
+                <th>ИИ-помощник в обычном SDLC</th>
+                <th>AWS AI-DLC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Кто начинает следующий шаг</td>
+                <td>Разработчик выбирает действие и просит помощи.</td>
+                <td>Агент предлагает план и задает вопросы. Люди выбирают путь.</td>
+              </tr>
+              <tr>
+                <td>Где принимают решение</td>
+                <td>Каждый специалист применяет подсказку в своем задании.</td>
+                <td>
+                  Владельцы решения вместе разбирают требования и конструкцию. Агент сохраняет
+                  выбор.
+                </td>
+              </tr>
+              <tr>
+                <td>Что переходит дальше</td>
+                <td>Заявка, правка и обычные материалы команды.</td>
+                <td>
+                  Цель, согласованные требования, план работы, результаты проверки и история
+                  одобрений связаны между собой.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Слева показан привычный сценарий из
+          <a href="operating-model.html" data-stage-link="">порядка работы команды</a>. Справа —
+          <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
+            >ритуалы AWS</a
+          >
+          и
+          <a
+            href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stage-protocol.md"
+            >протокол одобрения в пакете</a
+          >.
+        </p>
+        <p>
+          Начните с доработки, для которой владелец продукта и инженеры согласуют цель, утвердят
+          план агента и проверят поставку на тестовой базе.
+          <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
+            >Метод AWS</a
+          >, <a href="https://infostart.ru/1c/articles/2825274/">Опыт проверки сборки 1С</a>.<br />
+          Расширяйте практику, если сопоставимые заявки доходят до готовности к выпуску быстрее с
+          учетом переделок и качество выпусков сохраняется.
+          <a
+            href="https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/"
+            >Что измерила Dynata</a
+          >,
+          <a href="https://dora.dev/guides/dora-metrics/">Как DORA определяет показатели поставки</a
+          >.
+        </p>
+        <h2 id="2-пять-шагов-для-команды-1с">2. Пять шагов для команды 1С</h2>
+        <ol>
+          <li>
+            <strong>Выберите обычную заявку.</strong> Зафиксируйте ожидаемое поведение, текущий срок
+            и труд по похожим заявкам. Назначьте человека, который примет результат.
+            <a href="measurement.html" data-stage-link="">База, порядок и единицы замера</a>.
+          </li>
+          <li>
+            <strong>Соберите стенд.</strong> Укажите версию конфигурации и расширений, разрешенный
+            маршрут данных и способ проверки. Коллега должен суметь собрать и проверить тот же файл.
+            <a href="https://1c-dn.com/1c_enterprise/designer_batch_mode/">Пакетный режим 1С</a>,
+            <a href="https://infostart.ru/1c/articles/2825274/">Ошибка со старой сборкой</a>.
+          </li>
+          <li>
+            <strong>Проведите Mob Elaboration.</strong> Владелец продукта, аналитик, разработчик и
+            тестировщик отвечают на вопросы агента. Они утверждают границы доработки и пример
+            приемки.
+            <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
+              >Ритуал AWS</a
+            >.
+          </li>
+          <li>
+            <strong>Проведите Mob Construction.</strong> До первой правки разработчик утверждает
+            план агента и записывает одобрение в заявке. Агент предлагает правку и тесты.
+            Разработчик проверяет BSL и изменения метаданных, другой разработчик проводит ревью,
+            тестировщик воспроизводит пользовательский сценарий. Решение о выпуске принимает
+            команда.
+            <a
+              href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/construction.md"
+              >Construction</a
+            >, <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>.
+          </li>
+          <li>
+            <strong>Сопоставьте результат с обычным процессом.</strong> Отдельно разберите ожидание
+            согласований, труд ревью, дефекты и неудачные поставки. Решите, для каких следующих
+            заявок оправдан этот порядок.
+            <a href="https://note.com/canly/n/n85ba9c85de57?hl=en">Ретроспектива Canly</a>,
+            <a href="https://dora.dev/guides/dora-metrics/">Показатели поставки</a>.
+          </li>
+        </ol>
+        <h2 id="остальные-разделы">Остальные разделы</h2>
+        <div class="table-wrap" role="region" aria-labelledby="остальные-разделы" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>Раздел</th>
+                <th>Файл</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>3. AI-DLC по первоисточникам</td>
+                <td><a href="ai-dlc/01-method.html" data-stage-link="">01-method.md</a></td>
+              </tr>
+              <tr>
+                <td>4. AI-DLC в команде 1С</td>
+                <td><a href="ai-dlc/02-onec.html" data-stage-link="">02-onec.md</a></td>
+              </tr>
+              <tr>
+                <td>5. Как перейти от обычного SDLC к AI-DLC</td>
+                <td><a href="ai-dlc/03-transition.html" data-stage-link="">03-transition.md</a></td>
+              </tr>
+              <tr>
+                <td>6-7. Фон и нерешенное</td>
+                <td><a href="ai-dlc/04-background.html" data-stage-link="">04-background.md</a></td>
+              </tr>
+              <tr>
+                <td>8. Источники</td>
+                <td><a href="ai-dlc/05-sources.html" data-stage-link="">05-sources.md</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="../index.html#map">← Карта курса</a
+        ><a class="course-button" href="ai-dlc/01-method.html" data-stage-link
+          ><span>Далее</span> AI-DLC по первоисточникам →</a
+        >
+      </nav>
+    </main>
+    <script src="../code-scroll.js" defer></script>
+    <script src="../chapter-return.js" defer></script>
+  </body>
+</html>

@@ -27,10 +27,11 @@ ignore:
   - .git
   # Installed packages are not repository files.
   - node_modules
-  # Local test and coverage output is generated.
+  # Local test, coverage and build output is generated.
   - test-results
   - playwright-report
   - coverage
+  - .cache
   # License files keep the names required by their licenses.
   - LICENSE
-  - LICENSE-CC-BY-4.0
+  - LICENSE-CONTENT

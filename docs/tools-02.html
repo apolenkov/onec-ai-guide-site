@@ -5,83 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Инструменты · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-choice" data-return-link
-        >← К теме: Выбор решения</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-tools"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 6 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Выбор решения</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Выбор решения</p></div>
         <p class="chapter-start">
           <a href="tools.html" data-stage-link>К началу главы: Инструменты</a>
         </p>
         <h1>Инструменты <span>· продолжение</span></h1>
         <details class="part-navigation">
-          <summary>Содержание главы · часть 2 из 3</summary>
+          <summary>Содержание главы · часть 2 из 2</summary>
           <nav aria-label="Части главы">
             <ol>
               <li><a href="tools.html" data-stage-link>Как выбирать</a></li>
-              <li>
-                <a href="tools-02.html" data-stage-link aria-current="page"
-                  >IDE и статические проверки</a
-                >
-              </li>
-              <li>
-                <a href="tools-03.html" data-stage-link
-                  >Как применять инструменты в работе команды</a
-                >
-              </li>
+              <li><span aria-current="page">Официальный продукт 1С</span></li>
             </ol>
           </nav>
         </details>
+      </header>
 
-        <h2 id="ide-и-статические-проверки">IDE и статические проверки</h2>
-        <h3 id="bsl-language-server">BSL Language Server</h3>
-        <p>
-          <code>1c-syntax/bsl-language-server</code> дает LSP-диагностику и навигацию для BSL и
-          OneScript. Интеграции есть для VS Code, EDT, SonarQube и других LSP-клиентов. Те же
-          проверки можно запускать в CI. Конкретные правила и пороги качества настраиваются в
-          конфигурации проекта.
-        </p>
-        <p>
-          Сверяйте релиз и канал на странице
-          <a href="https://github.com/1c-syntax/bsl-language-server/releases">Releases</a>, а
-          правила анализа настройте под проект. Лицензия исходников
-          <a href="https://github.com/1c-syntax/bsl-language-server/blob/develop/license/HEADER.txt"
-            ><code>LGPL-3.0-or-later</code></a
-          >. Перед распространением бинарника проверьте <code>COPYING.md</code> и лицензии
-          включенных компонентов.
-        </p>
-        <h3 id="claude-code-plugin-для-bsl-lsp">Claude Code plugin для BSL LSP</h3>
-        <p>
-          Плагин
-          <a href="https://github.com/1c-syntax/claude-code-bsl-lsp"
-            ><code>1c-syntax/claude-code-bsl-lsp</code></a
-          >
-          связывает Claude Code с BSL Language Server. Поддерживает диагностику, переходы к
-          определениям, поиск ссылок, code actions, форматирование и символы для <code>.bsl</code> и
-          <code>.os</code>. Лицензия MIT. При запуске скачивает последнюю версию сервера из GitHub
-          Releases, поэтому для повторяемости фиксируйте версию.
-        </p>
-        <p>
-          Работает на macOS, Linux и Windows; Windows требует Git Bash или PowerShell 6+. Плагин не
-          устанавливали и диагностику не запускали.
-        </p>
-        <h3 id="набор-расширений-vs-code">Набор расширений VS Code</h3>
-        <p>
-          <a href="https://github.com/yellow-hammer/vscode-1c-platform-extension-pack"
-            ><code>vscode-1c-platform-extension-pack</code></a
-          >
-          включает BSL, команды для проектов и отладки, MCP-вызовы Platform Tools. README заявляет
-          VS Code, Cursor, Windsurf и VSCodium, версия VS Code от 1.60. Лицензия набора MIT;
-          проверьте лицензии включенных расширений отдельно. MCP работает через Platform Tools и не
-          заменяет проверку BSL.
-        </p>
+      <article class="main-article course-card">
         <h2 id="официальный-продукт-1с">Официальный продукт 1С</h2>
         <h3 id="1снапарник-разработчика"><code>1С:Напарник разработчика</code></h3>
         <p>
@@ -94,7 +54,7 @@
         <p>
           Напарник обрабатывает материалы проекта на серверах под контролем 1С. До подключения
           проверьте полномочия на передачу материалов и выдачу прав по пункту 10.
-          <a href="decision.html#что-передает-1снапарник" data-stage-link
+          <a href="decision-02.html#что-передает-1снапарник" data-stage-link=""
             >Что передается 1С и на каких условиях</a
           >.
         </p>
@@ -108,7 +68,7 @@
           Начните с <a href="https://code.1c.ai/easystart/">инструкции по подключению EDT</a>.
           Проверьте подсказки и доступные разрешения на учебном проекте. Для плагина и платного API
           действуют разные
-          <a href="decision.html#доступ-и-цены" data-stage-link>условия доступа</a>.
+          <a href="decision-02.html#доступ-и-цены" data-stage-link="">условия доступа</a>.
         </p>
         <p>
           Это продукт 1С с собственным лицензионным соглашением. Источники описывают возможности, но
@@ -125,6 +85,10 @@
           <a href="https://v8.1c.ru/platforma/iskusstvennyy-intellekt/"
             >официальная страница об ИИ в платформе 1С</a
           >.
+        </p>
+        <p>
+          Условия EDT, API и тарифы - в
+          <a href="decision-02.html#доступ-и-цены" data-stage-link="">разделе выбора решения</a>.
         </p>
         <h2 id="тестирование">Тестирование</h2>
         <h3 id="yaxunit-для-модульных-тестов">YAxUnit для модульных тестов</h3>
@@ -172,24 +136,37 @@
           Источники: <a href="https://prism.genlab-1c.ru/">таблица результатов и методика</a>,
           <a href="https://github.com/genlab-1c/prism">репозиторий benchmark</a>.
         </p>
-        <p class="chapter-continue">
-          <span>Дальше в этой главе</span
-          ><a href="tools-03.html" data-stage-link>Как применять инструменты в работе команды →</a>
+        <h2 id="как-применять-инструменты-в-работе-команды">
+          Как применять инструменты в работе команды
+        </h2>
+        <p>
+          В карточке задачи аналитик фиксирует проблему, пользователя, ограничения и критерии
+          приемки. Разработчик находит затронутые объекты, роли, места вызова и требования
+          стандартов, применимые к изменению.
+        </p>
+        <p>
+          Выбирайте инструмент по задаче. Навыки Напарника доступны в EDT, skill по БСП опубликован
+          в GitHub, <code>bsl-context</code> дает справку по API платформы, BSL Language Server
+          проверяет код в IDE и CI. До правки разработчик записывает ожидаемый тест, после сохраняет
+          diff и результаты проверок.
+        </p>
+        <p>
+          Тестировщик запускает модульные и пользовательские тесты на тестовой базе. Ревьюер сверяет
+          критерии, права, результаты проверок и побочные эффекты. Для выпуска сохраните версию,
+          отчет тестов и результат наблюдения.
+          <a href="pilot.html" data-stage-link="">Рабочий маршрут от запроса до выпуска</a>,
+          <a href="measurement.html" data-stage-link="">метрики и затраты команды</a>
         </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Выбор решения</summary>
-        <nav aria-label="Другие главы темы: Выбор решения">
-          <a href="decision.html" data-stage-link
-            ><span>Предыдущая глава</span>Выбор решения и процесса</a
-          >
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="tools.html" data-stage-link
+          ><span>Назад</span> Как выбирать</a
+        ><a class="course-button" href="operating-model.html" data-stage-link
+          ><span>Далее</span> Как устроена работа команды →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-choice" data-return-link>К теме: Выбор решения</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

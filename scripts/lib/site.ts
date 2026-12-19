@@ -25,8 +25,11 @@ export const PRINT_EXCLUDED_SELECTOR = [
   "[hidden]",
 ].join(", ");
 
+// courses/ and tools/ hold the sources and the build; the checks read the published pages they make.
 const SKIPPED_DIRS = new Set([
   ".git",
+  "courses",
+  "tools",
   "node_modules",
   "test-results",
   "playwright-report",

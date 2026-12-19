@@ -1,0 +1,71 @@
+# Числа опубликованных случаев и условий поставщика. Их читает slides/data-tokens.ts, метки {{cases.<раздел>.<ключ>}}
+# в колодах, брифинге и страницах сайта подставляются при сборке. Значение с запятой, пробелом или
+# датой записано в кавычках: оно попадает на слайд ровно так.
+magnit: # опрос участников пилота «Магнита»
+  startPeople: 5
+  focusPeople: 52
+  focusTeams: 11
+  firstWavePeople: 29
+  slideEightPeople: 50
+  slideEightTeams: 10
+  surveyed: 44
+  zeroSavings: 13
+  hoursPerWeek: 2
+  connectedLater: 120
+dns: # новый документ для закупок в DNS
+  hours: 4
+  manualDays: 2
+  lines: "1 500"
+  agentTasks: 24
+  agentTasksDone: 22
+api: # плагин Напарника в EDT и платный API
+  pluginFreeUntil: "01.02.2027"
+  priceFromRub: "2 000"
+integrator: # 12 задач внедрения 1С у интегратора
+  tasks: 12
+  hoursWithAi: "22,85"
+  hoursManual: "155,75"
+  hoursWithAiRounded: 23
+  hoursManualRounded: 156
+  budgetCutPercent: "25–75" # оценка интегратора для его проекта
+  termCut: "до двух раз"
+  filterHoursWithAi: "1,25"
+  filterHoursManual: 4
+  prototypeHoursWithAi: "1,5"
+  prototypeHoursManual: 32
+prism: # сторонний прогон PRISM и прогон Инфостарта
+  date: "18.09.2026"
+  tasks: 35
+  testCases: 174
+  models: 65
+  generations: "2 275"
+  napernikSolved: 31
+  napernikAlgorithmic: 13
+  napernikPlatform: 18
+  gigachatSolved: 19
+  gigachatAlgorithmic: 6
+  gigachatPlatform: 13
+  aliceSolved: 16
+  aliceAlgorithmic: 9
+  alicePlatform: 7
+  gigachatProSolved: 3
+  gigachatProAlgorithmic: 2
+  gigachatProPlatform: 1
+  yandexGptSolved: 3
+  yandexGptAlgorithmic: 1
+  yandexGptPlatform: 2
+  algorithmicTasks: 15
+  platformTasks: 20
+  hiddenTests: 171
+  infostartApiSolved: 26
+  infostartApiScore: "8,62"
+iteal: # часы в месяц в одной компании, январь и август 2026; учет iTeal, статья 21.09.2026 https://iteal.ru/blog/ai-v-komande-1c/, без контрольной группы
+  devStart: 491
+  devEnd: 66
+  analyticsStart: "766"
+  analyticsEnd: "1 139"
+metr: # замер METR 2025 года, не 1С
+  developers: 16
+  tasks: 246
+  feelPercent: 20
+  measuredPercent: 19

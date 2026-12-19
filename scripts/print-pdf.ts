@@ -28,8 +28,17 @@ const PRINTED: Readonly<Record<string, string>> = {
   "training/briefing.pdf": "training/briefing.html",
 };
 const GUIDES: Readonly<Record<string, readonly string[]>> = {
-  "docs/decision.pdf": ["docs/decision.html", "docs/decision-02.html"],
-  "docs/operating-model.pdf": ["docs/operating-model.html", "docs/operating-model-02.html"],
+  "docs/decision.pdf": [
+    "docs/decision.html",
+    "docs/decision-02.html",
+    "docs/decision-03.html",
+    "docs/decision-04.html",
+  ],
+  "docs/operating-model.pdf": [
+    "docs/operating-model.html",
+    "docs/operating-model-02.html",
+    "docs/operating-model-03.html",
+  ],
 };
 // A port of its own, so the script never prints another site that happens to be running.
 const PORT = 8733;
@@ -95,6 +104,10 @@ function extractPart(page: Page, html: string, index: number): Promise<PrintedPa
       if (!(article instanceof HTMLElement)) throw new Error("the article copy is not HTML");
       article.querySelectorAll(args.excluded).forEach((element) => {
         element.remove();
+      });
+      // A closed <details> would print its summary only, so every answer is opened for the edition.
+      article.querySelectorAll("details").forEach((details) => {
+        details.setAttribute("open", "");
       });
       const heading = article.querySelector("h1");
       const title = heading?.textContent ?? undefined;

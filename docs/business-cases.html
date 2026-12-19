@@ -5,19 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Бизнес-процессы · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-experience" data-return-link
-        >← К теме: Опыт применения</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-business-cases"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 4 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Опыт применения</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Опыт применения</p></div>
         <h1 id="конечные-пользователи-и-бизнес">Конечные пользователи и бизнес</h1>
+      </header>
+
+      <article class="main-article course-card">
         <h2 id="что-можно-проверить-в-своей-системе">Что можно проверить в своей системе</h2>
         <p>
           19 ноября 2026 года фирма 1С показала, как Напарник пользователя в облачной 1С:УНФ
@@ -35,6 +47,19 @@
           <a href="https://v8.1c.ru/its/services/1s-prognozirovanie-prodazh/"
             >Описание сервиса прогнозирования</a
           >
+        </p>
+        <p>
+          <strong>Оценка этапа разработки — не бизнес-результат.</strong> Dynata вместе с AWS
+          сообщила о сокращении времени этапа разработки примерно на 70 процентов на выбранной
+          функциональности сервисной платформы при работе по AI-DLC с Kiro. Компания сравнивала
+          время этапа с собственной оценкой по обычному планированию, контрольная группа не
+          приведена. Экономический результат для клиентов компании в этой публикации не измерен,
+          поэтому для бизнес-кейса 1С такой отчет показывает только способ оценить разработку.
+          <a
+            href="https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/"
+            >Что измеряла Dynata</a
+          >, <a href="ai-dlc/01-method.html" data-stage-link="">Как читать отчет</a>. Ссылка на
+          отчет AWS 17.12.2026 не открылась — не проверено.
         </p>
         <h3 id="поиск-по-документации-1с-и-бот-итс">Поиск по документации 1С и бот ИТС</h3>
         <p>
@@ -76,11 +101,11 @@
           период замера не раскрыты. Это заявление фирмы 1С без опубликованной методики замера.
           Человеческая проверка перед проведением остается частью процесса.
         </p>
-        <h3 id="магнит-опыт-эксплуатации-1снапарника">Пилот 1С:Напарника в &quot;Магните&quot;</h3>
+        <h3 id="магнит-опыт-эксплуатации-1снапарника">Пилот 1С:Напарника в «Магните»</h3>
         <p>
-          Участники пилота "Магнита" оценили экономию сами. По этим данным нельзя судить о
+          Участники пилота «Магнита» оценили экономию сами. По этим данным нельзя судить о
           трудозатратах всей команды.
-          <a href="evidence-02.html#magnit" data-stage-link>Данные и слайды пилота</a>.
+          <a href="evidence-04.html#magnit" data-stage-link="">Данные и слайды пилота</a>.
         </p>
         <h3 id="прогноз-спроса-на-молочную-продукцию">Прогноз спроса на молочную продукцию</h3>
         <p>
@@ -113,19 +138,15 @@
           кейса, а не независимо подтвержденным эффектом одной модели.
         </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Опыт применения</summary>
-        <nav aria-label="Другие главы темы: Опыт применения">
-          <a href="evidence.html" data-stage-link
-            ><span>Предыдущая глава</span>Разработка и бенчмарки</a
-          >
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="evidence-04.html" data-stage-link
+          ><span>Назад</span> Разработка и бенчмарки</a
+        ><a class="course-button" href="decision.html" data-stage-link
+          ><span>Далее</span> Выбор решения и процесса →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-experience" data-return-link>К теме: Опыт применения</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

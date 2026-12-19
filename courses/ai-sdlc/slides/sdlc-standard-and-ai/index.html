@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Стандарт разработки 1С и ИИ поверх него, 7 декабря 2026</title>
+    <link rel="stylesheet" href="deck.css" />
+  </head>
+  <body>
+    <main id="stage" data-page-numbers>
+      <section class="slide dark">
+        <div class="body cover">
+          <div>
+            <h1>Стандарт разработки 1С и ИИ поверх него</h1>
+            <p class="lead">
+              Каждая доработка проходит восемь шагов от заявки до наблюдения после выпуска. ИИ
+              помогает на отдельных шагах, решает человек, эффект команда меряет на своих задачах.
+            </p>
+          </div>
+          <div class="stack">
+            <div class="l3">
+              <em>Приложение</em><b>Внедрение</b><span>этапы А, Б, В на обычной очереди</span>
+            </div>
+            <div class="l2">
+              <em>Слой 2</em><b>ИИ</b><span>готовит, человек решает на каждом шаге</span>
+            </div>
+            <div class="l1">
+              <em>Слой 1</em><b>Стандарт</b><span>восемь шагов, две контрольные точки</span>
+            </div>
+          </div>
+        </div>
+        <footer>
+          <span
+            >Руководство для команды: <a href="g:">apolenkov.github.io/onec-ai-guide-site</a></span
+          >
+        </footer>
+      </section>
+
+      <section class="slide">
+        <h2>Сначала порядок работы, потом ИИ</h2>
+        <div class="body">
+          <div class="chain">
+            <div class="card blk a c-ext">
+              <span><span class="tag t-ext">Откуда стартуем</span></span>
+              <h3>Конфигуратор и хранилище</h3>
+              <p>EDT* по готовности</p>
+              <p>Что уже работает у команды, покажет беседа</p>
+            </div>
+            <div class="card blk a c-navy">
+              <span><span class="tag t-std">Слой 1, стандарт</span></span>
+              <h3>Восемь шагов и карточка</h3>
+              <p>Две контрольные точки: готово к разработке, готово к выпуску</p>
+              <p>Минимум: Конфигуратор. Цель: EDT, Git, CI*</p>
+            </div>
+            <div class="card blk a c-ai">
+              <span><span class="tag t-ai">Слой 2, ИИ</span></span>
+              <h3>ИИ готовит, человек решает</h3>
+              <p>Вопросы, сценарии, сверка, план</p>
+              <p>Исходники только после разрешения ИБ*</p>
+            </div>
+            <div class="card blk c-hum">
+              <span><span class="tag t-hum">Приложение, внедрение</span></span>
+              <h3>Этапы по условию</h3>
+              <p>Сначала: беседа с лидом</p>
+              <p>Старт: тестовая база</p>
+              <p>А: стандарт и замеры</p>
+              <p>Б: ИИ по тексту заявки</p>
+              <p>В: ИИ с исходниками</p>
+              <p>EDT отдельно, с первого расширения</p>
+            </div>
+          </div>
+          <p class="note">
+            Опубликованные кейсы ИИ в 1С держатся на оценках участников, контрольного замера для 1С
+            в открытых источниках не нашли (<a href="g:docs/evidence.html">кейсы и их границы</a>).
+            Поэтому стандарт сначала дает базу для сравнения.
+          </p>
+          <p class="fn">
+            * EDT: среда разработки 1С, где конфигурация хранится файлами: работают Git, ветки,
+            ревью изменений и автоматические проверки. Конфигуратор с хранилищем: способ работы с
+            захватом объектов.
+          </p>
+          <p class="fn fn-4">
+            * CI: автоматическая проверка при каждом изменении. ИБ: информационная безопасность.
+          </p>
+        </div>
+        <footer><span>Источник: Стандарт SDLC 1С, раздел Один экран</span></footer>
+      </section>
+
+      <section class="slide">
+        <h2>Стандарт стартует с Конфигуратора и хранилища</h2>
+        <div class="body">
+          <div class="lv">
+            <div class="hd">Практика</div>
+            <div class="hd mn">Минимальный уровень <span class="tag t-hum">старт</span></div>
+            <div class="hd"></div>
+            <div class="hd">
+              Целевой уровень: EDT, Git, CI <span class="tag t-ext">по готовности</span>
+            </div>
+            <div class="go"></div>
+            <div class="p">Роли</div>
+            <div class="mn">Названы в каждой карточке</div>
+            <div>Права в Git и на выпуск по ролям</div>
+            <div class="p">Поток задачи</div>
+            <div class="mn">Восемь шагов, карточка, критерии готовности</div>
+            <div>Статусы карточки связаны с запросом на слияние</div>
+            <div class="p">Хранение кода</div>
+            <div class="mn">Основное хранилище, хранилища техпроектов и исправлений</div>
+            <div>Git, ветка на задачу, история хранилища перенесена</div>
+            <div class="p">Окружения</div>
+            <div class="mn">База разработчика, общая тестовая база</div>
+            <div>Сборочная база, тестовая на каждую сборку, предрабочая копия</div>
+            <div class="p">Ревью</div>
+            <div class="mn">Второй разработчик до помещения в хранилище</div>
+            <div>Ревью запроса на слияние после зеленых проверок</div>
+            <div class="p">Автопроверки</div>
+            <div class="mn">Пакетный режим, BSL Language Server; тесты по сценариям вручную</div>
+            <div>BSL Language Server или SonarQube в CI, YAxUnit, Vanessa Automation</div>
+            <div class="p">Сборка и поставка</div>
+            <div class="mn">Состав релиза, файл собран один раз, контрольная сумма</div>
+            <div>Сборка из коммита, один артефакт в тест и в работу</div>
+            <div class="p">Выпуск</div>
+            <div class="mn">Окно, копия перед установкой, откат, наблюдение</div>
+            <div>То же, журнал выпусков из CI</div>
+            <div class="p">Метрики</div>
+            <div class="mn">Журнал задач; журнал выпусков: четыре метрики DORA</div>
+            <div>Плюс время изменения DORA по коммиту, отчеты на каждой сборке</div>
+          </div>
+          <p class="note">
+            Для минимального уровня нужны трекер задач, изолированная тестовая база и анализатор
+            кода. EDT не нужен. Что из остального уже работает, покажет беседа с лидом команды.
+          </p>
+          <p class="fn fn-10">
+            DORA: пять метрик скорости и стабильности выпусков, список на слайде 9.
+          </p>
+          <p class="fn fn-2">
+            BSL Language Server: анализ кода; SonarQube: отчеты о качестве; YAxUnit: модульные
+            тесты; Vanessa Automation: сценарные тесты.
+          </p>
+        </div>
+        <footer>
+          <span
+            >Источник: Стандарт SDLC 1С, разделы Роли и поток, Один экран. На сайте:
+            <a href="g:docs/operating-model.html">как устроена работа команды</a></span
+          >
+        </footer>
+      </section>
+
+      <section class="slide">
+        <h2>Одна доработка проходит восемь шагов и две контрольные точки</h2>
+        <div class="body">
+          <p class="ex">
+            <span class="tag t-ext">Пример</span>Менеджер просит предупреждать о пустом адресе
+            доставки при проведении заказа покупателя. Заказ без адреса все равно проводится.
+          </p>
+          <div class="steps">
+            <div>
+              <i>1</i>
+              <h3>Запрос</h3>
+              <p>критерии <span class="nw">R1-R5</span></p>
+            </div>
+            <div>
+              <i>2</i>
+              <h3>Анализ</h3>
+              <p>объекты, роли, <span class="nw">ревью записки</span></p>
+            </div>
+            <div>
+              <i>3</i>
+              <h3>Проверки</h3>
+              <p><span class="nw">T1-T5</span>, роль на каждый тест</p>
+            </div>
+            <div>
+              <i>4</i>
+              <h3>Разработка</h3>
+              <p>версия хранилища или diff*</p>
+            </div>
+            <div>
+              <i>5</i>
+              <h3>Ревью</h3>
+              <p>другой разработчик</p>
+            </div>
+            <div>
+              <i>6</i>
+              <h3>Приемка</h3>
+              <p><span class="nw">T1-T5</span> на тестовой базе</p>
+            </div>
+            <div>
+              <i>7</i>
+              <h3>Выпуск</h3>
+              <p>тот же файл, окно, копия, откат</p>
+            </div>
+            <div>
+              <i>8</i>
+              <h3>Наблюдение</h3>
+              <p>журнал, обращения</p>
+            </div>
+            <div class="gt gt-dev"><span>готово к разработке</span></div>
+            <div class="gt gt-release"><span>готово к выпуску</span></div>
+          </div>
+          <svg
+            class="ret"
+            width="1408"
+            height="62"
+            viewBox="0 0 1408 62"
+            role="img"
+            aria-label="Возврат из ревью и с приемки в разработку"
+          >
+            <path
+              d="M973 0V30H615V6M794 0V30M606 16L615 4L624 16"
+              stroke="#4a5a6e"
+              stroke-width="3"
+              fill="none"
+              stroke-linejoin="round"
+            />
+            <text x="794" y="54" text-anchor="middle">возврат из ревью и с приемки</text>
+          </svg>
+          <div class="s4b">
+            <div class="tt">
+              <b>T1</b><em>менеджер</em><span>адрес заполнен: без предупреждения</span><b>T2</b
+              ><em>менеджер</em><span>без адреса: предупреждение, провести или отменить</span
+              ><b>T3</b><em>менеджер</em><span>черновик без адреса: без предупреждения</span
+              ><b>T4</b><em>право чтения</em><span>провести нельзя</span><b>T5</b><em>менеджер</em
+              ><span>минимальный адрес: без предупреждения</span>
+            </div>
+            <p class="rule">
+              <b>Готово к разработке:</b> критерии подтверждены, объекты найдены, записка проверена
+              вторым (кроме мелких правок по решению руководителя разработки), проверки
+              запланированы, тестовая база есть
+            </p>
+            <p class="rule">
+              <b>Готово к выпуску:</b> обязательные проверки пройдены на собранном файле, состав
+              релиза записан. Контрольная сумма и версия сборки записаны, план окна, копии и отката
+              согласован
+            </p>
+          </div>
+          <p class="fn">
+            R1-R5: пять требований заказчика к доработке, записываются на шаге 1. T1-T5: пять
+            проверок, по одной на требование. * diff: список изменений.
+          </p>
+        </div>
+        <footer>
+          <span
+            >Источник: Стандарт SDLC 1С, разделы Сквозной пример (тесты, роли, выпуск), Роли и
+            поток. На сайте: <a href="g:docs/pilot.html">порядок доработки</a>,
+            <a href="g:practice.html">учебный разбор</a></span
+          >
+        </footer>
+      </section>
+
+      <section class="slide">
+        <h2>У каждого шага есть владелец, автор не проверяет себя сам</h2>
+        <div class="body">
+          <div class="mx">
+            <div class="h"></div>
+            <div class="h"><em>1</em>Запрос</div>
+            <div class="h"><em>2</em>Анализ</div>
+            <div class="h"><em>3</em>Проверки</div>
+            <div class="h"><em>4</em>Разработка</div>
+            <div class="h c5"><em>5</em>Ревью</div>
+            <div class="h"><em>6</em>Приемка</div>
+            <div class="h"><em>7</em>Выпуск</div>
+            <div class="h"><em>8</em>Наблюдение</div>
+            <div class="r">Заказчик</div>
+            <div><i class="d"></i></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div class="c5"></div>
+            <div><i class="d"></i></div>
+            <div></div>
+            <div></div>
+            <div class="r">Аналитик</div>
+            <div><i class="o"></i></div>
+            <div><i class="o"></i></div>
+            <div><i class="d"></i></div>
+            <div></div>
+            <div class="c5"></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div class="r">Разработчик</div>
+            <div></div>
+            <div><i class="d"></i></div>
+            <div><i class="o"></i></div>
+            <div><i class="d"></i></div>
+            <div class="c5"><i class="x"></i></div>
+            <div></div>
+            <div></div>
+            <div><i class="o"></i></div>
+            <div class="r">
+              <span>Ревьюер анализа<small>ведущий разработчик или архитектор</small></span>
+            </div>
+            <div></div>
+            <div><i class="d"></i></div>
+            <div></div>
+            <div></div>
+            <div class="c5"></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div class="r">Ревьюер кода</div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div class="c5"><i class="d"></i></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div class="r">Тестировщик</div>
+            <div></div>
+            <div></div>
+            <div><i class="o"></i></div>
+            <div></div>
+            <div class="c5"></div>
+            <div><i class="d"></i></div>
+            <div></div>
+            <div></div>
+            <div class="r">Ответственный за выпуск</div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div class="c5"></div>
+            <div><i class="o"></i></div>
+            <div><i class="d"></i></div>
+            <div><i class="d"></i></div>
+          </div>
+          <div class="lg">
+            <span><i class="d"></i>решает и отвечает</span><span><i class="o"></i>участвует</span
+            ><span><i class="x"></i>автор изменения не бывает его ревьюером</span>
+          </div>
+          <p class="note">
+            В команде из двух или трех человек один сотрудник совмещает роли. Вне шагов:
+            администратор хранилища ведет доступы и блокировки, руководитель разработки ведет
+            очередь, разбор метрик и переход по этапам, директор получает сводку.
+          </p>
+        </div>
+        <footer>
+          <span
+            >Источник: Стандарт SDLC 1С, раздел Роли и поток. На сайте:
+            <a href="g:docs/operating-model.html">роли и ответственность</a>,
+            <a href="g:docs/team-patterns.html">практики команды</a></span
+          >
+        </footer>
+      </section>
+    </main>
+    <script src="slides-1.js"></script>
+    <script src="slides-2.js"></script>
+    <script src="slides-3.js"></script>
+    <script src="../links.js"></script>
+    <script src="../deck.js"></script>
+  </body>
+</html>

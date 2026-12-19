@@ -94,7 +94,8 @@ const priceFact: PriceFact | undefined = decisionFacts
   .find((item) => item.monthlyPrice !== null);
 const tariff = priceFact?.tariff;
 const monthlyPrice = priceFact?.monthlyPrice ?? undefined;
-const nbsp = (text: string): string => text.replaceAll(" ", "&nbsp;");
+// The pages write a price with ordinary spaces, as the chapter text does.
+const inHtml = (text: string): string => text;
 
 interface RewriteRequest {
   readonly file: string;
@@ -139,13 +140,13 @@ test("a new edition date only in the HTML fails", async () => {
 });
 
 test("a new price only in the HTML fails", async () => {
-  assert.ok(tariff, "docs/decision.html lists no tariff price fact");
-  assert.ok(monthlyPrice, "docs/decision.html lists no monthly price");
+  assert.ok(tariff, "docs/decision.html edition lists no tariff price fact");
+  assert.ok(monthlyPrice, "docs/decision.html edition lists no monthly price");
   const errors = await publishedCopy(
     rewriteChange({
-      file: "docs/decision.html",
-      pattern: new RegExp(`(?<![\\d;])${escapePattern(nbsp(monthlyPrice))}`),
-      replacement: `1${nbsp(monthlyPrice)}`,
+      file: "docs/decision-02.html",
+      pattern: new RegExp(`(?<![\\d;])${escapePattern(inHtml(monthlyPrice))}`),
+      replacement: `1${inHtml(monthlyPrice)}`,
     }),
   );
   assert.ok(
@@ -165,7 +166,7 @@ const SUBSCRIPTION_CASES = [
   [
     flexiblePhrase("оформляют на 1, 6 или 12 месяцев"),
     "оформляют на 3, 6 или 12 месяцев",
-    "тариф API оформляют на 1, 6 или 12 месяцев",
+    "оформляют на 1, 6 или 12 месяцев",
   ],
   [
     flexiblePhrase("от 1 до 100 пользователей"),
@@ -173,16 +174,16 @@ const SUBSCRIPTION_CASES = [
     "от 1 до 100 пользователей",
   ],
   [
-    flexiblePhrase("5-часовой и недельный лимиты зависят"),
-    "5-часовой и суточный лимиты зависят",
-    "5-часовой и недельный лимиты зависят от тарифа",
+    flexiblePhrase("5-часовые и недельные лимиты зависят"),
+    "5-часовые и суточные лимиты зависят",
+    "5-часовые и недельные лимиты зависят от тарифа",
   ],
 ] as const;
 
 test("a new subscription term or limit only in the HTML fails", async () => {
   for (const [pattern, replacement, fact] of SUBSCRIPTION_CASES) {
     const errors = await publishedCopy(
-      rewriteChange({ file: "docs/decision.html", pattern, replacement }),
+      rewriteChange({ file: "docs/decision-02.html", pattern, replacement }),
     );
     assert.ok(
       errors.some((error) => error.includes(`no longer contains "${fact}"`)),
@@ -242,7 +243,7 @@ test("a paragraph deleted only from the HTML of a printed edition fails", async 
 
 async function deleteTariff(root: string): Promise<void> {
   await rewrite(root, {
-    file: "docs/decision.html",
+    file: "docs/decision-02.html",
     pattern: /<tr>(?:(?!<\/tr>)[\s\S])*?>Корп<[\s\S]*?<\/tr>\s*/,
     replacement: "",
   });

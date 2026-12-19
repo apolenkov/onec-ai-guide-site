@@ -5,18 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Измерение результата · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-workflow" data-return-link
-        >← К теме: Организация работы</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-measurement"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 10 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Организация работы</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Организация работы</p></div>
         <h1 id="как-смотреть-на-процесс-и-использование-ии">
           Как смотреть на процесс и использование ИИ
         </h1>
@@ -24,15 +33,17 @@
           <summary>Содержание главы · часть 1 из 3</summary>
           <nav aria-label="Части главы">
             <ol>
-              <li>
-                <a href="measurement.html" data-stage-link aria-current="page">Рабочий ритм</a>
-              </li>
+              <li><span aria-current="page">Рабочий ритм</span></li>
               <li><a href="measurement-02.html" data-stage-link>Единица учета и формулы</a></li>
-              <li><a href="measurement-03.html" data-stage-link>Пример чтения</a></li>
+              <li>
+                <a href="measurement-03.html" data-stage-link>Стоимость без двойного учета</a>
+              </li>
             </ol>
           </nav>
         </details>
+      </header>
 
+      <article class="main-article course-card">
         <p>
           Показатели собирайте в обычной работе, на задачах из очереди. Они помогают найти задержки,
           повторяющиеся дефекты и дорогие этапы. Один порядок действует для каждой задачи.
@@ -76,8 +87,9 @@
           проверка и переделка ответа.
         </p>
         <p>
-          Если команда решит оценивать эффект ИИ, можно сравнить похожие задачи, в которых ИИ
-          фактически использовали и не использовали. Команда еще не выбрала метод оценки. Не
+          Эффект ИИ оценивают по правилу стандарта: сравнивают похожие задачи одного класса в одной
+          среде в двух группах, с ИИ и без него. Группу записывают в карточку до начала по правилу,
+          не зависящему от сложности (стандарт разработки 1С и ИИ, раздел о внедрении). Не
           заставляйте сотрудников пользоваться ИИ или отказываться от разрешенного инструмента ради
           сравнения. Показывайте размер и состав групп. При малой выборке или заметных различиях
           описывайте результат как наблюдение.
@@ -88,24 +100,16 @@
           времени, которое совпало с переходом на Git, новыми тестами, сменой состава команды или
           другим изменением.
         </p>
-        <p class="chapter-continue">
-          <span>Дальше в этой главе</span
-          ><a href="measurement-02.html" data-stage-link>Единица учета и формулы →</a>
-        </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Организация работы</summary>
-        <nav aria-label="Другие главы темы: Организация работы">
-          <a href="pilot.html" data-stage-link
-            ><span>Предыдущая глава</span>Порядок разработки доработок 1С</a
-          ><a href="learning.html" data-stage-link><span>Следующая глава</span>Обучение</a>
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="pilot-02.html" data-stage-link
+          ><span>Назад</span> Порядок разработки доработок 1С</a
+        ><a class="course-button" href="measurement-02.html" data-stage-link
+          ><span>Далее</span> Единица учета и формулы →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-workflow" data-return-link>К теме: Организация работы</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

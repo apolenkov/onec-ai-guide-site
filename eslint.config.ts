@@ -24,7 +24,9 @@ const CONFIG_FILES = [
   "stylelint.config.ts",
   ".dependency-cruiser.ts",
 ];
-const TEST_FILES = ["**/*.test.ts", "**/*.spec.ts"];
+// Build checks (*.check.ts) run under node --test in npm run test:builds, so they are tests:
+// they state sample inputs and expected results like tests do and take the test rules in full.
+const TEST_FILES = ["**/*.test.ts", "**/*.spec.ts", "**/*.check.ts"];
 const SOURCE_FILES = ["**/*.ts"];
 
 const namedExport = { selector: "ExportDefaultDeclaration", message: "Use a named export." };
@@ -44,6 +46,7 @@ export default defineConfig(
       "playwright-report/**",
       "coverage/**",
       "dist/**",
+      ".cache/**",
       ".build/**",
     ],
   },

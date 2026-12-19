@@ -19,7 +19,9 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "skipLibCheck": false,
+    // Exception: the typings of @gradio/client (a dependency of the local voice build) fail with TS2834 under NodeNext,
+    // and dependency .d.ts files are not edited. The repository has no .d.ts files of its own, so its code is checked in full.
+    "skipLibCheck": true,
     "types": ["node"]
   },
   "include": ["**/*.ts", ".dependency-cruiser.ts"],
