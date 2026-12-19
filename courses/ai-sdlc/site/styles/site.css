@@ -1,0 +1,254 @@
+body.chapter {
+  background: var(--course-page-bg);
+  color: var(--course-ink-strong);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+body.chapter .reader {
+  padding-bottom: 64px;
+}
+
+body.chapter .chapter-return-link {
+  min-height: 36px;
+}
+
+body.chapter .chapter-context {
+  margin: 0 0 var(--course-space-3);
+  color: var(--course-muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+body.chapter .chapter-context p {
+  margin: 0;
+}
+
+body.chapter .chapter-context p::before {
+  color: var(--course-muted);
+  content: "Тема · ";
+}
+
+body.chapter .chapter-hero {
+  margin-bottom: var(--course-space-4);
+}
+
+.chapter-hero > h1 {
+  max-width: 24ch;
+  margin: 0;
+}
+
+.chapter-start {
+  margin: 0 0 var(--course-space-3);
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+body.chapter .part-navigation {
+  max-width: 75ch;
+  margin: var(--course-space-4) 0 0;
+  padding: 10px 14px;
+  border: var(--course-card-border);
+  border-radius: var(--course-radius-sm);
+  background: var(--course-surface);
+  color: var(--course-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+body.chapter .part-navigation summary {
+  cursor: pointer;
+  color: var(--course-ink-strong);
+  font-weight: 650;
+}
+
+body.chapter .part-navigation ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.chapter .part-navigation a {
+  display: inline-block;
+  padding: 3px 0;
+  text-decoration: underline;
+}
+
+body.chapter .part-navigation [aria-current="page"] {
+  color: var(--course-ink-strong);
+  font-weight: 700;
+}
+
+body.chapter .main-article {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 var(--course-space-6);
+  padding: var(--course-card-padding);
+}
+
+body.chapter .main-article > * {
+  max-width: 75ch;
+}
+
+body.chapter article h2 {
+  margin: 1.8em 0 0.6em;
+  color: var(--course-ink-strong);
+  font-size: var(--course-h2-size);
+}
+
+body.chapter article h3 {
+  margin: 1.6em 0 0.5em;
+  color: var(--course-ink-strong);
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+}
+
+body.chapter article p,
+body.chapter article ul,
+body.chapter article ol {
+  margin-bottom: 1em;
+}
+
+body.chapter article li {
+  margin-block: 0.38em;
+}
+
+body.chapter article blockquote {
+  margin: 1.5em 0;
+  padding: 0.6em 1.1em;
+  border-left: 3px solid var(--course-green);
+  background: var(--course-paper-2);
+  color: var(--course-ink-strong);
+}
+
+body.chapter article pre {
+  margin-block: 1.2em;
+  background: var(--course-paper-2);
+  color: var(--course-ink-strong);
+}
+
+body.chapter .main-article > .code-scroll-hint + pre {
+  margin-top: 6px;
+}
+
+body.chapter article :not(pre) > code {
+  padding: 0.1em 0.28em;
+  border-radius: var(--course-radius-xs);
+  background: var(--course-paper-2);
+  overflow-wrap: anywhere;
+}
+
+body.chapter article a {
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.4rem 0 1.8rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--course-line);
+  border-radius: var(--course-radius-sm);
+  background: var(--course-surface);
+}
+
+.table-wrap:focus-visible {
+  outline: 3px solid var(--course-focus);
+  outline-offset: 3px;
+}
+
+body.chapter article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+body.chapter article .table-wrap table {
+  min-width: 610px;
+}
+
+body.chapter article .compact-table table {
+  min-width: 0;
+}
+
+body.chapter article .compact-table th,
+body.chapter article .compact-table td {
+  padding: 9px 6px;
+  overflow-wrap: anywhere;
+}
+
+body.chapter article th,
+body.chapter article td {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--course-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+body.chapter article th {
+  background: var(--course-paper-2);
+  color: var(--course-ink-strong);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+body.chapter article tr:last-child td {
+  border-bottom: 0;
+}
+
+body.chapter article hr {
+  height: 1px;
+  margin: 2.3em 0;
+  border: 0;
+  background: var(--course-line);
+}
+
+body.chapter .course-footer {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+@media (max-width: 780px) {
+  body.chapter {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 700px) {
+  body.chapter .reader {
+    padding-bottom: 40px;
+  }
+
+  body.chapter .main-article {
+    padding: var(--course-space-4);
+  }
+
+  body.chapter article table,
+  body.chapter article .table-wrap table,
+  body.chapter article .compact-table table {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  body.chapter article th,
+  body.chapter article td,
+  body.chapter article .compact-table th,
+  body.chapter article .compact-table td {
+    padding: 6px 4px;
+    overflow-wrap: normal;
+  }
+
+  body.chapter article td a {
+    overflow-wrap: normal;
+  }
+}
