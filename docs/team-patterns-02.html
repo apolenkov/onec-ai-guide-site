@@ -5,19 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Как организовать разработку 1С с ИИ · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
     <link rel="stylesheet" href="../team-reader.css" />
   </head>
   <body class="chapter team-reader">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="guide-home" href="../index.html">Обзор 1С и ИИ</a>
-      <a class="chapter-return-link" href="../journey.html#library-workflow" data-return-link
-        >← К теме: Организация работы</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-team-patterns"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 8 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Организация работы</p></div>
         <p class="chapter-start">
           <a href="team-patterns.html" data-stage-link
             >К началу главы: Как организовать разработку 1С с ИИ</a
@@ -33,15 +42,49 @@
                   >От заявки до версии, которую можно выпустить</a
                 >
               </li>
-              <li>
-                <a href="team-patterns-02.html" data-stage-link aria-current="page"
-                  >Пример приемки при обновлении типовой конфигурации</a
-                >
-              </li>
+              <li><span aria-current="page">Сколько проверок нужно конкретной задаче</span></li>
             </ol>
           </nav>
         </details>
+      </header>
 
+      <article class="main-article course-card">
+        <h2 id="сколько-проверок-нужно-конкретной-задаче">
+          Сколько проверок нужно конкретной задаче
+        </h2>
+        <ul>
+          <li>
+            <strong>Подпись или расположение поля.</strong> Приложите сравнение версий и вид формы
+            под рабочей ролью. Попросите пользователя проверить, находит ли он поле.
+          </li>
+          <li>
+            <strong>Расчет, проведение, права.</strong> Проверьте измененные модули и расчет на
+            границе. Для движений сравните записи регистров до и после повторного проведения. Для
+            прав проверьте разрешенное и запрещенное действие.
+          </li>
+          <li>
+            <strong>Обновление поставщика, расширение, перенос данных.</strong> Запишите версии
+            платформы, конфигурации и расширений. При наличии расширений проверьте их применимость.
+            Затем воспроизведите бизнес-сценарии на целевой комбинации. При изменении данных
+            приложите контрольные итоги и порядок восстановления.
+          </li>
+        </ul>
+        <p>
+          BSL Language Server ищет проблемы в исходниках. YAxUnit подходит для проверки расчетов,
+          Vanessa Automation автоматизирует функциональные сценарии 1С. Для тестов с записью
+          используйте изолированную базу и известные начальные данные. Некоторые клиентские тесты и
+          операции с собственными транзакциями требуют отдельной очистки.
+          <a href="https://1c-syntax.github.io/bsl-language-server/en/diagnostics/"
+            >Диагностики BSL</a
+          >,
+          <a
+            href="https://bia-technologies.github.io/yaxunit/docs/features/test-data/test-data-deletion/"
+            >тестовые данные YAxUnit</a
+          >,
+          <a href="https://pr-mex.github.io/vanessa-automation/dev/"
+            >Функциональные сценарии Vanessa Automation</a
+          >.
+        </p>
         <h2 id="пример-приемки-при-обновлении-типовой-конфигурации">
           Пример приемки при обновлении типовой конфигурации
         </h2>
@@ -113,21 +156,15 @@
           границы открытых замеров указаны рядом с источниками.
         </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Организация работы</summary>
-        <nav aria-label="Другие главы темы: Организация работы">
-          <a href="operating-model.html" data-stage-link
-            ><span>Предыдущая глава</span>Как устроена работа команды</a
-          ><a href="pilot.html" data-stage-link
-            ><span>Следующая глава</span>Порядок разработки доработок 1С</a
-          >
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="team-patterns.html" data-stage-link
+          ><span>Назад</span> От заявки до версии, которую можно выпустить</a
+        ><a class="course-button" href="pilot.html" data-stage-link
+          ><span>Далее</span> Порядок разработки доработок 1С →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-workflow" data-return-link>К теме: Организация работы</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

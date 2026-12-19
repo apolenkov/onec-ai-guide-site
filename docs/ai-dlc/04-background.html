@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>AI-DLC: фон и нерешенное · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../../course-look.css" />
+    <link rel="stylesheet" href="../../site.css" />
+  </head>
+  <body class="chapter">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../../index.html#chapter-docs-ai-dlc-04-background"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">По желанию · глава 5 из 6</span>
+      <a class="course-back course-return-context" href="../../journey.html" data-return-link hidden
+        >К месту чтения</a
+      >
+    </header>
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>AI-DLC по желанию</p></div>
+        <h1 id="6-фон">6. Фон</h1>
+      </header>
+
+      <article class="main-article course-card">
+        <p><a href="../ai-dlc.html" data-stage-link="">Оглавление</a></p>
+        <p>
+          <strong>DORA и METR отвечают на разные вопросы.</strong> В опросе DORA за 2025 год
+          использование ИИ положительно связано с пропускной способностью поставки и отрицательно —
+          со стабильностью. В рандомизированном эксперименте METR опытные разработчики в знакомых
+          открытых проектах тратили с ИИ больше времени на задачу.
+        </p>
+        <p>
+          При повторном исследовании изменились состав участников, выбор задач и способы
+          параллельной работы. Эти результаты помогают спланировать местный замер. В них не
+          испытывали AWS AI-DLC на 1С.
+          <a
+            href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report"
+            >Отчет DORA</a
+          >,
+          <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+            >Исходный эксперимент METR</a
+          >, <a href="https://metr.org/blog/2026-02-24-uplift-update/">Продолжение METR</a>.
+        </p>
+        <p>
+          <strong>SDD, безопасность и право.</strong> Разработка по спецификации (SDD) помогает
+          согласовать текст требования и план реализации. Она может пригодиться внутри Inception. У
+          AWS дополнительно определены совместные встречи, единицы работы и порядок принятия
+          решений.
+        </p>
+        <p>
+          Для агента, которому доступны инструменты, OWASP рекомендует ограничивать права и отдавать
+          значимые действия на одобрение человеку.
+          <a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html"
+            >Разбор инструментов SDD</a
+          >,
+          <a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/"
+            >Риск избыточных полномочий</a
+          >.
+        </p>
+        <h2 id="7-нерешенное">7. Нерешенное</h2>
+        <ul>
+          <li>
+            <strong>Эффект именно метода.</strong> В отчете Dynata вместе менялись процесс,
+            подготовка команды и инструмент. Неизвестно, что дал каждый фактор, каков результат на
+            длинной серии поставок и сколько стоят одобрения. Для 1С особенно важна следующая
+            доработка той же конфигурации после обновления поставщика.
+            <a
+              href="https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/"
+              >Ограничения сравнения</a
+            >, <a href="../measurement.html" data-stage-link="">замеры владельца</a>.
+          </li>
+          <li>
+            <strong>Практика 1С.</strong> Найдены первичные описания отдельных похожих процессов.
+            Публичный пример с указанной версией AWS AI-DLC, маршрутом стадий и исходами
+            последовательных выпусков 1С в проверенных источниках не найден.
+            <a href="https://infostart.ru/1c/articles/2824507/">Заявка и ревью</a>,
+            <a href="https://infostart.ru/1c/articles/2825274/">Поставка обработки</a>.
+          </li>
+          <li>
+            <strong>Закрытый контур.</strong> Поставка пакета без Интернета описана. Совместимость
+            конкретного локального сервера моделей с выбранным агентом, его правилами доступа и
+            возвратом ответа человеку остается предметом испытания команды.
+            <a href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/README.md"
+              >Варианты установки</a
+            >,
+            <a
+              href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/facilitator-guide.md"
+              >Сквозная проверка</a
+            >.
+          </li>
+          <li>
+            <strong>API Напарника.</strong> На 17.12.2026 бета публичного API запущена с 1 декабря
+            2026 года; письмо 1С № 35186 уточнено 15.12.2026, договорные условия, тарифы и
+            документация опубликованы. Пригодность беты для закрытого кода конкретного заказчика и
+            интеграция с точками одобрения AWS остаются отдельными вопросами.
+            <a href="https://1c.ru/news/info.jsp?id=35186">Дата начала</a>,
+            <a href="https://code.1c.ai/public-api/">Описание API</a>,
+            <a href="https://code.1c.ai/user_agreement/">Условия передачи данных</a>.
+          </li>
+        </ul>
+      </article>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="03-transition-02.html" data-stage-link
+          ><span>Назад</span> Переход от SDLC к AI-DLC</a
+        ><a class="course-button" href="05-sources.html" data-stage-link
+          ><span>Далее</span> AI-DLC: источники →</a
+        >
+      </nav>
+    </main>
+    <script src="../../code-scroll.js" defer></script>
+    <script src="../../chapter-return.js" defer></script>
+  </body>
+</html>

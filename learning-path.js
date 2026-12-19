@@ -1,66 +1,92 @@
+// The step guide of practice.html: one step is shown at a time, the address and the links say which.
+const STEP_SELECTOR = "[data-step]";
 (() => {
-  const steps = Array.from(document.querySelectorAll("[data-step]"));
+  const steps = Array.from(document.querySelectorAll(STEP_SELECTOR));
   const navigation = document.querySelector(".guide-steps");
-  if (!steps.length || !navigation) return;
-
+  const [firstStep] = steps;
+  if (!firstStep || !navigation) return;
   const links = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+  const mapLink = document.querySelector("[data-course-map]");
+  const stepLabel = document.querySelector("[data-practice-step]");
   const downloads = document.getElementById("downloads");
-  let visibleStep = steps[0];
-
-  function hashTarget(hash) {
+  const visibleStep = () => steps.find((step) => !step.hidden) ?? firstStep;
+  const hashTarget = (hash) => {
     try {
       return document.getElementById(decodeURIComponent(hash.slice(1)));
     } catch {
       return null;
     }
-  }
-
-  function showStep(target) {
-    const inDownloads = target && downloads.contains(target);
-    const keepCurrentStep = inDownloads || target === navigation;
-    const selected = target?.closest("[data-step]") ?? (keepCurrentStep ? visibleStep : steps[0]);
-    for (const step of steps) step.hidden = step !== selected;
-    for (const link of links) {
+  };
+  const inDownloads = (target) => target !== null && !!downloads?.contains(target);
+  // The step of the target; a target in the downloads or the step list keeps the step that is shown.
+  const stepOf = (target) => {
+    const keepCurrentStep = inDownloads(target) || target === navigation;
+    return target?.closest(STEP_SELECTOR) ?? (keepCurrentStep ? visibleStep() : firstStep);
+  };
+  const markLinks = (selected) => {
+    links.forEach((link) => {
       if (link.hash === "#" + selected.id) link.setAttribute("aria-current", "step");
       else link.removeAttribute("aria-current");
+    });
+  };
+  const ancestorsOf = (element) =>
+    element ? [element, ...ancestorsOf(element.parentElement)] : [];
+  const openAncestors = (target) => {
+    ancestorsOf(target)
+      .filter((ancestor) => ancestor instanceof HTMLDetailsElement)
+      .forEach((details) => {
+        details.toggleAttribute("open", true);
+      });
+  };
+  const showStep = (target) => {
+    const selected = stepOf(target);
+    steps.forEach((step) => {
+      step.toggleAttribute("hidden", step !== selected);
+    });
+    if (mapLink) mapLink.hash = `practice-${selected.id}`;
+    if (stepLabel) {
+      stepLabel.replaceChildren(
+        `Шаг ${String(steps.indexOf(selected) + 1)} из ${String(steps.length)}`,
+      );
     }
-    visibleStep = selected;
-    if (inDownloads) document.getElementById("files").open = true;
-    for (let parent = target; parent; parent = parent.parentElement) {
-      if (parent.tagName === "DETAILS") parent.open = true;
-    }
-  }
-
-  function followLocation() {
+    markLinks(selected);
+    const files = document.getElementById("files");
+    if (inDownloads(target) && files instanceof HTMLDetailsElement)
+      files.toggleAttribute("open", true);
+    openAncestors(target);
+  };
+  const focusHeading = () => {
+    const heading = visibleStep().querySelector("h2");
+    if (!heading) return;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  };
+  const followLocation = () => {
     const target = hashTarget(location.hash);
     showStep(target);
     if (!target) return;
-    if (target.closest("[data-step]") && target.matches("[data-step], h2, .legacy-anchor")) {
-      const heading = visibleStep.querySelector("h2");
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
+    if (target.closest(STEP_SELECTOR) && target.matches(`${STEP_SELECTOR}, h2`)) {
+      focusHeading();
       navigation.scrollIntoView({ block: "start", behavior: "instant" });
     } else {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
-  }
-
+  };
+  const isPlainClick = (event) =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !event.shiftKey;
   document.addEventListener("click", (event) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.shiftKey
-    )
-      return;
+    if (!isPlainClick(event) || !(event.target instanceof Element)) return;
     const anchor = event.target.closest('a[href^="#"]');
     if (anchor) showStep(hashTarget(anchor.hash));
   });
   window.addEventListener("hashchange", followLocation);
-  window.addEventListener("pageshow", () => showStep(hashTarget(location.hash)));
+  window.addEventListener("pageshow", () => {
+    showStep(hashTarget(location.hash));
+  });
   followLocation();
 })();

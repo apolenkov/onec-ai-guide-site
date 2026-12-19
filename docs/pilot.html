@@ -5,31 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Порядок разработки доработок 1С · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-workflow" data-return-link
-        >← К теме: Организация работы</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-pilot"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 9 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Организация работы</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Организация работы</p></div>
         <h1 id="порядок-разработки-доработок-1с">Порядок разработки доработок 1С</h1>
         <details class="part-navigation">
           <summary>Содержание главы · часть 1 из 2</summary>
           <nav aria-label="Части главы">
             <ol>
-              <li>
-                <a href="pilot.html" data-stage-link aria-current="page">Работа по каждой задаче</a>
-              </li>
+              <li><span aria-current="page">Работа по каждой задаче</span></li>
               <li><a href="pilot-02.html" data-stage-link>Учебный пример</a></li>
             </ol>
           </nav>
         </details>
+      </header>
 
+      <article class="main-article course-card">
         <p>
           Этот порядок применяйте к обычным задачам команды. Начните со следующей принятой к работе
           доработки из очереди. Запишите запрос, договоритесь о проверках и доведите изменение до
@@ -64,12 +73,18 @@
               </tr>
               <tr>
                 <td>2. Анализ</td>
-                <td>Аналитик и разработчик</td>
+                <td>
+                  Аналитик и разработчик; записку проверяет ведущий разработчик или архитектор
+                </td>
                 <td>
                   Найти объекты метаданных и места вызова. Проверить формы, проведение, обмены,
                   задания, права ролей и зависимости. Выбрать применимые требования стандартов 1С.
+                  Перед отметкой «готово к разработке» второй человек проверяет записку: те ли
+                  объекты, побочные эффекты на соседние объекты, права и движения регистров, нет ли
+                  готового решения. Для мелкой правки ревью по решению руководителя, для проведения,
+                  прав и обменов обязательно.
                 </td>
-                <td>Список затронутых объектов, ролей и проверок</td>
+                <td>Список затронутых объектов, ролей и проверок, запись о ревью анализа</td>
               </tr>
               <tr>
                 <td>3. Проверки</td>
@@ -175,26 +190,16 @@
           Технический тест сам по себе не подтверждает бизнес-приемку. Проверяйте права по реальной
           матрице доступа тестовой базы, а не по названию роли.
         </p>
-        <p class="chapter-continue">
-          <span>Дальше в этой главе</span
-          ><a href="pilot-02.html" data-stage-link>Учебный пример →</a>
-        </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Организация работы</summary>
-        <nav aria-label="Другие главы темы: Организация работы">
-          <a href="team-patterns.html" data-stage-link
-            ><span>Предыдущая глава</span>Как организовать разработку 1С с ИИ</a
-          ><a href="measurement.html" data-stage-link
-            ><span>Следующая глава</span>Измерение результата</a
-          >
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="team-patterns-02.html" data-stage-link
+          ><span>Назад</span> Как организовать разработку 1С с ИИ</a
+        ><a class="course-button" href="pilot-02.html" data-stage-link
+          ><span>Далее</span> Учебный пример →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-workflow" data-return-link>К теме: Организация работы</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

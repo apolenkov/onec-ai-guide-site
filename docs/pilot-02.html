@@ -5,18 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Порядок разработки доработок 1С · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-workflow" data-return-link
-        >← К теме: Организация работы</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-pilot"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 9 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Организация работы</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Организация работы</p></div>
         <p class="chapter-start">
           <a href="pilot.html" data-stage-link>К началу главы: Порядок разработки доработок 1С</a>
         </p>
@@ -26,13 +35,13 @@
           <nav aria-label="Части главы">
             <ol>
               <li><a href="pilot.html" data-stage-link>Работа по каждой задаче</a></li>
-              <li>
-                <a href="pilot-02.html" data-stage-link aria-current="page">Учебный пример</a>
-              </li>
+              <li><span aria-current="page">Учебный пример</span></li>
             </ol>
           </nav>
         </details>
+      </header>
 
+      <article class="main-article course-card">
         <h2 id="учебный-пример">Учебный пример</h2>
         <p>
           Пример вымышленный и показывает, как оформить задачу. Для реальной разработки берите
@@ -132,6 +141,15 @@
         </p>
         <h2 id="выпуск-и-откат">Выпуск и откат</h2>
         <p>
+          <strong>Сверка испытанного файла.</strong> Перед выпуском выпускающий сверяет, что в
+          рабочую базу уходит тот же файл поставки, который испытали на тестовой базе: имя, версию и
+          идентификатор сборки. В разборе пилота на Инфостарте агент исправил исходники, но упаковал
+          прежнюю сборку. Успешный анализ проекта и успешный тест еще не доказывают, что испытан
+          именно передаваемый файл.
+          <a href="https://infostart.ru/1c/articles/2825274/">Ошибка сборки в пилоте 1С</a>,
+          <a href="ai-dlc/02-onec.html" data-stage-link="">Что считать проверкой в AI-DLC</a>.
+        </p>
+        <p>
           Выпускайте изменение, когда заказчик принял критерии, ревью завершено, все обязательные
           проверки прошли, права затронутых ролей проверены, версии базы и конфигурации записаны, а
           резервная копия и возврат подготовлены. Пропущенная обязательная проверка означает
@@ -143,31 +161,25 @@
           операции. Сохраните текущее состояние базы и журналы. Перед восстановлением администратор
           и владелец процесса проверяют, как вернуть документы, записанные после резервной копии.
           Без проверенного способа вернуть эти документы старую копию в рабочую базу не загружайте.
-          <a href="operating-model-02.html#допуск-выпуск-и-откат" data-stage-link
+          <a href="operating-model-02.html#допуск-выпуск-и-откат" data-stage-link=""
             >Порядок и пример восстановления</a
           >.
         </p>
         <p>
           Показатели обычной работы и сравнение эффекта изменений описаны в
-          <a href="measurement.html">измерении процесса</a>. Данные задач записывайте в
-          <a href="../templates/pilot.csv">журнал задач (CSV)</a>.
+          <a href="measurement.html" data-stage-link="">измерении процесса</a>. Данные задач
+          записывайте в <a href="../templates/pilot.csv">журнал задач (CSV)</a>.
         </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Организация работы</summary>
-        <nav aria-label="Другие главы темы: Организация работы">
-          <a href="team-patterns.html" data-stage-link
-            ><span>Предыдущая глава</span>Как организовать разработку 1С с ИИ</a
-          ><a href="measurement.html" data-stage-link
-            ><span>Следующая глава</span>Измерение результата</a
-          >
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="pilot.html" data-stage-link
+          ><span>Назад</span> Работа по каждой задаче</a
+        ><a class="course-button" href="measurement.html" data-stage-link
+          ><span>Далее</span> Измерение результата →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-workflow" data-return-link>К теме: Организация работы</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

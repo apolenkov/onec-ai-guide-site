@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// Builds the published pages from the course sources (courses/ai-sdlc) and puts them in the repository root.
+//   node scripts/build-site.ts            writes the built pages over the root files
+//   node scripts/build-site.ts --check    fails when a root page differs from the build, or when a root page
+//                                         is neither built nor listed in ROOT_ONLY
+// The pages are built into a temporary folder and formatted with Prettier like every other file, except the
+// files that .prettierignore keeps as they are built.
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { format, getFileInfo, resolveConfig } from "prettier";
+
+import { listFiles, ROOT } from "./lib/site.ts";
+
+const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
+const PRETTIER_IGNORE = path.join(ROOT, ".prettierignore");
+const FORMATTED = new Set([".html", ".css", ".js", ".md", ".json"]);
+const PAGE_EXTENSIONS = [".html", ".css", ".js"];
+const SITE_EXTENSIONS = [...PAGE_EXTENSIONS, ".csv", ".md"];
+const SITE_FOLDERS = ["docs", "templates", "training"];
+
+/** Files of the published site that the build does not make: old-link pages, documents and pictures. */
+export const ROOT_ONLY: readonly string[] = ["404.html"];
+const ROOT_ONLY_FOLDERS: readonly string[] = ["docs/media/", "examples/", "openspec/"];
+
+function isRootOnly(file: string): boolean {
+  return ROOT_ONLY.includes(file) || ROOT_ONLY_FOLDERS.some((folder) => file.startsWith(folder));
+}
+
+function isSiteFile(file: string): boolean {
+  const topLevel = !file.includes("/") && PAGE_EXTENSIONS.includes(path.extname(file));
+  return topLevel || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
+}
+
+/** The built pages as Prettier would leave them; a map from the path in the root to the text. */
+async function formatted(folder: string, files: readonly string[]): Promise<Map<string, Buffer>> {
+  const result = new Map<string, Buffer>();
+  for (const file of files) {
+    const target = path.join(ROOT, file);
+    const bytes = await readFile(path.join(folder, file));
+    const info = await getFileInfo(target, { ignorePath: PRETTIER_IGNORE });
+    const keep = info.ignored || !FORMATTED.has(path.extname(file));
+    const options = { ...(await resolveConfig(target)), filepath: target };
+    result.set(file, keep ? bytes : Buffer.from(await format(bytes.toString("utf8"), options)));
+  }
+  return result;
+}
+
+async function build(): Promise<Map<string, Buffer>> {
+  const folder = await mkdtemp(path.join(tmpdir(), "site-build-"));
+  try {
+    execFileSync("node", [BUILDER, folder], { stdio: "ignore" });
+    return await formatted(folder, await listFiles(SITE_EXTENSIONS, folder));
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
+async function rootBytes(file: string): Promise<Buffer | undefined> {
+  return readFile(path.join(ROOT, file)).catch(() => undefined);
+}
+
+async function differences(built: Map<string, Buffer>): Promise<string[]> {
+  const problems: string[] = [];
+  for (const [file, bytes] of built) {
+    const current = await rootBytes(file);
+    if (current === undefined) problems.push(`${file}: missing in the repository root`);
+    else if (!current.equals(bytes)) problems.push(`${file}: differs from the build`);
+  }
+  return problems;
+}
+
+async function orphans(built: Map<string, Buffer>): Promise<string[]> {
+  const present = await listFiles(SITE_EXTENSIONS);
+  return present
+    .filter((file) => isSiteFile(file) && !built.has(file) && !isRootOnly(file))
+    .map((file) => `${file}: not built from the course sources and not listed in ROOT_ONLY`);
+}
+
+async function write(built: Map<string, Buffer>): Promise<void> {
+  for (const [file, bytes] of built) {
+    await mkdir(path.dirname(path.join(ROOT, file)), { recursive: true });
+    await writeFile(path.join(ROOT, file), bytes);
+  }
+  console.log(`Wrote ${String(built.size)} files to the repository root`);
+}
+
+const built = await build();
+if (process.argv.includes("--check")) {
+  const problems = [...(await differences(built)), ...(await orphans(built))];
+  problems.forEach((line) => {
+    console.error(line);
+  });
+  if (problems.length > 0) process.exitCode = 1;
+  else console.log(`The repository root matches the build of ${String(built.size)} files`);
+} else {
+  await write(built);
+}

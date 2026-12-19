@@ -5,18 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Измерение результата · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-workflow" data-return-link
-        >← К теме: Организация работы</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-docs-measurement"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 10 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Организация работы</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Организация работы</p></div>
         <p class="chapter-start">
           <a href="measurement.html" data-stage-link>К началу главы: Измерение результата</a>
         </p>
@@ -26,22 +35,22 @@
           <nav aria-label="Части главы">
             <ol>
               <li><a href="measurement.html" data-stage-link>Рабочий ритм</a></li>
+              <li><span aria-current="page">Единица учета и формулы</span></li>
               <li>
-                <a href="measurement-02.html" data-stage-link aria-current="page"
-                  >Единица учета и формулы</a
-                >
+                <a href="measurement-03.html" data-stage-link>Стоимость без двойного учета</a>
               </li>
-              <li><a href="measurement-03.html" data-stage-link>Пример чтения</a></li>
             </ol>
           </nav>
         </details>
+      </header>
 
+      <article class="main-article course-card">
         <h2 id="единица-учета-и-формулы">Единица учета и формулы</h2>
         <p>
           Начните с времени до готовности, трудозатрат и возвратов по карточкам. Для выпуска
           отдельно учитывайте дефекты и сбои развертывания. Один и тот же
           <code>task_id</code> учитывайте один раз, обязательные проверки запишите до разработки.
-          <a href="measurement.html" data-stage-link>Как начать вести учет</a>.
+          <a href="measurement.html" data-stage-link="">Как начать вести учет</a>.
         </p>
         <div
           class="table-wrap"
@@ -180,6 +189,21 @@
           Журнал задач не содержит этих данных. Значения времени от начала задачи или от готовности
           до выпуска являются отдельными командными метриками.
         </p>
+        <p>
+          <strong>Совместные встречи и одобрения.</strong> Если заявку ведут по AWS AI-DLC,
+          учитывайте человеко-часы всех участников совместной встречи: аналитика, разработчика,
+          тестировщика, руководителя и владельца. Ожидание одобрения записывайте отдельно для
+          каждого предъявления требований или плана: от показа агентом до ответа человека
+          <code>Approve</code> или <code>Request Changes</code>. По заявке эти интервалы суммируйте.
+          Так видно, ускорила ли генерация поставку или увеличила очередь к проверяющим.
+          <a href="ai-dlc/03-transition.html" data-stage-link="">Как измерить переход на AI-DLC</a>,
+          <a
+            href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stage-protocol.md"
+            >Протокол одобрения</a
+          >, <a href="https://metr.org/blog/2026-02-24-uplift-update/">Учет времени участников</a>,
+          <a href="https://note.com/canly/n/n85ba9c85de57?hl=en">Замечания участников практикума</a
+          >.
+        </p>
         <h3 id="выпуски-с-несколькими-задачами">Выпуски с несколькими задачами</h3>
         <p>
           В CSV одна строка описывает задачу. Если несколько задач вошли в одно продуктивное
@@ -217,42 +241,16 @@
           относятся к задаче, помечайте как <code>not_applicable</code> до начала разработки, а не
           пропускайте в конце.
         </p>
-        <h3 id="стоимость-без-двойного-учета">Стоимость без двойного учета</h3>
-        <p>
-          <code>total_person_hours</code> включает всю работу команды, включая ревью и переделку
-          ответа ИИ. Для полной стоимости задачи умножьте эти часы на согласованную часовую ставку и
-          добавьте прямые расходы на ИИ.
-        </p>
-        <p>
-          <code>ai_recorded_task_cost_rub</code> показывает записанные расходы по задаче. Это прямые
-          расходы плюс <code>ai_review_rework_hours × ai_labor_rate_rub</code>. Зафиксируйте способ
-          распределения лицензии и API-расходов между задачами.
-        </p>
-        <p>
-          В этом поле нет общих затрат на подготовку, интеграцию, обучение, сопровождение и
-          управление. Это не полная стоимость использования ИИ, поэтому по этой сумме нельзя оценить
-          окупаемость. Для расчета ROI нужны все прямые и общие расходы, а также измеримая выгода в
-          согласованной денежной единице. <code>ai_review_rework_hours</code> уже входит в
-          <code>total_person_hours</code>, не прибавляйте эти часы повторно.
-        </p>
-        <p class="chapter-continue">
-          <span>Дальше в этой главе</span
-          ><a href="measurement-03.html" data-stage-link>Пример чтения →</a>
-        </p>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Организация работы</summary>
-        <nav aria-label="Другие главы темы: Организация работы">
-          <a href="pilot.html" data-stage-link
-            ><span>Предыдущая глава</span>Порядок разработки доработок 1С</a
-          ><a href="learning.html" data-stage-link><span>Следующая глава</span>Обучение</a>
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="measurement.html" data-stage-link
+          ><span>Назад</span> Рабочий ритм</a
+        ><a class="course-button" href="measurement-03.html" data-stage-link
+          ><span>Далее</span> Стоимость без двойного учета →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-workflow" data-return-link>К теме: Организация работы</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>

@@ -5,19 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Карточка задачи · ИИ в разработке 1С</title>
+    <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="site-header">
-      <a class="chapter-return-link" href="../journey.html#library-workflow" data-return-link
-        >← К теме: Организация работы</a
+    <header class="course-topbar" aria-label="Навигация курса">
+      <a
+        class="course-back chapter-return-link"
+        href="../index.html#chapter-templates-task"
+        data-course-map
+        >← Карта курса</a
+      >
+      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-step">Глава 12 из 12</span>
+      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
+        >К месту чтения</a
       >
     </header>
-    <main class="reader" id="main">
-      <div class="chapter-context"><p>Организация работы</p></div>
-      <article class="main-article">
+    <main class="reader course-shell" id="main">
+      <header class="chapter-hero course-hero">
+        <div class="chapter-context"><p>Организация работы</p></div>
         <h1 id="карточка-изменения-1с">Карточка изменения 1С</h1>
+      </header>
+
+      <article class="main-article course-card">
         <blockquote>
           <p>
             Заполните до разработки. Критерии приемки согласует заказчик или аналитик. Удалите
@@ -41,6 +53,10 @@
           <li>Затрагиваемые роли и права:</li>
           <li>Применимые требования стандартов 1С:</li>
           <li>План отката или восстановления:</li>
+          <li>
+            Ревью записки анализа (ведущий разработчик или архитектор): принято / возвращено /
+            пропущено по решению руководителя, замечания:
+          </li>
         </ul>
         <h2 id="критерии-и-проверки">Критерии и проверки</h2>
         <div class="table-wrap" role="region" aria-labelledby="критерии-и-проверки" tabindex="0">
@@ -83,6 +99,7 @@
           <li>Дата, период и группа команды:</li>
           <li>Версии процесса, платформы и конфигурации:</li>
           <li>Автор:</li>
+          <li>Ревьюер анализа (если нужен):</li>
           <li>Ревьюер:</li>
           <li>Тестировщик/аналитик:</li>
           <li>Ветка, хранилище или версия исходников:</li>
@@ -134,17 +151,15 @@
           <li>Открытые проверки или ограничения:</li>
         </ul>
       </article>
-      <details class="topic-neighbors">
-        <summary>Другие главы темы: Организация работы</summary>
-        <nav aria-label="Другие главы темы: Организация работы">
-          <a href="../docs/learning.html" data-stage-link><span>Предыдущая глава</span>Обучение</a>
-        </nav>
-      </details>
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a class="course-button course-button-quiet" href="../docs/learning-03.html" data-stage-link
+          ><span>Назад</span> Обучение</a
+        ><a class="course-button" href="../index.html#map" data-next-step
+          ><span>Далее</span> Завершить курс и вернуться к карте →</a
+        >
+      </nav>
     </main>
-    <footer class="site-footer">
-      <a href="../journey.html#library-workflow" data-return-link>К теме: Организация работы</a
-      ><span>Источники указаны в тексте</span>
-    </footer>
+    <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>
   </body>
 </html>
