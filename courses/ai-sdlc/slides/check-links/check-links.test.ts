@@ -38,8 +38,9 @@ test("ссылки PDF: каждая /URI один раз, по порядку, 
 
 test("закрытые репозитории и локальные файлы отмечены", () => {
   assert.ok(isPrivateOrLocal("https://github.com/apolenkov/private-notes/issues/1"));
-  assert.ok(isPrivateOrLocal("https://github.com/Apolenkov/ai-sdlc"));
+  assert.ok(isPrivateOrLocal("https://github.com/Apolenkov/private-course"));
   assert.ok(isPrivateOrLocal("file:///Users/x/deck.html"));
+  assert.ok(!isPrivateOrLocal("https://github.com/apolenkov/onec-ai-guide-site/releases"));
   assert.ok(!isPrivateOrLocal("https://apolenkov.github.io/onec-ai-guide-site/"));
 });
 

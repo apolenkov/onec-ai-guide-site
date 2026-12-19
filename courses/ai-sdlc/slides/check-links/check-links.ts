@@ -10,7 +10,8 @@ import { resolve } from "node:path";
 
 /** A link action in the PDF body: `/URI (address)` on one line. */
 const URI = /\/URI ?\(([^)\r\n]*)\)/g;
-const PRIVATE_OR_LOCAL = /github\.com\/apolenkov\/(private-notes|private-course)|file:/i;
+// Every repository of the maintainer except the two public ones is treated as private.
+const PRIVATE_OR_LOCAL = /github\.com\/apolenkov\/(?!onec-ai-guide-site|portfolio-site)|file:/i;
 const ATTEMPTS = 2;
 const TIMEOUT_MS = 30_000;
 
