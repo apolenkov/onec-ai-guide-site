@@ -1,49 +1,41 @@
-// Browser scenarios for navigation, return routes and legacy fragments.
+// Browser scenarios for navigation, return routes and course map fragments.
 import { expect, test } from "@playwright/test";
 
-interface Bookmark {
-  readonly id: string;
-  readonly target: string | undefined;
-}
-
-interface LandingRoute {
+interface PracticeRoute {
   readonly link: string;
   readonly label: string;
-  readonly section: string;
+  readonly step: string;
 }
 
-const LANDING_ROUTES: readonly LandingRoute[] = [
+const PRACTICE_ROUTES: readonly PracticeRoute[] = [
   {
-    link: "Глава о платформе",
-    label: "← К инструментам на главной",
-    section: "tools",
+    link: "Посмотреть применение ИИ в бизнес-процессах",
+    label: "К практике «Пример заказа»",
+    step: "experience",
   },
   {
-    link: "Каталог инструментов, навыков и плагинов для 1С",
-    label: "← К источникам на главной",
-    section: "sources",
+    link: "Сравнение подходов",
+    label: "К практике «Выбор инструмента»",
+    step: "choice",
   },
   {
-    link: "Как вести задачу в хранилище 1С или Git и проверить результат",
-    label: "← К работе команды на главной",
-    section: "team",
+    link: "Рабочая модель",
+    label: "К практике «Структура проекта»",
+    step: "workflow",
   },
 ];
 
-test("old landing-page fragments open their new pages", async ({ page, baseURL }) => {
+test("every course map anchor opens its place on the landing page", async ({ page }) => {
   await page.goto("index.html");
-  const bookmarks: Bookmark[] = await page.locator("[data-bookmark]").evaluateAll((spans) =>
-    spans.map((span) => {
-      if (!(span instanceof HTMLElement)) throw new Error("bookmark is not HTML");
-      return { id: span.id, target: span.dataset.bookmark };
-    }),
+  const ids: string[] = await page.evaluate(() =>
+    [...document.querySelectorAll('[id^="stage-"], [id^="practice-"], [id^="chapter-"]')].map(
+      (element) => element.id,
+    ),
   );
-  expect(bookmarks.length).toBeGreaterThan(0);
-  for (const { id, target } of bookmarks) {
+  expect(ids.length).toBeGreaterThan(0);
+  for (const id of ids) {
     await page.goto(`index.html#${id}`);
-    await expect
-      .soft(page, `#${id} should open ${String(target)}`)
-      .toHaveURL(new URL(target ?? "", baseURL).href);
+    await expect.soft(page.locator(`#${id}`), `#${id} should be in view`).toBeInViewport();
   }
 });
 
@@ -55,7 +47,11 @@ test("a chapter opened from a map stage returns to that stage", async ({ page })
 
   await expect(page).toHaveURL(/docs\/astra-platform\.html\?stage=code$/);
   const back = page.locator("header [data-return-link]");
-  await expect(back).toHaveText('← К этапу "Код"');
+  await expect(back).toHaveText("К этапу «Код»");
+  await expect(page.locator("header [data-course-map]")).toHaveAttribute(
+    "href",
+    /index\.html#stage-code$/,
+  );
 
   await back.click();
   await expect(page).toHaveURL(/journey\.html#code$/);
@@ -76,17 +72,16 @@ test("chapter parts keep the stage the reader came from", async ({ page }) => {
   }
 });
 
-for (const route of LANDING_ROUTES) {
-  test(`a chapter opened from #${route.section} on the landing page returns there`, async ({
-    page,
-  }) => {
-    await page.goto("index.html");
+for (const route of PRACTICE_ROUTES) {
+  test(`a chapter opened from practice step #${route.step} returns there`, async ({ page }) => {
+    await page.goto(`practice.html#${route.step}`);
     await page.getByRole("link", { name: route.link, exact: true }).click();
 
     const back = page.locator("header [data-return-link]");
     await expect(back).toHaveText(route.label);
     await back.click();
-    await expect(page).toHaveURL(new RegExp(`/index\\.html#${route.section}$`));
+    await expect(page).toHaveURL(new RegExp(`/practice\\.html#${route.step}$`));
+    await expect(page.locator(`section#${route.step}`)).toBeVisible();
   });
 }
 
@@ -111,10 +106,8 @@ test("the map opens one stage at a time and the address follows it", async ({ pa
   const stageCount = await page.locator("details.stage").count();
   await expect(page.locator("details.stage[open]")).toHaveCount(1);
   await expect(page.locator("details.stage#design")).toHaveAttribute("open", "");
-  await expect(page.locator(".stage-nav a[aria-current='step']")).toHaveAttribute(
-    "href",
-    "#design",
-  );
+  await expect(page.locator("details.stage#design")).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("[data-stage-step]")).toHaveText(`Этап 2 из ${String(stageCount)}`);
   await expect(page.locator("#reading-position")).toContainText(`Этап 2 из ${String(stageCount)}`);
 
   await page.locator("details.stage#code > summary").click();
@@ -126,6 +119,7 @@ test("the map opens one stage at a time and the address follows it", async ({ pa
   await expect(page).toHaveURL(/#stages$/);
   await expect(page.locator("details.stage[open]")).toHaveCount(0);
   await expect(page.locator(".reader-locator")).toBeHidden();
+  await expect(page.locator("[data-stage-step]")).toHaveText("Все этапы");
 });
 
 test("unknown return parameters leave chapter links unchanged", async ({ page }) => {
