@@ -73,7 +73,7 @@ function elementTargets(element: HtmlElement): string[] {
 }
 
 /** Fragments a browser scrolls to: any id, and name only on <a>. */
-export function fragmentTargets(html: string): Set<string> {
+function fragmentTargets(html: string): Set<string> {
   const targets = [...elements(parseDocument(html))].flatMap(elementTargets);
   return new Set(targets);
 }
@@ -119,7 +119,7 @@ function nextFence(line: string, fence: string | null): string | null {
 }
 
 /** Anchors GitHub makes for the ATX headings of a Markdown file; a repeated heading gets -1, -2 and so on. */
-export function markdownAnchors(markdown: string): Set<string> {
+function markdownAnchors(markdown: string): Set<string> {
   const anchors = new Set<string>();
   const seen = new Map<string, number>();
   let fence: string | null = null;
@@ -151,7 +151,7 @@ function withoutMarkdownCode(text: string): string {
 }
 
 /** Links in an HTML or Markdown file, with line numbers. */
-export function linksIn(file: string, source: string): LinkRecord[] {
+function linksIn(file: string, source: string): LinkRecord[] {
   if (!file.endsWith(MARKDOWN)) return htmlLinks(parseDocument(source));
   const text = withoutMarkdownCode(source);
   const links = Array.from(text.matchAll(MARKDOWN_LINK), (match) => ({

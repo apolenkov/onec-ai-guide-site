@@ -15,7 +15,7 @@ import type { HtmlChildNode, HtmlElement, HtmlNode } from "./lib/html.ts";
 import { attribute, children, elements, isElement, nodeText, parseDocument } from "./lib/html.ts";
 import { decodeEntities, listFiles, NAVIGATION_CLASSES, normalizeText, ROOT } from "./lib/site.ts";
 
-export interface DownloadEdition {
+interface DownloadEdition {
   readonly html: readonly string[];
   readonly downloads: readonly string[];
   readonly facts: readonly string[];
@@ -108,7 +108,7 @@ export function containsFact(text: string, fact: string): boolean {
 }
 
 /** Text without spaces, hyphens and case, so line breaks and hyphenation in print do not matter. */
-export function squash(text: string): string {
+function squash(text: string): string {
   return normalizeText(text).toLowerCase().replace(SPACES_AND_HYPHENS, "");
 }
 
