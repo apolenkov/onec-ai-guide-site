@@ -24,9 +24,9 @@ const CONFIG_FILES = [
   "stylelint.config.ts",
   ".dependency-cruiser.ts",
 ];
-const TEST_FILES = ["**/*.test.ts", "**/*.spec.ts"];
-// Build checks (node --test files that build a file or run ffmpeg) state sample inputs like tests do.
-const BUILD_CHECK_FILES = ["**/*.check.ts"];
+// Build checks (*.check.ts) run under node --test in npm run test:builds, so they are tests:
+// they state sample inputs and expected results like tests do and take the test rules in full.
+const TEST_FILES = ["**/*.test.ts", "**/*.spec.ts", "**/*.check.ts"];
 const SOURCE_FILES = ["**/*.ts"];
 
 const namedExport = { selector: "ExportDefaultDeclaration", message: "Use a named export." };
@@ -158,7 +158,7 @@ export default defineConfig(
   {
     files: SOURCE_FILES,
     // Tests and configuration files state sample inputs, expected results and tool options.
-    ignores: [...TEST_FILES, ...BUILD_CHECK_FILES, ...CONFIG_FILES],
+    ignores: [...TEST_FILES, ...CONFIG_FILES],
     rules: {
       "@typescript-eslint/no-magic-numbers": [
         "error",
