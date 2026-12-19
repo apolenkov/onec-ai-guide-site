@@ -74,8 +74,8 @@ type VoiceTool = (workDir: string, env: Readonly<Record<string, string | undefin
 
 /** The sample of the qwen voice: a wav file and the words said in it. */
 const qwenSample = (env: Readonly<Record<string, string | undefined>>): [string, string] => [
-  valueOr(env.QWEN_VOICE_SAMPLE, SAMPLE_DEFAULT),
-  valueOr(env.QWEN_VOICE_TEXT, SAMPLE_TEXT_DEFAULT),
+  resolve(valueOr(env.QWEN_VOICE_SAMPLE, SAMPLE_DEFAULT)),
+  resolve(valueOr(env.QWEN_VOICE_TEXT, SAMPLE_TEXT_DEFAULT)),
 ];
 
 const VOICES = new Map<string, VoiceTool>([
