@@ -9,7 +9,10 @@ import release from "./pdf-release.json" with { type: "json" };
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 const UTF8 = "utf8";
 const PDF_PATH = /^(docs|downloads|training)\/[a-z-]+\.pdf$/;
-const INDEX_PAGES = ["README.md", "404.html", "journey.html", "practice.html"];
+// The pages that must link every PDF; the course map (index.html) lists the files, the archived map is not on it.
+const INDEX_PAGES = ["README.md", "404.html"];
+const MAP_PAGE = "index.html";
+const ARCHIVED = "downloads/";
 
 function readErrorCode(error: unknown): string | undefined {
   if (error instanceof Error && "code" in error && typeof error.code === "string") {
@@ -31,7 +34,8 @@ function digest(bytes: Buffer): string {
 
 function expectedPages(file: string): readonly string[] {
   const training = file.startsWith("training/") ? ["training/briefing.html"] : [];
-  return [...INDEX_PAGES, ...training];
+  const map = file.startsWith(ARCHIVED) ? [] : [MAP_PAGE];
+  return [...INDEX_PAGES, ...map, ...training];
 }
 
 async function checkLinksInPages(url: string, file: string): Promise<void> {
