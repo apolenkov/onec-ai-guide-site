@@ -22,6 +22,8 @@ pre-commit:
       run: npm run typecheck
     ls-lint:
       run: npm run ls-lint
+    standards:
+      run: npm run standards:check
 pre-push:
   jobs:
     - name: test
