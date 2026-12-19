@@ -13,7 +13,9 @@ index.html
 journey.html
 practice.html
 
-# Exception: Prettier adds indentation and wraps lines, so this source of journey.html grows from 18 017 to 22 937 bytes,
-# and the site build rejects a built page larger than 20 000 bytes (pageBytes in site/landing.ts).
-# Splitting the file into fragments does not help: the built page is the same.
+# Exception: Prettier re-formats this source of journey.html; the same content printed with
+# indentation and wrapping is 21 696 bytes against the stored 16 873 — over the 20 000-byte
+# limit of the pre-commit size guard (agent-size-guard) and of the built page
+# (pageBytes in courses/ai-sdlc/site/landing.ts). Splitting the file into fragments does not
+# help: the built page is the same.
 courses/ai-sdlc/site/pages/atlas.html

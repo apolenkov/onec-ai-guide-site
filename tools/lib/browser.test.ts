@@ -1,5 +1,8 @@
 // Tests of browser.ts: the types of a browser source are stripped, the output name has no .browser,
-// and the build writes to .cache/browser, which the linter does not read.
+// and the build writes to .cache/browser, which the linter does not read. The private workspace also
+// checked the build folder with its structure linter; this repository has no such plugin — built page
+// scripts are committed in the root on purpose and are guarded by npm run check:site — so only the
+// cache rule is asserted here.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import test from "node:test";

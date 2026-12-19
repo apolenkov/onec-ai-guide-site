@@ -51,6 +51,11 @@ External links do not gate pull requests: some sources are Russian sites that bl
 lychee --no-progress './**/*.html' README.md
 ```
 
+Two checks carry exceptions that JSON files cannot comment on, so their reasons live here:
+
+- `test:unit` excludes `**/*.browser.ts` from the coverage count: that code runs in a `vm` without a coverage counter and always reads 0 %, while each file has its own unit tests that execute it. Without the exclusion the shared 73 % line threshold drops to 69 % and the gate fails.
+- `overrides` in `package.json` pin `image-size` 2.3.0 and `deepmerge-ts` 8.0.2. Their parents (`pptxgenjs` 4.0.1 and `eslint-plugin-functional` 10.0.1, both the current versions) request `image-size` ^1.2.1 and `deepmerge-ts` ^7.1.5, which fall into the ranges fixed by 2.0.3 and 8.0.0 (GHSA-5p2g-fcmc-qvqq, GHSA-w3rx-r6r6-pgpr and the deepmerge-ts advisory). A clean install without the overrides reports four high vulnerabilities in `npm audit`, with them none.
+
 ## Pull requests
 
 - Describe new requirements as an OpenSpec change in `openspec/changes/` first. Archive the change in the pull request that completes it.
