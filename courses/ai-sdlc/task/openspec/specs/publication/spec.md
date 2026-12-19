@@ -110,7 +110,7 @@ The landing page SHALL state the research conclusion, the limits of the publishe
 
 ### Requirement: Plain-language briefing
 
-The briefing slides SHALL open with the conclusion and use plain Russian a non-programmer can follow. They SHALL cover the stage map with AI and human roles, tools that work today, the order of work, the evidence and its limits, the latest public Astra Developer Platform material and the decisions the director makes next. The slides SHALL NOT propose a pilot stage or mention Herdr.
+The briefing slides SHALL open with the conclusion and use plain Russian a non-programmer can follow. They SHALL cover the stage map with AI and human roles, tools that work today, the order of work, the evidence and its limits, the latest public Astra Developer Platform material and the decisions the director makes next. The slides SHALL NOT propose a pilot stage.
 
 #### Scenario: Director reads the slides without a presenter
 
