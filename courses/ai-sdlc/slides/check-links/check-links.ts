@@ -3,7 +3,7 @@
  * repository or a local file. It makes no request by default; only with --online does it also check that
  * each page answers 200 without login.
  *
- *   npm run check-links:onec -- [--online] <deck.pdf>
+ *   npm run check:deck-links -- [--online] <deck.pdf>
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -110,7 +110,7 @@ async function checkPages(options: Options, uris: readonly string[]): Promise<nu
 async function main(): Promise<number> {
   const options = parseArgs(process.argv.slice(2));
   if (!options) {
-    console.error("Usage: npm run check-links:onec -- [--online] <deck.pdf>");
+    console.error("Usage: npm run check:deck-links -- [--online] <deck.pdf>");
     return 2;
   }
   const uris = pdfUris(readFileSync(resolve(options.pdf)));

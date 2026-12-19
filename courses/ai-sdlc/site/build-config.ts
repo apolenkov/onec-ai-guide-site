@@ -1,8 +1,6 @@
 // Chapters, topic groups and copied files of the published edition.
 // A copied `<name>.browser.ts` is written as `<name>.js` by `toBrowserJs`.
 
-import { exportsList } from "./fetch-exports.ts";
-
 export type Chapter = [source: string, output: string, title: string];
 
 interface TopicPartGroup {
@@ -292,8 +290,6 @@ export const templatePages: readonly TemplatePage[] = [
   },
 ];
 
-const exportPrefix = "site/.exports/";
-
 export const copiedFiles: [source: string, output: string][] = [
   ["../../tools/course/code-scroll.browser.ts", "code-scroll.js"],
   ["../../tools/course/course-look.css", "course-look.css"],
@@ -302,7 +298,6 @@ export const copiedFiles: [source: string, output: string][] = [
   ["docs/templates/choice-sheet.md", "templates/choice-sheet.md"],
   ["docs/templates/case-card.md", "templates/case-card.md"],
   ["docs/templates/training-plan.md", "templates/training-plan.md"],
-  ...exportsList.map(({ name }): [string, string] => [`${exportPrefix}${name}`, name]),
   ["slides/training/briefing.html", "training/briefing.html"],
   ["slides/training/briefing.css", "training/briefing.css"],
   ["site/browser/atlas.browser.ts", "atlas.js"],

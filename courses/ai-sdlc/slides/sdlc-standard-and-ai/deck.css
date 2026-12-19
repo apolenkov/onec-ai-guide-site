@@ -1104,3 +1104,31 @@ i.x {
     transition: none;
   }
 }
+
+.c-ext {
+  --c: var(--ext);
+}
+.c-navy {
+  --c: var(--navy);
+}
+.c-ai {
+  --c: var(--ai);
+}
+.c-hum {
+  --c: var(--hum);
+}
+.fn-2 {
+  margin-top: 2px;
+}
+.fn-4 {
+  margin-top: 4px;
+}
+.fn-10 {
+  margin-top: 10px;
+}
+.gt-dev {
+  left: 525px;
+}
+.gt-release {
+  left: 1062px;
+}

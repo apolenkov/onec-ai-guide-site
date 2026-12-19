@@ -40,25 +40,25 @@
         <h2>Сначала порядок работы, потом ИИ</h2>
         <div class="body">
           <div class="chain">
-            <div class="card blk a" style="--c: var(--ext)">
+            <div class="card blk a c-ext">
               <span><span class="tag t-ext">Откуда стартуем</span></span>
               <h3>Конфигуратор и хранилище</h3>
               <p>EDT* по готовности</p>
               <p>Что уже работает у команды, покажет беседа</p>
             </div>
-            <div class="card blk a" style="--c: var(--navy)">
+            <div class="card blk a c-navy">
               <span><span class="tag t-std">Слой 1, стандарт</span></span>
               <h3>Восемь шагов и карточка</h3>
               <p>Две контрольные точки: готово к разработке, готово к выпуску</p>
               <p>Минимум: Конфигуратор. Цель: EDT, Git, CI*</p>
             </div>
-            <div class="card blk a" style="--c: var(--ai)">
+            <div class="card blk a c-ai">
               <span><span class="tag t-ai">Слой 2, ИИ</span></span>
               <h3>ИИ готовит, человек решает</h3>
               <p>Вопросы, сценарии, сверка, план</p>
               <p>Исходники только после разрешения ИБ*</p>
             </div>
-            <div class="card blk" style="--c: var(--hum)">
+            <div class="card blk c-hum">
               <span><span class="tag t-hum">Приложение, внедрение</span></span>
               <h3>Этапы по условию</h3>
               <p>Сначала: беседа с лидом</p>
@@ -79,7 +79,7 @@
             ревью изменений и автоматические проверки. Конфигуратор с хранилищем: способ работы с
             захватом объектов.
           </p>
-          <p class="fn" style="margin-top: 4px">
+          <p class="fn fn-4">
             * CI: автоматическая проверка при каждом изменении. ИБ: информационная безопасность.
           </p>
         </div>
@@ -129,10 +129,10 @@
             Для минимального уровня нужны трекер задач, изолированная тестовая база и анализатор
             кода. EDT не нужен. Что из остального уже работает, покажет беседа с лидом команды.
           </p>
-          <p class="fn" style="margin-top: 10px">
+          <p class="fn fn-10">
             DORA: пять метрик скорости и стабильности выпусков, список на слайде 9.
           </p>
-          <p class="fn" style="margin-top: 2px">
+          <p class="fn fn-2">
             BSL Language Server: анализ кода; SonarQube: отчеты о качестве; YAxUnit: модульные
             тесты; Vanessa Automation: сценарные тесты.
           </p>
@@ -193,8 +193,8 @@
               <h3>Наблюдение</h3>
               <p>журнал, обращения</p>
             </div>
-            <div class="gt" style="left: 525px"><span>готово к разработке</span></div>
-            <div class="gt" style="left: 1062px"><span>готово к выпуску</span></div>
+            <div class="gt gt-dev"><span>готово к разработке</span></div>
+            <div class="gt gt-release"><span>готово к выпуску</span></div>
           </div>
           <svg
             class="ret"

@@ -97,18 +97,16 @@ test("renderSlides removes old slide pictures before cutting the new ones", (t) 
   assert.deepEqual(nodeFs.readdirSync(deck), ["slide-01.png"]);
 });
 
-test("the gate runs the onec build checks and the pack check", () => {
+test("the gate runs the build checks and the site comparison", () => {
   const root = join(import.meta.dirname, "..", "..", "..");
   const packageJson: unknown = JSON.parse(nodeFs.readFileSync(join(root, "package.json"), "utf8"));
   assert.ok(isRecord(packageJson));
   const scripts = packageJson.scripts;
   assert.ok(isRecord(scripts));
   const testScript = scripts.test;
-  const checkScript = scripts.check;
   assert.ok(typeof testScript === "string");
-  assert.ok(typeof checkScript === "string");
-  assert.match(testScript, /npm run test:onec-builds/u);
+  assert.match(testScript, /npm run test:builds/u);
+  assert.match(testScript, /npm run check:site/u);
   const ci = nodeFs.readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(ci, /run: npm test/u);
-  assert.match(ci, /run: npm run check/u);
 });

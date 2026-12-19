@@ -1,3 +1,4 @@
+// Builds the public site: npm run build:site -- <empty-output-directory>
 // Layers: build-config (data) → chapter-pages, landing, chapter-links (pure) → this file (files) → main().
 
 import fs from "node:fs/promises";
@@ -92,9 +93,6 @@ async function writeFileIn(directory: string, output: string, content: string | 
 }
 
 async function readCopied(root: string, source: string): Promise<string | Buffer> {
-  const prefix = "site/.exports/";
-  const folder = process.env.ONEC_EXPORTS ?? path.resolve(root, "../../.cache/onec-exports");
-  if (source.startsWith(prefix)) return fs.readFile(path.join(folder, source.slice(prefix.length)));
   const inputPath = path.join(root, source);
   // Browser code is written in TypeScript and published as the script the pages load.
   if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
@@ -122,6 +120,7 @@ async function copyFiles(root: string, directory: string): Promise<void> {
 async function main(): Promise<void> {
   const outputRoot = process.argv[2];
   if (!outputRoot) {
+    console.error("Usage: npm run build:site -- <empty-output-directory>");
     process.exit(2);
   }
   const directory = path.resolve(outputRoot);

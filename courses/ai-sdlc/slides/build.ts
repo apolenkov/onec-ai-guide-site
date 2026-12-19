@@ -1,7 +1,7 @@
 /**
  * Builds deck.pdf and slide-NN.png of one deck from its index.html.
  *
- *   npm run deck:onec -- <deck folder name>
+ *   npm run build:deck -- <deck folder name>
  *
  * Numbers marked `{{file.key}}` in index.html and in the scripts of the deck folder (slides-N.browser.ts) come
  * from courses/ai-sdlc/data/<file>.yaml: the build prints a filled copy, print.html, beside index.html, with
@@ -236,7 +236,7 @@ function renderDeck(deckDir: string, target: string): void {
 function main(): void {
   const deck = process.argv[2];
   if (!deck) {
-    console.error("Usage: npm run deck:onec -- <deck folder name>");
+    console.error("Usage: npm run build:deck -- <deck folder name>");
     process.exit(2);
   }
   buildDeck(deck);

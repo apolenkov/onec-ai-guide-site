@@ -4,14 +4,16 @@
 // before any work, so the paid service runs only when it is named): the spoken text goes to Deepgram Flux
 // (tools/course/tts-deepgram.ts, voice VOICE,
 // default flux-vladimir-ru; key from the macOS keychain, requests carry mip_opt_out=true). Answers are cached,
+// so unchanged lines cost nothing; `TTS=deepgram npm run build:video -- --dry-run` from the repository
+// root only builds the spoken text and shows the cost. Run: `TTS=deepgram npm run build:video`.
 // A changed talk text goes to Deepgram only after a new yes from the owner.
-// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (`npm run deck:onec` or the release)
+// SLIDES_DIR=<folder with slide-01.png ... slide-15.png, relative to this video folder> takes ready slides (`npm run build:deck` or the release)
 // instead of rendering them here.
 // TTS=qwen runs the official local Qwen3-TTS Gradio demo via tts-neural.ts.
 // Its CLI/weights are installed in the local ~/.local/share/tts-qwen3 environment;
 // no model is downloaded unless TTS_ONLINE=1 is explicitly set.
-// The qwen voice sample female-ref.wav is not in Git: the first qwen run downloads it from the release.
-import { createHash } from "node:crypto";
+// The qwen voice sample is not in Git: QWEN_VOICE_SAMPLE (a wav file) and QWEN_VOICE_TEXT (the words of that
+// sample) name your own pair; by default they are .cache/voice/voice-ref.wav and .cache/voice/voice-ref.txt.
 import {
   appendFileSync,
   copyFileSync,
@@ -50,8 +52,8 @@ const OUT = resolve(
 );
 const SPOKEN = "talk-spoken.txt";
 const TALK = join(HERE, "talk.md");
-const sample = resolve(cache, "voice/female-ref.wav");
-const sampleSha256 = "267462a15958d83e5b6619fac120e596ae53a70db3636275a6d04213a3fd8bc2";
+const SAMPLE_DEFAULT = resolve(cache, "voice/voice-ref.wav");
+const SAMPLE_TEXT_DEFAULT = resolve(cache, "voice/voice-ref.txt");
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const CHROME_TIMEOUT_MS = 30_000;
 const PNG_SIGNATURE = Buffer.from("89504e470d0a1a0a", "hex");
@@ -70,6 +72,12 @@ export function sceneLength(speechSeconds: number): string {
 /** The arguments of the voice tool of one TTS, from the work folder and the environment. */
 type VoiceTool = (workDir: string, env: Readonly<Record<string, string | undefined>>) => string[];
 
+/** The sample of the qwen voice: a wav file and the words said in it. */
+const qwenSample = (env: Readonly<Record<string, string | undefined>>): [string, string] => [
+  valueOr(env.QWEN_VOICE_SAMPLE, SAMPLE_DEFAULT),
+  valueOr(env.QWEN_VOICE_TEXT, SAMPLE_TEXT_DEFAULT),
+];
+
 const VOICES = new Map<string, VoiceTool>([
   [
     "deepgram",
@@ -82,13 +90,7 @@ const VOICES = new Map<string, VoiceTool>([
   ],
   [
     "qwen",
-    (workDir) => [
-      "tts-neural.ts",
-      `${workDir}/a`,
-      `${workDir}/${SPOKEN}`,
-      sample,
-      "voice/female-ref.txt",
-    ],
+    (workDir, env) => ["tts-neural.ts", `${workDir}/a`, `${workDir}/${SPOKEN}`, ...qwenSample(env)],
   ],
 ]);
 
@@ -197,25 +199,11 @@ function prepareSlides(workDir: string): void {
   else captureSlides(workDir);
 }
 
-/** The voice sample of the qwen voice: downloaded from the release if missing, and checked by its hash. */
+/** The voice sample of the qwen voice is your own pair of files: stop before any work when one is missing. */
 function checkQwenSample(): void {
-  const samplePath = sample;
-  mkdirSync(join(cache, "voice"), { recursive: true });
-  if (!existsSync(samplePath)) {
-    run("gh", [
-      "release",
-      "download",
-      "voice-sample",
-      "-R",
-      "apolenkov/onec-ai-guide-site",
-      "-p",
-      "female-ref.wav",
-      "-O",
-      sample,
-    ]);
-  }
-  if (createHash("sha256").update(readFileSync(samplePath)).digest("hex") !== sampleSha256)
-    fail(`sha256 mismatch: ${sample}`);
+  qwenSample(process.env).forEach((file) => {
+    if (!existsSync(file)) fail(`Missing voice sample file ${file}: see video/README.md`, USAGE);
+  });
 }
 
 /** The ffmpeg arguments that make the clip of scene `n` from its picture and its sound, `len` seconds long. */

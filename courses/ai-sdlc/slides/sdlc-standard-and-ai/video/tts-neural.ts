@@ -29,7 +29,7 @@ export { endpointName, isGradioClient, predictionAudio } from "./tts-neural/grad
 export { resolveModelCheckpoint } from "./tts-neural/model.ts";
 
 function usage(): never {
-  console.error("Usage: npm run tts:onec -- OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]");
+  console.error("Usage: npm run tts:qwen -- OUTDIR SPOKEN.txt REF.wav REF.txt [--dry-run]");
   process.exit(1);
 }
 

@@ -38,7 +38,7 @@ const SOURCES: readonly (readonly [string, ...string[]])[] = [
     "22,85 ч против 155,75 ч",
     "31 из 35",
     "с 491 до 66 ч",
-    "48 страниц на сайте",
+    "49 страниц на сайте",
   ],
   [
     "ai-in-1c-development/slides-2.browser.ts",
@@ -60,19 +60,11 @@ test("все метки данных в колодах и брифинге на�
     const filled = fillData(source);
     assert.ok(!filled.includes("{{"), `${rel}: осталась метка`);
     // A page or a slide script is checked by its words: Prettier may wrap lines and tags freely.
-    const words = !rel.endsWith(".json")
-      ? filled.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
-      : filled;
+    const words = filled.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
     expected.forEach((text) => {
       assert.ok(filled.includes(text) || words.includes(text), `${rel}: нет текста «${text}»`);
     });
   });
-});
-
-test("страницы колоды беседы после подстановки остаются JSON", () => {
-  const pages: unknown[] = ["01", "02", "08"].map(
-  );
-  assert.equal(pages.length, 3);
 });
 
 test("неизвестная метка останавливает сборку", () => {

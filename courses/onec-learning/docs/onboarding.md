@@ -63,7 +63,7 @@ npm test, eslint, CI                      YAxUnit (тесты), BSL Language Ser
 ## Как собирают и проверяют
 
 1. В YAxUnit CI берет исходники коммита, экспортирует EDT в XML и применяет конфигурацию в сборочной базе. Дальше сохраняет конфигурацию как `.cf`, расширения как `.cfe` и загружает эти файлы в тестовую базу. [Образец и пути к CI](samples.md#3-yaxunit).
-2. `vrunner validate syntax-check` запускает синтаксическую проверку платформы. BSL Language Server дает рекомендации по коду, как линтер. YAxUnit проверяет поведение кода в тестовой базе, Vanessa Automation воспроизводит действия пользователя. На ревью проверь, какие шаги CI запустились и где лежит отчет. [Команды и примеры](samples.md), [каталог инструментов](https://apolenkov.github.io/onec-ai-guide-site/docs/tools-02.html#bsl-language-server).
+2. `vrunner validate syntax-check` запускает синтаксическую проверку платформы. BSL Language Server дает рекомендации по коду, как линтер. YAxUnit проверяет поведение кода в тестовой базе, Vanessa Automation воспроизводит действия пользователя. На ревью проверь, какие шаги CI запустились и где лежит отчет. [Команды и примеры](samples.md), [каталог инструментов](https://apolenkov.github.io/onec-ai-guide-site/docs/tools.html#bsl-language-server).
 
 ## Первая неделя
 

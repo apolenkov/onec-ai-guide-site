@@ -23,9 +23,16 @@ test("озвучка: инструмент и голос по TTS", () => {
     "tts-neural.ts",
     "/w/a",
     "/w/talk-spoken.txt",
-    join(import.meta.dirname, "../../../../../.cache/voice/female-ref.wav"),
-    "voice/female-ref.txt",
+    join(import.meta.dirname, "../../../../../.cache/voice/voice-ref.wav"),
+    join(import.meta.dirname, "../../../../../.cache/voice/voice-ref.txt"),
   ]);
+  assert.deepEqual(
+    voiceArguments("qwen", "/w", {
+      QWEN_VOICE_SAMPLE: "/s/a.wav",
+      QWEN_VOICE_TEXT: "/s/a.txt",
+    })?.slice(-2),
+    ["/s/a.wav", "/s/a.txt"],
+  );
   assert.equal(voiceArguments("other", "/w", {}), undefined);
 });
 

@@ -192,6 +192,16 @@ body.chapter article td {
   vertical-align: top;
 }
 
+body.chapter article th.align-right,
+body.chapter article td.align-right {
+  text-align: right;
+}
+
+body.chapter article th.align-center,
+body.chapter article td.align-center {
+  text-align: center;
+}
+
 body.chapter article th {
   background: var(--course-paper-2);
   color: var(--course-ink-strong);

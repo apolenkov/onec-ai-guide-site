@@ -22,7 +22,7 @@ courses/ai-sdlc/slides/
 |   |-- index.html                      слайды 1–3, подключает остальные
 |   |-- slides-2.browser.ts             слайды 4–9: данные, выводы, внедрение
 |   `-- fonts/                          шрифты колоды
-|       |-- LICENSE.md                  лицензия шрифтов: SIL OFL 1.1
+|       |-- license.md                  лицензия шрифтов: SIL OFL 1.1
 |       |-- onest-cyrillic.woff2        Onest, кириллица
 |       |-- onest-latin-ext.woff2       Onest, латиница расширенная
 |       |-- onest-latin.woff2           Onest, латиница
@@ -44,13 +44,11 @@ courses/ai-sdlc/slides/
 |       |-- tts-neural.check.ts         тесты запуска озвучки
 |       |-- tts-neural.test.ts          тесты разбора ответов
 |       |-- tts-neural.ts               озвучка локальной Qwen
-|       |-- tts-neural/                 части озвучки Qwen: сервер, клиент Gradio, склейка
-|       |   |-- audio.ts                частота wav, предложения строки, склейка ffmpeg
-|       |   |-- backend.ts              локальный сервер Qwen: запуск, ожидание, остановка
-|       |   |-- gradio.ts               клиент Gradio: соединение и разбор ответов
-|       |   `-- model.ts                поиск весов Qwen в кэшах Hugging Face
-|       `-- voice/                      образец голоса
-|           `-- female-ref.txt          слова образца голоса
+|       `-- tts-neural/                 части озвучки Qwen: сервер, клиент Gradio, склейка
+|           |-- audio.ts                частота wav, предложения строки, склейка ffmpeg
+|           |-- backend.ts              локальный сервер Qwen: запуск, ожидание, остановка
+|           |-- gradio.ts               клиент Gradio: соединение и разбор ответов
+|           `-- model.ts                поиск весов Qwen в кэшах Hugging Face
 `-- training/                           брифинг «Как применять ИИ в 1С», 8 слайдов
     |-- briefing.css                    оформление
     |-- briefing.html                   слайды; их копирует сайт
@@ -60,3 +58,4 @@ courses/ai-sdlc/slides/
 ```
 
 Сборка колод, брифинга и видео, нужные программы и запреты озвучки — в таблице «Сборка» [README курса](../README.md#сборка).
+Озвучку Qwen — [video/README.md](sdlc-standard-and-ai/video/README.md).

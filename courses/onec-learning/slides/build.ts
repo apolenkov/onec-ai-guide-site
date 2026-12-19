@@ -23,6 +23,7 @@ const SCRIPTS = [
   ["../../../tools/course/code-scroll.browser.ts", "code-scroll.js"],
 ] as const;
 const EXIT_USAGE = 2;
+const USAGE = "Usage: npm run build:learning -- <output-directory>";
 
 function writeText(target: string, name: string, content: string): void {
   writeFileSync(join(target, name), content);

@@ -27,22 +27,6 @@ test("evidence.md: числа интегратора совпадают с data/
   });
 });
 
-  // In the frame text ranges use a hyphen, in the data an en dash.
-  const expected = fillData(
-    [
-      "длительность пилота ({{pilot.weeks}} недель)",
-      "по {{pilot.taskClasses}} классам задач",
-      "Дефекты за {{pilot.observationDays}} дней",
-      "с полными {{pilot.observationDays}} днями",
-    ].join("\n"),
-  )
-    .replaceAll("–", "-")
-    .split("\n");
-  expected.forEach((phrase) => {
-    assert.ok(frame.includes(phrase), phrase);
-  });
-});
-
 /** Text with non-breaking spaces and runs of spaces folded, so Markdown tables match by words. */
 const plain = (text: string): string => text.replace(/\u00a0/gu, " ").replace(/[ \t]+/gu, " ");
 

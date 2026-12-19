@@ -9,7 +9,7 @@
  * places stops the build, and so does a reference link of the first file that GitHub,
  * showing the file alone, would not resolve as the joined chapter does.
  * Inspect the joined text directly:
- *   npm run chapter:onec -- docs/<folder>/<chapter>.md
+ *   npm run join:chapter -- docs/<folder>/<chapter>.md
  */
 
 import fs from "node:fs/promises";
@@ -136,7 +136,7 @@ export async function readChapter(projectRoot: string, source: string): Promise<
 async function main(): Promise<void> {
   const [source] = process.argv.slice(2);
   if (!source) {
-    console.error("Usage: npm run chapter:onec -- docs/<folder>/<chapter>.md");
+    console.error("Usage: npm run join:chapter -- docs/<folder>/<chapter>.md");
     process.exit(2);
   }
   process.stdout.write(await readChapter(path.resolve(import.meta.dirname, "..", ".."), source));

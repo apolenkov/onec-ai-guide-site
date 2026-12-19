@@ -15,14 +15,13 @@ courses/ai-sdlc/
 |   `-- openspec/                           требования OpenSpec
 |       |-- config.yaml                     настройка OpenSpec
 |       `-- specs/                          действующие требования
-|           |   `-- spec.md                 что колода показывает
 |           |-- publication/                требования к сайту
 |           |   `-- spec.md                 что сайт даёт читателю
 |           `-- research-library/           требования к главам
 |               `-- spec.md                 что обязаны содержать главы
 |-- data/                                   числа для сборки; читает slides/data-tokens.ts
 |   |-- cases.yaml                          числа случаев; колода «ИИ в 1С», брифинг
-|   |-- pilot.yaml                          сроки пилота; колода стандарта, беседа
+|   |-- pilot.yaml                          сроки пилота; колода стандарта
 |   `-- site.yaml                           страницы и дни; колода «ИИ в 1С»
 |-- docs/                                   главы руководства и стандарт
 |   |-- reading-map.md                      что открыть под каждую задачу
@@ -101,14 +100,18 @@ courses/ai-sdlc/
 
 ## Сборка
 
-Все команды из корня рабочей области под Node.js 26 и новее. Сначала `npm ci --ignore-scripts` в корне: зависимости курса, сайта и колод в одном `package.json` корня.
+Все команды из корня репозитория под Node.js 26 и новее. Сначала `npm ci --ignore-scripts`: зависимости курса, сайта и колод в одном `package.json`.
 
-| Что собрать           | Команда                                                                                               | Где результат                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Колода в PDF и PNG    | `npm run deck:onec -- <папка колоды>`                                                                 | `.cache/build/standalone/courses/ai-sdlc/slides/<колода>/deck.pdf`, `slide-NN.png` |
-| Проверка ссылок в PDF | `npm run check-links:onec -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает)           | отчёт в консоли                                                                                |
-| Глава с продолжениями | `npm run chapter:onec -- docs/<глава>/<глава>.md`                                                     | склеенный текст главы в консоли                                                                |
+| Что собрать           | Команда                                                                                     | Где результат                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Сайт                  | `npm run build:site` (сверка с корнем репозитория: `npm run check:site`)                    | страницы сайта в корне репозитория                                                 |
+| Колода в PDF и PNG    | `npm run build:deck -- <папка колоды>`                                                      | `.cache/build/standalone/courses/ai-sdlc/slides/<колода>/deck.pdf`, `slide-NN.png` |
+| Проверка ссылок в PDF | `npm run check:deck-links -- [--online] <путь к deck.pdf>` (без `--online` сеть не трогает) | отчёт в консоли                                                                    |
+| Брифинг в PowerPoint  | `npm run build:briefing`                                                                    | `.cache/build/standalone/courses/ai-sdlc/slides/training/briefing.pptx`            |
+| Глава с продолжениями | `npm run join:chapter -- docs/<глава>/<глава>.md`                                           | склеенный текст главы в консоли                                                    |
+| Видео доклада         | `TTS=deepgram npm run build:video` (платный) или `TTS=qwen npm run build:video` (локальный) | `.cache/build/standalone/courses/ai-sdlc/slides/sdlc-standard-and-ai/talk-1c.mp4`  |
 
+Тесты: `npm test` в корне; он же запускает проверку сборок (`test:builds`) и сверку сайта (`check:site`). Тесты сборок `*.check.ts` собирают файл или запускают ffmpeg, их можно запустить отдельно: `npm run test:builds`. Код для браузера лежит в `*.browser.ts`, страницы грузят `.js` с тем же именем: его собирает `npm run build:browser`, сборки колод пишут его сами. Листание колод — общий [tools/course/deck.browser.ts](../../tools/course/deck.browser.ts): сборка колоды пишет его во временную копию в `.cache/`. Эти `.js` в Git не попадают (кроме страниц сайта в корне, их пишет `npm run build:site`). Выгрузки колод, `.cache/` и `*.mp4` в Git не попадают. Для колод нужны Google Chrome (путь в `CHROME`), `pdftoppm` и `pdfinfo`, для «ИИ в разработке 1С» ещё `qrencode`. Видео озвучивает `TTS=deepgram` через платный Deepgram (только когда назван явно) или `TTS=qwen` локальной моделью с вашим образцом голоса; без `TTS` или с другим значением сборка выходит с кодом 64 до любой работы. Новый текст озвучки отправляем в платный сервис только после слова владельца ([video/README.md](slides/sdlc-standard-and-ai/video/README.md)). Подробности про сайт: [site/README.md](site/README.md), про колоды: [slides/README.md](slides/README.md).
 
 Числа на слайдах стоят метками `{{файл.ключ}}` и берутся из [data/](data/cases.yaml): сборка подставляет значение, а `index.html`, открытый напрямую, показывает метки.
 
@@ -117,8 +120,8 @@ courses/ai-sdlc/
 **Видео доклада «Стандарт разработки 1С и ИИ поверх него»:** [talk-1c.mp4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849716388), озвучка Deepgram Flux Vladimir.
 **Ролик «AI-DLC в 1С»:** 81 с, 1920×1080, по-русски, [MP4](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-814215961), sha256 `6e24c3beb134484266ed01ba51b82485f43a2625fe152da7a9e568ffd06a9b63`.
 
-| Колода                                                                            | PDF                                                                                                             |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Колода                                                                            | PDF                                                                                                         |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [Стандарт разработки 1С и ИИ поверх него](slides/sdlc-standard-and-ai/index.html) | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-847515935) |
 | [ИИ в разработке 1С](slides/ai-in-1c-development/index.html)                      | [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-846224117) |
 

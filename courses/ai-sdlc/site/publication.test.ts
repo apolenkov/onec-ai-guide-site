@@ -77,9 +77,10 @@ test("data/site.yaml counts the pages the build makes", async () => {
 test("the built guide keeps published anchors and carries context across chapters", async () => {
   const page = await builtSite();
   checkTariffTable(page);
+  // The section around the example already is the region named by its heading; a second one would repeat the name.
   assert.match(
     page("practice.html"),
-    /<div class="order-demo" role="region" aria-labelledby="order-demo-title">/u,
+    /<section[^>]*id="experience"[^>]*aria-labelledby="order-demo-title"[\s\S]*<div class="order-demo">/u,
   );
   checkChapterLinks(page);
 });

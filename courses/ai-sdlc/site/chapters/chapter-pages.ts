@@ -175,9 +175,16 @@ export function chapterNavigation(
   };
 }
 
+/** A cell with a column alignment gets a class instead of an inline style: pages carry no inline styles. */
+function alignedCell(token: Token): Token {
+  const align = /^text-align:\s*(\w+)$/u.exec(String(token.attrGet("style") ?? ""))?.[1];
+  return align === undefined ? token : withFields(token, { attrs: [["class", `align-${align}`]] });
+}
+
 /** A table sits in a block that scrolls: its first and last tokens become the HTML of the block's start and end. */
 function wrapTables(tokens: Token[]): Token[] {
   return tokens.map((token) => {
+    if (token.type === "th_open" || token.type === "td_open") return alignedCell(token);
     if (token.type === "table_open") {
       const start = `<div${markdown.renderer.renderAttrs(token)}><table>\n`;
       return withFields(token, { type: "html_block", content: start });
