@@ -40,23 +40,24 @@ _A public guide in Russian on AI in 1C:Enterprise development. CI checks its lin
 
 ## Печатные материалы
 
-[Сравнение вариантов](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/decision.pdf) · [Порядок работы](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/operating-model.pdf) · [Презентация](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/briefing.pdf) · [Архивная карта](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-458f7a3/knowledge-map.pdf)
+[Сравнение вариантов](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/decision.pdf) · [Порядок работы](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/operating-model.pdf) · [Презентация](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/briefing.pdf) · [Архивная карта](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/knowledge-map.pdf)
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and two JSON files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CC-BY-4.0`).
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of the pages with their build from the course sources, a comparison of each PDF with the full text of its HTML and listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and the JSON and YAML files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
 
 Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. CI runs on each pull request, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
 
 ## Проверить локально
 
-Нужны Node.js 26, а для сверки скачиваемых файлов еще `pdftotext` (poppler) и `unzip`.
+Нужны Node.js 26, для сверки скачиваемых файлов еще `pdftotext` (poppler), для проверок сборок колод и озвучки `ffmpeg`.
 
 ```sh
 npm ci
 npx playwright install chromium
 npm run serve   # сайт на http://127.0.0.1:4173/
-npm run check   # линтер, ссылки, скачиваемые файлы, сценарии в браузере
+npm run build:site   # собрать страницы из courses/ai-sdlc в корень репозитория
+npm run check       # линтер, сборка, ссылки, скачиваемые файлы, сценарии в браузере
 ```
 
 Проверка BSL выполняется отдельно от `npm run check`: `oscript examples/order-address/test.os` (OneScript 2.2.0). В CI отдельный job также запускает BSL Language Server. Успешный `npm run check` не означает выполнения проверок на платформе 1С.
@@ -64,13 +65,16 @@ npm run check   # линтер, ссылки, скачиваемые файлы,
 ## Устройство репозитория
 
 ```text
-index.html, journey.html, practice.html   главная, карта этапов, практика
+index.html, journey.html, practice.html   карта курса, карта этапов, практика (собираются из courses/)
 docs/<глава>.html, <глава>-02.html         главы; -02 и -03 — следующие части той же главы
-docs/*.docx, training/                     скачиваемые версии и презентация
+training/                                   презентация для директора
 templates/                                  карточка задачи и журнал измерений с синтетической строкой
-*.js, *.css                                 сценарии и стили страниц без зависимостей и сборки
+*.js, *.css                                 сценарии и стили страниц; тоже собираются из courses/
 examples/order-address/                     правило заказа на языке 1С и его тест
-scripts/                                    локальный сервер, проверка ссылок и скачиваемых файлов
+scripts/                                    сборка сайта, локальный сервер, проверка ссылок и скачиваемых файлов
+courses/ai-sdlc/                            исходники сайта: главы, страницы, колоды, данные, видео (README внутри)
+courses/onec-learning/                      учебный курс «1С от операции до аудита»
+tools/                                      общие инструменты сборки курсов: колоды, озвучка, шрифты
 tests/unit/, tests/e2e/                     тесты проверок и сценарии Playwright
 openspec/                                   требования к изданию и принятые изменения
 ```
@@ -83,7 +87,7 @@ openspec/                                   требования к издани
 
 Тексты, проверки и тесты готовят в том числе ИИ-агенты. На том же коммите три из 38 коммитов в `main` несут трейлер `Co-Authored-By: Claude`: `2a7e5a4` (2026-11-28), `595f9b3` и `bbea092` (оба 2026-12-06). Сообщение слитого PR #17 содержит 32 такие строки. Первый такой коммит датирован 2026-11-28, поэтому по истории git нельзя сказать, как написаны остальные 35.
 
-С PR #17 (`bbea092`, 2026-12-06) CI запускается на каждом pull request. Он проверяет скрипты и HTML, ссылки и якоря, сверяет PDF, DOCX и PPTX с HTML, проверяет правило заказа на 1С и прогоняет сценарии в браузере.
+С PR #17 (`bbea092`, 2026-12-06) CI запускается на каждом pull request. Он проверяет скрипты и HTML, ссылки и якоря, сверяет PDF с HTML, проверяет правило заказа на 1С и прогоняет сценарии в браузере.
 
 [REVIEW.md](REVIEW.md) (PR #13, 2026-12-02) требует ревью в свежем контексте, отдельного от автора. С PR #19 (2026-12-06) в нем записано, что правку, которую написала модель, до слияния проверяет модель другого семейства. Замечания пишет ревьюер, исправляет автор.
 
@@ -99,7 +103,7 @@ openspec/                                   требования к издани
 
 ## Лицензия
 
-Код и сборка распространяются по лицензии MIT, текст гайда и его данные по лицензии CC BY 4.0. Что к чему относится и текст MIT: [LICENSE](LICENSE). Полный текст CC BY 4.0: [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0).
+Код и сборка распространяются по лицензии MIT, текст гайда и его данные по лицензии CC BY 4.0. Что к чему относится и текст MIT: [LICENSE](LICENSE). Полный текст CC BY 4.0: [LICENSE-CONTENT](LICENSE-CONTENT).
 
 - **MIT:** код и сборка, то есть все файлы, кроме названных в следующем пункте и двух текстов лицензий. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
-- **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF, DOCX и PPTX, изображения, шаблоны CSV и два файла JSON с данными гайда: `scripts/download-facts.json` и `examples/order-address/cases.json`.
+- **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF, изображения, шаблоны CSV, тексты курсов в `courses/` и файлы с данными гайда: `scripts/download-facts.json`, `examples/order-address/cases.json` и `courses/ai-sdlc/data/*.yaml`.

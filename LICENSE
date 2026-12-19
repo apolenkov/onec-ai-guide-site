@@ -2,19 +2,24 @@ This repository is licensed in two parts.
 
 1. Code and build: the MIT License, the full text is below. It covers every
    file that is not listed in part 2 and is not one of the two license texts,
-   LICENSE and LICENSE-CC-BY-4.0: the 1C order rule and its OneScript test
+   LICENSE and LICENSE-CONTENT: the 1C order rule and its OneScript test
    (examples/), the browser scripts (.js), the style sheets (.css), the
-   publication checks (scripts/), the tests (tests/), the GitHub Actions
-   workflows, package.json and package-lock.json, and the configuration files
-   of the tools.
+   publication checks and the site build (scripts/), the tests (tests/), the
+   TypeScript of the course builds (courses/**/*.ts) and the shared build tools
+   (tools/), the GitHub Actions workflows, package.json and package-lock.json,
+   and the configuration files of the tools.
 
-2. Text and data of the guide: Creative Commons Attribution 4.0
-   International. The full legal text is in the file LICENSE-CC-BY-4.0. It
-   covers the guide itself: HTML pages, Markdown documents, the PDF, DOCX
-   and PPTX downloads, images and CSV templates, and two JSON files that
-   hold data of the guide: scripts/download-facts.json (the dated facts of
-   the downloads) and examples/order-address/cases.json (the rows of the
-   order table).
+2. Text and data of the guide and the courses: Creative Commons Attribution
+   4.0 International. The full legal text is in the file LICENSE-CONTENT. It
+   covers the texts: HTML pages, Markdown documents, the PDF downloads, images
+   and CSV templates, the slide and briefing texts of courses/, and the files
+   that hold data of the guide: scripts/download-facts.json (the dated facts
+   of the downloads), examples/order-address/cases.json (the rows of the
+   order table) and courses/ai-sdlc/data/*.yaml (the numbers of the slides).
+
+Fonts keep their own license, the SIL Open Font License 1.1: the text next to
+the fonts (courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md and
+tools/fonts/montserrat/ofl.txt).
 
 Material of other authors that the guide quotes or links to keeps its own
 license.
@@ -25,7 +30,7 @@ MIT License (code)
 
 MIT License
 
-Copyright (c) 2026 apolenkov
+Copyright (c) 2026 Aleksei Polenkov
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

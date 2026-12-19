@@ -8,7 +8,7 @@ Reports that matter here include:
 
 - script injection through URL parameters or fragments, for example `?stage=` and `?from=` read by `chapter-return.js`;
 - links that lead to a hijacked or malicious site;
-- personal, customer or other non-public data in the pages or the PDF, DOCX and PPTX downloads;
+- personal, customer or other non-public data in the pages or the PDF downloads;
 - workflow changes that widen the permissions of the CI token.
 
 ## Report a vulnerability
