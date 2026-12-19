@@ -9,6 +9,7 @@
   "scripts": {
     "serve": "node scripts/serve.ts",
     "lint": "eslint --max-warnings 0 . && html-validate .",
+    "standards:check": "node standards/verify-hash.ts",
     "restore:pdf": "node scripts/restore-pdf.ts",
     "pretest:unit": "npm run restore:pdf",
     "precheck:downloads": "npm run restore:pdf",
@@ -18,7 +19,7 @@
     "test:e2e": "playwright test",
     "print:pdf": "node scripts/print-pdf.ts",
     "check": "npm run test && npm run test:e2e",
-    "test": "npm run restore:pdf && npm run typecheck && npm run lint && npm run format && npm run spell && npm run lint:css && npm run layers && npm run ls-lint && npm run unused && npm run copies && npm run --ignore-scripts test:unit && npm run test:builds && npm run check:site && npm run check:links && npm run --ignore-scripts check:downloads",
+    "test": "npm run standards:check && npm run restore:pdf && npm run typecheck && npm run lint && npm run format && npm run spell && npm run lint:css && npm run layers && npm run ls-lint && npm run unused && npm run copies && npm run --ignore-scripts test:unit && npm run test:builds && npm run check:site && npm run check:links && npm run --ignore-scripts check:downloads",
     "typecheck": "node node_modules/typescript-compiler/bin/tsc -p tsconfig.json --pretty false",
     "format": "prettier --check \"**/*.{ts,mts,js,mjs,html,css,md,json,yml,yaml}\"",
     "format:write": "prettier --write \"**/*.{ts,mts,js,mjs,html,css,md,json,yml,yaml}\"",
