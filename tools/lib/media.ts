@@ -1,12 +1,10 @@
-// Runs external programs (media tools, Chrome, draw.io): UTF-8 locale, SIGKILL after a timeout
+// Runs external programs (media tools, Chrome): UTF-8 locale, SIGKILL after a timeout
 // and one logged retry after a timeout.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { basename, join } from "node:path";
 
 const MAX_RETRIES = 1;
-const DRAWIO_TIMEOUT_MS = 120_000;
-const DRAWIO_KEYCHAIN_FLAG = "--use-mock-keychain";
 const PDF_HEADER = "%PDF-";
 const PDF_EOF = "%%EOF";
 const PDF_TAIL_BYTES = 1024;
@@ -118,43 +116,6 @@ export function validatePdf(file: string, message: string, check: PdfCheck = {})
   }
 }
 
-export interface DrawioExport {
-  program: string;
-  file: string;
-  target: string;
-  args: (output: string) => readonly string[];
-  validate: (output: string) => void;
-  env?: NodeJS.ProcessEnv | undefined;
-  timeoutMs?: number | undefined;
-  log?: ((line: string) => void) | undefined;
-}
-
-function drawioAttempt(options: DrawioExport, work: string): AttemptResult<void> {
-  return workDirectory(work, "attempt-", (attempt) => {
-    const output = join(attempt, basename(options.target));
-    const failure = runCommandAttempt({
-      command: options.program,
-      args: [DRAWIO_KEYCHAIN_FLAG, ...options.args(output)],
-      env: options.env,
-      timeoutMs: options.timeoutMs ?? DRAWIO_TIMEOUT_MS,
-      step: `draw.io export ${options.file}`,
-    });
-    if (failure !== undefined) return { ok: false, failure };
-    options.validate(output);
-    renameSync(output, resolve(options.target));
-    return { ok: true, value: undefined };
-  });
-}
-
-/** The one draw.io launch: mock keychain, timeout, group kill, one logged retry and a fresh output per attempt. */
-export function exportDrawio(options: DrawioExport): void {
-  const target = resolve(options.target);
-  mkdirSync(dirname(target), { recursive: true });
-  workDirectory(dirname(target), ".drawio-export-", (work) => {
-    runWithRetry({ log: options.log }, () => drawioAttempt(options, work));
-  });
-}
-
 /** The environment of the programs that run: ours, with a UTF-8 locale so that ffmpeg reads the file names. */
 export const childEnv = (): NodeJS.ProcessEnv => ({ ...process.env, LC_ALL: "en_US.UTF-8" });
 
@@ -164,7 +125,7 @@ export function run(command: string, args: readonly string[], cwd?: string): voi
 }
 
 /** The output of `command` run in `cwd` (the current folder by default). */
-export function output(command: string, args: readonly string[], cwd?: string): string {
+function output(command: string, args: readonly string[], cwd?: string): string {
   return execFileSync(command, args, { cwd, encoding: "utf8", env: childEnv() });
 }
 

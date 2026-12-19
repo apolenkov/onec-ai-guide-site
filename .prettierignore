@@ -5,9 +5,15 @@ playwright-report/
 coverage/
 dist/
 .build/
+.cache/
 
 # These compact hand-maintained pages exceed the 20 000-byte commit limit after Prettier
 # indentation and line wrapping; their original layout stays unchanged.
 index.html
 journey.html
 practice.html
+
+# Exception: Prettier adds indentation and wraps lines, so this source of journey.html grows from 18 017 to 22 937 bytes,
+# and the site build rejects a built page larger than 20 000 bytes (pageBytes in site/landing.ts).
+# Splitting the file into fragments does not help: the built page is the same.
+courses/ai-sdlc/site/pages/atlas.html
