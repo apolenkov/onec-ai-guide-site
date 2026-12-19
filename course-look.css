@@ -601,6 +601,14 @@ body .lesson-content details + h4 {
   }
 }
 
+@media (max-width: 360px) {
+  h1 {
+    /* a 40 px display h1 makes the longest Cyrillic words wider than a 320 px screen */
+    --course-h1-size: clamp(1.75rem, 8.75vw, 2.25rem);
+    font-size: var(--course-h1-size);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
