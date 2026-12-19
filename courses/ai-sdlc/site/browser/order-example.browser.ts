@@ -15,10 +15,7 @@
   const fallback = part(".demo-fallback", HTMLElement);
   const result = part("[data-demo-result]", HTMLElement);
   const check = part("[data-demo-check]", HTMLElement);
-  const buttons = part("[data-demo-buttons]", HTMLElement);
-  const confirm = part("[data-demo-confirm]", HTMLButtonElement);
-  const cancel = part("[data-demo-cancel]", HTMLButtonElement);
-  const retry = part("[data-demo-retry]", HTMLButtonElement);
+  const warning = part("[data-demo-warning]", HTMLElement);
 
   const selected = (name: string): string =>
     part(`input[name="${name}"]:checked`, HTMLInputElement).value;
@@ -34,57 +31,32 @@
       address === "empty"
         ? "Сохранить черновик с пустым адресом без предупреждения о проведении."
         : "Сохранить черновик с адресом без предупреждения.",
-    result:
-      address === "empty"
-        ? "Черновик сохранен. Предупреждение о проведении не появляется."
-        : "Черновик сохранен. Предупреждение не требуется.",
+    result: "Сохраняет черновик без предупреждения.",
   });
 
-  const describeResponse = (response: "confirm" | "cancel" | undefined): Description => {
-    if (response === "cancel") {
-      return {
-        check:
-          "Проверить, что после отмены новый заказ остался непроведенным и новых движений нет.",
-        result: "Менеджер отменил проведение. Заказ не проведен.",
-      };
-    }
-    if (response === "confirm") {
-      return {
-        check: "После подтверждения провести заказ по прежним правилам.",
-        result: "Менеджер подтвердил действие. Заказ проведен без адреса.",
-      };
-    }
-    return {
-      check:
-        "Взять два новых заказа. Провести первый после подтверждения и оставить второй непроведенным после отмены.",
-      result: "Адрес не заполнен. Перед проведением появится предупреждение.",
-    };
-  };
-
-  const describe = (
-    address: string,
-    action: string,
-    response: "confirm" | "cancel" | undefined,
-  ): Description => {
+  const describe = (address: string, action: string): Description => {
     if (action === "draft") return describeDraft(address);
     if (address === "filled") {
       return {
         check: "Провести заказ с адресом без предупреждения.",
-        result: "Адрес заполнен. Заказ проводится без предупреждения.",
+        result: "Проводит заказ без предупреждения.",
       };
     }
-    return describeResponse(response);
+    return {
+      check:
+        "На тестовой базе показать предупреждение и провести заказ без дополнительного ответа пользователя. Остальные проверки действуют как прежде.",
+      result: "Предупреждает и проводит заказ без подтверждения.",
+    };
   };
 
-  function updateResult(response?: "confirm" | "cancel"): void {
+  function updateResult(): void {
     const address = selected("lesson-address");
     const action = selected("lesson-action");
-    const needsConfirmation = action === "post" && address === "empty" && !response;
-    outcome.setAttribute("data-state", needsConfirmation ? "warning" : "success");
-    buttons.toggleAttribute("hidden", !needsConfirmation);
-    retry.toggleAttribute("hidden", !response);
+    const needsWarning = action === "post" && address === "empty";
+    outcome.setAttribute("data-state", needsWarning ? "warning" : "success");
+    warning.toggleAttribute("hidden", !needsWarning);
 
-    const text = describe(address, action, response);
+    const text = describe(address, action);
     check.replaceChildren(text.check);
     result.replaceChildren(text.result);
   }
@@ -97,21 +69,6 @@
     ) {
       updateResult();
     }
-  });
-
-  confirm.addEventListener("click", () => {
-    updateResult("confirm");
-    result.focus();
-  });
-
-  cancel.addEventListener("click", () => {
-    updateResult("cancel");
-    result.focus();
-  });
-
-  retry.addEventListener("click", () => {
-    updateResult();
-    confirm.focus();
   });
 
   fallback.toggleAttribute("hidden", true);

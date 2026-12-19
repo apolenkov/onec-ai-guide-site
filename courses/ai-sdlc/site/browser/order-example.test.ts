@@ -5,7 +5,6 @@ import test, { type Mock, mock } from "node:test";
 import {
   ElementStub,
   type Handler,
-  HTMLButtonElementStub,
   HTMLElementStub,
   HTMLInputElementStub,
   lastAttribute as attribute,
@@ -76,10 +75,7 @@ interface Fields {
   fallback: FakeElement;
   result: FakeElement;
   check: FakeElement;
-  buttons: FakeElement;
-  confirm: FakeElement;
-  cancel: FakeElement;
-  retry: FakeElement;
+  warning: FakeElement;
 }
 
 interface Page extends Fields {
@@ -95,10 +91,7 @@ function controls(): Fields {
     fallback: fakeElement("html"),
     result: fakeElement("html"),
     check: fakeElement("html"),
-    buttons: fakeElement("html"),
-    confirm: fakeElement("button"),
-    cancel: fakeElement("button"),
-    retry: fakeElement("button"),
+    warning: fakeElement("html"),
   };
 }
 
@@ -110,10 +103,7 @@ function nodeMap(fields: Fields): Record<string, FakeElement> {
     ".demo-fallback": fields.fallback,
     "[data-demo-result]": fields.result,
     "[data-demo-check]": fields.check,
-    "[data-demo-buttons]": fields.buttons,
-    "[data-demo-confirm]": fields.confirm,
-    "[data-demo-cancel]": fields.cancel,
-    "[data-demo-retry]": fields.retry,
+    "[data-demo-warning]": fields.warning,
   };
 }
 
@@ -148,7 +138,6 @@ function runPage(lesson: Listener): void {
     document: { querySelector: () => lesson },
     HTMLElement: HTMLElementStub,
     Element: ElementStub,
-    HTMLButtonElement: HTMLButtonElementStub,
     HTMLInputElement: HTMLInputElementStub,
   });
 }
@@ -169,36 +158,26 @@ function makePage(): Page {
   };
 }
 
-function resultState(page: Page): unknown[] {
-  return [
-    attribute(page.outcome, "data-state"),
-    toggle(page.buttons, "hidden"),
-    toggle(page.retry, "hidden"),
-    text(page.result),
-  ];
-}
-
-test("the empty address with posting warns first, and a filled address posts without a warning", () => {
+test("the empty address with posting warns and posts without an answer, a filled address posts without a warning", () => {
   const page = makePage();
   assert.deepEqual(
     [
       attribute(page.outcome, "data-state"),
-      toggle(page.buttons, "hidden"),
-      toggle(page.retry, "hidden"),
+      toggle(page.warning, "hidden"),
       toggle(page.fallback, "hidden"),
       toggle(page.controls, "hidden"),
       toggle(page.instruction, "hidden"),
     ],
-    ["warning", false, true, true, false, false],
+    ["warning", false, true, false, false],
   );
-  assert.match(text(page.result) ?? "", /^Адрес не заполнен/u);
-  assert.match(text(page.check) ?? "", /^Взять два новых заказа/u);
+  assert.equal(text(page.result), "Предупреждает и проводит заказ без подтверждения.");
+  assert.match(text(page.check) ?? "", /без дополнительного ответа пользователя/u);
   page.change("lesson-address");
   assert.deepEqual(
-    [attribute(page.outcome, "data-state"), toggle(page.buttons, "hidden")],
+    [attribute(page.outcome, "data-state"), toggle(page.warning, "hidden")],
     ["success", true],
   );
-  assert.equal(text(page.result), "Адрес заполнен. Заказ проводится без предупреждения.");
+  assert.equal(text(page.result), "Проводит заказ без предупреждения.");
   assert.equal(text(page.check), "Провести заказ с адресом без предупреждения.");
 });
 
@@ -206,50 +185,17 @@ test("saving a draft skips the warning for both an empty and a filled address", 
   const page = makePage();
   page.change("lesson-action");
   assert.equal(attribute(page.outcome, "data-state"), "success");
+  assert.equal(toggle(page.warning, "hidden"), true);
   assert.equal(
     text(page.check),
     "Сохранить черновик с пустым адресом без предупреждения о проведении.",
   );
-  assert.equal(text(page.result), "Черновик сохранен. Предупреждение о проведении не появляется.");
+  assert.equal(text(page.result), "Сохраняет черновик без предупреждения.");
   page.selected("lesson-action", "draft");
   page.selected("lesson-address", "filled");
   page.change("lesson-address");
   assert.equal(text(page.check), "Сохранить черновик с адресом без предупреждения.");
-  assert.equal(text(page.result), "Черновик сохранен. Предупреждение не требуется.");
-});
-
-test("confirming the posting reports the result, and retry returns to the warning", () => {
-  const page = makePage();
-  plays(page.confirm, "click");
-  assert.deepEqual(resultState(page), [
-    "success",
-    true,
-    false,
-    "Менеджер подтвердил действие. Заказ проведен без адреса.",
-  ]);
-  assert.equal(page.result.focus.mock.callCount(), 1);
-  plays(page.retry, "click");
-  assert.deepEqual(resultState(page), [
-    "warning",
-    false,
-    true,
-    "Адрес не заполнен. Перед проведением появится предупреждение.",
-  ]);
-  assert.equal(page.confirm.focus.mock.callCount(), 1);
-});
-
-test("cancelling the posting keeps the order unposted and moves focus to the result", () => {
-  const page = makePage();
-  plays(page.cancel, "click");
-  assert.equal(attribute(page.outcome, "data-state"), "success");
-  assert.equal(toggle(page.buttons, "hidden"), true);
-  assert.equal(toggle(page.retry, "hidden"), false);
-  assert.equal(text(page.result), "Менеджер отменил проведение. Заказ не проведен.");
-  assert.equal(
-    text(page.check),
-    "Проверить, что после отмены новый заказ остался непроведенным и новых движений нет.",
-  );
-  assert.equal(page.result.focus.mock.callCount(), 1);
+  assert.equal(text(page.result), "Сохраняет черновик без предупреждения.");
 });
 
 test("a page without the order example is left alone", () => {
