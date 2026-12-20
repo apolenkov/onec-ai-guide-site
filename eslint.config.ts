@@ -8,6 +8,9 @@ import sonarjs from "eslint-plugin-sonarjs";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+import { standardEslintConfig } from "./standards/eslint.ts";
+import { testSyntaxRules } from "./standards/test-syntax.ts";
+
 const LATIN_IDENTIFIER = "^[A-Za-z_$][A-Za-z0-9_$]*$";
 const MAX_COMPLEXITY = 5;
 const MAX_PARAMS = 3;
@@ -37,6 +40,11 @@ const namedColor = {
 };
 
 export default defineConfig(
+  ...standardEslintConfig({
+    rootDir: import.meta.dirname,
+    configFiles: CONFIG_FILES,
+    literalIgnorePaths: TEST_FILES,
+  }),
   {
     // Finder and cache files are local and never reach Git.
     ignores: [
@@ -175,6 +183,7 @@ export default defineConfig(
   {
     files: TEST_FILES,
     rules: {
+      "no-restricted-syntax": ["error", namedExport, namedColor, ...testSyntaxRules],
       "sonarjs/no-exclusive-tests": "error",
       "sonarjs/no-skipped-tests": "error",
       "sonarjs/no-duplicate-test-title": "error",

@@ -49,7 +49,7 @@ interface TargetCheck {
 const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
 const MARKDOWN_LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
-const BASE = "http://site.invalid/";
+const BASE = "https://site.invalid/";
 const INDEX_FILE = "index.html";
 const MARKDOWN = ".md";
 const SOURCE_VIEW_SEARCH = "?plain=1";
