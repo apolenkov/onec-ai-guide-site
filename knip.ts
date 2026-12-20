@@ -17,9 +17,6 @@ const config: KnipConfig = {
     "**/*.browser.ts",
   ],
   project: ["**/*.ts"],
-  // Hash-pinned copy of the shared standard kept whole for standards:check; the repository's
-  // own eslint.config.ts is authoritative, so this file has no importer yet.
-  ignoreFiles: ["standards/eslint.ts"],
   // Programs the builds call by name are installed on the machine, not through npm.
   ignoreBinaries: ["ffmpeg", "ffprobe", "pdfinfo"],
 };
