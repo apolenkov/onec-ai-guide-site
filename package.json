@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Static guide «ИИ в разработке 1С» and its publication checks",
   "engines": {
-    "node": ">=26"
+    "node": ">=26.7.0"
   },
   "scripts": {
     "serve": "node scripts/serve.ts",
