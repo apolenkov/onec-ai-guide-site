@@ -62,6 +62,8 @@ npm run check       # линтер, сборка, ссылки, скачивае
 
 Проверка BSL выполняется отдельно от `npm run check`: `oscript examples/order-address/test.os` (OneScript 2.2.0). В CI отдельный job также запускает BSL Language Server. Успешный `npm run check` не означает выполнения проверок на платформе 1С.
 
+Ещё один job в CI ищет секреты через [gitleaks](https://github.com/gitleaks/gitleaks) с правилами из `.gitleaks.toml`. Локально то же самое: `gitleaks dir --config .gitleaks.toml --redact .`.
+
 ## Устройство репозитория
 
 ```text
