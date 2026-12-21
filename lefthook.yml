@@ -1,5 +1,7 @@
 # Hooks are installed by npm ci; do not bypass them with --no-verify.
 # The pre-commit hook runs fast checks in parallel, within 10 seconds; it does not edit files.
+# Use doublestar globs so **/ patterns also match files at the repository root.
+glob_matcher: doublestar
 pre-commit:
   parallel: true
   commands:
