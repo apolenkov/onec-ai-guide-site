@@ -1,126 +1,48 @@
-.guide-intro {
+/* The first page of the guide for the team: its introduction, the links to its topics and the list of places. */
+.team-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 0.85fr);
-  column-gap: clamp(1.5rem, 5vw, 4rem);
-  align-content: start;
-  padding-block: 0;
+  gap: var(--course-space-4);
 }
 
-.guide-intro h1 {
-  grid-column: 1;
-  max-width: 21ch;
-  margin: 0;
-  color: var(--course-ink-strong);
-  font-size: var(--course-h1-size);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-}
-
-.guide-intro > p {
-  grid-column: 1;
-  max-width: 56ch;
-  margin: 1rem 0 0;
-  color: var(--course-muted);
-  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
-  line-height: 1.5;
-}
-
-.guide-intro aside {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
-  margin: 0;
-  padding: clamp(1.1rem, 2.2vw, 1.7rem);
-  border: var(--course-card-border);
-  border-radius: var(--course-card-radius);
-  background: var(--course-amber-soft);
-  color: var(--course-ink-strong);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.guide-intro aside p {
-  margin: 0;
-}
-
-.guide-intro aside h2 {
-  margin: 0 0 0.55rem;
-  color: var(--course-ink-strong);
-  font-size: 1.15rem;
-  line-height: 1.32;
-}
-
-.guide-intro aside a {
-  white-space: normal;
+.team-intro aside {
+  padding: var(--course-space-4);
+  border: 1px solid var(--course-line-strong);
+  border-radius: var(--course-radius);
+  background: var(--course-accent-soft);
 }
 
 .guide-topics {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.1rem clamp(1.2rem, 4vw, 3rem);
-  align-items: center;
-  max-width: 75ch;
-  margin: 0 0 var(--course-space-4);
-  padding: 0.45rem 0;
+  gap: 0 var(--course-space-6);
+  margin-top: var(--course-space-6);
   border-block: 1px solid var(--course-line);
 }
 
 .guide-topics a {
   display: inline-flex;
+  min-height: var(--course-control-height);
   align-items: center;
-  min-height: 44px;
-  color: var(--course-green);
-  font-size: 0.96rem;
-  font-weight: 680;
+  font-weight: var(--course-weight-medium);
   text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 
-.guide-topics a:hover {
-  text-decoration-thickness: 2px;
-}
-
-.team-reader article h2 {
-  scroll-margin-block-start: 1rem;
-  letter-spacing: -0.035em;
-}
-
-.team-reader .guide-topics + article > h2:first-child {
-  margin-top: 0.55em;
-}
-
-.team-reader .guide-topics + article > ul:first-of-type {
-  margin: 1.2rem 0 2rem;
+.guide-topics ~ ul:first-of-type {
   padding: 0;
   list-style: none;
 }
 
-.team-reader .guide-topics + article > ul:first-of-type > li {
-  display: grid;
-  grid-template-columns: minmax(12rem, 0.65fr) minmax(0, 1fr);
-  gap: 1.2rem;
+.guide-topics ~ ul:first-of-type > li {
+  max-width: none;
   margin: 0;
-  padding: 0.48rem 0;
+  padding-block: var(--course-space-2);
   border-bottom: 1px solid var(--course-line);
 }
 
-@media (max-width: 740px) {
-  .guide-intro {
-    display: block;
-    padding-block: 0;
-  }
-
-  .guide-intro aside {
-    margin-top: 1.3rem;
-  }
-
-  .guide-topics {
-    column-gap: 1.25rem;
-  }
-
-  .team-reader .guide-topics + article > ul:first-of-type > li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+@media (width >= 760px) {
+  .guide-topics ~ ul:first-of-type > li {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(0, 3fr);
+    gap: var(--course-space-6);
   }
 }

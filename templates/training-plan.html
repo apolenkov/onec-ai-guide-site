@@ -3,204 +3,256 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>План первого прохода · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Бланк занятия: время, роли, проверки, разбор"
+    />
+    <meta property="og:title" content="План первого прохода" />
+    <link
+      rel="canonical"
+      href="https://apolenkov.github.io/onec-ai-guide-site/templates/training-plan.html"
+    />
+    <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-learning"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-templates-training-plan" data-course-map
+        >← Оглавление</a
       >
-      <span class="course-name">ИИ в разработке 1С</span>
+      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
       <span class="course-step">Шаблон</span>
-    </header>
-    <main class="reader course-shell" id="main">
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содер­жа­ние</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="task.html">Карточка задачи</a></li>
+            <li><a href="stage-map.html">Карта семи этапов</a></li>
+            <li><a href="stage-map-example.html">Карта семи этапов: запол­нен­ный образец</a></li>
+            <li><a href="choice-sheet.html">Лист выбора</a></li>
+            <li><a href="choice-sheet-example.html">Лист выбора: запол­нен­ный образец</a></li>
+            <li><a href="training-plan.html" aria-current="page">План первого прохода</a></li>
+            <li>
+              <a href="training-plan-example.html">План первого прохода: запол­нен­ный образец</a>
+            </li>
+            <li><a href="case-card.html">Карточка кейса</a></li>
+            <li><a href="case-card-example.html">Карточка кейса: запол­нен­ный образец</a></li>
+            <li><a href="../docs/tools.html">Каталог инс­тру­мен­тов</a></li>
+            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#план-прохода">План прохода</a>
+          <a href="#проверка-по-t1t5">Проверка по T1–T5</a>
+          <a href="#разбор-после-занятия">Разбор после занятия</a>
+          <a href="#проверка-перед-сдачей">Проверка перед сдачей</a>
+        </nav>
+      </details>
+    </aside>
+    <main class="reader course-shell main-article" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Орга­ни­за­ция работы</p></div>
+        <p class="chapter-context">Справочник</p>
         <h1 id="план-первого-прохода">План первого прохода</h1>
       </header>
 
-      <article class="main-article course-card">
-        <p class="chapter-start">
-          <a data-exercise-back href="../docs/learning.html#задание-план-первого-прохода"
-            >← К разделу «Орга­ни­за­ция работы»</a
-          >
-        </p>
-        <p class="template-download">
-          <a class="course-button" href="training-plan.md" download>Скачать шаблон в .md</a>
-        </p>
+      <p class="chapter-start">
+        <a
+          data-exercise-back="Первое занятие и упражнения по ролям"
+          href="../docs/learning.html#задание-план-первого-прохода"
+          >← К заданию в главе «Первое занятие и упражнения по ролям»</a
+        >
+      </p>
+      <p class="template-download">
+        <a class="course-button" href="training-plan.md" download>Скачать шаблон в .md</a>
+      </p>
 
-        <blockquote>
-          <p>
-            Заполните на свою небольшую задачу или на учебную «пре­ду­преж­дать о пустом телефоне
-            при записи кон­тра­гента». Время: 30–45 минут. Удалите подсказки после заполнения.
-          </p>
-        </blockquote>
-        <ul>
-          <li>Команда и задача:</li>
-          <li>Роль читателя (наставник, аналитик, раз­ра­бот­чик, руко­во­ди­тель):</li>
-          <li>Кто заполняет и дата:</li>
-        </ul>
-        <h2 id="план-прохода">План прохода</h2>
-        <div class="table-wrap" role="region" aria-labelledby="план-прохода" tabindex="0">
-          <table>
-            <thead>
-              <tr>
-                <th>Время</th>
-                <th>Этап</th>
-                <th>Кто ведет</th>
-                <th>Что делаем</th>
-                <th>Рабочий результат и проверка T1–T5</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>0:00-0:20</td>
-                <td>Выбор подходящих частей задачи</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>0:20-0:50</td>
-                <td>Уточнение требований аналитиком</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>0:50-1:35</td>
-                <td>Изменение и проверки</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>1:35-2:10</td>
-                <td>Проверка принятых стандартов и diff</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>2:10-2:40</td>
-                <td>Приемка задачи</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>2:40-3:00</td>
-                <td>Разбор работы</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <h2 id="проверка-по-t1t5">Проверка по T1–T5</h2>
-        <blockquote>
-          <p>
-            Описывайте результат для действия своей задачи. В задаче о телефоне это запись
-            кон­тра­гента, а не проведение документа:
-            <a
-              href="https://apolenkov.github.io/onec-ai-guide-site/docs/learning.html#%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D0%BF%D0%BB%D0%B0%D0%BD-%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%B3%D0%BE-%D0%BF%D1%80%D0%BE%D1%85%D0%BE%D0%B4%D0%B0"
-              >ожидаемые результаты</a
-            >.
-          </p>
-        </blockquote>
-        <div class="table-wrap" role="region" aria-labelledby="проверка-по-t1t5" tabindex="0">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Роль</th>
-                <th>Сценарий</th>
-                <th>Ожидаемый результат</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>T1</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>T2</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>T3</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>T4</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>T5</td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <h2 id="разбор-после-занятия">Разбор после занятия</h2>
-        <blockquote>
-          <p>
-            До занятия напишите в каждой строке «не проверено», после прохода замените выводами.
-          </p>
-        </blockquote>
-        <ul>
-          <li>Что помогло:</li>
-          <li>Что пришлось исправить:</li>
-          <li>Что учесть в следующей задаче:</li>
-        </ul>
-        <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
-        <ul>
-          <li>
-            Все шесть этапов первого прохода рас­пре­де­лены по времени и ролям; у каждого есть
-            рабочий результат.
-          </li>
-          <li>
-            Сценарии T1–T5 составлены для выбранной задачи по принципу
-            <a
-              href="https://apolenkov.github.io/onec-ai-guide-site/docs/pilot-02.html#%D1%83%D1%87%D0%B5%D0%B1%D0%BD%D1%8B%D0%B9-%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80"
-              >учебного примера</a
-            >: обычный случай, сра­ба­ты­ва­ние правила, соседнее действие, поль­зо­ва­тель без
-            права, граничное значение.
-          </li>
-          <li>
-            Факты не выдуманы: чего не проверяли, помечено словами «не проверено»; про­пу­щен­ная
-            обя­за­тель­ная проверка блокирует выпуск.
-          </li>
-        </ul>
-      </article>
+      <blockquote>
+        <p>
+          Заполните на свою небольшую задачу или на учебную «пре­ду­преж­дать о пустом телефоне при
+          записи кон­тра­гента». Время: 30–45 минут. Удалите подсказки после заполнения.
+        </p>
+      </blockquote>
+      <ul>
+        <li>Команда и задача:</li>
+        <li>Роль читателя (наставник, аналитик, раз­ра­бот­чик, руко­во­ди­тель):</li>
+        <li>Кто заполняет и дата:</li>
+      </ul>
+      <h2 id="план-прохода">План прохода</h2>
+      <div class="table-wrap" role="region" aria-labelledby="план-прохода" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Время</th>
+              <th>Этап</th>
+              <th>Кто ведет</th>
+              <th>Что делаем</th>
+              <th>Рабочий результат и проверка T1–T5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0:00-0:20</td>
+              <td>Выбор подходящих частей задачи</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>0:20-0:50</td>
+              <td>Уточнение требований аналитиком</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>0:50-1:35</td>
+              <td>Изменение и проверки</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>1:35-2:10</td>
+              <td>Проверка принятых стандартов и diff</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>2:10-2:40</td>
+              <td>Приемка задачи</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>2:40-3:00</td>
+              <td>Разбор работы</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="проверка-по-t1t5">Проверка по T1–T5</h2>
+      <blockquote>
+        <p>
+          Описывайте результат для действия своей задачи. В задаче о телефоне это запись
+          кон­тра­гента, а не проведение документа:
+          <a
+            href="https://apolenkov.github.io/onec-ai-guide-site/docs/learning.html#задание-план-первого-прохода"
+            >ожидаемые результаты</a
+          >.
+        </p>
+      </blockquote>
+      <div class="table-wrap" role="region" aria-labelledby="проверка-по-t1t5" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Роль</th>
+              <th>Сценарий</th>
+              <th>Ожидаемый результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>T1</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>T2</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>T3</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>T4</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>T5</td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="разбор-после-занятия">Разбор после занятия</h2>
+      <blockquote>
+        <p>До занятия напишите в каждой строке «не проверено», после прохода замените выводами.</p>
+      </blockquote>
+      <ul>
+        <li>Что помогло:</li>
+        <li>Что пришлось исправить:</li>
+        <li>Что учесть в следующей задаче:</li>
+      </ul>
+      <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
+      <ul>
+        <li>
+          Все шесть этапов первого прохода рас­пре­де­лены по времени и ролям; у каждого есть
+          рабочий результат.
+        </li>
+        <li>
+          Сценарии T1–T5 составлены для выбранной задачи по принципу
+          <a href="https://apolenkov.github.io/onec-ai-guide-site/docs/pilot-02.html#учебный-пример"
+            >учебного примера</a
+          >: обычный случай, сра­ба­ты­ва­ние правила, соседнее действие, поль­зо­ва­тель без права,
+          граничное значение.
+        </li>
+        <li>
+          Факты не выдуманы: чего не проверяли, помечено словами «не проверено»; про­пу­щен­ная
+          обя­за­тель­ная проверка блокирует выпуск.
+        </li>
+      </ul>
+
       <nav class="course-footer" aria-label="Навигация по шаблону">
         <a
-          class="course-button course-button-quiet"
-          data-exercise-back
+          rel="prev"
           href="../docs/learning.html#задание-план-первого-прохода"
-          ><span>Назад</span> К разделу «Орга­ни­за­ция работы»</a
-        ><a class="course-button" data-exercise-next href="training-plan-example.html"
-          ><span>Далее</span> План первого прохода: запол­нен­ный образец →</a
+          data-exercise-back="Первое занятие и упражнения по ролям"
+          ><span>Назад · задание в главе</span> Первое занятие и упражнения по ролям</a
+        ><a href="training-plan-example.html" data-exercise-next
+          ><span>Далее · образец</span> План первого прохода: запол­нен­ный образец →</a
         >
       </nav>
+      <footer class="page-facts">
+        <span>Ссылки проверены 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/templates/training-plan.md"
+          >Исходник</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=templates/training-plan.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
     </main>
     <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>

@@ -1,6 +1,13 @@
 // Configures Stylelint for authored CSS: standard rules without formatting or taste rewrites.
 import type { Config } from "stylelint";
 
+// The guide takes the size and the weight of its text only by their roles, from the scales in course-look.css.
+const TEXT_SCALES = {
+  "font-size": ["/^var\\(--course-text-[a-z0-9]+\\)$/", "inherit"],
+  "font-weight": ["/^var\\(--course-weight-[a-z]+\\)$/", "inherit"],
+  font: ["inherit"],
+};
+
 const config: Config = {
   extends: ["stylelint-config-standard"],
   rules: {
@@ -35,6 +42,12 @@ const config: Config = {
     // Hex color length is a style choice with no defect; rewriting colors is a taste change.
     "color-hex-length": null,
   },
+  overrides: [
+    {
+      files: ["courses/ai-sdlc/site/styles/*.css", "courses/ai-sdlc/slides/training/*.css"],
+      rules: { "declaration-property-value-allowed-list": TEXT_SCALES },
+    },
+  ],
 };
 
 export default config;

@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Gate every change to the published guide: internal links and fragments resolve, downloads agree with their HTML, and the order example and published routes behave as described.
+Gate every change to the published guide: links and addresses resolve, downloads agree with their pages, the look, the layout and the accessibility hold on every page, and the order example behaves as described.
 
 ## Requirements
 
 ### Requirement: Every change is checked before publication
 
-Every pull request and every manual dispatch of CI SHALL run script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL fail the run.
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI and CodeQL SHALL start by hand only, for the checks that `npm run check` does not have. The checks SHALL include script lint, HTML validation, unit tests of the checks, the comparison of the pages with their build, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL stop the merge.
 
 #### Scenario: A change breaks an internal anchor
 
@@ -22,12 +22,12 @@ Every pull request and every manual dispatch of CI SHALL run script lint, HTML v
 
 #### Scenario: A price changes only in the HTML
 
-- **WHEN** a dated fact listed for a download changes in its HTML chapter but not in the PDF or DOCX, including a digit added in front of a price or a date
+- **WHEN** a dated fact listed for a download changes in its HTML chapter but not in the PDF or the PowerPoint copy, including a digit added in front of a price or a date
 - **THEN** the download check fails and names the file and the fact.
 
 #### Scenario: A download loses the agreed order rule
 
-- **WHEN** a current DOCX or PPTX download no longer contains the warning-only rule listed in its download facts
+- **WHEN** a current PDF or PPTX download no longer contains the warning-only rule listed in its download facts
 - **THEN** the download check fails and names the missing rule and the file.
 
 #### Scenario: A sentence changes only in the HTML of a printed edition
@@ -38,7 +38,26 @@ Every pull request and every manual dispatch of CI SHALL run script lint, HTML v
 #### Scenario: An external source stops answering
 
 - **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
-- **THEN** the manual link run fails and names the file and the link, and pull requests are not blocked.
+- **THEN** the manual link run fails and names the file and the link, and the merge is not blocked.
+
+#### Scenario: A pull request gets a new commit
+
+- **WHEN** a pull request is opened or gets a new commit
+- **THEN** GitHub starts neither CI nor CodeQL by itself, and the maintainer merges only after all checks pass on this commit.
+
+#### Scenario: A Word file gets into the tree
+
+- **WHEN** a DOCX is in the repository folder, even a listed one, or a PDF or PPTX is not in the list of downloads
+- **THEN** the download check fails and names the file.
+
+### Requirement: Pages equal their build
+
+Every page, style and script in the root SHALL equal its build from `courses/ai-sdlc`. Only `404.html` SHALL be kept by hand. The text of a release instruction, a price or a term SHALL therefore be edited in its source.
+
+#### Scenario: A built page is edited by hand
+
+- **WHEN** a page in the root differs from its build, or a page is neither built nor listed as kept by hand
+- **THEN** `npm run check:site` fails and names the file.
 
 ### Requirement: The current PDFs can be reprinted
 
@@ -65,12 +84,17 @@ The order example SHALL model three business cases: posting with an address with
 
 ### Requirement: Published routes keep working
 
-Legacy fragments on the landing page SHALL lead to their new pages. A chapter opened from a stage or a landing-page section SHALL offer a return link to the same place. Every page SHALL fit a 320 CSS pixel viewport without horizontal page scrolling.
+Legacy fragments on the landing page SHALL lead to their new pages. A chapter opened from a stage, a practice step or a landing-page section SHALL offer a return link to the same place. The links to other chapters, their parts and templates SHALL keep that context.
 
 #### Scenario: A reader returns from a chapter
 
-- **WHEN** the reader opens a chapter from a stage of the map and follows its return link
-- **THEN** the map opens at the same stage.
+- **WHEN** the reader opens a chapter from a stage and follows its return link
+- **THEN** the stage page opens at the same stage.
+
+#### Scenario: A reader reads the second part before going back
+
+- **WHEN** the reader opens a chapter from a stage, goes to its second part and follows the return link
+- **THEN** the stage page opens at the stage the reader came from.
 
 #### Scenario: A chapter address carries an unknown return parameter
 
@@ -88,16 +112,16 @@ The README SHALL start with the order example as request, agreed rule and expect
 
 ### Requirement: Pinned dependencies are refreshed by reviewable pull requests
 
-The repository SHALL configure Dependabot version updates for GitHub Actions and for npm in `.github/dependabot.yml`, monthly and grouped per ecosystem, so that pinned action commits and exact package versions do not go stale unnoticed. Each update SHALL arrive as a pull request that runs the same checks as any other.
+The repository SHALL configure Dependabot version updates for GitHub Actions and for npm in `.github/dependabot.yml`, weekly and grouped per ecosystem, so that pinned action commits and exact package versions do not go stale unnoticed. Each update SHALL arrive as a pull request that passes the same checks as any other before the merge.
 
 #### Scenario: A pinned action or package has a new release
 
 - **WHEN** a new release of a pinned GitHub Action or npm package appears
-- **THEN** Dependabot proposes one grouped pull request for its ecosystem within the month, and the ordinary checks run on it.
+- **THEN** Dependabot proposes one grouped pull request for its ecosystem within the week, and the maintainer runs the ordinary checks on it.
 
 #### Scenario: A new ecosystem is pinned without an updater
 
-- **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry is not monthly and grouped
+- **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry is not weekly and grouped
 - **THEN** the unit tests fail and name the ecosystem.
 
 ### Requirement: Workflow actions are pinned and tokens are read-only
@@ -146,3 +170,118 @@ The repository SHALL contain a command that records the digests of the local dow
 
 - **WHEN** a page that must link a download still has the link of another tag
 - **THEN** the restore check fails and names the page and the expected link.
+
+### Requirement: Renamed headings keep their ids
+
+A renamed first-level heading SHALL keep the id it was published under. The unit tests SHALL fail when an id of a first-level heading is lost.
+
+#### Scenario: A heading is renamed without its old id
+
+- **WHEN** a built page no longer has the recorded id of its first-level heading
+- **THEN** the check of the recorded addresses names the page and the id.
+
+### Requirement: An opened section starts under the header
+
+After a jump to an anchor the heading SHALL be below the fixed header and not lower than 140 CSS pixels from the top of the window, except where the page ends sooner.
+
+#### Scenario: A reader opens a link from the contents
+
+- **WHEN** the reader opens a section from the contents
+- **THEN** the lower edge of the header is above the heading and the heading is within the first 140 CSS pixels.
+
+### Requirement: Accessibility of opened blocks
+
+The axe-core check SHALL also run with every stage, practice step and collapsed block opened, and at 320 CSS pixels.
+
+#### Scenario: A violation is inside a collapsed block
+
+- **WHEN** an element inside a collapsed stage breaks a rule
+- **THEN** the check names the page, the rule and the element.
+
+### Requirement: The look is checked
+
+The checks SHALL reject a size or a weight of text written as a value in the styles of the guide, a fourth breakpoint, a rule for a class or an element that no page has, and a selector with rules in two stylesheets. They SHALL compare the variables shared with the other course with a list that has a version and a date.
+
+#### Scenario: An author writes a size as a number
+
+- **WHEN** a stylesheet of the guide sets a font size in pixels
+- **THEN** `npm run lint:css` fails and names the line.
+
+#### Scenario: A shared variable changes in one place
+
+- **WHEN** a shared variable gets a new value and the agreed list does not
+- **THEN** the unit test fails and shows the variable.
+
+### Requirement: Published addresses are recorded
+
+The repository SHALL record the published addresses in `scripts/published-addresses.json`: every page with its ids, the links with a reading context (`stage`, `from` or `part`) and the old PDF paths. The recording command SHALL only add addresses.
+
+#### Scenario: A page gets a new address
+
+- **WHEN** a page, an id, a link with a reading context or a release file is not in the list
+- **THEN** the unit tests fail and name the recording command.
+
+#### Scenario: An edit moves a section to another page
+
+- **WHEN** a recorded id is no longer on its page
+- **THEN** the unit tests fail and name the address, and the recording command fails without writing the list.
+
+### Requirement: Recorded addresses open
+
+Over HTTP every recorded address SHALL show its place or a visible link to the new place, with JavaScript and without it. From the disk the existing pages, their links and the links to the releases SHALL open. The redirect of an old PDF address is not expected there.
+
+#### Scenario: A reader opens an old bookmark
+
+- **WHEN** the reader opens a recorded page with an id, with JavaScript or without it
+- **THEN** the section, or the link to its new place, is in the window.
+
+#### Scenario: A reader opens an old PDF address
+
+- **WHEN** the reader opens the former address of a PDF under the project path
+- **THEN** the site's 404 page redirects to the release, and without JavaScript the reader picks the PDF from its list.
+
+### Requirement: Every page passes the accessibility check
+
+The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules and its best practices on every page. Any violation SHALL fail the run; there is no list of known violations.
+
+#### Scenario: A change adds a violation
+
+- **WHEN** a page gets a violation
+- **THEN** the check fails and names the page, the rule and the element.
+
+### Requirement: Pages keep their layout with large text on a phone
+
+On screens 320, 360, 390 and 412 CSS pixels wide, with the text at 100, 130, 160 and 200 percent, every page SHALL stay within the width of the screen. No text SHALL be cut off, lie over other text or be covered by a block that stays on the screen. The lines of a text SHALL NOT stand closer than the size of its letters. A link or a button outside running text SHALL be at least 24 CSS pixels high.
+
+#### Scenario: A reader has set large text on the phone
+
+- **WHEN** the reader opens a page at 360 CSS pixels with the text at 160 percent
+- **THEN** the bar with the link to the contents grows and moves the page down, and long words and buttons wrap inside the screen.
+
+#### Scenario: A reader follows a link to a place inside a page
+
+- **WHEN** a link leads to a stage, a tab or a heading by its address
+- **THEN** the heading is on the screen as a whole and nothing lies over it.
+
+### Requirement: Long words are divided with a hyphen
+
+The build SHALL mark where long Russian words may be divided, so that the hyphens do not depend on the browser. A wide screen and the printed editions SHALL NOT use the marks. A word SHALL NOT break without a hyphen, except for addresses and code and, at 200 percent, a word wider than its line.
+
+#### Scenario: The browser has no hyphenation for Russian
+
+- **WHEN** such a browser shows a long word at the end of a line on a phone
+- **THEN** the word is divided at a mark of the build and gets a hyphen.
+
+### Requirement: The large text check covers every kind of fault
+
+The browser scenarios SHALL enlarge the text in three ways: every font size, the text size setting of Chrome on Android and the font size of the browser. The labels of a drawing follow the same rules as the text. Every kind of fault SHALL have a small example page.
+
+#### Scenario: A change breaks a page with large text
+
+- **WHEN** text is cut off, overlapped or covered, or the page is wider than the screen, at any of these sizes
+- **THEN** the check fails and names the page, the size and the text.
+
+#### Scenario: The check itself loses a kind of fault
+
+- **WHEN** a change of the check stops it from finding one kind of fault
+- **THEN** the example page with this fault fails.

@@ -6,13 +6,16 @@
 //   line of theirs must appear in the printed part of the HTML. Chapter navigation is left out in
 //   both directions.
 // - The Title field of a PDF is the h1 or the title of its first page.
-// - Every download, DOCX included, contains the dated facts listed for it: prices, limits and dates.
+// - No download shows, links or names in its metadata what may not be published
+//   (courses/ai-sdlc/site/publication-guard.ts).
+// - Every download contains the dated facts listed for it: prices, limits and dates.
 //   A fact matches only as a whole: a shorter date does not match a longer one.
 // Needs pdftotext and pdfinfo (poppler-utils) and unzip on PATH.
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { forbiddenIn } from "../courses/ai-sdlc/site/publication-guard.ts";
 import type { HtmlChildNode, HtmlElement, HtmlNode } from "./lib/html.ts";
 import { attribute, children, elements, isElement, nodeText, parseDocument } from "./lib/html.ts";
 import { isRecord } from "./lib/json.ts";
@@ -100,13 +103,15 @@ const TEXT_PREVIEW_LENGTH = 90;
 // A number is dropped only from a line that starts an item of an ordered list.
 const LIST_NUMBER = /^\d{1,2}\.\s+/;
 const MAX_OUTPUT_BYTES = 67_108_864;
-const SPACES_AND_HYPHENS = /[\s\u00ad\-\u2010\u2011]/g;
+const SPACES_AND_HYPHENS = /[\s\u00ad\u2060\-\u2010\u2011]/g;
 const CLASS_SEPARATOR = /\s+/;
 const PDF_LINE_BREAK = /[\n\f]/;
 const PDF_TITLE = /^Title:(.*)$/m;
 // Downloads made from the HTML, so their whole text is compared with it.
 const FULL_TEXT = new Set([".pdf", ".pptx"]);
 const TAG_PATTERN = /<[^>]+>/g;
+const OFFICE_PART = /\.(?:xml|rels)$/;
+const SLIDE_PART = /^ppt\/slides\/slide\d+\.xml$/;
 
 function escapePattern(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -227,29 +232,53 @@ function pdfText(run: Run, file: string): string {
   return run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
 }
 
-function officeText(partPattern: RegExp, paragraphEnd: string): TextExtractor {
-  return (run, file) => {
-    const parts = run("unzip", ["-Z1", file])
-      .split(NEWLINE)
-      .filter((part) => partPattern.test(part))
-      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-    // Office XML is not HTML. Runs inside a paragraph are joined without spaces; paragraphs are
-    // separated by a newline.
-    const xml = parts.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE);
-    return decodeEntities(xml.replaceAll(paragraphEnd, NEWLINE).replace(TAG_PATTERN, ""));
-  };
+function pptxText(run: Run, file: string): string {
+  const slides = run("unzip", ["-Z1", file])
+    .split(NEWLINE)
+    .filter((part) => SLIDE_PART.test(part))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  // A slide is XML, not HTML. Runs inside a paragraph are joined without spaces; paragraphs are
+  // separated by a newline.
+  const xml = slides.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE);
+  return decodeEntities(xml.replaceAll("</a:p>", NEWLINE).replace(TAG_PATTERN, ""));
 }
 
 const EXTRACTORS: Readonly<Record<string, TextExtractor>> = {
   ".pdf": pdfText,
-  ".docx": officeText(/^word\/document\.xml$/, "</w:p>"),
-  ".pptx": officeText(/^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
+  ".pptx": pptxText,
 };
 
 function rawText(run: Run, file: string): string {
   const extract = EXTRACTORS[path.extname(file)];
   if (extract === undefined) throw new Error(`no text extractor for ${file}`);
   return extract(run, file);
+}
+
+// Everything a download tells: for a PDF its text, Info fields, XML metadata and link addresses; for
+// an Office file every XML part, with the document properties and link targets.
+function publishedText(run: Run, file: string): string {
+  if (path.extname(file) === ".pdf") {
+    const info = [["-enc", "UTF-8"], ["-meta"], ["-url"]].map((options) =>
+      run("pdfinfo", [...options, file]),
+    );
+    return [pdfText(run, file), ...info].join(NEWLINE);
+  }
+  // unzip reads "[Content_Types].xml" as a wildcard; that part holds only the list of types.
+  const parts = run("unzip", ["-Z1", file])
+    .split(NEWLINE)
+    .filter((part) => OFFICE_PART.test(part) && !part.startsWith("["));
+  return decodeEntities(parts.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE));
+}
+
+// A file that cannot be read is named once, by the comparison if it came first.
+function leakErrors(run: Run, file: string, known: readonly string[]): string[] {
+  try {
+    return forbiddenIn(file, publishedText(run, file));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const unreadable = `${file}: cannot be read: `;
+    return known.some((error) => error.startsWith(unreadable)) ? [] : [unreadable + reason];
+  }
 }
 
 async function loadPages(root: string, edition: DownloadEdition): Promise<Page[]> {
@@ -449,10 +478,17 @@ export async function checkDownloads(root = ROOT): Promise<CheckResult> {
   }
   const resultDownloads = results.flatMap((result) => result.downloads);
   const covered = new Set([...manifest.archived.files, ...resultDownloads]);
-  const extraErrors = (await listFiles([".pdf", ".docx", ".pptx"], root))
-    .filter((download) => !covered.has(download))
-    .map((download) => `${download}: not listed in ${MANIFEST_PATH}`);
-  const errors = [...results.flatMap((result) => result.errors), ...extraErrors];
+  // The guide has no Word edition: a DOCX is always an error, even a listed one.
+  const found = await listFiles([".pdf", ".docx", ".pptx"], root);
+  const extraErrors = found
+    .filter((download) => download.endsWith(".docx") || !covered.has(download))
+    .map((download) =>
+      download.endsWith(".docx")
+        ? `${download}: the guide has no Word edition`
+        : `${download}: not listed in ${MANIFEST_PATH}`,
+    );
+  const compared = [...results.flatMap((result) => result.errors), ...extraErrors];
+  const errors = [...compared, ...found.flatMap((download) => leakErrors(run, download, compared))];
   const factChecks = results.reduce((total, result) => total + result.factChecks, 0);
   const textChecks = results.reduce((total, result) => total + result.textChecks, 0);
   return { errors, factChecks, textChecks, downloads: new Set(resultDownloads).size };

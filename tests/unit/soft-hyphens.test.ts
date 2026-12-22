@@ -45,6 +45,24 @@ test("only long words of the text are divided, shorter ones in headings too", ()
   );
 });
 
+test("a term with a hyphen and a time stay on one line", () => {
+  const joined = withSoftHyphens(
+    "<p>AI-DLC, прайс-листе, 30-45\nминут, 3 часа, 2 месяца, 5 минимумов</p>",
+  );
+  assert.equal(
+    joined,
+    "<p>AI-\u2060DLC, прайс-\u2060листе, 30-45\u00a0минут, 3\u00a0часа, 2\u00a0месяца, 5 минимумов</p>",
+  );
+  assert.equal(withSoftHyphens("<code>AI-DLC</code>"), "<code>AI-DLC</code>");
+});
+
+test("a word of a table stays whole, and the text after the table is divided again", () => {
+  assert.equal(
+    visible(withSoftHyphens("<table><td>Сопровождение</td></table><p>Сопровождение</p>")),
+    "<table><td>Сопровождение</td></table><p>Сопро-вож-де-ние</p>",
+  );
+});
+
 test("a tag with an angle bracket inside a quoted attribute stays as it is", () => {
   const tag = `<a title="A > Сопровождение" data-note='B > Сопровождение'>`;
   assert.equal(visible(withSoftHyphens(`${tag}Сопровождение</a>`)), `${tag}Сопро-вож-де-ние</a>`);

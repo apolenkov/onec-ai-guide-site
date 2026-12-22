@@ -1,6 +1,6 @@
 # ИИ в разработке 1С
 
-_A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english)._
+_A public guide in Russian on AI in 1C:Enterprise development. Its links, downloads and examples are checked before every merge, and one of its business rules is written and tested in the 1C language. [English summary](#in-english)._
 
 Открытое руководство для команд 1С: где ИИ помогает на пути задачи от заявки до сопровождения, как выбрать инструмент при ограничениях на данные и как проверить результат. Темы: 1С:Напарник, EDT и Конфигуратор, хранилище и Git, BSL Language Server, YAxUnit и Vanessa Automation, выпуск и восстановление базы, метрики.
 
@@ -33,20 +33,20 @@ _A public guide in Russian on AI in 1C:Enterprise development. CI checks its lin
 
 ## С чего начать
 
-- [Карта этапов разработки](https://apolenkov.github.io/onec-ai-guide-site/journey.html): семь этапов от требований до сопровождения.
-- [Как выбрать подход](https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html): какие сведения собрать и как сравнить варианты.
-- [Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide-site/docs/team-patterns.html): хранилище или Git, ревью, проверки.
-- [Кейсы и ограничения](https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html): опубликованные замеры и чем они ограничены.
+- [Семь этапов: от заявки до сопровождения](https://apolenkov.github.io/onec-ai-guide-site/journey.html): что готовит ИИ и что решает человек на примере одного заказа.
+- [Как выбрать вариант работы с ИИ](https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html): какие сведения собрать и как сравнить варианты.
+- [Задания для ИИ и глубина проверок](https://apolenkov.github.io/onec-ai-guide-site/docs/team-patterns.html): хранилище или Git, ревью, проверки.
+- [Кейсы и бенчмарки](https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html): опубликованные замеры и чем они ограничены.
 
 ## Печатные материалы
 
-[Сравнение вариантов](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/decision.pdf) · [Порядок работы](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/operating-model.pdf) · [Презентация](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/briefing.pdf) · [Архивная карта](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/knowledge-map.pdf)
+[Как выбрать вариант работы с ИИ](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/decision.pdf) · [Кто за что отвечает](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/operating-model.pdf) · [Презентация для директора](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/briefing.pdf) · [Архивная схема](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/knowledge-map.pdf)
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of the pages with their build from the course sources, a comparison of each PDF with the full text of its HTML and listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and the JSON and YAML files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of the pages with their build from the course sources, a comparison of each PDF with the full text of its HTML and listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and the JSON and YAML files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
 
-Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. CI runs on each pull request, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
+Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. The maintainer runs the full set of checks on the last commit before a merge and starts CI by hand when it is needed, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
 
 ## Проверить локально
 
@@ -67,7 +67,7 @@ npm run check       # линтер, сборка, ссылки, скачивае
 ## Устройство репозитория
 
 ```text
-index.html, journey.html, practice.html   карта курса, карта этапов, практика (собираются из courses/)
+index.html, journey.html, practice.html   оглавление, семь этапов, практика (собираются из courses/)
 docs/<глава>.html, <глава>-02.html         главы; -02 и -03 — следующие части той же главы
 training/                                   презентация для директора
 templates/                                  карточка задачи и журнал измерений с синтетической строкой
@@ -78,26 +78,27 @@ courses/ai-sdlc/                            исходники сайта: гл�
 courses/onec-learning/                      учебный курс «1С от операции до аудита»
 tools/                                      общие инструменты сборки курсов: колоды, озвучка, шрифты
 tests/unit/, tests/e2e/                     тесты проверок и сценарии Playwright
-openspec/                                   требования к изданию и принятые изменения
+openspec/                                   требования к изданию
 ```
 
 Как вносить правки: [CONTRIBUTING.md](CONTRIBUTING.md). Сообщить об уязвимости: [SECURITY.md](SECURITY.md).
 
 ## Как сделан проект
 
-На коммите `07e3d8b` (2026-12-06) все коммиты в `main`, кроме начального, пришли через pull request. Слито 19 PR, каждый слил аккаунт `apolenkov`. [CONTRIBUTING.md](CONTRIBUTING.md) требует сначала описать новое требование как OpenSpec change в `openspec/changes/` и архивировать его в PR, который его закрывает. В `openspec/specs/` сейчас три спецификации.
+Каждая правка попадает в `main` через pull request. Новое требование сначала описывают в `openspec/changes/`; когда правка готова, требование переходит в `openspec/specs/`, а план удаляют. Порядок: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Тексты, проверки и тесты готовят в том числе ИИ-агенты. На том же коммите три из 38 коммитов в `main` несут трейлер `Co-Authored-By: Claude`: `2a7e5a4` (2026-11-28), `595f9b3` и `bbea092` (оба 2026-12-06). Сообщение слитого PR #17 содержит 32 такие строки. Первый такой коммит датирован 2026-11-28, поэтому по истории git нельзя сказать, как написаны остальные 35.
+Тексты, проверки и тесты готовят в том числе ИИ-агенты. Правку, которую написала модель, до слияния проверяет модель другого семейства в свежем контексте: замечания пишет ревьюер, исправляет автор. Правила ревью: [REVIEW.md](REVIEW.md).
 
-С PR #17 (`bbea092`, 2026-12-06) CI запускается на каждом pull request. Он проверяет скрипты и HTML, ссылки и якоря, сверяет PDF с HTML, проверяет правило заказа на 1С и прогоняет сценарии в браузере.
-
-[REVIEW.md](REVIEW.md) (PR #13, 2026-12-02) требует ревью в свежем контексте, отдельного от автора. С PR #19 (2026-12-06) в нем записано, что правку, которую написала модель, до слияния проверяет модель другого семейства. Замечания пишет ревьюер, исправляет автор.
+Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка PDF и PowerPoint с HTML, сценарии в браузере. CI и CodeQL запускают вручную: повторять локальный прогон на каждом pull request незачем. CI нужен для проверок, которых нет в `npm run check`: правило заказа в OneScript, BSL Language Server и поиск секретов.
 
 Решения записаны в OpenSpec-спецификациях:
 
 - [заказ с пустым адресом](openspec/specs/onec-order-rule/spec.md): 1С показывает предупреждение и проводит заказ без подтверждения, функция решения не принимает флаг подтверждения;
-- [проверки публикации](openspec/specs/publication-checks/spec.md): внутренние ссылки блокируют PR, внешние проверяет `lychee` по ручному запуску `gh workflow run links.yml`, чтобы сбой чужого сайта не останавливал PR;
-- [правило заказа на языке 1С](openspec/specs/onec-order-rule/spec.md): тест идет на OneScript без платформы 1С, выпуск закреплен и проверяется по SHA-256.
+- [проверки публикации](openspec/specs/publication-checks/spec.md): битая внутренняя ссылка останавливает слияние, внешние проверяет `lychee` по ручному запуску `gh workflow run links.yml`, чтобы сбой чужого сайта не останавливал слияние;
+- [правило заказа на языке 1С](openspec/specs/onec-order-rule/spec.md): тест идет на OneScript без платформы 1С, выпуск закреплен и проверяется по SHA-256;
+- [страницы](openspec/specs/guide-pages/spec.md): вид, меню, маршруты, печать;
+- [тексты и файлы](openspec/specs/guide-publication/spec.md): источники и даты, правило выбора, скачиваемые файлы, лицензии;
+- [содержание глав](openspec/specs/research-library/spec.md): чему учат главы и стандарт разработки.
 
 Границы проверок: OneScript и BSL Language Server проверяют функцию решения и код 1С, но не запускают форму документа и не доказывают проведение заказа на платформе 1С.
 
@@ -107,5 +108,6 @@ openspec/                                   требования к издани
 
 Код и сборка распространяются по лицензии MIT, текст гайда и его данные по лицензии CC BY 4.0. Что к чему относится и текст MIT: [LICENSE](LICENSE). Полный текст CC BY 4.0: [LICENSE-CONTENT](LICENSE-CONTENT).
 
-- **MIT:** код и сборка, то есть все файлы, кроме названных в следующем пункте и двух текстов лицензий. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
-- **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF, изображения, шаблоны CSV, тексты курсов в `courses/` и файлы с данными гайда: `scripts/download-facts.json`, `examples/order-address/cases.json` и `courses/ai-sdlc/data/*.yaml`.
+- **MIT:** код и сборка, то есть все файлы, кроме двух текстов лицензий, шрифтов и названного в следующем пункте. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
+- **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF и PowerPoint, изображения, шаблоны CSV, тексты курсов в `courses/` и файлы с данными гайда: `scripts/download-facts.json`, `examples/order-address/cases.json` и `courses/ai-sdlc/data/*.yaml`.
+- **SIL Open Font License 1.1:** шрифты (`.woff2`): [Montserrat и полный текст лицензии](tools/fonts/montserrat/ofl.txt), [Onest и Unbounded](courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md).

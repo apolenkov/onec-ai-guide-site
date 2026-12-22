@@ -1,9 +1,8 @@
 // Tests the download checks: the text of the PDF and PPTX editions, their headings and manifest coverage.
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 
 import JSZip from "jszip";
 
@@ -18,6 +17,7 @@ import {
 } from "../../scripts/check-downloads.ts";
 import { ROOT } from "../../scripts/lib/site.ts";
 import { smallPdf } from "../helpers/small-pdf.ts";
+import { temporaryFolder } from "../helpers/temporary-folder.ts";
 
 interface PriceFact {
   readonly tariff: string;
@@ -60,15 +60,12 @@ const published = [
   ...manifest.editions.flatMap((edition) => [...edition.html, ...edition.downloads]),
 ];
 const DECK = "training/briefing.pptx";
-const roots: string[] = [];
-after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
 
 type Change = (root: string) => Promise<void>;
 const NO_CHANGE: Change = () => Promise.resolve();
 
 async function publishedCopy(change: Change = NO_CHANGE): Promise<string[]> {
-  const root = await mkdtemp(path.join(tmpdir(), "check-downloads-"));
-  roots.push(root);
+  const root = await temporaryFolder("check-downloads");
   for (const file of published) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await copyFile(path.join(ROOT, file), path.join(root, file));
@@ -164,8 +161,9 @@ test("a new price only in the HTML fails", async () => {
   );
 });
 
-// The build may put a soft hyphen after any letter of a long word.
-const flexibleWord = (word: string): string => Array.from(word, escapePattern).join("\\u00ad?");
+// The build may put a soft hyphen or a word joiner after any letter.
+const flexibleWord = (word: string): string =>
+  Array.from(word, escapePattern).join("[\\u00ad\\u2060]?");
 const flexiblePhrase = (text: string): RegExp =>
   new RegExp(text.split(" ").map(flexibleWord).join("\\s+"), "u");
 
@@ -314,6 +312,34 @@ test("a download missing from the list fails", async () => {
   assert.deepEqual(errors, ["docs/extra.pdf: not listed in scripts/download-facts.json"]);
 });
 
+async function addWordFile(root: string): Promise<void> {
+  const word = new JSZip().file("word/document.xml", "<w:document/>");
+  await writeFile(
+    path.join(root, "docs/extra.docx"),
+    await word.generateAsync({ type: "uint8array" }),
+  );
+}
+
+test("a Word file that got into the tree fails", async () => {
+  const errors = await publishedCopy(addWordFile);
+  assert.deepEqual(errors, ["docs/extra.docx: the guide has no Word edition"]);
+});
+
+async function listWordFile(root: string): Promise<void> {
+  await addWordFile(root);
+  const file = path.join(root, "scripts/download-facts.json");
+  const listed = {
+    ...manifest,
+    archived: { files: [...manifest.archived.files, "docs/extra.docx"] },
+  };
+  await writeFile(file, JSON.stringify(listed));
+}
+
+test("a Word file fails even when the list of downloads has it", async () => {
+  const errors = await publishedCopy(listWordFile);
+  assert.deepEqual(errors, ["docs/extra.docx: the guide has no Word edition"]);
+});
+
 const HEADING = "How the team works";
 const PARAGRAPH = "People approve every release.";
 const CHAPTER = `<title>Team · Guide</title><main>
@@ -323,8 +349,7 @@ const CHAPTER = `<title>Team · Guide</title><main>
 
 /** The errors of a one-chapter edition whose PDF has this title and these lines. */
 async function chapterErrors(title: string, lines: readonly string[]): Promise<string[]> {
-  const root = await mkdtemp(path.join(tmpdir(), "check-downloads-"));
-  roots.push(root);
+  const root = await temporaryFolder("check-downloads");
   await mkdir(path.join(root, "scripts"));
   const editions = [{ html: ["a.html"], downloads: ["a.pdf"], facts: [] }];
   const facts = JSON.stringify({ editions, archived: { files: [] } });

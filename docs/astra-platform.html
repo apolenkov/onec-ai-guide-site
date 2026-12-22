@@ -3,182 +3,238 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Astra Developer Platform и 1С · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Что дает платформа, что запросить до выбора"
+    />
+    <meta property="og:title" content="Astra Developer Platform и 1С" />
+    <link
+      rel="canonical"
+      href="https://apolenkov.github.io/onec-ai-guide-site/docs/astra-platform.html"
+    />
+    <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-astra-platform"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-astra-platform" data-course-map
+        >← Оглавление</a
       >
-      <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 2 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
-    <main class="reader course-shell" id="main">
+      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
+      <span class="course-step">Справочник · 11 из 11</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содер­жа­ние</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="../templates/task.html">Карточка задачи</a></li>
+            <li><a href="../templates/stage-map.html">Карта семи этапов</a></li>
+            <li>
+              <a href="../templates/stage-map-example.html"
+                >Карта семи этапов: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="../templates/choice-sheet.html">Лист выбора</a></li>
+            <li>
+              <a href="../templates/choice-sheet-example.html"
+                >Лист выбора: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="../templates/training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="../templates/training-plan-example.html"
+                >План первого прохода: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="../templates/case-card.html">Карточка кейса</a></li>
+            <li>
+              <a href="../templates/case-card-example.html"
+                >Карточка кейса: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="tools.html">Каталог инс­тру­мен­тов</a></li>
+            <li>
+              <a href="astra-platform.html" aria-current="page">Astra Developer Platform и 1С</a>
+            </li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="astra-platform.html" aria-current="page">Часть 1 из 2, вы здесь</a>
+          <a href="#этапы-sdlc">Этапы жизненного цикла разработки</a>
+          <a href="#gates-и-тесты">Правила слияния и тесты</a>
+          <a href="#bsl-edt-acp-и-mcp">BSL, EDT, ACP и MCP</a>
+          <a href="astra-platform-02.html">Часть 2 из 2</a>
+          <a href="astra-platform-02.html#четыре-свидетельства-при-выборе"
+            >Четыре сви­де­тельства при выборе</a
+          >
+        </nav>
+      </details>
+    </aside>
+    <main class="reader course-shell main-article" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Этапы и платформы</p></div>
-        <h1 id="astra-developer-platform-и-разработка-на-1с">
-          Astra Developer Platform и раз­ра­ботка на 1С
-        </h1>
-        <details class="part-navigation">
-          <summary>Содер­жа­ние главы · часть 1 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Этапы жизненного цикла разработки</span></li>
-              <li>
-                <a href="astra-platform-02.html" data-stage-link
-                  >Четыре сви­де­тельства при выборе</a
-                >
-              </li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Справочник</p>
+        <h1 id="astra-developer-platform-и-разработка-на-1с">Astra Developer Platform и 1С</h1>
       </header>
 
-      <article class="main-article course-card">
-        <p>
-          Astra Developer Platform (ADP) включена в прайс-лист 1С Дис­трибью­ции: изменения
-          действуют с 23 ноября 2026 года, новость опу­бли­ко­вана 25 ноября 2026 года. В перечне
-          дис­трибью­тора есть шаблоны для Go, Java, Python, C#, TypeScript и React; шаблона для 1С
-          нет. Произ­во­ди­тель представил платформу 19 мая 2026 года.
+      <p>
+        Astra Developer Platform (ADP) включена в прайс-⁠лист 1С Дис­трибью­ции: изменения действуют
+        с 23 ноября 2026 года, новость опу­бли­ко­вана 25 ноября 2026 года. В перечне
+        дис­трибью­тора есть шаблоны для Go, Java, Python, C#, TypeScript и React; шаблона для 1С
+        нет. Произ­во­ди­тель представил платформу 19 мая 2026 года.
+        <a
+          href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
+          >1С Дис­трибью­ция, 25.11.2026</a
+        >,
+        <a
+          href="https://astra.ru/about/press-center/news/gruppa-astra-predstavlyaet-astra-dev-platform-edinuyu-platformu-razrabotki-dlya-doverennogo-po/"
+          >Анонс выпуска, 19.05.2026</a
+        >.
+      </p>
+      <p>
+        Там же дис­трибью­тор описал агента: он меняет код в отдельной среде и открывает запрос на
+        слияние в GitFlic, слияние подт­верж­дает человек.
+      </p>
+      <p>
+        На кон­фе­рен­ции 25 сентября 2026 года «Группа Астра» предс­та­вила плат­фор­мен­ный подход
+        «Астра 2.0» ко всей экосистеме (Astra Linux, Server Core, XPlatform, RuPost, «Астра ИИ» и
+        другие продукты). В рамках этого подхода показана Astra Dev Platform (ADP) — платформа
+        безопасной разработки и сопро­вож­де­ния дове­рен­ного софта: портал на Backstage, движок
+        GitFlic, кон­тей­не­ри­за­ция «Боцман» и ассистент «Астра ИИ [Код]». Там же названы методы:
+        ста­ти­чес­кий анализ кода (SAST), проверка состава зави­си­мос­тей (SCA) и проверка
+        рабо­таю­щего приложения (DAST).
+        <a
+          href="https://astra.ru/about/press-center/news/itogi-astrakonf-2026-platforma-astra-2-0-i-ekosistema-nativnogo-ii-ot-gruppy-astra/"
+          >Итоги «АстраКонф», 29.09.2026</a
+        >.
+      </p>
+      <p>
+        Поставщик заявляет снижение числа рутинных заявок в DevOps (поддержке разработки и
+        экс­плуа­та­ции) на 80–90% благодаря Astra Dev Platform. Замера для разработки на 1С он не
+        привел.
+        <a
+          href="https://astra.ru/about/press-center/news/itogi-astrakonf-2026-platforma-astra-2-0-i-ekosistema-nativnogo-ii-ot-gruppy-astra/"
+          >Итоги «АстраКонф», 29.09.2026</a
+        >.
+      </p>
+      <h2 id="этапы-sdlc">Этапы жиз­нен­ного цикла раз­ра­ботки</h2>
+      <p>
+        Git (система контроля версий) хранит историю исходников; CI/CD (авто­ма­ти­чес­кие проверки,
+        сборка и доставка изменений) выполняет конвейер. Подробнее —
+        <a href="../journey.html">Семь этапов: от заявки до сопро­вож­де­ния</a>.
+      </p>
+      <p><strong>Что дает ADP и что добавить для 1С:</strong></p>
+      <ul>
+        <li>
+          <strong>Проект и исходники.</strong> ADP: портал на Backstage, репо­зи­то­рий, CI/CD и
+          шаблоны Go, Java, Python, C#, TypeScript, React; шаблона 1С нет. Для 1С: выбрать формат
+          исходников (EDT или выгрузка кон­фи­гу­ра­ции), закрепить версии 1С/EDT и правила веток.
+        </li>
+        <li>
+          <strong>Разработка.</strong> ADP: по анонсу 19 мая 2026 года заявлена интеграция с
+          <a href="https://docs.openide.ru/ai/agents/">OpenIDE</a>; входит ли лицензия OpenIDE Pro в
+          поставку ADP, уточняйте у поставщика. В доку­мен­та­ции OpenIDE (версия 0.8.0, ноябрь
+          2026) плагин AI for OpenIDE доступен в редакции Pro: агент — отдельная программа со своей
+          моделью и своим входом в аккаунт, под­клю­че­ние по ACP (протоколу под­клю­че­ния агента к
+          среде). В каталоге агентов есть Claude Code, Codex, OpenCode, Cursor, «Астра ИИ Код» и
+          другие; BSL (встроенный язык 1С) в списке языков OpenIDE нет. Claude Code в России не
+          под­дер­жи­вается; дос­туп­ность остальных зарубежных сервисов проверяйте отдельно —
+          <a href="tools.html">каталог инс­тру­мен­тов</a>. Для 1С: добавить работу с BSL и
+          мета­дан­ными, например
+          <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>
+          сообщества 1c-syntax.
+        </li>
+        <li>
+          <strong>Сборка и тесты.</strong> GitFlic: конвейер запроса на слияние, конвейер результата
+          слияния и отчеты о тестах и проверках безо­пас­ности.
+          <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">Конвейер</a>,
+          <a href="https://docs.gitflic.ru/latest/cicd/gitflic-ci-yaml/">отчеты</a>. Для 1С:
+          подключить к испол­ни­телю заданий (runner) командную строку EDT CLI, Кон­фи­гу­ра­тор и
+          тестовую базу; команды тестов и формат отчетов задать отдельно.
           <a
-            href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
-            >1С Дис­трибью­ция, 25.11.2026</a
-          >,
-          <a
-            href="https://astra.ru/about/press-center/news/gruppa-astra-predstavlyaet-astra-dev-platform-edinuyu-platformu-razrabotki-dlya-doverennogo-po/"
-            >Анонс выпуска, 19.05.2026</a
-          >.
-        </p>
-        <p>
-          Там же дис­трибью­тор описал агента: он меняет код в отдельной среде и открывает запрос на
-          слияние в GitFlic, слияние подт­верж­дает человек.
-        </p>
-        <p>
-          На кон­фе­рен­ции 25 сентября 2026 года «Группа Астра» предс­та­вила плат­фор­мен­ный
-          подход «Астра 2.0» ко всей экосистеме (Astra Linux, Server Core, XPlatform, RuPost, «Астра
-          ИИ» и другие продукты). В рамках этого подхода показана Astra Dev Platform (ADP) —
-          платформа безопасной разработки и сопро­вож­де­ния дове­рен­ного софта: портал на
-          Backstage, движок GitFlic, кон­тей­не­ри­за­ция «Боцман» и ассистент «Астра ИИ [Код]». Там
-          же названы методы: ста­ти­чес­кий анализ кода (SAST), проверка состава зави­си­мос­тей
-          (SCA) и проверка рабо­таю­щего приложения (DAST).
-          <a
-            href="https://astra.ru/about/press-center/news/itogi-astrakonf-2026-platforma-astra-2-0-i-ekosistema-nativnogo-ii-ot-gruppy-astra/"
-            >Итоги «АстраКонф», 29.09.2026</a
-          >.
-        </p>
-        <p>
-          Поставщик заявляет снижение числа рутинных заявок в DevOps (поддержке разработки и
-          экс­плуа­та­ции) на 80–90% благодаря Astra Dev Platform. Замера для разработки на 1С он не
-          привел.
-          <a
-            href="https://astra.ru/about/press-center/news/itogi-astrakonf-2026-platforma-astra-2-0-i-ekosistema-nativnogo-ii-ot-gruppy-astra/"
-            >Итоги «АстраКонф», 29.09.2026</a
-          >.
-        </p>
-        <h2 id="этапы-sdlc">Этапы жиз­нен­ного цикла раз­ра­ботки</h2>
-        <p>
-          Git (система контроля версий) хранит историю исходников; CI/CD (авто­ма­ти­чес­кие
-          проверки, сборка и доставка изменений) выполняет конвейер. Подробнее —
-          <a href="../journey.html">карта этапов</a>.
-        </p>
-        <p><strong>Что дает ADP и что добавить для 1С:</strong></p>
-        <ul>
-          <li>
-            <strong>Проект и исходники.</strong> ADP: портал на Backstage, репо­зи­то­рий, CI/CD и
-            шаблоны Go, Java, Python, C#, TypeScript, React; шаблона 1С нет. Для 1С: выбрать формат
-            исходников (EDT или выгрузка кон­фи­гу­ра­ции), закрепить версии 1С/EDT и правила веток.
-          </li>
-          <li>
-            <strong>Разработка.</strong> ADP: по анонсу 19 мая 2026 года заявлена интеграция с
-            <a href="https://docs.openide.ru/ai/agents/">OpenIDE</a>; входит ли лицензия OpenIDE Pro
-            в поставку ADP, уточняйте у поставщика. В доку­мен­та­ции OpenIDE (версия 0.8.0, ноябрь
-            2026) плагин AI for OpenIDE доступен в редакции Pro: агент — отдельная программа со
-            своей моделью и своим входом в аккаунт, под­клю­че­ние по ACP (протоколу под­клю­че­ния
-            агента к среде). В каталоге агентов есть Claude Code, Codex, OpenCode, Cursor, «Астра ИИ
-            Код» и другие; BSL (встроенный язык 1С) в списке языков OpenIDE нет. Claude Code в
-            России не под­дер­жи­вается; дос­туп­ность остальных зарубежных сервисов проверяйте
-            отдельно — <a href="tools.html" data-stage-link="">каталог инс­тру­мен­тов</a>. Для 1С:
-            добавить работу с BSL и мета­дан­ными, например
-            <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>
-            сообщества 1c-syntax.
-          </li>
-          <li>
-            <strong>Сборка и тесты.</strong> GitFlic: конвейер запроса на слияние, конвейер
-            результата слияния и отчеты о тестах и проверках безо­пас­ности.
-            <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">Конвейер</a>,
-            <a href="https://docs.gitflic.ru/latest/cicd/gitflic-ci-yaml/">отчеты</a>. Для 1С:
-            подключить к испол­ни­телю заданий (runner) командную строку EDT CLI, Кон­фи­гу­ра­тор и
-            тестовую базу; команды тестов и формат отчетов задать отдельно.
-            <a
-              href="https://its.1c.ru/db/content/metod8dev/src/developers/scalability/methods/i8106015.htm"
-              >Сборка CI 1С</a
-            >, <a href="https://edt.1c.ru/faq/">FAQ EDT</a>,
-            <a href="https://v8.1c.ru/upload/static/kip.pdf">сценарное тес­ти­ро­ва­ние</a>.
-          </li>
-          <li>
-            <strong>Поставка и экс­плуа­та­ция.</strong> ADP: среды dev, stage и prod, деплой через
-            ArgoCD (инструмент раз­вер­ты­ва­ния), откат и наблю­дае­мость; «Боцман» управляет
-            Kubernetes-кластерами (системой управления кон­тей­не­рами приложений). Для 1С:
-            настроить доставку артефакта, обновление базы, миграции и откат; Kubernetes сам не
-            кон­тей­не­ри­зует платформу или базу 1С.
-          </li>
-        </ul>
-        <h2 id="gates-и-тесты">Правила слияния и тесты</h2>
-        <p>
-          В GitFlic правила назначения согла­сую­щих, запрета одобрения автором и сброса одобрений
-          при новой правке доступны в редакции Enterprise и на gitflic.ru. Слияние по последнему
-          конвейеру разрешено при статусах «Успех» и «Пре­ду­преж­де­ние». Конвейер результата
-          слияния (Merge Result Pipeline) доступен только в Enterprise.
-          <a href="https://docs.gitflic.ru/latest/project/merge_settings/">Правила слияния</a>,
-          <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">Конвейер</a>.
-        </p>
-        <p>
-          LLM-патчи: конвейер вызывает языковую модель и сохраняет пре­дло­жен­ный патч (файл
-          правки), раз­ра­бот­чик применяет его в интерфейсе, после чего GitFlic создает коммит и
-          запускает новые конвейеры. Функция работает только при исполь­зо­ва­нии конвейера слияния
-          и включенной опции «Применение патч-файла» в настройках проекта в разделе «Запросы на
-          слияние». Конкретная модель и поставщик в доку­мен­та­ции не указаны.
-          <a href="https://docs.gitflic.ru/latest/cicd/patch/">LLM-патчи, 09.12.2026</a>,
-          <a href="https://docs.gitflic.ru/latest/cicd/gitflic-ci-yaml/">справочник CI/CD YAML</a>.
-        </p>
-        <p>
-          Для допуска к выпуску 1С нужны BSL-проверки, сборка, тесты на отдельной базе и проверка
-          обновления; такой цепочки в доку­мен­та­ции ADP/GitFlic нет.
-        </p>
-        <h2 id="bsl-edt-acp-и-mcp">BSL, EDT, ACP и MCP</h2>
-        <p>
-          MCP (Model Context Protocol) позволяет помощнику обращаться к внешним инс­тру­мен­там. В
-          расс­мо­трен­ных материалах Astra и GitFlic нет описания интеграции ADP с BSL, 1С:EDT или
-          MCP для 1С; в <a href="https://docs.openide.ru/languages/">списке языков OpenIDE</a> BSL
-          не указан.
-        </p>
-        <p>
-          В проекте сообщества 1c-syntax расширение VS Code Language 1C (BSL) запускает BSL Language
-          Server с MCP endpoint (адресом сервиса). Поддержку этой интеграции в ADP нужно отдельно
-          подт­вер­дить у поставщика, как и версию и передачу контекста.
-          <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>,
-          <a href="https://github.com/1c-syntax/vsc-language-1c-bsl/blob/master/package.json"
-            >настройки расширения VS Code и MCP</a
-          >.
-        </p>
-      </article>
+            href="https://its.1c.ru/db/content/metod8dev/src/developers/scalability/methods/i8106015.htm"
+            >Сборка CI 1С</a
+          >, <a href="https://edt.1c.ru/faq/">FAQ EDT</a>,
+          <a href="https://v8.1c.ru/upload/static/kip.pdf">сценарное тес­ти­ро­ва­ние</a>.
+        </li>
+        <li>
+          <strong>Поставка и экс­плуа­та­ция.</strong> ADP: среды dev, stage и prod, деплой через
+          ArgoCD (инструмент раз­вер­ты­ва­ния), откат и наблю­дае­мость; «Боцман» управляет
+          Kubernetes-кластерами (системой управления кон­тей­не­рами приложений). Для 1С: настроить
+          доставку артефакта, обновление базы, миграции и откат; Kubernetes сам не
+          кон­тей­не­ри­зует платформу или базу 1С.
+        </li>
+      </ul>
+      <h2 id="gates-и-тесты">Правила слияния и тесты</h2>
+      <p>
+        В GitFlic правила назначения согла­сую­щих, запрета одобрения автором и сброса одобрений при
+        новой правке доступны в редакции Enterprise и на gitflic.ru. Слияние по последнему конвейеру
+        разрешено при статусах «Успех» и «Пре­ду­преж­де­ние». Конвейер результата слияния (Merge
+        Result Pipeline) доступен только в Enterprise.
+        <a href="https://docs.gitflic.ru/latest/project/merge_settings/">Правила слияния</a>,
+        <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">Конвейер</a>.
+      </p>
+      <p>
+        LLM-патчи: конвейер вызывает языковую модель и сохраняет пре­дло­жен­ный патч (файл правки),
+        раз­ра­бот­чик применяет его в интерфейсе, после чего GitFlic создает коммит и запускает
+        новые конвейеры. Функция работает только при исполь­зо­ва­нии конвейера слияния и включенной
+        опции «Применение патч-файла» в настройках проекта в разделе «Запросы на слияние».
+        Конкретная модель и поставщик в доку­мен­та­ции не указаны.
+        <a href="https://docs.gitflic.ru/latest/cicd/patch/">LLM-патчи, 09.12.2026</a>,
+        <a href="https://docs.gitflic.ru/latest/cicd/gitflic-ci-yaml/">справочник CI/CD YAML</a>.
+      </p>
+      <p>
+        Для допуска к выпуску 1С нужны BSL-проверки, сборка, тесты на отдельной базе и проверка
+        обновления; такой цепочки в доку­мен­та­ции ADP/GitFlic нет.
+      </p>
+      <h2 id="bsl-edt-acp-и-mcp">BSL, EDT, ACP и MCP</h2>
+      <p>
+        MCP (Model Context Protocol) позволяет помощнику обращаться к внешним инс­тру­мен­там. В
+        расс­мо­трен­ных материалах Astra и GitFlic нет описания интеграции ADP с BSL, 1С:EDT или
+        MCP для 1С; в <a href="https://docs.openide.ru/languages/">списке языков OpenIDE</a> BSL не
+        указан.
+      </p>
+      <p>
+        В проекте сообщества 1c-syntax расширение VS Code Language 1C (BSL) запускает BSL Language
+        Server с MCP endpoint (адресом сервиса). Поддержку этой интеграции в ADP нужно отдельно
+        подт­вер­дить у поставщика, как и версию и передачу контекста.
+        <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>,
+        <a href="https://github.com/1c-syntax/vsc-language-1c-bsl/blob/master/package.json"
+          >настройки расширения VS Code и MCP</a
+        >.
+      </p>
+
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="sdlc-research-02.html" data-stage-link
-          ><span>Назад</span> Практики по этапам разработки</a
-        ><a class="course-button" href="astra-platform-02.html" data-stage-link
-          ><span>Далее</span> Четыре сви­де­тельства при выборе →</a
+        <a rel="prev" href="tools-02.html"
+          ><span>Назад · Справочник</span> Каталог инс­тру­мен­тов</a
+        ><a href="astra-platform-02.html"
+          ><span>Далее · Astra Developer Platform и 1С, часть 2</span> Четыре сви­де­тельства при
+          выборе →</a
         >
       </nav>
+      <footer class="page-facts">
+        <span>Ссылки проверены 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/astra-platform/astra-platform.md"
+          >Исходник</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=docs/astra-platform.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
     </main>
     <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>

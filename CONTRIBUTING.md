@@ -2,7 +2,9 @@
 
 ## Edit and preview
 
-The pages in the repository root are built from the course sources in `courses/ai-sdlc/` (chapters in `docs/`, page templates and scripts in `site/`, numbers in `data/`). Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `ROOT_ONLY` in `scripts/build-site.ts`. `404.html` is the one page kept by hand.
+The pages in the repository root are built from the course sources in `courses/ai-sdlc/` (chapters in `docs/`, page templates and scripts in `site/`, numbers in `data/`). Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `keptFiles` in `courses/ai-sdlc/site/build-config.ts`. `404.html` is the one page kept by hand.
+
+The publication list is the data in `build-config.ts`: chapters, template pages, copied files, landing pages, kept files and folders, course documents that pages open on GitHub (`linkedDocuments`), and the allowed extensions. `publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine, an internal number or a source marked `repositoryOnly`. `npm run check:downloads` looks for the same strings in the text, metadata and links of every PDF and PPTX. A new kind of file, a search index included, must be added to `publishedExtensions`; a compressed one also needs its text handed to the guard.
 
 ```sh
 npm ci
@@ -33,7 +35,7 @@ The guide has three current PDFs and a PowerPoint copy of the briefing. They are
 - a PDF or PPTX starts with the `h1` of its first page, and the Title field of a PDF is that `h1` or the page title;
 - every paragraph, list item, table cell and subheading of the HTML must appear in the file, and every line of the file must appear in the printed part of the HTML, without chapter navigation. The check compares text, not position: it misses a change of order below the `h1`, and a deleted block whose text also appears elsewhere on the page, such as a repeated table header;
 - the dated facts listed in `scripts/download-facts.json` (prices, limits, dates and the agreed warning-only order rule) must stay in the HTML and in every file of their edition;
-- every PDF, DOCX or PPTX in the tree must be listed there.
+- every PDF or PPTX in the tree must be listed there, and there must be no DOCX.
 
 ### Prepare a release in a branch
 
@@ -55,12 +57,13 @@ A branch that changes printed text prepares its own files. It does not publish a
 
    ```sh
    node scripts/prepare-release.ts guide-pdf-20261231
+   npm run format:write       # the new tag changes the width of a table in the reading map
    npm run build:site
    npm run record:addresses   # after prepare-release.ts, which adds a new file to the release
    ```
 
 7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files. Until the release is published, its job `Lint, unit tests, links and downloads` stops at `restore:pdf`, the first step of `test:site`: the static checks before it pass, and `lint:css`, the unit tests, `test:builds`, `check:site`, `check:links` and the download checks do not run there. Only your local run covers them, so hand its result over with the commit.
-8. Commit the sources, the built pages, `README.md` and `404.html` (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
+8. Commit the sources, the built pages, `README.md`, `404.html` and the reading map (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
 
 ### Publish a release
 
@@ -76,8 +79,8 @@ Only the coordinator who merges the branch publishes, one branch at a time.
      docs/decision.pdf docs/operating-model.pdf training/briefing.pdf training/briefing.pptx downloads/knowledge-map.pdf
    ```
 
-4. Run CI again. It downloads every file from the address the pages link to and compares the digest.
-5. Merge when CI passes. The release comes first, so that a merged page never links a missing file.
+4. Check the release: remove the local copies of the files and run `npm run restore:pdf`. It downloads every file from the address the pages link to and compares the digest.
+5. Merge when it passes. The release comes first, so that a merged page never links a missing file.
 
 Never replace the files of a published release or reuse its tag: a correction gets a new tag. Keep the old releases, because readers have direct links to them. Browser bookmarks of the old site addresses go through `404.html`.
 
@@ -92,7 +95,7 @@ Never replace the files of a published release or reuse its tag: a correction ge
 | `npm run check:links`                                | Every internal link, image, fragment and legacy bookmark resolves; in a relative link, a fragment in a Markdown file must be one of its headings (as GitHub numbers them), or a line such as `file.md?plain=1#L10` of its source view                                                                                                                                                  |
 | `npm run check:downloads`                            | Every PDF and PPTX starts with the heading of its page, every text block of the HTML is in it and every line of it is in the HTML; the listed dated facts and the order rule are in both                                                                                                                                                                                               |
 | `npm run test:e2e`                                   | The order example, its no-JS fallback, the stage map, return routes, 320 px layout and table access work in Chromium; every published address opens with and without JavaScript, and every page opens from the disk; every page passes axe-core                                                                                                                                        |
-| `npm run test:a11y`                                  | Only the axe-core part of the browser scenarios: every page, WCAG 2.0-2.2 A and AA and best practices; the violations the site already has are listed by name in `tests/e2e/accessibility.spec.ts`                                                                                                                                                                                     |
+| `npm run test:a11y`                                  | Only the axe-core part of the browser scenarios: every page, WCAG 2.0-2.2 A and AA and best practices; there is no list of accepted violations                                                                                                                                                                                                                                         |
 | `npm run check`                                      | All publication checks above; the OneScript and BSL Language Server checks run in a separate CI job                                                                                                                                                                                                                                                                                    |
 | `npm run measure:page -- <url> --output-path=<file>` | Lighthouse with its mobile profile, as JSON; not a check. Serve the pages with `npm run serve`, set `CHROME_PATH` to the Chromium of Playwright and compare the medians of three runs                                                                                                                                                                                                  |
 | `npm run print:pdf`                                  | Reprints `training/briefing.pdf`, `docs/decision.pdf` and `docs/operating-model.pdf` from their HTML, or only the files named after `--`; not a check                                                                                                                                                                                                                                  |
@@ -104,7 +107,7 @@ Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a week f
 
 A separate CI job scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in `.gitleaks.toml`. To run the same scan locally: `gitleaks dir --config .gitleaks.toml --redact .`
 
-External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
+The last line of every page has the date of the last check of all links: change `LINKS_CHECKED_ON` in `courses/ai-sdlc/site/page-facts.ts` and the same line of `404.html` only after such a check. External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
 
 ```sh
 lychee --no-progress './**/*.html' README.md
@@ -112,10 +115,9 @@ lychee --no-progress './**/*.html' README.md
 
 Two checks carry exceptions that JSON files cannot comment on, so their reasons live here:
 
-- `test:unit` excludes `**/*.browser.ts` from the coverage count: that code runs in a `vm` (or, for
-  `probe.browser.ts`, in headless Chromium) without a coverage counter, so it reads 0–9 % even though
-  its own tests execute it — unit tests per file, and the check-site browser check for the probe.
-  Without the exclusion the count falls below the floors of `test:unit` (lines, branches, functions) and the gate fails.
+- `test:unit` excludes `**/*.browser.ts` from the coverage count: that code runs in a `vm` without a
+  coverage counter, so it reads 0–9 % even though its own unit tests execute it. Without the
+  exclusion the count falls below the floors of `test:unit` (lines, branches, functions) and the gate fails.
 - `overrides` in `package.json` pin `image-size` 2.3.0 and `deepmerge-ts` 8.0.2. Their parents
   (`pptxgenjs` 4.0.1 and `eslint-plugin-functional` 10.0.1, both the current versions) request
   `image-size` ^1.2.1 and `deepmerge-ts` ^7.1.5, which fall into the ranges fixed by 2.0.3 and
@@ -125,7 +127,7 @@ Two checks carry exceptions that JSON files cannot comment on, so their reasons 
 
 ## Pull requests
 
-- Describe new requirements as an OpenSpec change in `openspec/changes/` first. Archive the change in the pull request that completes it.
+- Describe new requirements as an OpenSpec change in `openspec/changes/` first. The pull request that completes it moves the requirements to `openspec/specs/` (`openspec archive`) and deletes the finished plan: the history stays in Git.
 - Use Conventional Commits.
-- The maintainer merges a pull request after CI passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md).
+- The maintainer runs `npm run check` on the last commit, also for a pull request of Dependabot, and merges after it passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md). CI and CodeQL do not start by themselves: a pull request does not repeat the local run. `gh workflow run ci.yml --ref <branch>` runs what the computer cannot, for example the 1C job after a change in `examples/order-address/`; `gh workflow run codeql.yml --ref <branch>` runs the security analysis.
 - Use synthetic data only. See [SECURITY.md](SECURITY.md).

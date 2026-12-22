@@ -3,151 +3,200 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Лист выбора · ИИ в разработке 1С</title>
+    <meta name="description" property="og:description" content="Бланк: четыре вопроса и решение" />
+    <meta property="og:title" content="Лист выбора" />
+    <link
+      rel="canonical"
+      href="https://apolenkov.github.io/onec-ai-guide-site/templates/choice-sheet.html"
+    />
+    <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-decision"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-templates-choice-sheet" data-course-map
+        >← Оглавление</a
       >
-      <span class="course-name">ИИ в разработке 1С</span>
+      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
       <span class="course-step">Шаблон</span>
-    </header>
-    <main class="reader course-shell" id="main">
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содер­жа­ние</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="task.html">Карточка задачи</a></li>
+            <li><a href="stage-map.html">Карта семи этапов</a></li>
+            <li><a href="stage-map-example.html">Карта семи этапов: запол­нен­ный образец</a></li>
+            <li><a href="choice-sheet.html" aria-current="page">Лист выбора</a></li>
+            <li><a href="choice-sheet-example.html">Лист выбора: запол­нен­ный образец</a></li>
+            <li><a href="training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="training-plan-example.html">План первого прохода: запол­нен­ный образец</a>
+            </li>
+            <li><a href="case-card.html">Карточка кейса</a></li>
+            <li><a href="case-card-example.html">Карточка кейса: запол­нен­ный образец</a></li>
+            <li><a href="../docs/tools.html">Каталог инс­тру­мен­тов</a></li>
+            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#четыре-вопроса">Четыре вопроса</a>
+          <a href="#решение">Решение</a>
+          <a href="#проверка-перед-сдачей">Проверка перед сдачей</a>
+        </nav>
+      </details>
+    </aside>
+    <main class="reader course-shell main-article" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Выбор решения</p></div>
+        <p class="chapter-context">Справочник</p>
         <h1 id="лист-выбора">Лист выбора</h1>
       </header>
 
-      <article class="main-article course-card">
-        <p class="chapter-start">
-          <a data-exercise-back href="../docs/decision.html#задание-лист-выбора"
-            >← К разделу «Выбор решения»</a
-          >
-        </p>
-        <p class="template-download">
-          <a class="course-button" href="choice-sheet.md" download>Скачать шаблон в .md</a>
-        </p>
+      <p class="chapter-start">
+        <a
+          data-exercise-back="Как выбрать вариант работы с ИИ"
+          href="../docs/decision.html#задание-лист-выбора"
+          >← К заданию в главе «Как выбрать вариант работы с ИИ»</a
+        >
+      </p>
+      <p class="template-download">
+        <a class="course-button" href="choice-sheet.md" download>Скачать шаблон в .md</a>
+      </p>
 
-        <blockquote>
-          <p>
-            Заполните до выбора инс­тру­мента на свою заявку или учебный заказ без адреса. Время:
-            30-45 минут.
-          </p>
-        </blockquote>
-        <ul>
-          <li>Команда и заявка:</li>
-          <li>Кто заполняет и дата:</li>
-        </ul>
-        <h2 id="четыре-вопроса">Четыре вопроса</h2>
-        <div class="table-wrap" role="region" aria-labelledby="четыре-вопроса" tabindex="0">
-          <table>
-            <thead>
-              <tr>
-                <th>№</th>
-                <th>Вопрос</th>
-                <th>Что узнали на своей задаче</th>
-                <th>Что это меняет для А–Д</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td>На какой работе теряется время?</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td>
-                  Как команда выпускает изменения сейчас? Есть ли своя программа для запросов к API
-                  Напарника (HTTPS-интеграция) и кто за нее отвечает?
-                </td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td>
-                  Какие данные разрешено передавать: отдельно про код и про текст заявки? Есть ли
-                  внутренняя модель?
-                </td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>4</td>
-                <td>Каковы пос­ледст­вия ошибки?</td>
-                <td></td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <blockquote>
         <p>
-          Вопрос 1 показывает, где возможен выигрыш: при уточнениях или поиске по коду. При другой
-          причине его нет. Вопросы 2 и 3 запрещают варианты. Вопрос 4 задает объем проверки. Что
-          значит каждый ответ, показано в
-          <a
-            href="https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html#%D0%BC%D0%B0%D1%82%D1%80%D0%B8%D1%86%D0%B0-%D0%BE%D1%82%D0%B2%D0%B5%D1%82%D0%BE%D0%B2-%D0%B8-%D0%B2%D0%B0%D1%80%D0%B8%D0%B0%D0%BD%D1%82%D0%BE%D0%B2"
-            >матрице</a
-          >.
+          Заполните до выбора инс­тру­мента на свою заявку или учебный заказ без адреса. Время:
+          30-45 минут.
         </p>
-        <h2 id="решение">Решение</h2>
-        <blockquote>
-          <p>
-            Выигрыш ищите только среди допустимых. Из нескольких берите вариант, у которого условия
-            уже подт­верж­дены и который меньше меняет работу. Если выигрыша нет ни у одного,
-            выберите Д: он допустим всегда.
-          </p>
-        </blockquote>
-        <ul>
-          <li>Допустимые варианты (без тех, что запрещает хотя бы один ответ):</li>
-          <li>Возможный выигрыш (какие из допустимых или «нет»):</li>
-          <li>Выбранный вариант (А, Б, В, Г или Д) и почему:</li>
-          <li>
-            Чем проверить на своей задаче (задача или проба, метрика, срок) и кто проверит
-            результат:
-          </li>
-          <li>Кто принял решение (роль, имя, дата):</li>
-        </ul>
-        <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
-        <ul>
-          <li>
-            На каждый вопрос есть ответ с фактом или ссылкой; нет выдуманных чисел и дат,
-            непро­ве­рен­ное помечено словами «не проверено».
-          </li>
-          <li>
-            Выигрыш отмечен только у допустимых вариантов; выбранный вариант входит в них, а если
-            выигрыша нет, выбран Д. Причина понятна коллеге.
-          </li>
-          <li>
-            Проверка измерима: задача, метрика и срок; названы тот, кто проверит результат, и тот,
-            кто принял решение.
-          </li>
-          <li>
-            Указано, какие материалы и сервисы разрешены; при запрете внешней передачи кода не
-            выбран вариант с передачей кода.
-          </li>
-        </ul>
-      </article>
+      </blockquote>
+      <ul>
+        <li>Команда и заявка:</li>
+        <li>Кто заполняет и дата:</li>
+      </ul>
+      <h2 id="четыре-вопроса">Четыре вопроса</h2>
+      <div class="table-wrap" role="region" aria-labelledby="четыре-вопроса" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Вопрос</th>
+              <th>Что узнали на своей задаче</th>
+              <th>Что это меняет для А–Д</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>На какой работе теряется время?</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>
+                Как команда выпускает изменения сейчас? Есть ли своя программа для запросов к API
+                Напарника (HTTPS-интеграция) и кто за нее отвечает?
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>
+                Какие данные разрешено передавать: отдельно про код и про текст заявки? Есть ли
+                внутренняя модель?
+              </td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Каковы последствия ошибки?</td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Вопрос 1 показывает, где возможен выигрыш: при уточнениях или поиске по коду. При другой
+        причине его нет. Вопросы 2 и 3 запрещают варианты. Вопрос 4 задает объем проверки. Что
+        значит каждый ответ, показано в
+        <a
+          href="https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html#матрица-ответов-и-вариантов"
+          >матрице</a
+        >.
+      </p>
+      <h2 id="решение">Решение</h2>
+      <blockquote>
+        <p>
+          Выигрыш ищите только среди допустимых. Из нескольких берите вариант, у которого условия
+          уже подт­верж­дены и который меньше меняет работу. Если выигрыша нет ни у одного, выберите
+          Д: он допустим всегда.
+        </p>
+      </blockquote>
+      <ul>
+        <li>Допустимые варианты (без тех, что запрещает хотя бы один ответ):</li>
+        <li>Возможный выигрыш (какие из допустимых или «нет»):</li>
+        <li>Выбранный вариант (А, Б, В, Г или Д) и почему:</li>
+        <li>
+          Чем проверить на своей задаче (задача или проба, метрика, срок) и кто проверит результат:
+        </li>
+        <li>Кто принял решение (роль, имя, дата):</li>
+      </ul>
+      <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
+      <ul>
+        <li>
+          На каждый вопрос есть ответ с фактом или ссылкой; нет выдуманных чисел и дат,
+          непро­ве­рен­ное помечено словами «не проверено».
+        </li>
+        <li>
+          Выигрыш отмечен только у допустимых вариантов; выбранный вариант входит в них, а если
+          выигрыша нет, выбран Д. Причина понятна тому, кто не участвовал в выборе.
+        </li>
+        <li>
+          Проверка измерима: задача, метрика и срок; названы тот, кто проверит результат, и тот, кто
+          принял решение.
+        </li>
+        <li>
+          Указано, какие материалы и сервисы разрешены; при запрете внешней передачи кода не выбран
+          вариант с передачей кода.
+        </li>
+      </ul>
+
       <nav class="course-footer" aria-label="Навигация по шаблону">
         <a
-          class="course-button course-button-quiet"
-          data-exercise-back
+          rel="prev"
           href="../docs/decision.html#задание-лист-выбора"
-          ><span>Назад</span> К разделу «Выбор решения»</a
-        ><a class="course-button" data-exercise-next href="choice-sheet-example.html"
-          ><span>Далее</span> Лист выбора: запол­нен­ный образец →</a
+          data-exercise-back="Как выбрать вариант работы с ИИ"
+          ><span>Назад · задание в главе</span> Как выбрать вариант работы с ИИ</a
+        ><a href="choice-sheet-example.html" data-exercise-next
+          ><span>Далее · образец</span> Лист выбора: запол­нен­ный образец →</a
         >
       </nav>
+      <footer class="page-facts">
+        <span>Ссылки проверены 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/templates/choice-sheet.md"
+          >Исходник</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=templates/choice-sheet.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
     </main>
     <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>

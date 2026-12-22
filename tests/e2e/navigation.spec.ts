@@ -1,6 +1,8 @@
 // Browser scenarios for navigation, return routes and course map fragments.
 import { expect, test } from "@playwright/test";
 
+import { chapterLinks } from "./chapter-links.ts";
+
 const OPEN_STAGE = "details.stage[open]";
 
 interface PracticeRoute {
@@ -16,12 +18,12 @@ const PRACTICE_ROUTES: readonly PracticeRoute[] = [
     step: "experience",
   },
   {
-    link: "Сравнение подходов",
+    link: "Как выбрать вариант работы с ИИ",
     label: "К практике «Выбор инструмента»",
     step: "choice",
   },
   {
-    link: "Рабочая модель",
+    link: "Кто за что отвечает",
     label: "К практике «Структура проекта»",
     step: "workflow",
   },
@@ -48,9 +50,9 @@ test("a chapter opened from a map stage returns to that stage", async ({ page })
   await stage.getByRole("link", { name: "Astra Developer Platform: функции и границы" }).click();
 
   await expect(page).toHaveURL(/docs\/astra-platform\.html\?stage=code$/);
-  const back = page.locator("header [data-return-link]");
+  const back = page.locator("nav.course-topbar [data-return-link]");
   await expect(back).toHaveText("К этапу «Код»");
-  await expect(page.locator("header [data-course-map]")).toHaveAttribute(
+  await expect(page.locator("nav.course-topbar [data-course-map]")).toHaveAttribute(
     "href",
     /index\.html#stage-code$/,
   );
@@ -63,24 +65,21 @@ test("a chapter opened from a map stage returns to that stage", async ({ page })
 
 test("chapter parts keep the stage the reader came from", async ({ page }) => {
   await page.goto("docs/tools.html?stage=tests");
-  const hrefs: string[] = await page.locator("[data-stage-link]").evaluateAll((links) =>
-    links.map((link) => {
-      if (!(link instanceof HTMLAnchorElement)) throw new Error("stage link is not a link");
-      return link.href;
-    }),
-  );
+  const hrefs = await chapterLinks(page);
   expect(hrefs.length).toBeGreaterThan(0);
   for (const href of hrefs) {
-    expect(new URL(href).searchParams.get("stage")).toBe("tests");
+    expect(new URL(href).searchParams.get("stage"), href).toBe("tests");
   }
 });
 
 for (const route of PRACTICE_ROUTES) {
   test(`a chapter opened from practice step #${route.step} returns there`, async ({ page }) => {
     await page.goto(`practice.html#${route.step}`);
-    await page.getByRole("link", { name: route.link, exact: true }).click();
+    // The menu names the same pages, so the link is taken from the step.
+    const step = page.locator(`section#${route.step}`);
+    await step.getByRole("link", { name: route.link, exact: true }).click();
 
-    const back = page.locator("header [data-return-link]");
+    const back = page.locator("nav.course-topbar [data-return-link]");
     await expect(back).toHaveText(route.label);
     await back.click();
     await expect(page).toHaveURL(new RegExp(`/practice\\.html#${route.step}$`));
@@ -131,10 +130,9 @@ test("unknown return parameters leave chapter links unchanged", async ({ page })
     dialogs.push(dialog.message());
     return dialog.dismiss();
   });
-  const links = "[data-return-link], [data-stage-link]";
   const hrefs = (): Promise<(string | null)[]> =>
     page
-      .locator(links)
+      .locator("a")
       .evaluateAll((elements) => elements.map((element) => element.getAttribute("href")));
 
   await page.goto("docs/tools.html");

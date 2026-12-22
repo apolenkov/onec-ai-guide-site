@@ -80,8 +80,19 @@ async function rewriteMainLinks(page: Page, html: string): Promise<void> {
   }, new URL(html, SITE_URL).href);
 }
 
+/** In a PDF the marks for the ends of lines split the words that a reader copies, so whole terms are kept by style. */
+async function removeLineMarks(page: Page): Promise<void> {
+  await page.locator("body").evaluate((body) => {
+    const html = body.innerHTML
+      .replace(/\u00ad/gu, "")
+      .replace(/([\p{L}-]+)\u2060(\p{L}+)/gu, '<span style="white-space: nowrap">$1$2</span>');
+    body.replaceChildren(body.ownerDocument.createRange().createContextualFragment(html));
+  });
+}
+
 /** The page sets its own size with @page; the edition is printed with backgrounds, as on screen. */
 async function savePdf(page: Page, pdf: string, source: string): Promise<void> {
+  await removeLineMarks(page);
   await page.pdf({
     path: path.join(ROOT, pdf),
     preferCSSPageSize: true,
@@ -98,7 +109,7 @@ async function printPrinted(page: Page, requested: readonly string[]): Promise<v
   }
 }
 
-/** The chapter heading stands in the page header, outside the article; it also titles the PDF. */
+/** The chapter heading stands in the page header, above the text; it also titles the PDF. */
 function extractHeading(page: Page): Promise<GuideHeading> {
   return page.locator("main h1").evaluate((heading) => ({
     content: heading.outerHTML,

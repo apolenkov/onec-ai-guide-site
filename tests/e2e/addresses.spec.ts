@@ -1,14 +1,15 @@
 // Browser scenarios for published addresses: every recorded page, id and reading context still brings the
 // reader to the place and back, with JavaScript and without it.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { SITE_URL } from "../../scripts/lib/site.ts";
 import recorded from "../../scripts/published-addresses.json" with { type: "json" };
+import { chapterLinks } from "./chapter-links.ts";
 
 interface Origin {
   /** The query of the chapter address. */
   readonly context: string;
-  /** The place on the course map. */
+  /** The place in the contents. */
   readonly map: string;
   /** The link back to where the reader came from. */
   readonly back: { readonly link: string; readonly label: string; readonly address: string };
@@ -32,7 +33,7 @@ const STAGES: Readonly<Record<string, string>> = {
   code: "Код",
   review: "Ревью",
   tests: "Тесты",
-  delivery: "Поставка",
+  delivery: "Выпуск",
   support: "Сопровождение",
 };
 const PRACTICE_STEPS: Readonly<Record<string, string>> = {
@@ -78,7 +79,7 @@ const ORIGINS: readonly Origin[] = [
     map: section,
     back: {
       link: "[data-course-map]",
-      label: "← Карта курса",
+      label: "← Оглавление",
       address: `index.html#${section}`,
     },
   })),
@@ -90,6 +91,21 @@ function originOf(context: string): Origin {
   return origin;
 }
 
+/** The lower edge of the bar that stays at the top of the window: a heading above it is not seen. */
+async function headerEdge(page: Page): Promise<number> {
+  const bar = await page
+    .locator("nav.course-topbar")
+    .boundingBox({ timeout: LOOKUP_MS })
+    .catch(() => null);
+  return bar === null ? 0 : bar.y + bar.height;
+}
+
+/** The highest place a target may have: a heading stands below the bar, a whole block may begin behind it. */
+async function topLimit(page: Page, place: Locator): Promise<number> {
+  const isHeading = await place.evaluate((element) => /^H[1-6]$/.test(element.tagName));
+  return (isHeading ? await headerEdge(page) : 0) - 1;
+}
+
 /** Where the top of the place with this id is; a moved section leaves its id inside a link to the new place. */
 async function placeOf(page: Page, id: string): Promise<string> {
   const target = page.locator(`[id="${id}"]`);
@@ -99,7 +115,7 @@ async function placeOf(page: Page, id: string): Promise<string> {
   const place = bookmark === null ? target : page.locator(`a[href="${bookmark}"]`, { has: target });
   const box = await place.boundingBox({ timeout: LOOKUP_MS }).catch(() => null);
   if (box === null) return "not shown";
-  if (box.y < -1) return "above the window";
+  if (box.y < (await topLimit(page, place))) return "above the window or under the header";
   return box.y < (page.viewportSize()?.height ?? 0) ? IN_VIEW : "below the window";
 }
 
@@ -112,24 +128,18 @@ async function expectContext(page: Page, origin: Origin): Promise<void> {
     "href",
     new RegExp(`index\\.html#${origin.map}$`),
   );
-  const hrefs = await page
-    .locator("[data-stage-link]")
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-  for (const href of hrefs) {
-    expect(new URL(href, page.url()).search, href).toBe(`?${origin.context}`);
+  // A link to a template may also name the part of the chapter it was opened from.
+  const [[key = "", value = ""] = []] = new URLSearchParams(origin.context);
+  for (const href of await chapterLinks(page)) {
+    expect(new URL(href).searchParams.get(key), href).toBe(value);
   }
 }
 
 /** "Back" and "Next" of a chapter carry the context too; a link to the course map does not need it. */
 async function expectFooterContext(page: Page, origin: Origin): Promise<void> {
-  const hrefs = await page
-    .locator("nav.course-footer a[href]")
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-  const chapterLinks = hrefs
-    .map((href) => new URL(href, page.url()))
-    .filter(({ pathname }) => /\/(?:docs|templates)\//u.test(pathname));
-  expect(chapterLinks.length, "footer links to chapters").toBeGreaterThan(0);
-  for (const { href, search } of chapterLinks) expect(search, href).toBe(`?${origin.context}`);
+  const hrefs = await chapterLinks(page, "nav.course-footer");
+  expect(hrefs.length, "footer links to chapters").toBeGreaterThan(0);
+  for (const href of hrefs) expect(new URL(href).search, href).toBe(`?${origin.context}`);
 }
 
 /** Opens the address after a blank page: like a bookmark, not as a jump on the page. */
@@ -229,7 +239,8 @@ for (const url of contextUrls.filter(({ searchParams }) => searchParams.has("par
   test(`the published link ${address} returns to the exercise`, async ({ page }) => {
     await page.goto(address);
     const back = page.locator("[data-exercise-back]").first();
-    await expect(back).toHaveText("Назад к заданию в главе");
+    const number = String(Number(url.searchParams.get("part")));
+    await expect(back).toHaveText(new RegExp(`^Назад к заданию в главе «.+», часть ${number}$`));
     await back.click();
     const part = `${EXERCISES[exercise] ?? ""}-${url.searchParams.get("part") ?? ""}`;
     await expect(page).toHaveURL(`${SITE_PATH}docs/${part}.html`);

@@ -10,7 +10,8 @@ import { XMLParser } from "fast-xml-parser";
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 import JSZip from "jszip";
 
-import { isRecord } from "../../../../tools/diagrams/shape.ts";
+import { isRecord } from "../../../../tools/lib/shape.ts";
+import { fillTitles } from "../../site/course-pages.ts";
 import { fillData } from "../data-tokens.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -131,7 +132,7 @@ function assertInOrder(expected: string[], actual: string[], slideNumber: number
 
 /** The HTML slides, and the PowerPoint file the builder writes from them. */
 async function buildDeck(): Promise<{ archive: JSZip; sourceSlides: Slide[] }> {
-  const sourceSlides = parseSlides(fillData(readFileSync(inputPath, "utf8")));
+  const sourceSlides = parseSlides(fillTitles(fillData(readFileSync(inputPath, "utf8"))));
   const result = spawnSync(
     process.execPath,
     ["--experimental-strip-types", "build-briefing-pptx.ts"],

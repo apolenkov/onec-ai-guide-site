@@ -240,11 +240,11 @@ figure {
   font-size: var(--course-h2-size);
 }
 
-.lesson-content :is(p, ol, ul, pre, dl, .table-scroll) {
+.lesson-content :is(p, ol, pre, dl, .table-scroll) {
   margin-block: 0.8em;
 }
 
-.lesson-content :is(ol, ul) {
+.lesson-content ol {
   padding-inline-start: 1.4em;
 }
 

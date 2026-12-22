@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { isRecord } from "../../../../../tools/diagrams/shape.ts";
+import { isRecord } from "../../../../../tools/lib/shape.ts";
 import {
   backendEnvironment,
   combineSegments,

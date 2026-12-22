@@ -4,11 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f1e8" />
-    <meta
-      name="description"
-      content="Как применять ИИ в разработке 1С: процесс, инструменты и организация команды."
-    />
-    <title>ИИ в разработке 1С: обзор процесса и инструментов</title>
+    <title>[[tab:index.html]]</title>
+    <!-- head:index.html -->
     <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="overview.css" />
     <link rel="stylesheet" href="overview-figure.css" />
@@ -16,25 +13,24 @@
   </head>
   <body class="overview-page">
     <a class="skip-link" href="#overview-title">К содержанию курса</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back" href="#map" aria-current="page">Карта курса</a>
-      <span class="course-name">ИИ в разработке 1С</span>
-    </header>
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="#library" aria-current="page">Оглавление</a>
+      <a class="course-name" href="index.html">[[name:index.html]]</a>
+    </nav>
     <div class="overview course-shell">
       <main>
         <div class="overview-start">
           <section class="overview-hero course-hero" aria-labelledby="overview-title">
             <div class="hero-copy" id="summary">
-              <h1 id="overview-title">ИИ в разработке 1С</h1>
+              <h1 id="overview-title">[[name:index.html]]</h1>
               <p class="hero-conclusion">
                 <strong>Для кого.</strong> Для команды разработки 1С: от заявки до выпуска.
               </p>
               <p class="hero-limit">
-                <strong>С чего начать.</strong> Начните с требований или выберите нужный этап на
-                карте.
+                <strong>С чего начать.</strong> Начните с требований или выберите нужный этап ниже.
               </p>
               <p class="hero-result">
-                <strong>Что получится.</strong> Вы разберёте заказ без адреса и поймёте, где ИИ
+                <strong>Что получится.</strong> Вы разберете заказ без адреса и поймете, где ИИ
                 помогает, а решение и проверку оставляют людям.
               </p>
             </div>
@@ -79,7 +75,7 @@
                 <ol>
                   <li>
                     <a id="stage-delivery" href="journey.html#delivery"
-                      ><span>06</span><b>Поставка</b></a
+                      ><span>06</span><b>Выпуск</b></a
                     >
                   </li>
                   <li>
@@ -93,6 +89,11 @@
             </div>
           </section>
         </div>
+
+        <section class="overview-section" id="team" aria-labelledby="team-title">
+          <h2 id="team-title">Маршруты по ролям</h2>
+          <!-- overview:routes -->
+        </section>
 
         <section
           id="practice"
@@ -129,11 +130,10 @@
             <section id="library-files" aria-labelledby="library-files-title">
               <h3 id="library-files-title">Презентация и файлы</h3>
               <ul>
-                <li><a href="training/briefing.html">Презентация для директора в браузере</a></li>
                 <li>
                   <a
-                    href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/briefing.pdf"
-                    >Презентация в PDF</a
+                    href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/briefing.pdf"
+                    >[[name:training/briefing.html]] (PDF)</a
                   >
                 </li>
                 <li>
@@ -143,14 +143,14 @@
                 </li>
                 <li>
                   <a
-                    href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/decision.pdf"
-                    >Сравнение вариантов (PDF)</a
+                    href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/decision.pdf"
+                    >[[name:docs/decision.html]] (PDF)</a
                   >
                 </li>
                 <li>
                   <a
-                    href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/operating-model.pdf"
-                    >Порядок работы команды (PDF)</a
+                    href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/operating-model.pdf"
+                    >[[name:docs/operating-model.html]] (PDF)</a
                   >
                 </li>
               </ul>
@@ -158,8 +158,38 @@
           </div>
         </section>
 
-        <!-- overview:work -->
+        <section
+          id="sources"
+          class="overview-section reading-sources"
+          aria-labelledby="sources-title"
+        >
+          <h2 id="sources-title">Источники и материалы</h2>
+          <p>
+            Интегратор: {{cases.integrator.tasks}} задач с ИИ заняли около
+            {{cases.integrator.hoursWithAiRounded}} ч по замеру и
+            {{cases.integrator.hoursManualRounded}} ч вручную по экспертной оценке, без постановки и
+            проверки. Бюджет проекта, по его оценке, может снизиться на
+            {{cases.integrator.budgetCutPercent}}%, срок сократиться {{cases.integrator.termCut}}.
+            Согласования и ожидание остаются. Источник:
+            <a
+              href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
+              >отчет интегратора</a
+            >.
+          </p>
+          <ul>
+            <li><a href="https://code.1c.ai/support/">Официальное руководство 1С:Напарника</a>.</li>
+            <li>
+              <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>.
+            </li>
+            <li>
+              <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> и
+              <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>.
+            </li>
+            <li><a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic CI/CD</a>.</li>
+          </ul>
+        </section>
       </main>
+      <!-- facts:index.html -->
     </div>
   </body>
 </html>

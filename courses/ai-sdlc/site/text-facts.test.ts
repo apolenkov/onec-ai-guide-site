@@ -48,7 +48,9 @@ test("the stage map and the ADP chapter show four check items each", async () =>
 });
 
 test("the note about 12 tasks gives both numbers, says which is an estimate and what is left out", async () => {
-  const note = /<aside>([\s\S]*?)<\/aside>/u.exec(await pageHtml("docs/team-patterns.html"))?.[1];
+  const note = /<aside aria-label="Опыт интегратора">([\s\S]*?)<\/aside>/u.exec(
+    await pageHtml("docs/team-patterns.html"),
+  )?.[1];
   const text = textOf(note ?? "");
   const facts = fillData(
     [

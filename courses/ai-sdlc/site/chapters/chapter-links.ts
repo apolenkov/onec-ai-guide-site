@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Token } from "markdown-it";
 
 import { at } from "../checked.ts";
-import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
+import { withAttrs, withFields } from "../markdown-tokens.ts";
 
 export interface Anchor {
   output: string;
@@ -26,9 +26,31 @@ const existingHeadingIds = new Map([
   ["правила-слияния-и-тесты", "gates-и-тесты"],
   ["что-сообщил-интегратор-о-12-задачах-1с", "что-измерили-на-12-задачах-1с"],
   ["пилот-1снапарника-в-магните", "магнит-опыт-эксплуатации-1снапарника"],
-  ["как-устроена-работа-команды", "как-организовать-разработку-1с-с-ии"],
   ["пилот-в-компании-магнит", "magnit"],
+  ["упражнение-разработчика-и-тестировщика", "упражнение-разработчика-и-qa"],
   ["тарифы-публичного-api", "доступ-и-цены"],
+]);
+
+// First-level headings follow the names in course-pages.ts; their ids stay as they were published.
+const existingTitleIds = new Map([
+  ["своя-заявка-по-семи-этапам", "разработка-1с-с-ии-семь-этапов-и-проверяемый-результат"],
+  ["как-выбрать-вариант-работы-с-ии", "как-выбрать-решение-и-процесс-для-команды-1с"],
+  ["первое-занятие-и-упражнения-по-ролям", "учебная-дорожка-ии-в-разработке-на-1с"],
+  ["доработка-по-шагам", "порядок-разработки-доработок-1с"],
+  ["задания-для-ии-и-глубина-проверок", "как-организовать-разработку-1с-с-ии"],
+  ["кто-за-что-отвечает", "как-организовать-разработку-1с-с-ии"],
+  ["как-измерить-результат", "как-смотреть-на-процесс-и-использование-ии"],
+  ["карточка-задачи", "карточка-изменения-1с"],
+  ["каталог-инструментов", "каталог-инструментов-для-разработки-1с-с-ии"],
+  ["astra-developer-platform-и-1с", "astra-developer-platform-и-разработка-на-1с"],
+  ["кейсы-и-бенчмарки", "кейсы-ии-в-1с-в-россии"],
+  ["ии-в-бизнес-процессах-1с", "конечные-пользователи-и-бизнес"],
+  ["ai-dlc-итог-и-пять-шагов", "переход-команды-1с-на-aws-ai-dlc"],
+  ["ai-dlc-по-первоисточникам", "3-ai-dlc-по-первоисточникам-a1"],
+  ["ai-dlc-в-команде-1с", "4-ai-dlc-в-команде-1с-a2"],
+  ["ai-dlc-этапы-перехода", "5-как-перейти-от-обычного-sdlc-к-ai-dlc-a3"],
+  ["ai-dlc-фон-и-нерешенное", "6-фон"],
+  ["ai-dlc-источники", "8-источники"],
 ]);
 
 /** A token attribute as text: markdown-it types numbers too (the start of a list), ids and hrefs are text. */
@@ -49,7 +71,8 @@ function headingSlug(token: Token): string {
 /** The slug a heading is published under: the old one when the heading was renamed. */
 function publishedSlug(tokens: Token[], index: number): string {
   const heading = headingSlug(at(tokens, index + 1));
-  return existingHeadingIds.get(heading) ?? heading;
+  const existing = at(tokens, index).tag === "h1" ? existingTitleIds : existingHeadingIds;
+  return existing.get(heading) ?? heading;
 }
 
 /** Copies of the tokens in which every heading has an id: its slug, numbered when the slug repeats. */
@@ -91,6 +114,8 @@ export function chapterPageAnchors(pages: Token[][], pageOutputs: string[]): Map
 }
 
 const outsideLink = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
+/** Percent-encoded Russian letters: a browser encodes the letters itself, and they take a third of the bytes. */
+const encodedLetters = /(?:%D[01]%[89AB][\dA-F])+/gu;
 
 interface ResolvedLink {
   anchors: Map<string, Anchor> | undefined;
@@ -133,13 +158,14 @@ function rememberExercisePart(link: ResolvedLink, output: string): void {
 function rewriteLink(token: Token, context: LinkContext): Token {
   const href = attrText(token, "href");
   if (href === null) throw new Error(`Link without href in ${context.source}`);
-  if (outsideLink.test(href)) return token;
+  if (outsideLink.test(href)) {
+    return withAttrs(token, [["href", href.replace(encodedLetters, decodeURIComponent)]]);
+  }
 
   const link = resolveLink(href, context);
   rememberExercisePart(link, context.output);
   const samePage = href.startsWith("#") && link.target === context.output;
-  const stageLink: Attribute[] = link.anchors && !samePage ? [["data-stage-link", ""]] : [];
-  return withAttrs(token, [["href", linkHref(link, context.output, samePage)], ...stageLink]);
+  return withAttrs(token, [["href", linkHref(link, context.output, samePage)]]);
 }
 
 /** Copies of the tokens whose links point to the pages the chapters are published on. */
