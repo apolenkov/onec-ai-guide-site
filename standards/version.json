@@ -1,15 +1,19 @@
 {
-  "version": "1.2.1",
-  "hash": "778244ac04c4af9dcac59115cbe7bc623038592fab2f4e3a43b8e7f505f45b61",
+  "version": "1.4.0",
+  "hash": "d8b0ba2b8161a55c8239b1ce8ac63309ed0bc8bd68baf5633603ad0933adfd3b",
   "files": {
-    "checks.json": "d2fae6bcc8029eeddfebb67df140d7da7fd01115e51cb86822504fd4b18d7266",
-    "cspell.json": "ccdd4cd9270accc1afb746330b82e90104c5a074ea652a8282165b51e4a26dae",
-    "eslint.ts": "e3ccb91de135b4dd72852b3227842df9101738c59abc6ee0a019c8fea069958c",
+    "checks.json": "e40845db0bf8652652c8db19f15d5877a9f69dfb8354d7c133e8015bcea59e9a",
+    "cspell.json": "63c033d936f8e11bbde7fbdc6ecdb0348059e40bc16a100c96cbb28dc9e0b8f2",
+    "eslint.ts": "43af3e744127610b7b7cc7c690f21f37f8dde7e4a9f2b0525f3cc5bab81929fa",
     "jscpd.json": "f5a46714cd0aa3a952b7ce09d930e200a51881582fce2d983c1061633cf958fd",
+    "layout.ts": "f97e0f0da65dec41e206deafeab0c530d74d0a9d9e48e11f246fd31425c8c70f",
+    "ls-lint.yml": "32cb6535edb7c3223b25e64db2c0fc3ea6ebaa9e10b56de9518bb17a99c7db21",
     "prettier.json": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "README.md": "e95308478413d1b053efa1652e4ad49a77db6f806c2e21d8d0dcec1915c75c5d",
-    "test-syntax.ts": "da3099cea3637ed04d2923db039a5ab68023e09a8a4c13a5d7ab4c84608c7192",
+    "README.md": "36db5443c2adf0ad50f62b434510b2afab810b2fafc10979d120f3f10cef299f",
+    "test-syntax.ts": "f3a562f9bcabd25e8b7c39889f87cdc13300d9580ba9019aa86534f68a84a74d",
     "tsconfig-base.json": "ddba4aa258d2245896ef0e14e95f608de5a5a9186c81ef0a2bc8272c264340c2",
-    "verify-hash.ts": "90b97ed706fc1fa2db80953592c1e0711f761027876d3e41da788c5a4dddac1c"
+    "verify-hash.ts": "90b97ed706fc1fa2db80953592c1e0711f761027876d3e41da788c5a4dddac1c",
+    "optional/limit-12.yml": "72cb0878719aa7bec05e948f949409f5e95561d2746bba986f35f5cd47784e4c",
+    "optional/names-chezmoi.yml": "3798cc2ce105790e4ceb615462d801d69ee2ce2893e7637a1309c99693a09470"
   }
 }

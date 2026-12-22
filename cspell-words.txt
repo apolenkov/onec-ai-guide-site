@@ -1,7 +1,9 @@
+adr
 analysed
 apolenkov
 apos
 cdp
+chezmoi
 clr
 colour
 dalshe

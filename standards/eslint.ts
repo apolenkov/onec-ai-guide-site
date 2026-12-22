@@ -1,6 +1,7 @@
-// Shared ESLint standard for TypeScript repositories: strict types, security, functional style and English comments.
+// Shared ESLint standard for TypeScript and JavaScript: strict types, security, functional style, English comments.
 import js from "@eslint/js";
 import { type Config, defineConfig } from "eslint/config";
+import nodeTest from "eslint-node-test";
 import functional from "eslint-plugin-functional";
 import security from "eslint-plugin-security";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
@@ -16,6 +17,11 @@ const MAX_DEPTH = 2;
 const MAX_PARAMS = 3;
 const DUPLICATE_STRING_THRESHOLD = 3;
 const IGNORED_MAGIC_NUMBERS = [-1, 0, 1, 2];
+// Each pattern stands alone: a repository finds the block it extends by "**/*.test.ts".
+const TYPESCRIPT_FILES = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
+const TEST_FILES = ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mts", "**/*.test.cts"];
+/** Code without types: a page loads *.js without a build, Node.js runs *.mjs and *.cjs. */
+const JAVASCRIPT_FILES = ["**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"];
 const LATIN_IDENTIFIER = "^[A-Za-z_$][A-Za-z0-9_$]*$";
 const NAMED_EXPORT = { selector: "ExportDefaultDeclaration", message: "Use a named export." };
 const NAMED_COLOR = {
@@ -31,26 +37,25 @@ const DEFAULT_CONFIG_FILES = [
   "stylelint.config.ts",
 ];
 
-const SHARED_RULES: NonNullable<Config["rules"]> = {
-  // TypeScript already checks no-undef.
-  "no-undef": "off",
-  // TypeScript already checks no-unused-vars.
-  "no-unused-vars": "off",
-  // TypeScript already checks no-redeclare.
-  "no-redeclare": "off",
+const CAMEL_CASE_FUNCTION = { selector: "function", format: ["camelCase"] };
+const TYPE_NAME = {
+  selector: "typeLike",
+  format: ["PascalCase"],
+  custom: { regex: LATIN_IDENTIFIER, match: true },
+};
+
+type Rules = NonNullable<Config["rules"]>;
+
+/** Rules that need no types: TypeScript and JavaScript follow all of them. */
+const UNTYPED_RULES: Rules = {
   eqeqeq: "error",
   "prefer-const": "error",
-  "@typescript-eslint/consistent-type-imports": "error",
   "sonarjs/assertions-in-tests": "error",
   "sonarjs/no-ignored-return": "error",
   "sonarjs/anchor-precedence": "error",
   "sonarjs/duplicates-in-character-class": "error",
   "sonarjs/stateful-regex": "error",
   "sonarjs/no-inverted-boolean-check": "error",
-  "@typescript-eslint/ban-ts-comment": [
-    "error",
-    { "ts-ignore": true, "ts-nocheck": true, "ts-expect-error": true, "ts-check": false },
-  ],
   "no-warning-comments": ["error", { terms: ["prettier-ignore"], location: "anywhere" }],
   // Comments are in English: Cyrillic is an error unless the comment carries an "allow-cyrillic: <reason>" exception for quoted Russian text.
   "sonarjs/comment-regex": [
@@ -59,12 +64,6 @@ const SHARED_RULES: NonNullable<Config["rules"]> = {
       regularExpression: "^(?!.*allow-cyrillic: \\S)[\\s\\S]*[\\u0400-\\u04FF]",
       message:
         "Comments must be in English; Cyrillic is allowed only with an allow-cyrillic reason.",
-    },
-  ],
-  "@typescript-eslint/no-floating-promises": [
-    "error",
-    {
-      allowForKnownSafeCalls: [{ from: "package", package: "node:test", name: ["test"] }],
     },
   ],
   "functional/no-let": ["error", { allowInFunctions: true }],
@@ -80,18 +79,6 @@ const SHARED_RULES: NonNullable<Config["rules"]> = {
   "max-depth": ["error", MAX_DEPTH],
   "max-params": ["error", MAX_PARAMS],
   "no-nested-ternary": "error",
-  // Types at module edges, names by kind, every union handled.
-  "@typescript-eslint/explicit-module-boundary-types": "error",
-  "@typescript-eslint/switch-exhaustiveness-check": "error",
-  "@typescript-eslint/naming-convention": [
-    "error",
-    { selector: "function", format: ["camelCase"] },
-    {
-      selector: "typeLike",
-      format: ["PascalCase"],
-      custom: { regex: LATIN_IDENTIFIER, match: true },
-    },
-  ],
   // Identifiers in code are Latin only; strings and non-declaration properties stay free.
   "id-match": ["error", LATIN_IDENTIFIER, { onlyDeclarations: true, properties: false }],
   // Local AST checks for unsafe code patterns.
@@ -116,42 +103,90 @@ const SHARED_RULES: NonNullable<Config["rules"]> = {
   "no-restricted-syntax": ["error", NAMED_EXPORT, NAMED_COLOR],
 };
 
+const TYPED_RULES: Rules = {
+  // TypeScript already checks these three.
+  "no-undef": "off",
+  "no-unused-vars": "off",
+  "no-redeclare": "off",
+  "@typescript-eslint/consistent-type-imports": "error",
+  "@typescript-eslint/ban-ts-comment": [
+    "error",
+    { "ts-ignore": true, "ts-nocheck": true, "ts-expect-error": true, "ts-check": false },
+  ],
+  "@typescript-eslint/no-floating-promises": [
+    "error",
+    {
+      allowForKnownSafeCalls: [{ from: "package", package: "node:test", name: ["test"] }],
+    },
+  ],
+  // Types at module edges, names by kind, every union handled.
+  "@typescript-eslint/explicit-module-boundary-types": "error",
+  "@typescript-eslint/switch-exhaustiveness-check": "error",
+  "@typescript-eslint/naming-convention": ["error", CAMEL_CASE_FUNCTION, TYPE_NAME],
+};
+
 export interface StandardEslintOptions {
   readonly rootDir: string;
   readonly literalIgnorePaths?: readonly string[];
   readonly configFiles?: readonly string[];
+  /** Names a browser provides to JavaScript, for example `globals.browser`; any other unknown name is an error. */
+  readonly browserGlobals?: Readonly<Record<string, boolean>>;
 }
+
+const LINTER_OPTIONS = { noInlineConfig: true, reportUnusedDisableDirectives: "error" } as const;
+const PLUGINS = { functional, security, sonarjs, "simple-import-sort": simpleImportSort };
 
 function sharedTypeScriptConfig(rootDir: string): Config[] {
   return defineConfig({
-    files: ["**/*.ts"],
+    files: TYPESCRIPT_FILES,
     extends: [
       js.configs.recommended,
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
     ],
-    plugins: {
-      functional,
-      security,
-      sonarjs,
-      "simple-import-sort": simpleImportSort,
-    },
+    plugins: PLUGINS,
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: rootDir },
     },
-    linterOptions: {
-      noInlineConfig: true,
-      reportUnusedDisableDirectives: "error",
+    linterOptions: LINTER_OPTIONS,
+    rules: { ...UNTYPED_RULES, ...TYPED_RULES },
+  });
+}
+
+/**
+ * JSX reads a lower-case tag as an HTML element, so a component needs a capital letter. The rule cannot see
+ * what a function returns, so any function at the top level of a *.tsx file may have one; a nested one may not.
+ */
+function componentConfig(): Config {
+  const component = {
+    selector: "function",
+    modifiers: ["global"],
+    format: ["camelCase", "PascalCase"],
+  };
+  return {
+    files: ["**/*.tsx"],
+    rules: {
+      "@typescript-eslint/naming-convention": ["error", CAMEL_CASE_FUNCTION, component, TYPE_NAME],
     },
-    rules: SHARED_RULES,
+  };
+}
+
+function javaScriptConfig(globals: Readonly<Record<string, boolean>>): Config[] {
+  return defineConfig({
+    files: JAVASCRIPT_FILES,
+    extends: [js.configs.recommended],
+    plugins: { ...PLUGINS, "@typescript-eslint": tseslint.plugin },
+    languageOptions: { globals: { ...globals }, parserOptions: { ecmaFeatures: { jsx: true } } },
+    linterOptions: LINTER_OPTIONS,
+    rules: UNTYPED_RULES,
   });
 }
 
 function literalConfig(literalIgnorePaths: readonly string[]): Config {
   return {
-    files: ["**/*.ts"],
+    files: [...TYPESCRIPT_FILES, ...JAVASCRIPT_FILES],
     // Tests state sample inputs and expected results as literals.
-    ignores: ["**/*.test.ts", "**/*.check.ts", ...literalIgnorePaths],
+    ignores: [...TEST_FILES, "**/*.check.{ts,mts,cts}", ...literalIgnorePaths],
     rules: {
       "@typescript-eslint/no-magic-numbers": [
         "error",
@@ -164,9 +199,18 @@ function literalConfig(literalIgnorePaths: readonly string[]): Config {
 
 function testConfig(): Config {
   return {
-    files: ["**/*.test.ts"],
+    files: TEST_FILES,
+    plugins: { "node-test": nodeTest },
+    // Tests state colors as literals too, so the color rule is not in this list.
     rules: {
-      "no-restricted-syntax": ["error", NAMED_EXPORT, NAMED_COLOR, ...testSyntaxRules],
+      "node-test/no-only-test": "error",
+      "node-test/no-skip-test": "error",
+      "node-test/no-todo-test": "error",
+      "node-test/prefer-todo": "error",
+      "node-test/no-identical-title": "error",
+      "node-test/no-constant-assertion": "error",
+      "node-test/no-identical-assertion-arguments": "error",
+      "no-restricted-syntax": ["error", NAMED_EXPORT, ...testSyntaxRules],
       "sonarjs/no-exclusive-tests": "error",
       "sonarjs/no-skipped-tests": "error",
       "sonarjs/no-duplicate-test-title": "error",
@@ -194,6 +238,8 @@ function configFilesConfig(configFiles: readonly string[]): Config {
 export function standardEslintConfig(options: StandardEslintOptions): Config[] {
   return [
     ...sharedTypeScriptConfig(options.rootDir),
+    componentConfig(),
+    ...javaScriptConfig(options.browserGlobals ?? {}),
     literalConfig(options.literalIgnorePaths ?? []),
     testConfig(),
     configFilesConfig(options.configFiles ?? DEFAULT_CONFIG_FILES),

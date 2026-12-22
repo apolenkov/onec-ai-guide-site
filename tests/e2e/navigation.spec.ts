@@ -1,6 +1,8 @@
 // Browser scenarios for navigation, return routes and course map fragments.
 import { expect, test } from "@playwright/test";
 
+const OPEN_STAGE = "details.stage[open]";
+
 interface PracticeRoute {
   readonly link: string;
   readonly label: string;
@@ -105,7 +107,7 @@ test("the practice page shows one step at a time", async ({ page }) => {
 test("the map opens one stage at a time and the address follows it", async ({ page }) => {
   await page.goto("journey.html#design");
   const stageCount = await page.locator("details.stage").count();
-  await expect(page.locator("details.stage[open]")).toHaveCount(1);
+  await expect(page.locator(OPEN_STAGE)).toHaveCount(1);
   await expect(page.locator("details.stage#design")).toHaveAttribute("open", "");
   await expect(page.locator("details.stage#design")).toHaveAttribute("aria-current", "step");
   await expect(page.locator("[data-stage-step]")).toHaveText(`Этап 2 из ${String(stageCount)}`);
@@ -113,12 +115,12 @@ test("the map opens one stage at a time and the address follows it", async ({ pa
 
   await page.locator("details.stage#code > summary").click();
   await expect(page).toHaveURL(/#code$/);
-  await expect(page.locator("details.stage[open]")).toHaveCount(1);
+  await expect(page.locator(OPEN_STAGE)).toHaveCount(1);
   await expect(page.locator("details.stage#code")).toHaveAttribute("open", "");
 
   await page.locator("details.stage#code > summary").click();
   await expect(page).toHaveURL(/#stages$/);
-  await expect(page.locator("details.stage[open]")).toHaveCount(0);
+  await expect(page.locator(OPEN_STAGE)).toHaveCount(0);
   await expect(page.locator(".reader-locator")).toBeHidden();
   await expect(page.locator("[data-stage-step]")).toHaveText("Все этапы");
 });

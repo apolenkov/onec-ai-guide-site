@@ -103,10 +103,12 @@ test("the gate runs the build checks and the site comparison", () => {
   assert.ok(isRecord(packageJson));
   const scripts = packageJson.scripts;
   assert.ok(isRecord(scripts));
-  const testScript = scripts.test;
-  assert.ok(typeof testScript === "string");
-  assert.match(testScript, /npm run test:builds/u);
-  assert.match(testScript, /npm run check:site/u);
+  // npm test calls the site checks through test:site; both links must hold.
+  const { test: gate, "test:site": siteScript } = scripts;
+  assert.ok(typeof gate === "string" && typeof siteScript === "string");
+  assert.match(gate, /npm run test:site(?: |$)/u);
+  assert.match(siteScript, /npm run test:builds(?: |$)/u);
+  assert.match(siteScript, /npm run check:site(?: |$)/u);
   const ci = nodeFs.readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(ci, /run: npm test/u);
 });
