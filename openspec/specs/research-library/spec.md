@@ -64,7 +64,7 @@ The library chapters on lifecycle stages, choice, roles, team practice, delivery
 
 #### Scenario: A reader opens an existing chapter
 
-- **WHEN** a reader opens a chapter listed in section 7 of the AI-DLC guide
+- **WHEN** a reader opens one of the chapters named in this requirement
 - **THEN** the chapter shows the AI-DLC addition relevant to it, such as who approves the code plan and the release, the check of the tested delivery file or the waiting time for approvals, with a source and the limits of the evidence.
 
 ### Requirement: SDLC standard for a 1C team without AI

@@ -1,6 +1,6 @@
 # ИИ в разработке 1С
 
-_A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english)._
+_A public guide in Russian on AI in 1C:Enterprise development. Its links, downloads and examples are checked before every merge, and one of its business rules is written and tested in the 1C language. [English summary](#in-english)._
 
 Открытое руководство для команд 1С: где ИИ помогает на пути задачи от заявки до сопровождения, как выбрать инструмент при ограничениях на данные и как проверить результат. Темы: 1С:Напарник, EDT и Конфигуратор, хранилище и Git, BSL Language Server, YAxUnit и Vanessa Automation, выпуск и восстановление базы, метрики.
 
@@ -40,7 +40,7 @@ _A public guide in Russian on AI in 1C:Enterprise development. CI checks its lin
 
 ## Печатные материалы
 
-[Как выбрать вариант работы с ИИ](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/decision.pdf) · [Кто за что отвечает](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/operating-model.pdf) · [Презентация для директора](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/briefing.pdf) · [Архивная схема](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/knowledge-map.pdf)
+[Как выбрать вариант работы с ИИ](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/decision.pdf) · [Кто за что отвечает](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/operating-model.pdf) · [Презентация для директора](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/briefing.pdf) · [Архивная схема](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-2/knowledge-map.pdf)
 
 ## In English
 
@@ -108,5 +108,6 @@ openspec/                                   требования к издани
 
 Код и сборка распространяются по лицензии MIT, текст гайда и его данные по лицензии CC BY 4.0. Что к чему относится и текст MIT: [LICENSE](LICENSE). Полный текст CC BY 4.0: [LICENSE-CONTENT](LICENSE-CONTENT).
 
-- **MIT:** код и сборка, то есть все файлы, кроме названных в следующем пункте и двух текстов лицензий. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
+- **MIT:** код и сборка, то есть все файлы, кроме двух текстов лицензий, шрифтов и названного в следующем пункте. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
 - **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF и PowerPoint, изображения, шаблоны CSV, тексты курсов в `courses/` и файлы с данными гайда: `scripts/download-facts.json`, `examples/order-address/cases.json` и `courses/ai-sdlc/data/*.yaml`.
+- **SIL Open Font License 1.1:** шрифты; тексты лицензий лежат рядом с ними: [Onest](courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md), [Montserrat](tools/fonts/montserrat/ofl.txt).

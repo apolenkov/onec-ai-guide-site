@@ -8,7 +8,7 @@ Gate every change to the published guide: links and addresses resolve, downloads
 
 ### Requirement: Every change is checked before publication
 
-The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI and CodeQL SHALL start by hand only, so that a pull request does not repeat the local run; CI is for what the computer of the maintainer cannot run. The checks SHALL include script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL stop the merge.
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI and CodeQL SHALL start by hand only, for what that computer cannot run. The checks SHALL include script lint, HTML validation, unit tests of the checks, the comparison of the pages with their build, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL stop the merge.
 
 #### Scenario: A change breaks an internal anchor
 
@@ -47,8 +47,17 @@ The maintainer SHALL run all checks on the last commit of a pull request before 
 
 #### Scenario: A Word file gets into the tree
 
-- **WHEN** a DOCX, or a PDF or PPTX that the list of downloads does not have, is in the repository folder
+- **WHEN** a DOCX is in the repository folder, even a listed one, or a PDF or PPTX is not in the list of downloads
 - **THEN** the download check fails and names the file.
+
+### Requirement: Pages equal their build
+
+Every page, style and script in the root SHALL equal its build from `courses/ai-sdlc`. Only `404.html` SHALL be kept by hand. The text of a release instruction, a price or a term SHALL therefore be edited in its source.
+
+#### Scenario: A built page is edited by hand
+
+- **WHEN** a page in the root differs from its build, or a page is neither built nor listed as kept by hand
+- **THEN** `npm run check:site` fails and names the file.
 
 ### Requirement: The current PDFs can be reprinted
 
@@ -75,12 +84,17 @@ The order example SHALL model three business cases: posting with an address with
 
 ### Requirement: Published routes keep working
 
-Legacy fragments on the landing page SHALL lead to their new pages. A chapter opened from a stage or a landing-page section SHALL offer a return link to the same place.
+Legacy fragments on the landing page SHALL lead to their new pages. A chapter opened from a stage, a practice step or a landing-page section SHALL offer a return link to the same place. The links to other chapters, their parts and templates SHALL keep that context.
 
 #### Scenario: A reader returns from a chapter
 
 - **WHEN** the reader opens a chapter from a stage and follows its return link
 - **THEN** the stage page opens at the same stage.
+
+#### Scenario: A reader reads the second part before going back
+
+- **WHEN** the reader opens a chapter from a stage, goes to its second part and follows the return link
+- **THEN** the stage page opens at the stage the reader came from.
 
 #### Scenario: A chapter address carries an unknown return parameter
 

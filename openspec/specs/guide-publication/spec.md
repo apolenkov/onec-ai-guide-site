@@ -33,6 +33,11 @@ The published guide SHALL distinguish 1C:EDT access, paid API access, actual mea
 - **WHEN** the director reads the comparison or its download
 - **THEN** they can see the date and 1C:ITS condition for EDT access, the announced API beta date, the three API levels with dated VAT-inclusive prices, term, and usage limits.
 
+#### Scenario: A page or a slide states a number
+
+- **WHEN** the home page or a slide states a number, a date or a product capability
+- **THEN** a link to an open primary source is one click away, and the value matches the source.
+
 #### Scenario: A reader follows the evidence for time and quality
 
 - **WHEN** the reader sees the integrator case or the benchmark results
@@ -138,7 +143,7 @@ Every page SHALL have a title and a description that no other page has, an icon,
 
 ### Requirement: Every page states its facts
 
-The last line of every page SHALL have the date when all links of the site were last checked, the license, a link to the source and a link to report a mistake. The name of the course in the header SHALL lead to the home page.
+The last line of every page SHALL have the date when all links of the site were last checked, the license, a link to the source and a link to report a mistake. The name of the course in the course bar SHALL lead to the home page.
 
 #### Scenario: A reader sees a mistake
 

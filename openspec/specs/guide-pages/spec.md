@@ -8,7 +8,7 @@ Make the guide easy to enter, read and leave on any screen: one look, one name f
 
 ### Requirement: The home page leads into the course
 
-The first screen of the home page SHALL say who the course is for, where to start and what the reader gets, and SHALL show the link to the first stage at 1440 by 900 and 390 by 844 CSS pixels. Below it the page SHALL show the outline of the delivery process, the routes by role, the order example with its expected result, the list of all pages and the sources. It SHALL show one case with a measurement, say which number is an estimate, and SHALL link the source.
+The first screen of the home page SHALL say who the course is for, where to start and what the reader gets, and SHALL show the link to the first stage and the heading of the delivery process at 1440 by 900 and 390 by 844 CSS pixels. Below them the page SHALL show the outline of the process, the routes by role, the order example with its expected result, the list of all pages and the sources. It SHALL show one case with a measurement, say which number is an estimate, and SHALL link the source.
 
 #### Scenario: A reader arrives without context
 
@@ -59,7 +59,7 @@ The practice page SHALL lead through three steps: the behavior of the order, the
 
 ### Requirement: Addresses and keyboard access stay
 
-Published addresses and bookmarks SHALL keep working. A page opened by a direct link SHALL name its place in the course and lead to the contents. Links, buttons and tables that scroll sideways SHALL be reachable with the keyboard, with a visible focus.
+Published addresses and bookmarks SHALL keep working. A page opened by a direct link SHALL lead to the contents, and a chapter or a template SHALL name its place in the course. Links, buttons and tables that scroll sideways SHALL be reachable with the keyboard, with a visible focus.
 
 #### Scenario: A reader uses only the keyboard
 
@@ -70,6 +70,24 @@ Published addresses and bookmarks SHALL keep working. A page opened by a direct 
 
 - **WHEN** the reader opens a chapter or its continuation by its address
 - **THEN** the page names its group and its number in it, and one link leads to the contents.
+
+### Requirement: The team guide opens with its conclusion
+
+The guide for the team SHALL start with a practical conclusion and the experience of the integrator, with the measured time apart from the estimated time. It SHALL have direct named links to its tasks for AI, the acceptance example and the metrics. The build SHALL stop when one of these sections is missing.
+
+#### Scenario: A lead follows a shared link to the guide
+
+- **WHEN** the lead opens the guide for the team on a phone or a computer
+- **THEN** the conclusion comes first, and one link leads to the tasks, the example or the metrics, without JavaScript too.
+
+### Requirement: The briefing keeps the header of a deck
+
+The briefing SHALL have a header of its own instead of the course bar: a link to its place in the contents, a link to the next page and a link to its PDF. The menu, the page contents and the labels of the transitions SHALL NOT be required on it.
+
+#### Scenario: A director leaves the briefing
+
+- **WHEN** the director follows the first link of the header
+- **THEN** the contents open at the briefing.
 
 ### Requirement: One name for every page
 

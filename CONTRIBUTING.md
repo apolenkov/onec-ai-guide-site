@@ -35,7 +35,7 @@ The guide has three current PDFs and a PowerPoint copy of the briefing. They are
 - a PDF or PPTX starts with the `h1` of its first page, and the Title field of a PDF is that `h1` or the page title;
 - every paragraph, list item, table cell and subheading of the HTML must appear in the file, and every line of the file must appear in the printed part of the HTML, without chapter navigation. The check compares text, not position: it misses a change of order below the `h1`, and a deleted block whose text also appears elsewhere on the page, such as a repeated table header;
 - the dated facts listed in `scripts/download-facts.json` (prices, limits, dates and the agreed warning-only order rule) must stay in the HTML and in every file of their edition;
-- every PDF, DOCX or PPTX in the tree must be listed there.
+- every PDF or PPTX in the tree must be listed there, and there must be no DOCX.
 
 ### Prepare a release in a branch
 
@@ -57,12 +57,13 @@ A branch that changes printed text prepares its own files. It does not publish a
 
    ```sh
    node scripts/prepare-release.ts guide-pdf-20261231
+   npm run format:write       # the new tag changes the width of a table in the reading map
    npm run build:site
    npm run record:addresses   # after prepare-release.ts, which adds a new file to the release
    ```
 
 7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files. Until the release is published, its job `Lint, unit tests, links and downloads` stops at `restore:pdf`, near the start of `npm test`: type check, lint, formatting, unit tests, `check:site`, `check:links` and the download checks do not run there. Only your local run covers them, so hand its result over with the commit.
-8. Commit the sources, the built pages, `README.md` and `404.html` (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
+8. Commit the sources, the built pages, `README.md`, `404.html` and the reading map (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
 
 ### Publish a release
 
