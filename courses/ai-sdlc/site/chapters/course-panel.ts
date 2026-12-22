@@ -94,11 +94,8 @@ export interface PageContents {
   index: number;
 }
 
-function headingList(headings: readonly TocHeading[], href: string): string {
-  const items = headings.map(
-    ({ id, title }) => `<li>${itemLink({ href: `${href}#${id}`, title })}</li>`,
-  );
-  return `<ul>${items.join("\n")}</ul>`;
+function headingLinks(headings: readonly TocHeading[], href: string): string {
+  return headings.map(({ id, title }) => itemLink({ href: `${href}#${id}`, title })).join("\n");
 }
 
 function partContents({ pageOutputs, headings, index }: PageContents, part: number): string {
@@ -107,16 +104,19 @@ function partContents({ pageOutputs, headings, index }: PageContents, part: numb
   const href = relativeTo(at(pageOutputs, index), at(pageOutputs, part));
   const title = `Часть ${String(part + 1)} из ${total}${here ? ", вы здесь" : ""}`;
   const link = itemLink({ href, title, ...(here ? { current: "page" as const } : {}) });
-  return `<p>${link}</p>\n${headingList(at(headings, part), here ? "" : href)}`;
+  return `${link}\n${headingLinks(at(headings, part), here ? "" : href)}`;
 }
 
-/** The contents of a page: all sections of its chapter, by part when the chapter has several pages. */
+/**
+ * The contents of a page: all sections of its chapter, by part when the chapter has several pages.
+ * The links stand without a list around them: on the longest page a list takes more than 400 bytes.
+ */
 export function pageContents(contents: PageContents): string {
   const { label, pageOutputs, headings } = contents;
   if (headings.flat().length === 0) return "";
   const list =
     pageOutputs.length === 1
-      ? headingList(at(headings, 0), "")
+      ? headingLinks(at(headings, 0), "")
       : pageOutputs.map((_, part) => partContents(contents, part)).join("\n");
   return `<nav class="page-toc" aria-label="${label}">${list}</nav>`;
 }
@@ -126,5 +126,5 @@ export function coursePanel(menu: string, contents = ""): string {
   const label = contents === "" ? "Меню курса" : "Меню и содержание";
   const body = [menu, contents].filter(Boolean).join("\n");
   // The button needs a landmark around it; the menu and the contents are landmarks themselves.
-  return `<aside class="course-panel" aria-label="${label}"><details><summary>${label}</summary>\n${body}\n</details></aside>`;
+  return `<aside class="course-panel" aria-label="Курс"><details><summary>${label}</summary>\n${body}\n</details></aside>`;
 }

@@ -15,7 +15,7 @@ This change does step 3.2 of `update-guide-site`, without the search.
 
 ## The way to stay under 20,000 bytes
 
-The menu repeats on every page, and the largest page of the largest chapter had 17,900 of 20,000 bytes. Measured on the pages as they are committed: the full menu with the full contents takes 22,800 bytes there, the menu with only the current group open takes 19,900. The largest page of the guide is 19,954 bytes then. The second way is used. The limit stays and no page is an exception.
+The menu repeats on every page, and the largest page of the largest chapter had 17,900 of 20,000 bytes. Measured on the pages as they are committed: the full menu with the full contents takes 22,300 bytes there, the menu with only the current group open takes 19,335, and no page of a chapter or a template is larger. The second way is used. To leave room, the contents are plain links without a list, the browser code adds the link back to a stage, and the links at the foot take their look from the block around them. The limit stays and no page is an exception.
 
 ## Out of scope
 

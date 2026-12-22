@@ -21,11 +21,16 @@
     ["workflow", "Структура проекта"],
   ]);
 
+  interface Return {
+    href: string;
+    label: string;
+  }
+
   interface Origin {
     mapId: string;
     key: "stage" | "from";
     value: string;
-    back?: { href: string; label: string };
+    back?: Return;
   }
 
   function readOrigin(context: URLSearchParams): Origin | undefined {
@@ -36,7 +41,7 @@
         mapId: `stage-${stage}`,
         key: "stage",
         value: stage,
-        back: { href: `#${stage}`, label: `К этапу «${stageTitle}»` },
+        back: { href: `journey.html#${stage}`, label: `К этапу «${stageTitle}»` },
       };
     }
     const from = context.get("from") ?? "";
@@ -51,6 +56,16 @@
     }
     const mapId = mapSections.get(from);
     return mapId ? { mapId, key: "from", value: from } : undefined;
+  }
+
+  /** Adds the link back at the end of the top bar; addresses count from the page with the contents. */
+  function addReturn(map: HTMLAnchorElement, { href, label }: Return): void {
+    const link = document.createElement("a");
+    link.className = "course-back";
+    link.dataset.returnLink = "";
+    link.href = new URL(href, map.href).href;
+    link.textContent = label;
+    map.parentElement?.append(link);
   }
 
   function resumeExercise(part: string): void {
@@ -79,21 +94,16 @@
   if (!origin || !map) return;
   map.hash = origin.mapId;
 
-  const back = document.querySelector<HTMLAnchorElement>("[data-return-link]");
-  if (origin.back && back) {
-    back.href = new URL(origin.back.href, back.href).href;
-    back.replaceChildren(origin.back.label);
-    back.hidden = false;
-  }
+  // A template returns to its exercise, a chapter to the stage or the step it was opened from.
+  if (origin.back && !document.querySelector("[data-exercise-back]")) addReturn(map, origin.back);
 
-  // The links between chapters, and the links of the menu and the contents that lead to a chapter or a template.
+  // Every link of the site to a chapter or a template carries the context on.
+  const site = new URL(map.href);
   const chapterLink = /\/(?:docs|templates)\/.+\.html$/u;
-  const panelLinks = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('.course-panel a:not([href^="#"])'),
-  ).filter((link) => chapterLink.test(new URL(link.href).pathname));
-  const stageLinks = document.querySelectorAll<HTMLAnchorElement>("[data-stage-link]");
-  [...stageLinks, ...panelLinks].forEach((link) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href]:not([href^="#"])').forEach((link) => {
     const target = new URL(link.href);
+    const outside = target.protocol !== site.protocol || target.host !== site.host;
+    if (outside || !chapterLink.test(target.pathname)) return;
     target.searchParams.set(origin.key, origin.value);
     link.setAttribute("href", target.href);
   });

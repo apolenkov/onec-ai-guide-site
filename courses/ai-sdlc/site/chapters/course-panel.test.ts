@@ -139,7 +139,7 @@ test("one button opens the menu, or the menu with the contents, without a script
   const both = coursePanel("<nav>меню</nav>", "<nav>содержание</nav>");
   assert.match(
     both,
-    /^<aside class="course-panel" aria-label="Меню и содержание"><details><summary>Меню и содержание<\/summary>/u,
+    /^<aside class="course-panel" aria-label="Курс"><details><summary>Меню и содержание<\/summary>/u,
   );
   assert.equal([...both.matchAll(/<summary>/gu)].length, 1);
 });

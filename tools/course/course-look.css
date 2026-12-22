@@ -413,7 +413,8 @@ body .lesson-content details + h4 {
 }
 
 .course-button,
-.primary {
+.primary,
+:where(.course-footer) > a {
   display: inline-flex;
   min-height: var(--course-control-height);
   align-items: center;
@@ -438,25 +439,29 @@ body .lesson-content details + h4 {
 }
 
 .course-button:hover,
-.primary:hover {
+.primary:hover,
+:where(.course-footer) > a:hover {
   border-color: var(--course-green);
   background: color-mix(in srgb, var(--course-green-soft) 70%, var(--course-surface));
   color: var(--course-green);
 }
 
 .course-button:focus-visible,
-.primary:focus-visible {
+.primary:focus-visible,
+:where(.course-footer) > a:focus-visible {
   outline: 3px solid var(--course-focus);
   outline-offset: 3px;
 }
 
-.course-button-quiet {
+.course-button-quiet,
+:where(.course-footer) > [rel="prev"] {
   border-color: var(--course-line);
   background: var(--course-surface);
   color: var(--course-ink-strong);
 }
 
-.course-button-quiet:hover {
+.course-button-quiet:hover,
+:where(.course-footer) > [rel="prev"]:hover {
   border-color: var(--course-green);
   background: var(--course-green-soft);
   color: var(--course-green);

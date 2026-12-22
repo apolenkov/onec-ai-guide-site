@@ -31,11 +31,11 @@ test("the label and the name are apart, and the arrow stays with the last word",
   const link = { place: "Курс", title: "Своя заявка", href: "a.html" };
   assert.equal(
     transitionLink({ ...link, direction: "Далее" }),
-    '<a class="course-button" href="a.html"><span>Далее · Курс</span> Своя заявка\u00A0→</a>',
+    '<a href="a.html"><span>Далее · Курс</span> Своя заявка\u00A0→</a>',
   );
   assert.equal(
     transitionLink({ ...link, direction: "Назад" }),
-    '<a class="course-button course-button-quiet" href="a.html"><span>Назад · Курс</span> Своя заявка</a>',
+    '<a rel="prev" href="a.html"><span>Назад · Курс</span> Своя заявка</a>',
   );
 });
 
@@ -128,12 +128,6 @@ test("a form and its sample name the chapter and the section they return to", as
 test("on a phone both links take the whole width", async () => {
   const css = await readFile(path.join(import.meta.dirname, "../styles/course-menu.css"), "utf8");
   const narrow = css.slice(css.indexOf("@media (max-width: 700px)"));
-  assert.match(
-    narrow,
-    /\.course-footer \.course-button\s*\{[^}]*max-width: none;[^}]*flex-basis: 100%/u,
-  );
-  assert.match(
-    css,
-    /\.course-footer \.course-button > span\s*\{[^}]*color: var\(--course-muted\)/u,
-  );
+  assert.match(narrow, /\.course-footer a\s*\{[^}]*max-width: none;[^}]*flex-basis: 100%/u);
+  assert.match(css, /\.course-footer a > span\s*\{[^}]*color: var\(--course-muted\)/u);
 });

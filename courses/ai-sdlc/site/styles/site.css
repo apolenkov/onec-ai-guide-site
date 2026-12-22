@@ -21,10 +21,6 @@ body.chapter .chapter-context {
   line-height: 1.4;
 }
 
-body.chapter .chapter-context p {
-  margin: 0;
-}
-
 body.chapter .chapter-hero {
   margin-bottom: var(--course-space-4);
 }

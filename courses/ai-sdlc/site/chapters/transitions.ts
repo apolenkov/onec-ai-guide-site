@@ -1,5 +1,5 @@
 // Links to the previous and the next page: what the target belongs to, then the name of the target.
-import { chapters, readingLines } from "../build-config.ts";
+import { readingLines } from "../build-config.ts";
 import { at } from "../checked.ts";
 import { pageAt, sectionOf } from "../course-pages.ts";
 import { escapeHtml, relativeTo } from "../html-text.ts";
@@ -16,11 +16,10 @@ export interface Transition {
 
 /** The label above, the name under it; the arrow never leaves the last word of the name. */
 export function transitionLink(link: Transition): string {
-  const quiet = link.direction === "Назад" ? " course-button-quiet" : "";
-  const arrow = link.direction === "Назад" ? "" : "\u00A0→";
+  const [rel, arrow] = link.direction === "Назад" ? ['rel="prev" ', ""] : ["", "\u00A0→"];
   const place = link.place === "" ? "" : ` · ${escapeHtml(link.place)}`;
   const marks = link.marks === undefined ? "" : ` ${link.marks}`;
-  return `<a class="course-button${quiet}" href="${link.href}"${marks}><span>${link.direction}${place}</span> ${escapeHtml(link.title)}${arrow}</a>`;
+  return `<a ${rel}href="${link.href}"${marks}><span>${link.direction}${place}</span> ${escapeHtml(link.title)}${arrow}</a>`;
 }
 
 export function footerNav(label: string, links: readonly Transition[]): string {
@@ -37,8 +36,6 @@ function contentsLink(output: string, direction: Transition["direction"]): Trans
   };
 }
 
-const chapterOutputs = new Set(chapters.map(([, output]) => output));
-
 /** A link from the page `output` to a page of the course; `landing` is the part of the target it opens. */
 export function pageLink(
   output: string,
@@ -50,7 +47,6 @@ export function pageLink(
     place: sectionOf(target).title,
     title: pageAt(target).title,
     href: relativeTo(output, landing),
-    ...(chapterOutputs.has(target) ? { marks: "data-stage-link" } : {}),
   };
 }
 
@@ -97,7 +93,6 @@ function partLink(parts: ChapterParts, index: number, direction: Transition["dir
     place: `${title}, часть ${String(index + 1)}`,
     title: at(themes, index),
     href: relativeTo(from, at(pageOutputs, index)),
-    marks: "data-stage-link",
   };
 }
 

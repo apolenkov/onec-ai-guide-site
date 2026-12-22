@@ -2,10 +2,9 @@
 import { homePage, tabTitle } from "../course-pages.ts";
 import { escapeHtml, relativeTo } from "../html-text.ts";
 
-/** The links of a chapter page to its place in the contents and to the place it was opened from. */
+/** The place of a chapter page: the link to the contents, its type and its number in the group. */
 export interface ChapterPageNavigation {
   home: string;
-  return: string;
   context: string;
   place: string;
 }
@@ -38,7 +37,6 @@ function renderHead({ title, output, teamGuide }: ChapterPageParts): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
   <title>${escapeHtml(tabTitle(title))}</title>
 ${styles.join("\n")}
 </head>
@@ -50,14 +48,13 @@ function renderTopBar(navigation: ChapterPageNavigation): string {
     <a class="course-back" href="${navigation.home}" data-course-map>← Оглавление</a>
     <span class="course-name">${homePage.title}</span>
     <span class="course-step">${navigation.place}</span>
-    ${navigation.return}
   </nav>`;
 }
 
 function renderMain({ hero, body, afterHero, footer, navigation }: ChapterPageParts): string {
   return `  <main class="reader course-shell" id="main">
     <header class="chapter-hero course-hero">
-      <div class="chapter-context">${navigation.context}</div>
+      <p class="chapter-context">${navigation.context}</p>
       ${hero}
     </header>
     ${afterHero}

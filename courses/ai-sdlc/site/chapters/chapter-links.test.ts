@@ -76,14 +76,11 @@ function rewrite(text: string, output = "docs/a.html"): string {
 }
 
 test("a link to a chapter section lands on the page that holds the section", () => {
-  assert.match(
-    rewrite("[b](b.md#раздел)\n"),
-    /<a href="b-02\.html#раздел" data-stage-link="">b<\/a>/u,
-  );
+  assert.match(rewrite("[b](b.md#раздел)\n"), /<a href="b-02\.html#раздел">b<\/a>/u);
 });
 
 test("a link to a whole chapter goes to its first page", () => {
-  assert.match(rewrite("[b](b.md)\n"), /<a href="b\.html" data-stage-link="">/u);
+  assert.match(rewrite("[b](b.md)\n"), /<a href="b\.html">/u);
 });
 
 test("an outside link stays as it is", () => {
@@ -91,6 +88,14 @@ test("an outside link stays as it is", () => {
     rewrite("[x](https://example.org/a.md#b) [y](mailto:a@b.c)\n"),
     /href="https:\/\/example\.org\/a\.md#b".*href="mailto:a@b\.c"/u,
   );
+});
+
+test("Russian letters of an outside address stand as they are, other codes stay", () => {
+  const address = "https://example.org/%D0%94%D0%BE%D0%BA%20%D0%B0%2F1?x=%20#%E2%82%AC";
+  const html = rewrite(`[x](${address})\n`);
+  const [, href = ""] = /href="([^"]+)"/u.exec(html) ?? [];
+  assert.equal(href, "https://example.org/Док%20а%2F1?x=%20#%E2%82%AC");
+  assert.equal(new URL(href).href, new URL(address).href);
 });
 
 test("a link to the same page keeps only its fragment", () => {

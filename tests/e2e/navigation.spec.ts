@@ -1,6 +1,8 @@
 // Browser scenarios for navigation, return routes and course map fragments.
 import { expect, test } from "@playwright/test";
 
+import { chapterLinks } from "./chapter-links.ts";
+
 interface PracticeRoute {
   readonly link: string;
   readonly label: string;
@@ -61,15 +63,10 @@ test("a chapter opened from a map stage returns to that stage", async ({ page })
 
 test("chapter parts keep the stage the reader came from", async ({ page }) => {
   await page.goto("docs/tools.html?stage=tests");
-  const hrefs: string[] = await page.locator("[data-stage-link]").evaluateAll((links) =>
-    links.map((link) => {
-      if (!(link instanceof HTMLAnchorElement)) throw new Error("stage link is not a link");
-      return link.href;
-    }),
-  );
+  const hrefs = await chapterLinks(page);
   expect(hrefs.length).toBeGreaterThan(0);
   for (const href of hrefs) {
-    expect(new URL(href).searchParams.get("stage")).toBe("tests");
+    expect(new URL(href).searchParams.get("stage"), href).toBe("tests");
   }
 });
 
@@ -131,10 +128,9 @@ test("unknown return parameters leave chapter links unchanged", async ({ page })
     dialogs.push(dialog.message());
     return dialog.dismiss();
   });
-  const links = "[data-return-link], [data-stage-link]";
   const hrefs = (): Promise<(string | null)[]> =>
     page
-      .locator(links)
+      .locator("a")
       .evaluateAll((elements) => elements.map((element) => element.getAttribute("href")));
 
   await page.goto("docs/tools.html");

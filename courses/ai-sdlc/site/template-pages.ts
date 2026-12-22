@@ -116,7 +116,6 @@ function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLin
     footer: templateFooter(page, chapterHref),
     navigation: {
       ...chapterNavigation(page.output, page.output),
-      return: "",
       place: page.kind === "template" ? "Шаблон" : "Образец",
     },
     panel: templatePanel(page, headed),

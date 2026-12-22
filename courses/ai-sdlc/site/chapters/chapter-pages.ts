@@ -79,8 +79,7 @@ export function chapterNavigation(output: string, page: string): ChapterPageNavi
   const name = section.id === "ai-dlc" ? "AI-DLC" : section.title;
   return {
     home: `${relativeTo(output, "index.html")}#${pageEntryId(page)}`,
-    return: `<a class="course-back" href="${relativeTo(output, "journey.html")}" data-return-link hidden>К месту чтения</a>`,
-    context: `<p>${typeNames[pageAt(page).type]}</p>`,
+    context: typeNames[pageAt(page).type],
     place: `${name} · ${String(number)} из ${String(pages.length)}`,
   };
 }
@@ -229,8 +228,7 @@ function guideLink(chunks: Token[][], pageOutputs: string[], heading: string): s
 
 export function teamGuideNavigation(chunks: Token[][], pageOutputs: string[]): string {
   const links = guideDestinations.map(
-    ([heading, label]) =>
-      `<a href="${guideLink(chunks, pageOutputs, heading)}" data-stage-link>${label}</a>`,
+    ([heading, label]) => `<a href="${guideLink(chunks, pageOutputs, heading)}">${label}</a>`,
   );
   return `<nav class="guide-topics" aria-label="Разделы руководства">${links.join("")}</nav>`;
 }

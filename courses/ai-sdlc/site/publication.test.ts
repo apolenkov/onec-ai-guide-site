@@ -49,16 +49,16 @@ function checkTariffTable(page: PageOf): void {
 
 function checkChapterLinks(page: PageOf): void {
   const decisionLast = page("docs/decision-03.html");
-  assert.match(decisionLast, /href="pilot-02\.html#учебный-пример" data-stage-link/u);
-  assert.match(decisionLast, /href="evidence-04\.html#magnit" data-stage-link/u);
+  assert.match(decisionLast, /href="pilot-02\.html#учебный-пример"/u);
+  assert.match(decisionLast, /href="evidence-04\.html#magnit"/u);
   assert.match(page("docs/evidence-04.html"), /id="magnit"/u);
   const pilotMore = page("docs/pilot-02.html");
   assert.match(pilotMore, /id="учебный-пример"/u);
-  assert.match(pilotMore, /href="operating-model-02\.html#допуск-выпуск-и-откат" data-stage-link/u);
+  assert.match(pilotMore, /href="operating-model-02\.html#допуск-выпуск-и-откат"/u);
   assert.match(page("docs/operating-model-02.html"), /id="допуск-выпуск-и-откат"/u);
   assert.match(
     page("docs/measurement-02.html"),
-    /href="measurement\.html#с-чего-начать-учет" data-stage-link[^>]*>Как начать вести учет/u,
+    /href="measurement\.html#с-чего-начать-учет"[^>]*>Как начать вести учет/u,
   );
 }
 
@@ -224,7 +224,7 @@ test("chapter pages keep the hero and card layout, their type and their place in
   const page = await builtSite();
   const chapter = page("docs/sdlc-research.html");
   assert.match(chapter, /<header class="chapter-hero course-hero">/u);
-  assert.match(chapter, /<div class="chapter-context"><p>Курс<\/p><\/div>/u);
+  assert.match(chapter, /<p class="chapter-context">Курс<\/p>/u);
   assert.match(chapter, /<span class="course-step">Курс · 3 из 5<\/span>/u);
   assert.match(chapter, /<article class="main-article course-card">/u);
   const badges = [

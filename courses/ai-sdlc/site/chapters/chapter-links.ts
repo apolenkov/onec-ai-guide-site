@@ -6,7 +6,7 @@ import path from "node:path";
 import type { Token } from "markdown-it";
 
 import { at } from "../checked.ts";
-import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
+import { withAttrs, withFields } from "../markdown-tokens.ts";
 
 export interface Anchor {
   output: string;
@@ -114,6 +114,8 @@ export function chapterPageAnchors(pages: Token[][], pageOutputs: string[]): Map
 }
 
 const outsideLink = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
+/** Percent-encoded Russian letters: a browser encodes the letters itself, and they take a third of the bytes. */
+const encodedLetters = /(?:%D[01]%[89AB][\dA-F])+/gu;
 
 interface ResolvedLink {
   anchors: Map<string, Anchor> | undefined;
@@ -156,13 +158,14 @@ function rememberExercisePart(link: ResolvedLink, output: string): void {
 function rewriteLink(token: Token, context: LinkContext): Token {
   const href = attrText(token, "href");
   if (href === null) throw new Error(`Link without href in ${context.source}`);
-  if (outsideLink.test(href)) return token;
+  if (outsideLink.test(href)) {
+    return withAttrs(token, [["href", href.replace(encodedLetters, decodeURIComponent)]]);
+  }
 
   const link = resolveLink(href, context);
   rememberExercisePart(link, context.output);
   const samePage = href.startsWith("#") && link.target === context.output;
-  const stageLink: Attribute[] = link.anchors && !samePage ? [["data-stage-link", ""]] : [];
-  return withAttrs(token, [["href", linkHref(link, context.output, samePage)], ...stageLink]);
+  return withAttrs(token, [["href", linkHref(link, context.output, samePage)]]);
 }
 
 /** Copies of the tokens whose links point to the pages the chapters are published on. */

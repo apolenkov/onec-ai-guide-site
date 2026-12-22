@@ -105,7 +105,7 @@ test("a chapter becomes pages of at most the limit, named by their number", () =
 
 function checkChapterShell(html: string): void {
   assert.match(html, /<header class="chapter-hero course-hero">/u);
-  assert.match(html, /<div class="chapter-context"><p>Курс<\/p><\/div>/u);
+  assert.match(html, /<p class="chapter-context">Курс<\/p>/u);
   assert.match(html, /<span class="course-step">Курс · 4 из 5<\/span>/u);
   assert.match(html, /<article class="main-article course-card">/u);
 }
@@ -126,12 +126,12 @@ test("pages of a chapter link to each other by part and theme, the last one to t
   checkChapterShell(first);
   assert.match(
     first,
-    /href="decision-02\.html" data-stage-link><span>Далее · Выбор, часть 2<\/span> Раздел 2\u00A0→/u,
+    /<a href="decision-02\.html"><span>Далее · Выбор, часть 2<\/span> Раздел 2\u00A0→/u,
   );
   assert.match(first, /<a href="decision\.html" aria-current="page">Часть 1 из 3, вы здесь<\/a>/u);
   assert.match(
     second,
-    /href="decision\.html" data-stage-link><span>Назад · Выбор, часть 1<\/span> Раздел 1/u,
+    /<a rel="prev" href="decision\.html"><span>Назад · Выбор, часть 1<\/span> Раздел 1/u,
   );
   assert.match(second, /<h1>Выбор <span>· продолжение<\/span><\/h1>/u);
   assert.match(second, /<script src="\.\.\/chapter-return\.js" defer>/u);
@@ -162,7 +162,7 @@ test("a page outside the menu stops the build", () => {
 test("the top of a page names its type and its place in the group, and leads to its entry", () => {
   const navigation = chapterNavigation("docs/decision-02.html", "docs/decision.html");
   assert.equal(navigation.home, "../index.html#chapter-docs-decision");
-  assert.equal(navigation.context, "<p>Курс</p>");
+  assert.equal(navigation.context, "Курс");
   assert.equal(navigation.place, "Курс · 4 из 5");
   const optional = chapterNavigation("docs/ai-dlc/05-sources.html", "docs/ai-dlc/05-sources.html");
   assert.equal(optional.home, "../../index.html#chapter-docs-ai-dlc-05-sources");

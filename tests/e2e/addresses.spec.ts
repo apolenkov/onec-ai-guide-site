@@ -4,6 +4,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { SITE_URL } from "../../scripts/lib/site.ts";
 import recorded from "../../scripts/published-addresses.json" with { type: "json" };
+import { chapterLinks } from "./chapter-links.ts";
 
 interface Origin {
   /** The query of the chapter address. */
@@ -125,24 +126,18 @@ async function expectContext(page: Page, origin: Origin): Promise<void> {
     "href",
     new RegExp(`index\\.html#${origin.map}$`),
   );
-  const hrefs = await page
-    .locator("[data-stage-link]")
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-  for (const href of hrefs) {
-    expect(new URL(href, page.url()).search, href).toBe(`?${origin.context}`);
+  // A link to a template may also name the part of the chapter it was opened from.
+  const [[key = "", value = ""] = []] = new URLSearchParams(origin.context);
+  for (const href of await chapterLinks(page)) {
+    expect(new URL(href).searchParams.get(key), href).toBe(value);
   }
 }
 
 /** "Back" and "Next" of a chapter carry the context too; a link to the course map does not need it. */
 async function expectFooterContext(page: Page, origin: Origin): Promise<void> {
-  const hrefs = await page
-    .locator("nav.course-footer a[href]")
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-  const chapterLinks = hrefs
-    .map((href) => new URL(href, page.url()))
-    .filter(({ pathname }) => /\/(?:docs|templates)\//u.test(pathname));
-  expect(chapterLinks.length, "footer links to chapters").toBeGreaterThan(0);
-  for (const { href, search } of chapterLinks) expect(search, href).toBe(`?${origin.context}`);
+  const hrefs = await chapterLinks(page, "nav.course-footer");
+  expect(hrefs.length, "footer links to chapters").toBeGreaterThan(0);
+  for (const href of hrefs) expect(new URL(href).search, href).toBe(`?${origin.context}`);
 }
 
 /** Opens the address after a blank page: like a bookmark, not as a jump on the page. */
