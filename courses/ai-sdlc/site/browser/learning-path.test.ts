@@ -56,10 +56,7 @@ function fakeDetails(id: string, parentElement: FakeNode | null = null): FakeNod
     id,
     parentElement,
     get hidden(): boolean {
-      return (
-        toggleAttribute.mock.calls.filter((call) => call.arguments[0] === "hidden").at(-1)
-          ?.arguments[1] ?? false
-      );
+      return toggle({ toggleAttribute }, "hidden") ?? false;
     },
     toggleAttribute,
     scrollIntoView: mock.fn<(options: unknown) => void>(),
@@ -87,10 +84,7 @@ function fakeStep(id: string): Step {
     heading,
     parentElement: null,
     get hidden(): boolean {
-      return (
-        toggleAttribute.mock.calls.filter((call) => call.arguments[0] === "hidden").at(-1)
-          ?.arguments[1] ?? false
-      );
+      return toggle({ toggleAttribute }, "hidden") ?? false;
     },
     setAttribute: mock.fn<(name: string, value: string) => void>(),
     removeAttribute: mock.fn<(name: string) => void>(),

@@ -1,4 +1,6 @@
 // Shared parser for the browser order example cases used by unit and browser tests.
+import { isRecord } from "../../scripts/lib/json.ts";
+
 export interface OrderCase {
   readonly address: string;
   readonly action: string;
@@ -9,10 +11,6 @@ export interface OrderCase {
 export interface OrderCases {
   readonly policy: string;
   readonly cases: readonly OrderCase[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parseCase(item: unknown): OrderCase {

@@ -5,17 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { ROOT } from "../../scripts/lib/site.ts";
+import { tableCells } from "../../tools/lib/markdown.ts";
 import { type OrderCase, parseOrderCases } from "../helpers/order-cases.ts";
 
 const TABLE_START = "| Адрес | Действие менеджера | Что делает 1С |";
 const TRAILING_CELL_SPACE = 2;
-
-function tableCells(line: string): string[] {
-  return line
-    .slice(1, -1)
-    .split("|")
-    .map((cell) => cell.trim());
-}
 
 /** Rows of the first Markdown table that starts with the given header, as arrays of cells. */
 function tableRows(markdown: string, header: string): string[][] | null {

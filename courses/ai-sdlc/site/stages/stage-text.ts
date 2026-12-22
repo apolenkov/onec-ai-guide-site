@@ -1,6 +1,8 @@
 // Text helpers of the stage content guards: sections and Markdown tables of a chapter or template.
 import assert from "node:assert/strict";
 
+import { tableCells } from "../../../../tools/lib/markdown.ts";
+
 export function sectionOf(text: string, prefix: string): string {
   const lines = text.split("\n");
   const start = lines.findIndex((line) => line.startsWith(`## ${prefix}`));
@@ -10,13 +12,6 @@ export function sectionOf(text: string, prefix: string): string {
     .slice(start + 1, end < 0 ? undefined : end)
     .join("\n")
     .trim();
-}
-
-function tableCells(line: string): string[] {
-  return line
-    .slice(1, -1)
-    .split("|")
-    .map((cell) => cell.trim());
 }
 
 export function tableRows(text: string): string[][] {

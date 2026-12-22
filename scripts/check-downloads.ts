@@ -13,6 +13,7 @@ import path from "node:path";
 
 import type { HtmlChildNode, HtmlElement, HtmlNode } from "./lib/html.ts";
 import { attribute, children, elements, isElement, nodeText, parseDocument } from "./lib/html.ts";
+import { isRecord } from "./lib/json.ts";
 import { decodeEntities, listFiles, NAVIGATION_CLASSES, normalizeText, ROOT } from "./lib/site.ts";
 
 export interface DownloadEdition {
@@ -169,10 +170,6 @@ export function contentBlocks(html: string): ContentBlock[] {
     if (text.length >= MIN_BLOCK_LENGTH) blocks.push({ text, line, orderedItem });
   });
   return blocks;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function stringList(value: unknown, label: string): string[] {
