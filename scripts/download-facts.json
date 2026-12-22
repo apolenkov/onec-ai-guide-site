@@ -40,7 +40,7 @@
     },
     {
       "html": ["training/briefing.html"],
-      "downloads": ["training/briefing.pdf"],
+      "downloads": ["training/briefing.pdf", "training/briefing.pptx"],
       "facts": [
         "4 декабря 2026",
         "бюджет может снизиться на 25–75%",

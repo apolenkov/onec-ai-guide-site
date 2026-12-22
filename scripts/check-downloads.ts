@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Fails when a download and its HTML edition disagree, or when a download is not listed in
 // scripts/download-facts.json.
-// - A PDF carries the text of its HTML edition: every paragraph, list item, table cell and
-//   subheading of the HTML must appear in the PDF, and every line of the PDF must appear in the
-//   printed part of the HTML. Chapter navigation is left out in both directions.
-// - DOCX and PPTX are laid out separately, so they must contain the dated facts listed for them:
-//   prices, limits and dates. A fact matches only as a whole: a shorter date does not match a longer one.
-// Needs pdftotext (poppler-utils) and unzip on PATH.
+// - A PDF and a PPTX carry the text of their HTML edition: they start with the h1 of its first page,
+//   every paragraph, list item, table cell and subheading of the HTML must appear in them, and every
+//   line of theirs must appear in the printed part of the HTML. Chapter navigation is left out in
+//   both directions.
+// - The Title field of a PDF is the h1 or the title of its first page.
+// - Every download, DOCX included, contains the dated facts listed for it: prices, limits and dates.
+//   A fact matches only as a whole: a shorter date does not match a longer one.
+// Needs pdftotext and pdfinfo (poppler-utils) and unzip on PATH.
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -50,10 +52,13 @@ interface CheckResult {
   readonly downloads: number;
 }
 
-interface EditionResult {
-  readonly errors: string[];
+interface DownloadResult {
+  readonly errors: readonly string[];
   readonly factChecks: number;
   readonly textChecks: number;
+}
+
+interface EditionResult extends DownloadResult {
   readonly downloads: readonly string[];
 }
 
@@ -62,7 +67,8 @@ interface DifferenceResult {
   readonly checks: number;
 }
 
-type TextExtractor = (file: string) => string;
+type Run = (command: string, args: readonly string[]) => string;
+type TextExtractor = (run: Run, file: string) => string;
 type VisitElement = (element: HtmlElement, parent: HtmlNode) => void;
 
 const MANIFEST_PATH = "scripts/download-facts.json";
@@ -70,7 +76,8 @@ const UTF8 = "utf8";
 const NEWLINE = "\n";
 const NAVIGATION = new Set(NAVIGATION_CLASSES);
 const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "header", "footer"]);
-// h1 is left out: in a continuation part it repeats the chapter title with a part marker.
+// h1 is left out: in a continuation part it repeats the chapter title with a part marker. The h1 of
+// the first page is checked on its own, as the start of the download.
 const BLOCKS = new Set([
   "p",
   "li",
@@ -96,6 +103,9 @@ const MAX_OUTPUT_BYTES = 67_108_864;
 const SPACES_AND_HYPHENS = /[\s\u00ad\-\u2010\u2011]/g;
 const CLASS_SEPARATOR = /\s+/;
 const PDF_LINE_BREAK = /[\n\f]/;
+const PDF_TITLE = /^Title:(.*)$/m;
+// Downloads made from the HTML, so their whole text is compared with it.
+const FULL_TEXT = new Set([".pdf", ".pptx"]);
 const TAG_PATTERN = /<[^>]+>/g;
 
 function escapePattern(text: string): string {
@@ -172,6 +182,12 @@ export function contentBlocks(html: string): ContentBlock[] {
   return blocks;
 }
 
+/** The text of the first element with this tag name; empty when the page has none. */
+export function firstText(html: string, tagName: string): string {
+  const element = [...elements(parseDocument(html))].find((item) => item.tagName === tagName);
+  return element === undefined ? "" : normalizeText(nodeText(element));
+}
+
 function stringList(value: unknown, label: string): string[] {
   if (!Array.isArray(value)) throw new Error(`${label} must be a list`);
   const items: readonly unknown[] = value;
@@ -202,15 +218,17 @@ export function parseManifest(source: string): DownloadManifest {
   };
 }
 
-function createExtractors(root: string): Readonly<Record<string, TextExtractor>> {
-  const run = (command: string, args: readonly string[]): string =>
-    execFileSync(command, args, {
-      cwd: root,
-      encoding: UTF8,
-      maxBuffer: MAX_OUTPUT_BYTES,
-    });
-  const pdfText = (file: string): string => run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
-  const officeText = (file: string, partPattern: RegExp, paragraphEnd: string): string => {
+function createRun(root: string): Run {
+  return (command, args) =>
+    execFileSync(command, args, { cwd: root, encoding: UTF8, maxBuffer: MAX_OUTPUT_BYTES });
+}
+
+function pdfText(run: Run, file: string): string {
+  return run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
+}
+
+function officeText(partPattern: RegExp, paragraphEnd: string): TextExtractor {
+  return (run, file) => {
     const parts = run("unzip", ["-Z1", file])
       .split(NEWLINE)
       .filter((part) => partPattern.test(part))
@@ -220,17 +238,18 @@ function createExtractors(root: string): Readonly<Record<string, TextExtractor>>
     const xml = parts.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE);
     return decodeEntities(xml.replaceAll(paragraphEnd, NEWLINE).replace(TAG_PATTERN, ""));
   };
-  return {
-    ".pdf": pdfText,
-    ".docx": (file) => officeText(file, /^word\/document\.xml$/, "</w:p>"),
-    ".pptx": (file) => officeText(file, /^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
-  };
 }
 
-function rawText(extractors: Readonly<Record<string, TextExtractor>>, file: string): string {
-  const extract = extractors[path.extname(file)];
+const EXTRACTORS: Readonly<Record<string, TextExtractor>> = {
+  ".pdf": pdfText,
+  ".docx": officeText(/^word\/document\.xml$/, "</w:p>"),
+  ".pptx": officeText(/^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
+};
+
+function rawText(run: Run, file: string): string {
+  const extract = EXTRACTORS[path.extname(file)];
   if (extract === undefined) throw new Error(`no text extractor for ${file}`);
-  return extract(file);
+  return extract(run, file);
 }
 
 async function loadPages(root: string, edition: DownloadEdition): Promise<Page[]> {
@@ -272,7 +291,7 @@ function orderedListItems(pages: readonly Page[]): string[] {
 }
 
 function blockMessage(file: string, block: ContentBlock): string {
-  return `not in the PDF: ${file}:${String(block.line)} "${block.text.slice(0, TEXT_PREVIEW_LENGTH)}"`;
+  return `not in the download: ${file}:${String(block.line)} "${block.text.slice(0, TEXT_PREVIEW_LENGTH)}"`;
 }
 
 function sourceBlockResult(
@@ -340,55 +359,93 @@ function moreSuffix(count: number): string {
   return count > MISSING_SHOWN ? `\n  … and ${String(count - MISSING_SHOWN)} more` : "";
 }
 
-function comparePdf(context: EditionContext, download: string, raw: string): DifferenceResult {
-  const text = normalizeText(raw);
-  const printed = squash(text);
-  const html = squash(context.pages.map(({ source }) => printedText(source)).join(" "));
+/** The h1 of a chapter stands in the page header, outside the printed article, so it is checked by itself. */
+function headingDifferences(heading: string, printed: string): readonly string[] {
+  if (heading === "") return ["the first HTML page has no h1"];
+  return printed.startsWith(squash(heading)) ? [] : [`does not start with "${heading}"`];
+}
+
+function compareText(context: EditionContext, download: string, raw: string): DifferenceResult {
+  const printed = squash(raw);
+  const heading = firstText(context.pages[0]?.source ?? "", "h1");
+  const html = squash(
+    [heading, ...context.pages.map(({ source }) => printedText(source))].join(" "),
+  );
   const orderedItems = orderedListItems(context.pages);
   const blocks = blockDifferences(context.pages, printed);
   const lines = lineDifferences(raw, html, orderedItems);
-  const differences = [...blocks.differences, ...lines.differences];
-  const checks = blocks.checks + lines.checks;
+  const differences = [
+    ...headingDifferences(heading, printed),
+    ...blocks.differences,
+    ...lines.differences,
+  ];
+  const checks = 1 + blocks.checks + lines.checks;
   if (differences.length === 0) return { errors: [], checks };
   const shown = differences.slice(0, MISSING_SHOWN).join("\n  ");
-  const error = `${download}: text differs from the HTML; reprint it\n  ${shown}${moreSuffix(differences.length)}`;
+  const error = `${download}: text differs from the HTML; reprint or rebuild it\n  ${shown}${moreSuffix(differences.length)}`;
   return { errors: [error], checks };
+}
+
+function titleErrors(context: EditionContext, download: string, run: Run): readonly string[] {
+  const title = normalizeText(
+    PDF_TITLE.exec(run("pdfinfo", ["-enc", "UTF-8", download]))?.[1] ?? "",
+  );
+  const source = context.pages[0]?.source ?? "";
+  if (title !== "" && [firstText(source, "h1"), firstText(source, "title")].includes(title)) {
+    return [];
+  }
+  return [
+    `${download}: the Title field is "${title}", not the heading or title of its HTML; reprint it`,
+  ];
+}
+
+function compareDownload(context: EditionContext, download: string, run: Run): DownloadResult {
+  const raw = rawText(run, download);
+  const facts = downloadFactResult(context, download, raw);
+  const text = FULL_TEXT.has(path.extname(download))
+    ? compareText(context, download, raw)
+    : { errors: [], checks: 0 };
+  const title = download.endsWith(".pdf") ? titleErrors(context, download, run) : [];
+  return {
+    errors: [...facts.errors, ...text.errors, ...title],
+    factChecks: facts.checks,
+    textChecks: text.checks,
+  };
+}
+
+/** A missing or damaged file is an error of that download, not a crash of the whole check. */
+function checkDownload(context: EditionContext, download: string, run: Run): DownloadResult {
+  try {
+    return compareDownload(context, download, run);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return { errors: [`${download}: cannot be read: ${reason}`], factChecks: 0, textChecks: 0 };
+  }
 }
 
 async function checkEdition(
   root: string,
   edition: DownloadEdition,
-  extractors: Readonly<Record<string, TextExtractor>>,
+  run: Run,
 ): Promise<EditionResult> {
-  const pages = await loadPages(root, edition);
-  const context: EditionContext = { edition, pages };
-  const errors = htmlFactErrors(context);
-  const downloads: string[] = [];
-  let factChecks = 0;
-  let textChecks = 0;
-  for (const download of edition.downloads) {
-    downloads.push(download);
-    const raw = rawText(extractors, download);
-    const facts = downloadFactResult(context, download, raw);
-    errors.push(...facts.errors);
-    factChecks += facts.checks;
-    if (download.endsWith(".pdf")) {
-      const pdf = comparePdf(context, download, raw);
-      errors.push(...pdf.errors);
-      textChecks += pdf.checks;
-    }
-  }
-  return { errors, factChecks, textChecks, downloads };
+  const context: EditionContext = { edition, pages: await loadPages(root, edition) };
+  const results = edition.downloads.map((download) => checkDownload(context, download, run));
+  return {
+    errors: [...htmlFactErrors(context), ...results.flatMap((result) => result.errors)],
+    factChecks: results.reduce((total, result) => total + result.factChecks, 0),
+    textChecks: results.reduce((total, result) => total + result.textChecks, 0),
+    downloads: edition.downloads,
+  };
 }
 
 /** Compares every download under root with its HTML edition. */
 export async function checkDownloads(root = ROOT): Promise<CheckResult> {
   const manifestSource = await readFile(path.join(root, MANIFEST_PATH), UTF8);
   const manifest = parseManifest(manifestSource);
-  const extractors = createExtractors(root);
+  const run = createRun(root);
   const results: EditionResult[] = [];
   for (const edition of manifest.editions) {
-    results.push(await checkEdition(root, edition, extractors));
+    results.push(await checkEdition(root, edition, run));
   }
   const resultDownloads = results.flatMap((result) => result.downloads);
   const covered = new Set([...manifest.archived.files, ...resultDownloads]);

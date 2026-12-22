@@ -17,31 +17,85 @@ npm run serve        # http://127.0.0.1:4173/
 
 ## Downloads
 
-`npm run print:pdf` prints all three current PDFs with Playwright: the briefing from `training/briefing.html` using its print styles, and the decision and operating-model guides from their combined HTML chapter parts using the guide print layout in `scripts/`. The PDFs are checked against the HTML:
+The guide has three current PDFs and a PowerPoint copy of the briefing. They are GitHub release assets and not in Git:
 
-- every paragraph, list item, table cell and subheading of the HTML must appear in its PDF, and every line of the PDF must appear in the printed part of the HTML, without chapter navigation. The check compares text, not position: it misses a change of order, and a deleted block whose text also appears elsewhere on the page, such as a repeated table header. After a reprint, compare the PDF with the page;
-- the dated facts listed in `scripts/download-facts.json` (prices, limits, dates and the agreed warning-only order rule) must stay in the HTML of their edition.
+| File                                            | Made by                                                                                                              |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `docs/decision.pdf`, `docs/operating-model.pdf` | `npm run print:pdf`, from the HTML parts of the chapter with `scripts/guide-print.css`                               |
+| `training/briefing.pdf`                         | `npm run print:pdf`, from `training/briefing.html` with its own print styles                                         |
+| `training/briefing.pptx`                        | `npm run build:briefing`, from the briefing source; the site does not link it, only `404.html` lists its old address |
+| `downloads/knowledge-map.pdf`                   | An archived map. It is never reprinted and goes into every release unchanged                                         |
 
-PDFs are GitHub release assets and not in Git. The unit and download checks restore the files listed in `scripts/pdf-release.json` and verify SHA-256. Existing local PDFs with a different digest stop the check to protect local work. The archived knowledge map is never reprinted. Update the release, digests and direct links together after inspecting reprints. Browser bookmarks use the Pages 404 fallback. Direct HTTP clients must use release URLs.
+`scripts/pdf-release.json` holds the release tag and the SHA-256 of every file. `npm run restore:pdf` downloads the missing files of that release and checks the digests. A local file with another digest stops it, to protect local work.
 
-When printed text changes, run `npm run print:pdf` and inspect the resulting pages for layout. Upload the reprinted files to a new release, then set its tag and the digests in `scripts/pdf-release.json` and the links in the pages. When a listed fact changes, update the source text, the build, the PDF and `scripts/download-facts.json` in the same pull request. `npm run check:downloads` fails if any of them disagree or if a download is not listed.
+`npm run check:downloads` compares the files with the HTML:
+
+- a PDF or PPTX starts with the `h1` of its first page, and the Title field of a PDF is that `h1` or the page title;
+- every paragraph, list item, table cell and subheading of the HTML must appear in the file, and every line of the file must appear in the printed part of the HTML, without chapter navigation. The check compares text, not position: it misses a change of order below the `h1`, and a deleted block whose text also appears elsewhere on the page, such as a repeated table header;
+- the dated facts listed in `scripts/download-facts.json` (prices, limits, dates and the agreed warning-only order rule) must stay in the HTML and in every file of their edition;
+- every PDF, DOCX or PPTX in the tree must be listed there.
+
+### Prepare a release in a branch
+
+A branch that changes printed text prepares its own files. It does not publish anything.
+
+1. Before the first edit, run `npm run restore:pdf`. The next steps need all the released files, the archived map included.
+2. Edit the source and run `npm run build:site`. When a listed fact changes, update `scripts/download-facts.json` too.
+3. Remake only the files whose text changed. Each run gives new digests even for the same text.
+
+   ```sh
+   npm run print:pdf -- docs/decision.pdf   # without a name: all three
+   npm run build:briefing                   # when the briefing changed
+   cp .cache/build/standalone/courses/ai-sdlc/slides/training/briefing.pptx training/briefing.pptx
+   ```
+
+4. Look at every page of the remade files: the heading at the top, tables, page breaks, nothing cut off.
+5. Compare the text: `node scripts/check-downloads.ts`. Use this form here: `npm run check:downloads` restores first and stops on the new digests.
+6. Record the digests and move the links to a new tag, `guide-pdf-YYYYMMDD` (add `-2` if that day has a release already). Then carry the links to the built pages.
+
+   ```sh
+   node scripts/prepare-release.ts guide-pdf-20261231
+   npm run build:site
+   ```
+
+7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files, so its download checks stay red until the release is published.
+8. Commit the sources, the built pages, `scripts/pdf-release.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
+
+### Publish a release
+
+Only the coordinator who merges the branch publishes, one branch at a time.
+
+1. Check that the branch started from the release now in `main`. If `main` has a newer tag, the branch merges `main`, keeps the `main` version of `scripts/pdf-release.json` and of the release links, moves its local downloads out of the tree and repeats the preparation from step 1 with a new tag.
+2. In the branch, with the handed-over files in place, run `npm run restore:pdf`: the digests must match the commit under review.
+3. After the review, publish the files:
+
+   ```sh
+   gh release create guide-pdf-20261231 --target main --title "Guide PDF editions of 2026-12-31" \
+     --notes "PDF and PowerPoint editions of the guide" \
+     docs/decision.pdf docs/operating-model.pdf training/briefing.pdf training/briefing.pptx downloads/knowledge-map.pdf
+   ```
+
+4. Run CI again. It downloads every file from the address the pages link to and compares the digest.
+5. Merge when CI passes. The release comes first, so that a merged page never links a missing file.
+
+Never replace the files of a published release or reuse its tag: a correction gets a new tag. Keep the old releases, because readers have direct links to them. Browser bookmarks of the old site addresses go through `404.html`.
 
 ## Checks
 
-| Command                                              | What it proves                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run lint`                                       | Page scripts pass ESLint; every page passes html-validate (`.htmlvalidate.json`: lowercase doctype and self-closed void elements are accepted, scrollable tables may use `role="region"`, ids may start with a digit)                                                                                                                          |
-| `npm run test:unit`                                  | The link and download checks reject broken links, changed dates and prices, and unprinted text; the README table matches `examples/order-address/cases.json`; Dependabot covers every pinned ecosystem; no published address is lost; the local server answers like GitHub Pages (`node:test`)                                                 |
-| `npm run check:site`                                 | Every root page equals its build from `courses/ai-sdlc`, and no root page is left unbuilt without being listed                                                                                                                                                                                                                                 |
-| `npm run test:builds`                                | The briefing PowerPoint and the voice tools build and fail as they should (need `ffmpeg`)                                                                                                                                                                                                                                                      |
-| `npm run check:links`                                | Every internal link, image, fragment and legacy bookmark resolves; in a relative link, a fragment in a Markdown file must be one of its headings (as GitHub numbers them), or a line such as `file.md?plain=1#L10` of its source view                                                                                                          |
-| `npm run check:downloads`                            | Every text block of the HTML is in its PDF, and every PDF line is in the HTML and the listed dated facts and the order rule are in the HTML                                                                                                                                                                                                    |
-| `npm run test:e2e`                                   | The order example, its no-JS fallback, the stage map, return routes, 320 px layout and table access work in Chromium; every published address opens with and without JavaScript, and every page opens from the disk; every page passes axe-core                                                                                                |
-| `npm run test:a11y`                                  | Only the axe-core part of the browser scenarios: every page, WCAG 2.0-2.2 A and AA and best practices; the violations the site already has are listed by name in `tests/e2e/accessibility.spec.ts`                                                                                                                                             |
-| `npm run check`                                      | All publication checks above; the OneScript and BSL Language Server checks run in a separate CI job                                                                                                                                                                                                                                            |
-| `npm run measure:page -- <url> --output-path=<file>` | Lighthouse with its mobile profile, as JSON; not a check. Serve the pages with `npm run serve`, set `CHROME_PATH` to the Chromium of Playwright and compare the medians of three runs                                                                                                                                                          |
-| `npm run print:pdf`                                  | Reprints `training/briefing.pdf`, `docs/decision.pdf` and `docs/operating-model.pdf` from their HTML; not a check                                                                                                                                                                                                                              |
-| `oscript examples/order-address/test.os`             | The warning decision matches all three rows of `cases.json`, expanded into six input combinations including ordinary spaces; needs [OneScript](https://github.com/EvilBeaver/OneScript/releases) 2.2.0. CI also runs BSL Language Server on `examples/order-address/`; neither executes the document form or proves posting on the 1C platform |
+| Command                                              | What it proves                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`                                       | Page scripts pass ESLint; every page passes html-validate (`.htmlvalidate.json`: lowercase doctype and self-closed void elements are accepted, scrollable tables may use `role="region"`, ids may start with a digit)                                                                                                                                                                  |
+| `npm run test:unit`                                  | The link and download checks reject broken links, changed dates and prices, unprinted text, a lost heading and a damaged PowerPoint copy; a release is prepared before it is published; the README table matches `examples/order-address/cases.json`; Dependabot covers every pinned ecosystem; no published address is lost; the local server answers like GitHub Pages (`node:test`) |
+| `npm run check:site`                                 | Every root page equals its build from `courses/ai-sdlc`, and no root page is left unbuilt without being listed                                                                                                                                                                                                                                                                         |
+| `npm run test:builds`                                | The briefing PowerPoint and the voice tools build and fail as they should (need `ffmpeg`)                                                                                                                                                                                                                                                                                              |
+| `npm run check:links`                                | Every internal link, image, fragment and legacy bookmark resolves; in a relative link, a fragment in a Markdown file must be one of its headings (as GitHub numbers them), or a line such as `file.md?plain=1#L10` of its source view                                                                                                                                                  |
+| `npm run check:downloads`                            | Every PDF and PPTX starts with the heading of its page, every text block of the HTML is in it and every line of it is in the HTML; the listed dated facts and the order rule are in both                                                                                                                                                                                               |
+| `npm run test:e2e`                                   | The order example, its no-JS fallback, the stage map, return routes, 320 px layout and table access work in Chromium; every published address opens with and without JavaScript, and every page opens from the disk; every page passes axe-core                                                                                                                                        |
+| `npm run test:a11y`                                  | Only the axe-core part of the browser scenarios: every page, WCAG 2.0-2.2 A and AA and best practices; the violations the site already has are listed by name in `tests/e2e/accessibility.spec.ts`                                                                                                                                                                                     |
+| `npm run check`                                      | All publication checks above; the OneScript and BSL Language Server checks run in a separate CI job                                                                                                                                                                                                                                                                                    |
+| `npm run measure:page -- <url> --output-path=<file>` | Lighthouse with its mobile profile, as JSON; not a check. Serve the pages with `npm run serve`, set `CHROME_PATH` to the Chromium of Playwright and compare the medians of three runs                                                                                                                                                                                                  |
+| `npm run print:pdf`                                  | Reprints `training/briefing.pdf`, `docs/decision.pdf` and `docs/operating-model.pdf` from their HTML, or only the files named after `--`; not a check                                                                                                                                                                                                                                  |
+| `oscript examples/order-address/test.os`             | The warning decision matches all three rows of `cases.json`, expanded into six input combinations including ordinary spaces; needs [OneScript](https://github.com/EvilBeaver/OneScript/releases) 2.2.0. CI also runs BSL Language Server on `examples/order-address/`; neither executes the document form or proves posting on the 1C platform                                         |
 
 If the standard Playwright browser cannot be installed locally, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chromium` selects an existing Chromium for browser tests and PDF printing. Record its version with the local result; CI still installs the browser pinned by Playwright.
 
