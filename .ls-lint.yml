@@ -1,10 +1,13 @@
 # Names of this repository; the shared part is standards/ls-lint.yml.
-ls:
-  # The guides are published as documents, so these kinds are allowed here.
-  .pdf: kebab-case
-  .pptx: kebab-case
+ls: {}
 
 ignore:
   # Local test output is generated.
   - test-results
   - playwright-report
+  # npm run restore:pdf puts these release files on the disk; .gitignore keeps them out of Git.
+  - docs/decision.pdf
+  - docs/operating-model.pdf
+  - training/briefing.pdf
+  - training/briefing.pptx
+  - downloads/knowledge-map.pdf
