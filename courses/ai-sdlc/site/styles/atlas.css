@@ -150,12 +150,6 @@
   font-weight: var(--course-weight-bold);
 }
 
-.atlas-footer {
-  margin-top: var(--course-space-6);
-  color: var(--course-muted);
-  font-size: var(--course-text-small);
-}
-
 @media (width < 760px) {
   .reader-locator {
     position: static;

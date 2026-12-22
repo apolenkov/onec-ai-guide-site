@@ -4,10 +4,10 @@ import test from "node:test";
 
 import { NAVIGATION_CLASSES, PRINT_EXCLUDED_SELECTOR } from "../../scripts/lib/site.ts";
 
-test("the printed edition leaves out scripts, styles, navigation and hidden parts", () => {
+test("the printed edition leaves out scripts, styles, the frame, navigation and hidden parts", () => {
   assert.equal(
     PRINT_EXCLUDED_SELECTOR,
-    "script, style, nav, .chapter-context, .chapter-start, .chapter-continue, .topic-neighbors, [hidden]",
+    "script, style, header, footer, nav, .chapter-context, .chapter-start, .chapter-continue, .topic-neighbors, [hidden]",
   );
 });
 

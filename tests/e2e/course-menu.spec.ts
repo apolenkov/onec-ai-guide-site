@@ -49,7 +49,7 @@ for (const file of PAGES_WITH_CONTENTS) {
       await page.setViewportSize(viewport);
       await page.goto(file);
       await expect(buttonOf(page)).toBeHidden();
-      const text = await edges(page.locator("main article"));
+      const text = await edges(page.locator("main"));
       expect((await edges(menuOf(page))).right).toBeLessThanOrEqual(text.left);
       expect((await edges(contentsOf(page))).left).toBeGreaterThanOrEqual(text.right);
       await expect(menuOf(page).locator("[aria-current]")).toBeInViewport();

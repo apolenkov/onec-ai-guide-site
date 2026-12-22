@@ -109,7 +109,9 @@ function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLin
   const chapterHref = chapterReturnHref(page, links.chapterAnchors);
   const html = renderChapterPage({
     title: page.title,
+    description: pageAt(page.output).note,
     output: page.output,
+    source: page.source,
     hero: split.hero,
     body: `${returnLink(page, chapterHref)}${downloadLink(page)}${split.body}`,
     afterHero: "",

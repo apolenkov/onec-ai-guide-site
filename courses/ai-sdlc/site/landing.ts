@@ -82,11 +82,19 @@ function fillMarks({ template, prefix, parts }: MarkFill): string {
 
 const PREFORMATTED = /(<pre[\s\S]*?<\/pre>)/u;
 
-/** The page without the indentation of its source: these pages are published as built, and every byte counts. */
+/** The text without indentation, empty lines and line breaks at the edges of a tag, a paragraph or an item. */
+function compact(html: string): string {
+  return html
+    .replace(/^[ \t]+/gmu, "")
+    .replace(/\n+(?=[>\n]|<\/(?:p|li)>)/gu, "")
+    .replace(/(<(?:p|li)(?: [^>]*)?>)\n/gu, "$1");
+}
+
+/** These pages are published as built, and every byte counts. */
 function withoutIndent(html: string): string {
   return html
     .split(PREFORMATTED)
-    .map((piece) => (piece.startsWith("<pre") ? piece : piece.replace(/^[ \t]+/gmu, "")))
+    .map((piece) => (piece.startsWith("<pre") ? piece : compact(piece)))
     .join("");
 }
 

@@ -170,6 +170,7 @@
 }
 
 @media print {
+  .course-footer,
   .course-panel {
     display: none;
   }

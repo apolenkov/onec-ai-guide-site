@@ -19,7 +19,12 @@ import { smallPdf } from "../../../tests/helpers/small-pdf.ts";
 import { temporaryFolder } from "../../../tests/helpers/temporary-folder.ts";
 import { buildPages, buildSite } from "./build.ts";
 import { keptFiles, publishedExtensions, repositoryOnly } from "./build-config.ts";
-import { forbiddenIn, publicationProblems, textProblems } from "./publication-guard.ts";
+import {
+  forbiddenIn,
+  pageProblems,
+  publicationProblems,
+  textProblems,
+} from "./publication-guard.ts";
 
 const subjectRoot = path.resolve(import.meta.dirname, "..");
 const SCENARIO = repositoryOnly[0] ?? "";
@@ -42,16 +47,16 @@ test("the built site and the pages kept by hand may be published", async () => {
   const folder = await folderWith({});
   await buildSite(subjectRoot, path.join(folder, "site"));
   for (const file of keptFiles) {
-    assert.deepEqual(textProblems(file, await readFile(path.join(ROOT, file), "utf8")), []);
+    assert.deepEqual(pageProblems(file, await readFile(path.join(ROOT, file), "utf8")), []);
   }
 });
 
 test("a file outside the list and an unknown kind of file are refused", async () => {
-  const folder = await folderWith({ "extra.html": "", "favicon.ico": "", "icon.svg": "<svg/>" });
+  const folder = await folderWith({ "extra.html": "", "favicon.ico": "", "logo.svg": "<svg/>" });
   assert.deepEqual(await publicationProblems(folder), [
     "extra.html: not in the publication list of build-config.ts",
     "favicon.ico: unknown kind of file, see publishedExtensions in build-config.ts",
-    "icon.svg: not in the publication list of build-config.ts",
+    "logo.svg: not in the publication list of build-config.ts",
   ]);
 });
 

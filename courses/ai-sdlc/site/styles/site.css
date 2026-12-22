@@ -9,10 +9,6 @@
   font-size: var(--course-text-small);
 }
 
-.main-article {
-  margin-top: var(--course-space-6);
-}
-
 .main-article > * + *,
 .main-article details > * + * {
   margin-top: var(--course-space-4);
@@ -24,6 +20,10 @@
 
 .main-article > * + h3 {
   margin-top: var(--course-space-8);
+}
+
+.main-article > :is(header, nav) + * {
+  margin-top: var(--course-space-6);
 }
 
 .main-article :is(ul, ol) {

@@ -15,10 +15,12 @@ export const NAVIGATION_CLASSES = [
   "topic-neighbors",
 ];
 
-/** The elements removed from an article before it is printed: scripts, styles, navigation, hidden parts. */
+/** The elements removed from a chapter before it is printed: scripts, styles, its frame, navigation, hidden parts. */
 export const PRINT_EXCLUDED_SELECTOR = [
   "script",
   "style",
+  "header",
+  "footer",
   "nav",
   ...NAVIGATION_CLASSES.map((name) => `.${name}`),
   "[hidden]",
@@ -43,7 +45,8 @@ const ENTITIES: Readonly<Record<string, string>> = {
   nbsp: " ",
 };
 const ENTITY_PATTERN = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi;
-const SOFT_HYPHEN = /\u00ad/g;
+/** The marks of the build for the ends of lines: a soft hyphen and a word joiner. */
+const LINE_MARKS = /[\u00ad\u2060]/g;
 const SPACES = /\s+/gu;
 
 /** A relative path with "/" as the separator, whatever the system uses. */
@@ -74,9 +77,9 @@ export function decodeEntities(text: string): string {
   return text.replace(ENTITY_PATTERN, decodeEntity);
 }
 
-/** Collapses every kind of space and drops soft hyphens so text from different formats compares equal. */
+/** Collapses every kind of space and drops the marks for the ends of lines, so text from different formats compares equal. */
 export function normalizeText(text: string): string {
-  return text.normalize("NFC").replace(SOFT_HYPHEN, "").replace(SPACES, " ").trim();
+  return text.normalize("NFC").replace(LINE_MARKS, "").replace(SPACES, " ").trim();
 }
 
 export function lineOf(text: string, index: number): number {

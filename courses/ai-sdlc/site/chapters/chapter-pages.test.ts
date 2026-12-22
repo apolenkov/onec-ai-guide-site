@@ -107,7 +107,7 @@ function checkChapterShell(html: string): void {
   assert.match(html, /<header class="chapter-hero course-hero">/u);
   assert.match(html, /<p class="chapter-context">Курс<\/p>/u);
   assert.match(html, /<span class="course-step">Курс · 4 из 5<\/span>/u);
-  assert.match(html, /<article class="main-article course-card">/u);
+  assert.match(html, /<main class="reader course-shell main-article" id="main">/u);
 }
 
 test("pages of a chapter link to each other by part and theme, the last one to the next chapter", () => {
@@ -133,7 +133,7 @@ test("pages of a chapter link to each other by part and theme, the last one to t
     second,
     /<a rel="prev" href="decision\.html"><span>Назад · Выбор, часть 1<\/span> Раздел 1/u,
   );
-  assert.match(second, /<h1>Выбор <span>· продолжение<\/span><\/h1>/u);
+  assert.match(second, /<h1>Выбор\u00A0<span>· продолжение<\/span><\/h1>/u);
   assert.match(second, /<script src="\.\.\/chapter-return\.js" defer>/u);
   assert.doesNotMatch(first + second, /<span>Далее · Курс<\/span>/u);
   assert.match(last, /<span>Далее · Курс<\/span> Первое занятие и упражнения по ролям\u00A0→/u);

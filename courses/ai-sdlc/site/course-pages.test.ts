@@ -128,7 +128,7 @@ test("the heading, the tab, the menu and the list on the home page show the same
   const list = linksIn(partOf(pages.get("index.html") ?? "", LIBRARY));
   for (const [output, html] of pages) {
     const { title } = pageAt(chapterPage(output));
-    const more = output === chapterPage(output) ? "" : " · продолжение";
+    const more = output === chapterPage(output) ? "" : "\u00A0· продолжение";
     assert.equal(textOf(partOf(html, HEADING)), title + more, output);
     assert.ok(textOf(partOf(html, TITLE)).startsWith(title), output);
     assert.ok(textOf(partOf(html, TITLE)).endsWith(homePage.title), output);

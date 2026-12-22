@@ -18,6 +18,7 @@ import {
   repositoryOnly,
   templatePages,
 } from "./build-config.ts";
+import { headProblems } from "./page-facts.ts";
 
 const chapterOutputs = new Set(chapters.map(([, output]) => output));
 const listed = new Set([
@@ -113,6 +114,12 @@ export function textProblems(file: string, text: string): string[] {
   return [...forbiddenIn(file, text), ...outside];
 }
 
+/** The same for a whole page of the site, which also has a full head. */
+export function pageProblems(file: string, text: string): string[] {
+  const isPage = file.endsWith(".html") && isPublished(file);
+  return [...textProblems(file, text), ...(isPage ? headProblems(file, text) : [])];
+}
+
 function fileProblems(file: string): string[] {
   if (!publishedExtensions.includes(path.extname(file))) {
     return [`${file}: unknown kind of file, see publishedExtensions in build-config.ts`];
@@ -122,7 +129,7 @@ function fileProblems(file: string): string[] {
 
 async function contentProblems(directory: string, file: string): Promise<string[]> {
   if (BINARY.has(path.extname(file))) return [];
-  return textProblems(file, await readFile(path.join(directory, file), "utf8"));
+  return pageProblems(file, await readFile(path.join(directory, file), "utf8"));
 }
 
 /** Every reason the built folder may not be published. */

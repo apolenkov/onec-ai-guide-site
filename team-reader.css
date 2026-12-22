@@ -27,12 +27,12 @@
   text-decoration: underline;
 }
 
-.guide-topics + article > ul:first-of-type {
+.guide-topics ~ ul:first-of-type {
   padding: 0;
   list-style: none;
 }
 
-.guide-topics + article > ul:first-of-type > li {
+.guide-topics ~ ul:first-of-type > li {
   max-width: none;
   margin: 0;
   padding-block: var(--course-space-2);
@@ -40,7 +40,7 @@
 }
 
 @media (width >= 760px) {
-  .guide-topics + article > ul:first-of-type > li {
+  .guide-topics ~ ul:first-of-type > li {
     display: grid;
     grid-template-columns: minmax(12rem, 2fr) minmax(0, 3fr);
     gap: var(--course-space-6);

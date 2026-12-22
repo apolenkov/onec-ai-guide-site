@@ -3,15 +3,111 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
     <title>Страница не найдена · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="По этому адресу страницы нет. Откройте оглавление курса или печатные материалы."
+    />
+    <meta property="og:title" content="Страница не найдена" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/404.html" />
+    <link rel="icon" href="https://apolenkov.github.io/onec-ai-guide-site/icon.svg" />
     <style>
+      /* The page opens at any missing address, so it carries its styles with it. A test compares these variables
+         with the look of the course. */
+      :root {
+        --course-paper-0: #f4f1e8;
+        --course-paper-1: #fffdf8;
+        --course-ink-strong: #1f2d2a;
+        --course-line: #d6d0c4;
+        --course-green: #216650;
+        --course-green-deep: #1a5443;
+        --course-blue: #3f6f88;
+        --course-white: #fff;
+        --course-sheet-max: 880px;
+      }
+      * {
+        box-sizing: border-box;
+      }
       /* A word wider than the screen of a phone breaks. */
       body {
+        margin: 0;
+        background: var(--course-paper-0);
+        color: var(--course-ink-strong);
+        font:
+          1.0625rem/1.55 Inter,
+          "Liberation Sans",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
         overflow-wrap: anywhere;
+      }
+      main {
+        max-width: var(--course-sheet-max);
+        min-height: 100vh;
+        margin-inline: auto;
+        padding: 32px 16px 48px;
+        background: var(--course-paper-1);
+      }
+      h1 {
+        margin: 0 0 16px;
+        font-size: 1.875rem;
+        line-height: 1.12;
+      }
+      h2 {
+        margin: 48px 0 16px;
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0 0 16px;
+      }
+      ul {
+        margin: 0;
+        padding-left: 1.4em;
       }
       /* A link is 24 px high for a finger with any font. */
       a {
         padding-block: max(0px, (26px - 1em) / 2);
+        color: var(--course-green);
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 3px solid var(--course-blue);
+        outline-offset: 2px;
+      }
+      .contents {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 4px;
+        background: var(--course-green);
+        color: var(--course-white);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .contents:hover {
+        background: var(--course-green-deep);
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 16px;
+        margin-top: 48px;
+        padding-top: 12px;
+        border-top: 1px solid var(--course-line);
+        font-size: 0.8125rem;
+      }
+      @media (width >= 760px) {
+        main {
+          padding: 32px 32px 64px;
+        }
+        h1 {
+          font-size: 2.5rem;
+        }
       }
       /* Keeps the links of the list more than 24 px apart: the smallest step for a finger. */
       li {
@@ -22,7 +118,12 @@
   <body>
     <main>
       <h1>Страница не найдена</h1>
-      <p>Печатные материалы переехали в раздел выпусков.</p>
+      <p>Адрес изменился или в нем ошибка. Все страницы курса собраны в оглавлении.</p>
+      <a class="contents" href="https://apolenkov.github.io/onec-ai-guide-site/#library"
+        >Открыть оглавление</a
+      >
+      <h2>Печатные материалы</h2>
+      <p>PDF и PowerPoint переехали в раздел выпусков.</p>
       <ul>
         <li>
           <a
@@ -60,7 +161,16 @@
           >
         </li>
       </ul>
-      <a href="https://apolenkov.github.io/onec-ai-guide-site/">К руководству</a>
+      <footer>
+        <span>Проверено 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/404.html">Исходник</a>
+        <a href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=404.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
     </main>
     <script>
       for (const link of document.querySelectorAll("a[data-path]")) {

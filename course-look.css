@@ -305,10 +305,18 @@ pre {
 .course-name {
   flex: 1 1 0;
   min-width: 0;
+  min-height: var(--course-target-height);
+  align-content: center;
+  color: var(--course-ink);
+  text-decoration: none;
   overflow: hidden;
   font-weight: var(--course-weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.course-name:hover {
+  text-decoration: underline;
 }
 
 .course-step {
@@ -357,6 +365,22 @@ pre {
   border-color: var(--course-link);
   background: var(--course-accent-soft);
   color: var(--course-link);
+}
+
+/* The last line of a page: when it was checked, its license, its source and where to report a mistake. */
+footer.page-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--course-space-1) var(--course-space-4);
+  margin-top: var(--course-space-8);
+  padding-top: var(--course-space-3);
+  border-top: 1px solid var(--course-line);
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
+}
+
+.page-facts > * {
+  min-height: var(--course-target-height);
 }
 
 @media (width < 760px) {
@@ -423,8 +447,15 @@ pre {
   }
 }
 
+/* On paper nothing can be pressed: the ways to other pages are left out and every closed block is printed open. */
 @media print {
-  .course-topbar {
-    position: static;
+  .course-topbar,
+  .skip-link,
+  summary::before {
+    display: none;
+  }
+
+  ::details-content {
+    content-visibility: visible;
   }
 }

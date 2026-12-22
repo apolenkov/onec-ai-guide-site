@@ -220,7 +220,7 @@ test("chapter pages keep the hero and card layout, their type and their place in
   assert.match(chapter, /<header class="chapter-hero course-hero">/u);
   assert.match(chapter, /<p class="chapter-context">Курс<\/p>/u);
   assert.match(chapter, /<span class="course-step">Курс · 3 из 5<\/span>/u);
-  assert.match(chapter, /<article class="main-article course-card">/u);
+  assert.match(chapter, /<main class="reader course-shell main-article" id="main">/u);
   const badges = [
     ["docs/evidence.html", "Почему так · 1 из 3"],
     ["docs/measurement-02.html", "Как сделать · 4 из 4"],

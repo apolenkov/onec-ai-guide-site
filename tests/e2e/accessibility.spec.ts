@@ -7,13 +7,6 @@ import { listFiles } from "../../scripts/lib/site.ts";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-// Violations the site already has, as "rule: text of the element". A new one fails the test, and so does a
-// fixed one until its line is removed. Add nothing here: fix the page.
-const KNOWN: Readonly<Record<string, readonly string[]>> = {
-  // This part of the chapter was cut before an h3, so h3 follows h1.
-  "docs/measurement-03.html": ["heading-order: Стоимость без двойного учета"],
-};
-
 /** The places of a page that are shown one at a time. */
 const VIEWS: Readonly<Record<string, readonly string[]>> = {
   "journey.html": [
@@ -33,11 +26,10 @@ const VIEWPORTS = [
   { width: 320, height: 640 },
 ];
 
-// The build puts soft hyphens (U+00AD) into long words; the names above are written without them.
 const RUN = `axe
   .run(document, { runOnly: ${JSON.stringify(TAGS)}, elementRef: true, resultTypes: ["violations"] })
   .then(({ violations }) => violations.flatMap(({ id, nodes }) =>
-    nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\u00ad/g, "").replace(/\\s+/g, " ").trim())))`;
+    nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\s+/g, " ").trim())))`;
 
 /** Opens every closed block but the stages, which follow the address. A shared name lets only one be open. */
 async function openBlocks(page: Page): Promise<void> {
@@ -55,7 +47,7 @@ const places = (await listFiles([".html"])).flatMap((file) =>
 
 for (const viewport of VIEWPORTS) {
   for (const { file, view } of places) {
-    test(`${file}${view} has no accessibility violations except the known ones at ${String(viewport.width)} px`, async ({
+    test(`${file}${view} has no accessibility violations at ${String(viewport.width)} px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -64,7 +56,7 @@ for (const viewport of VIEWPORTS) {
       await openBlocks(page);
       await page.evaluate(axe.source);
       const found = await page.evaluate<string[]>(RUN);
-      expect(found.sort()).toEqual(KNOWN[file] ?? []);
+      expect(found).toEqual([]);
     });
   }
 }

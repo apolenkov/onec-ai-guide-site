@@ -20,6 +20,7 @@ import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
 import { markCheckLists } from "./chapters/check-lists.ts";
 import { fillTitles } from "./course-pages.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
+import { fillFacts } from "./page-facts.ts";
 import { publicationProblems } from "./publication-guard.ts";
 import { renderTemplatePages } from "./template-pages.ts";
 
@@ -36,10 +37,14 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
   }
 }
 
+/** Pages kept as HTML carry numbers from data/ as {{file.key}}, names of pages as [[name:…]], facts as comments. */
+function fillPage(html: string): string {
+  return fillFacts(fillTitles(fillData(html)));
+}
+
 async function readLandingSources(root: string): Promise<LandingSources> {
-  // Landing parts carry numbers from data/ as {{file.key}} marks and names of pages as [[name:…]] marks.
   const read = async (name: string) =>
-    fillTitles(fillData(await fs.readFile(path.join(root, "site", "pages", name), "utf8")));
+    fillPage(await fs.readFile(path.join(root, "site", "pages", name), "utf8"));
   return {
     overview: await read("overview.html"),
     overviewFigure: await read("overview-figure.html"),
@@ -103,7 +108,7 @@ export async function readCopied(root: string, source: string): Promise<string |
   // Browser code is written in TypeScript and published as the script the pages load.
   if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
   // Copied pages carry the same marks as the landing parts; other files are copied as they are.
-  if (source.endsWith(".html")) return fillTitles(fillData(await fs.readFile(inputPath, "utf8")));
+  if (source.endsWith(".html")) return fillPage(await fs.readFile(inputPath, "utf8"));
   return fs.readFile(inputPath);
 }
 

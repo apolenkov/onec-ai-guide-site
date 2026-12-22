@@ -18,7 +18,7 @@ import {
   keptFolders,
   publishedExtensions,
 } from "../courses/ai-sdlc/site/build-config.ts";
-import { textProblems } from "../courses/ai-sdlc/site/publication-guard.ts";
+import { pageProblems } from "../courses/ai-sdlc/site/publication-guard.ts";
 import { listFiles, ROOT } from "./lib/site.ts";
 import { withSoftHyphens } from "./lib/soft-hyphens.ts";
 
@@ -100,7 +100,7 @@ async function write(built: Map<string, Buffer>): Promise<void> {
 async function keptProblems(): Promise<string[]> {
   const problems = await Promise.all(
     keptFiles.map(async (file) =>
-      textProblems(file, await readFile(path.join(ROOT, file), "utf8")),
+      pageProblems(file, await readFile(path.join(ROOT, file), "utf8")),
     ),
   );
   return problems.flat();

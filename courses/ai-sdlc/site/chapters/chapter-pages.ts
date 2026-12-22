@@ -321,10 +321,24 @@ export function pageThemes(chunks: Token[][], title: string): string[] {
   });
 }
 
+/** The dot stays on the line of the last word: no line of a heading starts with it. */
+const CONTINUED = "\u00A0<span>· продолжение</span>";
+
+/** A part cut inside a section starts with the name of that section, so no level of headings is skipped. */
+function openSection(chunks: readonly Token[][], index: number): string {
+  const first = at(chunks, index).find(({ type }) => type === "heading_open");
+  if (first?.tag !== "h3") return "";
+  const before = chunks.slice(0, index).flat();
+  const start = before.findLastIndex(({ type, tag }) => type === "heading_open" && tag === "h2");
+  if (start < 0) return "";
+  return `<h2>${markdown.utils.escapeHtml(at(before, start + 1).content)}${CONTINUED}</h2>\n`;
+}
+
 /** The title of a continuation page. */
 function continuationHead(edition: Edition, index: number): string {
   if (index === 0) return "";
-  return `<h1>${markdown.utils.escapeHtml(edition.title)} <span>· продолжение</span></h1>\n`;
+  const title = markdown.utils.escapeHtml(edition.title);
+  return `<h1>${title}${CONTINUED}</h1>\n${openSection(edition.chunks, index)}`;
 }
 
 /** The menu of the course and the contents of the whole chapter, with the page `index` marked as open. */
@@ -369,14 +383,23 @@ function chapterContent(context: ChapterRender, part: Token[], index: number): C
   return { hero: split.hero, body: split.body, afterHero: "" };
 }
 
+/** The name in the tab and the description: a continuation has its number and its theme. */
+function partFacts({ edition, themes }: ChapterRender, index: number) {
+  const { title, output } = edition;
+  if (index === 0) return { title, description: pageAt(output).note };
+  const part = `${title}, часть ${String(index + 1)}`;
+  return { title: part, description: `${part}: ${at(themes, index)}` };
+}
+
 function renderPart(context: ChapterRender, part: Token[], index: number): Page {
   const { edition, themes } = context;
   const { title, teamGuide, pageOutputs } = edition;
   const output = at(pageOutputs, index);
   const lastPages = context.links.lastPages ?? new Map<string, string>();
   const html = renderChapterPage({
-    title,
+    ...partFacts(context, index),
     output,
+    source: edition.source,
     ...chapterContent(context, part, index),
     footer: chapterFooter({ title, pageOutputs, themes }, index, lastPages),
     navigation: chapterNavigation(output, edition.output),

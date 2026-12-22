@@ -122,6 +122,7 @@ export const copiedFiles: [source: string, output: string][] = [
   ["docs/templates/training-plan.md", "templates/training-plan.md"],
   ["slides/training/briefing.html", "training/briefing.html"],
   ["slides/training/briefing.css", "training/briefing.css"],
+  ["site/icon.svg", "icon.svg"],
   ["site/browser/atlas.browser.ts", "atlas.js"],
   ["site/styles/overview.css", "overview.css"],
   ["site/styles/overview-figure.css", "overview-figure.css"],
@@ -140,7 +141,9 @@ export const copiedFiles: [source: string, output: string][] = [
 const publishedSources = new Map<string, string>([
   ...chapters.map(([source, output]): [string, string] => [source, output]),
   ...templatePages.map(({ source, output }): [string, string] => [source, output]),
+  ["site/pages/overview.html", homePage.output],
   ["site/pages/atlas.html", "journey.html"],
+  ["site/pages/practice.html", "practice.html"],
 ]);
 for (const [source, output] of copiedFiles) {
   if (!publishedSources.has(source)) publishedSources.set(source, output);

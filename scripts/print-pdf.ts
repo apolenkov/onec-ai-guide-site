@@ -98,7 +98,7 @@ async function printPrinted(page: Page, requested: readonly string[]): Promise<v
   }
 }
 
-/** The chapter heading stands in the page header, outside the article; it also titles the PDF. */
+/** The chapter heading stands in the page header, above the text; it also titles the PDF. */
 function extractHeading(page: Page): Promise<GuideHeading> {
   return page.locator("main h1").evaluate((heading) => ({
     content: heading.outerHTML,

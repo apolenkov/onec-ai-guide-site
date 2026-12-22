@@ -103,7 +103,7 @@ const TEXT_PREVIEW_LENGTH = 90;
 // A number is dropped only from a line that starts an item of an ordered list.
 const LIST_NUMBER = /^\d{1,2}\.\s+/;
 const MAX_OUTPUT_BYTES = 67_108_864;
-const SPACES_AND_HYPHENS = /[\s\u00ad\-\u2010\u2011]/g;
+const SPACES_AND_HYPHENS = /[\s\u00ad\u2060\-\u2010\u2011]/g;
 const CLASS_SEPARATOR = /\s+/;
 const PDF_LINE_BREAK = /[\n\f]/;
 const PDF_TITLE = /^Title:(.*)$/m;
