@@ -42,7 +42,7 @@ courses/ai-sdlc/
 |   |   |-- learning-self-check-and-result.md самопроверка, результат ученика
 |   |   `-- learning.md                     учебная дорожка
 |   |-- metrics/
-|   |   |-- metrics-reading-example-and-csv.md пример чтения и словарь CSV
+|   |   |-- metrics-reading-example-and-csv.md стоимость, пример чтения, словарь CSV
 |   |   `-- metrics.md                      метрики процесса и ИИ
 |   |-- operating-model/
 |   |   |-- operating-model-examples-and-rollback.md примеры, выпуск и откат
