@@ -77,10 +77,6 @@ html {
   scroll-padding-top: var(--course-nav-reserve);
 }
 
-:where([id]) {
-  scroll-margin-top: var(--course-nav-reserve);
-}
-
 body {
   min-width: 320px;
   margin: 0;
@@ -375,7 +371,7 @@ body .lesson-content details + h4 {
   white-space: nowrap;
 }
 
-.course-return-context {
+.course-back[data-return-link] {
   margin-left: auto;
 }
 

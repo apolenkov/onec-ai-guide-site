@@ -12,7 +12,6 @@ export const NAVIGATION_CLASSES = [
   "chapter-context",
   "chapter-start",
   "chapter-continue",
-  "part-navigation",
   "topic-neighbors",
 ];
 

@@ -7,7 +7,7 @@ import { NAVIGATION_CLASSES, PRINT_EXCLUDED_SELECTOR } from "../../scripts/lib/s
 test("the printed edition leaves out scripts, styles, navigation and hidden parts", () => {
   assert.equal(
     PRINT_EXCLUDED_SELECTOR,
-    "script, style, nav, .chapter-context, .chapter-start, .chapter-continue, .part-navigation, .topic-neighbors, [hidden]",
+    "script, style, nav, .chapter-context, .chapter-start, .chapter-continue, .topic-neighbors, [hidden]",
   );
 });
 

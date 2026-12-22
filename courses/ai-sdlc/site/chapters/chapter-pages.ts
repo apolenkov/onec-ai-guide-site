@@ -4,18 +4,11 @@ import path from "node:path";
 
 import MarkdownIt, { type Env, type Token } from "markdown-it";
 
-import {
-  chapterMapId,
-  chapterOf,
-  chapterOrder,
-  optionalChapterOrder,
-  type RouteGroup,
-  routeGroupOf,
-} from "../build-config.ts";
 import { at } from "../checked.ts";
+import { ownPages, pageAt, pageEntryId, sectionOf, typeNames } from "../course-pages.ts";
+import { relativeTo } from "../html-text.ts";
 import { type Attribute, withAttrs, withFields } from "../markdown-tokens.ts";
-import { chapterFooter } from "./chapter-footer.ts";
-import { renderChapterPage } from "./chapter-layout.ts";
+import { type ChapterPageNavigation, renderChapterPage } from "./chapter-layout.ts";
 import {
   addHeadingIds,
   type Anchor,
@@ -23,6 +16,14 @@ import {
   chapterPageAnchors,
   rewriteChapterLinks,
 } from "./chapter-links.ts";
+import {
+  contentsOf,
+  courseMenu,
+  coursePanel,
+  pageContents,
+  type TocHeading,
+} from "./course-panel.ts";
+import { chapterFooter } from "./transitions.ts";
 
 /** A chapter page is split before its rendered markup grows past this many bytes. */
 const pageLimit = 12_000;
@@ -70,108 +71,17 @@ export interface Page {
   html: string;
 }
 
-/** The links of a chapter page to the map, its topic and the reading order. */
-export interface ChapterNavigation {
-  home: string;
-  return: string;
-  context: string;
-  place: string;
-  back: string;
-  next: string;
-}
-
-export interface ChapterNavigationOptions {
-  includeNext?: boolean;
-  lastPages?: ReadonlyMap<string, string> | undefined;
-}
-
-interface Neighbor {
-  source: string;
-  direction: string;
-}
-
-function relativeTo(output: string, target: string): string {
-  return path.posix.relative(path.posix.dirname(output), target) || path.posix.basename(target);
-}
-
-interface ChapterRoute {
-  order: readonly string[];
-  index: number;
-  optional: boolean;
-}
-
-function routeOf(source: string): ChapterRoute {
-  const mandatoryIndex = chapterOrder.indexOf(source);
-  if (mandatoryIndex >= 0) return { order: chapterOrder, index: mandatoryIndex, optional: false };
-  const optionalIndex = optionalChapterOrder.indexOf(source);
-  if (optionalIndex >= 0)
-    return { order: optionalChapterOrder, index: optionalIndex, optional: true };
-  throw new Error(`No reading order is assigned to ${source}`);
-}
-
-function neighborAt(source: string, offset: number, direction: string): Neighbor | undefined {
-  const route = routeOf(source);
-  const neighbor = route.order[route.index + offset];
-  return neighbor === undefined ? undefined : { source: neighbor, direction };
-}
-
-function neighborLink(
-  output: string,
-  { source, direction }: Neighbor,
-  lastPages?: ReadonlyMap<string, string>,
-): string {
-  const [, first, title] = chapterOf(source);
-  const target = lastPages?.get(source) ?? first;
-  const style = direction === "Назад" ? "course-button course-button-quiet" : "course-button";
-  const arrow = direction === "Назад" ? "" : " →";
-  return `<a class="${style}" href="${relativeTo(output, target)}" data-stage-link><span>${direction}</span> ${markdown.utils.escapeHtml(title)}${arrow}</a>`;
-}
-
-function nextStepLink(source: string, output: string): string {
-  const next = neighborAt(source, 1, "Далее");
-  if (next !== undefined) return neighborLink(output, next);
-  const finish = routeOf(source).optional ? "Карта курса" : "Завершить курс и вернуться к карте";
-  return `<a class="course-button" href="${relativeTo(output, "index.html")}#map" data-next-step><span>Далее</span> ${finish} →</a>`;
-}
-
-function routeGroup(source: string): RouteGroup {
-  const group = routeGroupOf(source);
-  if (!group) throw new Error(`No topic is assigned to ${source}`);
-  return group;
-}
-
-function chapterPlace(route: ChapterRoute): string {
-  // The badge counts chapters in the reading order of the route, the same order the next links follow.
-  const badge = `${String(route.index + 1)} из ${String(route.order.length)}`;
-  return route.optional ? `По желанию · глава ${badge}` : `Глава ${badge}`;
-}
-
-export function chapterNavigation(
-  source: string,
-  output: string,
-  options: ChapterNavigationOptions = {},
-): ChapterNavigation {
-  const index = relativeTo(output, "index.html");
-  const group = routeGroup(source);
-  const route = routeOf(source);
-  const topicTitle = markdown.utils.escapeHtml(group.title);
-  const entry = group.sources.includes(source) ? chapterMapId(source) : `library-${group.id}`;
-  const home = `${index}#${entry}`;
-  const returnHref = relativeTo(output, "journey.html");
-  const previous = neighborAt(source, -1, "Назад");
-  const back =
-    previous === undefined
-      ? `<a class="course-button course-button-quiet" href="${index}#map">← Карта курса</a>`
-      : neighborLink(output, previous, options.lastPages);
-  const next = (options.includeNext ?? true) ? nextStepLink(source, output) : "";
-
+/** The place of a chapter page in the course: its entry in the contents, its type and its number in the group. */
+export function chapterNavigation(output: string, page: string): ChapterPageNavigation {
+  const section = sectionOf(page);
+  const pages = ownPages(section);
+  const number = pages.findIndex((candidate) => candidate.output === page) + 1;
+  const name = section.id === "ai-dlc" ? "AI-DLC" : section.title;
   return {
-    home,
-    return: `<a class="course-back course-return-context" href="${returnHref}" data-return-link hidden>К месту чтения</a>`,
-    context: `<p>${topicTitle}</p>`,
-    place: chapterPlace(route),
-    back,
-    next,
+    home: `${relativeTo(output, "index.html")}#${pageEntryId(page)}`,
+    return: `<a class="course-back" href="${relativeTo(output, "journey.html")}" data-return-link hidden>К месту чтения</a>`,
+    context: `<p>${typeNames[pageAt(page).type]}</p>`,
+    place: `${name} · ${String(number)} из ${String(pages.length)}`,
   };
 }
 
@@ -352,6 +262,20 @@ function teamGuideBodyStart(tokens: Token[]): number {
   return start;
 }
 
+/** The first-level heading of a source is the name of its page in the list of pages. */
+export function checkTitle(source: string, tokens: Token[], title: string): void {
+  const index = tokens.findIndex((token) => token.type === "heading_open" && token.tag === "h1");
+  const heading = tokens[index + 1]?.content ?? "";
+  if (index < 0 || heading !== title)
+    throw new Error(`The heading of ${source} is "${heading}", the page is named "${title}"`);
+}
+
+/** The quote of the introduction as a landmark of its own; the course menu is another one, so it has a name. */
+function introAside(token: Token): Token {
+  const attrs: Attribute[] = token.nesting === 1 ? [["aria-label", "Опыт интегратора"]] : [];
+  return withFields(token, { tag: "aside", attrs });
+}
+
 /** Parses a chapter, gives its headings ids and cuts it into pages of at most `limit` rendered bytes. */
 export function paginateChapter(chapter: ChapterText, limit = pageLimit): Edition {
   const { source, output, title, text } = chapter;
@@ -360,7 +284,7 @@ export function paginateChapter(chapter: ChapterText, limit = pageLimit): Editio
   const bodyStart = teamGuide ? teamGuideBodyStart(tokens) : 0;
   const introTokens = tokens
     .slice(0, bodyStart)
-    .map((token) => (token.tag === "blockquote" ? withFields(token, { tag: "aside" }) : token));
+    .map((token) => (token.tag === "blockquote" ? introAside(token) : token));
   const units = sectionUnits(tokens.slice(bodyStart), { source, output }, limit);
   const chunks = packUnits(units, { source, output }, limit);
   const pageOutputs = pageOutputsOf(output, chunks.length);
@@ -377,51 +301,42 @@ interface ChapterRender {
   links: RenderChapterOptions;
   /** The introduction with its links rewritten. */
   introTokens: Token[];
-  /** The title of every page: its first heading, or the title of the chapter. */
-  titles: string[];
+  /** The theme of every page: its first heading that says what the page is about. */
+  themes: string[];
+  headings: TocHeading[][];
   guideNav: string;
 }
 
-function pageTitles(chunks: Token[][], title: string): string[] {
+// The parts every lesson has: such a heading says nothing about the theme of a page.
+const lessonParts =
+  /^(?:Цель|Пример|Задание|Проверьте себя|Критерии|Результат ученика|Продолжение главы)(?!\p{L})/u;
+
+/** What every page of a chapter is about: its first heading that says so. */
+export function pageThemes(chunks: Token[][], title: string): string[] {
   return chunks.map((part) => {
-    const heading = part.findIndex(
-      (token) => token.type === "heading_open" && /^h[23]$/u.test(token.tag),
+    const headings = part.flatMap((token, index) =>
+      token.type === "heading_open" && /^h[23]$/u.test(token.tag)
+        ? [at(part, index + 1).content]
+        : [],
     );
-    return heading >= 0 ? at(part, heading + 1).content : title;
+    return headings.find((heading) => !lessonParts.test(heading)) ?? headings[0] ?? title;
   });
 }
 
-/** The link back to the first page of a chapter, and the title of its continuation. */
+/** The title of a continuation page. */
 function continuationHead(edition: Edition, index: number): string {
   if (index === 0) return "";
-  const title = markdown.utils.escapeHtml(edition.title);
-  return `<p class="chapter-start"><a href="${path.posix.basename(edition.output)}" data-stage-link>К началу главы: ${title}</a></p>\n<h1>${title} <span>· продолжение</span></h1>\n`;
+  return `<h1>${markdown.utils.escapeHtml(edition.title)} <span>· продолжение</span></h1>\n`;
 }
 
-/** The table of contents of a chapter of several pages, with the page `index` marked as current. */
-function partNavigation({ edition, titles }: ChapterRender, index: number): string {
-  const { pageOutputs } = edition;
-  if (pageOutputs.length < 2) return "";
-  const from = path.posix.dirname(at(pageOutputs, index));
-  const items = pageOutputs.map((target, pageIndex) => {
-    const label = markdown.utils.escapeHtml(at(titles, pageIndex));
-    if (pageIndex === index) return `<li><span aria-current="page">${label}</span></li>`;
-    return `<li><a href="${path.posix.relative(from, target)}" data-stage-link>${label}</a></li>`;
-  });
-  return `<details class="part-navigation"><summary>Содержание главы · часть ${String(index + 1)} из ${String(pageOutputs.length)}</summary><nav aria-label="Части главы"><ol>\n${items.join("\n")}\n</ol></nav></details>\n`;
-}
-
-function pageFooter(context: ChapterRender, index: number, navigation: ChapterNavigation): string {
-  const { edition, titles } = context;
-  const output = at(edition.pageOutputs, index);
-  return chapterFooter({
-    pageOutputs: edition.pageOutputs,
-    titles,
-    index,
-    output,
-    back: navigation.back,
-    next: navigation.next,
-  });
+/** The menu of the course and the contents of the whole chapter, with the page `index` marked as open. */
+function chapterPanel({ edition, headings }: ChapterRender, index: number): string {
+  const { output: page, pageOutputs } = edition;
+  const label = "Содержание главы";
+  return coursePanel(
+    courseMenu({ output: at(pageOutputs, index), page }),
+    pageContents({ label, pageOutputs, headings, index }),
+  );
 }
 
 function splitArticle(html: string): { hero: string; body: string } {
@@ -453,23 +368,21 @@ function chapterContent(context: ChapterRender, part: Token[], index: number): C
   }
   const article = continuationHead(edition, index) + render(tokens);
   const split = splitArticle(article);
-  return { hero: split.hero + partNavigation(context, index), body: split.body, afterHero: "" };
+  return { hero: split.hero, body: split.body, afterHero: "" };
 }
 
 function renderPart(context: ChapterRender, part: Token[], index: number): Page {
-  const { edition } = context;
-  const { source, title, teamGuide } = edition;
-  const output = at(edition.pageOutputs, index);
-  const chapterLinks = chapterNavigation(source, output, {
-    lastPages: context.links.lastPages,
-    includeNext: index + 1 >= edition.pageOutputs.length,
-  });
+  const { edition, themes } = context;
+  const { title, teamGuide, pageOutputs } = edition;
+  const output = at(pageOutputs, index);
+  const lastPages = context.links.lastPages ?? new Map<string, string>();
   const html = renderChapterPage({
     title,
     output,
     ...chapterContent(context, part, index),
-    footer: pageFooter(context, index, chapterLinks),
-    navigation: chapterLinks,
+    footer: chapterFooter({ title, pageOutputs, themes }, index, lastPages),
+    navigation: chapterNavigation(output, edition.output),
+    panel: chapterPanel(context, index),
     teamGuide,
   });
   if (Buffer.byteLength(html) > pageBytes) {
@@ -479,6 +392,7 @@ function renderPart(context: ChapterRender, part: Token[], index: number): Page 
 }
 
 export interface RenderChapterOptions {
+  /** The last page of every chapter by the address of its first page. */
   lastPages?: ReadonlyMap<string, string>;
   chapterAnchors: Map<string, Map<string, Anchor>>;
   outputForSource: Map<string, string>;
@@ -492,7 +406,8 @@ export function renderChapter(edition: Edition, options: RenderChapterOptions): 
     edition,
     links,
     introTokens: rewriteChapterLinks(introTokens, { source, output, ...links }),
-    titles: pageTitles(chunks, title),
+    themes: pageThemes(chunks, title),
+    headings: contentsOf([[...introTokens, ...at(chunks, 0)], ...chunks.slice(1)]),
     guideNav: teamGuide ? teamGuideNavigation(chunks, pageOutputs) : "",
   };
   return chunks.map((part, index) => renderPart(context, part, index));

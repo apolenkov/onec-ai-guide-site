@@ -5,12 +5,12 @@ import { test } from "node:test";
 
 import { composeLanding, type LandingSources, libraryHtml } from "./landing.ts";
 
-test("the library lists the chapters of every topic", () => {
+test("the contents list every group with the explanation under each page", () => {
   const html = libraryHtml();
   assert.match(html, /<section id="library-map" aria-labelledby="library-map-title">/u);
   assert.match(
     html,
-    /<li><a id="chapter-docs-sdlc-research" href="docs\/sdlc-research\.html">Практики по этапам разработки<\/a><\/li>/u,
+    /<li><a id="chapter-docs-sdlc-research" href="docs\/sdlc-research\.html">Своя заявка по семи этапам<\/a><span>Кто решает на каждом этапе и какой документ остается<\/span><\/li>/u,
   );
 });
 
@@ -20,8 +20,9 @@ const sources: LandingSources = {
   overview: `<body><!-- overview:figure --><!-- overview:work --><!-- overview:chapters -->${home}</body>`,
   overviewFigure: " <i>figure</i> ",
   overviewWork: " <i>work</i> ",
-  atlas: `<main><!-- atlas:chapters --></main>`,
-  practice: "<!-- lesson:example --><!-- lesson:choice --><!-- lesson:project -->",
+  atlas: "<!-- atlas:menu --><main><!-- atlas:chapters --></main><!-- atlas:footer -->",
+  practice:
+    "<!-- lesson:menu --><!-- lesson:example --><!-- lesson:choice --><!-- lesson:project --><!-- lesson:footer -->",
   lessonExample: "<p>example</p>\n",
   lessonChoice: "<p>choice</p>\n",
   lessonProject: "<p>project</p>\n",
@@ -38,8 +39,10 @@ test("the landing page, the journey map and the practice page are made from thei
   assert.match(index, /<i>figure<\/i><i>work<\/i>/u);
   assert.match(index, /<section id="library-map"/u);
   assert.match(journey, /<a id="library-map" href="index.html#library-map">/u);
-  assert.doesNotMatch(journey, /href="docs\/sdlc-research\.html"/u);
-  assert.equal(practice, "<p>example</p><p>choice</p><p>project</p>");
+  assert.match(journey, /<span>Далее · Курс<\/span> Практика: заказ без адреса\u00A0→/u);
+  assert.match(practice, /<p>example<\/p><p>choice<\/p><p>project<\/p>/u);
+  assert.match(practice, /<a href="practice\.html" aria-current="page">/u);
+  assert.match(practice, /<span>Далее · Курс<\/span> Своя заявка по семи этапам\u00A0→/u);
 });
 
 test("a missing mark or a page above 20 000 bytes stops the build", () => {
@@ -49,7 +52,7 @@ test("a missing mark or a page above 20 000 bytes stops the build", () => {
   );
   assert.throws(
     () => composeLanding({ ...sources, overview: "<body></body>" }),
-    /Missing overview placeholder: figure/u,
+    /Missing landing placeholder: <!-- overview:figure -->/u,
   );
   assert.throws(
     () => composeLanding({ ...sources, atlas: "<main></main>" }),

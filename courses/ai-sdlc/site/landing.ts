@@ -1,8 +1,18 @@
-// The three pages of the site that are not chapters: the landing page, the journey map and the practice page.
+// The three pages of the site that are not chapters: the home page with the contents, the stage page and the practice page.
 // No files, no network.
 
-import { chapterMapId, chapterOf, optionalTrack, topics } from "./build-config.ts";
-import { markdown, type Page } from "./chapters/chapter-pages.ts";
+import { type Page } from "./chapters/chapter-pages.ts";
+import { courseMenu, coursePanel } from "./chapters/course-panel.ts";
+import { footerNav, linkAfter, linkBefore } from "./chapters/transitions.ts";
+import {
+  type CourseEntry,
+  courseGroups,
+  type CourseSection,
+  isSection,
+  pageEntryId,
+  sectionEntryId,
+} from "./course-pages.ts";
+import { escapeHtml } from "./html-text.ts";
 
 /** The texts the three pages are made of. */
 export interface LandingSources {
@@ -18,28 +28,35 @@ export interface LandingSources {
 
 const pageBytes = 20_000;
 
-/** The library of chapters by topic and the optional track, inserted into the course map on the home page. */
+/** Published ids of a former group: its links open the group that has most of its pages now. */
+const formerGroups: ReadonlyMap<string, string> = new Map([["map", "library-choice"]]);
+
+function groupTitle(section: CourseSection): string {
+  const title = escapeHtml(section.title);
+  const former = formerGroups.get(section.id);
+  return former === undefined
+    ? title
+    : `<span id="${former}"><span id="${former}-title">${title}</span></span>`;
+}
+
+function entryHtml(entry: CourseEntry): string {
+  if (isSection(entry)) return `<li>${sectionHtml(entry, "h4")}</li>`;
+  const { output, title, note } = entry;
+  return `<li><a id="${pageEntryId(output)}" href="${output}">${escapeHtml(title)}</a><span>${escapeHtml(note)}</span></li>`;
+}
+
+function sectionHtml(section: CourseSection, heading: "h3" | "h4"): string {
+  const id = sectionEntryId(section);
+  const note = section.note === undefined ? "" : `<p>${escapeHtml(section.note)}</p>\n`;
+  return `<section id="${id}" aria-labelledby="${id}-title">
+<${heading} id="${id}-title">${groupTitle(section)}</${heading}>
+${note}<ul>${section.entries.map(entryHtml).join("\n")}</ul>
+</section>`;
+}
+
+/** Every page of the course by group, with its explanation: the contents on the home page. */
 export function libraryHtml(): string {
-  const mandatory = topics.map(({ id, title, sources }) => {
-    const chapterLinks = sources.map((source) => {
-      const [, output, label] = chapterOf(source);
-      return `<li><a id="${chapterMapId(source)}" href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
-    });
-    return `<section id="library-${id}" aria-labelledby="library-${id}-title">
-        <h3 id="library-${id}-title">${markdown.utils.escapeHtml(title)}</h3>
-        <ul>${chapterLinks.join("")}</ul>
-      </section>`;
-  });
-  const optionalLinks = optionalTrack.sources.map((source) => {
-    const [, output, label] = chapterOf(source);
-    return `<li><a id="${chapterMapId(source)}" href="${output}">${markdown.utils.escapeHtml(label)}</a></li>`;
-  });
-  const optional = `<section id="library-${optionalTrack.id}" aria-labelledby="library-${optionalTrack.id}-title">
-        <h3 id="library-${optionalTrack.id}-title">${markdown.utils.escapeHtml(optionalTrack.title)}</h3>
-        <p>${markdown.utils.escapeHtml(optionalTrack.note)}</p>
-        <ul>${optionalLinks.join("")}</ul>
-      </section>`;
-  return [...mandatory, optional].join("\n      ");
+  return courseGroups.map((group) => sectionHtml(group, "h3")).join("\n");
 }
 
 /** What a page is filled with: `parts` go in place of the `<!-- <prefix>:<name> -->` marks of the template. */
@@ -47,20 +64,34 @@ interface MarkFill {
   template: string;
   prefix: string;
   parts: [name: string, content: string][];
-  /** The words of the error for an absent mark. */
-  missing: (name: string, marker: string) => string;
 }
 
-function fillMarks({ template, prefix, parts, missing }: MarkFill): string {
+function fillMarks({ template, prefix, parts }: MarkFill): string {
   return parts.reduce((html, [name, content]) => {
     const marker = `<!-- ${prefix}:${name} -->`;
-    if (!html.includes(marker)) throw new Error(missing(name, marker));
+    if (!html.includes(marker)) throw new Error(`Missing landing placeholder: ${marker}`);
     return html.replace(marker, () => content.trim());
   }, template);
 }
 
-const missingLanding = (_name: string, marker: string): string =>
-  `Missing landing placeholder: ${marker}`;
+const PREFORMATTED = /(<pre[\s\S]*?<\/pre>)/u;
+
+/** The page without the indentation of its source: these pages are published as built, and every byte counts. */
+function withoutIndent(html: string): string {
+  return html
+    .split(PREFORMATTED)
+    .map((piece) => (piece.startsWith("<pre") ? piece : piece.replace(/^[ \t]+/gmu, "")))
+    .join("");
+}
+
+/** The menu and the footer of a page that stands in the reading order but is not a chapter. */
+function navigationParts(output: string): [name: string, content: string][] {
+  const links = [linkBefore(output, output, new Map()), linkAfter(output)];
+  return [
+    ["menu", coursePanel(courseMenu({ output, page: output }))],
+    ["footer", footerNav("Навигация по курсу", links)],
+  ];
+}
 
 function composePractice(sources: LandingSources): string {
   return fillMarks({
@@ -70,21 +101,25 @@ function composePractice(sources: LandingSources): string {
       ["example", sources.lessonExample],
       ["choice", sources.lessonChoice],
       ["project", sources.lessonProject],
+      ...navigationParts("practice.html"),
     ],
-    missing: missingLanding,
   });
 }
 
+/** The groups of the contents for old links to the stage page that named a group. */
+function groupLink(section: CourseSection): string {
+  const id = sectionEntryId(section);
+  return `<a id="${id}" href="index.html#${id}"><span id="${id}-title">${groupTitle(section)}</span></a>`;
+}
+
 function composeAtlas(sources: LandingSources): string {
-  const shortcuts = topics.map(
-    ({ id, title }) =>
-      `<a id="library-${id}" href="index.html#library-${id}"><span id="library-${id}-title">${markdown.utils.escapeHtml(title)}</span></a>`,
-  );
   return fillMarks({
     template: sources.atlas,
     prefix: "atlas",
-    parts: [["chapters", shortcuts.join("\n      ")]],
-    missing: missingLanding,
+    parts: [
+      ["chapters", courseGroups.map(groupLink).join("\n")],
+      ...navigationParts("journey.html"),
+    ],
   });
 }
 
@@ -97,19 +132,15 @@ function composeOverview(sources: LandingSources): string {
       ["work", sources.overviewWork],
       ["chapters", libraryHtml()],
     ],
-    missing: (name) => `Missing overview placeholder: ${name}`,
   });
 }
 
-/** The landing page, the journey map and the practice page. */
+/** The home page, the stage page and the practice page. */
 export function composeLanding(sources: LandingSources): Page[] {
-  const practice = composePractice(sources);
-  const journey = composeAtlas(sources);
-  const home = composeOverview(sources);
   const pages: Page[] = [
-    { output: "index.html", html: home },
-    { output: "journey.html", html: journey },
-    { output: "practice.html", html: practice },
+    { output: "index.html", html: withoutIndent(composeOverview(sources)) },
+    { output: "journey.html", html: withoutIndent(composeAtlas(sources)) },
+    { output: "practice.html", html: withoutIndent(composePractice(sources)) },
   ];
   const oversized = pages.find(({ html }) => Buffer.byteLength(html) > pageBytes);
   if (oversized) throw new Error(`Page exceeds 20,000 bytes: ${oversized.output}`);

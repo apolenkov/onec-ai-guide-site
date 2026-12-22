@@ -1,11 +1,9 @@
-// Full chapter page: head, header with the chapter place, hero card, body card and scripts.
-import path from "node:path";
+// Full chapter page: head, top bar with the chapter place, menu and contents, hero card, body card and scripts.
+import { homePage, tabTitle } from "../course-pages.ts";
+import { escapeHtml, relativeTo } from "../html-text.ts";
 
-import MarkdownIt from "markdown-it";
-
-const markdown = new MarkdownIt();
-
-interface ChapterPageNavigation {
+/** The links of a chapter page to its place in the contents and to the place it was opened from. */
+export interface ChapterPageNavigation {
   home: string;
   return: string;
   context: string;
@@ -20,33 +18,40 @@ export interface ChapterPageParts {
   afterHero: string;
   footer: string;
   navigation: ChapterPageNavigation;
+  /** The course menu and the contents of the page. */
+  panel: string;
   teamGuide: boolean;
 }
 
 function renderHead({ title, output, teamGuide }: ChapterPageParts): string {
-  const stylesheet = path.posix.relative(path.posix.dirname(output), "site.css");
-  const shared = path.posix.relative(path.posix.dirname(output), "course-look.css");
-  const teamStyles = teamGuide ? '\n  <link rel="stylesheet" href="../team-reader.css">' : "";
+  const names = [
+    "course-look.css",
+    "site.css",
+    ...(teamGuide ? ["team-reader.css"] : []),
+    "course-menu.css",
+  ];
+  const styles = names.map(
+    (name) => `  <link rel="stylesheet" href="${relativeTo(output, name)}">`,
+  );
   return `<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>${markdown.utils.escapeHtml(title)} · ИИ в разработке 1С</title>
-  <link rel="stylesheet" href="${shared}">
-  <link rel="stylesheet" href="${stylesheet}">${teamStyles}
+  <title>${escapeHtml(tabTitle(title))}</title>
+${styles.join("\n")}
 </head>
 `;
 }
 
-function renderHeader(navigation: ChapterPageNavigation): string {
-  return `  <header class="course-topbar" aria-label="Навигация курса">
-    <a class="course-back chapter-return-link" href="${navigation.home}" data-course-map>← Карта курса</a>
-    <span class="course-name">ИИ в разработке 1С</span>
+function renderTopBar(navigation: ChapterPageNavigation): string {
+  return `  <nav class="course-topbar" aria-label="Навигация курса">
+    <a class="course-back" href="${navigation.home}" data-course-map>← Оглавление</a>
+    <span class="course-name">${homePage.title}</span>
     <span class="course-step">${navigation.place}</span>
     ${navigation.return}
-  </header>`;
+  </nav>`;
 }
 
 function renderMain({ hero, body, afterHero, footer, navigation }: ChapterPageParts): string {
@@ -64,11 +69,12 @@ ${body}
 }
 
 function renderBody(parts: ChapterPageParts): string {
-  const returnScript = path.posix.relative(path.posix.dirname(parts.output), "chapter-return.js");
-  const scrollScript = path.posix.relative(path.posix.dirname(parts.output), "code-scroll.js");
+  const returnScript = relativeTo(parts.output, "chapter-return.js");
+  const scrollScript = relativeTo(parts.output, "code-scroll.js");
   return `<body class="chapter${parts.teamGuide ? " team-reader" : ""}">
   <a class="skip-link" href="#main">К содержанию</a>
-${renderHeader(parts.navigation)}
+${renderTopBar(parts.navigation)}
+${parts.panel}
 ${renderMain(parts)}
   <script src="${scrollScript}" defer></script>
   <script src="${returnScript}" defer></script>
