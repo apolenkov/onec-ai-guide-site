@@ -1,65 +1,57 @@
 /* The course menu, the contents of a page and the links between pages. One button opens the menu and the
    contents; on a wide screen both stand at the sides of the text, whether the block is open or not. */
 .course-panel {
-  width: min(var(--course-shell-max), calc(100% - (2 * var(--course-gutter))));
-  margin: var(--course-nav-reserve) auto 0;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
+  max-width: calc(var(--course-sheet-max) - (2 * var(--course-gutter)));
+  margin: var(--course-space-3) var(--course-gutter);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
   background: var(--course-surface);
-  font-size: 0.87rem;
+  font-size: var(--course-text-small);
   line-height: 1.35;
 }
 
-.course-panel ~ .course-shell {
-  padding-top: var(--course-space-3);
-}
-
 .course-panel summary {
-  min-height: var(--course-control-height);
-  padding: 11px 14px;
-  color: var(--course-ink-strong);
-  font-weight: 700;
-  cursor: pointer;
+  padding-inline: var(--course-space-3);
 }
 
 .course-panel nav {
-  padding: 0 14px 14px;
+  padding: 0 var(--course-space-3) var(--course-space-3);
 }
 
 .course-panel nav::before {
   display: block;
-  margin-bottom: 6px;
+  padding: var(--course-space-1) var(--course-space-2);
   color: var(--course-muted);
   content: attr(aria-label);
-  font-size: 0.78rem;
-  font-weight: 650;
+  font-size: var(--course-text-caption);
 }
 
 .course-panel ul {
   margin: 0 0 var(--course-space-2);
-  padding: 0 0 0 10px;
-  border-left: 2px solid var(--course-line);
+  padding: 0;
   list-style: none;
 }
 
 .course-panel a {
   display: flex;
-  min-height: 32px;
+  min-height: 36px;
   align-items: center;
-  padding: 5px 8px;
-  border-radius: var(--course-radius-xs);
-  color: var(--course-ink-strong);
+  padding: var(--course-space-1) var(--course-space-2);
+  border-radius: var(--course-radius);
+  color: var(--course-ink);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .course-panel p a {
-  padding-left: 0;
-  font-weight: 700;
+  font-weight: var(--course-weight-medium);
+}
+
+.course-panel li a {
+  padding-left: var(--course-space-4);
 }
 
 .course-panel a:hover {
-  background: var(--course-green-soft);
   text-decoration: underline;
 }
 
@@ -68,57 +60,62 @@
 }
 
 .course-panel a[aria-current] {
-  color: var(--course-green);
-  font-weight: 700;
+  background: var(--course-accent-soft);
+  color: var(--course-link);
+  font-weight: var(--course-weight-medium);
 }
 
-.course-panel li a[aria-current] {
-  background: var(--course-green-soft);
+.course-footer {
+  display: grid;
+  gap: var(--course-space-3);
+  margin-top: var(--course-space-12);
 }
 
 /* The label says what the target belongs to, the name under it is the target. */
 .course-footer .course-button {
-  max-width: 460px;
-  flex: 1 1 260px;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
-  padding: 10px 14px;
-  text-align: left;
-}
-
-.course-footer .course-button:last-child {
-  align-items: flex-end;
-  text-align: right;
+  justify-content: flex-start;
+  gap: var(--course-space-1);
+  padding-block: var(--course-space-3);
 }
 
 .course-footer .course-button > span {
+  color: var(--course-accent-soft);
+  font-size: var(--course-text-caption);
+  font-weight: var(--course-weight-regular);
+}
+
+.course-footer .course-button-quiet > span {
   color: var(--course-muted);
-  font-size: 0.78rem;
-  font-weight: 550;
 }
 
-@media (max-width: 700px) {
-  .course-footer .course-button {
-    max-width: none;
-    flex-basis: 100%;
+@media (width >= 760px) {
+  .course-panel {
+    margin-inline: auto;
+  }
+
+  .course-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .course-footer .course-button:last-child {
+    align-items: flex-end;
+    text-align: right;
   }
 }
 
-/* The way back to a stage makes the top bar three lines high on a phone. */
-@media (max-width: 480px) {
-  :root:has([data-return-link]:not([hidden])) {
-    --course-nav-reserve: 122px;
-  }
-}
-
-@media (min-width: 1120px) {
+@media (width >= 1120px) {
   /* A browser that cannot show a closed block keeps the button. */
   @supports selector(::details-content) {
-    .course-panel {
+    :root {
       --panel-column: clamp(196px, 17vw, 240px);
       --panel-side: max(var(--course-gutter), calc((100vw - var(--course-shell-max)) / 2));
-      width: auto;
+      --panel-reserve: calc(var(--panel-side) + var(--panel-column) + var(--course-space-6));
+    }
+
+    .course-panel {
+      max-width: none;
       margin: 0;
       border: 0;
       background: none;
@@ -137,7 +134,7 @@
       top: var(--course-nav-reserve);
       bottom: var(--course-space-4);
       width: var(--panel-column);
-      padding: 0 4px 0 0;
+      padding: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
     }
@@ -151,12 +148,11 @@
     }
 
     .course-panel ~ .course-shell {
-      padding-top: var(--course-nav-reserve);
-      padding-left: calc(clamp(196px, 17vw, 240px) + var(--course-space-6));
+      margin-left: var(--panel-reserve);
     }
 
     .course-panel:has(.page-toc) ~ .course-shell {
-      padding-right: calc(clamp(196px, 17vw, 240px) + var(--course-space-6));
+      margin-right: var(--panel-reserve);
     }
   }
 }

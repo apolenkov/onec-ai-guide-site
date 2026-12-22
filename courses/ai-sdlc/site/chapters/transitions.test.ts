@@ -127,13 +127,12 @@ test("a form and its sample name the chapter and the section they return to", as
 
 test("on a phone both links take the whole width", async () => {
   const css = await readFile(path.join(import.meta.dirname, "../styles/course-menu.css"), "utf8");
-  const narrow = css.slice(css.indexOf("@media (max-width: 700px)"));
-  assert.match(
-    narrow,
-    /\.course-footer \.course-button\s*\{[^}]*max-width: none;[^}]*flex-basis: 100%/u,
-  );
+  const wide = css.indexOf("@media (width >= 760px)");
+  assert.match(css.slice(0, wide), /\.course-footer\s*\{[^}]*display: grid;/u);
+  assert.doesNotMatch(css.slice(0, wide), /grid-template-columns/u);
+  assert.match(css.slice(wide), /\.course-footer\s*\{[^}]*grid-template-columns: repeat\(2,/u);
   assert.match(
     css,
-    /\.course-footer \.course-button > span\s*\{[^}]*color: var\(--course-muted\)/u,
+    /\.course-footer \.course-button-quiet > span\s*\{[^}]*color: var\(--course-muted\)/u,
   );
 });

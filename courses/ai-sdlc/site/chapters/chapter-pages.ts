@@ -361,7 +361,7 @@ function chapterContent(context: ChapterRender, part: Token[], index: number): C
   const tokens = labelTables(rewriteChapterLinks(part, { ...env, ...links }));
   if (teamGuide && index === 0) {
     return {
-      hero: `<div class="guide-intro">${render(context.introTokens)}</div>`,
+      hero: `<div class="team-intro">${render(context.introTokens)}</div>`,
       body: render(tokens),
       afterHero: context.guideNav,
     };
