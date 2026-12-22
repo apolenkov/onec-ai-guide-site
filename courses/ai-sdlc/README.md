@@ -32,6 +32,7 @@ courses/ai-sdlc/
 |   |   `-- business-cases.md               опыт бизнеса и пользователей
 |   |-- decision/
 |   |   |-- decision-process-cases-and-fix.md процесс, кейсы, фиксация решения
+|   |   |-- decision-self-check-and-result.md самопроверка, результат ученика
 |   |   `-- decision.md                     как выбрать решение и процесс
 |   |-- evidence/
 |   |   |-- evidence-mcp-and-enterprise-cases.md MCP, предприятия, выводы, источники

@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { buildPages } from "./build.ts";
 import { chapterOf, copiedFiles, templatePages } from "./build-config.ts";
 import type { Page } from "./chapters/chapter-pages.ts";
+import { readChapter } from "./chapters/chapter-source.ts";
 import { sectionOf, tableRows } from "./stages/stage-text.ts";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
@@ -183,7 +184,7 @@ async function assertResultLinks(stage: StageContent, text: string): Promise<voi
 
 for (const stage of stages) {
   test(`стадия ${stage.source}: пять частей, закрытая проверка себя и рабочий шаблон`, async () => {
-    const text = await fs.readFile(path.join(projectRoot, stage.source), "utf8");
+    const text = await readChapter(projectRoot, stage.source);
     assertFiveParts(stage, text);
     assertClosedCheck(stage, text);
     await assertResultLinks(stage, text);
