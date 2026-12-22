@@ -164,8 +164,10 @@ test("a new price only in the HTML fails", async () => {
   );
 });
 
+// The build may put a soft hyphen after any letter of a long word.
+const flexibleWord = (word: string): string => Array.from(word, escapePattern).join("\\u00ad?");
 const flexiblePhrase = (text: string): RegExp =>
-  new RegExp(text.split(" ").map(escapePattern).join("\\s+"), "u");
+  new RegExp(text.split(" ").map(flexibleWord).join("\\s+"), "u");
 
 const SUBSCRIPTION_CASES = [
   [

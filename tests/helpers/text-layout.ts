@@ -114,25 +114,12 @@ function textNodes(): Node[] {
   return nodes;
 }
 
-/** Whether the browser has the hyphenation rules of the page's language: Chromium on Linux comes without them. */
-function hyphenates(): boolean {
-  const probe = document.createElement("div");
-  probe.textContent = "договорилась";
-  probe.style.cssText =
-    "position: absolute; width: 5em; hyphens: auto; hyphenate-limit-chars: auto; overflow-wrap: normal";
-  document.body.append(probe);
-  const { height } = probe.getBoundingClientRect();
-  probe.style.hyphens = "manual";
-  const divided = height > probe.getBoundingClientRect().height;
-  probe.remove();
-  return divided;
-}
-
-/** A word on two lines. Without hyphenation a word breaks only if it is longer than half of the screen. */
-function isSplit(range: Range, limit: number): boolean {
-  const boxes = Array.from(range.getClientRects()).filter(({ width }) => width > 0);
-  const width = boxes.reduce((sum, box) => sum + box.width, 0);
-  return new Set(boxes.map(({ top }) => Math.round(top))).size > 1 && width < limit;
+/** The width a word may take: from the leftmost line of the text to the right edge of its block. */
+function lineWidth(element: Element, lines: readonly Line[]): number {
+  const block = ancestorsOf(element).find((item) => getComputedStyle(item).display !== "inline");
+  if (!block) return document.documentElement.clientWidth;
+  const edge = parseFloat(getComputedStyle(block).paddingRight);
+  return block.getBoundingClientRect().right - edge - Math.min(...lines.map(({ left }) => left));
 }
 
 /** Whether letters stand on both sides of a line end without a hyphen: the browser gives a hyphen its own box. */
@@ -150,17 +137,19 @@ function isBroken(node: Node, start: number, word: string): boolean {
   });
 }
 
-/** The words that break without a hyphen; addresses and code may break anywhere. */
-function brokenWords(node: Node, limit: number): string[] {
+/** The words that break without a hyphen. Addresses and code may break anywhere, and so may a word wider than a line if "long" allows it. */
+function brokenWords(node: Node, long: boolean): string[] {
   const parent = node.parentElement;
-  if (!parent || parent.matches("code *, pre *, code, pre") || linesOf(node).length < 2) return [];
+  const lines = linesOf(node);
+  if (!parent || parent.matches("code *, pre *, code, pre") || lines.length < 2) return [];
   const range = document.createRange();
-  return Array.from((node.nodeValue ?? "").matchAll(/[^\s\u00ad]+/gu))
+  return Array.from((node.nodeValue ?? "").matchAll(/\S+/gu))
     .filter(({ 0: word, index }) => {
+      if (/[/@_]|\w\.\w/u.test(word) || !isBroken(node, index, word)) return false;
       range.setStart(node, index);
       range.setEnd(node, index + word.length);
-      if (/[/@_]|\w\.\w/u.test(word) || !isSplit(range, limit)) return false;
-      return isBroken(node, index, word);
+      const boxes = Array.from(range.getClientRects());
+      return !long || boxes.reduce((sum, { width }) => sum + width, 0) <= lineWidth(parent, lines);
     })
     .map(([word]) => `split: ${word}`);
 }
@@ -226,11 +215,10 @@ function smallTargets(): string[] {
     .map((target) => `small: ${nameOf(target.textContent)}`);
 }
 
-/** The faults of the page as it stands at its top, as "kind: text". */
-function layoutFaults(): string[] {
+/** The faults of the page as it stands at its top, as "kind: text"; "long" lets a word wider than a line break. */
+function layoutFaults(long: boolean): string[] {
   const { scrollWidth, clientWidth } = document.documentElement;
   const nodes = textNodes();
-  const limit = hyphenates() ? Infinity : clientWidth / 2;
   const all = nodes.flatMap(linesOf).filter((line) => line.right - line.left > 1);
   const shown = all.map((line) => ({ ...line, ...shownPart(line) }));
   const lines = shown.filter((line) => line.right - line.left > 1 && line.bottom - line.top > 1);
@@ -240,7 +228,7 @@ function layoutFaults(): string[] {
     ...all
       .filter((line, index) => lines.includes(shown[index] ?? line) && isCut(line))
       .map(({ name }) => `cut: ${name}`),
-    ...nodes.flatMap((node) => brokenWords(node, limit)),
+    ...nodes.flatMap((node) => brokenWords(node, long)),
     ...overlaps(lines),
     ...barFaults(lines),
     ...smallTargets(),
@@ -258,8 +246,7 @@ const FUNCTIONS = [
   meet,
   linesOf,
   textNodes,
-  hyphenates,
-  isSplit,
+  lineWidth,
   isBroken,
   brokenWords,
   clippingBlocks,
@@ -280,5 +267,7 @@ export function enlarge(mode: TextMode, scale: number): string {
   return `enlargeText(${JSON.stringify(mode)}, ${String(scale)})`;
 }
 
-/** The expression that names the faults of the page. */
-export const FAULTS = "layoutFaults()";
+/** The expression that names the faults of the page; only the largest text may break a word that is wider than a line. */
+export function faults(scale: number): string {
+  return `layoutFaults(${String(scale >= 2)})`;
+}

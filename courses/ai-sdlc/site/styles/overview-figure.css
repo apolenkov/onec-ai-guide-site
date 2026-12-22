@@ -144,7 +144,6 @@
   position: relative;
   min-width: min-content;
   flex: 1 1 8em;
-  hyphenate-limit-chars: 7 3 3;
   overflow-wrap: break-word;
   padding-left: 17px;
   color: var(--course-green);

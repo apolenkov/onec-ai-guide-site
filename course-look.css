@@ -83,6 +83,8 @@ html {
 
 body {
   min-width: 320px;
+  /* The build marks where long words may be divided; only a narrow screen needs it. */
+  hyphens: none;
   margin: 0;
   background: var(--course-page-bg);
   color: var(--course-ink-strong);
@@ -497,27 +499,12 @@ body .lesson-content details + h4 {
   /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
   body {
     overflow-wrap: anywhere;
-    hyphenate-limit-chars: 12 4 4;
-    hyphens: auto;
-  }
-
-  :is(h1, h2, h3) {
-    hyphenate-limit-chars: 9 4 4;
-  }
-
-  /* The rest of a long word on the next line may need one more hyphen. */
-  h1 {
-    hyphenate-limit-chars: 7 3 3;
-  }
-
-  table,
-  pre,
-  code {
     hyphens: manual;
   }
 
   table {
     overflow-wrap: break-word;
+    hyphens: none;
   }
 
   /* The label and the name of the page run as one text, so a long word gets the whole line. */
@@ -647,13 +634,6 @@ body .lesson-content details + h4 {
 
   .course-back[aria-current="page"] {
     padding: 6px 8px;
-  }
-}
-
-@media (max-width: 340px) {
-  body,
-  :is(h1, h2, h3) {
-    hyphenate-limit-chars: 7 3 3;
   }
 }
 

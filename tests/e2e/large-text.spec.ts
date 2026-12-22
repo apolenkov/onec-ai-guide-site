@@ -2,7 +2,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { listFiles } from "../../scripts/lib/site.ts";
-import { enlarge, FAULTS, LAYOUT_SCRIPT, type TextMode } from "../helpers/text-layout.ts";
+import { enlarge, faults, LAYOUT_SCRIPT, type TextMode } from "../helpers/text-layout.ts";
 
 const HEIGHT = 780;
 const WIDTHS = [320, 360, 390, 412];
@@ -21,8 +21,8 @@ async function faultsOf(page: Page): Promise<string[]> {
     await page.setViewportSize({ width, height: HEIGHT });
     await page.evaluate(enlarge(mode, scale));
     const place = `${String(width)} px, ${mode} ${String(scale)}`;
-    const faults = await page.evaluate<string[]>(FAULTS);
-    faults.filter((fault) => !found.has(fault)).forEach((fault) => found.set(fault, place));
+    const names = await page.evaluate<string[]>(faults(scale));
+    names.filter((fault) => !found.has(fault)).forEach((fault) => found.set(fault, place));
   }
   return Array.from(found, ([fault, place]) => `${place}: ${fault}`);
 }

@@ -20,6 +20,7 @@
 }
 body {
   margin: 0;
+  hyphens: none;
 }
 p {
   text-wrap: pretty;
@@ -133,7 +134,7 @@ td {
   text-align: left;
   vertical-align: top;
   overflow-wrap: normal;
-  hyphens: manual;
+  hyphens: none;
 }
 th:first-child {
   width: 19%;
@@ -146,11 +147,7 @@ thead {
   /* A word wider than the screen breaks. The table scrolls sideways, so its words stay whole. */
   body {
     overflow-wrap: anywhere;
-    hyphenate-limit-chars: 12 4 4;
-    hyphens: auto;
-  }
-  .slide :is(h1, h2) {
-    hyphenate-limit-chars: 9 4 4;
+    hyphens: manual;
   }
   .slide h1 {
     font-size: 1.75rem;
@@ -191,12 +188,6 @@ thead {
   }
   th:first-child {
     width: 22%;
-  }
-}
-@media screen and (max-width: 340px) {
-  body,
-  .slide :is(h1, h2) {
-    hyphenate-limit-chars: 7 3 3;
   }
 }
 @page {
