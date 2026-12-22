@@ -28,6 +28,15 @@ Every chapter, template and sample SHALL show the course menu and the contents o
 - **WHEN** the window is 390 or 320 CSS pixels wide
 - **THEN** one button opens the menu and the contents, with the keyboard as well and without JavaScript, and the page does not scroll sideways.
 
+### Requirement: Any page is two links away
+
+Without JavaScript every page of the list SHALL be at most two links away from any page of the course, and a later part of a chapter at most three.
+
+#### Scenario: A reader needs a page of another group
+
+- **WHEN** the reader follows the link of another group in the menu
+- **THEN** the list on the home page opens at that group and links to the page.
+
 ### Requirement: Transitions that name their target
 
 A link to the next or the previous page SHALL show what the target belongs to (a menu group, or a chapter with the number of its part) and, set apart from it, the name of the target. A link from a template or a sample back to its exercise SHALL name the exercise or its chapter. A link SHALL NOT be named by a Markdown file, except a download.

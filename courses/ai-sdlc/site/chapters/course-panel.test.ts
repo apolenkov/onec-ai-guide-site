@@ -99,6 +99,29 @@ test("every link of the menu and the contents opens a page and a place that exis
   }
 });
 
+/** The pages a reader without JavaScript opens from each page; a hidden link waits for a script. */
+async function openLinks(): Promise<ReadonlyMap<string, readonly string[]>> {
+  const pages = await builtPages();
+  const targets = [...pages].map(([output, html]): [string, string[]] => {
+    const shown = linksIn(html).filter(({ tag }) => !/\shidden\b/u.test(tag));
+    return [output, shown.flatMap(({ href }) => targetOf(output, href)?.output ?? [])];
+  });
+  return new Map(targets);
+}
+
+test("two links lead from any page to any other, and a third to a later part of its chapter", async () => {
+  const links = await openLinks();
+  const follow = (outputs: ReadonlySet<string>): Set<string> =>
+    new Set([...outputs, ...[...outputs].flatMap((output) => links.get(output) ?? [])]);
+  const all = [...links.keys()];
+  for (const from of all) {
+    const two = follow(follow(new Set([from])));
+    const three = follow(two);
+    const far = all.filter((output) => !(output === chapterPage(output) ? two : three).has(output));
+    assert.deepEqual(far, [], from);
+  }
+});
+
 const headingsIn = (text: string) => contentsOf([addHeadingIds(markdown.parse(text, {}))]);
 
 test("a text with one section shows its subsections, a text without sections has no contents", () => {
