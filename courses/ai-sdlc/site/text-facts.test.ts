@@ -62,6 +62,17 @@ test("the note about 12 tasks gives both numbers, says which is an estimate and 
   for (const fact of facts) assert.ok(text.includes(fact), `${fact}: ${text}`);
 });
 
+test("variant A sends fragments of BSL only with a separate permission", async () => {
+  const pages = (await built).filter(({ output }) => output.startsWith("docs/decision"));
+  const blocks = pages
+    .flatMap(({ html }) => html.match(/<(tr|p|li)\b[\s\S]*?<\/\1>/gu) ?? [])
+    .map(textOf)
+    .filter((text) => /^А(?:\.| —).*BSL/u.test(text));
+  assert.equal(blocks.length, 2);
+  for (const text of blocks)
+    assert.match(text, /фрагменты BSL[^.;]* только при отдельном разрешении/iu);
+});
+
 test("the row about 1C:Naparnik in EDT has no remark about a server", async () => {
   const rows = (await source("docs/tools/tools.md")).split("\n");
   const row = rows.find((line) => line.startsWith("| Исследовать метаданные"));
