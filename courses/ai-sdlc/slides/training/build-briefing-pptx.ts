@@ -46,7 +46,8 @@ const TABLE_LAYOUT = {
 const TABLE_COLUMNS = { FIRST: 2.14, SECOND: 2.92, THIRD: 3.38, FOURTH: 3.49 };
 const TEXT_METRICS = {
   POINTS_PER_INCH: 72,
-  AVERAGE_GLYPH_EM: 0.5,
+  // Cyrillic letters of Arial are wider than half the font size.
+  AVERAGE_GLYPH_EM: 0.56,
   LINE_SPACING: 1.11,
   ESTIMATE_PADDING: 0.16,
 };
@@ -68,7 +69,8 @@ const BODY_LAYOUT = {
   START_OPENING: 3.03,
   START_LONG_TITLE: 1.83,
   START_NORMAL: 1.5,
-  LONG_TITLE_LENGTH: 62,
+  // About as many bold characters fit in one line of a title.
+  LONG_TITLE_LENGTH: 42,
 };
 
 type HtmlNode = ReturnType<typeof parseDocument>["children"][number];
