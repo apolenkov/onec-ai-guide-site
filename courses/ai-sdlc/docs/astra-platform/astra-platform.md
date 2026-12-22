@@ -1,4 +1,4 @@
-# Astra Developer Platform и разработка на 1С
+# Astra Developer Platform и 1С
 
 Astra Developer Platform (ADP) включена в прайс-лист 1С Дистрибьюции: изменения действуют с 23 ноября 2026 года, новость опубликована 25 ноября 2026 года. В перечне дистрибьютора есть шаблоны для Go, Java, Python, C#, TypeScript и React; шаблона для 1С нет. Производитель представил платформу 19 мая 2026 года. [1С Дистрибьюция, 25.11.2026](https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/), [Анонс выпуска, 19.05.2026](https://astra.ru/about/press-center/news/gruppa-astra-predstavlyaet-astra-dev-platform-edinuyu-platformu-razrabotki-dlya-doverennogo-po/).
 
