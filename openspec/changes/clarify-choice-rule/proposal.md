@@ -18,7 +18,7 @@ The teaching order requires a warning and posting without an answer. The deliver
 - The order of the sections in the decision and learning chapters.
 - A choice for the customer inside the order figure.
 - An interactive form of the option sheet.
-- The voiced text and the slide decks.
+- The voiced text and the slide decks, except the T1–T5 checks in the deck of the delivery standard.
 
 ## Capabilities
 
