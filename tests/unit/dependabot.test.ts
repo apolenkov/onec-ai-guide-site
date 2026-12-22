@@ -14,7 +14,7 @@ const PINNED: Readonly<Record<string, string>> = {
 
 const ENTRY_SEPARATOR = /^ {2}- /m;
 const ENTRY_PATTERN = /^\s*(?:- )?package-ecosystem:\s*["']?([^"'\s]+)["']?\s*$/m;
-const MONTHLY_PATTERN = /^\s+interval:\s*["']?monthly["']?\s*$/m;
+const WEEKLY_PATTERN = /^\s+interval:\s*["']?weekly["']?\s*$/m;
 const GROUPED_PATTERN = /^( +)groups:\n\1 +\S/m;
 
 function entryFor(config: string, ecosystem: string): string | undefined {
@@ -29,12 +29,12 @@ function entryProblems(config: string, ecosystem: string): string[] {
   const entry = entryFor(config, ecosystem);
   if (entry === undefined) return [`${ecosystem}: no entry`];
   const problems: string[] = [];
-  if (!MONTHLY_PATTERN.test(entry)) problems.push(`${ecosystem}: not monthly`);
+  if (!WEEKLY_PATTERN.test(entry)) problems.push(`${ecosystem}: not weekly`);
   if (!GROUPED_PATTERN.test(entry)) problems.push(`${ecosystem}: not grouped`);
   return problems;
 }
 
-/** What is wrong with the Dependabot file for the given ecosystems: missing, not monthly or not grouped. */
+/** What is wrong with the Dependabot file for the given ecosystems: missing, not weekly or not grouped. */
 function problems(config: string, ecosystems: readonly string[]): string[] {
   return ecosystems.flatMap((ecosystem) => entryProblems(config, ecosystem));
 }
@@ -54,7 +54,7 @@ async function pinnedEcosystems(): Promise<string[]> {
   return pinned;
 }
 
-test("Dependabot covers every pinned ecosystem, monthly and grouped", async () => {
+test("Dependabot covers every pinned ecosystem, weekly and grouped", async () => {
   const pinned = await pinnedEcosystems();
   assert.deepEqual(
     pinned,
@@ -77,11 +77,11 @@ test("a missing, daily or ungrouped ecosystem is reported", () => {
     '        patterns: ["*"]',
     "  - package-ecosystem: npm",
     "    schedule:",
-    "      interval: monthly",
+    "      interval: weekly",
     "",
   ].join("\n");
   assert.deepEqual(problems(config, ["github-actions", "npm", "pip"]), [
-    "github-actions: not monthly",
+    "github-actions: not weekly",
     "npm: not grouped",
     "pip: no entry",
   ]);
@@ -95,12 +95,12 @@ test("quotes and key order do not matter, an empty groups key does", () => {
     "      all:",
     '        patterns: ["*"]',
     "    schedule:",
-    "      interval: monthly",
+    "      interval: weekly",
     "  - directory: /",
     "    package-ecosystem: github-actions",
     "    groups:",
     "    schedule:",
-    "      interval: monthly",
+    "      interval: weekly",
     "",
   ].join("\n");
   assert.deepEqual(problems(config, ["npm", "github-actions"]), ["github-actions: not grouped"]);

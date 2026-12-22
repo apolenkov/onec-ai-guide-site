@@ -1,12 +1,12 @@
 # Actions are pinned to commits and npm packages to exact versions; this file proposes their updates,
-# one grouped pull request per ecosystem each month. OneScript, BSL Language Server and Node.js are
+# one grouped pull request per ecosystem each week. OneScript, BSL Language Server and Node.js are
 # pinned elsewhere and updated by hand (CONTRIBUTING.md).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 1
     groups:
       actions:
@@ -16,7 +16,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 1
     groups:
       npm:
