@@ -398,6 +398,8 @@ for (const { name, pattern, replacement } of DECK_CHANGES) {
     const difference = errors.find((error) => error.startsWith(`${DECK}: text differs`)) ?? "";
     assert.ok(difference.includes("not in the HTML: "), errors.join("\n"));
     assert.ok(difference.includes(replacement), errors.join("\n"));
+    const startsDifferently = difference.includes("does not start with ");
+    assert.equal(startsDifferently, name === "the heading of the deck", errors.join("\n"));
     assert.ok(errors.every((error) => error.startsWith(DECK)));
   });
 }
