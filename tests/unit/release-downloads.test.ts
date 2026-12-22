@@ -16,6 +16,7 @@ const DOWNLOADS = [...EDITIONS, ARCHIVED];
 const SOURCES = [
   "README.md",
   "404.html",
+  "courses/ai-sdlc/docs/reading-map.md",
   "courses/ai-sdlc/site/pages/overview.html",
   "courses/ai-sdlc/slides/training/briefing.html",
 ];
