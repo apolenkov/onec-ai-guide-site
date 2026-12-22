@@ -37,3 +37,17 @@ The documentation SHALL identify the scenario as posting from the form of a prev
 
 - **WHEN** the decision test passes
 - **THEN** the documentation still identifies real message display, form execution, writing, posting, rights and movements as requiring platform verification.
+
+### Requirement: OneScript and BSL Language Server are pinned and verified
+
+CI SHALL pin the OneScript and BSL Language Server releases to explicit versions and SHA-256 digests, and SHALL verify each downloaded archive or executable JAR against its digest before use. A checksum mismatch SHALL fail the job before the tool runs.
+
+#### Scenario: Pinned OneScript archive is verified
+
+- **WHEN** CI installs OneScript
+- **THEN** the downloaded archive is checked against the pinned SHA-256, and a mismatch fails the run before the test executes.
+
+#### Scenario: Pinned BSL Language Server JAR is verified
+
+- **WHEN** CI installs BSL Language Server
+- **THEN** the downloaded JAR is checked against the pinned SHA-256, and a mismatch fails the run before analysis.

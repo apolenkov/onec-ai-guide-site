@@ -99,3 +99,17 @@ The repository SHALL configure Dependabot version updates for GitHub Actions and
 
 - **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry is not monthly and grouped
 - **THEN** the unit tests fail and name the ecosystem.
+
+### Requirement: Workflow actions are pinned and tokens are read-only
+
+GitHub Actions referenced by the repository workflows SHALL be pinned to full commit SHAs with a version comment, and workflows SHALL request only the permissions they need with repository contents read-only; no workflow SHALL rely on a mutable action tag or a write-capable default token.
+
+#### Scenario: A workflow adds an unpinned action
+
+- **WHEN** a workflow references a GitHub Action by a mutable tag or branch instead of a full commit SHA
+- **THEN** the change is rejected until the action is pinned to a commit SHA.
+
+#### Scenario: A workflow requests unnecessary write access
+
+- **WHEN** a workflow requests write permission for repository contents that its checks do not need
+- **THEN** the permission is reduced to read-only.
