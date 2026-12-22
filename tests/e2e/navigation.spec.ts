@@ -67,6 +67,7 @@ test("chapter parts keep the stage the reader came from", async ({ page }) => {
       return link.href;
     }),
   );
+  expect(hrefs.length).toBeGreaterThan(0);
   for (const href of hrefs) {
     expect(new URL(href).searchParams.get("stage")).toBe("tests");
   }

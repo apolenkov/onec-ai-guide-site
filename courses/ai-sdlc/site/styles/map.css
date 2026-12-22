@@ -468,6 +468,12 @@
   padding-bottom: 16px;
 }
 
+/* The only link of the block: 24 px high with any system font. */
+.guide-library p a {
+  display: inline-block;
+  padding-block: 5px;
+}
+
 .guide-library ul {
   columns: 2;
   gap: 36px;

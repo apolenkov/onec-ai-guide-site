@@ -32,15 +32,17 @@ courses/ai-sdlc/
 |   |   `-- business-cases.md               опыт бизнеса и пользователей
 |   |-- decision/
 |   |   |-- decision-process-cases-and-fix.md процесс, кейсы, фиксация решения
+|   |   |-- decision-self-check-and-result.md самопроверка, результат ученика
 |   |   `-- decision.md                     как выбрать решение и процесс
 |   |-- evidence/
 |   |   |-- evidence-mcp-and-enterprise-cases.md MCP, предприятия, выводы, источники
 |   |   `-- evidence.md                     кейсы ИИ в 1С: разработка, замеры
 |   |-- learning/
 |   |   |-- learning-host-materials-and-results.md материалы ведущему, итог занятия
+|   |   |-- learning-self-check-and-result.md самопроверка, результат ученика
 |   |   `-- learning.md                     учебная дорожка
 |   |-- metrics/
-|   |   |-- metrics-reading-example-and-csv.md пример чтения и словарь CSV
+|   |   |-- metrics-reading-example-and-csv.md стоимость, пример чтения, словарь CSV
 |   |   `-- metrics.md                      метрики процесса и ИИ
 |   |-- operating-model/
 |   |   |-- operating-model-examples-and-rollback.md примеры, выпуск и откат

@@ -1,16 +1,27 @@
-// Restores the released PDF editions and checks their SHA-256 digests against the release manifest.
+#!/usr/bin/env node
+// Restores the released PDF and PowerPoint editions and checks their SHA-256 digests against the
+// release manifest. A file that is already here is not downloaded, so a branch passes with the
+// digests of a release that is not published yet.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { isRecord } from "./lib/json.ts";
 import { REPOSITORY_URL, ROOT } from "./lib/site.ts";
-import release from "./pdf-release.json" with { type: "json" };
+
+export interface DownloadRelease {
+  readonly tag: string;
+  readonly files: Readonly<Record<string, string>>;
+}
+
+export const RELEASE_PATH = "scripts/pdf-release.json";
 
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 const UTF8 = "utf8";
-const PDF_PATH = /^(docs|downloads|training)\/[a-z-]+\.pdf$/;
+const DOWNLOAD_PATH = /^(docs|downloads|training)\/[a-z-]+\.(pdf|pptx)$/;
+const FALLBACK_PAGE = "404.html";
 // The pages that must link every PDF; the course map (index.html) lists the files, the archived map is not on it.
-const INDEX_PAGES = ["README.md", "404.html"];
+const INDEX_PAGES = ["README.md", FALLBACK_PAGE];
 const MAP_PAGE = "index.html";
 const ARCHIVED = "downloads/";
 
@@ -21,26 +32,43 @@ function readErrorCode(error: unknown): string | undefined {
   return undefined;
 }
 
-async function localBytes(target: string): Promise<Buffer | null> {
+export async function localBytes(target: string): Promise<Buffer | null> {
   return readFile(target).catch((error: unknown) => {
     if (readErrorCode(error) !== "ENOENT") throw error;
     return null;
   });
 }
 
-function digest(bytes: Buffer): string {
+export function digest(bytes: Buffer): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+/** The address of the release files, up to the file name. */
+export function releaseUrl(tag: string): string {
+  return `${REPOSITORY_URL}releases/download/${tag}/`;
+}
+
+export async function readRelease(root: string): Promise<DownloadRelease> {
+  const value: unknown = JSON.parse(await readFile(path.join(root, RELEASE_PATH), UTF8));
+  if (!isRecord(value) || typeof value.tag !== "string" || !isRecord(value.files)) {
+    throw new Error(`${RELEASE_PATH} must contain a tag and files`);
+  }
+  const files: Record<string, string> = {};
+  for (const [file, sha256] of Object.entries(value.files)) files[file] = String(sha256);
+  return { tag: value.tag, files };
+}
+
 function expectedPages(file: string): readonly string[] {
+  // The pages offer the PDFs; the PowerPoint copy is reached from the fallback of its old address.
+  if (file.endsWith(".pptx")) return [FALLBACK_PAGE];
   const training = file.startsWith("training/") ? ["training/briefing.html"] : [];
   const map = file.startsWith(ARCHIVED) ? [] : [MAP_PAGE];
   return [...INDEX_PAGES, ...map, ...training];
 }
 
-async function checkLinksInPages(url: string, file: string): Promise<void> {
+async function checkLinksInPages(root: string, url: string, file: string): Promise<void> {
   for (const page of expectedPages(file)) {
-    const source = await readFile(path.join(ROOT, page), UTF8);
+    const source = await readFile(path.join(root, page), UTF8);
     if (!source.includes(url)) throw new Error(`${page}: missing ${url}`);
   }
 }
@@ -51,23 +79,26 @@ async function fetchBytes(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
-async function restoreFile(file: string, expected: string, base: string): Promise<void> {
-  if (!PDF_PATH.test(file)) throw new Error(`Unexpected PDF path: ${file}`);
-  const target = path.join(ROOT, file);
-  const url = base + path.basename(file);
+async function restoreFile(root: string, release: DownloadRelease, file: string): Promise<void> {
+  if (!DOWNLOAD_PATH.test(file)) throw new Error(`Unexpected download path: ${file}`);
+  const target = path.join(root, file);
+  const url = releaseUrl(release.tag) + path.basename(file);
   const local = await localBytes(target);
   const bytes = local ?? (await fetchBytes(url));
-  if (digest(bytes) !== expected) {
-    throw new Error(`${file}: SHA-256 differs from the PDF release manifest`);
+  if (digest(bytes) !== release.files[file]) {
+    throw new Error(`${file}: SHA-256 differs from ${RELEASE_PATH}`);
   }
   if (local === null) {
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, bytes, { flag: "wx" });
   }
-  await checkLinksInPages(url, file);
+  await checkLinksInPages(root, url, file);
 }
 
-const base = `${REPOSITORY_URL}releases/download/${release.tag}/`;
-for (const [file, expected] of Object.entries(release.files)) {
-  await restoreFile(file, expected, base);
+/** Checks every file of the release manifest under root and downloads the missing ones. */
+export async function restoreRelease(root = ROOT): Promise<void> {
+  const release = await readRelease(root);
+  for (const file of Object.keys(release.files)) await restoreFile(root, release, file);
 }
+
+if (import.meta.main) await restoreRelease();

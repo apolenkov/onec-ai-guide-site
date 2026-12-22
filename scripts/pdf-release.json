@@ -1,9 +1,10 @@
 {
-  "tag": "guide-pdf-20261219",
+  "tag": "guide-pdf-20261222",
   "files": {
-    "docs/decision.pdf": "4c3d345f1147e517580bb1181a389e6820a9e01e4c58b45520fd028b27ff66ee",
-    "docs/operating-model.pdf": "31e3d413fa6c123c8c9e8c1f9ae0ad24dd2aa7ed1d266198cd762b36a5861013",
+    "docs/decision.pdf": "c3d272754f3775d0561ada8ee4134dac5d5aa79afbf29d9fbf5c4bc9093de7ee",
+    "docs/operating-model.pdf": "dd2f32f2271ef98d06479c89e5b559055df9c1a30abd12e17137319d8f386765",
     "training/briefing.pdf": "db4c071146c5753ebc81fc9bf557ce9a8ee71dee85caec43b0ec30ef6a211cc1",
+    "training/briefing.pptx": "a44caa13edb24d650940fe2d24879f6a3b06758966740fe21572dca353ffc338",
     "downloads/knowledge-map.pdf": "347e8ca20ebc9c979ddaea567c2ee244ef7a10bada419ea92c4a37dadd383a7e"
   }
 }

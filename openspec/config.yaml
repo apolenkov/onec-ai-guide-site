@@ -1,10 +1,15 @@
 schema: spec-driven
 
 context: |
-  Static Russian-language site published by GitHub Pages from the root of main.
-  No build step: HTML, CSS and plain browser scripts are served as committed.
-  PDF, DOCX and PPTX downloads are committed release artifacts and must match the HTML they summarise.
-  Published URLs and fragments are a public contract: keep old anchors working.
+  Static Russian-language site published by GitHub Pages from the root of main, as committed: Pages builds nothing.
+  The pages are built before the commit: `npm run build:site` turns the sources in courses/ai-sdlc into the HTML, CSS
+  and browser scripts of the root, and `npm run check:site` fails when the root differs from the build.
+  Edit the sources, not the built pages. 404.html is the only page kept by hand.
+  PDF downloads and the PowerPoint copy of the briefing are GitHub release assets made from the site sources: the PDFs
+  are printed from the HTML, the PowerPoint file is built from the briefing source. They must match the HTML and are not
+  in Git. CONTRIBUTING.md has the release order.
+  Published URLs and fragments are a public contract: scripts/published-addresses.json records them, and tests open
+  every recorded address. An address may join the list but never leaves it.
   Examples use synthetic data only; no customer, employer or personal data.
 
 rules:
