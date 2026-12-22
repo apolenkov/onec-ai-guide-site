@@ -12,7 +12,7 @@ import path from "node:path";
 import type { Browser, Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 
-import { LINE_MARKS, PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.ts";
+import { PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.ts";
 
 interface GuideHeading {
   readonly content: string;
@@ -80,15 +80,14 @@ async function rewriteMainLinks(page: Page, html: string): Promise<void> {
   }, new URL(html, SITE_URL).href);
 }
 
-/** The marks for the ends of lines are for a phone: in a PDF they would split the words that a reader copies. */
+/** In a PDF the marks for the ends of lines split the words that a reader copies, so whole terms are kept by style. */
 async function removeLineMarks(page: Page): Promise<void> {
-  await page.locator("body").evaluate((body, marks) => {
-    const texts = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-    while (texts.nextNode()) {
-      const { currentNode } = texts;
-      currentNode.nodeValue = (currentNode.nodeValue ?? "").replace(new RegExp(marks, "gu"), "");
-    }
-  }, LINE_MARKS.source);
+  await page.locator("body").evaluate((body) => {
+    const html = body.innerHTML
+      .replace(/\u00ad/gu, "")
+      .replace(/([\p{L}-]+)\u2060(\p{L}+)/gu, '<span style="white-space: nowrap">$1$2</span>');
+    body.replaceChildren(body.ownerDocument.createRange().createContextualFragment(html));
+  });
 }
 
 /** The page sets its own size with @page; the edition is printed with backgrounds, as on screen. */
