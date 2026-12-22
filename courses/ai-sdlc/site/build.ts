@@ -41,7 +41,6 @@ async function readLandingSources(root: string): Promise<LandingSources> {
   return {
     overview: await read("overview.html"),
     overviewFigure: await read("overview-figure.html"),
-    overviewWork: await read("overview-work.html"),
     atlas: await read("atlas.html"),
     practice: await read("practice.html"),
     lessonExample: await read("lesson-example.html"),

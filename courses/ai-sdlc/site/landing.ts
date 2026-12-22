@@ -13,12 +13,12 @@ import {
   sectionEntryId,
 } from "./course-pages.ts";
 import { escapeHtml } from "./html-text.ts";
+import { routesHtml } from "./routes.ts";
 
 /** The texts the three pages are made of. */
 export interface LandingSources {
   overview: string;
   overviewFigure: string;
-  overviewWork: string;
   atlas: string;
   practice: string;
   lessonExample: string;
@@ -39,10 +39,16 @@ function groupTitle(section: CourseSection): string {
     : `<span id="${former}"><span id="${former}-title">${title}</span></span>`;
 }
 
+/** Published ids of a former block of the home page: its links open the page that has its text now. */
+const formerBlocks: ReadonlyMap<string, string> = new Map([["docs/tools.html", "tools"]]);
+
 function entryHtml(entry: CourseEntry): string {
   if (isSection(entry)) return `<li>${sectionHtml(entry, "h4")}</li>`;
   const { output, title, note } = entry;
-  return `<li><a id="${pageEntryId(output)}" href="${output}">${escapeHtml(title)}</a><span>${escapeHtml(note)}</span></li>`;
+  const former = formerBlocks.get(output);
+  const [item, line] =
+    former === undefined ? ["", ""] : [` id="${former}"`, ` id="${former}-title"`];
+  return `<li${item}><a id="${pageEntryId(output)}" href="${output}">${escapeHtml(title)}</a><span${line}>${escapeHtml(note)}</span></li>`;
 }
 
 function sectionHtml(section: CourseSection, heading: "h3" | "h4"): string {
@@ -129,7 +135,7 @@ function composeOverview(sources: LandingSources): string {
     prefix: "overview",
     parts: [
       ["figure", sources.overviewFigure],
-      ["work", sources.overviewWork],
+      ["routes", routesHtml()],
       ["chapters", libraryHtml()],
     ],
   });

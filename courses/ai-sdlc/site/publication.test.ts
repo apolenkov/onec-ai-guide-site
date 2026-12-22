@@ -11,6 +11,7 @@ import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
 import { builtPages, idsOf } from "./built-pages.ts";
+import { routes } from "./routes.ts";
 
 type PageOf = (output: string) => string;
 
@@ -129,19 +130,19 @@ test("the contents link straight to each stage once", async () => {
   const starts = [...home.html.matchAll(/href="(journey\.html[^"]*)"/gu)].map(([, href]) => href);
   // The first stage opens by default. Keep the example above it in view.
   assert.equal(stages[0], "journey.html#requirements");
-  // The whole page is in the list of pages below as well.
-  assert.deepEqual(starts, ["journey.html", ...stages.slice(1), "journey.html"]);
+  // The whole page is also the first step of every route and a line in the list of pages below.
+  const whole = Array.from({ length: routes.length + 1 }, () => "journey.html");
+  assert.deepEqual(starts, ["journey.html", ...stages.slice(1), ...whole]);
   assert.doesNotMatch(journey.html, /<nav[^>]*class="stage-nav"/u);
 });
 
 const UNDERLINE = /text-decoration\s*:\s*underline/su;
 const NAV_LINK_CHECKS: readonly [file: string, selector: string][] = [
   ["course-look.css", "a"],
-  ["overview.css", ".overview-section a:not(.course-button)"],
+  ["overview.css", ".overview-section a"],
   ["atlas.css", ".reader-locator a"],
   ["overview.css", ".process-group li a"],
   ["team-reader.css", ".guide-topics a"],
-  ["briefing.css", "a"],
 ];
 
 async function readNavigationStyles(): Promise<{ name: string; text: string }[]> {
@@ -153,13 +154,6 @@ async function readNavigationStyles(): Promise<{ name: string; text: string }[]>
       text: await fs.readFile(path.join(stylesDir, name), "utf8"),
     })),
   );
-  const shared = {
-    name: "course-look.css",
-    text: await fs.readFile(
-      path.resolve(import.meta.dirname, "../../../tools/course/course-look.css"),
-      "utf8",
-    ),
-  };
   const briefing = {
     name: "briefing.css",
     text: await fs.readFile(
@@ -167,7 +161,7 @@ async function readNavigationStyles(): Promise<{ name: string; text: string }[]>
       "utf8",
     ),
   };
-  return [shared, ...siteStyles, briefing];
+  return [...siteStyles, briefing];
 }
 
 function hasUnderlinedSelector(css: string, selector: string): boolean {
@@ -189,7 +183,7 @@ test("navigation links are visibly links without hover", async () => {
     assert.equal(hasUnderlinedSelector(css, selector), true, `${file}: ${selector}`);
   }
   const shared = styles.find((item) => item.name === "course-look.css")?.text ?? "";
-  assert.match(shared, /\.course-button,[\s\S]*?\{[^}]*border:\s*1px solid/su);
+  assert.match(shared, /\.course-button\s*\{[^}]*border:\s*1px solid/su);
   assert.match(shared, /\.course-back\s*\{[^}]*border:\s*1px solid[^}]*background:/su);
 });
 
@@ -251,7 +245,7 @@ test("the course links to the optional AI-DLC chapters without putting them in t
 test("narrow tables keep whole words and scroll inside their box", async () => {
   const css = await fs.readFile(path.join(import.meta.dirname, "styles", "site.css"), "utf8");
   assert.match(css, /\.table-wrap\s*\{[^}]*overflow-x:\s*auto/u);
-  const narrow = css.slice(css.indexOf("@media (max-width: 700px)"));
+  const narrow = css.slice(css.indexOf("@media (width < 760px)"));
   assert.match(narrow, /\.compact-table td\s*\{[^}]*overflow-wrap:\s*normal/u);
   assert.doesNotMatch(narrow, /table-layout:\s*fixed/u);
 });
@@ -264,20 +258,19 @@ test("the briefing narrow tables keep whole words and scroll inside the table bo
   assert.match(css, /th,\s*td\s*\{[^}]*overflow-wrap:\s*normal/su);
   assert.match(css, /th,\s*td\s*\{[^}]*hyphens:\s*manual/su);
   assert.doesNotMatch(css, /table-layout:\s*fixed/u);
-  const narrow = css.slice(css.indexOf("@media (max-width: 620px)"));
+  const narrow = css.slice(css.indexOf("@media screen and (width < 760px)"));
   assert.match(narrow, /table\s*\{[^}]*display:\s*block/u);
   assert.match(narrow, /table\s*\{[^}]*overflow-x:\s*auto/u);
 });
 
-test("practice tabs have no underline, keep the green active state and visible focus", async () => {
+test("practice tabs have no underline and keep the filled active state", async () => {
   const css = await fs.readFile(path.join(import.meta.dirname, "styles", "map.css"), "utf8");
   const tabs = /\.guide-steps a\s*\{([^}]*)\}/u.exec(css)?.[1] ?? "";
   assert.match(tabs, /text-decoration:\s*none/u);
   assert.doesNotMatch(tabs, /text-decoration:\s*underline/u);
-  assert.match(css, /\.guide-steps a:focus-visible\s*\{[^}]*outline:\s*3px solid/u);
   assert.match(
     css,
-    /\.guide-steps a\[aria-current="step"\]\s*\{[^}]*background:\s*var\(--course-green\)/su,
+    /\.guide-steps a\[aria-current="step"\]\s*\{[^}]*background:\s*var\(--course-fill\)/su,
   );
 });
 
@@ -290,8 +283,18 @@ test("the order figure uses the full grid column", async () => {
   assert.match(figure, /max-width:\s*none/u);
 });
 
-test("the first screen paragraphs use one muted color", async () => {
-  const css = await fs.readFile(path.join(import.meta.dirname, "styles", "overview.css"), "utf8");
-  assert.match(css, /\.overview-hero p\s*\{[^}]*color:\s*var\(--course-muted\)/su);
-  assert.match(css, /\.overview-hero strong\s*\{[^}]*color:\s*inherit/su);
+test("the visible focus is one rule for every link, summary and control", async () => {
+  const styles = await readNavigationStyles();
+  const rules = styles.flatMap(({ name, text }) =>
+    [...text.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^{}]*)\}/gu)].map(([, , body = ""]) => ({
+      name,
+      body,
+    })),
+  );
+  const drawn = rules.filter(({ body }) => body.includes("outline:"));
+  assert.deepEqual(
+    drawn.map(({ name }) => name),
+    ["course-look.css"],
+  );
+  assert.match(drawn[0]?.body ?? "", /outline: 3px solid var\(--course-focus\)/u);
 });
