@@ -26,6 +26,15 @@ test("every recorded address still has its page, its id or its PDF", async () =>
   assert.deepEqual(lostAddresses(recorded, current), []);
 });
 
+test("every address of the current pages and releases is recorded", async () => {
+  const current = await currentAddresses(ROOT, Object.keys(release.files));
+  assert.deepEqual(
+    mergedAddresses(recorded, current),
+    recorded,
+    "the site has addresses outside the list: run npm run record:addresses",
+  );
+});
+
 test("the recorded list holds at least the addresses of the first snapshot, 22 December 2026", () => {
   const pages = Object.values(recorded.pages);
   assert.ok(pages.length >= 51, "pages");

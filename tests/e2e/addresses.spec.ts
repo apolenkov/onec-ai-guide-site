@@ -118,6 +118,18 @@ async function expectContext(page: Page, origin: Origin): Promise<void> {
   }
 }
 
+/** "Back" and "Next" of a chapter carry the context too; a link to the course map does not need it. */
+async function expectFooterContext(page: Page, origin: Origin): Promise<void> {
+  const hrefs = await page
+    .locator("nav.course-footer a[href]")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+  const chapterLinks = hrefs
+    .map((href) => new URL(href, page.url()))
+    .filter(({ pathname }) => /\/(?:docs|templates)\//u.test(pathname));
+  expect(chapterLinks.length, "footer links to chapters").toBeGreaterThan(0);
+  for (const { href, search } of chapterLinks) expect(search, href).toBe(`?${origin.context}`);
+}
+
 /** Opens the address after a blank page: like a bookmark, not as a jump on the page. */
 async function openBookmark(page: Page, file: string, id: string): Promise<void> {
   await page.goto("about:blank");
@@ -183,6 +195,15 @@ for (const file of chapters) {
       await expect(page.locator("[data-return-link]")).toHaveText(
         isExercise ? [] : [origin.back.label],
       );
+    }
+  });
+}
+
+for (const file of chapters.filter((one) => one.startsWith("docs/"))) {
+  test(`${file} carries the stage and the practice step to its neighbours`, async ({ page }) => {
+    for (const context of ["stage=code", "from=choice"]) {
+      await page.goto(`${SITE_PATH}${file}?${context}`);
+      await expectFooterContext(page, originOf(context));
     }
   });
 }

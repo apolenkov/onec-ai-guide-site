@@ -7,8 +7,8 @@
 
 ## 2. Texts that contradict each other
 
-- [ ] 2.1 One rule for choosing a solution and one order rule in every text. Check: `courses/ai-sdlc/site/stages-content.test.ts`.
-- [ ] 2.2 One order of releasing the PDF and PowerPoint editions. Check: `npm run check:downloads`.
+- [ ] 2.1 One rule for choosing a solution and one order rule in every text, in the change `clarify-choice-rule`. Check: `courses/ai-sdlc/site/stages/choice-rule.test.ts`.
+- [ ] 2.2 One order of releasing the PDF and PowerPoint editions, in the archived change `2026-12-22-check-release-downloads`. Check: `npm run check:downloads`.
 
 ## 3. Shared look and navigation
 
@@ -19,6 +19,6 @@
 
 ## 4. Chapters
 
-- [ ] 4.1 Goal, exercise and self-check in every lesson. Check: `courses/ai-sdlc/site/stages-content.test.ts`.
+- [ ] 4.1 Goal, exercise and self-check in every lesson. Check: `courses/ai-sdlc/site/stages-content.test.ts`, `courses/ai-sdlc/site/stages/template-samples.test.ts`.
 - [ ] 4.2 Whole chapters; the continuation addresses lead to the new places. Check: `tests/e2e/addresses.spec.ts`.
 - [ ] 4.3 Diagrams, charts, 1C code and dated facts. Check: `npm run check:downloads`, `npm run check:links`.

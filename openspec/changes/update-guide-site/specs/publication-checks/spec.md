@@ -4,6 +4,11 @@
 
 The repository SHALL record the published addresses in `scripts/published-addresses.json`: every page with its ids, the links with a reading context (`stage`, `from` or `part`) and the old PDF paths. The recording command SHALL only add addresses.
 
+#### Scenario: A page gets a new address
+
+- **WHEN** a page, an id, a link with a reading context or a release file is not in the list
+- **THEN** the unit tests fail and name the recording command.
+
 #### Scenario: An edit moves a section to another page
 
 - **WHEN** a recorded id is no longer on its page

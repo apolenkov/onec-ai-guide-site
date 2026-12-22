@@ -11,7 +11,7 @@ npm run build:site   # sources → root pages
 npm run serve        # http://127.0.0.1:4173/
 ```
 
-- **Keep URLs and ids stable.** Readers bookmark chapters and fragments. When a fragment moves to another page, keep the old id on a hidden `<span id="old" data-bookmark="page.html#new">` inside the link to the new place. Without JavaScript the old address still scrolls to that link. `scripts/published-addresses.json` lists every published page, id, link with a reading context (`?stage`, `?from`, `?part`) and old PDF path, and the tests open each of them. After adding a page or an id, run `npm run record:addresses`: it only adds addresses, and stops when a recorded one is gone. Do not edit the list by hand.
+- **Keep URLs and ids stable.** Readers bookmark chapters and fragments. When a fragment moves to another page, keep the old id on a hidden `<span id="old" data-bookmark="page.html#new">` inside the link to the new place. Without JavaScript the old address still scrolls to that link. `scripts/published-addresses.json` lists every published page, id, link with a reading context (`?stage`, `?from`, `?part`) and old PDF path, and the tests open each of them. After adding a page, an id, a link with a reading context or a release file, run `npm run record:addresses`: it only adds addresses, and stops when a recorded one is gone. The unit tests fail until the new address is in the list. Do not edit the list by hand.
 - **Long chapters are split into parts.** `docs/tools.html` and `tools-02.html` are one chapter. Links between parts carry `data-stage-link`, so `chapter-return.js` keeps the reader's way back to the map stage or landing-page section they came from.
 - **Scrollable tables** use `<div class="table-wrap" role="region" aria-labelledby="…" tabindex="0">` so keyboard users can scroll them.
 
@@ -49,17 +49,18 @@ A branch that changes printed text prepares its own files. It does not publish a
    cp .cache/build/standalone/courses/ai-sdlc/slides/training/briefing.pptx training/briefing.pptx
    ```
 
-4. Look at every page of the remade files: the heading at the top, tables, page breaks, nothing cut off.
+4. Look at every page of the remade files: the heading at the top, tables, page breaks, nothing cut off. Open the PPTX in PowerPoint or LibreOffice and look at every slide: no check sees text that runs off a slide.
 5. Compare the text: `node scripts/check-downloads.ts`. Use this form here: `npm run check:downloads` restores first and stops on the new digests.
-6. Record the digests and move the links to a new tag, `guide-pdf-YYYYMMDD` (add `-2` if that day has a release already). Then carry the links to the built pages.
+6. Record the digests and move the links to a new tag, `guide-pdf-YYYYMMDD` (add `-2` if that day has a release already). Then carry the links to the built pages and record new addresses.
 
    ```sh
    node scripts/prepare-release.ts guide-pdf-20261231
    npm run build:site
+   npm run record:addresses   # after prepare-release.ts, which adds a new file to the release
    ```
 
-7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files, so its download checks stay red until the release is published.
-8. Commit the sources, the built pages, `README.md` and `404.html` (step 6 moves their links too), `scripts/pdf-release.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
+7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files. Until the release is published, its job `Lint, unit tests, links and downloads` stops at `restore:pdf`, near the start of `npm test`: type check, lint, formatting, unit tests, `check:site`, `check:links` and the download checks do not run there. Only your local run covers them, so hand its result over with the commit.
+8. Commit the sources, the built pages, `README.md` and `404.html` (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
 
 ### Publish a release
 

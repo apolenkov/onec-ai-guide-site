@@ -6,11 +6,11 @@ Fixing this changes the layout, the navigation and later the chapter pages. The 
 
 ## What Changes
 
-First, in this order, without changing the pages:
+First, in this order, before the pages change:
 
 - The addresses published by 22 December 2026 are recorded: every page, every id, the links with `?stage`, `?from` and `?part`, and the old PDF paths. Tests open each of them with JavaScript and without it.
 - The local server answers like GitHub Pages: the project path, the site's own 404 page, no PDFs next to the pages.
-- axe-core checks every page in the Playwright suite. The violations the site already has are listed by name with their reasons.
+- axe-core checks every page in the Playwright suite. The 404 page gets enough space between its links, and the one violation left is listed by name with its reason.
 - Lighthouse measures a page with one command.
 
 Then the site itself. Each step adds its own requirements to this change and updates the tests below together with the behaviour:
@@ -43,25 +43,24 @@ None.
 
 Requirements that the update touches:
 
-| Specification          | Requirement                                                     | Why                                                          |
-| ---------------------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
-| `guide-publication`    | Readable publication and consistent downloads                   | First-screen routes, addresses, tables, printed editions     |
-| `guide-publication`    | Actionable practice and measurement                             | Practice page and exercises                                  |
-| `guide-publication`    | Current evidence and access comparison                          | Comparison tables and charts                                 |
-| `publication-checks`   | Every change is checked before publication                      | New browser checks                                           |
-| `publication-checks`   | The current PDFs can be reprinted                               | Merged chapters and page contents                            |
-| `publication-checks`   | The order example behaves as the guide describes                | Question first, answer after it                              |
-| `publication-checks`   | Published routes keep working                                   | Addresses, return links, 320 px                              |
-| `publication` (course) | Topic map and orientation                                       | Menu, routes, page types                                     |
-| `publication` (course) | Interactive learning from example to project                    | Practice page, reading without JavaScript                    |
-| `publication` (course) | Research by lifecycle stage                                     | Seven stages stay                                            |
-| `publication` (course) | Continuous reading route                                        | Stage page and transitions                                   |
-| `publication` (course) | Decision-making landing page                                    | Landing page                                                 |
-| `publication` (course) | Orientation for a reader following a shared team guide          | A topic link opens without JavaScript                        |
-| `publication` (course) | Research conclusion on the first screen                         | Landing page                                                 |
-| `publication` (course) | Plain-language briefing                                         | Briefing in the shared style                                 |
-| `publication` (course) | Chapters split under the file size limit keep their publication | Merged chapters                                              |
-| `publication` (course) | Reproducible guide revision                                     | It still describes confirmation and cancellation in check T2 |
+| Specification          | Requirement                                                     | Why                                                      |
+| ---------------------- | --------------------------------------------------------------- | -------------------------------------------------------- |
+| `guide-publication`    | Readable publication and consistent downloads                   | First-screen routes, addresses, tables, printed editions |
+| `guide-publication`    | Actionable practice and measurement                             | Practice page and exercises                              |
+| `guide-publication`    | Current evidence and access comparison                          | Comparison tables and charts                             |
+| `publication-checks`   | Every change is checked before publication                      | New browser checks                                       |
+| `publication-checks`   | The current PDFs can be reprinted                               | Merged chapters and page contents                        |
+| `publication-checks`   | The order example behaves as the guide describes                | Question first, answer after it                          |
+| `publication-checks`   | Published routes keep working                                   | Addresses, return links, 320 px                          |
+| `publication` (course) | Topic map and orientation                                       | Menu, routes, page types                                 |
+| `publication` (course) | Interactive learning from example to project                    | Practice page, reading without JavaScript                |
+| `publication` (course) | Research by lifecycle stage                                     | Seven stages stay                                        |
+| `publication` (course) | Continuous reading route                                        | Stage page and transitions                               |
+| `publication` (course) | Decision-making landing page                                    | Landing page                                             |
+| `publication` (course) | Orientation for a reader following a shared team guide          | A topic link opens without JavaScript                    |
+| `publication` (course) | Research conclusion on the first screen                         | Landing page                                             |
+| `publication` (course) | Plain-language briefing                                         | Briefing in the shared style                             |
+| `publication` (course) | Chapters split under the file size limit keep their publication | Merged chapters                                          |
 
 The specification `publication` of the course is in `courses/ai-sdlc/task/openspec/specs/`.
 
@@ -73,11 +72,14 @@ Tests that fix the current markup or behaviour and change together with it:
 | `courses/ai-sdlc/site/chapters/chapter-pages.test.ts`        | Splitting, part names, badges, neighbours, page size limit                                     |
 | `courses/ai-sdlc/site/chapters/chapter-links.test.ts`        | Ids made from headings and links to sections                                                   |
 | `courses/ai-sdlc/site/landing.test.ts`                       | Library lists, page parts, page size limit                                                     |
-| `courses/ai-sdlc/site/stages-content.test.ts`                | Exercise sections, choice rules, template pages                                                |
+| `courses/ai-sdlc/site/stages-content.test.ts`                | Exercise sections, template pages                                                              |
+| `courses/ai-sdlc/site/stages/choice-rule.test.ts`            | Rule and matrix of the option choice                                                           |
+| `courses/ai-sdlc/site/stages/template-samples.test.ts`       | Filled samples of the templates                                                                |
 | `courses/ai-sdlc/site/browser/*.test.ts`                     | Stage map, practice steps, return links, order example                                         |
 | `courses/onec-learning/slides/build.test.ts`                 | The look shared with the second course                                                         |
 | `tests/unit/site.test.ts`                                    | Navigation left out of the printed editions                                                    |
 | `tests/unit/check-downloads.test.ts`                         | Text of the printed editions                                                                   |
+| `tests/unit/release-downloads.test.ts`                       | Preparing and restoring a release                                                              |
 | `tests/unit/addresses.test.ts`                               | Recorded addresses                                                                             |
 | `tests/unit/serve.test.ts`                                   | The local server answers like GitHub Pages                                                     |
 | `tests/e2e/layout.spec.ts`                                   | First screen of the landing page, 320 px, tables                                               |
