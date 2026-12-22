@@ -2,14 +2,14 @@
 
 - [x] 1.1 Record the published addresses and refuse to lose one. Check: `tests/unit/addresses.test.ts`.
 - [x] 1.2 Answer like GitHub Pages in the local server: project path, 404 page, no release assets. Check: `tests/unit/serve.test.ts`.
-- [ ] 1.3 Open every recorded address with and without JavaScript, and every page from the disk. Check: `tests/e2e/addresses.spec.ts`, `tests/e2e/pdf.spec.ts`, `tests/e2e/disk.spec.ts`.
-- [ ] 1.4 Run axe-core on every page. Check: `npm run test:a11y`.
+- [x] 1.3 Open every recorded address with and without JavaScript, and every page from the disk. Check: `tests/e2e/addresses.spec.ts`, `tests/e2e/pdf.spec.ts`, `tests/e2e/disk.spec.ts`.
+- [x] 1.4 Run axe-core on every page. Check: `npm run test:a11y`.
 
 ## 2. Texts that contradict each other
 
-- [ ] 2.1 One rule for choosing a solution and one order rule in every text, in the change `clarify-choice-rule`. Check: `courses/ai-sdlc/site/stages/choice-rule.test.ts`.
-- [ ] 2.2 One order of releasing the PDF and PowerPoint editions, in the archived change `2026-12-22-check-release-downloads`. Check: `npm run check:downloads`.
-- [ ] 2.3 Statements that match their source, check lists without raw brackets and links that open what they name. Check: `courses/ai-sdlc/site/text-facts.test.ts`.
+- [x] 2.1 One rule for choosing a solution and one order rule in every text, in the change `clarify-choice-rule`. Check: `courses/ai-sdlc/site/stages/choice-rule.test.ts`.
+- [x] 2.2 One order of releasing the PDF and PowerPoint editions, in the archived change `2026-12-22-check-release-downloads`. Check: `npm run check:downloads`.
+- [x] 2.3 Statements that match their source, check lists without raw brackets and links that open what they name. Check: `courses/ai-sdlc/site/text-facts.test.ts`.
 
 ## 3. Shared look and navigation
 
