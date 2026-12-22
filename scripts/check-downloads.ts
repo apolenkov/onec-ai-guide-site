@@ -478,11 +478,15 @@ export async function checkDownloads(root = ROOT): Promise<CheckResult> {
   }
   const resultDownloads = results.flatMap((result) => result.downloads);
   const covered = new Set([...manifest.archived.files, ...resultDownloads]);
-  // The guide has no Word edition: a DOCX is looked for only to report one that got in by mistake.
+  // The guide has no Word edition: a DOCX is always an error, even a listed one.
   const found = await listFiles([".pdf", ".docx", ".pptx"], root);
   const extraErrors = found
-    .filter((download) => !covered.has(download))
-    .map((download) => `${download}: not listed in ${MANIFEST_PATH}`);
+    .filter((download) => download.endsWith(".docx") || !covered.has(download))
+    .map((download) =>
+      download.endsWith(".docx")
+        ? `${download}: the guide has no Word edition`
+        : `${download}: not listed in ${MANIFEST_PATH}`,
+    );
   const compared = [...results.flatMap((result) => result.errors), ...extraErrors];
   const errors = [...compared, ...found.flatMap((download) => leakErrors(run, download, compared))];
   const factChecks = results.reduce((total, result) => total + result.factChecks, 0);

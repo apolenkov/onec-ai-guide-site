@@ -4,27 +4,28 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
+import { parse } from "yaml";
+
 import { ROOT } from "../../scripts/lib/site.ts";
 
 const WORKFLOWS = path.join(ROOT, ".github/workflows");
-const BY_HAND = /^on:\n {2}workflow_dispatch:\n(?! {2})/m;
+
+/** The events that start a workflow. */
+function triggers(source: string): string[] {
+  const { on } = parse(source) as { on: Record<string, unknown> };
+  return Object.keys(on);
+}
 
 test("every workflow starts by hand only", async () => {
   const files = await readdir(WORKFLOWS);
   assert.ok(files.includes("codeql.yml"));
-  const started = await Promise.all(
-    files.map(async (file) => ({
-      file,
-      byHand: BY_HAND.test(await readFile(path.join(WORKFLOWS, file), "utf8")),
-    })),
-  );
-  assert.deepEqual(
-    started.filter(({ byHand }) => !byHand).map(({ file }) => file),
-    [],
-  );
+  for (const file of files) {
+    const source = await readFile(path.join(WORKFLOWS, file), "utf8");
+    assert.deepEqual(triggers(source), ["workflow_dispatch"], file);
+  }
 });
 
-test("a workflow that a pull request starts too is noticed", () => {
-  assert.doesNotMatch("on:\n  workflow_dispatch:\n  pull_request:\n", BY_HAND);
-  assert.doesNotMatch("on:\n  pull_request:\n  workflow_dispatch:\n", BY_HAND);
+test("a second trigger is noticed after an empty line or a comment", () => {
+  const source = "on:\n  workflow_dispatch:\n\n# note\n  pull_request:\n";
+  assert.deepEqual(triggers(source), ["workflow_dispatch", "pull_request"]);
 });
