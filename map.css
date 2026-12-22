@@ -495,11 +495,21 @@
   }
 
   .guide-steps {
-    top: 72px;
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
     margin: 10px 0 17px;
+    background: var(--course-line);
   }
 
   .guide-steps a {
+    min-width: min-content;
+    flex: 1 1 5.5em;
+    overflow-wrap: break-word;
+    border-right: 0;
+    border-radius: var(--course-radius-sm);
+    background: var(--course-surface);
     min-height: 50px;
     justify-content: center;
     gap: 5px;

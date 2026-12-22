@@ -255,6 +255,11 @@ body.chapter .course-footer {
     padding-bottom: 40px;
   }
 
+  /* The summary is 24 px high for a finger, so the block around it gives the space back. */
+  body.chapter .part-navigation {
+    padding-block: 8px;
+  }
+
   body.chapter .main-article {
     padding: var(--course-space-4);
   }

@@ -25,13 +25,13 @@
     </header>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
+        <div class="chapter-context"><p>Орга­ни­за­ция работы</p></div>
         <p class="chapter-start">
           <a href="measurement.html" data-stage-link>К началу главы: Измерение результата</a>
         </p>
-        <h1>Измерение результата <span>· продолжение</span></h1>
+        <h1>Изме­ре­ние резуль­тата <span>· про­дол­же­ние</span></h1>
         <details class="part-navigation">
-          <summary>Содержание главы · часть 3 из 3</summary>
+          <summary>Содер­жа­ние главы · часть 3 из 3</summary>
           <nav aria-label="Части главы">
             <ol>
               <li><a href="measurement.html" data-stage-link>Рабочий ритм</a></li>
@@ -43,42 +43,42 @@
       </header>
 
       <article class="main-article course-card">
-        <h3 id="стоимость-без-двойного-учета">Стоимость без двойного учета</h3>
+        <h3 id="стоимость-без-двойного-учета">Стои­мость без двойного учета</h3>
         <p>
           <code>total_person_hours</code> включает всю работу команды, включая ревью и переделку
-          ответа ИИ. Для полной стоимости задачи умножьте эти часы на согласованную часовую ставку и
-          добавьте прямые расходы на ИИ.
+          ответа ИИ. Для полной стоимости задачи умножьте эти часы на согла­со­ван­ную часовую
+          ставку и добавьте прямые расходы на ИИ.
         </p>
         <p>
           <code>ai_recorded_task_cost_rub</code> показывает записанные расходы по задаче. Это прямые
-          расходы плюс <code>ai_review_rework_hours × ai_labor_rate_rub</code>. Зафиксируйте способ
-          распределения лицензии и API-расходов между задачами.
+          расходы плюс <code>ai_review_rework_hours × ai_labor_rate_rub</code>. Зафик­си­руйте
+          способ рас­пре­де­ле­ния лицензии и API-расходов между задачами.
         </p>
         <p>
-          В этом поле нет общих затрат на подготовку, интеграцию, обучение, сопровождение и
-          управление. Это не полная стоимость использования ИИ, поэтому по этой сумме нельзя оценить
-          окупаемость. Для расчета ROI нужны все прямые и общие расходы, а также измеримая выгода в
-          согласованной денежной единице. <code>ai_review_rework_hours</code> уже входит в
-          <code>total_person_hours</code>, не прибавляйте эти часы повторно.
+          В этом поле нет общих затрат на подготовку, интеграцию, обучение, сопро­вож­де­ние и
+          управление. Это не полная стоимость исполь­зо­ва­ния ИИ, поэтому по этой сумме нельзя
+          оценить оку­пае­мость. Для расчета ROI нужны все прямые и общие расходы, а также измеримая
+          выгода в согла­со­ван­ной денежной единице. <code>ai_review_rework_hours</code> уже входит
+          в <code>total_person_hours</code>, не при­ба­вляйте эти часы повторно.
         </p>
         <h2 id="пример-чтения">Пример чтения</h2>
         <p>
-          В строке <code>SYNTHETIC_DEMO</code> запланировано пять обязательных проверок. Четыре
-          пройдены, одна пропущена. Несмотря на успешные тесты, выпуск заблокирован,
-          <code>quality_guardrail_pass=no</code>. Планируемый <code>release_id</code> не входит в
-          показатели продуктивных развертываний. Указанная сумма отражает только записанные расходы
-          по задаче. Пример вымышленный и не описывает фактическую работу команды.
+          В строке <code>SYNTHETIC_DEMO</code> запла­ни­ро­вано пять обя­за­тель­ных проверок.
+          Четыре пройдены, одна пропущена. Несмотря на успешные тесты, выпуск забло­ки­ро­ван,
+          <code>quality_guardrail_pass=no</code>. Пла­ни­руе­мый <code>release_id</code> не входит в
+          показатели про­дук­тив­ных раз­вер­ты­ва­ний. Указанная сумма отражает только записанные
+          расходы по задаче. Пример вымыш­лен­ный и не описывает фак­ти­чес­кую работу команды.
         </p>
         <p>
-          Для учета используйте <a href="../templates/pilot.csv">журнал задач (CSV)</a>. Строка с
-          типом <code>SYNTHETIC_DEMO</code> приведена только для демонстрации формата.
+          Для учета исполь­зуйте <a href="../templates/pilot.csv">журнал задач (CSV)</a>. Строка с
+          типом <code>SYNTHETIC_DEMO</code> приведена только для демонс­тра­ции формата.
         </p>
         <h3 id="короткий-словарь-csv">Короткий словарь CSV</h3>
         <ul>
           <li>
             <code>date</code>, <code>period</code>, <code>team_group</code>, <code>system_id</code>,
             <code>process_version</code> задают дату задачи, период сводки, группу команды, ИС и
-            применявшийся порядок работы.
+            при­ме­няв­шийся порядок работы.
           </li>
           <li>
             <code>task_id</code>, <code>task_class</code>, <code>complexity</code> описывают единицу
@@ -88,31 +88,33 @@
           <li>
             <code>ai_tool</code>, <code>ai_tool_version</code>, <code>model_id</code>,
             <code>ai_used</code>, <code>ai_request_count</code>,
-            <code>ai_request_minutes</code> фиксируют фактическое применение ИИ. Часы проверки и
+            <code>ai_request_minutes</code> фиксируют фак­ти­чес­кое применение ИИ. Часы проверки и
             переделки ответа лежат в <code>ai_review_rework_hours</code>.
           </li>
           <li>
             <code>task_to_ready_hours</code> и <code>ready_to_release_hours</code> измеряют
-            календарное время на уровне задачи. Остальные поля с <code>_hours</code> измеряют
+            кален­дар­ное время на уровне задачи. Остальные поля с <code>_hours</code> измеряют
             человеко-часы. <code>ai_request_minutes</code> измеряются минутами. Поля с
             <code>_rub</code> измеряются рублями.
           </li>
           <li>
             <code>release_id</code>, <code>release_status</code>, <code>deployed_at</code>,
             <code>release_failed_immediate</code>, <code>release_rework_unplanned</code>,
-            <code>recovery_minutes</code> относятся к продуктивному развертыванию. Агрегируйте их
-            один раз на пару <code>system_id</code> и <code>release_id</code>. Статус
-            <code>deployed</code> означает, что продуктивная выкладка состоялась, даже если ее потом
-            откатили. <code>blocked</code> означает, что продуктивного развертывания не было.
+            <code>recovery_minutes</code> относятся к про­дук­тив­ному раз­вер­ты­ва­нию.
+            Агре­ги­руйте их один раз на пару <code>system_id</code> и <code>release_id</code>.
+            Статус <code>deployed</code> означает, что про­дук­тив­ная выкладка состоялась, даже
+            если ее потом откатили. <code>blocked</code> означает, что про­дук­тив­ного
+            раз­вер­ты­ва­ния не было.
           </li>
           <li>
-            <code>required_checks_*</code> и <code>tests_*</code> содержат число запланированных,
-            пройденных, проваленных и пропущенных проверок. <code>task_has_defect_14d</code> и
-            <code>defect_observation_matured</code> отслеживают дефект задачи после выпуска.
+            <code>required_checks_*</code> и <code>tests_*</code> содержат число
+            запла­ни­ро­ван­ных, пройденных, про­ва­лен­ных и про­пу­щен­ных проверок.
+            <code>task_has_defect_14d</code> и
+            <code>defect_observation_matured</code> отс­ле­жи­вают дефект задачи после выпуска.
           </li>
           <li>
             <code>quality_guardrail_pass</code> равно <code>yes</code> только если выпуск разрешен
-            по всем обязательным условиям. <code>notes</code> хранит короткую оговорку о данных.
+            по всем обя­за­тель­ным условиям. <code>notes</code> хранит короткую оговорку о данных.
           </li>
         </ul>
       </article>

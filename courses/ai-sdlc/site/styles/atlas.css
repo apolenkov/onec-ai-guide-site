@@ -310,6 +310,18 @@
   }
 }
 
+@media (max-width: 760px) {
+  .reader-locator {
+    position: static;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+
+  .reader-locator a {
+    flex: 0 1 auto;
+  }
+}
+
 @media (max-width: 620px) {
   .atlas-intro {
     padding-top: 4px;

@@ -20,6 +20,7 @@
 }
 body {
   margin: 0;
+  hyphens: none;
 }
 p {
   text-wrap: pretty;
@@ -133,7 +134,7 @@ td {
   text-align: left;
   vertical-align: top;
   overflow-wrap: normal;
-  hyphens: manual;
+  hyphens: none;
 }
 th:first-child {
   width: 19%;
@@ -143,12 +144,35 @@ thead {
   color: var(--forest);
 }
 @media (max-width: 620px) {
+  /* A word wider than the screen breaks. The table scrolls sideways, so its words stay whole. */
+  body {
+    overflow-wrap: anywhere;
+    hyphens: manual;
+  }
+  /* A link outside a sentence is 24 px high for a finger with any font; the padding of an inline link moves
+     nothing. */
+  :where(p, li, th, td, strong) > a {
+    padding-block: max(0px, (26px - 1em) / 2);
+  }
+  .slide h1 {
+    font-size: 1.75rem;
+  }
+  .slide h2 {
+    font-size: 1.45rem;
+  }
   .deck-header,
   .deck {
     width: calc(100% - 28px);
   }
   .deck-header {
     font-size: 0.8rem;
+  }
+  .deck-header nav {
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+  .deck-header a {
+    min-height: 24px;
   }
   .slide {
     min-height: 0;

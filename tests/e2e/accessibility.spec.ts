@@ -13,10 +13,11 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
   "docs/measurement-03.html": ["heading-order: Стоимость без двойного учета"],
 };
 
+// The build puts soft hyphens (U+00AD) into long words; the names above are written without them.
 const RUN = `axe
   .run(document, { runOnly: ${JSON.stringify(TAGS)}, elementRef: true, resultTypes: ["violations"] })
   .then(({ violations }) => violations.flatMap(({ id, nodes }) =>
-    nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\s+/g, " ").trim())))`;
+    nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\u00ad/g, "").replace(/\\s+/g, " ").trim())))`;
 
 for (const file of await listFiles([".html"])) {
   test(`${file} has no accessibility violations except the known ones`, async ({ page }) => {

@@ -106,6 +106,8 @@
 }
 
 .process-group li span {
+  flex: none;
+  white-space: nowrap;
   color: var(--course-poster-gold);
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;

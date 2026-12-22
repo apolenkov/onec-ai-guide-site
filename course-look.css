@@ -83,6 +83,8 @@ html {
 
 body {
   min-width: 320px;
+  /* The build marks where long words may be divided; only a narrow screen needs it. */
+  hyphens: none;
   margin: 0;
   background: var(--course-page-bg);
   color: var(--course-ink-strong);
@@ -491,14 +493,52 @@ body .lesson-content details + h4 {
 
 @media (max-width: 760px) {
   :root {
-    --course-nav-reserve: 84px;
+    --course-nav-reserve: 12px;
   }
 
+  /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
+  body {
+    overflow-wrap: anywhere;
+    hyphens: manual;
+  }
+
+  table {
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+
+  /* The label and the name of the page run as one text, so a long word gets the whole line. */
+  .course-footer a {
+    display: inline-block;
+    align-content: center;
+  }
+
+  :where(a, summary) {
+    min-height: 24px;
+  }
+
+  /* A link outside a sentence is 24 px high for a finger with any font; the padding of an inline link moves
+     nothing. */
+  :where(p, li, dd, th, td, strong, em) > a:where([href]) {
+    padding-block: max(0px, (26px - 1em) / 2);
+  }
+
+  /* The bar takes its own place on the page: with large text it grows and pushes the page down, not covers it. */
   .course-topbar {
-    top: 8px;
+    position: static;
+    flex-wrap: wrap;
     min-height: 56px;
+    margin: 8px auto 0;
     padding: 6px 8px;
     border-radius: var(--course-radius-md);
+    transform: none;
+  }
+
+  .course-back,
+  .course-step {
+    flex: 0 1 auto;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   .course-back {
@@ -507,7 +547,9 @@ body .lesson-content details + h4 {
   }
 
   .course-name {
+    overflow: visible;
     font-size: 12px;
+    white-space: normal;
   }
 
   .course-step {

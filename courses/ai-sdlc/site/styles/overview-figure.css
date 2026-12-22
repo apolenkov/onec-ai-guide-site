@@ -166,10 +166,31 @@
   line-height: 1.4;
 }
 
+/* On a phone the results stand in two columns while the longest word fits into its half. */
+@media (max-width: 760px) {
+  .order-figure-result {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .order-figure-result strong {
+    flex: 1 0 100%;
+  }
+
+  .order-figure-result span {
+    min-width: min-content;
+    flex: 1 1 8em;
+    overflow-wrap: break-word;
+  }
+}
+
 @media (max-width: 360px) {
   .order-figure-result {
-    grid-template-columns: minmax(0, 1fr);
     gap: 7px;
+  }
+
+  .order-figure-result span {
+    flex-basis: 100%;
   }
 
   .order-figure-link {

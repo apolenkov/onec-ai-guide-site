@@ -13,6 +13,7 @@ import path from "node:path";
 import { format, getFileInfo, resolveConfig } from "prettier";
 
 import { listFiles, ROOT } from "./lib/site.ts";
+import { withSoftHyphens } from "./lib/soft-hyphens.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const PRETTIER_IGNORE = path.join(ROOT, ".prettierignore");
@@ -39,7 +40,11 @@ async function formatted(folder: string, files: readonly string[]): Promise<Map<
   const result = new Map<string, Buffer>();
   for (const file of files) {
     const target = path.join(ROOT, file);
-    const bytes = await readFile(path.join(folder, file));
+    const source = await readFile(path.join(folder, file));
+    const bytes =
+      path.extname(file) === ".html"
+        ? Buffer.from(withSoftHyphens(source.toString("utf8")))
+        : source;
     const info = await getFileInfo(target, { ignorePath: PRETTIER_IGNORE });
     const keep = info.ignored || !FORMATTED.has(path.extname(file));
     const options = { ...(await resolveConfig(target)), filepath: target };
