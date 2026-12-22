@@ -2,7 +2,6 @@
 .learning-guide {
   /* Two lines of the smallest text fit a tab. */
   --guide-steps: 48px;
-  --guide-steps-reserve: calc(var(--guide-steps) + var(--course-space-2) - var(--course-space-6));
 }
 
 .guide-intro > p {
@@ -12,9 +11,6 @@
 }
 
 .guide-steps {
-  position: sticky;
-  z-index: 1;
-  top: var(--course-header-height);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-block: var(--course-space-4);
@@ -50,12 +46,6 @@
 .guide-steps a[aria-current="step"] {
   background: var(--course-fill);
   color: var(--course-on-fill);
-}
-
-/* The jump to a step or to its heading ends below the tabs, which stick under the header. */
-.guide-panel,
-.guide-panel h2 {
-  scroll-margin-top: var(--guide-steps-reserve);
 }
 
 .guide-panel > p,
@@ -199,6 +189,11 @@
 .demo-followups a,
 .resource-links a {
   padding-block: var(--course-space-2);
+}
+
+.guide-library p a {
+  display: inline-block;
+  min-height: var(--course-target-height);
 }
 
 .guide-library {

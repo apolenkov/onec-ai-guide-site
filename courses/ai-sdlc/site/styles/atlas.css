@@ -118,7 +118,7 @@
 
 .stage-references li > a {
   display: inline-block;
-  padding-block: 2px;
+  min-height: var(--course-target-height);
 }
 
 .stage-references li > span {

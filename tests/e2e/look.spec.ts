@@ -163,6 +163,7 @@ const LISTS: readonly (readonly [file: string, selector: string])[] = [
   ["index.html", ".process-group li a, .route li a, .course-library-grid li > a"],
   ["journey.html", ".course-panel a, .stage[open] li > a"],
   ["docs/tools.html", ".course-panel a"],
+  ["practice.html", ".course-panel a, .guide-library a"],
 ];
 
 async function expectTargets(page: Page, selector: string): Promise<void> {

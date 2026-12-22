@@ -216,18 +216,17 @@ for (const viewport of [DESKTOP, ...PHONES]) {
     }
   });
 
-  // The steps of the practice are tabs: a jump to a step brings the row of tabs, and the heading under it.
-  test(`a practice step opens with its tabs at the top at ${String(viewport.width)} px`, async ({
+  test(`a practice step opens with its heading at the top at ${String(viewport.width)} px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     for (const step of ["choice", "workflow"]) {
       await page.goto("about:blank");
       await page.goto(`practice.html#${step}`);
-      const tabs = await page.locator(".guide-steps").boundingBox();
-      expect(tabs?.y, step).toBeLessThanOrEqual(HEADING_LIMIT);
+      const header = await page.locator(".course-topbar").boundingBox();
       const { top } = await edges(page.locator(`section#${step} > h2`));
-      expect(top, step).toBeGreaterThanOrEqual((tabs?.y ?? 0) + (tabs?.height ?? 0));
+      expect(top, step).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0) - 1);
+      expect(top, step).toBeLessThanOrEqual(HEADING_LIMIT);
     }
   });
 

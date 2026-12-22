@@ -40,6 +40,9 @@
   --course-rule: 2px solid var(--course-ink-strong);
   --course-gutter: var(--course-space-4);
   --course-control-height: 44px;
+
+  /* The least height of a link in a list, whatever font the system has. */
+  --course-target-height: 24px;
   --course-shell-max: 1408px;
   --course-sheet-max: 880px;
   --course-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m7 4.5 5.5 5.5L7 15.5' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
