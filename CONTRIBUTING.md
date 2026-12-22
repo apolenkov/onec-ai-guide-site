@@ -2,7 +2,9 @@
 
 ## Edit and preview
 
-The pages in the repository root are built from the course sources in `courses/ai-sdlc/` (chapters in `docs/`, page templates and scripts in `site/`, numbers in `data/`). Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `ROOT_ONLY` in `scripts/build-site.ts`. `404.html` is the one page kept by hand.
+The pages in the repository root are built from the course sources in `courses/ai-sdlc/` (chapters in `docs/`, page templates and scripts in `site/`, numbers in `data/`). Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `keptFiles` in `courses/ai-sdlc/site/build-config.ts`. `404.html` is the one page kept by hand.
+
+The publication list is the data in `build-config.ts`: chapters, template pages, copied files, landing pages, kept files and folders, course documents that pages open on GitHub (`linkedDocuments`), and the allowed extensions. `publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine, an internal number or a source marked `repositoryOnly`. `npm run check:downloads` looks for the same strings in the text, metadata and links of every PDF and PPTX. A new kind of file, a search index included, must be added to `publishedExtensions`; a compressed one also needs its text handed to the guard.
 
 ```sh
 npm ci

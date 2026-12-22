@@ -18,6 +18,7 @@ import {
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
 import { markCheckLists } from "./chapters/check-lists.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
+import { publicationProblems } from "./publication-guard.ts";
 import { renderTemplatePages } from "./template-pages.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
@@ -119,6 +120,18 @@ async function copyFiles(root: string, directory: string): Promise<void> {
   );
 }
 
+/** Builds the site of the subject into an empty folder; fails on anything that may not be published. */
+export async function buildSite(root: string, directory: string): Promise<void> {
+  await ensureEmptyOutput(directory);
+  const pages = await buildPages(root);
+  await Promise.all(pages.map(({ output, html }) => writeFileIn(directory, output, html)));
+  await copyFiles(root, directory);
+  const problems = await publicationProblems(directory);
+  if (problems.length > 0) {
+    throw new Error(`The site may not be published:\n${problems.join("\n")}`);
+  }
+}
+
 async function main(): Promise<void> {
   const outputRoot = process.argv[2];
   if (!outputRoot) {
@@ -126,10 +139,7 @@ async function main(): Promise<void> {
     process.exit(2);
   }
   const directory = path.resolve(outputRoot);
-  await ensureEmptyOutput(directory);
-  const pages = await buildPages(subjectRoot);
-  await Promise.all(pages.map(({ output, html }) => writeFileIn(directory, output, html)));
-  await copyFiles(subjectRoot, directory);
+  await buildSite(subjectRoot, directory);
   console.log(`Built public site in ${directory}`);
 }
 

@@ -322,3 +322,27 @@ for (const [source, output] of copiedFiles) {
   if (!publishedSources.has(source)) publishedSources.set(source, output);
 }
 export const outputForSource = publishedSources;
+
+// The publication list. Chapters, template pages and copied files above are part of it; a file or a
+// local link outside the list stops the build. publication-guard.ts reads it.
+/** Pages that landing.ts composes. */
+export const landingPages = ["index.html", "journey.html", "practice.html"];
+/** Pages of the repository root that are kept by hand. */
+export const keptFiles = ["404.html"];
+/** Folders of the repository root that the build does not make and pages may link to. */
+export const keptFolders = ["docs/media/", "examples/", "openspec/"];
+/** The kinds of files the build may carry to the repository root. */
+export const publishedExtensions = [
+  ".html",
+  ".css",
+  ".js",
+  ".csv",
+  ".md",
+  ".svg",
+  ".png",
+  ".woff2",
+];
+/** Course documents that have no page but that pages open on GitHub. */
+export const linkedDocuments = ["docs/sdlc-standard/transition/07-transition.md"];
+/** Sources that stay in the repository: no page or download links or names them. */
+export const repositoryOnly = ["docs/sdlc-standard/director-talk/08-director-talk.md"];
