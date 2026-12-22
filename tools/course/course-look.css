@@ -367,7 +367,7 @@ body .lesson-content details + h3 {
 
 @media (max-width: 760px) {
   :root {
-    --course-nav-reserve: 20px;
+    --course-nav-reserve: 12px;
   }
 
   /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
@@ -389,6 +389,11 @@ body .lesson-content details + h3 {
 
   :where(a, summary) {
     min-height: 24px;
+  }
+
+  /* A link outside a sentence is 24 px high for a finger; the padding of an inline link moves nothing. */
+  :where(p, li, dd, th, td, strong, em) > a:where([href]) {
+    padding-block: max(0px, (24px - 1.1em) / 2);
   }
 
   /* The bar takes its own place on the page: with large text it grows and pushes the page down, not covers it. */

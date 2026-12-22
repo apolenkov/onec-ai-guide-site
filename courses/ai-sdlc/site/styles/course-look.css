@@ -379,6 +379,11 @@ pre {
     min-height: var(--course-target-height);
   }
 
+  /* A link outside a sentence is high enough for a finger; the padding of an inline link moves nothing. */
+  :where(p, li, dd, th, td, strong, em) > a:where([href]) {
+    padding-block: max(0px, (var(--course-target-height) + 2px - 1em) / 2);
+  }
+
   /* With large text the bar grows, so it scrolls away with the page and covers nothing. */
   .course-topbar {
     position: static;

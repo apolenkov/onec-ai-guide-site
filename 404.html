@@ -9,6 +9,10 @@
       body {
         overflow-wrap: anywhere;
       }
+      /* A link is 24 px high for a finger. */
+      a {
+        padding-block: max(0px, (24px - 1.1em) / 2);
+      }
       /* Keeps the links of the list more than 24 px apart: the smallest step for a finger. */
       li {
         margin-block: 10px;
