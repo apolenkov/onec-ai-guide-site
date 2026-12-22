@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Help a 1C team select an AI use case from public evidence and evaluate it against comparable work, acceptance tests and delivery metrics.
+Help a 1C team select an AI use case from public evidence and evaluate it against comparable work, acceptance tests and delivery metrics. The chapters are published pages; the SDLC standard is read in the repository.
 
 ## Requirements
 
@@ -57,7 +57,7 @@ The library SHALL describe AWS AI-DLC from dated primary sources, separate the m
 
 The library chapters on lifecycle stages, choice, roles, team practice, delivery order, learning, measurement, evidence, business results, tools and the Astra platform SHALL state where AWS AI-DLC changes their advice, cite a primary source for each added fact and link to the AI-DLC guide. The library SHALL distinguish the stage catalog of the agent rules package from the route of a single request.
 
-#### Scenario: A lead reads the stage map before trying AI-DLC
+#### Scenario: A lead reads about the stages before trying AI-DLC
 
 - **WHEN** a lead compares the package with a request from the team's queue
 - **THEN** the lead can tell the number of stages in the package catalog from the stages that request passes through under its profile, and see whether the team is ready only for joint elaboration or also for an agent to build and test.
@@ -103,29 +103,11 @@ The library SHALL NOT assume that automation or other practices already work in 
 - **WHEN** a 1C developer opens the deck
 - **THEN** one slide names what gets easier for the developer and how the work with the team begins.
 
-### Requirement: Stage A reaches other teams by a decision
+### Requirement: The first team starts with stage A
 
-The library SHALL state that teams other than the pilot team get stage A after the pilot by decision of the head of development, who owns the transition, and SHALL NOT give a date for it.
+The library SHALL state that the standard is first tried by one team on its ordinary backlog as stage A, without a separate project, and SHALL name the exit conditions of the stage. Other teams get stage A after that by decision of the head of development, who owns the transition. The library SHALL NOT give a date for it.
 
 #### Scenario: A reader of another team looks for the next step
 
 - **WHEN** the reader opens the adoption appendix of the standard
-- **THEN** it says who decides that other teams get stage A, after the pilot, without a date.
-
-### Requirement: Lead interview kit for a process audit
-
-The library SHALL provide a 45-minute interview plan for a 1C team lead, grouped by the steps of the SDLC standard, where each question states what it finds out and which answer signals manual work, and a glossary of 1C terms with an opened source for each.
-
-#### Scenario: The auditor talks to a lead
-
-- **WHEN** the auditor prepares a conversation with a 1C team lead
-- **THEN** the auditor has timed questions about the last real change, neutral replies to defensive answers and a sheet that records which operations are manual.
-
-### Requirement: One-team pilot frame
-
-The library SHALL provide a one-page pilot frame for one team: goal, 4-6 week time box, measures before and after and a success criterion, run on the ordinary backlog as stage A of the transition.
-
-#### Scenario: The manager asks what the pilot proves
-
-- **WHEN** the owner presents the pilot
-- **THEN** the page states what is measured, what counts as success and what is out of scope.
+- **THEN** it says who decides that other teams get stage A and what the first team has to show, without a date.

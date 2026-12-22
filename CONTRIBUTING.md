@@ -94,7 +94,7 @@ Never replace the files of a published release or reuse its tag: a correction ge
 | `npm run check:links`                                | Every internal link, image, fragment and legacy bookmark resolves; in a relative link, a fragment in a Markdown file must be one of its headings (as GitHub numbers them), or a line such as `file.md?plain=1#L10` of its source view                                                                                                                                                  |
 | `npm run check:downloads`                            | Every PDF and PPTX starts with the heading of its page, every text block of the HTML is in it and every line of it is in the HTML; the listed dated facts and the order rule are in both                                                                                                                                                                                               |
 | `npm run test:e2e`                                   | The order example, its no-JS fallback, the stage map, return routes, 320 px layout and table access work in Chromium; every published address opens with and without JavaScript, and every page opens from the disk; every page passes axe-core                                                                                                                                        |
-| `npm run test:a11y`                                  | Only the axe-core part of the browser scenarios: every page, WCAG 2.0-2.2 A and AA and best practices; the violations the site already has are listed by name in `tests/e2e/accessibility.spec.ts`                                                                                                                                                                                     |
+| `npm run test:a11y`                                  | Only the axe-core part of the browser scenarios: every page, WCAG 2.0-2.2 A and AA and best practices; there is no list of accepted violations                                                                                                                                                                                                                                         |
 | `npm run check`                                      | All publication checks above; the OneScript and BSL Language Server checks run in a separate CI job                                                                                                                                                                                                                                                                                    |
 | `npm run measure:page -- <url> --output-path=<file>` | Lighthouse with its mobile profile, as JSON; not a check. Serve the pages with `npm run serve`, set `CHROME_PATH` to the Chromium of Playwright and compare the medians of three runs                                                                                                                                                                                                  |
 | `npm run print:pdf`                                  | Reprints `training/briefing.pdf`, `docs/decision.pdf` and `docs/operating-model.pdf` from their HTML, or only the files named after `--`; not a check                                                                                                                                                                                                                                  |
@@ -114,10 +114,10 @@ lychee --no-progress './**/*.html' README.md
 
 Two checks carry exceptions that JSON files cannot comment on, so their reasons live here:
 
-- `test:unit` excludes `**/*.browser.ts` from the coverage count: that code runs in a `vm` (or, for
-  `probe.browser.ts`, in headless Chromium) without a coverage counter, so it reads 0–9 % even though
-  its own tests execute it — unit tests per file, and the check-site browser check for the probe.
-  Without the exclusion the shared 73 % line threshold drops to 69 % and the gate fails.
+- `test:unit` excludes `**/*.browser.ts` from the coverage count: that code runs in a `vm` without a
+  coverage counter, so it reads 0–9 % even though
+  its own unit tests execute it. With the exclusion the lines are at 84 %; without it they drop to
+  72.9 %, below the shared 73 % threshold, and the gate fails.
 - `overrides` in `package.json` pin `image-size` 2.3.0 and `deepmerge-ts` 8.0.2. Their parents
   (`pptxgenjs` 4.0.1 and `eslint-plugin-functional` 10.0.1, both the current versions) request
   `image-size` ^1.2.1 and `deepmerge-ts` ^7.1.5, which fall into the ranges fixed by 2.0.3 and
@@ -127,7 +127,7 @@ Two checks carry exceptions that JSON files cannot comment on, so their reasons 
 
 ## Pull requests
 
-- Describe new requirements as an OpenSpec change in `openspec/changes/` first. Archive the change in the pull request that completes it.
+- Describe new requirements as an OpenSpec change in `openspec/changes/` first. The pull request that completes it moves the requirements to `openspec/specs/` (`openspec archive`) and deletes the finished plan: the history stays in Git.
 - Use Conventional Commits.
-- The maintainer runs `npm run check` on the last commit, also for a pull request of Dependabot, and merges after it passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md). CI does not start by itself: `gh workflow run ci.yml --ref <branch>` runs what the computer cannot, for example the 1C job after a change in `examples/order-address/`.
+- The maintainer runs `npm run check` on the last commit, also for a pull request of Dependabot, and merges after it passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md). CI and CodeQL do not start by themselves: a pull request does not repeat the local run. `gh workflow run ci.yml --ref <branch>` runs what the computer cannot, for example the 1C job after a change in `examples/order-address/`; `gh workflow run codeql.yml --ref <branch>` runs the security analysis.
 - Use synthetic data only. See [SECURITY.md](SECURITY.md).

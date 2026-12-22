@@ -11,9 +11,9 @@ This repository is licensed in two parts.
 
 2. Text and data of the guide and the courses: Creative Commons Attribution
    4.0 International. The full legal text is in the file LICENSE-CONTENT. It
-   covers the texts: HTML pages, Markdown documents, the PDF downloads, images
-   and CSV templates, the slide and briefing texts of courses/, and the files
-   that hold data of the guide: scripts/download-facts.json (the dated facts
+   covers the texts: HTML pages, Markdown documents, the PDF and PowerPoint
+   downloads, images and CSV templates, the slide and briefing texts of
+   courses/, and the files that hold data of the guide: scripts/download-facts.json (the dated facts
    of the downloads), examples/order-address/cases.json (the rows of the
    order table) and courses/ai-sdlc/data/*.yaml (the numbers of the slides).
 

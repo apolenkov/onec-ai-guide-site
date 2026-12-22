@@ -10,15 +10,8 @@
 courses/ai-sdlc/
 |-- .gitignore                              не берём в Git: выгрузки и скачанное
 |-- README.md                               этот файл
-|-- task/                                  наши задания и требования
-|   |-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
-|   `-- openspec/                           требования OpenSpec
-|       |-- config.yaml                     настройка OpenSpec
-|       `-- specs/                          действующие требования
-|           |-- publication/                требования к сайту
-|           |   `-- spec.md                 что сайт даёт читателю
-|           `-- research-library/           требования к главам
-|               `-- spec.md                 что обязаны содержать главы
+|-- task/                                  задание на поиск; требования — в openspec/specs/ корня
+|   `-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
 |-- data/                                   числа для сборки; читает slides/data-tokens.ts
 |   |-- cases.yaml                          числа случаев; колода «ИИ в 1С», брифинг
 |   |-- pilot.yaml                          сроки пилота; колода стандарта
