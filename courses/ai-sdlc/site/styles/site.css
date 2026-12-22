@@ -118,6 +118,24 @@ body.chapter article li {
   margin-block: 0.38em;
 }
 
+/* The square of a "[ ]" item stands where the bullet of a plain item is. */
+body.chapter article .check-item {
+  position: relative;
+  list-style-type: "";
+}
+
+body.chapter article .check-item::before {
+  position: absolute;
+  inset-block-start: 0.32em;
+  inset-inline-start: -1.45em;
+  box-sizing: border-box;
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  border: 2px solid var(--course-green);
+  border-radius: var(--course-radius-xs);
+  content: "";
+}
+
 body.chapter article blockquote {
   margin: 1.5em 0;
   padding: 0.6em 1.1em;

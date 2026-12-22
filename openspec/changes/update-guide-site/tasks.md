@@ -9,6 +9,7 @@
 
 - [ ] 2.1 One rule for choosing a solution and one order rule in every text, in the change `clarify-choice-rule`. Check: `courses/ai-sdlc/site/stages/choice-rule.test.ts`.
 - [ ] 2.2 One order of releasing the PDF and PowerPoint editions, in the archived change `2026-12-22-check-release-downloads`. Check: `npm run check:downloads`.
+- [ ] 2.3 Statements that match their source, check lists without raw brackets and links that open what they name. Check: `courses/ai-sdlc/site/text-facts.test.ts`.
 
 ## 3. Shared look and navigation
 

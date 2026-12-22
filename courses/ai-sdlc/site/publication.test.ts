@@ -63,7 +63,7 @@ function checkChapterLinks(page: PageOf): void {
   assert.match(page("docs/operating-model-02.html"), /id="допуск-выпуск-и-откат"/u);
   assert.match(
     page("docs/measurement-02.html"),
-    /href="measurement\.html" data-stage-link[^>]*>Как начать вести учет/u,
+    /href="measurement\.html#с-чего-начать-учет" data-stage-link[^>]*>Как начать вести учет/u,
   );
 }
 

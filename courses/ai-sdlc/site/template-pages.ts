@@ -13,6 +13,7 @@ import {
 import { renderChapterPage } from "./chapters/chapter-layout.ts";
 import { addHeadingIds, type Anchor, rewriteChapterLinks } from "./chapters/chapter-links.ts";
 import { labelTables, markdown, type Page, renderTokens } from "./chapters/chapter-pages.ts";
+import { markCheckLists } from "./chapters/check-lists.ts";
 
 export interface TemplateLinks {
   chapterAnchors: Map<string, Map<string, Anchor>>;
@@ -65,9 +66,8 @@ function chapterReturnHref(
 
 function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLinks): Page {
   const env = { source: page.source, output: page.output };
-  const tokens = labelTables(
-    rewriteChapterLinks(addHeadingIds(markdown.parse(text, env)), { ...env, ...links }),
-  );
+  const parsed = markCheckLists(addHeadingIds(markdown.parse(text, env)));
+  const tokens = labelTables(rewriteChapterLinks(parsed, { ...env, ...links }));
   const split = splitArticle(renderTokens(tokens, env), page.title);
   const chapterHref = chapterReturnHref(page, links.chapterAnchors);
   const topic = markdown.utils.escapeHtml(topicTitleOf(page));
