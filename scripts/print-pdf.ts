@@ -12,7 +12,7 @@ import path from "node:path";
 import type { Browser, Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 
-import { PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.ts";
+import { LINE_MARKS, PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.ts";
 
 interface GuideHeading {
   readonly content: string;
@@ -80,8 +80,20 @@ async function rewriteMainLinks(page: Page, html: string): Promise<void> {
   }, new URL(html, SITE_URL).href);
 }
 
+/** The marks for the ends of lines are for a phone: in a PDF they would split the words that a reader copies. */
+async function removeLineMarks(page: Page): Promise<void> {
+  await page.locator("body").evaluate((body, marks) => {
+    const texts = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const { currentNode } = texts;
+      currentNode.nodeValue = (currentNode.nodeValue ?? "").replace(new RegExp(marks, "gu"), "");
+    }
+  }, LINE_MARKS.source);
+}
+
 /** The page sets its own size with @page; the edition is printed with backgrounds, as on screen. */
 async function savePdf(page: Page, pdf: string, source: string): Promise<void> {
+  await removeLineMarks(page);
   await page.pdf({
     path: path.join(ROOT, pdf),
     preferCSSPageSize: true,

@@ -46,7 +46,7 @@ const ENTITIES: Readonly<Record<string, string>> = {
 };
 const ENTITY_PATTERN = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi;
 /** The marks of the build for the ends of lines: a soft hyphen and a word joiner. */
-const LINE_MARKS = /[\u00ad\u2060]/g;
+export const LINE_MARKS = /[\u00ad\u2060]/g;
 const SPACES = /\s+/gu;
 
 /** A relative path with "/" as the separator, whatever the system uses. */

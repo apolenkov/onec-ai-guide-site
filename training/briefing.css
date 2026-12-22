@@ -130,7 +130,8 @@ thead {
     font-family: "Helvetica Neue", Arial, sans-serif;
   }
 
-  .deck-header {
+  .deck-header,
+  .deck ~ footer {
     display: none;
   }
 
