@@ -23,6 +23,7 @@ const TAG = /^guide-pdf-\d{8}(-\d+)?$/;
 const LINKING_SOURCES = [
   "README.md",
   "404.html",
+  "courses/ai-sdlc/docs/reading-map.md",
   "courses/ai-sdlc/site/pages/overview.html",
   "courses/ai-sdlc/slides/training/briefing.html",
 ];

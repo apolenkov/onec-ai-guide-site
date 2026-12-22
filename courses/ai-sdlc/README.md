@@ -87,8 +87,12 @@ courses/ai-sdlc/
 |   |       |-- 07-transition-roles-risks.md роли перехода, риски, остановка
 |   |       `-- 07-transition.md            как внедрять стандарт
 |   `-- templates/                          шаблоны для команды
-|       |-- pilot.csv                       журнал задач пилота
-|       `-- task.md                         карточка изменения 1С
+|       |-- case-card.md                    карточка кейса; рядом образец case-card-example.md
+|       |-- choice-sheet.md                 лист выбора; рядом образец choice-sheet-example.md
+|       |-- pilot.csv                       журнал задач
+|       |-- stage-map.md                    карта семи этапов; рядом образец stage-map-example.md
+|       |-- task.md                         карточка задачи
+|       `-- training-plan.md                план занятия; рядом образец training-plan-example.md
 |-- site/                                   сайт руководства: страницы, сборка, тесты; файлы — в site/README.md
 `-- slides/                                 колоды, брифинг, видео; дерево — в slides/README.md
 ```

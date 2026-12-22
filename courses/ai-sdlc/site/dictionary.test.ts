@@ -12,6 +12,7 @@ interface Entry {
 
 const DICTIONARY: readonly Entry[] = [
   { avoid: /владел[а-я]+ процесса продаж/iu, say: "заказчик" },
+  { avoid: /приемк[а-я]+ владельца|подтверждает владелец/iu, say: "заказчик" },
   { avoid: /друг[а-я]+ разработчик|проверяющ/iu, say: "ревьюер" },
   {
     avoid: /(?<!\p{L})коллег[а-я]* (?:проверяет|смотрит|получает|повторяет|воспроизв)/iu,
@@ -47,6 +48,7 @@ test("the pages name roles, stages and the contents by the dictionary", async ()
 
 test("the dictionary notices a word it replaces", () => {
   const samples = [
+    "приемка владельца",
     "Выпускающий сверяет",
     "Другой разработчик",
     "разработчик и QA",
