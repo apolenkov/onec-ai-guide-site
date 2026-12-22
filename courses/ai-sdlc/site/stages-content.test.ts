@@ -195,10 +195,10 @@ function checkMapTemplate(template: string, example: string): void {
   const stageNames = [
     "Требования",
     "Проектирование",
-    "Реализация",
+    "Код",
     "Ревью",
     "Тесты",
-    "Поставка",
+    "Выпуск",
     "Сопровождение",
   ];
   const mapHeader = ["Этап", "Что готовит ИИ", "Кто решает", "Какой артефакт"];
@@ -271,7 +271,7 @@ test("шаблоны и образцы открываются как стран�
     const backHref = `${path.posix.relative(path.posix.dirname(page.output), chapterOutput)}#${page.section}`;
     assert.ok(built.html.includes(`href="${backHref}"`), `${page.output}: нет возврата к разделу`);
     const home = /href="([^"]+)" data-course-map/u.exec(built.html)?.[1] ?? "";
-    assert.match(home, /^\.\.\/index\.html#chapter-/u, `${page.output}: нет ссылки на карту курса`);
+    assert.match(home, /^\.\.\/index\.html#chapter-/u, `${page.output}: нет ссылки на оглавление`);
   }
 });
 

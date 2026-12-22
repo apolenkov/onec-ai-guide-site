@@ -3,21 +3,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  buildChapterOrder,
-  chapterOf,
-  chapterOrder,
-  chapters,
-  optionalChapterOrder,
-  optionalTrack,
-  type Topic,
-  topics,
-} from "../build-config.ts";
+import { readingLines } from "../build-config.ts";
 import { addHeadingIds } from "./chapter-links.ts";
 import {
   chapterNavigation,
   labelTables,
   markdown,
+  pageThemes,
   paginateChapter,
   renderChapter,
   renderTokens,
@@ -113,43 +105,38 @@ test("a chapter becomes pages of at most the limit, named by their number", () =
 
 function checkChapterShell(html: string): void {
   assert.match(html, /<header class="chapter-hero course-hero">/u);
-  assert.match(html, /<div class="chapter-context"><p>Выбор решения<\/p><\/div>/u);
-  assert.match(
-    html,
-    new RegExp(
-      `<span class="course-step">Глава ${String(chapterOrder.indexOf("docs/decision/decision.md") + 1)} из ${String(chapterOrder.length)}<\\/span>`,
-      "u",
-    ),
-  );
+  assert.match(html, /<div class="chapter-context"><p>Курс<\/p><\/div>/u);
+  assert.match(html, /<span class="course-step">Курс · 4 из 5<\/span>/u);
   assert.match(html, /<article class="main-article course-card">/u);
 }
 
-test("pages link to each other and say which part of the chapter they are", () => {
+test("pages of a chapter link to each other by part and theme, the last one to the next chapter", () => {
   const edition = paginateChapter(decision(text), 400);
   const pages = renderChapter(edition, {
     chapterAnchors: new Map([["docs/decision/decision.md", edition.anchors]]),
     outputForSource: new Map([["docs/decision/decision.md", "docs/decision.html"]]),
   });
-  const [first, second, last] = pages;
+  const [first, second, last] = pages.map(({ html }) => html);
   assert.ok(first && second && last);
-  assert.equal(pages.length, 3);
-  assert.equal(second.output, "docs/decision-02.html");
-  assert.match(first.html, /<title>Выбор · ИИ в разработке 1С<\/title>/u);
-  checkChapterShell(first.html);
-  assert.match(first.html, /часть 1 из 3/u);
-  assert.match(
-    first.html,
-    /<nav class="course-footer"[^>]*>.*href="decision-02\.html"[^>]*><span>Далее<\/span> Раздел 2 →/u,
+  assert.deepEqual(
+    pages.map(({ output }) => output),
+    edition.pageOutputs,
   );
-  assert.match(first.html, /<li><span aria-current="page">/u);
-  assert.doesNotMatch(first.html, /<a href="decision\.html"[^>]*aria-current="page"/u);
-  assert.doesNotMatch(first.html, /<span>Далее<\/span> Инструменты/u);
-  assert.match(second.html, /href="decision\.html"[^>]*><span>Назад<\/span> Раздел 1/u);
-  assert.doesNotMatch(second.html, /<span>Далее<\/span> Инструменты/u);
-  assert.match(last.html, /<span>Далее<\/span> Инструменты/u);
-  assert.match(second.html, /часть 2 из 3/u);
-  assert.match(second.html, /К началу главы: Выбор/u);
-  assert.match(second.html, /<script src="\.\.\/chapter-return\.js" defer>/u);
+  assert.match(first, /<title>Выбор · ИИ в разработке 1С<\/title>/u);
+  checkChapterShell(first);
+  assert.match(
+    first,
+    /href="decision-02\.html" data-stage-link><span>Далее · Выбор, часть 2<\/span> Раздел 2\u00A0→/u,
+  );
+  assert.match(first, /<a href="decision\.html" aria-current="page">Часть 1 из 3, вы здесь<\/a>/u);
+  assert.match(
+    second,
+    /href="decision\.html" data-stage-link><span>Назад · Выбор, часть 1<\/span> Раздел 1/u,
+  );
+  assert.match(second, /<h1>Выбор <span>· продолжение<\/span><\/h1>/u);
+  assert.match(second, /<script src="\.\.\/chapter-return\.js" defer>/u);
+  assert.doesNotMatch(first + second, /<span>Далее · Курс<\/span>/u);
+  assert.match(last, /<span>Далее · Курс<\/span> Первое занятие и упражнения по ролям\u00A0→/u);
 });
 
 test("a page above the byte limit stops the build", () => {
@@ -165,137 +152,34 @@ test("a page above the byte limit stops the build", () => {
   );
 });
 
-test("a chapter outside every topic stops the build", () => {
+test("a page outside the menu stops the build", () => {
   assert.throws(
-    () => chapterNavigation("docs/none.md", "docs/none.html"),
-    /No topic is assigned to docs\/none\.md/u,
+    () => chapterNavigation("docs/none.html", "docs/none.html"),
+    /No menu group lists docs\/none\.html/u,
   );
 });
 
-test("a chapter links to its topic and to its neighbors in the library", () => {
-  const navigation = chapterNavigation("docs/decision/decision.md", "docs/decision.html");
+test("the top of a page names its type and its place in the group, and leads to its entry", () => {
+  const navigation = chapterNavigation("docs/decision-02.html", "docs/decision.html");
   assert.equal(navigation.home, "../index.html#chapter-docs-decision");
-  assert.match(
-    navigation.back,
-    /href="business-cases\.html"[^>]*><span>Назад<\/span> Бизнес-процессы/u,
-  );
-  assert.match(navigation.next, /href="tools\.html"[^>]*><span>Далее<\/span> Инструменты →/u);
+  assert.equal(navigation.context, "<p>Курс</p>");
+  assert.equal(navigation.place, "Курс · 4 из 5");
+  const optional = chapterNavigation("docs/ai-dlc/05-sources.html", "docs/ai-dlc/05-sources.html");
+  assert.equal(optional.home, "../../index.html#chapter-docs-ai-dlc-05-sources");
+  assert.equal(optional.place, "AI-DLC · 6 из 6");
 });
 
-test("the first chapter has no previous link", () => {
-  const first = chapterNavigation("docs/sdlc-research/sdlc-research.md", "docs/sdlc-research.html");
-  assert.doesNotMatch(first.back, /<span>Назад<\/span>/u);
-  assert.match(first.back, /href="\.\.\/index\.html#map"[^>]*>← Карта курса/u);
-  assert.match(first.next, /<span>Далее<\/span> Astra Developer Platform и 1С/u);
+test("the optional AI-DLC chapters are a line of reading of their own", () => {
+  const optional = readingLines.filter((line) => line.includes("docs/ai-dlc.html"));
+  assert.equal(optional.length, 1);
+  assert.ok(optional[0]?.every((output) => output.startsWith("docs/ai-dlc")));
 });
 
-test("the header badge counts chapters in the reading order of each route", () => {
-  const place = (source: string, output: string): string => chapterNavigation(source, output).place;
-  const total = String(chapterOrder.length);
-  assert.equal(
-    place("docs/sdlc-research/sdlc-research.md", "docs/sdlc-research.html"),
-    `Глава 1 из ${total}`,
-  );
-  assert.equal(
-    place("docs/templates/task.md", "templates/task.html"),
-    `Глава ${total} из ${total}`,
-  );
-  const optionalTotal = String(optionalChapterOrder.length);
-  assert.equal(
-    place("docs/ai-dlc.md", "docs/ai-dlc.html"),
-    `По желанию · глава 1 из ${optionalTotal}`,
-  );
-  assert.equal(
-    place("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html"),
-    `По желанию · глава ${optionalTotal} из ${optionalTotal}`,
-  );
-});
-
-test("the reading order walks from the first chapter through the last and back to the map", () => {
-  const learning = chapterNavigation("docs/learning/learning.md", "docs/learning.html");
-  assert.match(learning.back, /<span>Назад<\/span>[^<]*Измерение результата/u);
-  assert.match(
-    learning.next,
-    /href="\.\.\/templates\/task\.html"[^>]*>.*<span>Далее<\/span> Карточка задачи/u,
-  );
-  const last = chapterNavigation("docs/templates/task.md", "templates/task.html");
-  assert.match(last.back, /<span>Назад<\/span>[^<]*Обучение/u);
-  assert.match(last.next, /href="\.\.\/index\.html#map" data-next-step>/u);
-  assert.match(last.next, /<span>Далее<\/span> Завершить курс/u);
-  const lastOfTopic = chapterNavigation(
-    "docs/astra-platform/astra-platform.md",
-    "docs/astra-platform.html",
-  );
-  assert.match(lastOfTopic.next, /<span>Далее<\/span> Разработка и бенчмарки/u);
-});
-
-test("the optional AI-DLC track stays published and walks on its own", () => {
-  const first = chapterNavigation("docs/ai-dlc.md", "docs/ai-dlc.html");
-  assert.match(first.back, /href="\.\.\/index\.html#map"[^>]*>← Карта курса/u);
-  assert.match(
-    first.next,
-    /href="ai-dlc\/01-method\.html"[^>]*>.*<span>Далее<\/span>[^<]*по первоисточникам/u,
-  );
-  const part = chapterNavigation("docs/ai-dlc/01-method.md", "docs/ai-dlc/01-method.html");
-  assert.match(part.back, /<span>Назад<\/span> Переход на AWS/u);
-  assert.match(part.next, /href="02-onec\.html"[^>]*>.*<span>Далее<\/span>[^<]*в команде 1С/u);
-  const lastPart = chapterNavigation("docs/ai-dlc/05-sources.md", "docs/ai-dlc/05-sources.html");
-  assert.match(lastPart.back, /<span>Назад<\/span>[^<]*фон и нерешенное/u);
-  assert.match(lastPart.next, /href="\.\.\/\.\.\/index\.html#map" data-next-step>/u);
-  for (const source of optionalTrack.sources) {
-    assert.ok(!chapterOrder.includes(source), source);
-    const navigation = chapterNavigation(source, chapterOf(source)[1]);
-    assert.match(navigation.context, /AI-DLC по желанию/u);
-    assert.match(navigation.place, /^По желанию · глава /u);
-  }
-});
-
-test("chapterOrder keeps every published chapter once across both routes", () => {
-  const all = [...chapterOrder, ...optionalChapterOrder];
-  assert.equal(all.length, chapters.length);
-  assert.equal(new Set(all).size, chapters.length);
-  assert.deepEqual([...all].toSorted(), chapters.map(([source]) => source).toSorted());
-  assert.equal(optionalChapterOrder.length, optionalTrack.sources.length);
-  for (const source of optionalTrack.sources) assert.ok(!chapterOrder.includes(source), source);
-});
-
-test("chapterOrder rejects missing and extra chapters", () => {
-  const withoutDecisionTopics = topics.map((topic) => ({
-    ...topic,
-    sources: topic.sources.filter((source) => source !== "docs/decision/decision.md"),
-  }));
-  assert.throws(
-    () => buildChapterOrder(withoutDecisionTopics, chapters, optionalTrack.sources),
-    /chapterOrder is missing chapters: docs\/decision\/decision\.md/u,
-  );
-  const withoutDecisionChapters = chapters.filter(
-    ([source]) => source !== "docs/decision/decision.md",
-  );
-  assert.throws(
-    () => buildChapterOrder(topics, withoutDecisionChapters, optionalTrack.sources),
-    /chapterOrder names unpublished chapters: docs\/decision\/decision\.md/u,
-  );
-});
-
-test("chapterOrder rejects duplicate chapters and parts without a chapter", () => {
-  const duplicate: Topic = {
-    id: "duplicate",
-    title: "Повтор",
-    sources: ["docs/decision/decision.md"],
-  };
-  assert.throws(
-    () => buildChapterOrder([...topics, duplicate], chapters, optionalTrack.sources),
-    /Chapter appears in chapterOrder more than once: docs\/decision\/decision\.md/u,
-  );
-  const withUnknownParts: Topic = {
-    id: "bad-parts",
-    title: "Части",
-    sources: ["docs/decision/decision.md"],
-    parts: [{ chapter: "docs/missing.md", sources: ["docs/decision/extra.md"] }],
-  };
-  assert.throws(
-    () => buildChapterOrder([...topics, withUnknownParts], chapters, optionalTrack.sources),
-    /Parts in topic bad-parts name chapters missing from sources: docs\/missing\.md/u,
+test("a page is named by its first section, a page of lesson parts by the first real theme", () => {
+  const themed = (body: string) => addHeadingIds(markdown.parse(body, {}));
+  assert.deepEqual(
+    pageThemes([themed("# Глава\n\n## Цель\n\n## Матрица\n"), themed("## Тарифы\n")], "Глава"),
+    ["Матрица", "Тарифы"],
   );
 });
 

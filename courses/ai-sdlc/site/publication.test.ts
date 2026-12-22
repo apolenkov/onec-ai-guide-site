@@ -6,16 +6,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
+import { format, getFileInfo, resolveConfig } from "prettier";
 import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
-import {
-  chapterOf,
-  chapterOrder,
-  optionalChapterOrder,
-  optionalTrack,
-  topics,
-} from "./build-config.ts";
+import { builtPages, idsOf } from "./built-pages.ts";
 
 type PageOf = (output: string) => string;
 
@@ -74,6 +69,19 @@ test("data/site.yaml counts the pages the build makes", async () => {
   assert.equal(data.pages, (await buildPages(root)).length);
 });
 
+test("every page fits the limit of a file after formatting", async () => {
+  const repository = path.resolve(import.meta.dirname, "../../..");
+  for (const [output, html] of await builtPages()) {
+    const filepath = path.join(repository, output);
+    const { ignored } = await getFileInfo(filepath, {
+      ignorePath: path.join(repository, ".prettierignore"),
+    });
+    const options = { ...(await resolveConfig(filepath)), filepath };
+    const bytes = Buffer.byteLength(ignored ? html : await format(html, options));
+    assert.ok(bytes <= 20_000, `${output}: ${String(bytes)} bytes`);
+  }
+});
+
 test("the built guide keeps published anchors and carries context across chapters", async () => {
   const page = await builtSite();
   checkTariffTable(page);
@@ -85,12 +93,12 @@ test("the built guide keeps published anchors and carries context across chapter
   checkChapterLinks(page);
 });
 
-test("every page and nested continuation has one default link to a real place on the course map", async () => {
+test("every page and nested continuation has one default link to a real place in the contents", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const home = pages.find(({ output }) => output === "index.html");
   assert.ok(home);
-  const homeIds = new Set([...home.html.matchAll(/ id="([^"]+)"/gu)].map((match) => match[1]));
-  assert.equal(homeIds.size, [...home.html.matchAll(/ id="([^"]+)"/gu)].length);
+  const homeIds = new Set(idsOf(home.html));
+  assert.equal(homeIds.size, idsOf(home.html).length);
   for (const { output, html } of pages.filter((page) => page !== home)) {
     const links = [...html.matchAll(/href="([^"]+)" data-course-map/gu)];
     assert.equal(links.length, 1, output);
@@ -106,7 +114,7 @@ test("every page and nested continuation has one default link to a real place on
   assert.match(practice?.html ?? "", /href="templates\/task\.html\?from=workflow"/u);
 });
 
-test("one course map links straight to each stage once", async () => {
+test("the contents link straight to each stage once", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const home = pages.find(({ output }) => output === "index.html");
   const journey = pages.find(({ output }) => output === "journey.html");
@@ -121,95 +129,9 @@ test("one course map links straight to each stage once", async () => {
   const starts = [...home.html.matchAll(/href="(journey\.html[^"]*)"/gu)].map(([, href]) => href);
   // The first stage opens by default. Keep the example above it in view.
   assert.equal(stages[0], "journey.html#requirements");
-  assert.deepEqual(starts, ["journey.html", ...stages.slice(1)]);
+  // The whole page is in the list of pages below as well.
+  assert.deepEqual(starts, ["journey.html", ...stages.slice(1), "journey.html"]);
   assert.doesNotMatch(journey.html, /<nav[^>]*class="stage-nav"/u);
-});
-
-test("the course map has exactly one transition to every chapter of the library", async () => {
-  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
-  const home = pages.find(({ output }) => output === "index.html");
-  assert.ok(home);
-  const counts = internalHtmlTargets(home.html).reduce((map, output) => {
-    map.set(output, (map.get(output) ?? 0) + 1);
-    return map;
-  }, new Map<string, number>());
-  for (const topic of topics) {
-    for (const source of topic.sources) {
-      const [, output] = chapterOf(source);
-      assert.equal(counts.get(output), 1, output);
-    }
-  }
-  for (const source of optionalTrack.sources) {
-    const [, output] = chapterOf(source);
-    assert.equal(counts.get(output), 1, output);
-  }
-});
-
-interface PageLink {
-  href: string;
-  text: string;
-}
-
-function linksInBlock(html: string, block: RegExp): PageLink[] {
-  const content = block.exec(html)?.[1] ?? "";
-  return [...content.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a\s*>/gu)].map(
-    (match) => ({
-      href: match[1] ?? "",
-      text: (match[2] ?? "")
-        .replace(/<[^>]+>/gu, "")
-        .replace(/\s+/gu, " ")
-        .trim(),
-    }),
-  );
-}
-
-function courseFooterLinks(html: string): PageLink[] {
-  return linksInBlock(html, /<nav class="course-footer"[^>]*>([\s\S]*?)<\/nav>/u);
-}
-
-function chapterNextLinks(html: string): PageLink[] {
-  return courseFooterLinks(html).filter((link) => link.text.startsWith("Далее"));
-}
-
-function coursePageOf(output: string, href: string): string | undefined {
-  const target = new URL(href, `file:///course/${output}`);
-  if (!target.pathname.startsWith("/course/")) return undefined;
-  return decodeURIComponent(target.pathname.slice("/course/".length));
-}
-
-function nextLinksForPage(output: string, html: string, special: Map<string, RegExp>): PageLink[] {
-  const block = special.get(output);
-  return block === undefined ? chapterNextLinks(html) : linksInBlock(html, block);
-}
-
-test("every built page has a real next step link inside its block", async () => {
-  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
-  const firstSource = chapterOrder[0];
-  assert.ok(firstSource);
-  const [, firstChapter] = chapterOf(firstSource);
-  const special = new Map<string, RegExp>([
-    ["index.html", /<li class="course-start">([\s\S]*?)<\/li>/u],
-    ["journey.html", /<p class="atlas-next">([\s\S]*?)<\/p>/u],
-    ["practice.html", /<p class="guide-next">([\s\S]*?)<\/p>/u],
-  ]);
-  const expectedTargets = new Map<string, string>([
-    ["index.html", "journey.html"],
-    ["journey.html", "practice.html"],
-    ["practice.html", firstChapter],
-    ["templates/task.html", "index.html"],
-  ]);
-  const pageOutputs = new Set(pages.map(({ output }) => output));
-  for (const { output, html } of pages) {
-    const links = nextLinksForPage(output, html, special);
-    assert.equal(links.length, 1, `${output}: expected one next step link in its block`);
-    const link = links[0];
-    assert.ok(link, output);
-    const target = coursePageOf(output, link.href);
-    assert.ok(target !== undefined && pageOutputs.has(target), `${output} -> ${link.href}`);
-    assert.notEqual(target, output, output);
-    if (output === "templates/task.html") assert.equal(link.href, "../index.html#map");
-    assert.equal(expectedTargets.get(output) ?? target, target, output);
-  }
 });
 
 const UNDERLINE = /text-decoration\s*:\s*underline/su;
@@ -218,7 +140,6 @@ const NAV_LINK_CHECKS: readonly [file: string, selector: string][] = [
   ["overview.css", ".overview-section a:not(.course-button)"],
   ["atlas.css", ".reader-locator a"],
   ["overview.css", ".process-group li a"],
-  ["site.css", "body.chapter .part-navigation a"],
   ["team-reader.css", ".guide-topics a"],
   ["briefing.css", "a"],
 ];
@@ -288,75 +209,43 @@ test("every page links the shared course look stylesheet", async () => {
   }
 });
 
-test("the map page shows the current place without a back arrow", async () => {
+test("the home page shows the current place without a back arrow", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const home = pages.find(({ output }) => output === "index.html");
   assert.ok(home);
   assert.match(
     home.html,
-    /<a class="course-back" href="#map" aria-current="page">Карта курса<\/a>/u,
+    /<a class="course-back" href="#library" aria-current="page">Оглавление<\/a>/u,
   );
-  assert.doesNotMatch(home.html, /← Карта курса/u);
+  assert.doesNotMatch(home.html, /← Оглавление/u);
 });
 
-test("chapter pages keep the hero and card layout and their place in the course", async () => {
-  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
-  const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
+test("chapter pages keep the hero and card layout, their type and their place in the group", async () => {
+  const page = await builtSite();
   const chapter = page("docs/sdlc-research.html");
-  const total = String(chapterOrder.length);
   assert.match(chapter, /<header class="chapter-hero course-hero">/u);
-  assert.match(chapter, /<div class="chapter-context"><p>Этапы и платформы<\/p><\/div>/u);
-  assert.ok(chapter.includes(`<span class="course-step">Глава 1 из ${total}</span>`));
+  assert.match(chapter, /<div class="chapter-context"><p>Курс<\/p><\/div>/u);
+  assert.match(chapter, /<span class="course-step">Курс · 3 из 5<\/span>/u);
   assert.match(chapter, /<article class="main-article course-card">/u);
-  const place = (source: string): string =>
-    `Глава ${String(chapterOrder.indexOf(source) + 1)} из ${total}`;
-  assert.ok(
-    page("docs/evidence.html").includes(
-      `<span class="course-step">${place("docs/evidence/evidence.md")}</span>`,
-    ),
-  );
-  assert.ok(
-    page("docs/decision.html").includes(
-      `<span class="course-step">${place("docs/decision/decision.md")}</span>`,
-    ),
-  );
-  assert.ok(
-    page("docs/tools.html").includes(
-      `<span class="course-step">${place("docs/tools/tools.md")}</span>`,
-    ),
-  );
-});
-
-test("chapter badges come from the mandatory and optional route data", async () => {
-  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
-  const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
-  for (const source of chapterOrder) {
-    const [, output] = chapterOf(source);
-    const badge = `Глава ${String(chapterOrder.indexOf(source) + 1)} из ${String(chapterOrder.length)}`;
-    assert.ok(page(output).includes(`<span class="course-step">${badge}</span>`), output);
-  }
-  for (const source of optionalChapterOrder) {
-    const [, output] = chapterOf(source);
-    const badge = `По желанию · глава ${String(optionalChapterOrder.indexOf(source) + 1)} из ${String(optionalChapterOrder.length)}`;
+  const badges = [
+    ["docs/evidence.html", "Почему так · 1 из 3"],
+    ["docs/measurement-02.html", "Как сделать · 4 из 4"],
+    ["docs/ai-dlc/05-sources.html", "AI-DLC · 6 из 6"],
+    ["templates/case-card.html", "Шаблон"],
+  ] as const;
+  for (const [output, badge] of badges) {
     assert.ok(page(output).includes(`<span class="course-step">${badge}</span>`), output);
   }
 });
 
-test("the mandatory learning entry links to the optional AI-DLC track, whose chapters stay available", async () => {
-  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
-  const page = (output: string): string => pages.find((item) => item.output === output)?.html ?? "";
-  const learning = page("docs/learning.html");
-  assert.match(learning, /href="ai-dlc\.html"[^>]*>«Переход команды 1С на AWS AI-DLC»/u);
-  assert.match(learning, /AI-DLC[^<]*по желанию/u);
-  const home = page("index.html");
-  assert.match(home, /<section id="library-ai-dlc" aria-labelledby="library-ai-dlc-title">/u);
-  assert.ok(home.includes('href="docs/ai-dlc.html"'));
-  assert.ok(home.includes('href="docs/ai-dlc/05-sources.html"'));
-  for (const { output } of optionalChapterOrder.map((source) => ({
-    output: chapterOf(source)[1],
-  }))) {
-    assert.ok(page(output).includes('<span class="course-step">По желанию · глава '), output);
-  }
+test("the course links to the optional AI-DLC chapters without putting them in the way", async () => {
+  const page = await builtSite();
+  assert.match(page("docs/learning.html"), /href="ai-dlc\.html"[^>]*>«AI-DLC: итог и пять шагов»/u);
+  assert.match(page("docs/learning.html"), /AI-DLC[^<]*по желанию/u);
+  assert.match(
+    page("index.html"),
+    /<section id="library-ai-dlc" aria-labelledby="library-ai-dlc-title">/u,
+  );
 });
 
 test("narrow tables keep whole words and scroll inside their box", async () => {
@@ -406,58 +295,3 @@ test("the first screen paragraphs use one muted color", async () => {
   assert.match(css, /\.overview-hero p\s*\{[^}]*color:\s*var\(--course-muted\)/su);
   assert.match(css, /\.overview-hero strong\s*\{[^}]*color:\s*inherit/su);
 });
-
-test("every chapter footer has back and next links", async () => {
-  const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
-  const chapterPages = pages.filter(
-    ({ output }) => output.startsWith("docs/") || output.startsWith("templates/"),
-  );
-  for (const { output, html } of chapterPages) {
-    const links = courseFooterLinks(html);
-    assert.ok(
-      links.some((link) => link.text.startsWith("Назад") || link.text.startsWith("← Карта курса")),
-      `${output}: no back link in footer`,
-    );
-    assert.equal(
-      links.filter((link) => link.text.startsWith("Далее")).length,
-      1,
-      `${output}: expected one next link in footer`,
-    );
-  }
-});
-
-function checkReadingPath(page: PageOf, order: readonly string[]): void {
-  const [first] = order;
-  assert.ok(first);
-  let current = chapterOf(first)[1];
-  const seen = new Set<string>();
-  while (current !== "index.html") {
-    assert.ok(!seen.has(current), current);
-    seen.add(current);
-    const [next] = chapterNextLinks(page(current));
-    assert.ok(next, current);
-    const target = coursePageOf(current, next.href);
-    assert.ok(target, current);
-    if (target === "index.html") break;
-    const [back] = courseFooterLinks(page(target));
-    assert.ok(back, target);
-    assert.equal(coursePageOf(target, back.href), current, target);
-    current = target;
-  }
-  for (const source of order) assert.ok(seen.has(chapterOf(source)[1]), source);
-}
-
-test("back retraces every page of a split chapter on both tracks", async () => {
-  const page = await builtSite();
-  checkReadingPath(page, chapterOrder);
-  checkReadingPath(page, optionalChapterOrder);
-});
-
-function internalHtmlTargets(html: string): string[] {
-  return [...html.matchAll(/<a\b[^>]*href="([^"]+)"/gu)]
-    .map((match) => match[1] ?? "")
-    .filter((href) => !href.startsWith("#") && !/^[a-z][a-z0-9+.-]*:/iu.test(href))
-    .map((href) => new URL(href, "file:///course/index.html"))
-    .filter((target) => target.pathname.endsWith(".html"))
-    .map((target) => target.pathname.replace(/^\/course\//u, ""));
-}

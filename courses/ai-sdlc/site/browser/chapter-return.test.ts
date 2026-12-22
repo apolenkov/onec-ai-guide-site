@@ -66,7 +66,11 @@ test("an unknown context leaves only the default map link", () => {
 
 test("the template and its example return to the exact chapter continuation", () => {
   for (const chapter of ["evidence.html", "evidence-02.html"]) {
-    const back = { href: `file:///course/docs/${chapter}#exercise`, textContent: "" };
+    const back = {
+      href: `file:///course/docs/${chapter}#exercise`,
+      dataset: { exerciseBack: "Кейсы и бенчмарки" },
+      textContent: "",
+    };
     const next = {
       href: "file:///course/templates/case-card-example.html",
       getAttribute: () => "case-card-example.html",
@@ -81,6 +85,7 @@ test("the template and its example return to the exact chapter continuation", ()
       },
     });
     assert.equal(back.href, "file:///course/docs/evidence-03.html");
+    assert.equal(back.textContent, "Назад к заданию в главе «Кейсы и бенчмарки», часть 3");
     assert.equal(next.href, "file:///course/templates/case-card-example.html?part=03");
   }
 });
