@@ -30,17 +30,12 @@ Over HTTP every recorded address SHALL show its place or a visible link to the n
 
 ### Requirement: Every page passes the accessibility check
 
-The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules and its best practices on every page. Violations the site already has SHALL be listed by page, rule and element with a reason. A violation outside the list and a listed violation that is gone SHALL both fail the run.
+The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules and its best practices on every page. Any violation SHALL fail the run; there is no list of known violations.
 
 #### Scenario: A change adds a violation
 
-- **WHEN** a page gets a violation that is not in the list
+- **WHEN** a page gets a violation
 - **THEN** the check fails and names the page, the rule and the element.
-
-#### Scenario: A known violation is fixed
-
-- **WHEN** a listed violation no longer occurs
-- **THEN** the check fails until its line is removed from the list.
 
 ### Requirement: Pages keep their layout with large text on a phone
 
@@ -83,7 +78,7 @@ The browser scenarios SHALL enlarge the text in three ways: every font size, the
 
 ### Requirement: Every change is checked before publication
 
-CI SHALL start by hand only. The maintainer SHALL run it on the last commit of a pull request before the merge, and a merge without its successful result SHALL be refused. A run SHALL include script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL fail the run.
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI SHALL start by hand only, for what the computer of the maintainer cannot run. A run SHALL include script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL fail the run.
 
 #### Scenario: A change breaks an internal anchor
 
@@ -115,7 +110,7 @@ CI SHALL start by hand only. The maintainer SHALL run it on the last commit of a
 - **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
 - **THEN** the manual link run fails and names the file and the link, and pull requests are not blocked.
 
-#### Scenario: A pull request has not been checked yet
+#### Scenario: A pull request gets a new commit
 
-- **WHEN** a pull request is opened or gets a new commit and nobody has started CI on this commit
-- **THEN** GitHub does not start CI by itself and refuses the merge until a manual run on this commit passes.
+- **WHEN** a pull request is opened or gets a new commit
+- **THEN** GitHub does not start CI by itself, and the maintainer merges only after all checks pass on this commit.

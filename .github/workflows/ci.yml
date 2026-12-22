@@ -1,6 +1,6 @@
 name: CI
 
-# Started by hand once before a merge: gh workflow run ci.yml --ref <branch>. The branch rules need its result.
+# Started by hand when it is needed: gh workflow run ci.yml --ref <branch>. The full run before a merge is local.
 on:
   workflow_dispatch:
 

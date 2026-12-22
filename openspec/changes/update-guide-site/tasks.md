@@ -19,7 +19,7 @@
 - [ ] 3.4 Tables on a phone and templates with samples. Check: `tests/e2e/layout.spec.ts`.
 - [x] 3.5 Every page with large text on a phone. Check: `tests/e2e/large-text.spec.ts`.
 
-- [x] 3.6 CI starts by hand once before a merge. Check: `courses/ai-sdlc/slides/build.test.ts`.
+- [x] 3.6 CI starts by hand; all checks run on the computer before a merge. Check: `courses/ai-sdlc/slides/build.test.ts`.
 
 ## 4. Chapters
 
