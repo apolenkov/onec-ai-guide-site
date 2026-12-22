@@ -1,12 +1,12 @@
 // What a page says about itself: the head for search, bookmarks and links in a chat, and the last line with the
-// date of the update, the license, the source and the address for a mistake.
+// date of the link check, the license, the source and the address for a mistake.
 import { REPOSITORY_URL, SITE_URL } from "../../../scripts/lib/site.ts";
 import { outputForSource } from "./build-config.ts";
 import { homePage, pageAt } from "./course-pages.ts";
 import { escapeHtml, relativeTo } from "./html-text.ts";
 
-/** The day the course was last updated. It does not say that every fact and link was checked on this day. */
-const UPDATED_ON = "22.12.2026";
+/** The day all links of the site, the external ones too, were last checked. It says nothing about the facts. */
+const LINKS_CHECKED_ON = "22.12.2026";
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/deed.ru";
 const ICON = "icon.svg";
 
@@ -45,7 +45,7 @@ export function headFacts({ output, title, description }: PageFacts): string {
 
 /** The last line of a page made from `source`. */
 export function factsFooter(output: string, source: string): string {
-  return `<footer class="page-facts"><span>Обновлено ${UPDATED_ON}</span>
+  return `<footer class="page-facts"><span>Ссылки проверены ${LINKS_CHECKED_ON}</span>
 <a rel="license" href="${LICENSE_URL}">Лицензия CC BY 4.0</a>
 <a href="${REPOSITORY_URL}blob/main/courses/ai-sdlc/${source}">Исходник</a>
 <a href="${REPOSITORY_URL}issues/new?title=${output}">Сообщить об ошибке</a></footer>`;

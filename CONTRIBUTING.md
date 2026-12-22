@@ -106,7 +106,7 @@ Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a week f
 
 A separate CI job scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in `.gitleaks.toml`. To run the same scan locally: `gitleaks dir --config .gitleaks.toml --redact .`
 
-External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
+The last line of every page has the date of the last check of all links: change `LINKS_CHECKED_ON` in `courses/ai-sdlc/site/page-facts.ts` and the same line of `404.html` only after such a check. External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
 
 ```sh
 lychee --no-progress './**/*.html' README.md

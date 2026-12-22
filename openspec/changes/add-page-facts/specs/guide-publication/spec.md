@@ -16,7 +16,7 @@ Every page SHALL have a title and a description that no other page has, an icon,
 
 ### Requirement: Every page states its facts
 
-The last line of every page SHALL have the date of the update, the license, a link to the source and a link to report a mistake. The name of the course in the header SHALL lead to the home page.
+The last line of every page SHALL have the date when all links of the site were last checked, the license, a link to the source and a link to report a mistake. The name of the course in the header SHALL lead to the home page.
 
 #### Scenario: A reader sees a mistake
 

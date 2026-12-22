@@ -367,7 +367,7 @@ pre {
   color: var(--course-link);
 }
 
-/* The last line of a page: when it was updated, its license, its source and where to report a mistake. */
+/* The last line of a page: when its links were checked, its license, its source and where to report a mistake. */
 footer.page-facts {
   display: flex;
   flex-wrap: wrap;
