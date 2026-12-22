@@ -143,12 +143,23 @@ thead {
   color: var(--forest);
 }
 @media (max-width: 620px) {
+  /* A word wider than the screen breaks. The table scrolls sideways, so its words stay whole. */
+  body {
+    overflow-wrap: anywhere;
+  }
   .deck-header,
   .deck {
     width: calc(100% - 28px);
   }
   .deck-header {
     font-size: 0.8rem;
+  }
+  .deck-header nav {
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+  .deck-header a {
+    min-height: 24px;
   }
   .slide {
     min-height: 0;

@@ -491,14 +491,38 @@ body .lesson-content details + h4 {
 
 @media (max-width: 760px) {
   :root {
-    --course-nav-reserve: 84px;
+    --course-nav-reserve: 20px;
   }
 
+  /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    overflow-wrap: break-word;
+  }
+
+  :where(a, summary) {
+    min-height: 24px;
+  }
+
+  /* The bar takes its own place on the page: with large text it grows and pushes the page down, not covers it. */
   .course-topbar {
-    top: 8px;
+    position: static;
+    flex-wrap: wrap;
     min-height: 56px;
+    margin: 8px auto 0;
     padding: 6px 8px;
     border-radius: var(--course-radius-md);
+    transform: none;
+  }
+
+  .course-back,
+  .course-step {
+    flex: 0 1 auto;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   .course-back {
@@ -507,7 +531,9 @@ body .lesson-content details + h4 {
   }
 
   .course-name {
+    overflow: visible;
     font-size: 12px;
+    white-space: normal;
   }
 
   .course-step {

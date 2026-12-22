@@ -495,7 +495,8 @@
   }
 
   .guide-steps {
-    top: 72px;
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr));
     margin: 10px 0 17px;
   }
 

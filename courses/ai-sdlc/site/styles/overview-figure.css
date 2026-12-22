@@ -125,7 +125,7 @@
 
 .order-figure-result {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
   gap: 8px 14px;
   border-color: var(--course-green);
   background: var(--course-green-soft);
