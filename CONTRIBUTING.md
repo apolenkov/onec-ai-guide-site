@@ -43,7 +43,7 @@ When printed text changes, run `npm run print:pdf` and inspect the resulting pag
 
 If the standard Playwright browser cannot be installed locally, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chromium` selects an existing Chromium for browser tests and PDF printing. Record its version with the local result; CI still installs the browser pinned by Playwright.
 
-Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a week for GitHub Actions and one for npm. It does not update the OneScript and BSL Language Server versions in `.github/workflows/ci.yml` or the Node.js version in `.node-version`: change those, and the two `*_SHA256` values next to them, by hand.
+Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a week for GitHub Actions and one for npm. It does not update the OneScript and BSL Language Server versions in `.github/workflows/ci.yml` or the Node.js version in `.node-version`: change those, and the two `*_SHA256` values next to them, by hand. `typescript` stays on version 6 because typescript-eslint and `tools/lib/browser.ts` need its JavaScript API; `typescript-compiler` is TypeScript 7, which checks the types, and is also updated by hand.
 
 A separate CI job scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in `.gitleaks.toml`. To run the same scan locally: `gitleaks dir --config .gitleaks.toml --redact .`
 

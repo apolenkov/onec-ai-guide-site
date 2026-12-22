@@ -80,17 +80,21 @@ async function rewriteMainLinks(page: Page, html: string): Promise<void> {
   }, new URL(html, SITE_URL).href);
 }
 
+/** The page sets its own size with @page; the edition is printed with backgrounds, as on screen. */
+async function savePdf(page: Page, pdf: string, source: string): Promise<void> {
+  await page.pdf({
+    path: path.join(ROOT, pdf),
+    preferCSSPageSize: true,
+    printBackground: true,
+  });
+  console.log(`Printed ${pdf} from ${source}.`);
+}
+
 async function printPrinted(page: Page): Promise<void> {
   for (const [pdf, html] of Object.entries(PRINTED)) {
     await page.goto(`http://127.0.0.1:${String(PORT)}/${html}`, { waitUntil: "networkidle" });
     await rewriteMainLinks(page, html);
-    // The page sets its own size with @page; the edition is printed with backgrounds, as on screen.
-    await page.pdf({
-      path: path.join(ROOT, pdf),
-      preferCSSPageSize: true,
-      printBackground: true,
-    });
-    console.log(`Printed ${pdf} from ${html}.`);
+    await savePdf(page, pdf, html);
   }
 }
 
@@ -147,12 +151,7 @@ async function printGuide(page: Page, pdf: string, parts: readonly string[]): Pr
     articles.push(part.content);
   }
   await setGuideDocument(page, articles, title ?? "");
-  await page.pdf({
-    path: path.join(ROOT, pdf),
-    preferCSSPageSize: true,
-    printBackground: true,
-  });
-  console.log(`Printed ${pdf} from ${parts.join(" + ")}.`);
+  await savePdf(page, pdf, parts.join(" + "));
 }
 
 async function printGuides(page: Page): Promise<void> {

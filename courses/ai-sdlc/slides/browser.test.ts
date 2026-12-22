@@ -1,17 +1,16 @@
 // Tests of the browser scripts of the decks: links.browser.ts and the slide scripts run in a vm on a fake page.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test, { type Mock, mock } from "node:test";
 import vm from "node:vm";
 
-import { toBrowserJs } from "../../../tools/lib/browser.ts";
+import { readBrowserJs } from "../../../tools/lib/browser.ts";
 import { fillData } from "./data-tokens.ts";
 
 const SLIDES = import.meta.dirname;
 
 function browserJs(path: string): string {
-  return fillData(toBrowserJs(readFileSync(join(SLIDES, path), "utf8")));
+  return fillData(readBrowserJs(join(SLIDES, path)));
 }
 
 interface FakeLink {

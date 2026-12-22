@@ -1,16 +1,15 @@
 // Tests of the learning deck scripts notes.browser.ts and deck.browser.ts: the notes and sources
 // load first, then the page script runs in a vm on a fake page.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test, { type Mock, mock } from "node:test";
 import vm from "node:vm";
 
-import { toBrowserJs } from "../../../tools/lib/browser.ts";
+import { readBrowserJs } from "../../../tools/lib/browser.ts";
 
 const SLIDES = import.meta.dirname;
-const NOTES_JS = toBrowserJs(readFileSync(join(SLIDES, "notes.browser.ts"), "utf8"));
-const DECK_JS = toBrowserJs(readFileSync(join(SLIDES, "deck.browser.ts"), "utf8"));
+const NOTES_JS = readBrowserJs(join(SLIDES, "notes.browser.ts"));
+const DECK_JS = readBrowserJs(join(SLIDES, "deck.browser.ts"));
 
 interface KeyEvent {
   key?: string;

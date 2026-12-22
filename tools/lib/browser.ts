@@ -23,6 +23,11 @@ export function toBrowserJs(source: string): string {
   }).outputText;
 }
 
+/** Reads one browser source and strips its types. */
+export function readBrowserJs(path: string): string {
+  return toBrowserJs(readFileSync(path, "utf8"));
+}
+
 /** Output path of a browser source: `deck.browser.ts` → `deck.js`. */
 export function browserOutput(path: string): string {
   return path.replace(BROWSER_SOURCE, ".js");
@@ -39,7 +44,7 @@ function main(): void {
   sources.forEach((path) => {
     const target = join(root, ".cache/browser", browserOutput(path));
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, toBrowserJs(readFileSync(join(root, path), "utf8")));
+    writeFileSync(target, readBrowserJs(join(root, path)));
   });
   console.log(`собрано файлов для браузера: ${String(sources.length)}`);
 }
