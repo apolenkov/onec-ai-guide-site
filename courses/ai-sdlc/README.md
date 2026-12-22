@@ -39,6 +39,7 @@ courses/ai-sdlc/
 |   |   `-- evidence.md                     кейсы ИИ в 1С: разработка, замеры
 |   |-- learning/
 |   |   |-- learning-host-materials-and-results.md материалы ведущему, итог занятия
+|   |   |-- learning-self-check-and-result.md самопроверка, результат ученика
 |   |   `-- learning.md                     учебная дорожка
 |   |-- metrics/
 |   |   |-- metrics-reading-example-and-csv.md пример чтения и словарь CSV

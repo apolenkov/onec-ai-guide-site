@@ -157,7 +157,7 @@ The source build SHALL reproduce the release recovery instructions, the dated ac
 #### Scenario: Rebuild the guide from source
 
 - **WHEN** the guide and downloads are generated from the project sources
-- **THEN** the recovery instructions cover documents created after the backup, the evidence distinguishes measurements from estimates, the access comparison distinguishes EDT and API terms, and T2 distinguishes confirmation from cancellation.
+- **THEN** the recovery instructions cover documents created after the backup, the evidence distinguishes measurements from estimates, the access comparison distinguishes EDT and API terms, and T2 requires a warning and posting without an additional answer.
 
 #### Scenario: Follow a link into a chapter
 

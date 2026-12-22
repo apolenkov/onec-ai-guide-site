@@ -9,7 +9,7 @@ The teaching order requires a warning and posting without an answer. The deliver
 - The choice separates "not allowed" from "no gain". Only the release method and the data rules forbid options; the place where time is lost shows where a gain is possible. Keeping the current way of work is always allowed, so the choice always has a result.
 - The chapter gets a matrix of answers and options. A test reads it and checks every combination of answers and conditions against a table of expected results written by hand.
 - The option sheet and its filled sample record three results: what is allowed, where a gain is possible, what is chosen and why.
-- The decision chapter approaches the source size limit: its self-check and result sections move to a continuation file without changes to published addresses and anchors.
+- The decision and learning chapters approach the source size limit: their self-check and result sections, and the section about who decides, move to continuation files without changes to published addresses and anchors.
 - T2 is a warning and posting without an answer in the pilot chapter, the delivery standard and both specifications. The scenario in `courses/ai-sdlc/task/openspec/specs/publication/spec.md` is corrected in place: that specification has no changes of its own.
 - The order figure names its result as expected. The training task about the phone states its own expected results for saving a counterparty.
 

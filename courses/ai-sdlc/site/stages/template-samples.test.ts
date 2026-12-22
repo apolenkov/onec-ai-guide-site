@@ -34,3 +34,15 @@ test("шаблон и образец плана первого прохода с
   );
   checkTrainingPlanTemplate(template, example);
 });
+
+test("задание о телефоне ожидает запись контрагента, а не проведение заказа", async () => {
+  const chapter = await fs.readFile(path.join(projectRoot, "docs/learning/learning.md"), "utf8");
+  const template = await fs.readFile(
+    path.join(projectRoot, "docs/templates/training-plan.md"),
+    "utf8",
+  );
+  const task = sectionOf(chapter, "Задание");
+  assert.ok(task.includes("T2: телефон пуст, появляется предупреждение, контрагент записан"));
+  assert.doesNotMatch(task, /заказ проводится/u);
+  assert.ok(template.includes("это запись контрагента, а не проведение документа"));
+});
