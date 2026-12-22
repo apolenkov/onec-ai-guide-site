@@ -204,7 +204,7 @@ summary::before {
   flex: none;
   width: 1.25em;
   height: 1.25em;
-  background: currentColor;
+  background: currentcolor;
   content: "";
   mask: var(--course-icon-chevron) center / contain no-repeat;
 }

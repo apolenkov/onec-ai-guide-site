@@ -1,4 +1,5 @@
-// Configures Stylelint for authored CSS: standard rules without formatting or taste rewrites.
+// Configures Stylelint for authored CSS: all standard rules except Prettier-owned layout and cascade order;
+// one notation for colors, fonts, addresses and media queries.
 import type { Config } from "stylelint";
 
 // The guide takes the size and the weight of its text only by their roles, from the scales in course-look.css.
@@ -25,22 +26,8 @@ const config: Config = {
     "rule-empty-line-before": null,
     // Reordering selectors by specificity is a taste rewrite; the cascade order is intentional.
     "no-descending-specificity": null,
-    // Existing range syntax in media queries is valid; converting it is a taste rewrite.
-    "media-feature-range-notation": null,
-    // Quotes around font names are valid; changing them is a taste rewrite.
-    "font-family-name-quotes": null,
-    // Quotes around url() paths are valid; changing them is a taste rewrite.
-    "function-url-quotes": null,
-    // CSS keywords are case-insensitive and currentColor is the canonical spelling.
-    "value-keyword-case": null,
-    // Existing color notation is valid and consistent; normalizing it is a taste rewrite.
-    "alpha-value-notation": null,
-    // Existing color notation is valid and consistent; normalizing it is a taste rewrite.
-    "color-function-alias-notation": null,
-    // Existing color notation is valid and consistent; normalizing it is a taste rewrite.
-    "color-function-notation": null,
-    // Hex color length is a style choice with no defect; rewriting colors is a taste change.
-    "color-hex-length": null,
+    // A font variable holds names of fonts, and a name such as Inter keeps its capital letter.
+    "value-keyword-case": ["lower", { ignoreProperties: ["/^--course-font-/"] }],
   },
   overrides: [
     {

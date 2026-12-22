@@ -688,7 +688,7 @@ dialog li + li {
 dialog a {
   color: var(--course-green);
 }
-@media (max-width: 430px) {
+@media (width <= 430px) {
   nav {
     gap: 6px;
   }
@@ -696,7 +696,7 @@ dialog a {
     font-size: 14px;
   }
 }
-@media screen and (max-width: 700px) {
+@media screen and (width <= 700px) {
   html,
   body {
     max-width: 100%;
@@ -1159,7 +1159,6 @@ dialog a {
   .slide:last-child {
     break-after: auto;
   }
-  .primer-return,
   nav,
   dialog {
     display: none !important;

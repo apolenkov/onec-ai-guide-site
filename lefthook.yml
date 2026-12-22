@@ -5,15 +5,15 @@ glob_matcher: doublestar
 pre-commit:
   parallel: true
   commands:
+    # Every staged file: the folder-structure rule also covers pages, documents and data.
     eslint:
-      glob: "**/*.{ts,mts,js,mjs}"
-      run: npx --no-install eslint --max-warnings 0 {staged_files}
+      run: npm run lint:staged -- {staged_files}
     prettier:
       glob: "**/*.{ts,mts,js,mjs,html,css,md,json,yml,yaml}"
-      run: npx --no-install prettier --check {staged_files}
+      run: npm run format:staged -- {staged_files}
     spell:
       glob: "**/*.ts"
-      run: npx --no-install cspell --no-progress --no-summary {staged_files}
+      run: npm run spell:staged -- {staged_files}
     stylelint:
       glob: "**/*.css"
       run: npx --no-install stylelint {staged_files}
@@ -25,8 +25,28 @@ pre-commit:
     ls-lint:
       run: npm run ls-lint
     standards:
-      run: npm run standards:check
+      run: npm run standards:verify
+# Before a push: every script of standards/checks.json by name and the tests of the site; together they are npm test.
 pre-push:
-  jobs:
-    - name: test
-      run: npm test
+  parallel: true
+  commands:
+    format:
+      run: npm run format
+    lint:
+      run: npm run lint
+    typecheck:
+      run: npm run typecheck
+    layers:
+      run: npm run layers
+    ls-lint:
+      run: npm run ls-lint
+    unused:
+      run: npm run unused
+    copies:
+      run: npm run copies
+    spell:
+      run: npm run spell
+    standards-verify:
+      run: npm run standards:verify
+    test-site:
+      run: npm run test:site

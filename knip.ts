@@ -17,6 +17,8 @@ const config: KnipConfig = {
     "**/*.browser.ts",
   ],
   project: ["**/*.ts"],
+  // The copy of the shared standard is pinned by its hash; the source repository uses all its exports.
+  ignoreIssues: { "standards/**": ["exports"] },
   // Programs the builds call by name are installed on the machine, not through npm.
   ignoreBinaries: ["ffmpeg", "ffprobe", "pdfinfo"],
 };

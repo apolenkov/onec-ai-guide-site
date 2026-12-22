@@ -366,7 +366,7 @@ tr:last-child > td {
   margin-block-start: var(--course-space-6);
 }
 
-@media (max-width: 760px) {
+@media (width <= 760px) {
   .map-layout,
   .lesson-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -382,7 +382,7 @@ tr:last-child > td {
   }
 }
 
-@media (max-width: 700px) {
+@media (width <= 700px) {
   .outline,
   .lesson-content {
     padding: var(--course-space-4);

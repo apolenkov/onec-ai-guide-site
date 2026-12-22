@@ -62,7 +62,7 @@ A branch that changes printed text prepares its own files. It does not publish a
    npm run record:addresses   # after prepare-release.ts, which adds a new file to the release
    ```
 
-7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files. Until the release is published, its job `Lint, unit tests, links and downloads` stops at `restore:pdf`, near the start of `npm test`: type check, lint, formatting, unit tests, `check:site`, `check:links` and the download checks do not run there. Only your local run covers them, so hand its result over with the commit.
+7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files. Until the release is published, its job `Lint, unit tests, links and downloads` stops at `restore:pdf`, the first step of `test:site`: the static checks before it pass, and `lint:css`, the unit tests, `test:builds`, `check:site`, `check:links` and the download checks do not run there. Only your local run covers them, so hand its result over with the commit.
 8. Commit the sources, the built pages, `README.md`, `404.html` and the reading map (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
 
 ### Publish a release
@@ -116,9 +116,8 @@ lychee --no-progress './**/*.html' README.md
 Two checks carry exceptions that JSON files cannot comment on, so their reasons live here:
 
 - `test:unit` excludes `**/*.browser.ts` from the coverage count: that code runs in a `vm` without a
-  coverage counter, so it reads 0–9 % even though
-  its own unit tests execute it. With the exclusion the lines are at 84 %; without it they drop to
-  72.9 %, below the shared 73 % threshold, and the gate fails.
+  coverage counter, so it reads 0–9 % even though its own unit tests execute it. Without the
+  exclusion the count falls below the floors of `test:unit` (lines, branches, functions) and the gate fails.
 - `overrides` in `package.json` pin `image-size` 2.3.0 and `deepmerge-ts` 8.0.2. Their parents
   (`pptxgenjs` 4.0.1 and `eslint-plugin-functional` 10.0.1, both the current versions) request
   `image-size` ^1.2.1 and `deepmerge-ts` ^7.1.5, which fall into the ranges fixed by 2.0.3 and

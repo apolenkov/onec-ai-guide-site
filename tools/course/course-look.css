@@ -365,7 +365,7 @@ body .lesson-content details + h3 {
   margin: 0;
 }
 
-@media (max-width: 760px) {
+@media (width <= 760px) {
   :root {
     --course-nav-reserve: 12px;
   }
@@ -453,7 +453,7 @@ body .lesson-content details + h3 {
   }
 }
 
-@media (max-width: 480px) {
+@media (width <= 480px) {
   .course-topbar {
     gap: 4px;
     padding: 6px;
@@ -506,7 +506,7 @@ body .lesson-content details + h3 {
   }
 }
 
-@media (max-width: 560px) {
+@media (width <= 560px) {
   .course-hero.map-intro {
     --course-h1-size: clamp(1.375rem, 6vw, 1.75rem);
     padding: var(--course-space-3);
@@ -517,7 +517,7 @@ body .lesson-content details + h3 {
   }
 }
 
-@media (max-width: 360px) {
+@media (width <= 360px) {
   h1 {
     /* a 40 px display h1 makes the longest Cyrillic words wider than a 320 px screen */
     --course-h1-size: clamp(1.75rem, 8.75vw, 2.25rem);

@@ -22,6 +22,8 @@ const MODES = [
 ];
 const IN_VIEW = "in view";
 const LOOKUP_MS = 1_000;
+const HTTP_OK = 200;
+const RETURN_LINK = "[data-return-link]";
 // The map script writes the current stage here. Without JavaScript it is hidden: a label, not a section.
 const LABELS = new Set(["journey.html#reading-position"]);
 
@@ -58,7 +60,7 @@ const ORIGINS: readonly Origin[] = [
     context: `stage=${stage}`,
     map: `stage-${stage}`,
     back: {
-      link: "[data-return-link]",
+      link: RETURN_LINK,
       label: `К этапу «${title}»`,
       address: `journey.html#${stage}`,
     },
@@ -67,7 +69,7 @@ const ORIGINS: readonly Origin[] = [
     context: `from=${step}`,
     map: `practice-${step}`,
     back: {
-      link: "[data-return-link]",
+      link: RETURN_LINK,
       label: `К практике «${title}»`,
       address: `practice.html#${step}`,
     },
@@ -155,7 +157,7 @@ for (const { name, javaScriptEnabled } of MODES) {
     for (const [file, ids] of Object.entries(recorded.pages)) {
       test(`${file} opens, and each of its ids leads to its place`, async ({ page }) => {
         const response = await page.goto(SITE_PATH + file);
-        expect(response?.status()).toBe(200);
+        expect(response?.status()).toBe(HTTP_OK);
         await expect(page.locator("h1").first()).toBeVisible();
         for (const id of ids.filter((one) => !LABELS.has(`${file}#${one}`))) {
           await openBookmark(page, file, id);
@@ -202,9 +204,7 @@ for (const file of chapters) {
       const origin = originOf(context);
       await page.goto(`${SITE_PATH}${file}?${context}`);
       await expectContext(page, origin);
-      await expect(page.locator("[data-return-link]")).toHaveText(
-        isExercise ? [] : [origin.back.label],
-      );
+      await expect(page.locator(RETURN_LINK)).toHaveText(isExercise ? [] : [origin.back.label]);
     }
   });
 }
