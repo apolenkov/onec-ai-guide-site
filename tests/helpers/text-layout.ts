@@ -107,11 +107,30 @@ function linesOf(node: Node): Line[] {
   });
 }
 
-function textLines(): Line[] {
+function textNodes(): Node[] {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const lines: Line[] = [];
-  while (walker.nextNode()) lines.push(...linesOf(walker.currentNode));
-  return lines;
+  const nodes: Node[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  return nodes;
+}
+
+/** A word may break only when it is too long for its line: one shorter than half of the screen is not. */
+function isSplit(node: Node, start: number, length: number): boolean {
+  const range = document.createRange();
+  range.setStart(node, start);
+  range.setEnd(node, start + length);
+  const boxes = Array.from(range.getClientRects()).filter(({ width }) => width > 0);
+  const width = boxes.reduce((sum, box) => sum + box.width, 0);
+  const rows = new Set(boxes.map(({ top }) => Math.round(top)));
+  return rows.size > 1 && width < document.documentElement.clientWidth / 2;
+}
+
+function splitWords(node: Node): string[] {
+  if (linesOf(node).length < 2) return [];
+  const words = Array.from((node.nodeValue ?? "").matchAll(/[\p{L}\p{N}]{2,}/gu));
+  return words
+    .filter(({ 0: word, index }) => isSplit(node, index, word.length))
+    .map(([word]) => `split: ${word}`);
 }
 
 /** The blocks that hide what does not fit into them; a block for screen readers only takes one pixel. */
@@ -178,7 +197,8 @@ function smallTargets(): string[] {
 /** The faults of the page as it stands at its top, as "kind: text". */
 function layoutFaults(): string[] {
   const { scrollWidth, clientWidth } = document.documentElement;
-  const all = textLines().filter((line) => line.right - line.left > 1);
+  const nodes = textNodes();
+  const all = nodes.flatMap(linesOf).filter((line) => line.right - line.left > 1);
   const shown = all.map((line) => ({ ...line, ...shownPart(line) }));
   const lines = shown.filter((line) => line.right - line.left > 1 && line.bottom - line.top > 1);
   const faults = [
@@ -187,6 +207,7 @@ function layoutFaults(): string[] {
     ...all
       .filter((line, index) => lines.includes(shown[index] ?? line) && isCut(line))
       .map(({ name }) => `cut: ${name}`),
+    ...nodes.flatMap(splitWords),
     ...overlaps(lines),
     ...barFaults(lines),
     ...smallTargets(),
@@ -203,7 +224,9 @@ const FUNCTIONS = [
   common,
   meet,
   linesOf,
-  textLines,
+  textNodes,
+  isSplit,
+  splitWords,
   clippingBlocks,
   shownPart,
   isCut,
