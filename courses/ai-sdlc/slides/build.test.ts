@@ -109,4 +109,5 @@ test("the gate runs the build checks and the site comparison", () => {
   assert.match(testScript, /npm run check:site/u);
   const ci = nodeFs.readFileSync(join(root, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(ci, /run: npm test/u);
+  assert.match(ci, /^on:\n {2}workflow_dispatch:\n\n/mu);
 });

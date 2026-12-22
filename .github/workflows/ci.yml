@@ -1,7 +1,7 @@
 name: CI
 
+# Started by hand once before a merge: gh workflow run ci.yml --ref <branch>. The branch rules need its result.
 on:
-  pull_request:
   workflow_dispatch:
 
 permissions:

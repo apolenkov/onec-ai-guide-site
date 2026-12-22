@@ -78,7 +78,7 @@ Only the coordinator who merges the branch publishes, one branch at a time.
      docs/decision.pdf docs/operating-model.pdf training/briefing.pdf training/briefing.pptx downloads/knowledge-map.pdf
    ```
 
-4. Run CI again. It downloads every file from the address the pages link to and compares the digest.
+4. Run CI on the branch: `gh workflow run ci.yml --ref <branch>`. It downloads every file from the address the pages link to and compares the digest.
 5. Merge when CI passes. The release comes first, so that a merged page never links a missing file.
 
 Never replace the files of a published release or reuse its tag: a correction gets a new tag. Keep the old releases, because readers have direct links to them. Browser bookmarks of the old site addresses go through `404.html`.
@@ -129,5 +129,5 @@ Two checks carry exceptions that JSON files cannot comment on, so their reasons 
 
 - Describe new requirements as an OpenSpec change in `openspec/changes/` first. Archive the change in the pull request that completes it.
 - Use Conventional Commits.
-- The maintainer merges a pull request after CI passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md).
+- CI does not start by itself. The maintainer runs `gh workflow run ci.yml --ref <branch>` once on the last commit, also for a pull request of Dependabot, and merges after it passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md).
 - Use synthetic data only. See [SECURITY.md](SECURITY.md).
