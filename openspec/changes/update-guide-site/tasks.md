@@ -1,0 +1,24 @@
+## 1. Before the pages change
+
+- [x] 1.1 Record the published addresses and refuse to lose one. Check: `tests/unit/addresses.test.ts`.
+- [x] 1.2 Answer like GitHub Pages in the local server: project path, 404 page, no release assets. Check: `tests/unit/serve.test.ts`.
+- [ ] 1.3 Open every recorded address with and without JavaScript, and every page from the disk. Check: `tests/e2e/addresses.spec.ts`, `tests/e2e/pdf.spec.ts`, `tests/e2e/disk.spec.ts`.
+- [ ] 1.4 Run axe-core on every page. Check: `npm run test:a11y`.
+
+## 2. Texts that contradict each other
+
+- [ ] 2.1 One rule for choosing a solution and one order rule in every text. Check: `courses/ai-sdlc/site/stages-content.test.ts`.
+- [ ] 2.2 One order of releasing the PDF and PowerPoint editions. Check: `npm run check:downloads`.
+
+## 3. Shared look and navigation
+
+- [ ] 3.1 Shared style values, page grid, print styles, page metadata and the 404 page. Check: `npm run lint:css`, `tests/e2e/layout.spec.ts`.
+- [ ] 3.2 Course menu, page contents, named transitions and search. Check: `tests/e2e/navigation.spec.ts`.
+- [ ] 3.3 Routes by role, landing page, stage page and practice page. Check: `tests/e2e/layout.spec.ts`, `tests/e2e/navigation.spec.ts`.
+- [ ] 3.4 Tables on a phone and templates with samples. Check: `tests/e2e/layout.spec.ts`.
+
+## 4. Chapters
+
+- [ ] 4.1 Goal, exercise and self-check in every lesson. Check: `courses/ai-sdlc/site/stages-content.test.ts`.
+- [ ] 4.2 Whole chapters; the continuation addresses lead to the new places. Check: `tests/e2e/addresses.spec.ts`.
+- [ ] 4.3 Diagrams, charts, 1C code and dated facts. Check: `npm run check:downloads`, `npm run check:links`.

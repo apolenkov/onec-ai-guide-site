@@ -1,37 +1,37 @@
-// Browser scenarios for the GitHub Pages fallback of released PDF bookmarks.
+// Browser scenarios for the old PDF addresses: the server answers like GitHub Pages, with the 404 page of the
+// site under the project path, and the page leads to the release.
 import { expect, test } from "@playwright/test";
 
-import { REPOSITORY_URL } from "../../scripts/lib/site.ts";
+import { REPOSITORY_URL, SITE_URL } from "../../scripts/lib/site.ts";
 import release from "../../scripts/pdf-release.json" with { type: "json" };
+import recorded from "../../scripts/published-addresses.json" with { type: "json" };
 
+const SITE_PATH = new URL(SITE_URL).pathname;
 const base = `${REPOSITORY_URL}releases/download/${release.tag}/`;
-for (const file of Object.keys(release.files)) {
-  test(`Pages fallback redirects the old bookmark for ${file}`, async ({ page }) => {
-    const asset = base + (file.split("/").at(-1) ?? "");
-    await page.route(`/onec-ai-guide-site/${file}`, (route) =>
-      route.fulfill({
-        status: 404,
-        contentType: "text/html",
-        path: "404.html",
-      }),
-    );
-    await page.route(asset, (route) =>
-      route.fulfill({ contentType: "text/plain", body: "release" }),
-    );
-    await page.goto(`/onec-ai-guide-site/${file}`, { waitUntil: "commit" });
-    await expect(page).toHaveURL(asset);
+const assetOf = (file: string): string => base + (file.split("/").at(-1) ?? "");
+
+test.beforeEach(async ({ page }) => {
+  await page.route(`${base}*`, (route) =>
+    route.fulfill({ contentType: "text/plain", body: "release" }),
+  );
+});
+
+for (const file of recorded.pdfs) {
+  test(`the old address of ${file} redirects to the release`, async ({ page }) => {
+    const response = await page.goto(SITE_PATH + file, { waitUntil: "commit" });
+    expect(response?.status()).toBe(404);
+    await expect(page).toHaveURL(assetOf(file));
   });
 }
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-  test("the fallback lists all PDF releases", async ({ page }) => {
-    await page.goto("/404.html");
-    for (const file of Object.keys(release.files)) {
-      await expect(page.locator(`a[data-path="${file}"]`)).toHaveAttribute(
-        "href",
-        base + (file.split("/").at(-1) ?? ""),
-      );
-    }
-  });
+
+  for (const file of recorded.pdfs) {
+    test(`the reader picks ${file} at its old address by hand`, async ({ page }) => {
+      await page.goto(SITE_PATH + file);
+      await page.locator(`a[data-path="${file}"]`).click();
+      await expect(page).toHaveURL(assetOf(file));
+    });
+  }
 });
