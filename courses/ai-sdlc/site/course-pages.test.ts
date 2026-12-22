@@ -1,9 +1,8 @@
 // The course has one list of pages: names, types, order and explanations reach every place from it.
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 
 import {
   currentAddresses,
@@ -11,6 +10,7 @@ import {
   type PublishedAddresses,
 } from "../../../scripts/lib/addresses.ts";
 import recorded from "../../../scripts/published-addresses.json" with { type: "json" };
+import { temporaryFolder } from "../../../tests/helpers/temporary-folder.ts";
 import { builtPages, chapterPage, idsOf, linksIn, partOf, textOf } from "./built-pages.ts";
 import { checkTitle, markdown } from "./chapters/chapter-pages.ts";
 import {
@@ -194,8 +194,7 @@ async function builtAddresses(root: string): Promise<PublishedAddresses> {
 }
 
 test("every published address opens after the renaming, and a lost first heading is reported", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "course-pages-"));
-  after(() => rm(root, { recursive: true, force: true }));
+  const root = await temporaryFolder("course-pages");
   const current = await builtAddresses(root);
   assert.deepEqual(lostAddresses(recorded, current), []);
 

@@ -1,9 +1,8 @@
 // Tests that no published address is lost, and that the recorded list cannot be rebuilt without one.
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 
 import {
   currentAddresses,
@@ -14,6 +13,7 @@ import {
 import { ROOT } from "../../scripts/lib/site.ts";
 import release from "../../scripts/pdf-release.json" with { type: "json" };
 import recorded from "../../scripts/published-addresses.json" with { type: "json" };
+import { temporaryFolder } from "../helpers/temporary-folder.ts";
 
 const OLD: PublishedAddresses = {
   pages: { "index.html": ["map"], "docs/a.html": ["правило", "main"] },
@@ -78,8 +78,7 @@ test("recording adds new addresses and keeps every old one", () => {
 });
 
 test("the addresses of a page are its ids and its links with a reading context", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "addresses-"));
-  after(() => rm(root, { recursive: true, force: true }));
+  const root = await temporaryFolder("addresses");
   await mkdir(path.join(root, "docs"));
   await writeFile(
     path.join(root, "docs", "a.html"),

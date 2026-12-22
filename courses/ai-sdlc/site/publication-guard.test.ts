@@ -1,9 +1,8 @@
 // What may be published: the built site passes, and everything outside the list stops the build.
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 
 import JSZip from "jszip";
 
@@ -17,6 +16,7 @@ import {
   SITE_URL,
 } from "../../../scripts/lib/site.ts";
 import { smallPdf } from "../../../tests/helpers/small-pdf.ts";
+import { temporaryFolder } from "../../../tests/helpers/temporary-folder.ts";
 import { buildPages, buildSite } from "./build.ts";
 import { keptFiles, publishedExtensions, repositoryOnly } from "./build-config.ts";
 import { forbiddenIn, publicationProblems, textProblems } from "./publication-guard.ts";
@@ -29,12 +29,8 @@ const TICKET = ["TASK", "1"].join("-");
 const MACHINE_PATH = ["", "Users", "someone", "notes.md"].join("/");
 const LONG_LINE = 80;
 
-const folders: string[] = [];
-after(() => Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true }))));
-
 async function folderWith(files: Readonly<Record<string, string | Uint8Array>>): Promise<string> {
-  const folder = await mkdtemp(path.join(tmpdir(), "publication-"));
-  folders.push(folder);
+  const folder = await temporaryFolder("publication");
   for (const [name, content] of Object.entries(files)) {
     await mkdir(path.dirname(path.join(folder, name)), { recursive: true });
     await writeFile(path.join(folder, name), content);

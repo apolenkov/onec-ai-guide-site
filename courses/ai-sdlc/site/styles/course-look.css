@@ -25,7 +25,7 @@
   --course-weight-bold: 700;
 
   /* The unit ch is the width of a zero: 60 of them hold 75 to 78 Russian letters. */
-  --course-measure: 60ch;
+  --course-measure: 56ch;
   --course-space-12: 48px;
   --course-space-16: 64px;
 
