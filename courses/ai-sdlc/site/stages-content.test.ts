@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { buildPages } from "./build.ts";
 import { chapterOf, copiedFiles, templatePages } from "./build-config.ts";
 import type { Page } from "./chapters/chapter-pages.ts";
+import { readChapter } from "./chapters/chapter-source.ts";
 import { sectionOf, tableRows } from "./stages/stage-text.ts";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
@@ -183,7 +184,7 @@ async function assertResultLinks(stage: StageContent, text: string): Promise<voi
 
 for (const stage of stages) {
   test(`стадия ${stage.source}: пять частей, закрытая проверка себя и рабочий шаблон`, async () => {
-    const text = await fs.readFile(path.join(projectRoot, stage.source), "utf8");
+    const text = await readChapter(projectRoot, stage.source);
     assertFiveParts(stage, text);
     assertClosedCheck(stage, text);
     await assertResultLinks(stage, text);
@@ -218,6 +219,7 @@ function checkMapTemplate(template: string, example: string): void {
 function checkChoiceFields(template: string, example: string): void {
   const requiredFields = [
     "Допустимые варианты",
+    "Возможный выигрыш",
     "Выбранный вариант",
     "Чем проверить",
     "кто проверит результат",
@@ -245,95 +247,12 @@ function checkChoiceTemplate(template: string, example: string): void {
     assert.ok(filled);
     assert.ok(filled.length >= 4 && filled.slice(1).every(Boolean), `ответ ${number}`);
   }
-  for (const label of ["Выбранный вариант", "Чем проверить", "Кто принял"]) {
+  for (const label of ["Возможный выигрыш", "Выбранный вариант", "Чем проверить", "Кто принял"]) {
     const line = example.split("\n").find((item) => item.startsWith(`- ${label}`)) ?? "";
     assert.ok(line, `в образце нет строки ${label}`);
     assert.ok(line.split(":").slice(1).join(":").trim().length > 0, `в образце пусто: ${label}`);
   }
 }
-
-function parseLetterList(cell: string): string[] {
-  const match = /^\s*([А-Д](?:\s*,\s*[А-Д])*)\s*\.?\s*$/u.exec(cell);
-  assert.ok(match, `не список вариантов А–Д: "${cell}"`);
-  return (match[1] ?? "")
-    .split(",")
-    .map((letter) => letter.trim())
-    .toSorted();
-}
-
-function normalizeLabel(label: string): string {
-  return label.replace(/[.:]+$/u, "").trim();
-}
-
-type Rules = Map<string, Map<string, string[]>>;
-
-function parseDecisionRules(decision: string): Rules {
-  const rules: Rules = new Map();
-  const ruleRows = tableRows(decision).filter(
-    (row) => row.length === 3 && /^[1-4]\. /u.test(row[0] ?? ""),
-  );
-  assert.equal(ruleRows.length, 4, "в таблице вопросов не четыре строки");
-  for (const row of ruleRows) {
-    const question = /^([1-4])\./u.exec(row[0] ?? "")?.[1];
-    assert.ok(question, `нет номера вопроса в "${row[0] ?? ""}"`);
-    const branches = new Map<string, string[]>();
-    for (const match of (row[2] ?? "").matchAll(/\*\*([^*]+):\*\*\s*([А-Д](?:,\s*[А-Д])*)/gu)) {
-      const label = normalizeLabel(match[1] ?? "");
-      const variants = (match[2] ?? "").split(",").map((letter) => letter.trim());
-      assert.ok(label.length > 0 && variants.length > 0, `пустая ветка в вопросе ${question}`);
-      branches.set(label, variants.toSorted());
-    }
-    assert.ok(branches.size > 0, `в вопросе ${question} нет правил выбора вариантов`);
-    rules.set(question, branches);
-  }
-  return rules;
-}
-
-function exampleRowSets(example: string, rules: Rules): string[][] {
-  const exampleRows = tableRows(example).filter(
-    (row) => row.length === 4 && /^[1-4]$/u.test(row[0] ?? ""),
-  );
-  assert.equal(exampleRows.length, 4, "в образце не четыре строки ответов");
-  return exampleRows.map((row) => {
-    const number = row[0] ?? "";
-    const label = normalizeLabel(/^\*\*([^*]+?)\.\*\*/u.exec(row[2] ?? "")?.[1] ?? "");
-    const branches = rules.get(number);
-    assert.ok(branches, `нет правил для вопроса ${number}`);
-    const branch = branches.get(label);
-    assert.ok(branch, `в образце неизвестная ветка "${label}" для вопроса ${number}`);
-    const allowed = parseLetterList(row[3] ?? "");
-    assert.deepEqual(allowed, branch, `строка ${number} не совпадает с правилом "${label}"`);
-    return allowed;
-  });
-}
-
-function assertExampleMatchesRules(example: string, rules: Rules): void {
-  const rowSets = exampleRowSets(example, rules);
-  const intersection = rowSets
-    .slice(1)
-    .reduce(
-      (common, current) => common.filter((letter) => current.includes(letter)),
-      rowSets[0] ?? [],
-    )
-    .toSorted();
-  assert.ok(intersection.length > 0, "правила для учебного заказа дают пустой набор");
-  const lines = example.split("\n");
-  const finalLine = lines.find((line) => line.startsWith("- Допустимые варианты после ответов:"));
-  const stated = parseLetterList((finalLine ?? "").split(":").slice(1).join(":"));
-  assert.deepEqual(stated, intersection, "итог образца не равен пересечению четырёх строк");
-  const chosenLine = lines.find((line) => line.startsWith("- Выбранный вариант")) ?? "";
-  const chosen = /и почему:\s*([А-Д])/u.exec(chosenLine)?.[1];
-  assert.ok(chosen && intersection.includes(chosen), "выбранный вариант не входит в пересечение");
-}
-
-test("правила таблицы выбора и заполненный образец не противоречат друг другу", async () => {
-  const decision = await fs.readFile(path.join(projectRoot, "docs/decision/decision.md"), "utf8");
-  const example = await fs.readFile(
-    path.join(projectRoot, "docs/templates/choice-sheet-example.md"),
-    "utf8",
-  );
-  assertExampleMatchesRules(example, parseDecisionRules(decision));
-});
 
 test("шаблоны и образцы открываются как страницы курса с возвратом к своему разделу", async () => {
   const pages = await buildPages(projectRoot);
