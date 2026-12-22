@@ -156,6 +156,22 @@
   font-size: var(--course-text-small);
 }
 
+@media (width < 760px) {
+  .reader-locator {
+    position: static;
+    flex-wrap: wrap;
+    gap: 0 var(--course-space-3);
+  }
+
+  .reader-locator a {
+    flex: 0 1 auto;
+  }
+
+  .stage {
+    scroll-margin-top: 0;
+  }
+}
+
 @media (width >= 760px) {
   .atlas-note {
     grid-template-columns: 10rem minmax(0, 1fr);

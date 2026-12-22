@@ -358,8 +358,32 @@ pre {
 }
 
 @media (width < 760px) {
-  .course-topbar:has(.course-step) {
+  :root {
+    --course-nav-reserve: var(--course-space-4);
+  }
+
+  /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
+  body {
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    overflow-wrap: break-word;
+  }
+
+  :where(a, summary) {
+    min-height: var(--course-target-height);
+  }
+
+  /* With large text the bar grows, so it scrolls away with the page and covers nothing. */
+  .course-topbar {
+    position: static;
     flex-wrap: wrap;
+  }
+
+  .course-topbar :is(.course-back, .course-step, .course-name) {
+    overflow: visible;
+    white-space: normal;
   }
 
   .course-topbar .course-step {

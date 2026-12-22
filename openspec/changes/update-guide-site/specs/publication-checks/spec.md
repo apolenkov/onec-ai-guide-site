@@ -41,3 +41,17 @@ The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA
 
 - **WHEN** a listed violation no longer occurs
 - **THEN** the check fails until its line is removed from the list.
+
+### Requirement: Pages keep their layout with large text on a phone
+
+On screens 320, 360, 390 and 412 CSS pixels wide, with the text at 100, 130, 160 and 200 percent, every page SHALL stay within the width of the screen. No text SHALL be cut off, lie over other text or be covered by a block that stays on the screen when the page opens. A link or a button outside running text SHALL be at least 24 CSS pixels high. The browser scenarios SHALL enlarge the text in three ways: every font size, the text size setting of Chrome on Android and the font size of the browser.
+
+#### Scenario: A reader has set large text on the phone
+
+- **WHEN** the reader opens a page at 360 CSS pixels with the text at 160 percent
+- **THEN** the bar with the link to the map grows and moves the page down, and long words and buttons wrap inside the screen.
+
+#### Scenario: A change breaks a page with large text
+
+- **WHEN** text is cut off, overlapped or covered, or the page is wider than the screen, at any of these sizes
+- **THEN** the check fails and names the page, the size and the text.

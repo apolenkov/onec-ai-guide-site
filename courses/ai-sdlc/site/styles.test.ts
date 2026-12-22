@@ -116,6 +116,8 @@ test("everything below the header is counted from its height", async () => {
   const reserves = sheets.flatMap(({ css }) => css.match(/--course-nav-reserve:[^;]+;/gu) ?? []);
   assert.deepEqual(reserves, [
     "--course-nav-reserve: calc(var(--course-header-height) + var(--course-space-6));",
+    // On a phone the header scrolls away with the page, so nothing stands below it.
+    "--course-nav-reserve: var(--course-space-4);",
   ]);
   const places = sheets
     .flatMap(({ css }) => [

@@ -17,6 +17,7 @@
 - [ ] 3.2 Course menu, page contents, named transitions and search. Check: `tests/e2e/navigation.spec.ts`.
 - [ ] 3.3 Routes by role, landing page, stage page and practice page. Check: `tests/e2e/layout.spec.ts`, `tests/e2e/navigation.spec.ts`.
 - [ ] 3.4 Tables on a phone and templates with samples. Check: `tests/e2e/layout.spec.ts`.
+- [x] 3.5 Every page with large text on a phone. Check: `tests/e2e/large-text.spec.ts`.
 
 ## 4. Chapters
 

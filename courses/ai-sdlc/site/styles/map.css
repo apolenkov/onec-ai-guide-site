@@ -12,7 +12,7 @@
 
 .guide-steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5em), 1fr));
   margin-block: var(--course-space-4);
   border: 1px solid var(--course-control-line);
   border-radius: var(--course-radius);
