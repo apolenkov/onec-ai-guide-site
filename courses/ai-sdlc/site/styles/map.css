@@ -105,7 +105,12 @@
   border: var(--course-card-border);
   border-radius: var(--course-card-radius);
   background: var(--course-surface);
-  scroll-margin-top: 88px;
+  scroll-margin-top: 24px;
+}
+
+/* Below the bar with the steps, which sticks under the top bar. */
+.guide-panel h2 {
+  scroll-margin-top: 48px;
 }
 
 .guide-panel > h2 {
@@ -477,10 +482,6 @@
 
 .guide-library li {
   break-inside: avoid;
-}
-
-.guide-next {
-  margin: 0;
 }
 
 @media (max-width: 700px) {

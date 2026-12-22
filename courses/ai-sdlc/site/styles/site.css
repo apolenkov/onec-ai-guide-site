@@ -9,7 +9,7 @@ body.chapter .reader {
   padding-bottom: 64px;
 }
 
-body.chapter .chapter-return-link {
+body.chapter [data-course-map] {
   min-height: 36px;
 }
 
@@ -23,11 +23,6 @@ body.chapter .chapter-context {
 
 body.chapter .chapter-context p {
   margin: 0;
-}
-
-body.chapter .chapter-context p::before {
-  color: var(--course-muted);
-  content: "Тема · ";
 }
 
 body.chapter .chapter-hero {
@@ -44,44 +39,6 @@ body.chapter .chapter-hero {
   font-size: 0.82rem;
   font-weight: 550;
   line-height: 1.4;
-}
-
-body.chapter .part-navigation {
-  max-width: 75ch;
-  margin: var(--course-space-4) 0 0;
-  padding: 10px 14px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-surface);
-  color: var(--course-muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-body.chapter .part-navigation summary {
-  cursor: pointer;
-  color: var(--course-ink-strong);
-  font-weight: 650;
-}
-
-body.chapter .part-navigation ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px 12px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-body.chapter .part-navigation a {
-  display: inline-block;
-  padding: 3px 0;
-  text-decoration: underline;
-}
-
-body.chapter .part-navigation [aria-current="page"] {
-  color: var(--course-ink-strong);
-  font-weight: 700;
 }
 
 body.chapter .main-article {

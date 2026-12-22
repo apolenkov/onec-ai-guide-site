@@ -282,6 +282,31 @@
   font-weight: 650;
 }
 
+.course-library-grid li > a {
+  min-height: 0;
+  padding-block: 10px 2px;
+}
+
+.course-library-grid li > span,
+.course-library-grid section > p {
+  display: block;
+  padding-bottom: 10px;
+  color: var(--course-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.course-library-grid h4 {
+  margin: 12px 0 2px;
+  color: var(--course-ink-strong);
+  font-size: 0.94rem;
+}
+
+.course-library-grid section ul ul {
+  padding-left: 12px;
+  border-left: 2px solid var(--course-line);
+}
+
 .course-library-grid li + li {
   border-top: 1px solid var(--course-line);
 }

@@ -6,7 +6,7 @@
     ["code", "Код"],
     ["review", "Ревью"],
     ["tests", "Тесты"],
-    ["delivery", "Поставка"],
+    ["delivery", "Выпуск"],
     ["support", "Сопровождение"],
   ]);
   const mapSections = new Map([
@@ -60,7 +60,8 @@
       chapter.pathname = chapter.pathname.replace(/(?:-\d{2})?\.html$/u, `-${part}.html`);
       chapter.hash = "";
       link.href = chapter.href;
-      link.textContent = "Назад к заданию в главе";
+      const chapterTitle = link.dataset.exerciseBack ?? "";
+      link.textContent = `Назад к заданию в главе «${chapterTitle}», часть ${String(Number(part))}`;
     }
     const next = document.querySelector<HTMLAnchorElement>("[data-exercise-next]");
     if (next && back.length > 0 && next.getAttribute("href")?.endsWith("-example.html")) {
@@ -85,7 +86,13 @@
     back.hidden = false;
   }
 
-  document.querySelectorAll<HTMLAnchorElement>("[data-stage-link]").forEach((link) => {
+  // The links between chapters, and the links of the menu and the contents that lead to a chapter or a template.
+  const chapterLink = /\/(?:docs|templates)\/.+\.html$/u;
+  const panelLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('.course-panel a:not([href^="#"])'),
+  ).filter((link) => chapterLink.test(new URL(link.href).pathname));
+  const stageLinks = document.querySelectorAll<HTMLAnchorElement>("[data-stage-link]");
+  [...stageLinks, ...panelLinks].forEach((link) => {
     const target = new URL(link.href);
     target.searchParams.set(origin.key, origin.value);
     link.setAttribute("href", target.href);

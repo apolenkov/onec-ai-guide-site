@@ -1,0 +1,168 @@
+/* The course menu, the contents of a page and the links between pages. One button opens the menu and the
+   contents; on a wide screen both stand at the sides of the text, whether the block is open or not. */
+.course-panel {
+  width: min(var(--course-shell-max), calc(100% - (2 * var(--course-gutter))));
+  margin: var(--course-nav-reserve) auto 0;
+  border: var(--course-card-border);
+  border-radius: var(--course-radius-md);
+  background: var(--course-surface);
+  font-size: 0.87rem;
+  line-height: 1.35;
+}
+
+.course-panel ~ .course-shell {
+  padding-top: var(--course-space-3);
+}
+
+.course-panel summary {
+  min-height: var(--course-control-height);
+  padding: 11px 14px;
+  color: var(--course-ink-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.course-panel nav {
+  padding: 0 14px 14px;
+}
+
+.course-panel nav::before {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--course-muted);
+  content: attr(aria-label);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.course-panel ul {
+  margin: 0 0 var(--course-space-2);
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--course-line);
+  list-style: none;
+}
+
+.course-panel a {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: var(--course-radius-xs);
+  color: var(--course-ink-strong);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.course-panel p a {
+  padding-left: 0;
+  font-weight: 700;
+}
+
+.course-panel a:hover {
+  background: var(--course-green-soft);
+  text-decoration: underline;
+}
+
+.course-panel a:focus-visible {
+  outline-offset: -3px;
+}
+
+.course-panel a[aria-current] {
+  color: var(--course-green);
+  font-weight: 700;
+}
+
+.course-panel li a[aria-current] {
+  background: var(--course-green-soft);
+}
+
+/* The label says what the target belongs to, the name under it is the target. */
+.course-footer .course-button {
+  max-width: 460px;
+  flex: 1 1 260px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.course-footer .course-button:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.course-footer .course-button > span {
+  color: var(--course-muted);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+@media (max-width: 700px) {
+  .course-footer .course-button {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}
+
+/* The way back to a stage makes the top bar three lines high on a phone. */
+@media (max-width: 480px) {
+  :root:has([data-return-link]:not([hidden])) {
+    --course-nav-reserve: 122px;
+  }
+}
+
+@media (min-width: 1120px) {
+  /* A browser that cannot show a closed block keeps the button. */
+  @supports selector(::details-content) {
+    .course-panel {
+      --panel-column: clamp(196px, 17vw, 240px);
+      --panel-side: max(var(--course-gutter), calc((100vw - var(--course-shell-max)) / 2));
+      width: auto;
+      margin: 0;
+      border: 0;
+      background: none;
+    }
+
+    .course-panel ::details-content {
+      content-visibility: visible;
+    }
+
+    .course-panel summary {
+      display: none;
+    }
+
+    .course-panel nav {
+      position: fixed;
+      top: var(--course-nav-reserve);
+      bottom: var(--course-space-4);
+      width: var(--panel-column);
+      padding: 0 4px 0 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .course-menu {
+      left: var(--panel-side);
+    }
+
+    .page-toc {
+      right: var(--panel-side);
+    }
+
+    .course-panel ~ .course-shell {
+      padding-top: var(--course-nav-reserve);
+      padding-left: calc(clamp(196px, 17vw, 240px) + var(--course-space-6));
+    }
+
+    .course-panel:has(.page-toc) ~ .course-shell {
+      padding-right: calc(clamp(196px, 17vw, 240px) + var(--course-space-6));
+    }
+  }
+}
+
+@media print {
+  .course-panel {
+    display: none;
+  }
+}

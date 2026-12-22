@@ -8,25 +8,27 @@
       name="description"
       content="Разберитесь, как применять ИИ в разработке 1С. Измените условия заказа, выберите среду команды и проследите путь задачи до выпуска."
     />
-    <title>Как применять ИИ в разработке 1С</title>
+    <title>[[tab:practice.html]]</title>
     <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="map.css" />
+    <link rel="stylesheet" href="course-menu.css" />
     <script defer src="code-scroll.js"></script>
     <script defer src="learning-path.js"></script>
     <script defer src="order-example.js"></script>
   </head>
   <body class="map-page">
     <a class="skip-link" href="#guide-steps">К шагам разбора</a>
-    <header class="course-topbar" aria-label="Навигация курса">
+    <nav class="course-topbar" aria-label="Навигация курса">
       <a class="course-back course-map-link" href="index.html#practice" data-course-map
-        >← Карта курса</a
+        >← Оглавление</a
       >
-      <span class="course-name">ИИ в разработке 1С</span>
+      <span class="course-name">[[name:index.html]]</span>
       <span class="course-step" data-practice-step>Шаг 1 из 3</span>
-    </header>
+    </nav>
+    <!-- lesson:menu -->
     <main id="map" class="reader learning-guide course-shell">
       <div class="guide-intro">
-        <h1 id="page-title">Как применять ИИ в разработке 1С</h1>
+        <h1 id="page-title">[[name:practice.html]]</h1>
         <p>Разберите один заказ: от вопроса к ИИ до проверки перед выпуском.</p>
       </div>
       <nav class="guide-steps" id="guide-steps" aria-label="Шаги разбора">
@@ -56,19 +58,12 @@
           <summary>Материалы для скачивания</summary>
           <p>
             <a href="index.html#library-files"
-              >Презентация, PDF и журнал измерений на карте курса</a
+              >Презентация, PDF и журнал измерений в оглавлении</a
             >
           </p>
         </details>
       </div>
-      <nav class="course-footer" aria-label="Навигация по курсу">
-        <a class="course-button course-button-quiet" href="index.html#map">← Карта курса</a>
-        <p class="guide-next">
-          <a class="course-button" href="docs/sdlc-research.html" data-next-step
-            >Следующий шаг: первая глава →</a
-          >
-        </p>
-      </nav>
+      <!-- lesson:footer -->
     </main>
   </body>
 </html>

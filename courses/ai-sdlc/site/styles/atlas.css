@@ -44,7 +44,6 @@
 .atlas-map {
   padding: 20px 0 40px;
   border-top: 1px solid var(--course-line);
-  scroll-margin-top: var(--course-nav-reserve);
 }
 
 .atlas-section-head {
@@ -104,7 +103,8 @@
   border: var(--course-card-border);
   border-radius: var(--course-radius-md);
   background: var(--course-surface);
-  scroll-margin-top: var(--course-nav-reserve);
+  /* Below the line with the number of the stage, which sticks under the top bar. */
+  scroll-margin-top: 20px;
 }
 
 .stage[open] {
@@ -190,14 +190,6 @@
   margin-top: 11px;
 }
 
-.atlas-next {
-  margin: 0;
-}
-
-.atlas-next .stage-next {
-  margin-top: 0;
-}
-
 .stage-references {
   grid-column: 1 / -1;
   margin-top: 14px;
@@ -247,7 +239,6 @@
   gap: 10px 30px;
   padding: 28px 0 40px;
   border-top: 1px solid var(--course-line);
-  scroll-margin-top: var(--course-nav-reserve);
 }
 
 .atlas-library:not(:target, :has(:target)) {
@@ -307,6 +298,16 @@
 
   .stage-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .reader-locator {
+    top: 72px;
+  }
+
+  .stage {
+    scroll-margin-top: 44px;
   }
 }
 

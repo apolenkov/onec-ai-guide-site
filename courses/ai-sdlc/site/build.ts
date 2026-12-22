@@ -1,5 +1,5 @@
 // Builds the public site: npm run build:site -- <empty-output-directory>
-// Layers: build-config (data) → chapter-pages, landing, chapter-links (pure) → this file (files) → main().
+// Layers: course-pages, build-config (data) → chapter-pages, landing, chapter-links (pure) → this file (files) → main().
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -9,6 +9,7 @@ import { fillData } from "../slides/data-tokens.ts";
 import { type Chapter, chapters, copiedFiles, outputForSource } from "./build-config.ts";
 import type { Anchor } from "./chapters/chapter-links.ts";
 import {
+  checkTitle,
   type Edition,
   markdown,
   type Page,
@@ -16,6 +17,7 @@ import {
   renderChapter,
 } from "./chapters/chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
+import { fillTitles } from "./course-pages.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 import { renderTemplatePages } from "./template-pages.ts";
 
@@ -33,9 +35,9 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
 }
 
 async function readLandingSources(root: string): Promise<LandingSources> {
-  // Landing parts carry numbers from data/ as {{file.key}} marks.
+  // Landing parts carry numbers from data/ as {{file.key}} marks and names of pages as [[name:…]] marks.
   const read = async (name: string) =>
-    fillData(await fs.readFile(path.join(root, "site", "pages", name), "utf8"));
+    fillTitles(fillData(await fs.readFile(path.join(root, "site", "pages", name), "utf8")));
   return {
     overview: await read("overview.html"),
     overviewFigure: await read("overview-figure.html"),
@@ -56,6 +58,7 @@ interface CutChapter {
 
 async function cutChapter(root: string, [source, output, title]: Chapter): Promise<CutChapter> {
   const text = await readChapter(root, source);
+  checkTitle(source, markdown.parse(text, { source, output }), title);
   return {
     edition: paginateChapter({ source, output, title, text }),
     parts: await chapterParts(root, source),
@@ -75,7 +78,7 @@ export async function buildPages(root: string): Promise<Page[]> {
     ),
   );
   const lastPages = new Map(
-    cut.map(({ edition }) => [edition.source, edition.pageOutputs.at(-1) ?? edition.output]),
+    cut.map(({ edition }) => [edition.output, edition.pageOutputs.at(-1) ?? edition.output]),
   );
   return [
     ...cut.flatMap(({ edition }) =>
@@ -92,20 +95,13 @@ async function writeFileIn(directory: string, output: string, content: string | 
   await fs.writeFile(outputPath, content);
 }
 
-async function readCopied(root: string, source: string): Promise<string | Buffer> {
+/** A copied file as it is published. */
+export async function readCopied(root: string, source: string): Promise<string | Buffer> {
   const inputPath = path.join(root, source);
   // Browser code is written in TypeScript and published as the script the pages load.
   if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
-  // Copied pages carry numbers from data/ as {{file.key}} marks; other files are copied as they are.
-  if (source.endsWith(".html")) {
-    const html = fillData(await fs.readFile(inputPath, "utf8"));
-    return source === "slides/training/briefing.html"
-      ? html.replace(
-          'href="../index.html">К обзору исследования',
-          'href="../index.html#library-files">← К карте курса',
-        )
-      : html;
-  }
+  // Copied pages carry the same marks as the landing parts; other files are copied as they are.
+  if (source.endsWith(".html")) return fillTitles(fillData(await fs.readFile(inputPath, "utf8")));
   return fs.readFile(inputPath);
 }
 
