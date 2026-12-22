@@ -1,10 +1,10 @@
 {
-  "tag": "guide-pdf-20261222",
+  "tag": "guide-pdf-20261223",
   "files": {
-    "docs/decision.pdf": "c3d272754f3775d0561ada8ee4134dac5d5aa79afbf29d9fbf5c4bc9093de7ee",
-    "docs/operating-model.pdf": "dd2f32f2271ef98d06479c89e5b559055df9c1a30abd12e17137319d8f386765",
-    "training/briefing.pdf": "db4c071146c5753ebc81fc9bf557ce9a8ee71dee85caec43b0ec30ef6a211cc1",
-    "training/briefing.pptx": "a44caa13edb24d650940fe2d24879f6a3b06758966740fe21572dca353ffc338",
+    "docs/decision.pdf": "ac3f0c0bef54124b5537879af5128b81de08640062cf59d3dd7a62abf208fa6f",
+    "docs/operating-model.pdf": "50531d60dc2eb4a9c73c7d65ca37a77f293c3b74ebfa048c143abe561f3532d0",
+    "training/briefing.pdf": "1378db8f245e76b313f56fe739b7fd6bab91b9075d88d399c4dc271f54b69b8d",
+    "training/briefing.pptx": "35fbc348a21178131e245ac7a1397267ca7871a966fbfab8df6d01eecba8a2fa",
     "downloads/knowledge-map.pdf": "347e8ca20ebc9c979ddaea567c2ee244ef7a10bada419ea92c4a37dadd383a7e"
   }
 }

@@ -40,7 +40,7 @@ _A public guide in Russian on AI in 1C:Enterprise development. CI checks its lin
 
 ## Печатные материалы
 
-[Как выбрать вариант работы с ИИ](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/decision.pdf) · [Кто за что отвечает](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/operating-model.pdf) · [Презентация для директора](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/briefing.pdf) · [Архивная схема](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261222/knowledge-map.pdf)
+[Как выбрать вариант работы с ИИ](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/decision.pdf) · [Кто за что отвечает](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/operating-model.pdf) · [Презентация для директора](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/briefing.pdf) · [Архивная схема](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223/knowledge-map.pdf)
 
 ## In English
 

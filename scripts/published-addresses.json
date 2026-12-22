@@ -311,7 +311,20 @@
       "team",
       "team-title",
       "sources",
-      "sources-title"
+      "sources-title",
+      "chapter-journey",
+      "chapter-practice",
+      "library-reference",
+      "library-reference-title",
+      "chapter-templates-stage-map",
+      "chapter-templates-stage-map-example",
+      "chapter-templates-choice-sheet",
+      "chapter-templates-choice-sheet-example",
+      "chapter-templates-training-plan",
+      "chapter-templates-training-plan-example",
+      "chapter-templates-case-card",
+      "chapter-templates-case-card-example",
+      "chapter-training-briefing"
     ],
     "journey.html": [
       "map",
@@ -338,7 +351,9 @@
       "library-workflow-title",
       "library-practice",
       "library-files",
-      "library-files-title"
+      "library-files-title",
+      "library-reference",
+      "library-reference-title"
     ],
     "practice.html": [
       "map",
