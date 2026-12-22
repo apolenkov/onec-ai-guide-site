@@ -1,35 +1,18 @@
 // Rules of module dependencies for dependency-cruiser: module layering and test boundaries.
 import type { IConfiguration } from "dependency-cruiser";
 
+import { standardLayerRules } from "./standards/layout.ts";
+
 const config: IConfiguration = {
   forbidden: [
-    {
-      name: "no-circular",
-      severity: "error",
-      comment: "Modules form no dependency cycles.",
-      from: {},
-      to: { circular: true },
-    },
-    {
-      name: "lib-is-the-bottom-layer",
-      severity: "error",
-      comment: "Shared helpers in scripts/lib import no entry script or test.",
-      from: { path: "^scripts/lib/" },
-      to: { path: "^(scripts/(?!lib/)|tests/)" },
-    },
+    // Shared rules: no cycles at run time, no tests in working code, lib lowest, subjects apart.
+    ...standardLayerRules,
     {
       name: "scripts-without-tests",
       severity: "error",
       comment: "Working scripts do not import tests.",
       from: { path: "^scripts/" },
       to: { path: "^tests/" },
-    },
-    {
-      name: "code-without-tests",
-      severity: "error",
-      comment: "Working code does not import a test.",
-      from: { pathNot: String.raw`\.(test|spec)\.ts$` },
-      to: { path: String.raw`\.(test|spec)\.ts$` },
     },
     {
       name: "tests-stay-in-their-layer",

@@ -8,9 +8,16 @@ import { listFiles, ROOT } from "../../scripts/lib/site.ts";
 import { enlarge, faults, jump, LAYOUT_SCRIPT, type TextMode } from "../helpers/text-layout.ts";
 
 const HEIGHT = 780;
-const WIDTHS = [320, 360, 390, 412];
+const NARROWEST = 320;
+const WIDEST = 412;
+const SMALL_PHONE = 360;
+const COMMON_PHONE = 390;
+const WIDTHS = [NARROWEST, SMALL_PHONE, COMMON_PHONE, WIDEST];
 const MODES: readonly TextMode[] = ["text", "adjust", "root"];
-const SCALES = [1, 1.3, 1.6, 2];
+const MEDIUM_TEXT = 1.3;
+const LARGE_TEXT = 1.6;
+const SCALES = [1, MEDIUM_TEXT, LARGE_TEXT, 2];
+const TIMEOUT_MS = 120_000;
 const VIEWS = WIDTHS.flatMap((width) =>
   MODES.flatMap((mode) => SCALES.map((scale) => ({ width, mode, scale }))),
 );
@@ -18,7 +25,7 @@ const VIEWS = WIDTHS.flatMap((width) =>
 /** The browser stops a page that changes its address too often, so the jumps take the edges of the sizes only. */
 const JUMP_VIEWS = VIEWS.filter(
   ({ width, mode, scale }) =>
-    mode === "text" && [320, 412].includes(width) && [1, 2].includes(scale),
+    mode === "text" && [NARROWEST, WIDEST].includes(width) && [1, 2].includes(scale),
 );
 const files = await listFiles([".html"]);
 
@@ -59,7 +66,7 @@ async function faultsOf(
 
 for (const file of files) {
   test(`${file} keeps its layout with large text on a phone`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(TIMEOUT_MS);
     await page.goto(file);
     await page.addScriptTag({ content: LAYOUT_SCRIPT });
     expect(await faultsOf(page, VIEWS, faults)).toEqual([]);

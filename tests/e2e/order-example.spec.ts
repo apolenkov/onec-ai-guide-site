@@ -10,6 +10,9 @@ import { type OrderCase, parseOrderCases } from "../helpers/order-cases.ts";
 const { policy, cases } = parseOrderCases(
   readFileSync(new URL("../../examples/order-address/cases.json", import.meta.url), "utf8"),
 );
+const RESULT = "[data-demo-result]";
+const WARNING = "[data-demo-warning]";
+const CASE_COUNT = 3;
 const PAGE_ACTIONS: Readonly<Record<string, string>> = {
   Провести: "Провести заказ",
   "Записать черновик": "Записать черновик",
@@ -23,7 +26,7 @@ function pageAction(action: string): string {
 
 test("the browser example uses the warning-only policy", () => {
   expect(policy).toBe("warning-only");
-  expect(cases).toHaveLength(3);
+  expect(cases).toHaveLength(CASE_COUNT);
   for (const row of cases) {
     expect(pageAction(row.action), `unknown action: ${row.action}`).toBeDefined();
     expect(typeof row.warns).toBe("boolean");
@@ -42,14 +45,14 @@ async function selectDemo(page: Page, address: string, action: string): Promise<
 
 async function expectDemoOutcome(demo: Locator, row: OrderCase): Promise<void> {
   // No confirmation or cancel action may be needed to reach the outcome.
-  await expect(demo.locator("[data-demo-result]")).toHaveText(`${row.outcome}.`);
+  await expect(demo.locator(RESULT)).toHaveText(`${row.outcome}.`);
   await expect(demo.locator(".demo-result")).toHaveAttribute(
     "data-state",
     row.warns ? "warning" : "success",
   );
-  await expect(demo.locator("[data-demo-warning]")).toBeVisible({ visible: row.warns });
+  await expect(demo.locator(WARNING)).toBeVisible({ visible: row.warns });
   if (row.warns) {
-    await expect(demo.locator("[data-demo-warning]")).toHaveText(
+    await expect(demo.locator(WARNING)).toHaveText(
       "Адрес доставки не заполнен. Уточните его перед доставкой.",
     );
     await expect(demo.locator("[data-demo-check]")).toContainText(
@@ -81,15 +84,13 @@ function registerActionChangeTest(): void {
   }) => {
     const demo = page.locator(".order-demo");
     const action = demo.getByRole("group", { name: "Действие менеджера" });
-    await expect(demo.locator("[data-demo-warning]")).toBeVisible();
+    await expect(demo.locator(WARNING)).toBeVisible();
     await action.getByLabel("Записать черновик").check();
-    await expect(demo.locator("[data-demo-warning]")).toBeHidden();
-    await expect(demo.locator("[data-demo-result]")).toHaveText(
-      "Сохраняет черновик без предупреждения.",
-    );
+    await expect(demo.locator(WARNING)).toBeHidden();
+    await expect(demo.locator(RESULT)).toHaveText("Сохраняет черновик без предупреждения.");
     await action.getByLabel("Провести заказ").check();
-    await expect(demo.locator("[data-demo-warning]")).toBeVisible();
-    await expect(demo.locator("[data-demo-result]")).toHaveText(
+    await expect(demo.locator(WARNING)).toBeVisible();
+    await expect(demo.locator(RESULT)).toHaveText(
       "Предупреждает и проводит заказ без подтверждения.",
     );
     await expect(demo.getByRole("button")).toHaveCount(0);

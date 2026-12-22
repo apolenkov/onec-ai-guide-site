@@ -1,26 +1,9 @@
 {
+  "extends": "./standards/tsconfig-base.json",
   "compilerOptions": {
-    "target": "ES2024",
+    // Page scripts and browser scenarios read the document.
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "noEmit": true,
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitReturns": true,
-    "noUncheckedSideEffectImports": true,
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
-    "verbatimModuleSyntax": true,
-    // Exception: the typings of @gradio/client (a dependency of the local voice build) fail with TS2834 under NodeNext,
-    // and dependency .d.ts files are not edited. The repository has no .d.ts files of its own, so its code is checked in full.
+    // The reason is in standards.local.json.
     "skipLibCheck": true,
     "types": ["node"]
   },
