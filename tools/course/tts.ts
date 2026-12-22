@@ -21,7 +21,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { isRecord } from "../diagrams/shape.ts";
+import { isRecord } from "../lib/shape.ts";
 
 const ERROR_BODY_LIMIT = 300;
 const KIB = 1024;

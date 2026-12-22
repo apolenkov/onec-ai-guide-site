@@ -10,15 +10,8 @@
 courses/ai-sdlc/
 |-- .gitignore                              не берём в Git: выгрузки и скачанное
 |-- README.md                               этот файл
-|-- task/                                  наши задания и требования
-|   |-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
-|   `-- openspec/                           требования OpenSpec
-|       |-- config.yaml                     настройка OpenSpec
-|       `-- specs/                          действующие требования
-|           |-- publication/                требования к сайту
-|           |   `-- spec.md                 что сайт даёт читателю
-|           `-- research-library/           требования к главам
-|               `-- spec.md                 что обязаны содержать главы
+|-- task/                                  задание на поиск; требования — в openspec/specs/ корня
+|   `-- ai-in-1c-open-questions.md          шесть вопросов для следующего поиска
 |-- data/                                   числа для сборки; читает slides/data-tokens.ts
 |   |-- cases.yaml                          числа случаев; колода «ИИ в 1С», брифинг
 |   |-- pilot.yaml                          сроки пилота; колода стандарта
@@ -94,8 +87,12 @@ courses/ai-sdlc/
 |   |       |-- 07-transition-roles-risks.md роли перехода, риски, остановка
 |   |       `-- 07-transition.md            как внедрять стандарт
 |   `-- templates/                          шаблоны для команды
-|       |-- pilot.csv                       журнал задач пилота
-|       `-- task.md                         карточка изменения 1С
+|       |-- case-card.md                    карточка кейса; рядом образец case-card-example.md
+|       |-- choice-sheet.md                 лист выбора; рядом образец choice-sheet-example.md
+|       |-- pilot.csv                       журнал задач
+|       |-- stage-map.md                    карта семи этапов; рядом образец stage-map-example.md
+|       |-- task.md                         карточка задачи
+|       `-- training-plan.md                план занятия; рядом образец training-plan-example.md
 |-- site/                                   сайт руководства: страницы, сборка, тесты; файлы — в site/README.md
 `-- slides/                                 колоды, брифинг, видео; дерево — в slides/README.md
 ```
@@ -129,4 +126,4 @@ courses/ai-sdlc/
 
 Остальные выгрузки: [релиз exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12).
 
-Документы курса в выдаче — только PDF: брифинг, матрица выбора и порядок работы команды.
+Документы курса в выдаче: PDF матрицы выбора, порядка работы команды и брифинга, для брифинга есть и PowerPoint.

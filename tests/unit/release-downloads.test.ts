@@ -6,7 +6,13 @@ import path from "node:path";
 import { after, test } from "node:test";
 
 import { prepareRelease } from "../../scripts/prepare-release.ts";
-import { digest, readRelease, releaseUrl, restoreRelease } from "../../scripts/restore-pdf.ts";
+import {
+  digest,
+  READING_MAP,
+  readRelease,
+  releaseUrl,
+  restoreRelease,
+} from "../../scripts/restore-pdf.ts";
 
 const OLD_TAG = "guide-pdf-20260101";
 const NEW_TAG = "guide-pdf-20260102";
@@ -16,6 +22,7 @@ const DOWNLOADS = [...EDITIONS, ARCHIVED];
 const SOURCES = [
   "README.md",
   "404.html",
+  READING_MAP,
   "courses/ai-sdlc/site/pages/overview.html",
   "courses/ai-sdlc/slides/training/briefing.html",
 ];
@@ -77,6 +84,17 @@ test("the check names a page that still links the previous release", async () =>
   const root = await releasedTree();
   await prepareRelease(NEW_TAG, root);
   await assert.rejects(restoreRelease(root), /^Error: index\.html: missing .*guide-pdf-20260102/);
+});
+
+test("the check names the reading map when only it links the previous release", async () => {
+  const root = await releasedTree();
+  await prepareRelease(NEW_TAG, root);
+  await buildPages(root);
+  await put(root, READING_MAP, links(OLD_TAG));
+  await assert.rejects(
+    restoreRelease(root),
+    /^Error: .*reading-map\.md: missing .*guide-pdf-20260102/,
+  );
 });
 
 test("a missing file is downloaded and must match its digest", async (context) => {

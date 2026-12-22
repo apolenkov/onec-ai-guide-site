@@ -8,7 +8,7 @@
 // - The Title field of a PDF is the h1 or the title of its first page.
 // - No download shows, links or names in its metadata what may not be published
 //   (courses/ai-sdlc/site/publication-guard.ts).
-// - Every download, DOCX included, contains the dated facts listed for it: prices, limits and dates.
+// - Every download contains the dated facts listed for it: prices, limits and dates.
 //   A fact matches only as a whole: a shorter date does not match a longer one.
 // Needs pdftotext and pdfinfo (poppler-utils) and unzip on PATH.
 import { execFileSync } from "node:child_process";
@@ -111,6 +111,7 @@ const PDF_TITLE = /^Title:(.*)$/m;
 const FULL_TEXT = new Set([".pdf", ".pptx"]);
 const TAG_PATTERN = /<[^>]+>/g;
 const OFFICE_PART = /\.(?:xml|rels)$/;
+const SLIDE_PART = /^ppt\/slides\/slide\d+\.xml$/;
 
 function escapePattern(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -231,23 +232,20 @@ function pdfText(run: Run, file: string): string {
   return run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
 }
 
-function officeText(partPattern: RegExp, paragraphEnd: string): TextExtractor {
-  return (run, file) => {
-    const parts = run("unzip", ["-Z1", file])
-      .split(NEWLINE)
-      .filter((part) => partPattern.test(part))
-      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-    // Office XML is not HTML. Runs inside a paragraph are joined without spaces; paragraphs are
-    // separated by a newline.
-    const xml = parts.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE);
-    return decodeEntities(xml.replaceAll(paragraphEnd, NEWLINE).replace(TAG_PATTERN, ""));
-  };
+function pptxText(run: Run, file: string): string {
+  const slides = run("unzip", ["-Z1", file])
+    .split(NEWLINE)
+    .filter((part) => SLIDE_PART.test(part))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  // A slide is XML, not HTML. Runs inside a paragraph are joined without spaces; paragraphs are
+  // separated by a newline.
+  const xml = slides.map((part) => run("unzip", ["-p", file, part])).join(NEWLINE);
+  return decodeEntities(xml.replaceAll("</a:p>", NEWLINE).replace(TAG_PATTERN, ""));
 }
 
 const EXTRACTORS: Readonly<Record<string, TextExtractor>> = {
   ".pdf": pdfText,
-  ".docx": officeText(/^word\/document\.xml$/, "</w:p>"),
-  ".pptx": officeText(/^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
+  ".pptx": pptxText,
 };
 
 function rawText(run: Run, file: string): string {
@@ -480,10 +478,15 @@ export async function checkDownloads(root = ROOT): Promise<CheckResult> {
   }
   const resultDownloads = results.flatMap((result) => result.downloads);
   const covered = new Set([...manifest.archived.files, ...resultDownloads]);
+  // The guide has no Word edition: a DOCX is always an error, even a listed one.
   const found = await listFiles([".pdf", ".docx", ".pptx"], root);
   const extraErrors = found
-    .filter((download) => !covered.has(download))
-    .map((download) => `${download}: not listed in ${MANIFEST_PATH}`);
+    .filter((download) => download.endsWith(".docx") || !covered.has(download))
+    .map((download) =>
+      download.endsWith(".docx")
+        ? `${download}: the guide has no Word edition`
+        : `${download}: not listed in ${MANIFEST_PATH}`,
+    );
   const compared = [...results.flatMap((result) => result.errors), ...extraErrors];
   const errors = [...compared, ...found.flatMap((download) => leakErrors(run, download, compared))];
   const factChecks = results.reduce((total, result) => total + result.factChecks, 0);

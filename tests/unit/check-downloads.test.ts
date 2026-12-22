@@ -312,6 +312,34 @@ test("a download missing from the list fails", async () => {
   assert.deepEqual(errors, ["docs/extra.pdf: not listed in scripts/download-facts.json"]);
 });
 
+async function addWordFile(root: string): Promise<void> {
+  const word = new JSZip().file("word/document.xml", "<w:document/>");
+  await writeFile(
+    path.join(root, "docs/extra.docx"),
+    await word.generateAsync({ type: "uint8array" }),
+  );
+}
+
+test("a Word file that got into the tree fails", async () => {
+  const errors = await publishedCopy(addWordFile);
+  assert.deepEqual(errors, ["docs/extra.docx: the guide has no Word edition"]);
+});
+
+async function listWordFile(root: string): Promise<void> {
+  await addWordFile(root);
+  const file = path.join(root, "scripts/download-facts.json");
+  const listed = {
+    ...manifest,
+    archived: { files: [...manifest.archived.files, "docs/extra.docx"] },
+  };
+  await writeFile(file, JSON.stringify(listed));
+}
+
+test("a Word file fails even when the list of downloads has it", async () => {
+  const errors = await publishedCopy(listWordFile);
+  assert.deepEqual(errors, ["docs/extra.docx: the guide has no Word edition"]);
+});
+
 const HEADING = "How the team works";
 const PARAGRAPH = "People approve every release.";
 const CHAPTER = `<title>Team · Guide</title><main>

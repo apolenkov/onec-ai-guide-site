@@ -8,7 +8,7 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-import { isRecord } from "../../../tools/diagrams/shape.ts";
+import { isRecord } from "../../../tools/lib/shape.ts";
 
 const DATA_DIR = join(import.meta.dirname, "..", "data");
 const MARK_DELIMITER_LENGTH = 2;

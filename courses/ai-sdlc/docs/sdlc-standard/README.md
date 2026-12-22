@@ -74,4 +74,4 @@
 
 Открытый сайт с главами этого курса лежит в отдельном репозитории `onec-ai-guide-site`: [apolenkov.github.io/onec-ai-guide-site](https://apolenkov.github.io/onec-ai-guide-site/). Онбординг в 1С и пример «продажа чая» — это [курс `courses/onec-learning`](../../../onec-learning/README.md) в этом же репозитории. Их материалы не копируем, ссылаемся.
 
-Весь стандарт одним файлом, без сценария: [Word](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849725539) и [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849725540) в релизе [exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12).
+Весь стандарт одним файлом, без сценария: [PDF](https://github.com/apolenkov/onec-ai-guide-site/releases/download/exports-2026-12-12/asset-849725540) в релизе [exports-2026-12-12](https://github.com/apolenkov/onec-ai-guide-site/releases/tag/exports-2026-12-12).

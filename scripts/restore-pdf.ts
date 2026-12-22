@@ -20,9 +20,10 @@ const DOWNLOAD_TIMEOUT_MS = 30_000;
 const UTF8 = "utf8";
 const DOWNLOAD_PATH = /^(docs|downloads|training)\/[a-z-]+\.(pdf|pptx)$/;
 const FALLBACK_PAGE = "404.html";
-// The pages that must link every PDF; the course map (index.html) lists the files, the archived map is not on it.
+// The pages that must link every PDF. The course map and the reading map list the files, the archived map is not on them.
 const INDEX_PAGES = ["README.md", FALLBACK_PAGE];
 const MAP_PAGE = "index.html";
+export const READING_MAP = "courses/ai-sdlc/docs/reading-map.md";
 const ARCHIVED = "downloads/";
 
 function readErrorCode(error: unknown): string | undefined {
@@ -59,10 +60,10 @@ export async function readRelease(root: string): Promise<DownloadRelease> {
 }
 
 function expectedPages(file: string): readonly string[] {
-  // The pages offer the PDFs; the PowerPoint copy is reached from the fallback of its old address.
-  if (file.endsWith(".pptx")) return [FALLBACK_PAGE];
+  // The pages offer the PDFs; the PowerPoint copy is reached from the fallback of its old address and the reading map.
+  if (file.endsWith(".pptx")) return [FALLBACK_PAGE, READING_MAP];
   const training = file.startsWith("training/") ? ["training/briefing.html"] : [];
-  const map = file.startsWith(ARCHIVED) ? [] : [MAP_PAGE];
+  const map = file.startsWith(ARCHIVED) ? [] : [MAP_PAGE, READING_MAP];
   return [...INDEX_PAGES, ...map, ...training];
 }
 

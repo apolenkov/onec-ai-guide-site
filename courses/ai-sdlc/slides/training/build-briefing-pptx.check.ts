@@ -10,7 +10,7 @@ import { XMLParser } from "fast-xml-parser";
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 import JSZip from "jszip";
 
-import { isRecord } from "../../../../tools/diagrams/shape.ts";
+import { isRecord } from "../../../../tools/lib/shape.ts";
 import { fillTitles } from "../../site/course-pages.ts";
 import { fillData } from "../data-tokens.ts";
 

@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 
-import { twoPages } from "../../../tools/build/check/pdf-fixture.ts";
-import { isRecord } from "../../../tools/diagrams/shape.ts";
+import { isRecord } from "../../../tools/lib/shape.ts";
+import { twoPages } from "../../../tools/lib/two-page-pdf.ts";
 import { printPdf } from "./build.ts";
 
 function executable(path: string, body: string): string {
