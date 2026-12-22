@@ -131,7 +131,7 @@ code {
 }
 .dark .running,
 .cover .running {
-  border-color: color-mix(in sRGB, var(--course-poster-paper) 45%, var(--course-poster-route));
+  border-color: color-mix(in srgb, var(--course-poster-paper) 45%, var(--course-poster-route));
 }
 .dark .running::before,
 .cover .running::before {
@@ -325,7 +325,7 @@ code {
 .ledger span {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid color-mix(in sRGB, var(--course-poster-paper) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--course-poster-paper) 55%, transparent);
   padding: 4px 0;
 }
 .folder {
@@ -400,7 +400,7 @@ code {
 }
 .terminal {
   background: var(--course-poster-route);
-  border: 1px solid color-mix(in sRGB, var(--course-poster-paper) 45%, var(--course-poster-route));
+  border: 1px solid color-mix(in srgb, var(--course-poster-paper) 45%, var(--course-poster-route));
   margin-top: 38px;
   padding: 23px 27px 27px;
 }
@@ -422,7 +422,7 @@ code {
   opacity: 0.8;
 }
 .terminal .highlight {
-  background: color-mix(in sRGB, var(--course-green) 70%, var(--course-poster-route));
+  background: color-mix(in srgb, var(--course-green) 70%, var(--course-poster-route));
 }
 .terminal b {
   color: var(--lime);
@@ -601,7 +601,7 @@ code {
   gap: 18px;
   align-items: center;
   padding: 21px 0;
-  border-top: 1px solid color-mix(in sRGB, var(--course-poster-paper) 45%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--course-poster-paper) 45%, transparent);
 }
 .summary b {
   font:
@@ -665,7 +665,7 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: color-mix(in sRGB, var(--course-graphite) 82%, transparent);
+  background: color-mix(in srgb, var(--course-graphite) 82%, transparent);
 }
 dialog button {
   float: right;

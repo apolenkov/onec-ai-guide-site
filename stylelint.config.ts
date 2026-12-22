@@ -1,5 +1,5 @@
 // Configures Stylelint for authored CSS: all standard rules except Prettier-owned layout and cascade order;
-// color, font, url and media notations are normalized, and currentColor keeps its camel-case spelling.
+// one notation for colors, fonts, addresses and media queries.
 import type { Config } from "stylelint";
 
 // The guide takes the size and the weight of its text only by their roles, from the scales in course-look.css.
@@ -26,8 +26,8 @@ const config: Config = {
     "rule-empty-line-before": null,
     // Reordering selectors by specificity is a taste rewrite; the cascade order is intentional.
     "no-descending-specificity": null,
-    // CSS keywords are lower-case, while SVG keywords such as currentColor keep their camel-case spelling.
-    "value-keyword-case": ["lower", { camelCaseSvgKeywords: true }],
+    // A font variable holds names of fonts, and a name such as Inter keeps its capital letter.
+    "value-keyword-case": ["lower", { ignoreProperties: ["/^--course-font-/"] }],
   },
   overrides: [
     {

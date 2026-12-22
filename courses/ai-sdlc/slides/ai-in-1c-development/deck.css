@@ -89,11 +89,11 @@ body {
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: color-mix(in sRGB, currentColor 40%, transparent);
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
   text-underline-offset: 0.18em;
 }
 a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: currentcolor;
 }
 a:focus-visible,
 button:focus-visible {

@@ -57,7 +57,7 @@ body {
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: color-mix(in sRGB, currentColor 40%, transparent);
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
   text-underline-offset: 0.18em;
 }
 a:focus-visible {
