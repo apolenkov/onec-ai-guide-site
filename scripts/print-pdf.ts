@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Reprints the PDF editions from the maintained HTML:
-//   npm run print:pdf
+//   npm run print:pdf                         all of them
+//   npm run print:pdf -- docs/decision.pdf    only the named ones
 // The briefing uses its page styles; the guides combine their chapter parts with guide-print.css.
-// DOCX and PPTX remain separately edited Office layouts, checked by check:downloads.
+// The PowerPoint copy of the briefing is built by build:briefing.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
@@ -13,13 +14,12 @@ import { chromium } from "@playwright/test";
 
 import { PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.ts";
 
-interface PrintedPart {
+interface GuideHeading {
   readonly content: string;
-  readonly title: string | undefined;
+  readonly title: string;
 }
 
 interface PartArguments {
-  readonly index: number;
   readonly publicUrl: string;
   readonly excluded: string;
 }
@@ -90,15 +90,23 @@ async function savePdf(page: Page, pdf: string, source: string): Promise<void> {
   console.log(`Printed ${pdf} from ${source}.`);
 }
 
-async function printPrinted(page: Page): Promise<void> {
-  for (const [pdf, html] of Object.entries(PRINTED)) {
+async function printPrinted(page: Page, requested: readonly string[]): Promise<void> {
+  for (const [pdf, html] of Object.entries(PRINTED).filter(([name]) => requested.includes(name))) {
     await page.goto(`http://127.0.0.1:${String(PORT)}/${html}`, { waitUntil: "networkidle" });
     await rewriteMainLinks(page, html);
     await savePdf(page, pdf, html);
   }
 }
 
-function extractPart(page: Page, html: string, index: number): Promise<PrintedPart> {
+/** The chapter heading stands in the page header, outside the article; it also titles the PDF. */
+function extractHeading(page: Page): Promise<GuideHeading> {
+  return page.locator("main h1").evaluate((heading) => ({
+    content: heading.outerHTML,
+    title: heading.textContent.replace(/\s+/g, " ").trim(),
+  }));
+}
+
+function extractPart(page: Page, html: string): Promise<string> {
   const publicUrl = new URL(html, SITE_URL).href;
   const excluded = PRINT_EXCLUDED_SELECTOR;
   return page.locator(".main-article").evaluate(
@@ -113,15 +121,12 @@ function extractPart(page: Page, html: string, index: number): Promise<PrintedPa
       article.querySelectorAll("details").forEach((details) => {
         details.setAttribute("open", "");
       });
-      const heading = article.querySelector("h1");
-      const title = heading?.textContent ?? undefined;
-      if (args.index > 0) heading?.remove();
       for (const link of article.querySelectorAll<HTMLAnchorElement>("a[href]")) {
         link.href = new URL(link.getAttribute("href") ?? "", args.publicUrl).href;
       }
-      return { content: article.innerHTML, title };
+      return article.innerHTML;
     },
-    { index, publicUrl, excluded },
+    { publicUrl, excluded },
   );
 }
 
@@ -143,36 +148,49 @@ async function setGuideDocument(
 
 async function printGuide(page: Page, pdf: string, parts: readonly string[]): Promise<void> {
   const articles: string[] = [];
-  let title: string | undefined;
+  let title = "";
   for (const [index, html] of parts.entries()) {
     await page.goto(`http://127.0.0.1:${String(PORT)}/${html}`, { waitUntil: "networkidle" });
-    const part = await extractPart(page, html, index);
-    title ??= part.title;
-    articles.push(part.content);
+    if (index === 0) {
+      const heading = await extractHeading(page);
+      title = heading.title;
+      articles.push(heading.content);
+    }
+    articles.push(await extractPart(page, html));
   }
-  await setGuideDocument(page, articles, title ?? "");
+  await setGuideDocument(page, articles, title);
   await savePdf(page, pdf, parts.join(" + "));
 }
 
-async function printGuides(page: Page): Promise<void> {
-  for (const [pdf, parts] of Object.entries(GUIDES)) {
+async function printGuides(page: Page, requested: readonly string[]): Promise<void> {
+  for (const [pdf, parts] of Object.entries(GUIDES).filter(([name]) => requested.includes(name))) {
     await printGuide(page, pdf, parts);
   }
 }
 
-async function printPdfs(): Promise<void> {
+/** The PDFs named on the command line, or all of them. */
+function requestedPdfs(names: readonly string[]): readonly string[] {
+  const known = [...Object.keys(PRINTED), ...Object.keys(GUIDES)];
+  const unknown = names.filter((name) => !known.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(`Cannot print ${unknown.join(", ")}; choose from ${known.join(", ")}`);
+  }
+  return names.length > 0 ? names : known;
+}
+
+async function printPdfs(requested: readonly string[]): Promise<void> {
   const server = startServer();
   let browser: Browser | undefined;
   try {
     await waitForServer(server);
     browser = await launchBrowser();
     const page = await browser.newPage();
-    await printPrinted(page);
-    await printGuides(page);
+    await printPrinted(page, requested);
+    await printGuides(page, requested);
   } finally {
     await browser?.close();
     server.kill();
   }
 }
 
-await printPdfs();
+await printPdfs(requestedPdfs(process.argv.slice(2)));

@@ -1,19 +1,23 @@
-// Tests the download checks: PDF text matching, DOCX/PPTX facts and manifest coverage.
+// Tests the download checks: the text of the PDF and PPTX editions, their headings and manifest coverage.
 import assert from "node:assert/strict";
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
+import JSZip from "jszip";
+
 import {
   checkDownloads,
   containsFact,
   contentBlocks,
   type DownloadManifest,
+  firstText,
   parseManifest,
   printedText,
 } from "../../scripts/check-downloads.ts";
 import { ROOT } from "../../scripts/lib/site.ts";
+import { smallPdf } from "../helpers/small-pdf.ts";
 
 interface PriceFact {
   readonly tariff: string;
@@ -55,6 +59,7 @@ const published = [
   ...manifest.archived.files,
   ...manifest.editions.flatMap((edition) => [...edition.html, ...edition.downloads]),
 ];
+const DECK = "training/briefing.pptx";
 const roots: string[] = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
 
@@ -210,7 +215,7 @@ test("a sentence added only to the HTML of a printed edition fails", async () =>
   assert.equal(errors.length, 1, errors.join("\n"));
   assert.match(
     errors[0] ?? "",
-    /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the PDF: .*Новое предложение без печатной копии/,
+    /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the download: .*Новое предложение без печатной копии/,
   );
 });
 
@@ -291,11 +296,11 @@ test("a number removed from a table heading fails; list numbers drawn by CSS do 
       replacement: ">Требования<",
     }),
   );
-  assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(
-    errors[0] ?? "",
-    /^training\/briefing\.pdf: text differs from the HTML.*\n {2}not in the HTML: "1\. Требования/,
-  );
+  assert.equal(errors.length, 2, errors.join("\n"));
+  for (const [index, download] of ["training/briefing.pdf", DECK].entries()) {
+    assert.ok(errors[index]?.startsWith(`${download}: text differs from the HTML`));
+    assert.match(errors[index] ?? "", /\n {2}not in the HTML: "1\. Требования/);
+  }
 });
 
 async function copyExtraDownload(root: string): Promise<void> {
@@ -305,4 +310,106 @@ async function copyExtraDownload(root: string): Promise<void> {
 test("a download missing from the list fails", async () => {
   const errors = await publishedCopy(copyExtraDownload);
   assert.deepEqual(errors, ["docs/extra.pdf: not listed in scripts/download-facts.json"]);
+});
+
+const HEADING = "How the team works";
+const PARAGRAPH = "People approve every release.";
+const CHAPTER = `<title>Team · Guide</title><main>
+  <header class="chapter-hero"><h1>How the <em>team</em>
+    works</h1><nav><a href="b.html">Next part</a></nav></header>
+  <article class="main-article"><p>${PARAGRAPH}</p></article></main>`;
+
+/** The errors of a one-chapter edition whose PDF has this title and these lines. */
+async function chapterErrors(title: string, lines: readonly string[]): Promise<string[]> {
+  const root = await mkdtemp(path.join(tmpdir(), "check-downloads-"));
+  roots.push(root);
+  await mkdir(path.join(root, "scripts"));
+  const editions = [{ html: ["a.html"], downloads: ["a.pdf"], facts: [] }];
+  const facts = JSON.stringify({ editions, archived: { files: [] } });
+  await writeFile(path.join(root, "scripts/download-facts.json"), facts);
+  await writeFile(path.join(root, "a.html"), CHAPTER);
+  await writeFile(path.join(root, "a.pdf"), smallPdf({ title, lines }));
+  return (await checkDownloads(root)).errors;
+}
+
+test("a PDF that starts with the chapter heading and carries it as its title passes", async () => {
+  assert.deepEqual(await chapterErrors(HEADING, [HEADING, PARAGRAPH]), []);
+});
+
+test("a PDF without the chapter heading fails", async () => {
+  assert.deepEqual(await chapterErrors(HEADING, [PARAGRAPH]), [
+    `a.pdf: text differs from the HTML; reprint or rebuild it\n  does not start with "${HEADING}"`,
+  ]);
+});
+
+test("a PDF with the chapter heading after the text fails", async () => {
+  const errors = await chapterErrors(HEADING, [PARAGRAPH, HEADING]);
+  assert.equal(errors.length, 1, errors.join("\n"));
+  assert.match(errors[0] ?? "", /does not start with "How the team works"/);
+});
+
+test("a PDF with an empty or foreign Title field fails", async () => {
+  for (const title of ["", "Untitled"]) {
+    const errors = await chapterErrors(title, [HEADING, PARAGRAPH]);
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.match(errors[0] ?? "", new RegExp(`^a\\.pdf: the Title field is "${title}"`));
+  }
+});
+
+/** Changes the text of the first slide that has the pattern, as an edit in PowerPoint would. */
+function deckChange(pattern: RegExp, replacement: string): Change {
+  return async (root) => {
+    const deck = await JSZip.loadAsync(await readFile(path.join(root, DECK)));
+    for (const slide of deck.file(/^ppt\/slides\/slide\d+\.xml$/)) {
+      const xml = await slide.async("string");
+      if (pattern.test(xml)) {
+        deck.file(slide.name, xml.replace(pattern, replacement));
+        await writeFile(path.join(root, DECK), await deck.generateAsync({ type: "nodebuffer" }));
+        return;
+      }
+    }
+    assert.fail(`no slide has ${String(pattern)}`);
+  };
+}
+
+const briefingHtml = await readFile(path.join(ROOT, "training/briefing.html"), "utf8");
+const DECK_CHANGES = [
+  { name: "a number", pattern: /(?<=[ >])\d+(?= ч[ .<])/, replacement: "999" },
+  {
+    name: "a date",
+    pattern: new RegExp(escapePattern(briefingDate ?? "")),
+    replacement: "1 мая 2020",
+  },
+  {
+    name: "the heading of the deck",
+    pattern: new RegExp(escapePattern(firstText(briefingHtml, "h1"))),
+    replacement: "Другой заголовок",
+  },
+  {
+    name: "the heading of a slide",
+    pattern: new RegExp(escapePattern(firstText(briefingHtml, "h2"))),
+    replacement: "Другой заголовок",
+  },
+] as const;
+
+for (const { name, pattern, replacement } of DECK_CHANGES) {
+  test(`${name} changed only in the PowerPoint copy fails`, async () => {
+    const errors = await publishedCopy(deckChange(pattern, replacement));
+    const difference = errors.find((error) => error.startsWith(`${DECK}: text differs`)) ?? "";
+    assert.ok(difference.includes("not in the HTML: "), errors.join("\n"));
+    assert.ok(difference.includes(replacement), errors.join("\n"));
+    assert.ok(errors.every((error) => error.startsWith(DECK)));
+  });
+}
+
+test("a damaged or missing PowerPoint copy fails and is named", async () => {
+  const cut: Change = async (root) => {
+    const bytes = await readFile(path.join(root, DECK));
+    await writeFile(path.join(root, DECK), bytes.subarray(0, bytes.length / 2));
+  };
+  for (const change of [cut, (root: string) => rm(path.join(root, DECK))]) {
+    const errors = await publishedCopy(change);
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.match(errors[0] ?? "", /^training\/briefing\.pptx: cannot be read: /);
+  }
 });
