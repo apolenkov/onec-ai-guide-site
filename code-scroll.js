@@ -1,10 +1,28 @@
-// Adds a visible scroll hint above code blocks and tables wider than their box on narrow screens.
+// Fits wide blocks to a narrow screen: names the cells of a table, so that its rows can stand one under another,
+// and adds a visible scroll hint above the code blocks and tables that are still wider than their box.
 const HINT_CLASS = "code-scroll-hint";
-const NARROW_QUERY = "(max-width: 700px)";
+const NARROW_QUERY = "(width < 760px)";
+const ROWS_CLASS = "table-rows";
 const HINTS = [
   ["pre, .terminal", "Код можно сдвинуть вбок"],
   [".table-wrap", "Таблицу можно сдвинуть вбок"],
 ];
+/** A table that fits a phone as it is keeps its columns: it is marked as compact. */
+function nameCells(table) {
+  const head = table.tHead?.rows[0];
+  if (!head) return;
+  const names = Array.from(head.cells, (cell) => cell.textContent.trim());
+  Array.from(table.tBodies)
+    .flatMap((body) => Array.from(body.rows))
+    .forEach((row) => {
+      Array.from(row.cells)
+        .slice(1)
+        .forEach((cell, index) => {
+          cell.setAttribute("data-label", names[index + 1] ?? "");
+        });
+    });
+  table.parentElement?.classList.add(ROWS_CLASS);
+}
 function hintBefore(block) {
   const previous = block.previousElementSibling;
   if (previous === null) return null;
@@ -31,5 +49,6 @@ function update() {
     });
   });
 }
+document.querySelectorAll(".table-wrap:not(.compact-table) > table").forEach(nameCells);
 window.addEventListener("resize", update);
 update();

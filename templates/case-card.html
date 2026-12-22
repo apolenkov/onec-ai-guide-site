@@ -3,117 +3,169 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Карточка кейса · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Бланк: пять вопросов к чужому опыту"
+    />
+    <meta property="og:title" content="Карточка кейса" />
+    <link
+      rel="canonical"
+      href="https://apolenkov.github.io/onec-ai-guide-site/templates/case-card.html"
+    />
+    <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-evidence"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-templates-case-card" data-course-map
+        >← Оглавление</a
       >
-      <span class="course-name">ИИ в разработке 1С</span>
+      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
       <span class="course-step">Шаблон</span>
-    </header>
-    <main class="reader course-shell" id="main">
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содер­жа­ние</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="task.html">Карточка задачи</a></li>
+            <li><a href="stage-map.html">Карта семи этапов</a></li>
+            <li><a href="stage-map-example.html">Карта семи этапов: запол­нен­ный образец</a></li>
+            <li><a href="choice-sheet.html">Лист выбора</a></li>
+            <li><a href="choice-sheet-example.html">Лист выбора: запол­нен­ный образец</a></li>
+            <li><a href="training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="training-plan-example.html">План первого прохода: запол­нен­ный образец</a>
+            </li>
+            <li><a href="case-card.html" aria-current="page">Карточка кейса</a></li>
+            <li><a href="case-card-example.html">Карточка кейса: запол­нен­ный образец</a></li>
+            <li><a href="../docs/tools.html">Каталог инс­тру­мен­тов</a></li>
+            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#проверка-перед-сдачей">Проверка перед сдачей</a>
+        </nav>
+      </details>
+    </aside>
+    <main class="reader course-shell main-article" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Опыт применения</p></div>
+        <p class="chapter-context">Справочник</p>
         <h1 id="карточка-кейса">Карточка кейса</h1>
       </header>
 
-      <article class="main-article course-card">
-        <p class="chapter-start">
-          <a data-exercise-back href="../docs/evidence.html#задание-карточка-кейса"
-            >← К разделу «Опыт применения»</a
-          >
-        </p>
-        <p class="template-download">
-          <a class="course-button" href="case-card.md" download>Скачать шаблон в .md</a>
-        </p>
+      <p class="chapter-start">
+        <a
+          data-exercise-back="Кейсы и бенчмарки"
+          href="../docs/evidence.html#задание-карточка-кейса"
+          >← К заданию в главе «Кейсы и бенчмарки»</a
+        >
+      </p>
+      <p class="template-download">
+        <a class="course-button" href="case-card.md" download>Скачать шаблон в .md</a>
+      </p>
 
-        <blockquote>
-          <p>
-            Заполните на один настоящий кейс из
-            <a href="https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html"
-              >главы о кейсах</a
-            >
-            или на свой случай. Время: 30–45 минут. Удалите подсказки после заполнения.
-          </p>
-        </blockquote>
-        <ul>
-          <li>Кейс и источник (ссылка, дата):</li>
-          <li>Кто заполняет и дата:</li>
-          <li>Чем кейс похож на нашу работу и чем отличается:</li>
-        </ul>
-        <div class="table-wrap" role="region" aria-labelledby="карточка-кейса" tabindex="0">
-          <table>
-            <thead>
-              <tr>
-                <th>Вопрос</th>
-                <th>Ответ на кейсе</th>
-                <th>Ссылка или пометка «не проверено»</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Что измерили</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>С чем сравнили</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>Кто оценивал</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>Чего не проверяли</td>
-                <td></td>
-                <td></td>
-              </tr>
-              <tr>
-                <td>Годится ли нам и почему</td>
-                <td></td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
-        <ul>
-          <li>
-            У кейса есть название, ссылка на источник и дата публикации; каждое число сверено с
-            источником, непро­ве­рен­ное помечено словами «не проверено».
-          </li>
-          <li>
-            На все пять вопросов дан ответ по фактам кейса, без догадок и без переноса чужого
-            эффекта на свою команду.
-          </li>
-          <li>
-            Вывод «годится ли нам» объяснен одной-двумя фразами и опирается на свои задачи, версии
-            1С и раз­ре­шен­ные данные.
-          </li>
-        </ul>
-      </article>
+      <blockquote>
+        <p>
+          Заполните на один настоящий кейс из
+          <a href="https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html"
+            >главы о кейсах</a
+          >
+          или на свой случай. Время: 30–45 минут. Удалите подсказки после заполнения.
+        </p>
+      </blockquote>
+      <ul>
+        <li>Кейс и источник (ссылка, дата):</li>
+        <li>Кто заполняет и дата:</li>
+        <li>Чем кейс похож на нашу работу и чем отличается:</li>
+      </ul>
+      <div class="table-wrap" role="region" aria-labelledby="карточка-кейса" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Вопрос</th>
+              <th>Ответ на кейсе</th>
+              <th>Ссылка или пометка «не проверено»</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Что измерили</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>С чем сравнили</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Кто оценивал</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Чего не проверяли</td>
+              <td></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Годится ли нам и почему</td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
+      <ul>
+        <li>
+          У кейса есть название, ссылка на источник и дата публикации; каждое число сверено с
+          источником, непро­ве­рен­ное помечено словами «не проверено».
+        </li>
+        <li>
+          На все пять вопросов дан ответ по фактам кейса, без догадок и без переноса чужого эффекта
+          на свою команду.
+        </li>
+        <li>
+          Вывод «годится ли нам» объяснен одной-двумя фразами и опирается на свои задачи, версии 1С
+          и раз­ре­шен­ные данные.
+        </li>
+      </ul>
+
       <nav class="course-footer" aria-label="Навигация по шаблону">
         <a
-          class="course-button course-button-quiet"
-          data-exercise-back
+          rel="prev"
           href="../docs/evidence.html#задание-карточка-кейса"
-          ><span>Назад</span> К разделу «Опыт применения»</a
-        ><a class="course-button" data-exercise-next href="case-card-example.html"
-          ><span>Далее</span> Карточка кейса: запол­нен­ный образец →</a
+          data-exercise-back="Кейсы и бенчмарки"
+          ><span>Назад · задание в главе</span> Кейсы и бенчмарки</a
+        ><a href="case-card-example.html" data-exercise-next
+          ><span>Далее · образец</span> Карточка кейса: запол­нен­ный образец →</a
         >
       </nav>
+      <footer class="page-facts">
+        <span>Ссылки проверены 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/templates/case-card.md"
+          >Исходник</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=templates/case-card.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
     </main>
     <script src="../code-scroll.js" defer></script>
     <script src="../chapter-return.js" defer></script>

@@ -3,38 +3,39 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import {
-  chapterMapId,
-  type TemplatePage,
-  templatePages,
-  topicHasSource,
-  topics,
-} from "./build-config.ts";
+import type { Token } from "markdown-it";
+
+import { chapterOf, type TemplatePage, templatePages } from "./build-config.ts";
 import { renderChapterPage } from "./chapters/chapter-layout.ts";
 import { addHeadingIds, type Anchor, rewriteChapterLinks } from "./chapters/chapter-links.ts";
-import { labelTables, markdown, type Page, renderTokens } from "./chapters/chapter-pages.ts";
+import {
+  chapterNavigation,
+  checkTitle,
+  labelTables,
+  markdown,
+  type Page,
+  renderTokens,
+} from "./chapters/chapter-pages.ts";
 import { markCheckLists } from "./chapters/check-lists.ts";
+import { contentsOf, courseMenu, coursePanel, pageContents } from "./chapters/course-panel.ts";
+import { footerNav, linkAfter, pageLink, type Transition } from "./chapters/transitions.ts";
+import { pageAt } from "./course-pages.ts";
+import { escapeHtml, relativeTo } from "./html-text.ts";
 
 export interface TemplateLinks {
   chapterAnchors: Map<string, Map<string, Anchor>>;
   outputForSource: Map<string, string>;
 }
 
-function relativeTo(output: string, target: string): string {
-  return path.posix.relative(path.posix.dirname(output), target);
-}
-
-function splitArticle(html: string, title: string): { hero: string; body: string } {
-  const end = html.indexOf("</h1>");
-  if (end < 0) return { hero: `<h1>${markdown.utils.escapeHtml(title)}</h1>`, body: html };
-  const cut = end + "</h1>".length;
+function splitArticle(html: string): { hero: string; body: string } {
+  const cut = html.indexOf("</h1>") + "</h1>".length;
   return { hero: html.slice(0, cut), body: html.slice(cut) };
 }
 
-function topicTitleOf(page: TemplatePage): string {
-  const topic = topics.find((group) => topicHasSource(group, page.chapter));
-  if (!topic) throw new Error(`No topic is assigned to ${page.chapter}`);
-  return topic.title;
+/** The name of the chapter that assigns the task. */
+function chapterTitle(page: TemplatePage): string {
+  const [, , title] = chapterOf(page.chapter);
+  return title;
 }
 
 function downloadLink(page: TemplatePage): string {
@@ -43,12 +44,33 @@ function downloadLink(page: TemplatePage): string {
   return `<p class="template-download"><a class="course-button" href="${href}" download>Скачать шаблон в .md</a></p>\n`;
 }
 
-function templateFooter(page: TemplatePage, chapterHref: string, topic: string): string {
-  const nextHref = path.posix.relative(path.posix.dirname(page.output), page.next.output);
-  const nextTitle = markdown.utils.escapeHtml(page.next.title);
-  const back = `<a class="course-button course-button-quiet" data-exercise-back href="${chapterHref}"><span>Назад</span> К разделу «${topic}»</a>`;
-  const next = `<a class="course-button" data-exercise-next href="${nextHref}"><span>Далее</span> ${nextTitle} →</a>`;
-  return `<nav class="course-footer" aria-label="Навигация по шаблону">${back}${next}</nav>`;
+/** Marks a link back to the exercise; the browser code names the part of the chapter with the title in it. */
+function exerciseBack(page: TemplatePage): string {
+  return `data-exercise-back="${escapeHtml(chapterTitle(page))}"`;
+}
+
+/** A template leads to its sample, a sample to the page after the chapter of its exercise. */
+function nextStep(page: TemplatePage): Transition {
+  if (page.kind === "example") return linkAfter(page.output, chapterOf(page.chapter)[1]);
+  const sample = page.output.replace(/\.html$/u, "-example.html");
+  return {
+    ...pageLink(page.output, pageAt(sample).output, { direction: "Далее" }),
+    place: "образец",
+  };
+}
+
+function templateFooter(page: TemplatePage, chapterHref: string): string {
+  const back: Transition = {
+    direction: "Назад",
+    place: "задание в главе",
+    title: chapterTitle(page),
+    href: chapterHref,
+    marks: exerciseBack(page),
+  };
+  return footerNav("Навигация по шаблону", [
+    back,
+    { ...nextStep(page), marks: "data-exercise-next" },
+  ]);
 }
 
 function chapterReturnHref(
@@ -64,27 +86,41 @@ function chapterReturnHref(
   return `${relativeTo(page.output, anchor.output)}#${anchor.id}`;
 }
 
+function returnLink(page: TemplatePage, chapterHref: string): string {
+  return `<p class="chapter-start"><a ${exerciseBack(page)} href="${chapterHref}">← К заданию в главе «${escapeHtml(chapterTitle(page))}»</a></p>\n`;
+}
+
+function templatePanel({ output }: TemplatePage, tokens: Token[]): string {
+  const contents = {
+    label: "Содержание страницы",
+    pageOutputs: [output],
+    headings: contentsOf([tokens]),
+    index: 0,
+  };
+  return coursePanel(courseMenu({ output, page: output }), pageContents(contents));
+}
+
 function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLinks): Page {
   const env = { source: page.source, output: page.output };
-  const parsed = markCheckLists(addHeadingIds(markdown.parse(text, env)));
-  const tokens = labelTables(rewriteChapterLinks(parsed, { ...env, ...links }));
-  const split = splitArticle(renderTokens(tokens, env), page.title);
+  const headed = markCheckLists(addHeadingIds(markdown.parse(text, env)));
+  checkTitle(page.source, headed, page.title);
+  const tokens = labelTables(rewriteChapterLinks(headed, { ...env, ...links }));
+  const split = splitArticle(renderTokens(tokens, env));
   const chapterHref = chapterReturnHref(page, links.chapterAnchors);
-  const topic = markdown.utils.escapeHtml(topicTitleOf(page));
-  const returnLink = `<p class="chapter-start"><a data-exercise-back href="${chapterHref}">← К разделу «${topic}»</a></p>\n`;
   const html = renderChapterPage({
     title: page.title,
+    description: pageAt(page.output).note,
     output: page.output,
+    source: page.source,
     hero: split.hero,
-    body: `${returnLink}${downloadLink(page)}${split.body}`,
+    body: `${returnLink(page, chapterHref)}${downloadLink(page)}${split.body}`,
     afterHero: "",
-    footer: templateFooter(page, chapterHref, topic),
+    footer: templateFooter(page, chapterHref),
     navigation: {
-      home: `${relativeTo(page.output, "index.html")}#${chapterMapId(page.chapter)}`,
-      return: "",
-      context: `<p>${topic}</p>`,
+      ...chapterNavigation(page.output, page.output),
       place: page.kind === "template" ? "Шаблон" : "Образец",
     },
+    panel: templatePanel(page, headed),
     teamGuide: false,
   });
   return { output: page.output, html };

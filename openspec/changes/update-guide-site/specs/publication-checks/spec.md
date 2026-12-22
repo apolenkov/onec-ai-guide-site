@@ -30,26 +30,39 @@ Over HTTP every recorded address SHALL show its place or a visible link to the n
 
 ### Requirement: Every page passes the accessibility check
 
-The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules and its best practices on every page. Violations the site already has SHALL be listed by page, rule and element with a reason. A violation outside the list and a listed violation that is gone SHALL both fail the run.
+The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules and its best practices on every page. Any violation SHALL fail the run; there is no list of known violations.
 
 #### Scenario: A change adds a violation
 
-- **WHEN** a page gets a violation that is not in the list
+- **WHEN** a page gets a violation
 - **THEN** the check fails and names the page, the rule and the element.
-
-#### Scenario: A known violation is fixed
-
-- **WHEN** a listed violation no longer occurs
-- **THEN** the check fails until its line is removed from the list.
 
 ### Requirement: Pages keep their layout with large text on a phone
 
-On screens 320, 360, 390 and 412 CSS pixels wide, with the text at 100, 130, 160 and 200 percent, every page SHALL stay within the width of the screen. No text SHALL be cut off, lie over other text, break inside a word without a hyphen or be covered by a block that stays on the screen when the page opens. The lines of a text SHALL NOT stand closer than the size of its letters, and the labels of a drawing follow the same rules. After a jump to a stage, a tab or a heading by its address, the heading SHALL be on the screen as a whole. The build SHALL mark where long Russian words may be divided, so that the hyphens do not depend on the browser; a wide screen and the printed editions SHALL NOT use the marks. Addresses and code MAY break anywhere, and at 200 percent so MAY a word wider than its line. A link or a button outside running text SHALL be at least 24 CSS pixels high. The browser scenarios SHALL enlarge the text in three ways: every font size, the text size setting of Chrome on Android and the font size of the browser.
+On screens 320, 360, 390 and 412 CSS pixels wide, with the text at 100, 130, 160 and 200 percent, every page SHALL stay within the width of the screen. No text SHALL be cut off, lie over other text or be covered by a block that stays on the screen. The lines of a text SHALL NOT stand closer than the size of its letters. A link or a button outside running text SHALL be at least 24 CSS pixels high.
 
 #### Scenario: A reader has set large text on the phone
 
 - **WHEN** the reader opens a page at 360 CSS pixels with the text at 160 percent
 - **THEN** the bar with the link to the map grows and moves the page down, and long words and buttons wrap inside the screen.
+
+#### Scenario: A reader follows a link to a place inside a page
+
+- **WHEN** a link leads to a stage, a tab or a heading by its address
+- **THEN** the heading is on the screen as a whole and nothing lies over it.
+
+### Requirement: Long words are divided with a hyphen
+
+The build SHALL mark where long Russian words may be divided, so that the hyphens do not depend on the browser. A wide screen and the printed editions SHALL NOT use the marks. A word SHALL NOT break without a hyphen, except for addresses and code and, at 200 percent, a word wider than its line.
+
+#### Scenario: The browser has no hyphenation for Russian
+
+- **WHEN** such a browser shows a long word at the end of a line on a phone
+- **THEN** the word is divided at a mark of the build and gets a hyphen.
+
+### Requirement: The large text check covers every kind of fault
+
+The browser scenarios SHALL enlarge the text in three ways: every font size, the text size setting of Chrome on Android and the font size of the browser. The labels of a drawing follow the same rules as the text. Every kind of fault SHALL have a small example page.
 
 #### Scenario: A change breaks a page with large text
 
@@ -58,5 +71,46 @@ On screens 320, 360, 390 and 412 CSS pixels wide, with the text at 100, 130, 160
 
 #### Scenario: The check itself loses a kind of fault
 
-- **WHEN** a change of the check stops it from finding one of the faults above
-- **THEN** the small example page with this fault fails.
+- **WHEN** a change of the check stops it from finding one kind of fault
+- **THEN** the example page with this fault fails.
+
+## MODIFIED Requirements
+
+### Requirement: Every change is checked before publication
+
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI SHALL start by hand only, for what the computer of the maintainer cannot run. A run SHALL include script lint, HTML validation, unit tests of the checks, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL fail the run.
+
+#### Scenario: A change breaks an internal anchor
+
+- **WHEN** a pull request removes an id that another page links to
+- **THEN** the link check fails and names the source file and the missing fragment.
+
+#### Scenario: A change renames a heading that a Markdown link points to
+
+- **WHEN** a pull request renames or removes a heading of a Markdown file while a relative link in the same or another Markdown file points to its fragment
+- **THEN** the link check fails and names the source file, the line and the missing fragment.
+
+#### Scenario: A price changes only in the HTML
+
+- **WHEN** a dated fact listed for a download changes in its HTML chapter but not in the PDF or DOCX, including a digit added in front of a price or a date
+- **THEN** the download check fails and names the file and the fact.
+
+#### Scenario: A download loses the agreed order rule
+
+- **WHEN** a current DOCX or PPTX download no longer contains the warning-only rule listed in its download facts
+- **THEN** the download check fails and names the missing rule and the file.
+
+#### Scenario: A sentence changes only in the HTML of a printed edition
+
+- **WHEN** a paragraph, list item, table cell or subheading of a chapter is added, changed or removed, its text does not repeat elsewhere in the printed part of the chapter, and its PDF is not reprinted
+- **THEN** the download check fails and names the PDF and the text that differs: the HTML file and line of text missing from the PDF, or the PDF line missing from the HTML.
+
+#### Scenario: An external source stops answering
+
+- **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
+- **THEN** the manual link run fails and names the file and the link, and pull requests are not blocked.
+
+#### Scenario: A pull request gets a new commit
+
+- **WHEN** a pull request is opened or gets a new commit
+- **THEN** GitHub does not start CI by itself, and the maintainer merges only after all checks pass on this commit.

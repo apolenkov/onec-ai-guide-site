@@ -3,67 +3,106 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Переход от SDLC к AI-DLC · ИИ в разработке 1С</title>
+    <title>AI-DLC: этапы перехода, часть 2 · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="AI-DLC: этапы перехода, часть 2: Когда остановиться"
+    />
+    <meta property="og:title" content="AI-DLC: этапы перехода, часть 2" />
+    <link
+      rel="canonical"
+      href="https://apolenkov.github.io/onec-ai-guide-site/docs/ai-dlc/03-transition-02.html"
+    />
+    <link rel="icon" href="../../icon.svg" />
     <link rel="stylesheet" href="../../course-look.css" />
     <link rel="stylesheet" href="../../site.css" />
+    <link rel="stylesheet" href="../../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
+    <nav class="course-topbar" aria-label="Навигация курса">
       <a
-        class="course-back chapter-return-link"
+        class="course-back"
         href="../../index.html#chapter-docs-ai-dlc-03-transition"
         data-course-map
-        >← Карта курса</a
+        >← Оглавление</a
       >
-      <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">По желанию · глава 4 из 6</span>
-      <a class="course-back course-return-context" href="../../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
-    <main class="reader course-shell" id="main">
+      <a class="course-name" href="../../index.html">ИИ в разработке 1С</a>
+      <span class="course-step">AI-⁠DLC · 4 из 6</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содер­жа­ние</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../../index.html#library-map">Курс</a></p>
+          <p><a href="../../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../../index.html#library-reference">Справочник</a></p>
+          <p><a href="../../index.html#library-experience">Почему так</a></p>
+          <p><a href="../../index.html#library-ai-dlc">AI-⁠DLC по желанию</a></p>
+          <ul>
+            <li><a href="../ai-dlc.html">AI-⁠DLC: итог и пять шагов</a></li>
+            <li><a href="01-method.html">AI-⁠DLC по пер­воис­точ­ни­кам</a></li>
+            <li><a href="02-onec.html">AI-⁠DLC в команде 1С</a></li>
+            <li><a href="03-transition.html" aria-current="true">AI-⁠DLC: этапы перехода</a></li>
+            <li><a href="04-background.html">AI-⁠DLC: фон и нерешенное</a></li>
+            <li><a href="05-sources.html">AI-⁠DLC: источники</a></li>
+          </ul>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="03-transition.html">Часть 1 из 2</a>
+          <a href="03-transition.html#этапы-перехода">Этапы перехода</a>
+          <a href="03-transition.html#кому-чему-учиться">Кому чему учиться</a>
+          <a href="03-transition.html#как-измерить-именно-переход-на-метод"
+            >Как измерить именно переход на метод</a
+          >
+          <a href="03-transition-02.html" aria-current="page">Часть 2 из 2, вы здесь</a>
+          <a href="#когда-остановиться">Когда оста­но­виться</a>
+        </nav>
+      </details>
+    </aside>
+    <main class="reader course-shell main-article" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>AI-DLC по желанию</p></div>
-        <p class="chapter-start">
-          <a href="03-transition.html" data-stage-link>К началу главы: Переход от SDLC к AI-DLC</a>
-        </p>
-        <h1>Переход от SDLC к AI-DLC <span>· про­дол­же­ние</span></h1>
-        <details class="part-navigation">
-          <summary>Содер­жа­ние главы · часть 2 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><a href="03-transition.html" data-stage-link>Этапы перехода</a></li>
-              <li><span aria-current="page">Когда оста­но­виться</span></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Объяснение</p>
+        <h1>AI-⁠DLC: этапы перехода <span>· про­дол­же­ние</span></h1>
       </header>
 
-      <article class="main-article course-card">
-        <h2 id="когда-остановиться">Когда оста­но­виться</h2>
-        <p>
-          Если маршрут данных не согласован, остановить передачу материалов. Если команда не может
-          подт­вер­дить версию исходников, повторить сборку или связать результат теста с
-          пос­та­вляе­мым файлом, остановить выпуск и вернуть задачу ответст­вен­ному.
-        </p>
-        <p>
-          Если повторные согла­со­ва­ния съедают выигрыш по заранее выбранному критерию либо растет
-          доля проблемных поставок сверх согла­со­ван­ного предела, приос­та­но­вить расширение и
-          разобрать причины. При малом числе сопос­та­ви­мых выпусков решение о масш­та­би­ро­ва­нии
-          остается открытым. <a href="https://code.1c.ai/user_agreement/">Маршрут данных</a>,
-          <a href="https://infostart.ru/1c/articles/2825274/">Рас­хож­де­ние версий</a>,
-          <a href="https://dora.dev/guides/dora-metrics/">Показатели поставки</a>.
-        </p>
-      </article>
+      <h2 id="когда-остановиться">Когда оста­но­виться</h2>
+      <p>
+        Если маршрут данных не согласован, остановить передачу материалов. Если команда не может
+        подт­вер­дить версию исходников, повторить сборку или связать результат теста с
+        пос­та­вляе­мым файлом, остановить выпуск и вернуть задачу ответст­вен­ному.
+      </p>
+      <p>
+        Если повторные согла­со­ва­ния съедают выигрыш по заранее выбранному критерию либо растет
+        доля проблемных поставок сверх согла­со­ван­ного предела, приос­та­но­вить расширение и
+        разобрать причины. При малом числе сопос­та­ви­мых выпусков решение о масш­та­би­ро­ва­нии
+        остается открытым. <a href="https://code.1c.ai/user_agreement/">Маршрут данных</a>,
+        <a href="https://infostart.ru/1c/articles/2825274/">Рас­хож­де­ние версий</a>,
+        <a href="https://dora.dev/guides/dora-metrics/">Показатели поставки</a>.
+      </p>
+
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="03-transition.html" data-stage-link
-          ><span>Назад</span> Этапы перехода</a
-        ><a class="course-button" href="04-background.html" data-stage-link
-          ><span>Далее</span> AI-DLC: фон и нерешенное →</a
+        <a rel="prev" href="03-transition.html"
+          ><span>Назад · AI-⁠DLC: этапы перехода, часть 1</span> Этапы перехода</a
+        ><a href="04-background.html"
+          ><span>Далее · AI-⁠DLC по желанию</span> AI-⁠DLC: фон и нерешенное →</a
         >
       </nav>
+      <footer class="page-facts">
+        <span>Ссылки проверены 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/ai-dlc/03-transition.md"
+          >Исходник</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=docs/ai-dlc/03-transition-02.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
     </main>
     <script src="../../code-scroll.js" defer></script>
     <script src="../../chapter-return.js" defer></script>

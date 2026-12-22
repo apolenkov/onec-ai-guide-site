@@ -1,10 +1,8 @@
+/* The picture of one order on the home page: a document, a draft, a decision and the expected result. */
 .order-figure {
   width: 100%;
   max-width: none;
-  margin: 0;
-  color: var(--course-ink-strong);
-  font-family: var(--course-font-body);
-  font-size: 15px;
+  font-size: var(--course-text-small);
   line-height: 1.35;
 }
 
@@ -12,55 +10,42 @@
 .order-figure-check,
 .order-figure-decision,
 .order-figure-result {
-  padding: 11px 14px;
-  border: 1px solid var(--course-line);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-surface);
-}
-
-.order-figure-doc {
-  padding-block: 10px;
+  padding: var(--course-space-3) var(--course-space-4);
+  border: 1px solid var(--course-line-strong);
+  border-radius: var(--course-radius);
 }
 
 .order-figure-doc-title {
   display: block;
-  margin-bottom: 7px;
-  color: var(--course-green);
-  font-weight: 750;
+  margin-bottom: var(--course-space-2);
+  font-weight: var(--course-weight-bold);
 }
 
 .order-figure-field {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 5px 16px;
-  padding-top: 7px;
+  gap: var(--course-space-1) var(--course-space-4);
+  padding-top: var(--course-space-2);
   border-top: 1px solid var(--course-line);
-  color: var(--course-muted);
-  font-size: 0.88rem;
 }
 
 .order-figure-field strong {
   color: var(--course-amber-text);
-  font-weight: 750;
 }
 
 .order-figure-link {
   display: flex;
-  min-height: 37px;
+  min-height: 36px;
   align-items: center;
-  gap: 8px;
-  margin: 0;
+  gap: var(--course-space-2);
   color: var(--course-muted);
-  font-size: 0.76rem;
-  font-weight: 700;
 }
 
 .order-figure-arrow {
   position: relative;
-  width: 10px;
-  height: 13px;
   flex: 0 0 10px;
+  height: 13px;
 }
 
 .order-figure-arrow::before {
@@ -88,112 +73,27 @@
 }
 
 .order-figure-kind,
-.order-figure-decision span {
+.order-figure-decision span,
+.order-figure-result strong {
   display: block;
-  margin-bottom: 4px;
-  color: var(--course-amber-text);
-  font-size: 0.71rem;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-}
-
-.order-figure-check strong {
-  display: block;
-  color: var(--course-ink-strong);
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-size: var(--course-text-caption);
+  font-weight: var(--course-weight-regular);
 }
 
 .order-figure-decision {
-  padding-block: 9px;
-  border-color: var(--course-green);
-  background: var(--course-green);
-  color: var(--course-white);
-}
-
-.order-figure-decision span {
-  margin-bottom: 2px;
-  color: var(--course-green-soft);
-}
-
-.order-figure-decision strong {
-  display: block;
-  color: var(--course-white);
-  font-size: 1.05rem;
-  font-weight: 750;
+  border-color: var(--course-fill);
+  background: var(--course-fill);
+  color: var(--course-on-fill);
 }
 
 .order-figure-result {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 14px;
-  border-color: var(--course-green);
-  background: var(--course-green-soft);
-}
-
-.order-figure-result strong {
-  grid-column: 1 / -1;
-  color: var(--course-green);
-  font-size: 0.71rem;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-}
-
-.order-figure-result span {
-  position: relative;
-  padding-left: 17px;
-  color: var(--course-green);
-  font-size: 0.83rem;
-  font-weight: 700;
-}
-
-.order-figure-result span::before {
-  position: absolute;
-  top: 0.45em;
-  left: 2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--course-green);
-  content: "";
+  gap: var(--course-space-1);
+  border-color: var(--course-fill);
+  background: var(--course-accent-soft);
 }
 
 .order-figure figcaption {
-  max-width: 52ch;
-  margin-top: 11px;
+  margin-top: var(--course-space-3);
   color: var(--course-muted);
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-/* On a phone the results stand in two columns while the longest word fits into its half. */
-@media (max-width: 760px) {
-  .order-figure-result {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .order-figure-result strong {
-    flex: 1 0 100%;
-  }
-
-  .order-figure-result span {
-    min-width: min-content;
-    flex: 1 1 8em;
-    overflow-wrap: break-word;
-  }
-}
-
-@media (max-width: 360px) {
-  .order-figure-result {
-    gap: 7px;
-  }
-
-  .order-figure-result span {
-    flex-basis: 100%;
-  }
-
-  .order-figure-link {
-    min-height: 34px;
-  }
 }

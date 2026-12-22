@@ -1,4 +1,4 @@
-// Marks the place where a long Russian word may be divided. The browser of a phone often has no hyphenation rules
+// Marks the places where a line may and may not end: inside a long Russian word it may, inside a short term it may not. The browser of a phone often has no hyphenation rules
 // for Russian, so the build marks the places itself; the styles let them work on a narrow screen only.
 
 const SOFT_HYPHEN = "\u00ad";
@@ -10,6 +10,15 @@ const LONG_NAME = 7;
 /** The least number of letters on each side of the hyphen. */
 const EDGE = 3;
 const SKIPPED = new Set(["head", "script", "style", "pre", "code", "option", "textarea"]);
+/** Words of a table are never divided: the table scrolls sideways. */
+const UNDIVIDED = "table";
+const WORD_JOINER = "\u2060";
+const NO_BREAK_SPACE = "\u00a0";
+/** Terms with a hyphen that stay on one line. */
+const WHOLE_TERM = /(?:AI-(?=DLC)|прайс-(?=лист))/giu;
+/** A number and the unit of time after it. */
+const TIME =
+  /(\d)\s+(?=(?:мин|ч|час[а-яё]*|минут[а-яё]*|дн[а-яё]+|день|недел[а-яё]+|месяц[а-яё]*)(?![а-яё]))/giu;
 const HEADINGS = new Set(["h1", "h2", "h3", "h4", "summary"]);
 /** A consonant before a vowel, together with R or L after a stop, if the letters before it have a vowel. */
 const SYLLABLE =
@@ -27,12 +36,19 @@ export function divided(word: string): string {
 
 /** The elements open after a tag, of those that change how words are divided. */
 function openAfter(open: readonly string[], tag: string, name: string): readonly string[] {
-  if (!SKIPPED.has(name) && !HEADINGS.has(name)) return open;
+  if (!SKIPPED.has(name) && !HEADINGS.has(name) && name !== UNDIVIDED) return open;
   return tag.startsWith("</") ? open.toSpliced(open.lastIndexOf(name), 1) : [...open, name];
 }
 
+/** The text with its terms and times kept on one line. */
+function whole(text: string): string {
+  return text
+    .replace(WHOLE_TERM, (start) => start + WORD_JOINER)
+    .replace(TIME, (_found, digit: string) => digit + NO_BREAK_SPACE);
+}
+
 function dividedText(text: string, open: readonly string[]): string {
-  if (open.some((name) => SKIPPED.has(name))) return text;
+  if (open.includes(UNDIVIDED)) return text;
   const shortest = open.length > 0 ? LONG_HEADING_WORD : LONG_WORD;
   return text.replace(RUSSIAN_WORD, (found, prefix: string | undefined, word: string) => {
     const least = prefix === undefined ? shortest : LONG_NAME;
@@ -40,11 +56,15 @@ function dividedText(text: string, open: readonly string[]): string {
   });
 }
 
-/** The page with soft hyphens in the long words of its text; tags, code and the head stay as they are. */
+function markedText(text: string, open: readonly string[]): string {
+  return open.some((name) => SKIPPED.has(name)) ? text : dividedText(whole(text), open);
+}
+
+/** The page with the marks in its text; tags, code and the head stay as they are. */
 export function withSoftHyphens(html: string): string {
   let open: readonly string[] = [];
   return html.replace(TOKEN, (token: string, name: string | undefined) => {
-    if (!token.startsWith("<")) return dividedText(token, open);
+    if (!token.startsWith("<")) return markedText(token, open);
     open = openAfter(open, token, name?.toLowerCase() ?? "");
     return token;
   });

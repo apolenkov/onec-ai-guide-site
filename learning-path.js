@@ -55,19 +55,19 @@ const STEP_SELECTOR = "[data-step]";
       files.toggleAttribute("open", true);
     openAncestors(target);
   };
-  const focusHeading = () => {
+  const goToHeading = () => {
     const heading = visibleStep().querySelector("h2");
     if (!heading) return;
     heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start", behavior: "instant" });
   };
   const followLocation = () => {
     const target = hashTarget(location.hash);
     showStep(target);
     if (!target) return;
     if (target.closest(STEP_SELECTOR) && target.matches(`${STEP_SELECTOR}, h2`)) {
-      focusHeading();
-      navigation.scrollIntoView({ block: "start", behavior: "instant" });
+      goToHeading();
     } else {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }

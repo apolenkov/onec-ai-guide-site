@@ -1,0 +1,461 @@
+/* The look of the guide: its scales, the roles of its colours and the parts that every page has.
+   Colours, spaces, radii and fonts shared with the AI PDLC course come from course-variables.css. */
+@import url("course-variables.css");
+
+:root {
+  color-scheme: light;
+
+  /* Seven sizes of text and three weights. A rule takes a size by its role, never by its step. */
+  --course-size-1: 0.8125rem;
+  --course-size-2: 0.9375rem;
+  --course-size-3: 1.0625rem;
+  --course-size-4: 1.25rem;
+  --course-size-5: 1.5rem;
+  --course-size-6: 1.875rem;
+  --course-size-7: 2.5rem;
+  --course-text-caption: var(--course-size-1);
+  --course-text-small: var(--course-size-2);
+  --course-text-body: var(--course-size-3);
+  --course-text-lead: var(--course-size-4);
+  --course-text-h3: var(--course-size-4);
+  --course-text-h2: var(--course-size-5);
+  --course-text-h1: var(--course-size-6);
+  --course-weight-regular: 400;
+  --course-weight-medium: 600;
+  --course-weight-bold: 700;
+
+  /* The unit ch is the width of a zero: 60 of them hold 75 to 78 Russian letters. */
+  --course-measure: 56ch;
+  --course-space-12: 48px;
+  --course-space-16: 64px;
+
+  /* Roles. A link and a fill are separate, and so are the border of a control and a divider. */
+  --course-link: var(--course-green);
+  --course-fill: var(--course-green);
+  --course-fill-hover: var(--course-green-deep);
+  --course-on-fill: var(--course-white);
+  --course-control-line: var(--course-line-control-paper);
+  --course-focus: var(--course-blue);
+  --course-radius: var(--course-radius-xs);
+  --course-rule: 2px solid var(--course-ink-strong);
+  --course-gutter: var(--course-space-4);
+  --course-control-height: 44px;
+
+  /* The least height of a link in a list, whatever font the system has. */
+  --course-target-height: 24px;
+  --course-shell-max: 1408px;
+  --course-sheet-max: 880px;
+  --course-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m7 4.5 5.5 5.5L7 15.5' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Everything that sticks or jumps below the header is counted from its height. */
+  --course-header-height: 56px;
+  --course-nav-reserve: calc(var(--course-header-height) + var(--course-space-6));
+}
+
+/* Three breakpoints: 480, 760 and 1120 px. */
+@media (width < 760px) {
+  /* The name of the course takes the second line of the header, the way back to a stage the third. */
+  :root:has(.course-step) {
+    --course-header-height: 72px;
+  }
+
+  :root:has([data-return-link]:not([hidden])) {
+    --course-header-height: 112px;
+  }
+}
+
+@media (width >= 760px) {
+  :root {
+    --course-text-h2: var(--course-size-6);
+    --course-text-h1: var(--course-size-7);
+    --course-header-height: 64px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--course-page-bg);
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: var(--course-nav-reserve);
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--course-page-bg);
+  color: var(--course-ink);
+  font-family: var(--course-font-body);
+  font-size: var(--course-text-body);
+  font-weight: var(--course-weight-regular);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+  /* The build marks where long words may be divided; only a narrow screen needs it. */
+  hyphens: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+blockquote,
+fieldset {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--course-ink);
+  font-weight: var(--course-weight-bold);
+  text-wrap: balance;
+}
+
+h1 {
+  max-width: 20ch;
+  font-size: var(--course-text-h1);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+
+h2 {
+  font-size: var(--course-text-h2);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: var(--course-text-h3);
+  line-height: 1.3;
+}
+
+h4 {
+  font-size: var(--course-text-body);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--course-weight-medium);
+}
+
+:where(p, li, blockquote, figcaption) {
+  max-width: var(--course-measure);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--course-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:where(a, summary, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--course-focus);
+  outline-offset: 2px;
+}
+
+a,
+summary,
+label {
+  touch-action: manipulation;
+}
+
+/* Every closed block of the site opens from a row with the same arrow. */
+summary {
+  display: flex;
+  min-height: var(--course-control-height);
+  align-items: flex-start;
+  gap: var(--course-space-2);
+  padding-block: var(--course-space-3);
+  font-weight: var(--course-weight-medium);
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  background: currentColor;
+  content: "";
+  mask: var(--course-icon-chevron) center / contain no-repeat;
+}
+
+[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+code {
+  font-family: var(--course-font-mono);
+  font-size: var(--course-text-small);
+}
+
+:is(h1, h2, h3, h4, th, pre) code {
+  font-size: inherit;
+}
+
+pre {
+  max-width: 100%;
+  margin: 0;
+  padding: var(--course-space-3);
+  overflow-x: auto;
+  border: 1px solid var(--course-line);
+  border-radius: var(--course-radius);
+  background: var(--course-surface-subtle);
+  font-family: var(--course-font-mono);
+  font-size: var(--course-text-caption);
+  line-height: 1.45;
+}
+
+.code-scroll-hint {
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 3;
+  top: var(--course-space-2);
+  left: var(--course-space-2);
+  padding: var(--course-space-2) var(--course-space-4);
+  border-radius: var(--course-radius);
+  background: var(--course-fill);
+  color: var(--course-on-fill);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.course-topbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  min-height: var(--course-header-height);
+  align-items: center;
+  gap: var(--course-space-1) var(--course-space-3);
+  padding: var(--course-space-1)
+    max(var(--course-gutter), calc((100% - var(--course-shell-max)) / 2));
+  border-bottom: var(--course-rule);
+  background: var(--course-page-bg);
+  font-size: var(--course-text-caption);
+  line-height: 1.2;
+}
+
+.course-back {
+  display: inline-flex;
+  flex: none;
+  min-height: 36px;
+  align-items: center;
+  padding: var(--course-space-1) var(--course-space-3);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
+  background: var(--course-surface);
+  color: var(--course-ink);
+  font-weight: var(--course-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.course-back:hover,
+.course-back[aria-current="page"] {
+  border-color: var(--course-link);
+  background: var(--course-accent-soft);
+  color: var(--course-link);
+}
+
+.course-back[data-return-link] {
+  margin-left: auto;
+}
+
+.course-name {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--course-target-height);
+  align-content: center;
+  color: var(--course-ink);
+  text-decoration: none;
+  overflow: hidden;
+  font-weight: var(--course-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-name:hover {
+  text-decoration: underline;
+}
+
+.course-step {
+  flex: none;
+  color: var(--course-muted);
+  white-space: nowrap;
+}
+
+/* The page is one white sheet on paper: its parts are divided by lines, not by cards. */
+.course-shell {
+  max-width: var(--course-sheet-max);
+  margin-inline: auto;
+  padding: var(--course-space-4) var(--course-gutter) var(--course-space-12);
+  background: var(--course-surface);
+}
+
+.course-button,
+:where(.course-footer) > a {
+  display: inline-flex;
+  min-height: var(--course-control-height);
+  align-items: center;
+  justify-content: center;
+  padding: var(--course-space-2) var(--course-space-4);
+  border: 1px solid var(--course-fill);
+  border-radius: var(--course-radius);
+  background: var(--course-fill);
+  color: var(--course-on-fill);
+  font-weight: var(--course-weight-medium);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.course-button:hover,
+:where(.course-footer) > a:hover {
+  border-color: var(--course-fill-hover);
+  background: var(--course-fill-hover);
+}
+
+:where(.course-footer) > [rel="prev"] {
+  border-color: var(--course-control-line);
+  background: var(--course-surface);
+  color: var(--course-ink);
+}
+
+:where(.course-footer) > [rel="prev"]:hover {
+  border-color: var(--course-link);
+  background: var(--course-accent-soft);
+  color: var(--course-link);
+}
+
+/* The last line of a page: when its links were checked, its license, its source and where to report a mistake. */
+footer.page-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--course-space-1) var(--course-space-4);
+  margin-top: var(--course-space-8);
+  padding-top: var(--course-space-3);
+  border-top: 1px solid var(--course-line);
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
+}
+
+.page-facts > * {
+  min-height: var(--course-target-height);
+}
+
+@media (width < 760px) {
+  :root {
+    --course-nav-reserve: var(--course-space-4);
+  }
+
+  /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
+  body {
+    overflow-wrap: anywhere;
+    hyphens: manual;
+  }
+
+  table {
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+
+  :where(a, summary) {
+    min-height: var(--course-target-height);
+  }
+
+  /* A link outside a sentence is high enough for a finger; the padding of an inline link moves nothing. */
+  :where(p, li, th, td, strong) > a:where([href]) {
+    padding-block: max(0px, (var(--course-target-height) + 2px - 1em) / 2);
+  }
+
+  /* With large text the bar grows, so it scrolls away with the page and covers nothing. */
+  .course-topbar {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  .course-topbar :is(.course-back, .course-step, .course-name) {
+    min-width: min-content;
+    max-width: 100%;
+    flex-shrink: 1;
+    overflow: visible;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+  .course-topbar .course-step {
+    margin-left: auto;
+  }
+
+  .course-topbar:has(.course-step) .course-name {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+@media (width >= 760px) {
+  pre {
+    font-size: var(--course-text-small);
+  }
+
+  .course-topbar {
+    font-size: var(--course-text-small);
+  }
+
+  .course-shell {
+    padding: var(--course-space-8) var(--course-space-8) var(--course-space-16);
+  }
+}
+
+/* On paper nothing can be pressed: the ways to other pages are left out and every closed block is printed open. */
+@media print {
+  .course-topbar,
+  .skip-link,
+  summary::before {
+    display: none;
+  }
+
+  ::details-content {
+    content-visibility: visible;
+  }
+}

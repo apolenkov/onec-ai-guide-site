@@ -1,185 +1,99 @@
+/* The page of the seven stages: a list of rows, one of them open. */
 .atlas {
-  padding-bottom: 56px;
+  /* Two lines of the smallest text fit the row with the number of the open stage. */
+  --atlas-locator: 44px;
 }
 
 .atlas-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
-  align-items: end;
-  gap: 18px 46px;
-  padding: 8px 0 24px;
-}
-
-.atlas-intro h1 {
-  max-width: 20ch;
+  gap: var(--course-space-4);
 }
 
 .atlas-lead {
-  max-width: 54ch;
-  color: var(--course-muted);
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--course-text-lead);
+  line-height: 1.4;
 }
 
 .atlas-note {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 10px 18px;
-  align-items: baseline;
-  padding: 12px 15px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: var(--course-surface);
-  color: var(--course-muted);
-  font-size: 0.87rem;
-  line-height: 1.45;
-}
-
-.atlas-note b {
-  flex: 0 0 auto;
-  color: var(--course-ink-strong);
-  font-size: 0.78rem;
+  display: grid;
+  gap: var(--course-space-1) var(--course-space-6);
+  padding-block: var(--course-space-3);
+  border-top: var(--course-rule);
+  border-bottom: 1px solid var(--course-line);
 }
 
 .atlas-map {
-  padding: 20px 0 40px;
-  border-top: 1px solid var(--course-line);
-  scroll-margin-top: var(--course-nav-reserve);
+  margin-top: var(--course-space-8);
 }
 
 .atlas-section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 20px;
-  margin-bottom: 13px;
-}
-
-.atlas-section-head h2,
-.atlas-library h2 {
-  margin: 0;
-  color: var(--course-ink-strong);
-  font-size: 1.2rem;
+  margin-bottom: var(--course-space-3);
 }
 
 .atlas-section-head > p {
+  margin-top: var(--course-space-1);
   color: var(--course-muted);
-  font-size: 0.82rem;
+  font-size: var(--course-text-small);
 }
 
 .reader-locator {
   position: sticky;
-  z-index: 2;
-  top: 88px;
+  z-index: 1;
+  top: var(--course-header-height);
   display: flex;
-  min-height: 39px;
+  min-height: var(--atlas-locator);
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 10px;
-  padding: 5px 12px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-sm);
+  gap: var(--course-space-3);
+  border-bottom: 1px solid var(--course-line-strong);
   background: var(--course-surface);
-  color: var(--course-ink-strong);
-  font-size: 0.78rem;
-  font-weight: 650;
-}
-
-.reader-locator[hidden] {
-  display: none;
+  font-size: var(--course-text-caption);
+  line-height: 1.3;
 }
 
 .reader-locator a {
+  flex: none;
+  padding-block: var(--course-space-1);
   text-decoration: underline;
-  flex: 0 0 auto;
 }
 
 .stage-list {
-  display: grid;
-  gap: 8px;
+  border-top: var(--course-rule);
 }
 
 .stage {
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: var(--course-surface);
-  scroll-margin-top: var(--course-nav-reserve);
-}
-
-.stage[open] {
-  border-color: var(--course-green);
+  border-bottom: 1px solid var(--course-line);
+  /* Below the row with the number of the stage, which sticks under the header. */
+  scroll-margin-top: calc(var(--atlas-locator) + var(--course-space-1) - var(--course-space-6));
 }
 
 .stage > summary {
   display: grid;
-  grid-template-columns: 44px minmax(155px, 0.62fr) minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 10px;
-  min-height: 62px;
-  padding: 10px 18px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.stage > summary::-webkit-details-marker {
-  display: none;
-}
-
-.stage > summary > .stage-indicator::before {
-  color: var(--course-green);
-  content: "+";
-  font-size: 1.4rem;
-  line-height: 1;
-  text-align: center;
-}
-
-.stage[open] > summary > .stage-indicator::before {
-  content: "−";
+  grid-template-columns: 1.25em minmax(1.5em, max-content) minmax(0, 1fr);
 }
 
 .stage-number {
-  color: var(--course-green);
-  font-family: var(--course-font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.stage-title {
-  color: var(--course-ink-strong);
-  font-size: 0.98rem;
-  font-weight: 700;
+  color: var(--course-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .stage-teaser {
+  grid-column: 3;
   color: var(--course-muted);
-  font-size: 0.86rem;
+  font-size: var(--course-text-small);
+  font-weight: var(--course-weight-regular);
 }
 
 .stage-body {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-  padding: 0 18px 18px 72px;
-}
-
-.stage-body > p {
-  padding: 11px 0;
-  border-top: 1px solid var(--course-line);
-  color: var(--course-muted);
-  font-size: 0.87rem;
-  line-height: 1.48;
+  gap: var(--course-space-4) var(--course-space-6);
+  padding-block: var(--course-space-2) var(--course-space-6);
 }
 
 .stage-body b {
   display: block;
-  margin-bottom: 4px;
-  color: var(--course-ink-strong);
-  font-size: 0.78rem;
-}
-
-.stage-body .stage-result {
-  color: var(--course-ink-strong);
+  color: var(--course-muted);
+  font-size: var(--course-text-small);
 }
 
 .stage-body .stage-tool {
@@ -187,67 +101,33 @@
 }
 
 .stage-next {
-  margin-top: 11px;
-}
-
-.atlas-next {
-  margin: 0;
-}
-
-.atlas-next .stage-next {
-  margin-top: 0;
+  justify-self: start;
 }
 
 .stage-references {
-  grid-column: 1 / -1;
-  margin-top: 14px;
   border-top: 1px solid var(--course-line);
+  font-size: var(--course-text-small);
 }
 
-.stage-references > summary {
-  width: fit-content;
-  padding: 9px 0 0;
-  cursor: pointer;
-  color: var(--course-green);
-  font-size: 0.78rem;
-  font-weight: 650;
-}
-
-.stage-references ul,
-.atlas-library ul {
+.stage-references ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 28px;
-  margin: 9px 0 0;
+  gap: var(--course-space-3) var(--course-space-6);
   padding: 0;
   list-style: none;
 }
 
-.stage-references li {
-  display: grid;
-  gap: 2px;
-  font-size: 0.8rem;
-}
-
 .stage-references li > a {
-  width: fit-content;
-  font-weight: 650;
+  display: inline-block;
+  min-height: var(--course-target-height);
 }
 
 .stage-references li > span {
+  display: block;
   color: var(--course-muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
 }
 
 .atlas-library {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  align-items: baseline;
-  gap: 10px 30px;
-  padding: 28px 0 40px;
-  border-top: 1px solid var(--course-line);
-  scroll-margin-top: var(--course-nav-reserve);
+  margin-top: var(--course-space-8);
 }
 
 .atlas-library:not(:target, :has(:target)) {
@@ -255,132 +135,56 @@
 }
 
 .library-list {
-  grid-column: 2;
-  grid-row: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 0 var(--course-space-6);
+  margin-top: var(--course-space-3);
 }
 
 .library-list > a {
-  padding-block: 7px;
+  padding-block: var(--course-space-2);
 }
 
 .library-list > a:target,
 .library-list > a:has(:target) {
-  font-weight: 700;
+  font-weight: var(--course-weight-bold);
 }
 
-.atlas-footer {
-  display: flex;
-  min-height: 56px;
-  align-items: center;
-  padding-top: 20px;
-  color: var(--course-muted);
-  font-size: 0.78rem;
-}
-
-.old-route {
-  display: none;
-}
-
-.old-route:target {
-  display: block;
-  margin: 20px auto;
-  padding: 20px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: var(--course-surface);
-}
-
-@media (max-width: 850px) {
-  .atlas-intro {
-    /* minmax 0: a bare 1fr track keeps its min-content width, and a wider fallback
-       font pushes it past 320 px; with 0 the text wraps instead. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 11px;
-  }
-
-  .atlas-note {
-    grid-column: 1;
-  }
-
-  .stage-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
+@media (width < 760px) {
   .reader-locator {
     position: static;
     flex-wrap: wrap;
-    gap: 4px 14px;
+    gap: 0 var(--course-space-3);
   }
 
   .reader-locator a {
     flex: 0 1 auto;
   }
+
+  .stage {
+    scroll-margin-top: 0;
+  }
 }
 
-@media (max-width: 620px) {
-  .atlas-intro {
-    padding-top: 4px;
-  }
-
+@media (width >= 760px) {
   .atlas-note {
-    display: block;
-    padding: 9px 11px;
-    font-size: 0.8rem;
-  }
-
-  .atlas-note b {
-    display: block;
-    margin-bottom: 3px;
-  }
-
-  .atlas-section-head {
-    display: block;
-    margin-bottom: 10px;
-  }
-
-  .atlas-section-head > p {
-    margin-top: 3px;
+    grid-template-columns: 10rem minmax(0, 1fr);
   }
 
   .stage > summary {
-    grid-template-columns: 30px minmax(0, 1fr) 20px;
-    gap: 6px;
-    padding: 10px 12px;
+    grid-template-columns: 1.25em minmax(1.5em, max-content) minmax(0, 2fr) minmax(0, 3fr);
   }
 
   .stage-teaser {
-    grid-column: 2;
-    grid-row: 2;
-    font-size: 0.78rem;
+    grid-column: 4;
   }
 
-  .stage-indicator {
-    grid-column: 3;
-    grid-row: 1 / span 2;
+  .stage-body,
+  .stage-references ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stage-body {
-    padding: 0 12px 16px;
-  }
-
-  .stage-references ul,
-  .atlas-library ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .atlas-library {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 21px 0 32px;
-  }
-
-  .library-list {
-    grid-column: 1;
-    grid-row: auto;
+  .stage-references {
+    grid-column: 1 / -1;
   }
 }

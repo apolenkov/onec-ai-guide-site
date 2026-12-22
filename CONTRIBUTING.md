@@ -2,7 +2,9 @@
 
 ## Edit and preview
 
-The pages in the repository root are built from the course sources in `courses/ai-sdlc/` (chapters in `docs/`, page templates and scripts in `site/`, numbers in `data/`). Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `ROOT_ONLY` in `scripts/build-site.ts`. `404.html` is the one page kept by hand.
+The pages in the repository root are built from the course sources in `courses/ai-sdlc/` (chapters in `docs/`, page templates and scripts in `site/`, numbers in `data/`). Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `keptFiles` in `courses/ai-sdlc/site/build-config.ts`. `404.html` is the one page kept by hand.
+
+The publication list is the data in `build-config.ts`: chapters, template pages, copied files, landing pages, kept files and folders, course documents that pages open on GitHub (`linkedDocuments`), and the allowed extensions. `publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine, an internal number or a source marked `repositoryOnly`. `npm run check:downloads` looks for the same strings in the text, metadata and links of every PDF and PPTX. A new kind of file, a search index included, must be added to `publishedExtensions`; a compressed one also needs its text handed to the guard.
 
 ```sh
 npm ci
@@ -76,8 +78,8 @@ Only the coordinator who merges the branch publishes, one branch at a time.
      docs/decision.pdf docs/operating-model.pdf training/briefing.pdf training/briefing.pptx downloads/knowledge-map.pdf
    ```
 
-4. Run CI again. It downloads every file from the address the pages link to and compares the digest.
-5. Merge when CI passes. The release comes first, so that a merged page never links a missing file.
+4. Check the release: remove the local copies of the files and run `npm run restore:pdf`. It downloads every file from the address the pages link to and compares the digest.
+5. Merge when it passes. The release comes first, so that a merged page never links a missing file.
 
 Never replace the files of a published release or reuse its tag: a correction gets a new tag. Keep the old releases, because readers have direct links to them. Browser bookmarks of the old site addresses go through `404.html`.
 
@@ -104,7 +106,7 @@ Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a week f
 
 A separate CI job scans the files for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in `.gitleaks.toml`. To run the same scan locally: `gitleaks dir --config .gitleaks.toml --redact .`
 
-External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
+The last line of every page has the date of the last check of all links: change `LINKS_CHECKED_ON` in `courses/ai-sdlc/site/page-facts.ts` and the same line of `404.html` only after such a check. External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A manual run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`, `gh workflow run links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
 
 ```sh
 lychee --no-progress './**/*.html' README.md
@@ -127,5 +129,5 @@ Two checks carry exceptions that JSON files cannot comment on, so their reasons 
 
 - Describe new requirements as an OpenSpec change in `openspec/changes/` first. Archive the change in the pull request that completes it.
 - Use Conventional Commits.
-- The maintainer merges a pull request after CI passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md).
+- The maintainer runs `npm run check` on the last commit, also for a pull request of Dependabot, and merges after it passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md). CI does not start by itself: `gh workflow run ci.yml --ref <branch>` runs what the computer cannot, for example the 1C job after a change in `examples/order-address/`.
 - Use synthetic data only. See [SECURITY.md](SECURITY.md).
