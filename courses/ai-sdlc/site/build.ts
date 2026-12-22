@@ -16,6 +16,7 @@ import {
   renderChapter,
 } from "./chapters/chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
+import { markCheckLists } from "./chapters/check-lists.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 import { renderTemplatePages } from "./template-pages.ts";
 
@@ -56,8 +57,9 @@ interface CutChapter {
 
 async function cutChapter(root: string, [source, output, title]: Chapter): Promise<CutChapter> {
   const text = await readChapter(root, source);
+  const edition = paginateChapter({ source, output, title, text });
   return {
-    edition: paginateChapter({ source, output, title, text }),
+    edition: { ...edition, chunks: edition.chunks.map(markCheckLists) },
     parts: await chapterParts(root, source),
   };
 }
