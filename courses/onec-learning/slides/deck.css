@@ -1159,7 +1159,6 @@ dialog a {
   .slide:last-child {
     break-after: auto;
   }
-  .primer-return,
   nav,
   dialog {
     display: none !important;

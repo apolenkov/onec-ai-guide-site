@@ -516,18 +516,6 @@ i.x {
   line-height: 1.35;
   color: var(--muted);
 }
-.bands {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 44px;
-  margin-top: 22px;
-}
-.bands div {
-  border-top: 6px solid var(--c);
-  padding-top: 12px;
-  font-size: 19px;
-  font-weight: 600;
-}
 .env {
   display: grid;
   grid-template-columns: 170px repeat(4, 1fr) 220px;
@@ -549,9 +537,6 @@ i.x {
   align-items: center;
   padding: 16px 18px;
   line-height: 1.3;
-}
-.w3 {
-  grid-column: span 3;
 }
 .prod {
   grid-column: 6;
@@ -657,11 +642,6 @@ i.x {
   padding: 11px 16px;
   border-left: 6px solid var(--navy);
 }
-.tl .tg {
-  border: 2px dashed #8a99ab;
-  background: transparent;
-  box-shadow: none;
-}
 .tl b {
   display: block;
   font-size: 18px;
@@ -707,11 +687,6 @@ i.x {
 .lanes .hu {
   background: var(--hum-soft);
   color: #233645;
-}
-.lanes .da {
-  background: #fff;
-  box-shadow: var(--sh);
-  min-height: 80px;
 }
 .lanes .no {
   border: 2px dashed #b9c4d1;
@@ -923,10 +898,6 @@ i.x {
   color: var(--muted);
   min-height: 56px;
   box-shadow: var(--sh);
-}
-.stg .vh {
-  font-size: 16px;
-  color: var(--muted);
 }
 .mt .src {
   font-size: 15px;
