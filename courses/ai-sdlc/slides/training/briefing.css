@@ -149,9 +149,10 @@ thead {
     overflow-wrap: anywhere;
     hyphens: manual;
   }
-  /* A link outside a sentence is 24 px high for a finger; the padding of an inline link moves nothing. */
+  /* A link outside a sentence is 24 px high for a finger with any font; the padding of an inline link moves
+     nothing. */
   :where(p, li, th, td, strong) > a {
-    padding-block: max(0px, (24px - 1.1em) / 2);
+    padding-block: max(0px, (26px - 1em) / 2);
   }
   .slide h1 {
     font-size: 1.75rem;
