@@ -35,6 +35,8 @@ html {
 
 body {
   min-width: 320px;
+  /* The build marks where long words may be divided; only a narrow screen needs it. */
+  hyphens: none;
   margin: 0;
   background: var(--course-page-bg);
   color: var(--course-ink-strong);
@@ -371,10 +373,18 @@ body .lesson-content details + h3 {
   /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
   body {
     overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   table {
     overflow-wrap: break-word;
+    hyphens: none;
+  }
+
+  /* The label and the name of the page run as one text, so a long word gets the whole line. */
+  .course-footer a {
+    display: inline-block;
+    align-content: center;
   }
 
   :where(a, summary) {
