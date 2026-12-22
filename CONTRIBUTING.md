@@ -59,7 +59,7 @@ A branch that changes printed text prepares its own files. It does not publish a
    ```
 
 7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files, so its download checks stay red until the release is published.
-8. Commit the sources, the built pages, `scripts/pdf-release.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
+8. Commit the sources, the built pages, `README.md` and `404.html` (step 6 moves their links too), `scripts/pdf-release.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
 
 ### Publish a release
 
