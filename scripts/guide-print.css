@@ -1,6 +1,6 @@
 /* Shared A4 layout for the two downloadable guides. Content stays in docs/*.html. */
 @page {
-  size: A4;
+  size: a4;
   margin: 20mm;
 }
 * {

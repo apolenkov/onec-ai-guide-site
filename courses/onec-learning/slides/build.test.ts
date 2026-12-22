@@ -374,7 +374,7 @@ function hasDeclaration(style: string | undefined, property: string, value: stri
   return pattern.test(style ?? "");
 }
 
-const NARROW = declarations(mediaBlock(NARROW_CSS, "@media screen and (max-width: 700px)"));
+const NARROW = declarations(mediaBlock(NARROW_CSS, "@media screen and (width <= 700px)"));
 
 test("narrow screen rules override the fixed slide size and zoom", () => {
   const slide = NARROW.get(".slide");

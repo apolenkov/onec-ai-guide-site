@@ -1,6 +1,6 @@
 {
   "about": "Variables that the guide, the 1C learning course and the AI PDLC course keep the same. Each site has its own copy. A change here gets a new version and date and is repeated on the other site.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "date": "2026-12-22",
   "variables": {
     "--course-paper-0": "#f4f1e8",
@@ -40,7 +40,7 @@
     "--course-ink": "var(--course-ink-strong)",
     "--course-muted": "var(--course-ink-muted)",
     "--course-accent-soft": "var(--course-green-soft)",
-    "--course-font-body": "Inter, \"Liberation Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
-    "--course-font-mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    "--course-font-body": "inter, \"Liberation Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "--course-font-mono": "ui-monospace, sfmono-regular, menlo, consolas, monospace"
   }
 }

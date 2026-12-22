@@ -39,6 +39,6 @@
   --course-muted: var(--course-ink-muted);
   --course-accent-soft: var(--course-green-soft);
   --course-font-body:
-    Inter, "Liberation Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --course-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    inter, "Liberation Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --course-font-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
 }
