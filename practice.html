@@ -1,329 +1,334 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f4f1e8" />
-    <meta
-      name="description"
-      content="Разберитесь, как применять ИИ в разработке 1С. Измените условия заказа, выберите среду команды и проследите путь задачи до выпуска."
-    />
-    <title>Как применять ИИ в разработке 1С</title>
-    <link rel="stylesheet" href="course-look.css" />
-    <link rel="stylesheet" href="map.css" />
-    <script defer src="code-scroll.js"></script>
-    <script defer src="learning-path.js"></script>
-    <script defer src="order-example.js"></script>
-  </head>
-  <body class="map-page">
-    <a class="skip-link" href="#guide-steps">К шагам разбора</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back course-map-link" href="index.html#practice" data-course-map
-        >← Карта курса</a
-      >
-      <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step" data-practice-step>Шаг 1 из 3</span>
-    </header>
-    <main id="map" class="reader learning-guide course-shell">
-      <div class="guide-intro">
-        <h1 id="page-title">Как применять ИИ в разработке 1С</h1>
-        <p>Разберите один заказ: от вопроса к ИИ до проверки перед выпуском.</p>
-      </div>
-      <nav class="guide-steps" id="guide-steps" aria-label="Шаги разбора">
-        <a href="#experience"
-          ><span class="step-num">1</span><span class="step-name">Пример</span></a
-        >
-        <a href="#choice"
-          ><span class="step-num">2</span><span class="step-name">Выбор инструмента</span></a
-        >
-        <a href="#workflow"
-          ><span class="step-num">3</span><span class="step-name">Структура проекта</span></a
-        >
-      </nav>
-
-      <section class="guide-panel" data-step id="experience" aria-labelledby="order-demo-title">
-        <div class="order-demo">
-  <h2 id="order-demo-title">Заказ без адреса. Что сделает 1С?</h2>
-  <p class="demo-lead">
-    Учебная модель без подключения к базе 1С: предупреждение без подтверждения.<span
-      data-demo-instruction
-      hidden
-    >
-      Измените адрес или действие менеджера и посмотрите, какой тест стоит попросить у ИИ.</span
-    >
-  </p>
-
-  <div class="demo-controls" hidden>
-    <fieldset class="demo-field">
-      <legend>Адрес доставки</legend>
-      <label><input type="radio" name="lesson-address" value="empty" checked /> Пустой</label>
-      <label><input type="radio" name="lesson-address" value="filled" /> Заполнен</label>
-    </fieldset>
-
-    <fieldset class="demo-field">
-      <legend>Действие менеджера</legend>
-      <label><input type="radio" name="lesson-action" value="post" checked /> Провести заказ</label>
-      <label><input type="radio" name="lesson-action" value="draft" /> Записать черновик</label>
-    </fieldset>
-
-    <div class="demo-result" aria-live="polite">
-      <p class="demo-result-label">Ожидаемое поведение</p>
-      <p class="demo-result-text" data-demo-result tabindex="-1">
-        Предупреждает и проводит заказ без подтверждения.
-      </p>
-      <p data-demo-warning hidden>Адрес доставки не заполнен. Уточните его перед доставкой.</p>
-      <p class="demo-check">
-        <strong>Какой тест попросить у ИИ</strong>
-        <span data-demo-check
-          >Показать предупреждение и провести заказ без дополнительного ответа пользователя.</span
-        >
-      </p>
-    </div>
-  </div>
-
-  <div class="demo-fallback">
-    <ul>
-      <li>Заполненный адрес: Проводит заказ без предупреждения.</li>
-      <li>Пустой адрес: Предупреждает и проводит заказ без подтверждения.</li>
-      <li>Любой адрес: Сохраняет черновик без предупреждения.</li>
-    </ul>
-    <p>Остальные проверки действуют как прежде.</p>
-  </div>
-
-  <details class="demo-disclosure" data-demo-disclosure>
-    <summary>Как здесь помогает ИИ?</summary>
-    <div class="demo-disclosure-body">
-      <p>
-        <strong>Заказчик выбирает правило.</strong> При пустом адресе форма показывает сообщение и
-        продолжает проведение без дополнительного ответа. С адресом сообщения нет; черновик
-        записывается без предупреждения. Пустая строка и обычные пробелы считаются пустым адресом.
-      </p>
-      <p>
-        <strong>Как заметить ошибку ИИ?</strong> Выберите пустой адрес и проведение. Если помощник
-        требует подтверждения или запрещает проведение только из-за адреса, его решение нарушает
-        правило. В базовом сценарии заказ заранее записан и не проведен, действие запускается из
-        формы, остальные условия проведения выполнены.
-      </p>
-      <p>
-        <strong>Разработчик</strong> поручает ИИ предложить изменение кода и тесты, проверяет, где
-        вызывается предупреждение, и запускает тесты на копии базы. Коллега проверяет изменения в
-        коде. На тестовой базе сверяют права пользователей и записи в регистрах до и после
-        доработки.
-      </p>
-      <p>
-        <strong>Граница проверки.</strong> Эта страница показывает ожидаемые результаты. OneScript
-        проверяет выделенную функцию, анализатор проверяет код статически. Реальное сообщение,
-        запись и проведение требуют отдельной проверки на платформе 1С.
-      </p>
-    </div>
-  </details>
-
-  <nav class="demo-followups" aria-label="Примеры из опыта 1С">
-    <a href="docs/evidence-02.html?from=experience#разработка-с-агентами-dns"
-      >Открыть опубликованный кейс DNS</a
-    >
-    <a href="docs/business-cases.html?from=experience"
-      >Посмотреть применение ИИ в бизнес-процессах</a
-    >
-    <a href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-address"
-      >Открыть это правило на языке 1С с тестом</a
-    >
-  </nav>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f4f1e8" />
+<meta
+name="description"
+content="Разберитесь, как применять ИИ в разработке 1С. Измените условия заказа, выберите среду команды и проследите путь задачи до выпуска."
+/>
+<title>Практика: заказ без адреса · ИИ в разработке 1С</title>
+<link rel="stylesheet" href="course-look.css" />
+<link rel="stylesheet" href="map.css" />
+<link rel="stylesheet" href="course-menu.css" />
+<script defer src="code-scroll.js"></script>
+<script defer src="learning-path.js"></script>
+<script defer src="order-example.js"></script>
+</head>
+<body class="map-page">
+<a class="skip-link" href="#guide-steps">К шагам разбора</a>
+<nav class="course-topbar" aria-label="Навигация курса">
+<a class="course-back course-map-link" href="index.html#practice" data-course-map
+>← Оглавление</a
+>
+<span class="course-name">ИИ в разработке 1С</span>
+<span class="course-step" data-practice-step>Шаг 1 из 3</span>
+</nav>
+<aside class="course-panel" aria-label="Курс"><details><summary>Меню курса</summary>
+<nav class="course-menu" aria-label="Меню курса"><p><a href="index.html#library-map">Курс</a></p>
+<ul><li><a href="journey.html">Семь этапов: от заявки до сопровождения</a></li>
+<li><a href="practice.html" aria-current="page">Практика: заказ без адреса</a></li>
+<li><a href="docs/sdlc-research.html">Своя заявка по семи этапам</a></li>
+<li><a href="docs/decision.html">Как выбрать вариант работы с ИИ</a></li>
+<li><a href="docs/learning.html">Первое занятие и упражнения по ролям</a></li></ul>
+<p><a href="index.html#library-workflow">Как сделать</a></p>
+<p><a href="index.html#library-reference">Справочник</a></p>
+<p><a href="index.html#library-experience">Почему так</a></p></nav>
+</details></aside>
+<main id="map" class="reader learning-guide course-shell">
+<div class="guide-intro">
+<h1 id="page-title">Практика: заказ без адреса</h1>
+<p>Разберите один заказ: от вопроса к ИИ до проверки перед выпуском.</p>
 </div>
-      </section>
-      <section class="guide-panel" data-step id="choice" aria-labelledby="choice-title">
-        <h2 id="choice-title">В каких условиях работает команда?</h2>
+<nav class="guide-steps" id="guide-steps" aria-label="Шаги разбора">
+<a href="#experience"
+><span class="step-num">1</span><span class="step-name">Пример</span></a
+>
+<a href="#choice"
+><span class="step-num">2</span><span class="step-name">Выбор инструмента</span></a
+>
+<a href="#workflow"
+><span class="step-num">3</span><span class="step-name">Структура проекта</span></a
+>
+</nav>
+
+<section class="guide-panel" data-step id="experience" aria-labelledby="order-demo-title">
+<div class="order-demo">
+<h2 id="order-demo-title">Заказ без адреса. Что сделает 1С?</h2>
+<p class="demo-lead">
+Учебная модель без подключения к базе 1С: предупреждение без подтверждения.<span
+data-demo-instruction
+hidden
+>
+Измените адрес или действие менеджера и посмотрите, какой тест стоит попросить у ИИ.</span
+>
+</p>
+
+<div class="demo-controls" hidden>
+<fieldset class="demo-field">
+<legend>Адрес доставки</legend>
+<label><input type="radio" name="lesson-address" value="empty" checked /> Пустой</label>
+<label><input type="radio" name="lesson-address" value="filled" /> Заполнен</label>
+</fieldset>
+
+<fieldset class="demo-field">
+<legend>Действие менеджера</legend>
+<label><input type="radio" name="lesson-action" value="post" checked /> Провести заказ</label>
+<label><input type="radio" name="lesson-action" value="draft" /> Записать черновик</label>
+</fieldset>
+
+<div class="demo-result" aria-live="polite">
+<p class="demo-result-label">Ожидаемое поведение</p>
+<p class="demo-result-text" data-demo-result tabindex="-1">
+Предупреждает и проводит заказ без подтверждения.
+</p>
+<p data-demo-warning hidden>Адрес доставки не заполнен. Уточните его перед доставкой.</p>
+<p class="demo-check">
+<strong>Какой тест попросить у ИИ</strong>
+<span data-demo-check
+>Показать предупреждение и провести заказ без дополнительного ответа пользователя.</span
+>
+</p>
+</div>
+</div>
+
+<div class="demo-fallback">
+<ul>
+<li>Заполненный адрес: Проводит заказ без предупреждения.</li>
+<li>Пустой адрес: Предупреждает и проводит заказ без подтверждения.</li>
+<li>Любой адрес: Сохраняет черновик без предупреждения.</li>
+</ul>
+<p>Остальные проверки действуют как прежде.</p>
+</div>
+
+<details class="demo-disclosure" data-demo-disclosure>
+<summary>Как здесь помогает ИИ?</summary>
+<div class="demo-disclosure-body">
 <p>
-  На примере заказа без адреса сравните четыре ситуации. Сначала определите, какие данные можно
-  передавать.
+<strong>Заказчик выбирает правило.</strong> При пустом адресе форма показывает сообщение и
+продолжает проведение без дополнительного ответа. С адресом сообщения нет; черновик
+записывается без предупреждения. Пустая строка и обычные пробелы считаются пустым адресом.
+</p>
+<p>
+<strong>Как заметить ошибку ИИ?</strong> Выберите пустой адрес и проведение. Если помощник
+требует подтверждения или запрещает проведение только из-за адреса, его решение нарушает
+правило. В базовом сценарии заказ заранее записан и не проведен, действие запускается из
+формы, остальные условия проведения выполнены.
+</p>
+<p>
+<strong>Разработчик</strong> поручает ИИ предложить изменение кода и тесты, проверяет, где
+вызывается предупреждение, и запускает тесты на копии базы. Ревьюер проверяет изменения в
+коде. На тестовой базе сверяют права пользователей и записи в регистрах до и после
+доработки.
+</p>
+<p>
+<strong>Граница проверки.</strong> Эта страница показывает ожидаемые результаты. OneScript
+проверяет выделенную функцию, анализатор проверяет код статически. Реальное сообщение,
+запись и проведение требуют отдельной проверки на платформе 1С.
+</p>
+</div>
+</details>
+
+<nav class="demo-followups" aria-label="Примеры из опыта 1С">
+<a href="docs/evidence-02.html?from=experience#разработка-с-агентами-dns"
+>Открыть опубликованный кейс DNS</a
+>
+<a href="docs/business-cases.html?from=experience"
+>Посмотреть применение ИИ в бизнес-процессах</a
+>
+<a href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-address"
+>Открыть это правило на языке 1С с тестом</a
+>
+</nav>
+</div>
+</section>
+<section class="guide-panel" data-step id="choice" aria-labelledby="choice-title">
+<h2 id="choice-title">В каких условиях работает команда?</h2>
+<p>
+На примере заказа без адреса сравните четыре ситуации. Сначала определите, какие данные можно
+передавать.
 </p>
 
 <div class="choice-list">
-  <details class="choice-card" name="team-situation" open>
-    <summary>Конфигуратор и разрешенный помощник</summary>
-    <div class="choice-detail">
-      <p>
-        Передайте обезличенную заявку и попросите предложить вопросы заказчику и сценарии приемки.
-        Не передавайте код, пока владелец данных этого не разрешил.
-      </p>
-      <p>
-        Заказчик подтверждает правило предупреждения. Разработчик сам находит обработчик, сверяет
-        имена объектов и проверяет код на своей конфигурации.
-      </p>
-    </div>
-  </details>
+<details class="choice-card" name="team-situation" open>
+<summary>Конфигуратор и разрешенный помощник</summary>
+<div class="choice-detail">
+<p>
+Передайте обезличенную заявку и попросите предложить вопросы заказчику и сценарии приемки.
+Не передавайте код, пока владелец данных этого не разрешил.
+</p>
+<p>
+Заказчик подтверждает правило предупреждения. Разработчик сам находит обработчик, сверяет
+имена объектов и проверяет код на своей конфигурации.
+</p>
+</div>
+</details>
 
-  <details class="choice-card" name="team-situation">
-    <summary>EDT и 1С:Напарник</summary>
-    <div class="choice-detail">
-      <p>
-        В среде разработки 1С:EDT помощник видит контекст проекта. С разрешения владельца данных
-        покажите Напарнику модуль заказа и попросите объяснить код или подготовить тест.
-      </p>
-      <p>
-        До подключения Напарника проверьте, какие материалы проекта можно передать на серверы 1С и
-        какие права команда вправе предоставить.
-        <a href="docs/decision-02.html?from=choice#что-передает-1снапарник"
-          >Что передается 1С и на каких условиях</a
-        >.
-      </p>
-      <p>Есть ли у вашей команды полномочия предоставить такие права на код заказчика?</p>
-    </div>
-  </details>
+<details class="choice-card" name="team-situation">
+<summary>EDT и 1С:Напарник</summary>
+<div class="choice-detail">
+<p>
+В среде разработки 1С:EDT помощник видит контекст проекта. С разрешения владельца данных
+покажите Напарнику модуль заказа и попросите объяснить код или подготовить тест.
+</p>
+<p>
+До подключения Напарника проверьте, какие материалы проекта можно передать на серверы 1С и
+какие права команда вправе предоставить.
+<a href="docs/decision-02.html?from=choice#что-передает-1снапарник"
+>Что передается 1С и на каких условиях</a
+>.
+</p>
+<p>Есть ли у вашей команды полномочия предоставить такие права на код заказчика?</p>
+</div>
+</details>
 
-  <details class="choice-card" name="team-situation">
-    <summary>Код нельзя передавать</summary>
-    <div class="choice-detail">
-      <p>
-        Используйте вымышленную заявку, чтобы получить варианты вопросов и приемки. Исходники,
-        метаданные и журналы оставьте внутри организации.
-      </p>
-      <p>
-        Для закрытого кода изучите внутренний помощник, если есть согласованная модель,
-        инфраструктура и ответственный. Возможности проверьте на своей версии 1С.
-      </p>
-    </div>
-  </details>
+<details class="choice-card" name="team-situation">
+<summary>Код нельзя передавать</summary>
+<div class="choice-detail">
+<p>
+Используйте вымышленную заявку, чтобы получить варианты вопросов и приемки. Исходники,
+метаданные и журналы оставьте внутри организации.
+</p>
+<p>
+Для закрытого кода изучите внутренний помощник, если есть согласованная модель,
+инфраструктура и ответственный. Возможности проверьте на своей версии 1С.
+</p>
+</div>
+</details>
 
-  <details class="choice-card" name="team-situation">
-    <summary>Польза пока неясна</summary>
-    <div class="choice-detail">
-      <p>
-        Сохраните текущий способ как основу для сравнения. По похожим задачам запишите время
-        уточнений, разработки, ревью и исправлений.
-      </p>
-      <p>
-        Затем оцените одно действие помощника, например поиск пропущенных условий. Считайте время на
-        подготовку и проверку. Не применять ИИ тоже может быть подходящим решением.
-      </p>
-    </div>
-  </details>
+<details class="choice-card" name="team-situation">
+<summary>Польза пока неясна</summary>
+<div class="choice-detail">
+<p>
+Сохраните текущий способ как основу для сравнения. По похожим задачам запишите время
+уточнений, разработки, ревью и исправлений.
+</p>
+<p>
+Затем оцените одно действие помощника, например поиск пропущенных условий. Считайте время на
+подготовку и проверку. Не применять ИИ тоже может быть подходящим решением.
+</p>
+</div>
+</details>
 </div>
 
 <nav class="resource-links" aria-label="Материалы для сравнения">
-  <a href="docs/decision.html?from=choice">Сравнение подходов</a>
-  <a href="docs/tools.html?from=choice">Инструменты и навыки</a>
+<a href="docs/decision.html?from=choice">Как выбрать вариант работы с ИИ</a>
+<a href="docs/tools.html?from=choice">Каталог инструментов</a>
 </nav>
-      </section>
-      <section class="guide-panel" data-step id="workflow" aria-labelledby="workflow-title">
-        <h2 id="workflow-title">Как идет задача от запроса до выпуска?</h2>
+</section>
+<section class="guide-panel" data-step id="workflow" aria-labelledby="workflow-title">
+<h2 id="workflow-title">Как идет задача от заявки до выпуска?</h2>
 <p>
-  Откройте этап, чтобы узнать, кто берет задачу, что готовит с помощью ИИ и кому передает результат.
+Откройте этап, чтобы узнать, кто берет задачу, что готовит с помощью ИИ и кому передает результат.
 </p>
 
 <div class="project-steps">
-  <details class="project-card" name="project-stage" open>
-    <summary>1. Согласовать поведение</summary>
-    <div class="project-detail">
-      <p>
-        <strong>Заказчик и аналитик</strong> уточняют, что считается пустым адресом и нужно ли
-        проводить заказ после предупреждения. ИИ может предложить вопросы.
-      </p>
-      <p>
-        <strong>Документ:</strong> карточка задачи с проверками предупреждения без подтверждения,
-        проведения, записи черновика, прав и пустого адреса. Заказчик ее принимает. Аналитик
-        передает правила разработчику.
-        <a href="templates/task.html?from=workflow">Шаблон карточки</a>
-      </p>
-    </div>
-  </details>
+<details class="project-card" name="project-stage" open>
+<summary>1. Согласовать поведение</summary>
+<div class="project-detail">
+<p>
+<strong>Заказчик и аналитик</strong> уточняют, что считается пустым адресом и нужно ли
+проводить заказ после предупреждения. ИИ может предложить вопросы.
+</p>
+<p>
+<strong>Документ:</strong> карточка задачи с проверками предупреждения без подтверждения,
+проведения, записи черновика, прав и пустого адреса. Заказчик ее принимает. Аналитик
+передает правила разработчику.
+<a href="templates/task.html?from=workflow">Шаблон карточки</a>
+</p>
+</div>
+</details>
 
-  <details class="project-card" name="project-stage">
-    <summary>2. Подготовить изменение</summary>
-    <div class="project-detail">
-      <p>
-        <strong>Разработчик</strong> находит обработчик и сохраняет исходную версию в хранилище. ИИ
-        предлагает ограниченное изменение и заготовку теста.
-      </p>
-      <p>
-        <strong>Результат:</strong> версия изменения и список отличий от исходного кода. Разработчик
-        сверяет объект, права и побочные эффекты, затем передает версию на ревью.
-      </p>
-    </div>
-  </details>
+<details class="project-card" name="project-stage">
+<summary>2. Подготовить изменение</summary>
+<div class="project-detail">
+<p>
+<strong>Разработчик</strong> находит обработчик и сохраняет исходную версию в хранилище. ИИ
+предлагает ограниченное изменение и заготовку теста.
+</p>
+<p>
+<strong>Результат:</strong> версия изменения и список отличий от исходного кода. Разработчик
+сверяет объект, права и побочные эффекты, затем передает версию на ревью.
+</p>
+</div>
+</details>
 
-  <details class="project-card" name="project-stage">
-    <summary>3. Сделать ревью и тесты</summary>
-    <div class="project-detail">
-      <p>
-        <strong>Ревьюер и тестировщик</strong> сверяют изменение с заявкой и выполняют T1-T5 на
-        тестовой базе. При пустом адресе проверяют сообщение и проведение без дополнительного ответа
-        пользователя.
-      </p>
-      <p>
-        <strong>Документ:</strong> замечания и отчет проверок, включая права роли и неизменность
-        движений. Ревьюер закрывает замечания, тестировщик передает результат выпускающему. Провал
-        обязательного теста останавливает выпуск.
-        <a href="docs/pilot-02.html?from=workflow#учебный-пример">Карточка проверок T1-T5</a>
-      </p>
-    </div>
-  </details>
+<details class="project-card" name="project-stage">
+<summary>3. Сделать ревью и тесты</summary>
+<div class="project-detail">
+<p>
+<strong>Ревьюер и тестировщик</strong> сверяют изменение с заявкой и выполняют T1-T5 на
+тестовой базе. При пустом адресе проверяют сообщение и проведение без дополнительного ответа
+пользователя.
+</p>
+<p>
+<strong>Документ:</strong> замечания и отчет проверок, включая права роли и неизменность
+движений. Ревьюер закрывает замечания, тестировщик передает результат ответственному за
+выпуск. Провал обязательного теста останавливает выпуск.
+<a href="docs/pilot-02.html?from=workflow#учебный-пример">Карточка проверок T1-T5</a>
+</p>
+</div>
+</details>
 
-  <details class="project-card" name="project-stage">
-    <summary>4. Выпустить и проверить результат</summary>
-    <div class="project-detail">
-      <p>
-        <strong>Заказчик</strong> принимает результат, выпускающий сверяет проверенную версию,
-        проверки и способ возврата. После установки команда наблюдает за ключевым сценарием и
-        ошибками.
-      </p>
-      <p>
-        <strong>Документ:</strong> запись выпуска и последующих обращений. При проблеме выпускающий
-        останавливает распространение и согласует возврат с владельцем базы.
-        <a href="docs/measurement.html?from=workflow">Метрики задач и выпусков</a>
-      </p>
-    </div>
-  </details>
+<details class="project-card" name="project-stage">
+<summary>4. Выпустить и проверить результат</summary>
+<div class="project-detail">
+<p>
+<strong>Заказчик</strong> принимает результат, ответственный за выпуск сверяет проверенную
+версию, проверки и способ возврата. После установки команда наблюдает за ключевым сценарием
+и ошибками.
+</p>
+<p>
+<strong>Документ:</strong> запись выпуска и последующих обращений. При проблеме
+ответственный за выпуск останавливает распространение и согласует возврат с владельцем базы.
+<a href="docs/measurement.html?from=workflow">Метрики задач и выпусков</a>
+</p>
+</div>
+</details>
 </div>
 
 <details class="project-record">
-  <summary>Что хранить вместе с задачей</summary>
-  <p>
-    На карточке доработки о предупреждении при пустом адресе удобно собрать четыре связанные записи.
-    В трекере, хранилище 1С или Git у них могут быть разные адреса.
-  </p>
-  <ul>
-    <li>
-      <strong>Требование.</strong> Кто утвердил правило и при каких условиях заказ можно провести.
-    </li>
-    <li>
-      <strong>Изменение.</strong> Версия конфигурации или расширения, где появилось предупреждение.
-    </li>
-    <li>
-      <strong>Проверки.</strong> Сценарии, версия тестовой базы и фактический результат для каждого
-      сценария.
-    </li>
-    <li>
-      <strong>Выпуск.</strong> Кто принял изменение, какую версию установили и как вернуть
-      предыдущую при сбое.
-    </li>
-  </ul>
+<summary>Что хранить вместе с задачей</summary>
+<p>
+На карточке доработки о предупреждении при пустом адресе удобно собрать четыре связанные записи.
+В трекере, хранилище 1С или Git у них могут быть разные адреса.
+</p>
+<ul>
+<li>
+<strong>Требование.</strong> Кто утвердил правило и при каких условиях заказ можно провести.
+</li>
+<li>
+<strong>Изменение.</strong> Версия конфигурации или расширения, где появилось предупреждение.
+</li>
+<li>
+<strong>Проверки.</strong> Сценарии, версия тестовой базы и фактический результат для каждого
+сценария.
+</li>
+<li>
+<strong>Выпуск.</strong> Кто принял изменение, какую версию установили и как вернуть
+предыдущую при сбое.
+</li>
+</ul>
 </details>
 
 <nav class="resource-links" aria-label="Подробные материалы по процессу">
-  <a href="docs/operating-model.html?from=workflow">Рабочая модель</a>
-  <a href="docs/learning.html?from=workflow">Обучение</a>
+<a href="docs/operating-model.html?from=workflow">Кто за что отвечает</a>
+<a href="docs/learning.html?from=workflow">Первое занятие и упражнения по ролям</a>
 </nav>
-      </section>
+</section>
 
-      <div id="downloads">
-        <details class="guide-library" id="files" open>
-          <summary>Материалы для скачивания</summary>
-          <p>
-            <a href="index.html#library-files"
-              >Презентация, PDF и журнал измерений на карте курса</a
-            >
-          </p>
-        </details>
-      </div>
-      <nav class="course-footer" aria-label="Навигация по курсу">
-        <a class="course-button course-button-quiet" href="index.html#map">← Карта курса</a>
-        <p class="guide-next">
-          <a class="course-button" href="docs/sdlc-research.html" data-next-step
-            >Следующий шаг: первая глава →</a
-          >
-        </p>
-      </nav>
-    </main>
-  </body>
+<div id="downloads">
+<details class="guide-library" id="files" open>
+<summary>Материалы для скачивания</summary>
+<p>
+<a href="index.html#library-files"
+>Презентация, PDF и журнал измерений в оглавлении</a
+>
+</p>
+</details>
+</div>
+<nav class="course-footer" aria-label="Навигация по курсу"><a rel="prev" href="journey.html"><span>Назад · Курс</span> Семь этапов: от заявки до сопровождения</a><a href="docs/sdlc-research.html"><span>Далее · Курс</span> Своя заявка по семи этапам →</a></nav>
+</main>
+</body>
 </html>

@@ -3,53 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Astra Developer Platform и 1С · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-astra-platform"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-astra-platform" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 2 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Справочник · 11 из 11</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="../templates/task.html">Карточка задачи</a></li>
+            <li><a href="../templates/stage-map.html">Карта семи этапов</a></li>
+            <li>
+              <a href="../templates/stage-map-example.html"
+                >Карта семи этапов: заполненный образец</a
+              >
+            </li>
+            <li><a href="../templates/choice-sheet.html">Лист выбора</a></li>
+            <li>
+              <a href="../templates/choice-sheet-example.html">Лист выбора: заполненный образец</a>
+            </li>
+            <li><a href="../templates/training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="../templates/training-plan-example.html"
+                >План первого прохода: заполненный образец</a
+              >
+            </li>
+            <li><a href="../templates/case-card.html">Карточка кейса</a></li>
+            <li>
+              <a href="../templates/case-card-example.html">Карточка кейса: заполненный образец</a>
+            </li>
+            <li><a href="tools.html">Каталог инструментов</a></li>
+            <li>
+              <a href="astra-platform.html" aria-current="true">Astra Developer Platform и 1С</a>
+            </li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="astra-platform.html">Часть 1 из 2</a>
+          <a href="astra-platform.html#этапы-sdlc">Этапы жизненного цикла разработки</a>
+          <a href="astra-platform.html#gates-и-тесты">Правила слияния и тесты</a>
+          <a href="astra-platform.html#bsl-edt-acp-и-mcp">BSL, EDT, ACP и MCP</a>
+          <a href="astra-platform-02.html" aria-current="page">Часть 2 из 2, вы здесь</a>
+          <a href="#четыре-свидетельства-при-выборе">Четыре свидетельства при выборе</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Этапы и платформы</p></div>
-        <p class="chapter-start">
-          <a href="astra-platform.html" data-stage-link
-            >К началу главы: Astra Developer Platform и 1С</a
-          >
-        </p>
+        <p class="chapter-context">Справочник</p>
         <h1>Astra Developer Platform и 1С <span>· продолжение</span></h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 2 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li>
-                <a href="astra-platform.html" data-stage-link>Этапы жизненного цикла разработки</a>
-              </li>
-              <li><span aria-current="page">Четыре свидетельства при выборе</span></li>
-            </ol>
-          </nav>
-        </details>
       </header>
 
       <article class="main-article course-card">
         <h2 id="четыре-свидетельства-при-выборе">Четыре свидетельства при выборе</h2>
         <p>
-          Перед выбором поставки отметьте в карте заявки или отдельной записке, чем подтверждено
-          каждое свидетельство:
+          Перед выбором поставки отметьте в «Карте семи этапов» или отдельной записке, чем
+          подтверждено каждое свидетельство:
         </p>
         <ul>
           <li class="check-item">
@@ -90,14 +114,15 @@
           <a
             href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/facilitator-guide.md"
             >Проверка установки</a
-          >, <a href="ai-dlc/02-onec.html" data-stage-link="">AI-DLC в команде 1С</a>.
+          >, <a href="ai-dlc/02-onec.html">AI-DLC в команде 1С</a>.
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="astra-platform.html" data-stage-link
-          ><span>Назад</span> Этапы жизненного цикла разработки</a
-        ><a class="course-button" href="evidence.html" data-stage-link
-          ><span>Далее</span> Разработка и бенчмарки →</a
+        <a rel="prev" href="astra-platform.html"
+          ><span>Назад · Astra Developer Platform и 1С, часть 1</span> Этапы жизненного цикла
+          разработки</a
+        ><a href="../index.html#library" data-next-step
+          ><span>Далее · весь курс</span> Оглавление →</a
         >
       </nav>
     </main>

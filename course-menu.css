@@ -1,0 +1,176 @@
+/* The course menu, the contents of a page and the links between pages. One button opens the menu and the
+   contents; on a wide screen both stand at the sides of the text, whether the block is open or not. */
+.course-panel {
+  max-width: calc(var(--course-sheet-max) - (2 * var(--course-gutter)));
+  margin: var(--course-space-3) var(--course-gutter);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
+  background: var(--course-surface);
+  font-size: var(--course-text-small);
+  line-height: 1.35;
+}
+
+.course-panel summary {
+  padding-inline: var(--course-space-3);
+}
+
+.course-panel nav {
+  padding: 0 var(--course-space-3) var(--course-space-3);
+}
+
+.course-panel nav::before {
+  display: block;
+  padding: var(--course-space-1) var(--course-space-2);
+  color: var(--course-muted);
+  content: attr(aria-label);
+  font-size: var(--course-text-caption);
+}
+
+.course-panel ul {
+  margin: 0 0 var(--course-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.course-panel a {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  padding: var(--course-space-1) var(--course-space-2);
+  border-radius: var(--course-radius);
+  color: var(--course-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* The contents: links to sections stand under the link to their part of the chapter. */
+.page-toc a[href*="#"] {
+  padding-left: var(--course-space-4);
+  border-left: 2px solid var(--course-line);
+  border-radius: 0 var(--course-radius) var(--course-radius) 0;
+}
+
+.page-toc a[href*="#"] + a:not([href*="#"]) {
+  margin-top: var(--course-space-2);
+}
+
+.page-toc a:not([href*="#"]),
+.course-panel p a {
+  font-weight: var(--course-weight-medium);
+}
+
+.course-panel li a {
+  padding-left: var(--course-space-4);
+}
+
+.course-panel a:hover {
+  text-decoration: underline;
+}
+
+.course-panel a:focus-visible {
+  outline-offset: -3px;
+}
+
+.course-panel a[aria-current] {
+  background: var(--course-accent-soft);
+  color: var(--course-link);
+  font-weight: var(--course-weight-medium);
+}
+
+.course-footer {
+  display: grid;
+  gap: var(--course-space-3);
+  margin-top: var(--course-space-12);
+}
+
+/* The label says what the target belongs to, the name under it is the target. */
+.course-footer a {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--course-space-1);
+  padding-block: var(--course-space-3);
+}
+
+.course-footer a > span {
+  color: var(--course-accent-soft);
+  font-size: var(--course-text-caption);
+  font-weight: var(--course-weight-regular);
+}
+
+.course-footer [rel="prev"] > span {
+  color: var(--course-muted);
+}
+
+@media (width >= 760px) {
+  .course-panel {
+    margin-inline: auto;
+  }
+
+  .course-footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .course-footer a:last-child {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+@media (width >= 1120px) {
+  /* A browser that cannot show a closed block keeps the button. */
+  @supports selector(::details-content) {
+    :root {
+      --panel-column: clamp(196px, 17vw, 240px);
+      --panel-side: max(var(--course-gutter), calc((100vw - var(--course-shell-max)) / 2));
+      --panel-reserve: calc(var(--panel-side) + var(--panel-column) + var(--course-space-6));
+    }
+
+    .course-panel {
+      max-width: none;
+      margin: 0;
+      border: 0;
+      background: none;
+    }
+
+    .course-panel ::details-content {
+      content-visibility: visible;
+    }
+
+    .course-panel summary {
+      display: none;
+    }
+
+    .course-panel nav {
+      position: fixed;
+      top: var(--course-nav-reserve);
+      bottom: var(--course-space-4);
+      width: var(--panel-column);
+      padding: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .course-menu {
+      left: var(--panel-side);
+    }
+
+    .page-toc {
+      right: var(--panel-side);
+    }
+
+    .course-panel ~ .course-shell {
+      margin-left: var(--panel-reserve);
+    }
+
+    .course-panel:has(.page-toc) ~ .course-shell {
+      margin-right: var(--panel-reserve);
+    }
+  }
+}
+
+@media print {
+  .course-panel {
+    display: none;
+  }
+}

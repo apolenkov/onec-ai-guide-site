@@ -147,7 +147,7 @@ test("the explanation stands under every link of the list on the home page", asy
   const home = (await builtPages()).get("index.html") ?? "";
   for (const { output, note } of coursePages) {
     const entry = new RegExp(
-      `<a id="${pageEntryId(output)}"[^>]*>[^<]*</a><span>([^<]*)</span>`,
+      `<a id="${pageEntryId(output)}"[^>]*>[^<]*</a><span[^>]*>([^<]*)</span>`,
       "u",
     );
     assert.equal(textOf(partOf(home, entry)), note, output);

@@ -3,42 +3,55 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Порядок разработки доработок 1С · ИИ в разработке 1С</title>
+    <title>Доработка по шагам · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-pilot"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-pilot" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 9 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Как сделать · 1 из 4</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <ul>
+            <li><a href="pilot.html" aria-current="true">Доработка по шагам</a></li>
+            <li><a href="team-patterns.html">Задания для ИИ и глубина проверок</a></li>
+            <li><a href="operating-model.html">Кто за что отвечает</a></li>
+            <li><a href="measurement.html">Как измерить результат</a></li>
+          </ul>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="pilot.html">Часть 1 из 2</a>
+          <a href="pilot.html#работа-по-каждой-задаче">Работа по каждой задаче</a>
+          <a href="pilot.html#если-команда-работает-в-конфигураторе"
+            >Если команда работает в Конфигураторе</a
+          >
+          <a href="pilot.html#как-связать-требования-тесты-и-роли"
+            >Как связать требования, тесты и роли</a
+          >
+          <a href="pilot-02.html" aria-current="page">Часть 2 из 2, вы здесь</a>
+          <a href="#учебный-пример">Учебный пример</a>
+          <a href="#если-тестового-стенда-нет">Если тестового стенда нет</a>
+          <a href="#выпуск-и-откат">Выпуск и откат</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
-        <p class="chapter-start">
-          <a href="pilot.html" data-stage-link>К началу главы: Порядок разработки доработок 1С</a>
-        </p>
-        <h1>Порядок разработки доработок 1С <span>· продолжение</span></h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 2 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><a href="pilot.html" data-stage-link>Работа по каждой задаче</a></li>
-              <li><span aria-current="page">Учебный пример</span></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Инструкция</p>
+        <h1>Доработка по шагам <span>· продолжение</span></h1>
       </header>
 
       <article class="main-article course-card">
@@ -141,13 +154,13 @@
         </p>
         <h2 id="выпуск-и-откат">Выпуск и откат</h2>
         <p>
-          <strong>Сверка испытанного файла.</strong> Перед выпуском выпускающий сверяет, что в
-          рабочую базу уходит тот же файл поставки, который испытали на тестовой базе: имя, версию и
-          идентификатор сборки. В разборе пилота на Инфостарте агент исправил исходники, но упаковал
-          прежнюю сборку. Успешный анализ проекта и успешный тест еще не доказывают, что испытан
-          именно передаваемый файл.
+          <strong>Сверка испытанного файла.</strong> Перед выпуском ответственный за выпуск сверяет,
+          что в рабочую базу уходит тот же файл поставки, который испытали на тестовой базе: имя,
+          версию и идентификатор сборки. В разборе пилота на Инфостарте агент исправил исходники, но
+          упаковал прежнюю сборку. Успешный анализ проекта и успешный тест еще не доказывают, что
+          испытан именно передаваемый файл.
           <a href="https://infostart.ru/1c/articles/2825274/">Ошибка сборки в пилоте 1С</a>,
-          <a href="ai-dlc/02-onec.html" data-stage-link="">Что считать проверкой в AI-DLC</a>.
+          <a href="ai-dlc/02-onec.html">Что считать проверкой в AI-DLC</a>.
         </p>
         <p>
           Выпускайте изменение, когда заказчик принял критерии, ревью завершено, все обязательные
@@ -159,23 +172,22 @@
           Если нарушен критичный сценарий, движения или расчеты неверны, изменились права, ошибки
           мешают работе либо целостность результата под вопросом, остановите выпуск и затронутые
           операции. Сохраните текущее состояние базы и журналы. Перед восстановлением администратор
-          и владелец процесса проверяют, как вернуть документы, записанные после резервной копии.
-          Без проверенного способа вернуть эти документы старую копию в рабочую базу не загружайте.
-          <a href="operating-model-02.html#допуск-выпуск-и-откат" data-stage-link=""
-            >Порядок и пример восстановления</a
+          и заказчик проверяют, как вернуть документы, записанные после резервной копии. Без
+          проверенного способа вернуть эти документы старую копию в рабочую базу не загружайте.
+          <a href="operating-model-02.html#допуск-выпуск-и-откат">Порядок и пример восстановления</a
           >.
         </p>
         <p>
           Показатели обычной работы и сравнение эффекта изменений описаны в
-          <a href="measurement.html" data-stage-link="">измерении процесса</a>. Данные задач
-          записывайте в <a href="../templates/pilot.csv">журнал задач (CSV)</a>.
+          <a href="measurement.html">измерении процесса</a>. Данные задач записывайте в
+          <a href="../templates/pilot.csv">журнал задач (CSV)</a>.
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="pilot.html" data-stage-link
-          ><span>Назад</span> Работа по каждой задаче</a
-        ><a class="course-button" href="measurement.html" data-stage-link
-          ><span>Далее</span> Измерение результата →</a
+        <a rel="prev" href="pilot.html"
+          ><span>Назад · Доработка по шагам, часть 1</span> Работа по каждой задаче</a
+        ><a href="team-patterns.html"
+          ><span>Далее · Как сделать</span> Задания для ИИ и глубина проверок →</a
         >
       </nav>
     </main>

@@ -93,26 +93,29 @@ function runCodeScroll(
   };
 }
 
+const BUILT_FILES = [
+  "index.html",
+  "setup.html",
+  "lab.html",
+  "audit.html",
+  "audit.md",
+  "course-look.css",
+  "course-variables.css",
+  "course.css",
+  "primer.html",
+  "deck.css",
+  "code-scroll.js",
+  "deck.js",
+  "notes.js",
+];
+
 test("the course build writes the pages, resources and both deck scripts", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "onec-learning-build-"));
   t.after(() => {
     rmSync(dir, { recursive: true, force: true });
   });
   buildLearningDeck(dir);
-  for (const name of [
-    "index.html",
-    "setup.html",
-    "lab.html",
-    "audit.html",
-    "audit.md",
-    "course-look.css",
-    "course.css",
-    "primer.html",
-    "deck.css",
-    "code-scroll.js",
-    "deck.js",
-    "notes.js",
-  ]) {
+  for (const name of BUILT_FILES) {
     assert.equal(existsSync(join(dir, name)), true, name);
   }
   checkCoursePages(dir);

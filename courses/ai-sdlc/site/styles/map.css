@@ -1,240 +1,116 @@
-.map-page [hidden] {
-  display: none !important;
-}
-
-.map-page {
-  background: var(--course-page-bg);
-  color: var(--course-ink-strong);
-}
-
+/* The practice page: its steps are tabs, the first of them holds the order and the expected answer side by side. */
 .learning-guide {
-  padding-bottom: 56px;
-}
-
-.guide-intro {
-  max-width: none;
-  margin-bottom: var(--course-space-4);
-  padding: var(--course-space-4) var(--course-space-8) var(--course-space-6);
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: color-mix(in srgb, var(--course-surface) 96%, transparent);
-}
-
-.guide-intro h1 {
-  max-width: 22ch;
+  /* Two lines of the smallest text fit a tab. */
+  --guide-steps: 48px;
 }
 
 .guide-intro > p {
-  max-width: 64ch;
-  margin-top: 12px;
-  color: var(--course-muted);
-  font-size: var(--course-lead-size);
-  line-height: 1.5;
+  margin-top: var(--course-space-3);
+  font-size: var(--course-text-lead);
+  line-height: 1.4;
 }
 
 .guide-steps {
-  position: sticky;
-  z-index: 5;
-  top: 88px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 830px;
-  margin: 10px 0 24px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
+  margin-block: var(--course-space-4);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
   background: var(--course-surface);
-  box-shadow: var(--course-shadow-card);
 }
 
 .guide-steps a {
   display: flex;
-  min-width: 0;
-  min-height: 54px;
+  min-height: var(--guide-steps);
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-  border-right: 1px solid var(--course-line);
-  color: var(--course-ink-strong);
+  justify-content: center;
+  gap: var(--course-space-2);
+  padding: var(--course-space-1);
+  color: var(--course-ink);
+  font-size: var(--course-text-caption);
+  font-weight: var(--course-weight-medium);
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
 }
 
-.guide-steps a:last-child {
-  border-right: 0;
+.guide-steps a + a {
+  border-left: 1px solid var(--course-control-line);
 }
 
-.guide-steps a:hover,
-.guide-steps a:focus-visible {
-  background: var(--course-green-soft);
-  color: var(--course-green);
-}
-
-.guide-steps a:focus-visible {
-  outline: 3px solid var(--course-focus);
-  outline-offset: 3px;
+.guide-steps a:hover {
+  background: var(--course-accent-soft);
+  color: var(--course-link);
 }
 
 .guide-steps a[aria-current="step"] {
-  border-radius: var(--course-radius-sm);
-  background: var(--course-green);
-  color: var(--course-white);
+  background: var(--course-fill);
+  color: var(--course-on-fill);
 }
 
-.step-num {
-  flex: 0 0 auto;
-  color: var(--course-green);
-  font-family: var(--course-font-mono);
-  font-size: 0.75rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.guide-steps a[aria-current="step"] .step-num {
-  color: var(--course-poster-gold);
-}
-
-.step-name {
-  font-size: 0.87rem;
-  font-weight: 620;
-  line-height: 1.25;
-}
-
-.guide-panel {
-  max-width: 920px;
-  margin-bottom: var(--course-space-4);
-  padding: clamp(22px, 4vw, 36px);
-  border: var(--course-card-border);
-  border-radius: var(--course-card-radius);
-  background: var(--course-surface);
-  scroll-margin-top: 24px;
-}
-
-/* Below the bar with the steps, which sticks under the top bar. */
-.guide-panel h2 {
-  scroll-margin-top: 48px;
-}
-
-.guide-panel > h2 {
-  max-width: 26ch;
-  margin-bottom: 8px;
-  font-size: var(--course-h2-size);
-}
-
-.guide-panel > p {
-  max-width: 68ch;
-  margin-bottom: 20px;
+.guide-panel > p,
+.demo-lead {
+  margin-block: var(--course-space-2) var(--course-space-4);
   color: var(--course-muted);
 }
 
-.order-demo {
-  max-width: 760px;
+.demo-lead {
+  font-size: var(--course-text-small);
 }
 
 .demo-controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 22px;
-  padding-bottom: 20px;
+  gap: var(--course-space-3) var(--course-space-6);
 }
 
 .demo-field {
   display: grid;
-  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--course-space-2);
   min-width: 0;
-  margin: 0;
-  padding: 14px 16px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: var(--course-paper-2);
+  padding: 0;
+  border: 0;
 }
 
 .demo-field legend {
-  padding-inline: 4px;
-  color: var(--course-ink-strong);
-  font-size: 0.87rem;
-  font-weight: 650;
+  margin-bottom: var(--course-space-1);
+  padding: 0;
+  font-weight: var(--course-weight-medium);
   line-height: 1.3;
 }
 
 .demo-field label {
   display: flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 9px;
-  color: var(--course-ink-strong);
-  font-size: 0.94rem;
-  cursor: pointer;
-}
-
-.demo-field input[type="radio"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--course-green);
-}
-
-.demo-field select {
-  width: 100%;
-  min-height: 46px;
-  padding: 9px 12px;
-  border: 1px solid var(--course-line-strong);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-surface);
-  color: var(--course-ink-strong);
-  font: inherit;
-  font-size: 0.96rem;
-}
-
-.demo-confirm,
-.demo-secondary {
-  display: inline-flex;
   min-height: var(--course-control-height);
   align-items: center;
-  justify-content: center;
-  padding: 9px 14px;
-  border: 1px solid var(--course-green);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-green);
-  color: var(--course-white);
-  font: inherit;
-  font-size: 0.87rem;
-  font-weight: 650;
+  gap: var(--course-space-2);
+  padding: var(--course-space-1) var(--course-space-2);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
+  background: var(--course-surface);
+  font-size: var(--course-text-small);
+  line-height: 1.25;
   cursor: pointer;
 }
 
-.demo-confirm:hover {
-  background: var(--course-green-deep);
-  color: var(--course-white);
+.demo-field label:has(:checked) {
+  border-color: var(--course-fill);
+  box-shadow: inset 0 0 0 1px var(--course-fill);
 }
 
-.demo-confirm:disabled {
-  border-color: var(--course-line);
-  background: var(--course-paper-2);
-  color: var(--course-muted);
-  cursor: not-allowed;
-}
-
-.demo-secondary {
-  background: var(--course-surface);
-  color: var(--course-ink-strong);
-}
-
-.demo-secondary:hover {
-  background: var(--course-green-soft);
-  color: var(--course-green);
-}
-
-.demo-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+.demo-field input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--course-fill);
 }
 
 .demo-result {
-  grid-column: 1 / -1;
-  padding: 17px 19px;
-  border: 1px solid var(--course-line);
-  border-radius: var(--course-radius-md);
-  background: var(--course-paper-2);
+  padding: var(--course-space-3) var(--course-space-4);
+  border: 1px solid var(--course-fill);
+  border-radius: var(--course-radius);
+  background: var(--course-accent-soft);
 }
 
 .demo-result[data-state="warning"] {
@@ -242,318 +118,118 @@
   background: var(--course-amber-soft);
 }
 
-.demo-result[data-state="success"] {
-  border-color: var(--course-green);
-  background: var(--course-green-soft);
-}
-
-.demo-result > :first-child {
-  margin-top: 0;
-}
-
-.demo-result > :last-child {
-  margin-bottom: 0;
+.demo-result > p + p {
+  margin-top: var(--course-space-2);
 }
 
 .demo-result-label {
-  margin: 0 0 5px;
-  color: var(--course-muted);
-  font-size: 0.76rem;
-  font-weight: 650;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
+  font-size: var(--course-text-caption);
 }
 
-.demo-result-text {
-  min-height: 2.7em;
-  color: var(--course-ink-strong);
-}
-
-.demo-result strong {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--course-ink-strong);
-  font-size: 1rem;
-  font-weight: 680;
-  line-height: 1.35;
-}
-
-.demo-result p {
-  color: var(--course-ink-strong);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.demo-check {
-  margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--course-ink-strong) 15%, transparent);
-}
-
-.demo-invariant {
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--course-ink-strong) 15%, transparent);
-  color: var(--course-muted);
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-
-.demo-fallback {
-  padding: 15px 18px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-md);
-  background: var(--course-paper-2);
-}
-
-.demo-fallback > :first-child {
+/* The answer keeps its two lines, so the text below does not jump from one choice to another. */
+.demo-result > .demo-result-text {
+  min-height: 2.6em;
   margin-top: 0;
+  font-size: var(--course-text-lead);
+  font-weight: var(--course-weight-medium);
+  line-height: 1.3;
 }
 
-.demo-fallback > :last-child {
-  margin-bottom: 0;
+.demo-check strong {
+  display: block;
 }
 
-.demo-kicker {
-  margin: 0 0 7px;
-  color: var(--course-green);
-  font-size: 0.73rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.demo-fallback ul,
+.project-record ul {
+  padding-left: 1.4em;
 }
 
-.demo-lead {
-  max-width: 64ch;
-  margin-bottom: 18px;
-  color: var(--course-muted);
+.demo-fallback p,
+.guide-library > p {
+  margin-block: var(--course-space-3);
 }
 
-.demo-disclosure-body,
-.project-record > div {
-  max-width: 68ch;
-}
-
-.demo-disclosure-body p {
-  margin-block: 8px 12px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.demo-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin-top: 12px;
-}
-
-.demo-actions > p,
-.demo-help {
-  margin: 0;
-  color: var(--course-muted);
-  font-size: 0.84rem;
-  line-height: 1.45;
-}
-
-.demo-followups,
 .demo-disclosure,
 .project-record,
 .guide-library,
 .choice-card,
 .project-card {
-  border-top: 1px solid var(--course-line);
-}
-
-.demo-followups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 16px;
-}
-
-.demo-followups a {
-  font-size: 0.86rem;
-}
-
-.demo-disclosure summary,
-.project-record summary,
-.choice-card > summary,
-.project-card > summary,
-.guide-library summary {
-  padding: 14px 0;
-  color: var(--course-ink-strong);
-  font-size: 0.98rem;
-  font-weight: 640;
-  line-height: 1.35;
-  cursor: pointer;
-}
-
-.choice-list,
-.project-steps {
-  max-width: 760px;
-  margin-top: 18px;
   border-bottom: 1px solid var(--course-line);
 }
 
+.demo-disclosure,
+.choice-list,
+.project-steps {
+  margin-top: var(--course-space-6);
+  border-top: 1px solid var(--course-line);
+}
+
+.demo-disclosure-body,
 .choice-detail,
-.project-detail {
-  padding: 0 0 18px;
+.project-detail,
+.project-record > :not(summary) {
+  margin-left: calc(1.25em + var(--course-space-2));
+  padding-bottom: var(--course-space-4);
 }
 
-.choice-detail > :first-child,
-.project-detail > :first-child {
-  margin-top: 0;
+.demo-disclosure-body p + p,
+.choice-detail p + p,
+.project-detail p + p {
+  margin-top: var(--course-space-3);
 }
 
-.choice-detail > :last-child,
-.project-detail > :last-child {
-  margin-bottom: 0;
-}
-
-.choice-detail p,
-.project-detail p {
-  max-width: 68ch;
-  color: var(--course-muted);
-  line-height: 1.5;
-}
-
-.choice-detail h3,
-.project-detail h3 {
-  margin: 13px 0 5px;
-  color: var(--course-ink-strong);
-  font-size: 0.91rem;
-}
-
-.choice-detail ul,
-.project-detail ul {
-  margin: 6px 0 14px;
-  padding-left: 20px;
-}
-
-.choice-detail li + li,
-.project-detail li + li {
-  margin-top: 5px;
-}
-
-.project-record {
-  margin-top: 14px;
-}
-
-.project-record > div {
-  padding-bottom: 14px;
-}
-
-.project-record p,
-.project-record li {
-  color: var(--course-muted);
-  font-size: 0.9rem;
-  line-height: 1.48;
-}
-
+.demo-followups,
 .resource-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 18px 0 0;
+  gap: 0 var(--course-space-6);
+  margin-top: var(--course-space-4);
 }
 
+.demo-followups a,
 .resource-links a {
-  font-size: 0.9rem;
-  font-weight: 620;
+  padding-block: var(--course-space-2);
+}
+
+.guide-library p a {
+  display: inline-block;
+  min-height: var(--course-target-height);
 }
 
 .guide-library {
-  max-width: 920px;
-  margin-top: 24px;
+  margin-top: var(--course-space-8);
+  border-top: 1px solid var(--course-line);
 }
 
-.guide-library > div {
-  max-width: 74ch;
-  padding-bottom: 16px;
-}
-
-/* The only link of the block: 24 px high with any system font. */
-.guide-library p a {
-  display: inline-block;
-  padding-block: 5px;
-}
-
-.guide-library ul {
-  columns: 2;
-  gap: 36px;
-  margin: 0;
-  padding-left: 20px;
-}
-
-.guide-library li {
-  break-inside: avoid;
-}
-
-@media (max-width: 700px) {
-  .guide-intro {
-    padding: 24px 18px;
-  }
-
-  .guide-steps {
-    top: 72px;
-    margin: 10px 0 17px;
-  }
-
-  .guide-steps a {
-    min-height: 50px;
-    justify-content: center;
-    gap: 5px;
-    padding: 6px 4px;
-  }
-
+@media (width < 480px) {
   .step-num {
     display: none;
   }
+}
 
-  .step-name {
-    text-align: center;
-    font-size: 0.74rem;
-  }
-
-  .guide-panel {
-    padding: 19px 16px;
-  }
-
-  .guide-panel > h2 {
-    font-size: 1.46rem;
-  }
-
-  .demo-controls {
-    gap: 10px;
-    padding-bottom: 12px;
-  }
-
-  .demo-field {
-    padding: 9px 10px;
-  }
-
-  .demo-field label {
-    min-height: 36px;
-    font-size: 0.85rem;
-  }
-
-  .demo-result {
-    padding: 12px;
-  }
-
-  .demo-confirm,
-  .demo-secondary {
-    min-height: 46px;
-  }
-
-  .guide-library ul {
-    columns: 1;
+@media (width >= 480px) {
+  .guide-steps a {
+    font-size: var(--course-text-small);
   }
 }
 
-@media (max-width: 420px) {
+@media (width >= 760px) {
   .demo-controls {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .demo-field {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .demo-field label {
+    padding-inline: var(--course-space-3);
+  }
+
+  .demo-result {
+    grid-area: 1 / 2 / 3;
+    padding: var(--course-space-6);
   }
 }

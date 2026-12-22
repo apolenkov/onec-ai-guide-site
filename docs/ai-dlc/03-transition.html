@@ -3,45 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Переход от SDLC к AI-DLC · ИИ в разработке 1С</title>
+    <title>AI-DLC: этапы перехода · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../../course-look.css" />
     <link rel="stylesheet" href="../../site.css" />
+    <link rel="stylesheet" href="../../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
+    <nav class="course-topbar" aria-label="Навигация курса">
       <a
-        class="course-back chapter-return-link"
+        class="course-back"
         href="../../index.html#chapter-docs-ai-dlc-03-transition"
         data-course-map
-        >← Карта курса</a
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">По желанию · глава 4 из 6</span>
-      <a class="course-back course-return-context" href="../../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">AI-DLC · 4 из 6</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../../index.html#library-map">Курс</a></p>
+          <p><a href="../../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../../index.html#library-reference">Справочник</a></p>
+          <p><a href="../../index.html#library-experience">Почему так</a></p>
+          <p><a href="../../index.html#library-ai-dlc">AI-DLC по желанию</a></p>
+          <ul>
+            <li><a href="../ai-dlc.html">AI-DLC: итог и пять шагов</a></li>
+            <li><a href="01-method.html">AI-DLC по первоисточникам</a></li>
+            <li><a href="02-onec.html">AI-DLC в команде 1С</a></li>
+            <li><a href="03-transition.html" aria-current="page">AI-DLC: этапы перехода</a></li>
+            <li><a href="04-background.html">AI-DLC: фон и нерешенное</a></li>
+            <li><a href="05-sources.html">AI-DLC: источники</a></li>
+          </ul>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="03-transition.html" aria-current="page">Часть 1 из 2, вы здесь</a>
+          <a href="#этапы-перехода">Этапы перехода</a>
+          <a href="#кому-чему-учиться">Кому чему учиться</a>
+          <a href="#как-измерить-именно-переход-на-метод">Как измерить именно переход на метод</a>
+          <a href="03-transition-02.html">Часть 2 из 2</a>
+          <a href="03-transition-02.html#когда-остановиться">Когда остановиться</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>AI-DLC по желанию</p></div>
-        <h1 id="5-как-перейти-от-обычного-sdlc-к-ai-dlc-a3">
-          5. Как перейти от обычного SDLC к AI-DLC (A3)
-        </h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Этапы перехода</span></li>
-              <li><a href="03-transition-02.html" data-stage-link>Когда остановиться</a></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Объяснение</p>
+        <h1 id="5-как-перейти-от-обычного-sdlc-к-ai-dlc-a3">AI-DLC: этапы перехода</h1>
       </header>
 
       <article class="main-article course-card">
-        <p><a href="../ai-dlc.html" data-stage-link="">Оглавление</a></p>
         <p>
           Ниже — <strong>предложение автора отчета</strong>. Для пробы подойдет заявка из очереди.
           AWS задает роли людей в решениях и порядок работы со стадиями. Предлагаемые условия входа,
@@ -52,7 +65,7 @@
           <a
             href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/facilitator-guide.md"
             >Подготовка команды к работе</a
-          >, <a href="../pilot.html" data-stage-link="">обычный порядок доработки</a>.
+          >, <a href="../pilot.html">обычный порядок доработки</a>.
         </p>
         <h2 id="этапы-перехода">Этапы перехода</h2>
         <div class="table-wrap" role="region" aria-labelledby="этапы-перехода" tabindex="0">
@@ -87,7 +100,7 @@
                 </td>
                 <td>Читает разрешенный снимок, задает вопрос, показывает план.</td>
                 <td>
-                  Коллега воспроизвел сборку. Команда проверила маршрут запроса и ответ агента.
+                  Ревьюер воспроизвел сборку. Команда проверила маршрут запроса и ответ агента.
                   <a
                     href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/facilitator-guide.md"
                     >Репетиция AWS</a
@@ -120,9 +133,8 @@
                 <td>
                   До первой правки разработчик проверяет план части от агента и записывает одобрение
                   в заявке. На Mob Construction разработчик принимает конструкцию и проверяет
-                  правку. Другой разработчик проводит ревью, как в
-                  <a href="../pilot.html" data-stage-link="">обычном порядке</a>. Тестировщик
-                  независимо сверяет ожидаемое поведение.
+                  правку. Код проверяет ревьюер, как в <a href="../pilot.html">обычном порядке</a>.
+                  Тестировщик независимо сверяет ожидаемое поведение.
                 </td>
                 <td>
                   Предлагает код и тесты, запускает доступные проверки, исправляет замечания в
@@ -193,7 +205,7 @@
           >,
           <a href="https://metr.org/blog/2026-02-24-uplift-update/"
             >Как выбор задач исказил сравнение</a
-          >, <a href="../measurement.html" data-stage-link="">базовый порядок замеров</a>.
+          >, <a href="../measurement.html">базовый порядок замеров</a>.
         </p>
         <div
           class="table-wrap"
@@ -214,14 +226,14 @@
                 <td>Время до готовности</td>
                 <td>
                   По закрытой заявке — календарные часы от принятия задачи до готовности к выпуску,
-                  как в <a href="../measurement.html" data-stage-link="">базовом замере</a>. Обе
-                  даты берите из истории статусов заявки: первый переход в работу и последний
-                  переход в готовность к выпуску. Так в замер попадут возвраты и переделки. В журнал
-                  пишите длительность <code>task_to_ready_hours</code>. События начала и конца
-                  одинаковы для обеих групп. Отдельно — ожидание согласования.
+                  как в <a href="../measurement.html">базовом замере</a>. Обе даты берите из истории
+                  статусов заявки: первый переход в работу и последний переход в готовность к
+                  выпуску. Так в замер попадут возвраты и переделки. В журнал пишите длительность
+                  <code>task_to_ready_hours</code>. События начала и конца одинаковы для обеих
+                  групп. Отдельно — ожидание согласования.
                 </td>
                 <td>
-                  Увидеть, ускорила ли генерация поставку или увеличила очередь к проверяющим.
+                  Увидеть, ускорила ли генерация поставку или увеличила очередь на ревью.
                   <a href="https://note.com/canly/n/n85ba9c85de57?hl=en">Замечания участников</a>.
                 </td>
               </tr>
@@ -248,7 +260,7 @@
                 <td>
                   Указывать числитель и знаменатель. Один выпуск может содержать несколько заявок.
                   <a href="https://dora.dev/guides/dora-metrics/">Определения DORA</a>,
-                  <a href="../measurement.html" data-stage-link="">формы учета</a>.
+                  <a href="../measurement.html">формы учета</a>.
                 </td>
               </tr>
             </tbody>
@@ -256,10 +268,10 @@
         </div>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="02-onec-02.html" data-stage-link
-          ><span>Назад</span> AI-DLC в команде 1С</a
-        ><a class="course-button" href="03-transition-02.html" data-stage-link
-          ><span>Далее</span> Когда остановиться →</a
+        <a rel="prev" href="02-onec-02.html"
+          ><span>Назад · AI-DLC по желанию</span> AI-DLC в команде 1С</a
+        ><a href="03-transition-02.html"
+          ><span>Далее · AI-DLC: этапы перехода, часть 2</span> Когда остановиться →</a
         >
       </nav>
     </main>

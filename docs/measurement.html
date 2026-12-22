@@ -3,44 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Измерение результата · ИИ в разработке 1С</title>
+    <title>Как измерить результат · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-measurement"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-measurement" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 10 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Как сделать · 4 из 4</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <ul>
+            <li><a href="pilot.html">Доработка по шагам</a></li>
+            <li><a href="team-patterns.html">Задания для ИИ и глубина проверок</a></li>
+            <li><a href="operating-model.html">Кто за что отвечает</a></li>
+            <li><a href="measurement.html" aria-current="page">Как измерить результат</a></li>
+          </ul>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="measurement.html" aria-current="page">Часть 1 из 3, вы здесь</a>
+          <a href="#рабочий-ритм">Рабочий ритм</a>
+          <a href="#как-отделить-эффект-процесса-от-эффекта-ии"
+            >Как отделить эффект процесса от эффекта ИИ</a
+          >
+          <a href="measurement-02.html">Часть 2 из 3</a>
+          <a href="measurement-02.html#единица-учета-и-формулы">Единица учета и формулы</a>
+          <a href="measurement-03.html">Часть 3 из 3</a>
+          <a href="measurement-03.html#пример-чтения">Пример чтения</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
-        <h1 id="как-смотреть-на-процесс-и-использование-ии">
-          Как смотреть на процесс и использование ИИ
-        </h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 3</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Рабочий ритм</span></li>
-              <li><a href="measurement-02.html" data-stage-link>Единица учета и формулы</a></li>
-              <li>
-                <a href="measurement-03.html" data-stage-link>Стоимость без двойного учета</a>
-              </li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Инструкция</p>
+        <h1 id="как-смотреть-на-процесс-и-использование-ии">Как измерить результат</h1>
       </header>
 
       <article class="main-article course-card">
@@ -105,7 +113,7 @@
           не зависящему от сложности. Если группу выбрал сам исполнитель, задачу отмечают и
           показывают отдельно.
           <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/sdlc-standard/transition/07-transition.md#%D1%8D%D1%82%D0%B0%D0%BF-%D0%B1-%D0%B8%D0%B8-%D0%BF%D0%BE-%D1%82%D0%B5%D0%BA%D1%81%D1%82%D1%83-%D0%B7%D0%B0%D1%8F%D0%B2%D0%BA%D0%B8-%D0%B1%D0%B5%D0%B7-%D0%B8%D1%81%D1%85%D0%BE%D0%B4%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2"
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/sdlc-standard/transition/07-transition.md#этап-б-ии-по-тексту-заявки-без-исходников"
             >Этап Б в стандарте разработки 1С и ИИ</a
           >. Не заставляйте сотрудников пользоваться ИИ или отказываться от разрешенного инструмента
           ради сравнения. Показывайте размер и состав групп. При малой выборке или заметных
@@ -119,10 +127,10 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="pilot-02.html" data-stage-link
-          ><span>Назад</span> Порядок разработки доработок 1С</a
-        ><a class="course-button" href="measurement-02.html" data-stage-link
-          ><span>Далее</span> Единица учета и формулы →</a
+        <a rel="prev" href="operating-model-03.html"
+          ><span>Назад · Как сделать</span> Кто за что отвечает</a
+        ><a href="measurement-02.html"
+          ><span>Далее · Как измерить результат, часть 2</span> Единица учета и формулы →</a
         >
       </nav>
     </main>

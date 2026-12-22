@@ -121,6 +121,9 @@ test("links to published files, kept folders and other sites pass", () => {
 
 test("a stylesheet may not load an unpublished file", () => {
   assert.equal(textProblems("site.css", "a { background: url(secret.png); }").length, 1);
+  assert.equal(textProblems("site.css", '@import url("secret.css");').length, 1);
+  assert.equal(textProblems("site.css", '@import "secret.css";').length, 1);
+  assert.deepEqual(textProblems("site.css", '@import url("course-variables.css");'), []);
 });
 
 /** A copy of the course sources with one paragraph added to a chapter. */

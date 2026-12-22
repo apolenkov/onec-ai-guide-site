@@ -3,45 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Разработка и бенчмарки · ИИ в разработке 1С</title>
+    <title>Кейсы и бенчмарки · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-evidence"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-evidence" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 3 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Почему так · 1 из 3</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+          <ul>
+            <li><a href="evidence.html" aria-current="page">Кейсы и бенчмарки</a></li>
+            <li><a href="business-cases.html">ИИ в бизнес-процессах 1С</a></li>
+            <li><a href="../index.html#library-ai-dlc">AI-DLC по желанию</a></li>
+            <li><a href="../training/briefing.html">Презентация для директора</a></li>
+          </ul>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="evidence.html" aria-current="page">Часть 1 из 4, вы здесь</a>
+          <a href="#цель">Цель</a>
+          <a href="#пример">Пример</a>
+          <a href="#задание-карточка-кейса">Задание: «Карточка кейса»</a>
+          <a href="#основные-выводы">Основные выводы</a>
+          <a href="#двенадцать-задач-внедрения-в-1сerp-и-ка2"
+            >Двенадцать задач внедрения в 1С:ERP и КА2</a
+          >
+          <a href="evidence-02.html">Часть 2 из 4</a>
+          <a href="evidence-02.html#разработка-bsl">Разработка BSL</a>
+          <a href="evidence-02.html#разработка-с-агентами-dns">Разработка с агентами: DNS</a>
+          <a href="evidence-03.html">Часть 3 из 4</a>
+          <a href="evidence-03.html#проверьте-себя">Проверьте себя</a>
+          <a href="evidence-03.html#результат-ученика">Результат ученика</a>
+          <a href="evidence-03.html#mcp-внутренний-пилот-и-технический-пример"
+            >MCP: внутренний пилот и технический пример</a
+          >
+          <a href="evidence-03.html#от-заявки-до-запроса-на-слияние-на-стенде"
+            >От заявки до запроса на слияние на стенде</a
+          >
+          <a href="evidence-04.html">Часть 4 из 4</a>
+          <a href="evidence-04.html#пользовательские-сценарии-и-опыт-предприятий"
+            >Пользовательские сценарии и опыт предприятий</a
+          >
+          <a href="evidence-04.html#какие-выводы-применимы-к-работе-команды"
+            >Какие выводы применимы к работе команды</a
+          >
+          <a href="evidence-04.html#прочие-источники">Прочие источники</a>
+          <a href="evidence-04.html#как-отбирались-источники">Как отбирались источники</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Опыт применения</p></div>
-        <h1 id="кейсы-ии-в-1с-в-россии">Кейсы ИИ в 1С в России</h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 4</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Цель</span></li>
-              <li><a href="evidence-02.html" data-stage-link>Разработка BSL</a></li>
-              <li><a href="evidence-03.html" data-stage-link>Проверьте себя</a></li>
-              <li>
-                <a href="evidence-04.html" data-stage-link
-                  >Пользовательские сценарии и опыт предприятий</a
-                >
-              </li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Объяснение</p>
+        <h1 id="кейсы-ии-в-1с-в-россии">Кейсы и бенчмарки</h1>
       </header>
 
       <article class="main-article course-card">
@@ -59,21 +86,19 @@
           Настоящий кейс DNS: Александр Свойкин из DNS рассказал, как сделал документ для закупок за
           четыре часа вместо оценки минимум в два дня ручной работы. Что измерили, с чем сравнили,
           кто оценивал и чего не проверяли — в
-          <a href="evidence-02.html#разработка-с-агентами-dns" data-stage-link=""
-            >разборе кейса ниже</a
-          >; форма карточки —
-          <a href="../templates/case-card-example.html">заполненный образец</a> для другого кейса.
+          <a href="evidence-02.html#разработка-с-агентами-dns">разборе кейса ниже</a>; форма
+          карточки — <a href="../templates/case-card-example.html">заполненный образец</a> для
+          другого кейса.
         </p>
         <h2 id="задание-карточка-кейса">Задание: «Карточка кейса»</h2>
         <p>
           <strong>Время: 30–45 минут.</strong> Шаблон —
-          <a href="../templates/case-card.html">case-card.md</a>, образец —
-          <a href="../templates/case-card-example.html">case-card-example.md</a>. Разберите свой
-          кейс или сторонний прогон PRISM (бенчмарка по встроенному языку 1С, BSL) из раздела
-          <a href="evidence-02.html#сторонний-прогон-prism" data-stage-link=""
-            >«Сторонний прогон PRISM»</a
-          >; кейс из образца («12 задач внедрения в 1С:ERP и КА2») не берите. Заполните пять полей:
-          что измерили, с чем сравнили, кто оценивал, чего не проверяли, годится ли нам и почему; в
+          <a href="../templates/case-card.html">Карточка кейса</a>,
+          <a href="../templates/case-card-example.html">заполненный образец</a>. Разберите свой кейс
+          или сторонний прогон PRISM (бенчмарка по встроенному языку 1С, BSL) из раздела
+          <a href="evidence-02.html#сторонний-прогон-prism">«Сторонний прогон PRISM»</a>; кейс из
+          образца («12 задач внедрения в 1С:ERP и КА2») не берите. Заполните пять полей: что
+          измерили, с чем сравнили, кто оценивал, чего не проверяли, годится ли нам и почему; в
           каждой строке ссылка на источник или пометка «не проверено».
         </p>
         <h2 id="основные-выводы">Основные выводы</h2>
@@ -97,7 +122,7 @@
             «Магните» экономию оценили сами участники. В пилоте Инфостарта часть сценариев не
             завершилась.
             <a
-              href="https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4"
+              href="https://filerepository.1c.ru/download-file/12_20_1С%20Напарник%20-%20опыт%20большого%20пилота%20в%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4"
               >Доклад Magnit Tech, слайд 16</a
             >,
             <a
@@ -140,10 +165,9 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="astra-platform-02.html" data-stage-link
-          ><span>Назад</span> Astra Developer Platform и 1С</a
-        ><a class="course-button" href="evidence-02.html" data-stage-link
-          ><span>Далее</span> Разработка BSL →</a
+        <a rel="prev" href="../index.html#library"><span>Назад</span> Оглавление</a
+        ><a href="evidence-02.html"
+          ><span>Далее · Кейсы и бенчмарки, часть 2</span> Разработка BSL →</a
         >
       </nav>
     </main>

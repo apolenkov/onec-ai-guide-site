@@ -3,41 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Инструменты · ИИ в разработке 1С</title>
+    <title>Каталог инструментов · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-tools"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-tools" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 6 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Справочник · 10 из 11</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="../templates/task.html">Карточка задачи</a></li>
+            <li><a href="../templates/stage-map.html">Карта семи этапов</a></li>
+            <li>
+              <a href="../templates/stage-map-example.html"
+                >Карта семи этапов: заполненный образец</a
+              >
+            </li>
+            <li><a href="../templates/choice-sheet.html">Лист выбора</a></li>
+            <li>
+              <a href="../templates/choice-sheet-example.html">Лист выбора: заполненный образец</a>
+            </li>
+            <li><a href="../templates/training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="../templates/training-plan-example.html"
+                >План первого прохода: заполненный образец</a
+              >
+            </li>
+            <li><a href="../templates/case-card.html">Карточка кейса</a></li>
+            <li>
+              <a href="../templates/case-card-example.html">Карточка кейса: заполненный образец</a>
+            </li>
+            <li><a href="tools.html" aria-current="page">Каталог инструментов</a></li>
+            <li><a href="astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="tools.html" aria-current="page">Часть 1 из 2, вы здесь</a>
+          <a href="#как-выбирать">Как выбирать</a>
+          <a href="#ide-и-статические-проверки">IDE и статические проверки</a>
+          <a href="tools-02.html">Часть 2 из 2</a>
+          <a href="tools-02.html#официальный-продукт-1с">Официальный продукт 1С</a>
+          <a href="tools-02.html#тестирование">Тестирование</a>
+          <a href="tools-02.html#бенчмарк-моделей">Бенчмарк моделей</a>
+          <a href="tools-02.html#как-применять-инструменты-в-работе-команды"
+            >Как применять инструменты в работе команды</a
+          >
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Выбор решения</p></div>
-        <h1 id="каталог-инструментов-для-разработки-1с-с-ии">
-          Каталог инструментов для разработки 1С с ИИ
-        </h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Как выбирать</span></li>
-              <li><a href="tools-02.html" data-stage-link>Официальный продукт 1С</a></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Справочник</p>
+        <h1 id="каталог-инструментов-для-разработки-1с-с-ии">Каталог инструментов</h1>
       </header>
 
       <article class="main-article course-card">
@@ -172,7 +203,7 @@
           «Астра ИИ Код» в нем тоже нет.
           <a href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/README.md"
             >Совместимые агенты AWS</a
-          >, <a href="ai-dlc/02-onec.html" data-stage-link="">AI-DLC в команде 1С</a>.
+          >, <a href="ai-dlc/02-onec.html">AI-DLC в команде 1С</a>.
         </p>
         <p>
           На 22.12.2026 в списке стран из
@@ -231,10 +262,10 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="decision-04.html" data-stage-link
-          ><span>Назад</span> Выбор решения и процесса</a
-        ><a class="course-button" href="tools-02.html" data-stage-link
-          ><span>Далее</span> Официальный продукт 1С →</a
+        <a rel="prev" href="../templates/task.html"
+          ><span>Назад · Справочник</span> Карточка задачи</a
+        ><a href="tools-02.html"
+          ><span>Далее · Каталог инструментов, часть 2</span> Официальный продукт 1С →</a
         >
       </nav>
     </main>

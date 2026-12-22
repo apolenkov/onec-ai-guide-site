@@ -93,6 +93,11 @@
           </section>
         </div>
 
+        <section class="overview-section" id="team" aria-labelledby="team-title">
+          <h2 id="team-title">Маршруты по ролям</h2>
+          <!-- overview:routes -->
+        </section>
+
         <section
           id="practice"
           class="overview-section overview-example"
@@ -156,7 +161,34 @@
           </div>
         </section>
 
-        <!-- overview:work -->
+        <section
+          id="sources"
+          class="overview-section reading-sources"
+          aria-labelledby="sources-title"
+        >
+          <h2 id="sources-title">Источники и материалы</h2>
+          <p>
+            Интегратор замерил работу с ИИ на {{cases.integrator.tasks}} задачах и сравнил ее с
+            экспертной оценкой ручной работы. Интегратор оценивает возможное снижение бюджета
+            проекта в {{cases.integrator.budgetCutPercent}}%, а сокращение срока
+            {{cases.integrator.termCut}}. Согласования и ожидание остаются в проекте. Источник:
+            <a
+              href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
+              >отчет интегратора</a
+            >.
+          </p>
+          <ul>
+            <li><a href="https://code.1c.ai/support/">Официальное руководство 1С:Напарника</a>.</li>
+            <li>
+              <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>.
+            </li>
+            <li>
+              <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> и
+              <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>.
+            </li>
+            <li><a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic CI/CD</a>.</li>
+          </ul>
+        </section>
       </main>
     </div>
   </body>

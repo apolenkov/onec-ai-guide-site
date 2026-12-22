@@ -3,39 +3,51 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Порядок разработки доработок 1С · ИИ в разработке 1С</title>
+    <title>Доработка по шагам · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-pilot"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-pilot" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 9 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Как сделать · 1 из 4</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <ul>
+            <li><a href="pilot.html" aria-current="page">Доработка по шагам</a></li>
+            <li><a href="team-patterns.html">Задания для ИИ и глубина проверок</a></li>
+            <li><a href="operating-model.html">Кто за что отвечает</a></li>
+            <li><a href="measurement.html">Как измерить результат</a></li>
+          </ul>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="pilot.html" aria-current="page">Часть 1 из 2, вы здесь</a>
+          <a href="#работа-по-каждой-задаче">Работа по каждой задаче</a>
+          <a href="#если-команда-работает-в-конфигураторе">Если команда работает в Конфигураторе</a>
+          <a href="#как-связать-требования-тесты-и-роли">Как связать требования, тесты и роли</a>
+          <a href="pilot-02.html">Часть 2 из 2</a>
+          <a href="pilot-02.html#учебный-пример">Учебный пример</a>
+          <a href="pilot-02.html#если-тестового-стенда-нет">Если тестового стенда нет</a>
+          <a href="pilot-02.html#выпуск-и-откат">Выпуск и откат</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
-        <h1 id="порядок-разработки-доработок-1с">Порядок разработки доработок 1С</h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 2</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Работа по каждой задаче</span></li>
-              <li><a href="pilot-02.html" data-stage-link>Учебный пример</a></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Инструкция</p>
+        <h1 id="порядок-разработки-доработок-1с">Доработка по шагам</h1>
       </header>
 
       <article class="main-article course-card">
@@ -107,7 +119,7 @@
               </tr>
               <tr>
                 <td>5. Ревью</td>
-                <td>Другой разработчик</td>
+                <td>Ревьюер</td>
                 <td>
                   Сверить код с требованиями, тестами и стандартами. Проверить права, побочные
                   эффекты, движения, совместимость и откат.
@@ -147,7 +159,7 @@
         <p>
           В системе стандартов 1С есть требования к проектированию объектов, коду, безопасности,
           клиент-серверному взаимодействию и правам доступа. Аналитик отмечает применимые пункты,
-          ревьюер сверяет реализацию с ними.
+          ревьюер сверяет код с ними.
           <a href="https://its.1c.ru/db/v8std/browse/13/-1">Стандарты и методики разработки 1С</a>
         </p>
         <p>
@@ -192,10 +204,10 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="team-patterns-02.html" data-stage-link
-          ><span>Назад</span> Как организовать разработку 1С с ИИ</a
-        ><a class="course-button" href="pilot-02.html" data-stage-link
-          ><span>Далее</span> Учебный пример →</a
+        <a rel="prev" href="learning-03.html"
+          ><span>Назад · Курс</span> Первое занятие и упражнения по ролям</a
+        ><a href="pilot-02.html"
+          ><span>Далее · Доработка по шагам, часть 2</span> Учебный пример →</a
         >
       </nav>
     </main>

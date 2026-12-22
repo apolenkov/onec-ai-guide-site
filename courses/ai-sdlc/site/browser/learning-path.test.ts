@@ -16,6 +16,7 @@ import {
 interface Heading {
   setAttribute: Mock<(name: string, value: string) => void>;
   focus: Mock<(options: unknown) => void>;
+  scrollIntoView: Mock<(options: unknown) => void>;
 }
 
 interface FakeAnchor {
@@ -77,6 +78,7 @@ function fakeStep(id: string): Step {
   const heading: Heading = {
     setAttribute: mock.fn<(name: string, value: string) => void>(),
     focus: mock.fn<(options: unknown) => void>(),
+    scrollIntoView: mock.fn<(options: unknown) => void>(),
   };
   const node: Step = {
     fakeRole: "section",
@@ -234,7 +236,7 @@ test("the step named in the address is shown, marked and focused", () => {
     [
       [...(heading.setAttribute.mock.calls.at(-1)?.arguments ?? [])],
       heading.focus.mock.callCount(),
-      page.navigation.scrollIntoView.mock.callCount(),
+      heading.scrollIntoView.mock.callCount(),
     ],
     [["tabindex", "-1"], 1, 1],
   );
@@ -297,7 +299,7 @@ test("a target of the step list keeps the visible step", () => {
   page.setHash("#guide-steps");
   page.event("hashchange");
   assert.deepEqual(page.visible(), ["choice"]);
-  assert.equal(navigation.scrollIntoView.mock.callCount(), 2);
+  assert.equal(navigation.scrollIntoView.mock.callCount(), 1);
 });
 
 test("the script returns when the page has no guide steps", () => {

@@ -114,7 +114,7 @@ export const templatePages: readonly TemplatePage[] = exercises.flatMap((exercis
 
 export const copiedFiles: [source: string, output: string][] = [
   ["../../tools/course/code-scroll.browser.ts", "code-scroll.js"],
-  ["../../tools/course/course-look.css", "course-look.css"],
+  ["../../tools/course/course-variables.css", "course-variables.css"],
   ["docs/templates/pilot.csv", "templates/pilot.csv"],
   ["docs/templates/stage-map.md", "templates/stage-map.md"],
   ["docs/templates/choice-sheet.md", "templates/choice-sheet.md"],
@@ -126,6 +126,7 @@ export const copiedFiles: [source: string, output: string][] = [
   ["site/styles/overview.css", "overview.css"],
   ["site/styles/overview-figure.css", "overview-figure.css"],
   ["site/styles/atlas.css", "atlas.css"],
+  ["site/styles/course-look.css", "course-look.css"],
   ["site/styles/course-menu.css", "course-menu.css"],
   ["site/styles/map.css", "map.css"],
   ["site/styles/site.css", "site.css"],

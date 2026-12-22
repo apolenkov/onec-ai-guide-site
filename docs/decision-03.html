@@ -3,44 +3,62 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Выбор решения и процесса · ИИ в разработке 1С</title>
+    <title>Как выбрать вариант работы с ИИ · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-decision"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-decision" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 5 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Курс · 4 из 5</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <ul>
+            <li><a href="../journey.html">Семь этапов: от заявки до сопровождения</a></li>
+            <li><a href="../practice.html">Практика: заказ без адреса</a></li>
+            <li><a href="sdlc-research.html">Своя заявка по семи этапам</a></li>
+            <li><a href="decision.html" aria-current="true">Как выбрать вариант работы с ИИ</a></li>
+            <li><a href="learning.html">Первое занятие и упражнения по ролям</a></li>
+          </ul>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="decision.html">Часть 1 из 4</a>
+          <a href="decision.html#цель">Цель</a>
+          <a href="decision.html#пример">Пример</a>
+          <a href="decision.html#задание-лист-выбора">Задание: «Лист выбора»</a>
+          <a href="decision-02.html">Часть 2 из 4</a>
+          <a href="decision-02.html#как-сравнить-инструменты">Как сравнить инструменты</a>
+          <a href="decision-02.html#кто-принимает-решение-и-что-записать"
+            >Кто принимает решение и что записать</a
+          >
+          <a href="decision-03.html" aria-current="page">Часть 3 из 4, вы здесь</a>
+          <a href="#проверьте-себя">Проверьте себя</a>
+          <a href="#результат-ученика">Результат ученика</a>
+          <a href="#как-выбрать-процесс-независимо-от-модели"
+            >Как выбрать процесс независимо от модели</a
+          >
+          <a href="#что-подтверждают-российские-кейсы">Что подтверждают российские кейсы</a>
+          <a href="decision-04.html">Часть 4 из 4</a>
+          <a href="decision-04.html#как-зафиксировать-решение">Как зафиксировать решение</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Выбор решения</p></div>
-        <p class="chapter-start">
-          <a href="decision.html" data-stage-link>К началу главы: Выбор решения и процесса</a>
-        </p>
-        <h1>Выбор решения и процесса <span>· продолжение</span></h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 3 из 4</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><a href="decision.html" data-stage-link>Цель</a></li>
-              <li><a href="decision-02.html" data-stage-link>Как сравнить инструменты</a></li>
-              <li><span aria-current="page">Проверьте себя</span></li>
-              <li><a href="decision-04.html" data-stage-link>Как зафиксировать решение</a></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Курс</p>
+        <h1>Как выбрать вариант работы с ИИ <span>· продолжение</span></h1>
       </header>
 
       <article class="main-article course-card">
@@ -172,7 +190,7 @@
                 <td>Изменение затрагивает проведение, права, расчет или обмен</td>
                 <td>
                   Расширить приемку: сверить права нужных ролей, движения, итоговые суммы или
-                  сообщения обмена; согласовать действия при сбое с владельцем процесса.
+                  сообщения обмена; согласовать действия при сбое с заказчиком.
                 </td>
                 <td>
                   Основание выпустить или остановить конкретное изменение. Подсказка модели и
@@ -186,12 +204,12 @@
           <strong>Если команда рассматривает AWS AI-DLC.</strong> Начните с того, к чему команда
           готова. Если есть только один двоичный файл <code>.cf</code> и ручная проверка в рабочей
           базе, команда готова только к совместному разбору требований и плана с агентом. Если агент
-          получает текстовую выгрузку нужной версии, коллега может собрать тот же файл поставки, а
+          получает текстовую выгрузку нужной версии, ревьюер может собрать тот же файл поставки, а
           сборку и тест этого файла можно запустить в пакетном режиме Конфигуратора или из EDT на
           выделенной тестовой базе; агенту можно поручать также сборку и тест. AWS советует до
           рабочей встречи проверить установку вплоть до реального вопроса агента и принятого ответа
           человека.
-          <a href="ai-dlc/02-onec-02.html#где-оборвется-автоматическая-проверка" data-stage-link=""
+          <a href="ai-dlc/02-onec-02.html#где-оборвется-автоматическая-проверка"
             >Где обрывается автоматическая проверка</a
           >,
           <a
@@ -201,33 +219,31 @@
         </p>
         <p>
           <strong>Пример для обсуждения.</strong> Учебный заказ без адреса и карточка проверок T1–T5
-          — в <a href="pilot-02.html#учебный-пример" data-stage-link="">учебном примере</a>.
+          — в <a href="pilot-02.html#учебный-пример">учебном примере</a>.
         </p>
         <h2 id="что-подтверждают-российские-кейсы">Что подтверждают российские кейсы</h2>
         <ul>
           <li>
             <strong>DNS.</strong> Доработка с агентами и приемка заказчиком, контрольного замера нет
-            —
-            <a href="evidence-02.html#разработка-с-агентами-dns" data-stage-link="">подробности</a>.
+            — <a href="evidence-02.html#разработка-с-агентами-dns">подробности</a>.
           </li>
           <li>
             <strong>Магнит.</strong> Участники сами оценивали экономию времени; для решения полезнее
             замерить работу на своих задачах —
-            <a href="evidence-04.html#magnit" data-stage-link="">данные и слайды пилота</a>.
+            <a href="evidence-04.html#magnit">данные и слайды пилота</a>.
           </li>
           <li>
             <strong>Доступ к Напарнику.</strong> Условия EDT и тарифы API — в
-            <a href="decision-02.html#как-сравнить-инструменты" data-stage-link=""
-              >сравнении инструментов</a
-            >.
+            <a href="decision-02.html#как-сравнить-инструменты">сравнении инструментов</a>.
           </li>
         </ul>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="decision-02.html" data-stage-link
-          ><span>Назад</span> Как сравнить инструменты</a
-        ><a class="course-button" href="decision-04.html" data-stage-link
-          ><span>Далее</span> Как зафиксировать решение →</a
+        <a rel="prev" href="decision-02.html"
+          ><span>Назад · Как выбрать вариант работы с ИИ, часть 2</span> Как сравнить инструменты</a
+        ><a href="decision-04.html"
+          ><span>Далее · Как выбрать вариант работы с ИИ, часть 4</span> Как зафиксировать
+          решение →</a
         >
       </nav>
     </main>

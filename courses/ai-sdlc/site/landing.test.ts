@@ -17,9 +17,8 @@ test("the contents list every group with the explanation under each page", () =>
 const home = '<a href="journey.html">k</a>';
 
 const sources: LandingSources = {
-  overview: `<body><!-- overview:figure --><!-- overview:work --><!-- overview:chapters -->${home}</body>`,
+  overview: `<body><!-- overview:routes --><!-- overview:figure --><!-- overview:chapters -->${home}</body>`,
   overviewFigure: " <i>figure</i> ",
-  overviewWork: " <i>work</i> ",
   atlas: "<!-- atlas:menu --><main><!-- atlas:chapters --></main><!-- atlas:footer -->",
   practice:
     "<!-- lesson:menu --><!-- lesson:example --><!-- lesson:choice --><!-- lesson:project --><!-- lesson:footer -->",
@@ -36,7 +35,7 @@ test("the landing page, the journey map and the practice page are made from thei
   );
   const [index, journey, practice] = pages.map((page) => page.html);
   assert.ok(index && journey && practice);
-  assert.match(index, /<i>figure<\/i><i>work<\/i>/u);
+  assert.match(index, /<div class="routes">[\s\S]*<\/div><i>figure<\/i>/u);
   assert.match(index, /<section id="library-map"/u);
   assert.match(journey, /<a id="library-map" href="index.html#library-map">/u);
   assert.match(journey, /<span>Далее · Курс<\/span> Практика: заказ без адреса\u00A0→/u);

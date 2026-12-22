@@ -30,7 +30,7 @@ const listed = new Set([
 const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
 const BINARY = new Set([".png", ".woff2"]);
 const LINKED = new Set([".html", ".md", ".css"]);
-const CSS_LINK = /(?:url\(\s*|@import\s+)["']?([^"')\s;]+)/gu;
+const CSS_LINK = /(?:url\(\s*|@import\s+(?!url\())["']?([^"')\s;]+)/gu;
 const SUBJECT = "courses/ai-sdlc/";
 const BASE = "https://site.invalid/";
 const INDEX_FILE = "index.html";

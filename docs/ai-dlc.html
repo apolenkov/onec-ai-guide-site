@@ -3,30 +3,49 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Переход на AWS AI-DLC · ИИ в разработке 1С</title>
+    <title>AI-DLC: итог и пять шагов · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-ai-dlc"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-ai-dlc" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">По желанию · глава 1 из 6</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">AI-DLC · 1 из 6</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+          <p><a href="../index.html#library-ai-dlc">AI-DLC по желанию</a></p>
+          <ul>
+            <li><a href="ai-dlc.html" aria-current="page">AI-DLC: итог и пять шагов</a></li>
+            <li><a href="ai-dlc/01-method.html">AI-DLC по первоисточникам</a></li>
+            <li><a href="ai-dlc/02-onec.html">AI-DLC в команде 1С</a></li>
+            <li><a href="ai-dlc/03-transition.html">AI-DLC: этапы перехода</a></li>
+            <li><a href="ai-dlc/04-background.html">AI-DLC: фон и нерешенное</a></li>
+            <li><a href="ai-dlc/05-sources.html">AI-DLC: источники</a></li>
+          </ul>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="#1-итог">1. Итог</a>
+          <a href="#2-пять-шагов-для-команды-1с">2. Пять шагов для команды 1С</a>
+          <a href="#остальные-разделы">Остальные разделы</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>AI-DLC по желанию</p></div>
-        <h1 id="переход-команды-1с-на-aws-ai-dlc">Переход команды 1С на AWS AI-DLC</h1>
+        <p class="chapter-context">Объяснение</p>
+        <h1 id="переход-команды-1с-на-aws-ai-dlc">AI-DLC: итог и пять шагов</h1>
       </header>
 
       <article class="main-article course-card">
@@ -76,7 +95,7 @@
         </div>
         <p>
           Слева показан привычный сценарий из
-          <a href="operating-model.html" data-stage-link="">порядка работы команды</a>. Справа —
+          <a href="operating-model.html">порядка работы команды</a>. Справа —
           <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
             >ритуалы AWS</a
           >
@@ -106,11 +125,11 @@
           <li>
             <strong>Выберите обычную заявку.</strong> Зафиксируйте ожидаемое поведение, текущий срок
             и труд по похожим заявкам. Назначьте человека, который примет результат.
-            <a href="measurement.html" data-stage-link="">База, порядок и единицы замера</a>.
+            <a href="measurement.html">База, порядок и единицы замера</a>.
           </li>
           <li>
             <strong>Соберите стенд.</strong> Укажите версию конфигурации и расширений, разрешенный
-            маршрут данных и способ проверки. Коллега должен суметь собрать и проверить тот же файл.
+            маршрут данных и способ проверки. Ревьюер должен суметь собрать и проверить тот же файл.
             <a href="https://1c-dn.com/1c_enterprise/designer_batch_mode/">Пакетный режим 1С</a>,
             <a href="https://infostart.ru/1c/articles/2825274/">Ошибка со старой сборкой</a>.
           </li>
@@ -125,9 +144,8 @@
           <li>
             <strong>Проведите Mob Construction.</strong> До первой правки разработчик утверждает
             план агента и записывает одобрение в заявке. Агент предлагает правку и тесты.
-            Разработчик проверяет BSL и изменения метаданных, другой разработчик проводит ревью,
-            тестировщик воспроизводит пользовательский сценарий. Решение о выпуске принимает
-            команда.
+            Разработчик проверяет BSL и изменения метаданных, ревьюер проверяет код, тестировщик
+            воспроизводит пользовательский сценарий. Решение о выпуске принимает команда.
             <a
               href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/construction.md"
               >Construction</a
@@ -146,39 +164,39 @@
           <table>
             <thead>
               <tr>
+                <th>О чем</th>
                 <th>Раздел</th>
-                <th>Файл</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>3. AI-DLC по первоисточникам</td>
-                <td><a href="ai-dlc/01-method.html" data-stage-link="">01-method.md</a></td>
+                <td>Понятия метода, состав пакета, данные и критика</td>
+                <td><a href="ai-dlc/01-method.html">AI-DLC по первоисточникам</a></td>
               </tr>
               <tr>
-                <td>4. AI-DLC в команде 1С</td>
-                <td><a href="ai-dlc/02-onec.html" data-stage-link="">02-onec.md</a></td>
+                <td>Стадии для Конфигуратора и EDT</td>
+                <td><a href="ai-dlc/02-onec.html">AI-DLC в команде 1С</a></td>
               </tr>
               <tr>
-                <td>5. Как перейти от обычного SDLC к AI-DLC</td>
-                <td><a href="ai-dlc/03-transition.html" data-stage-link="">03-transition.md</a></td>
+                <td>Условия входа, обучение, замер, остановка</td>
+                <td><a href="ai-dlc/03-transition.html">AI-DLC: этапы перехода</a></td>
               </tr>
               <tr>
-                <td>6-7. Фон и нерешенное</td>
-                <td><a href="ai-dlc/04-background.html" data-stage-link="">04-background.md</a></td>
+                <td>DORA, METR, безопасность и открытые вопросы</td>
+                <td><a href="ai-dlc/04-background.html">AI-DLC: фон и нерешенное</a></td>
               </tr>
               <tr>
-                <td>8. Источники</td>
-                <td><a href="ai-dlc/05-sources.html" data-stage-link="">05-sources.md</a></td>
+                <td>Публикации, выпуски и справочники с датами</td>
+                <td><a href="ai-dlc/05-sources.html">AI-DLC: источники</a></td>
               </tr>
             </tbody>
           </table>
         </div>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="../index.html#map">← Карта курса</a
-        ><a class="course-button" href="ai-dlc/01-method.html" data-stage-link
-          ><span>Далее</span> AI-DLC по первоисточникам →</a
+        <a rel="prev" href="../index.html#library"><span>Назад</span> Оглавление</a
+        ><a href="ai-dlc/01-method.html"
+          ><span>Далее · AI-DLC по желанию</span> AI-DLC по первоисточникам →</a
         >
       </nav>
     </main>

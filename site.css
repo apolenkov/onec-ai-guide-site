@@ -1,282 +1,190 @@
-body.chapter {
-  background: var(--course-page-bg);
-  color: var(--course-ink-strong);
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-body.chapter .reader {
-  padding-bottom: 64px;
-}
-
-body.chapter .chapter-return-link {
-  min-height: 36px;
-}
-
-body.chapter .chapter-context {
-  margin: 0 0 var(--course-space-3);
+/* The text of a chapter, a template or a sample. */
+.chapter-context {
+  margin-bottom: var(--course-space-2);
   color: var(--course-muted);
-  font-size: 0.82rem;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-body.chapter .chapter-context p {
-  margin: 0;
-}
-
-body.chapter .chapter-context p::before {
-  color: var(--course-muted);
-  content: "Тема · ";
-}
-
-body.chapter .chapter-hero {
-  margin-bottom: var(--course-space-4);
-}
-
-.chapter-hero > h1 {
-  max-width: 24ch;
-  margin: 0;
+  font-size: var(--course-text-caption);
 }
 
 .chapter-start {
-  margin: 0 0 var(--course-space-3);
-  font-size: 0.82rem;
-  font-weight: 550;
-  line-height: 1.4;
+  font-size: var(--course-text-small);
 }
 
-body.chapter .part-navigation {
-  max-width: 75ch;
-  margin: var(--course-space-4) 0 0;
-  padding: 10px 14px;
-  border: var(--course-card-border);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-surface);
-  color: var(--course-muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
+.main-article {
+  margin-top: var(--course-space-6);
 }
 
-body.chapter .part-navigation summary {
-  cursor: pointer;
-  color: var(--course-ink-strong);
-  font-weight: 650;
+.main-article > * + *,
+.main-article details > * + * {
+  margin-top: var(--course-space-4);
 }
 
-body.chapter .part-navigation ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px 12px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+.main-article > * + h2 {
+  margin-top: var(--course-space-12);
 }
 
-body.chapter .part-navigation a {
-  display: inline-block;
-  padding: 3px 0;
-  text-decoration: underline;
+.main-article > * + h3 {
+  margin-top: var(--course-space-8);
 }
 
-body.chapter .part-navigation [aria-current="page"] {
-  color: var(--course-ink-strong);
-  font-weight: 700;
+.main-article :is(ul, ol) {
+  padding-left: 1.4em;
 }
 
-body.chapter .main-article {
-  width: 100%;
-  max-width: none;
-  margin: 0 0 var(--course-space-6);
-  padding: var(--course-card-padding);
-}
-
-body.chapter .main-article > * {
-  max-width: 75ch;
-}
-
-body.chapter article h2 {
-  margin: 1.8em 0 0.6em;
-  color: var(--course-ink-strong);
-  font-size: var(--course-h2-size);
-}
-
-body.chapter article h3 {
-  margin: 1.6em 0 0.5em;
-  color: var(--course-ink-strong);
-  font-size: 1.18rem;
-  letter-spacing: -0.02em;
-}
-
-body.chapter article p,
-body.chapter article ul,
-body.chapter article ol {
-  margin-bottom: 1em;
-}
-
-body.chapter article li {
-  margin-block: 0.38em;
+.main-article li + li {
+  margin-top: var(--course-space-2);
 }
 
 /* The square of a "[ ]" item stands where the bullet of a plain item is. */
-body.chapter article .check-item {
+.check-item {
   position: relative;
   list-style-type: "";
 }
 
-body.chapter article .check-item::before {
+.check-item::before {
   position: absolute;
   inset-block-start: 0.32em;
-  inset-inline-start: -1.45em;
-  box-sizing: border-box;
+  inset-inline-start: -1.4em;
   inline-size: 0.95em;
   block-size: 0.95em;
-  border: 2px solid var(--course-green);
-  border-radius: var(--course-radius-xs);
+  border: 2px solid var(--course-fill);
+  border-radius: var(--course-radius);
   content: "";
 }
 
-body.chapter article blockquote {
-  margin: 1.5em 0;
-  padding: 0.6em 1.1em;
-  border-left: 3px solid var(--course-green);
-  background: var(--course-paper-2);
-  color: var(--course-ink-strong);
+.main-article a {
+  overflow-wrap: anywhere;
 }
 
-body.chapter article pre {
-  margin-block: 1.2em;
-  background: var(--course-paper-2);
-  color: var(--course-ink-strong);
+.main-article blockquote {
+  padding: var(--course-space-4);
+  border-radius: var(--course-radius);
+  background: var(--course-surface-subtle);
 }
 
-body.chapter .main-article > .code-scroll-hint + pre {
-  margin-top: 6px;
-}
-
-body.chapter article :not(pre) > code {
+.main-article :not(pre) > code {
   padding: 0.1em 0.28em;
-  border-radius: var(--course-radius-xs);
-  background: var(--course-paper-2);
+  border-radius: var(--course-radius);
+  background: var(--course-surface-subtle);
   overflow-wrap: anywhere;
 }
 
-body.chapter article a {
-  overflow-wrap: anywhere;
+.main-article details {
+  padding-bottom: var(--course-space-3);
+  border-bottom: 1px solid var(--course-line);
 }
 
+.main-article details + details {
+  margin-top: 0;
+}
+
+.main-article details:not([open]) {
+  padding-bottom: 0;
+}
+
+.main-article details > :not(summary) {
+  margin-left: calc(1.25em + var(--course-space-2));
+}
+
+.main-article details > summary + * {
+  margin-top: 0;
+}
+
+/* A table scrolls inside its box. A narrow screen shows a block for each row once the browser code has named
+   the cells; without the code it scrolls there too. */
 .table-wrap {
-  width: 100%;
   max-width: 100%;
-  margin: 1.4rem 0 1.8rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  border: 1px solid var(--course-line);
-  border-radius: var(--course-radius-sm);
-  background: var(--course-surface);
+  border-top: var(--course-rule);
 }
 
-.table-wrap:focus-visible {
-  outline: 3px solid var(--course-focus);
-  outline-offset: 3px;
-}
-
-body.chapter article table {
+.main-article table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.84rem;
-  line-height: 1.45;
-}
-
-body.chapter article .table-wrap table {
   min-width: 610px;
+  border-collapse: collapse;
+  font-size: var(--course-text-small);
+  line-height: 1.5;
 }
 
-body.chapter article .compact-table table {
+.main-article .compact-table table {
   min-width: 0;
 }
 
-body.chapter article .compact-table th,
-body.chapter article .compact-table td {
-  padding: 9px 6px;
-  overflow-wrap: anywhere;
-}
-
-body.chapter article th,
-body.chapter article td {
-  padding: 11px 13px;
+.main-article :is(th, td) {
+  padding: var(--course-space-3);
   border-bottom: 1px solid var(--course-line);
   text-align: left;
   vertical-align: top;
 }
 
-body.chapter article th.align-right,
-body.chapter article td.align-right {
+.main-article thead th {
+  padding-block: var(--course-space-2);
+  border-bottom-color: var(--course-ink-strong);
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
+}
+
+.main-article .align-right {
   text-align: right;
 }
 
-body.chapter article th.align-center,
-body.chapter article td.align-center {
-  text-align: center;
-}
-
-body.chapter article th {
-  background: var(--course-paper-2);
-  color: var(--course-ink-strong);
-  font-size: 0.78rem;
-  font-weight: 650;
-}
-
-body.chapter article tr:last-child td {
-  border-bottom: 0;
-}
-
-body.chapter article hr {
-  height: 1px;
-  margin: 2.3em 0;
-  border: 0;
-  background: var(--course-line);
-}
-
-body.chapter .course-footer {
-  width: 100%;
-  max-width: none;
-  margin-inline: 0;
-}
-
-@media (max-width: 780px) {
-  body.chapter {
-    font-size: 17px;
-  }
-}
-
-@media (max-width: 700px) {
-  body.chapter .reader {
-    padding-bottom: 40px;
+@media (width < 760px) {
+  .main-article .compact-table th,
+  .main-article .compact-table td {
+    padding-inline: var(--course-space-1);
+    overflow-wrap: normal;
   }
 
-  body.chapter .main-article {
-    padding: var(--course-space-4);
+  .table-rows {
+    border-top: 0;
   }
 
-  body.chapter article table,
-  body.chapter article .table-wrap table,
-  body.chapter article .compact-table table {
-    width: 100%;
+  .table-rows table {
     min-width: 0;
-    font-size: 0.75rem;
-    line-height: 1.4;
   }
 
-  body.chapter article th,
-  body.chapter article td,
-  body.chapter article .compact-table th,
-  body.chapter article .compact-table td {
-    padding: 6px 4px;
-    overflow-wrap: normal;
+  .table-rows :is(table, tbody, tr, td) {
+    display: block;
   }
 
-  body.chapter article td a {
-    overflow-wrap: normal;
+  .table-rows thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table-rows tr {
+    overflow: hidden;
+    border: 1px solid var(--course-line-strong);
+    border-radius: var(--course-radius);
+  }
+
+  .table-rows tr + tr {
+    margin-top: var(--course-space-4);
+  }
+
+  .table-rows td:last-child {
+    border-bottom: 0;
+  }
+
+  .table-rows td:first-child {
+    background: var(--course-accent-soft);
+    font-weight: var(--course-weight-medium);
+  }
+
+  .table-rows td::before {
+    display: block;
+    color: var(--course-muted);
+    content: attr(data-label);
+    font-size: var(--course-text-caption);
+    font-weight: var(--course-weight-regular);
+  }
+}
+
+@media (width >= 760px) {
+  .main-article :is(th, td):first-child {
+    padding-left: 0;
   }
 }

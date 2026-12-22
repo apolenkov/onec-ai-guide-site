@@ -3,61 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Как устроена работа команды · ИИ в разработке 1С</title>
+    <title>Кто за что отвечает · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-operating-model"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-operating-model" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 7 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Как сделать · 3 из 4</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <ul>
+            <li><a href="pilot.html">Доработка по шагам</a></li>
+            <li><a href="team-patterns.html">Задания для ИИ и глубина проверок</a></li>
+            <li><a href="operating-model.html" aria-current="page">Кто за что отвечает</a></li>
+            <li><a href="measurement.html">Как измерить результат</a></li>
+          </ul>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="operating-model.html" aria-current="page">Часть 1 из 3, вы здесь</a>
+          <a href="#что-изучить-перед-выбором">Что изучить перед выбором</a>
+          <a href="#роли-и-ответственность">Роли и ответственность</a>
+          <a href="#один-возможный-порядок-после-выбора">Один возможный порядок после выбора</a>
+          <a href="#версии-конфигуратор-сейчас-edt-по-готовности"
+            >Версии: Конфигуратор сейчас, EDT по готовности</a
+          >
+          <a href="operating-model-02.html">Часть 2 из 3</a>
+          <a href="operating-model-02.html#синтетический-пример-и-три-промпта"
+            >Синтетический пример и три промпта</a
+          >
+          <a href="operating-model-02.html#допуск-выпуск-и-откат">Допуск, выпуск и откат</a>
+          <a href="operating-model-02.html#пример-первой-недели-если-выбран-этот-порядок"
+            >Пример первой недели, если выбран этот порядок</a
+          >
+          <a href="operating-model-02.html#метрики-и-границы-применения"
+            >Метрики и границы применения</a
+          >
+          <a href="operating-model-03.html">Часть 3 из 3</a>
+          <a href="operating-model-03.html#публичные-кейсы-и-стандарты-как-читать-цифры"
+            >Публичные кейсы и стандарты: как читать цифры</a
+          >
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
-        <h1 id="как-организовать-разработку-1с-с-ии">Как устроена работа команды</h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 3</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Что изучить перед выбором</span></li>
-              <li>
-                <a href="operating-model-02.html" data-stage-link
-                  >Синтетический пример и три промпта</a
-                >
-              </li>
-              <li>
-                <a href="operating-model-03.html" data-stage-link
-                  >Публичные кейсы и стандарты: как читать цифры</a
-                >
-              </li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Инструкция</p>
+        <h1 id="как-организовать-разработку-1с-с-ии">Кто за что отвечает</h1>
       </header>
 
       <article class="main-article course-card">
         <p>
           Сначала оцените варианты, затем решите, внедрять ли их. Ниже один возможный порядок работы
-          после выбора. См.
-          <a href="decision.html" data-stage-link="">Сравнение решений и процессов</a>.
+          после выбора. См. <a href="decision.html">Сравнение решений и процессов</a>.
         </p>
         <p>
           <strong>Ответственность остается у людей.</strong> ИИ готовит варианты требований, кода и
           тестов. Заказчик утверждает бизнес-правила, разработчик отвечает за код, ревьюер за
-          независимую проверку, выпускающий за выпуск и откат. Ответ модели сам по себе не
-          доказывает корректность.
+          независимую проверку, ответственный за выпуск — за установку и откат. Ответ модели сам по
+          себе не доказывает корректность.
         </p>
         <p>Редакция от 4 декабря 2026 года.</p>
         <h2 id="что-изучить-перед-выбором">Что изучить перед выбором</h2>
@@ -121,7 +137,7 @@
                 </td>
               </tr>
               <tr>
-                <td>Выпускающий</td>
+                <td>Ответственный за выпуск</td>
                 <td>Допуск и выпуск, окно, копия, откат, наблюдение</td>
                 <td>
                   ИИ готовит список; запись версии/исполнителя/результата; подтверждает руководитель
@@ -135,24 +151,24 @@
           <a
             href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/workflow-profiles.md"
             >Classic</a
-          >, <a href="ai-dlc/01-method.html" data-stage-link="">разбор AI-DLC</a>.
+          >, <a href="ai-dlc/01-method.html">разбор AI-DLC</a>.
         </p>
         <p>
           <strong>2 человека:</strong> первый согласует правило с заказчиком, проверяет изменение и
           сценарии, затем выпускает принятую версию, если ему разрешен выпуск. Второй разрабатывает.
-          Если проверяющий не может выполнить роль или выпуск требует отдельного допуска, привлеките
-          коллегу с нужными правами.
+          Если первый не может проверить изменение или выпуск требует отдельного допуска, привлеките
+          человека с нужными правами.
         </p>
         <p>
           <strong>3 человека:</strong> А отвечает за заказчика и аналитику, Б разрабатывает, В
           ревьюит и тестирует, сам изучает diff и запускает сценарии. Для рискованных задач
-          выпускающий отдельный.
+          назначьте отдельного ответственного за выпуск.
         </p>
         <h2 id="один-возможный-порядок-после-выбора">Один возможный порядок после выбора</h2>
         <p>
-          Порядок по шагам от запроса до наблюдения — в
-          <a href="pilot.html#работа-по-каждой-задаче" data-stage-link="">работе по каждой задаче</a
-          >. Здесь остаются роли и условия выпуска.
+          Порядок по шагам от заявки до наблюдения — в
+          <a href="pilot.html#работа-по-каждой-задаче">работе по каждой задаче</a>. Здесь остаются
+          роли и условия выпуска.
         </p>
         <ul>
           <li>
@@ -175,9 +191,9 @@
             непроверенное отмечается.
           </li>
           <li>
-            <strong>Приемка и выпуск.</strong> Заказчик принимает поведение, выпускающий проверяет
-            допуск, копию и откат; после установки проверяют ключевой сценарий и ошибки, обращения
-            возвращают в очередь.
+            <strong>Приемка и выпуск.</strong> Заказчик принимает поведение, ответственный за выпуск
+            проверяет допуск, копию и откат; после установки проверяют ключевой сценарий и ошибки,
+            обращения возвращают в очередь.
           </li>
         </ul>
         <p>
@@ -211,10 +227,10 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="tools-02.html" data-stage-link
-          ><span>Назад</span> Инструменты</a
-        ><a class="course-button" href="operating-model-02.html" data-stage-link
-          ><span>Далее</span> Синтетический пример и три промпта →</a
+        <a rel="prev" href="team-patterns-02.html"
+          ><span>Назад · Как сделать</span> Задания для ИИ и глубина проверок</a
+        ><a href="operating-model-02.html"
+          ><span>Далее · Кто за что отвечает, часть 2</span> Синтетический пример и три промпта →</a
         >
       </nav>
     </main>

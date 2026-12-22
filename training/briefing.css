@@ -1,224 +1,156 @@
-:root {
-  color-scheme: light;
-  --paper: #fff;
-  --ground: #f4f6f1;
-  --ink: #182e26;
-  --forest: #173b30;
-  --muted: #40594e;
-  --rule: #c7d1c6;
-  font:
-    16px/1.5 "Helvetica Neue",
-    Arial,
-    sans-serif;
-  color: var(--ink);
-  background: var(--ground);
-}
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-}
-p {
-  text-wrap: pretty;
-}
-a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-a:focus-visible {
-  outline: 3px solid #8c6200;
-  outline-offset: 4px;
-}
+/* The slides for the director. On a screen they look like the other pages of the guide, in print every slide
+   takes a sheet of its own. */
 .deck-header,
 .deck {
-  width: min(1120px, calc(100% - 48px));
+  width: min(1120px, calc(100% - (2 * var(--course-gutter))));
   margin-inline: auto;
 }
+
 .deck-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px 24px;
-  padding-block: 18px;
-  color: var(--forest);
-  font-size: 0.9rem;
+  gap: var(--course-space-2) var(--course-space-6);
+  padding-block: var(--course-space-4);
+  font-size: var(--course-text-small);
 }
+
 .deck-header nav {
   display: flex;
-  gap: 18px;
+  gap: var(--course-space-4);
 }
-.deck {
-  padding-bottom: 28px;
-}
+
 .slide {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: min(63vw, 660px);
-  margin-bottom: 24px;
-  padding: clamp(28px, 5vw, 70px);
-  border: 1px solid var(--rule);
-  background: var(--paper);
+  gap: var(--course-space-4);
+  margin-bottom: var(--course-space-6);
+  padding: var(--course-space-6) var(--course-gutter);
+  border: 1px solid var(--course-line);
+  background: var(--course-surface);
 }
-.slide h1,
-.slide h2 {
-  max-width: 26ch;
-  margin: 0 0 0.48em;
-  color: var(--forest);
-  font-weight: 750;
-  line-height: 1.06;
-  letter-spacing: -0.037em;
-  text-wrap: balance;
-}
-.slide h1 {
-  font-size: clamp(2.15rem, 5.18vw, 4.5rem);
-}
-.slide h2 {
-  font-size: clamp(1.7rem, 3.8vw, 3.35rem);
-}
-.slide p,
-.slide li {
-  max-width: 74ch;
-  margin: 0 0 0.65em;
-  font-size: clamp(1rem, 1.65vw, 1.24rem);
-}
+
 .slide .lead {
-  max-width: 60ch;
-  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+  font-size: var(--course-text-lead);
+  line-height: 1.4;
 }
+
 .slide .note {
-  max-width: none;
-  margin: 14px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
-  font-size: 0.9rem;
+  padding-top: var(--course-space-3);
+  border-top: 1px solid var(--course-line);
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
 }
+
 .opening {
-  background: var(--forest);
-  color: #fff;
+  background: var(--course-poster-route);
 }
-.opening h1 {
-  color: #fff;
+
+.opening > :is(h1, h2, p, .note) {
+  color: var(--course-poster-paper);
 }
-.opening .note {
-  color: #e1ebdf;
-  border-color: #718d7e;
-}
+
 .points {
-  margin: 0;
-  padding-inline-start: 1.25em;
+  padding-left: 1.25em;
 }
-.points li {
-  padding-inline-start: 0.2em;
+
+.points li + li {
+  margin-top: var(--course-space-2);
 }
-.points a {
-  color: var(--forest);
-}
+
 table {
-  border-collapse: collapse;
   width: 100%;
-  table-layout: auto;
-  font-size: clamp(0.83rem, 1.45vw, 1.08rem);
+  border-collapse: collapse;
+  font-size: var(--course-text-small);
   line-height: 1.35;
 }
+
 th,
 td {
   padding: 0.68em 0.58em;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--course-line);
   text-align: left;
   vertical-align: top;
   overflow-wrap: normal;
   hyphens: manual;
 }
+
 th:first-child {
-  width: 19%;
+  width: 20%;
 }
+
 thead {
-  background: var(--ground);
-  color: var(--forest);
+  background: var(--course-surface-subtle);
 }
-@media (max-width: 620px) {
-  .deck-header,
-  .deck {
-    width: calc(100% - 28px);
-  }
-  .deck-header {
-    font-size: 0.8rem;
-  }
-  .slide {
-    min-height: 0;
-    padding: 25px 17px;
-    margin-bottom: 15px;
-  }
-  .opening {
-    min-height: 520px;
-  }
+
+@media screen and (width < 760px) {
   table {
     display: block;
     max-width: 100%;
     overflow-x: auto;
   }
-  th,
-  td {
-    padding-inline: 4px;
-  }
-  th:first-child {
-    width: 22%;
+}
+
+@media screen and (width >= 760px) {
+  .slide {
+    min-height: min(50vw, 520px);
+    padding: var(--course-space-12);
   }
 }
+
 @page {
   size: 13.333in 7.5in;
   margin: 0;
 }
+
 @media print {
   :root {
-    background: #fff;
+    --course-text-caption: 11pt;
+    --course-text-small: 13pt;
+    --course-text-body: 16pt;
+    --course-text-lead: 22pt;
+    --course-text-h2: 34pt;
+    --course-text-h1: 49pt;
+    --course-measure: 74ch;
     print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
   }
+
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+  }
+
   .deck-header {
     display: none;
   }
+
   .deck {
     width: auto;
-    margin: 0;
-    padding: 0;
   }
+
   .slide {
-    width: 100%;
     height: 7.5in;
-    min-height: 0;
     margin: 0;
     padding: 0.5in 0.65in;
     border: 0;
     break-after: page;
     break-inside: avoid;
   }
+
   .slide:last-child {
     break-after: auto;
   }
-  .slide h1 {
-    font-size: 49pt;
+
+  .slide :is(h1, h2) {
+    max-width: 26ch;
+    line-height: 1.06;
   }
-  .slide h2 {
-    font-size: 34pt;
-  }
-  .slide p,
-  .slide li {
-    font-size: 16pt;
-  }
+
   .slide .lead {
-    font-size: 22pt;
+    max-width: 60ch;
   }
+
   .slide .note {
-    font-size: 11pt;
-  }
-  table {
-    font-size: 13pt;
+    max-width: none;
   }
 }

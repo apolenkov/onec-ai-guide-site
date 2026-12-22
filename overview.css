@@ -1,328 +1,228 @@
+/* The home page: the seven stages, the routes by role, the example and the list of all pages. */
 .overview {
-  padding-bottom: 64px;
-}
-
-.overview-start {
-  display: grid;
-  gap: var(--course-space-4);
-  margin-bottom: var(--course-space-4);
+  max-width: 1120px;
 }
 
 .overview-hero {
-  margin-bottom: 0;
-}
-
-.hero-copy h1 {
-  max-width: 23ch;
-}
-
-.overview-hero p {
-  max-width: 70ch;
-  margin-top: 12px;
-  color: var(--course-muted);
-  font-size: var(--course-lead-size);
-  line-height: 1.5;
-}
-
-.overview-hero strong {
-  color: inherit;
+  display: grid;
+  gap: var(--course-space-3);
 }
 
 .overview-map {
-  padding: 24px 20px 22px;
-  overflow: hidden;
-  border-radius: var(--course-radius-xl);
-  background: var(--course-poster-route);
-  color: var(--course-poster-paper);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--course-poster-route) 17%, transparent);
+  margin-top: var(--course-space-8);
 }
 
-.overview-map h2 {
-  margin: 0 0 18px;
-  color: var(--course-poster-paper);
-  font-size: clamp(1.2rem, 2vw, 1.45rem);
-  letter-spacing: -0.02em;
+.overview-map h2,
+.overview-section h2 {
+  margin-bottom: var(--course-space-4);
 }
 
-.process-groups {
+.process-groups,
+.routes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--course-space-8) var(--course-space-6);
 }
 
 .process-group {
-  min-width: 0;
-  padding: 14px 16px 16px;
-  border: 1px solid color-mix(in srgb, var(--course-poster-paper) 22%, transparent);
-  border-radius: var(--course-radius-md);
-  background: color-mix(in srgb, var(--course-white) 5%, transparent);
+  border-top: var(--course-rule);
 }
 
 .process-group h3 {
-  margin: 0 0 10px;
-  color: var(--course-poster-gold);
-  font-size: 0.95rem;
+  padding-block: var(--course-space-2);
 }
 
 .process-group ol {
-  display: grid;
-  gap: 6px;
-  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .process-group li a {
   display: flex;
-  min-height: 44px;
+  min-height: var(--course-control-height);
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--course-poster-paper) 28%, transparent);
-  border-radius: var(--course-radius-sm);
-  color: var(--course-poster-paper);
+  gap: var(--course-space-3);
+  border-top: 1px solid var(--course-line);
   text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 
-.process-group .course-start a {
-  background: var(--course-poster-gold);
-  color: var(--course-poster-route);
-}
-
-.process-group .course-start a span {
-  color: inherit;
-}
-
-.process-group li a:hover,
 .process-group li a:target {
-  border-color: var(--course-poster-gold);
-  background: color-mix(in srgb, var(--course-green) 45%, var(--course-poster-route));
-  color: var(--course-poster-paper);
-}
-
-.process-group li a:focus-visible {
-  outline-color: var(--course-poster-gold);
+  background: var(--course-accent-soft);
 }
 
 .process-group li span {
-  color: var(--course-poster-gold);
-  font-size: 0.72rem;
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
 }
 
-.process-group li b {
-  font-size: 0.82rem;
+/* The first stage is the main action of the page. */
+.process-group .course-start a {
+  padding-inline: var(--course-space-4);
+  border: 1px solid var(--course-fill);
+  border-radius: var(--course-radius);
+  background: var(--course-fill);
+  color: var(--course-on-fill);
+  text-decoration: none;
+}
+
+.process-group .course-start a:hover {
+  border-color: var(--course-fill-hover);
+  background: var(--course-fill-hover);
+}
+
+.process-group .course-start span {
+  color: inherit;
 }
 
 .group-output {
-  display: grid;
-  gap: 3px;
-  margin: 12px 0 0;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--course-poster-paper) 22%, transparent);
-  color: var(--course-poster-paper);
-  font-size: 0.8rem;
-  font-weight: 650;
+  padding-block: var(--course-space-3);
+  border-top: 1px solid var(--course-line);
+  font-size: var(--course-text-small);
+  line-height: 1.4;
 }
 
 .group-output span {
-  color: var(--course-poster-mint);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  display: block;
+  color: var(--course-muted);
+  font-size: var(--course-text-caption);
 }
 
 .overview-section {
-  padding: clamp(32px, 5vw, 56px) 0;
-  border-bottom: 1px solid var(--course-line);
+  margin-top: var(--course-space-12);
 }
 
-.overview-section h2 {
-  margin: 0 0 18px;
-  color: var(--course-ink-strong);
+.overview-section a {
+  text-decoration: underline;
+}
+
+/* A route is one line with a stop for every step. */
+.route p,
+.route ol {
+  font-size: var(--course-text-small);
+  line-height: 1.4;
+}
+
+.route ol {
+  margin-block: var(--course-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.route li {
+  position: relative;
+  padding: 0 0 var(--course-space-3) var(--course-space-8);
+}
+
+.route li::before {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--course-fill);
+  border-radius: 50%;
+  background: var(--course-surface);
+  content: "";
+}
+
+.route li:not(:last-child)::after {
+  position: absolute;
+  top: 12px;
+  bottom: -12px;
+  left: 8.5px;
+  width: 3px;
+  background: var(--course-fill);
+  content: "";
+}
+
+.route li a {
+  display: inline-block;
+  min-height: var(--course-target-height);
+}
+
+.route li span,
+.route h3 + p {
+  display: block;
+  color: var(--course-muted);
 }
 
 .overview-example {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 26px;
-}
-
-.overview-example > div > p {
-  max-width: 68ch;
-  color: var(--course-muted);
+  gap: var(--course-space-6);
 }
 
 .example-links {
   display: grid;
   justify-items: start;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.overview-section a:not(.course-button) {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
+  margin-top: var(--course-space-3);
 }
 
 .example-links a {
   display: flex;
-  min-height: 44px;
+  min-height: var(--course-control-height);
   align-items: center;
-  font-weight: 650;
 }
 
-.tool-list {
-  border-top: 1px solid var(--course-line);
-}
-
-.tool-row {
-  display: grid;
-  grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.3fr);
-  gap: 22px;
-  padding: 17px 0;
-  border-bottom: 1px solid var(--course-line);
-}
-
-.tool-row h3,
-.team-steps h3 {
-  color: var(--course-ink-strong);
-  font-size: 1rem;
-  line-height: 1.3;
-}
-
-.tool-row p,
-.team-steps p {
-  max-width: 68ch;
-  color: var(--course-muted);
-  font-size: 0.9rem;
-}
-
-.team-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: team;
-}
-
-.team-steps li {
-  padding: 16px 0 0;
-  border-top: 2px solid var(--course-green);
-  counter-increment: team;
-}
-
-.team-steps li::before {
-  display: block;
-  margin-bottom: 14px;
-  color: var(--course-amber-text);
-  content: "0" counter(team);
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.team-steps h3 {
-  margin-bottom: 8px;
-}
-
-.reading-sources ul {
-  padding-left: 20px;
-}
-
-.reading-sources li + li {
-  margin-top: 7px;
-}
-
-.reading-sources p {
-  max-width: 70ch;
-  color: var(--course-muted);
+.example-links a:target,
+.course-library-grid :is(section, a):target {
+  background: var(--course-accent-soft);
 }
 
 .course-library-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
-  gap: 16px;
-}
-
-.course-library-grid > section {
-  min-width: 0;
-  padding: var(--course-card-padding);
-  border: var(--course-card-border);
-  border-top: 4px solid var(--course-green);
-  border-radius: var(--course-card-radius);
-  background: var(--course-surface);
+  gap: var(--course-space-8) var(--course-space-6);
 }
 
 .course-library-grid h3 {
-  margin: 0 0 8px;
-  color: var(--course-ink-strong);
-  font-size: 1rem;
+  padding-bottom: var(--course-space-2);
+  border-bottom: 1px solid var(--course-ink-strong);
 }
 
 .course-library-grid ul {
-  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.course-library-grid a,
-.example-links a {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  padding-block: 8px;
-  color: var(--course-green);
-  font-weight: 650;
+.course-library-grid li {
+  max-width: none;
+  padding-block: var(--course-space-2);
+  border-bottom: 1px solid var(--course-line);
 }
 
-.course-library-grid li + li {
-  border-top: 1px solid var(--course-line);
+.course-library-grid li li:last-child {
+  border-bottom: 0;
 }
 
-.course-library-grid section:target,
-.course-library-grid a:target,
-.example-links a:target {
-  background: var(--course-amber-soft);
+.course-library-grid li > a {
+  display: inline-block;
+  min-height: var(--course-target-height);
+  line-height: 1.3;
 }
 
-.course-library-grid a[id],
-.example-links a[id] {
-  scroll-margin-top: 18px;
+.course-library-grid li > span,
+.course-library-grid section > p {
+  display: block;
+  color: var(--course-muted);
+  font-size: var(--course-text-small);
+  line-height: 1.4;
 }
 
-@media (max-width: 900px) {
-  .overview-start {
-    gap: 16px;
-  }
+.reading-sources ul {
+  margin-top: var(--course-space-4);
+  padding-left: 1.4em;
+}
 
+@media (width >= 760px) {
   .process-groups,
-  .team-steps {
-    grid-template-columns: minmax(0, 1fr);
+  .routes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .overview-example {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
-  .overview {
-    padding-bottom: 32px;
-  }
-
-  .overview-map {
-    border-radius: var(--course-radius-lg);
-  }
-
-  .tool-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 }

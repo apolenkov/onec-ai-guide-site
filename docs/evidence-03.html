@@ -3,48 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Разработка и бенчмарки · ИИ в разработке 1С</title>
+    <title>Кейсы и бенчмарки · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-evidence"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-evidence" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 3 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Почему так · 1 из 3</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+          <ul>
+            <li><a href="evidence.html" aria-current="true">Кейсы и бенчмарки</a></li>
+            <li><a href="business-cases.html">ИИ в бизнес-процессах 1С</a></li>
+            <li><a href="../index.html#library-ai-dlc">AI-DLC по желанию</a></li>
+            <li><a href="../training/briefing.html">Презентация для директора</a></li>
+          </ul>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="evidence.html">Часть 1 из 4</a>
+          <a href="evidence.html#цель">Цель</a>
+          <a href="evidence.html#пример">Пример</a>
+          <a href="evidence.html#задание-карточка-кейса">Задание: «Карточка кейса»</a>
+          <a href="evidence.html#основные-выводы">Основные выводы</a>
+          <a href="evidence.html#двенадцать-задач-внедрения-в-1сerp-и-ка2"
+            >Двенадцать задач внедрения в 1С:ERP и КА2</a
+          >
+          <a href="evidence-02.html">Часть 2 из 4</a>
+          <a href="evidence-02.html#разработка-bsl">Разработка BSL</a>
+          <a href="evidence-02.html#разработка-с-агентами-dns">Разработка с агентами: DNS</a>
+          <a href="evidence-03.html" aria-current="page">Часть 3 из 4, вы здесь</a>
+          <a href="#проверьте-себя">Проверьте себя</a>
+          <a href="#результат-ученика">Результат ученика</a>
+          <a href="#mcp-внутренний-пилот-и-технический-пример"
+            >MCP: внутренний пилот и технический пример</a
+          >
+          <a href="#от-заявки-до-запроса-на-слияние-на-стенде"
+            >От заявки до запроса на слияние на стенде</a
+          >
+          <a href="evidence-04.html">Часть 4 из 4</a>
+          <a href="evidence-04.html#пользовательские-сценарии-и-опыт-предприятий"
+            >Пользовательские сценарии и опыт предприятий</a
+          >
+          <a href="evidence-04.html#какие-выводы-применимы-к-работе-команды"
+            >Какие выводы применимы к работе команды</a
+          >
+          <a href="evidence-04.html#прочие-источники">Прочие источники</a>
+          <a href="evidence-04.html#как-отбирались-источники">Как отбирались источники</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Опыт применения</p></div>
-        <p class="chapter-start">
-          <a href="evidence.html" data-stage-link>К началу главы: Разработка и бенчмарки</a>
-        </p>
-        <h1>Разработка и бенчмарки <span>· продолжение</span></h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 3 из 4</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><a href="evidence.html" data-stage-link>Цель</a></li>
-              <li><a href="evidence-02.html" data-stage-link>Разработка BSL</a></li>
-              <li><span aria-current="page">Проверьте себя</span></li>
-              <li>
-                <a href="evidence-04.html" data-stage-link
-                  >Пользовательские сценарии и опыт предприятий</a
-                >
-              </li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Объяснение</p>
+        <h1>Кейсы и бенчмарки <span>· продолжение</span></h1>
       </header>
 
       <article class="main-article course-card">
@@ -203,10 +227,11 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="evidence-02.html" data-stage-link
-          ><span>Назад</span> Разработка BSL</a
-        ><a class="course-button" href="evidence-04.html" data-stage-link
-          ><span>Далее</span> Пользовательские сценарии и опыт предприятий →</a
+        <a rel="prev" href="evidence-02.html"
+          ><span>Назад · Кейсы и бенчмарки, часть 2</span> Разработка BSL</a
+        ><a href="evidence-04.html"
+          ><span>Далее · Кейсы и бенчмарки, часть 4</span> Пользовательские сценарии и опыт
+          предприятий →</a
         >
       </nav>
     </main>

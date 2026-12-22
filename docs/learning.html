@@ -3,40 +3,72 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Обучение · ИИ в разработке 1С</title>
+    <title>Первое занятие и упражнения по ролям · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-learning"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-learning" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 11 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Курс · 5 из 5</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <ul>
+            <li><a href="../journey.html">Семь этапов: от заявки до сопровождения</a></li>
+            <li><a href="../practice.html">Практика: заказ без адреса</a></li>
+            <li><a href="sdlc-research.html">Своя заявка по семи этапам</a></li>
+            <li><a href="decision.html">Как выбрать вариант работы с ИИ</a></li>
+            <li>
+              <a href="learning.html" aria-current="page">Первое занятие и упражнения по ролям</a>
+            </li>
+          </ul>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="learning.html" aria-current="page">Часть 1 из 3, вы здесь</a>
+          <a href="#цель">Цель</a>
+          <a href="#старт-роль-читателя-порядок-глав-и-результат"
+            >Старт: роль читателя, порядок глав и результат</a
+          >
+          <a href="#пример">Пример</a>
+          <a href="#задание-план-первого-прохода">Задание: «План первого прохода»</a>
+          <a href="#первый-проход-на-рабочей-задаче">Первый проход на рабочей задаче</a>
+          <a href="#упражнение-аналитика">Упражнение аналитика</a>
+          <a href="learning-02.html">Часть 2 из 3</a>
+          <a href="learning-02.html#упражнение-разработчика-и-qa"
+            >Упражнение разработчика и тестировщика</a
+          >
+          <a href="learning-02.html#проверьте-себя">Проверьте себя</a>
+          <a href="learning-02.html#результат-ученика">Результат ученика</a>
+          <a href="learning-03.html">Часть 3 из 3</a>
+          <a href="learning-03.html#упражнение-руководителя">Упражнение руководителя</a>
+          <a href="learning-03.html#дополнительные-материалы-для-ведущего"
+            >Дополнительные материалы для ведущего</a
+          >
+          <a href="learning-03.html#наблюдения-в-обычной-работе">Наблюдения в обычной работе</a>
+          <a href="learning-03.html#результат-занятия">Результат занятия</a>
+          <a href="learning-03.html#что-открыть-до-занятия">Что открыть до занятия</a>
+          <a href="learning-03.html#как-читать-опубликованные-цифры"
+            >Как читать опубликованные цифры</a
+          >
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
-        <h1 id="учебная-дорожка-ии-в-разработке-на-1с">Учебная дорожка: ИИ в разработке на 1С</h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 3</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Цель</span></li>
-              <li><a href="learning-02.html" data-stage-link>Упражнение разработчика и QA</a></li>
-              <li><a href="learning-03.html" data-stage-link>Упражнение руководителя</a></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Курс</p>
+        <h1 id="учебная-дорожка-ии-в-разработке-на-1с">Первое занятие и упражнения по ролям</h1>
       </header>
 
       <article class="main-article course-card">
@@ -55,14 +87,13 @@
             разработчик, который ведет первое совместное занятие команды.
           </li>
           <li>
-            <strong>Порядок глав раздела «Организация работы»:</strong> сначала
-            <a href="operating-model.html" data-stage-link="">Как устроена работа команды</a>, затем
-            <a href="team-patterns.html" data-stage-link="">Как организовать разработку 1С с ИИ</a>,
-            затем <a href="pilot.html" data-stage-link="">Порядок разработки доработок 1С</a>, затем
-            <a href="measurement.html" data-stage-link="">Измерение результата</a>,
-            <a href="learning.html" data-stage-link="">Обучение</a> и
-            <a href="../templates/task.html" data-stage-link="">Карточка задачи</a>. Артефакты
-            остаются в рабочей карточке и ветке задачи.
+            <strong>Порядок глав раздела «Как сделать»:</strong> сначала
+            <a href="pilot.html">Доработка по шагам</a>, затем
+            <a href="team-patterns.html">Задания для ИИ и глубина проверок</a>,
+            <a href="operating-model.html">Кто за что отвечает</a> и
+            <a href="measurement.html">Как измерить результат</a>. Бланк для работы —
+            <a href="../templates/task.html">Карточка задачи</a>. Артефакты остаются в рабочей
+            карточке и ветке задачи.
           </li>
           <li>
             <strong>Что получите:</strong> согласованные критерии, сценарии приемки, проверенный
@@ -74,9 +105,8 @@
               >AI-DLC (AI-Driven Development Life Cycle, метод AWS для разработки с ИИ-агентом) по
               желанию:</strong
             >
-            полный разбор метода вынесен в отдельную дорожку глав
-            <a href="ai-dlc.html" data-stage-link="">«Переход команды 1С на AWS AI-DLC»</a>; в
-            обязательном маршруте остается этот короткий вход и ссылка.
+            полный разбор метода вынесен в отдельные главы, начните с
+            <a href="ai-dlc.html">«AI-DLC: итог и пять шагов»</a>.
           </li>
         </ul>
         <h2 id="пример">Пример</h2>
@@ -85,23 +115,22 @@
           предупреждает без блокировки и проводит без подтверждения; черновик без адреса сохраняется
           без предупреждения; права и движения не меняются. Правило заполненного адреса уточняет
           заказчик, проверки T1–T5 и роли — в
-          <a href="pilot-02.html#учебный-пример" data-stage-link="">учебном примере</a>, заполненный
-          план занятия — <a href="../templates/training-plan-example.html">образец</a>.
+          <a href="pilot-02.html#учебный-пример">учебном примере</a>, заполненный план занятия —
+          <a href="../templates/training-plan-example.html">образец</a>.
         </p>
         <h2 id="задание-план-первого-прохода">Задание: «План первого прохода»</h2>
         <p>
           <strong>Время: 30–45 минут.</strong> Шаблон —
-          <a href="../templates/training-plan.html">training-plan.md</a>, заполненный образец —
-          <a href="../templates/training-plan-example.html">training-plan-example.md</a>. Образец
+          <a href="../templates/training-plan.html">План первого прохода</a>,
+          <a href="../templates/training-plan-example.html">заполненный образец</a>. Образец
           заполнен на учебный заказ без адреса, поэтому возьмите другую задачу: свою небольшую из
           очереди или учебную «предупреждать о пустом телефоне при записи контрагента». Заполните
           план первого занятия на три часа: этапы по времени, кто ведет, что делаем и какой сценарий
-          проверяем. Распределите роли из
-          <a href="operating-model.html" data-stage-link="">порядка работы команды</a>.
+          проверяем. Распределите роли из <a href="operating-model.html">порядка работы команды</a>.
         </p>
         <p>
           Сценарии T1–T5 составьте для своей задачи по тому же принципу, что в
-          <a href="pilot-02.html#учебный-пример" data-stage-link="">учебном примере</a>:
+          <a href="pilot-02.html#учебный-пример">учебном примере</a>:
         </p>
         <ul>
           <li>T1: обычный случай, новое правило не срабатывает;</li>
@@ -176,7 +205,7 @@
               <tr>
                 <td>2:10-2:40</td>
                 <td>Приемка задачи</td>
-                <td>Подтверждение критериев аналитиком и тестировщиком (QA)</td>
+                <td>Подтверждение критериев аналитиком и тестировщиком</td>
               </tr>
               <tr>
                 <td>2:40-3:00</td>
@@ -194,8 +223,7 @@
           копия на синтетических данных или тестовая база с согласованным обезличиванием. Без них
           выполните статические проверки, ревью и доступные модульные тесты, а интерфейс, права и
           регрессию пометьте непроверенными. Продуктивная база стенд не заменяет.
-          <a href="pilot-02.html#если-тестового-стенда-нет" data-stage-link="">Подробный порядок</a
-          >.
+          <a href="pilot-02.html#если-тестового-стенда-нет">Подробный порядок</a>.
         </p>
         <h2 id="упражнение-аналитика">Упражнение аналитика</h2>
         <p>
@@ -232,10 +260,11 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="measurement-03.html" data-stage-link
-          ><span>Назад</span> Измерение результата</a
-        ><a class="course-button" href="learning-02.html" data-stage-link
-          ><span>Далее</span> Упражнение разработчика и QA →</a
+        <a rel="prev" href="decision-04.html"
+          ><span>Назад · Курс</span> Как выбрать вариант работы с ИИ</a
+        ><a href="learning-02.html"
+          ><span>Далее · Первое занятие и упражнения по ролям, часть 2</span> Упражнение
+          разработчика и тестировщика →</a
         >
       </nav>
     </main>

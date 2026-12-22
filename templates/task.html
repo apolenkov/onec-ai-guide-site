@@ -3,30 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Карточка задачи · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-templates-task"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-templates-task" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 12 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Справочник · 1 из 11</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="task.html" aria-current="page">Карточка задачи</a></li>
+            <li><a href="stage-map.html">Карта семи этапов</a></li>
+            <li><a href="stage-map-example.html">Карта семи этапов: заполненный образец</a></li>
+            <li><a href="choice-sheet.html">Лист выбора</a></li>
+            <li><a href="choice-sheet-example.html">Лист выбора: заполненный образец</a></li>
+            <li><a href="training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="training-plan-example.html">План первого прохода: заполненный образец</a>
+            </li>
+            <li><a href="case-card.html">Карточка кейса</a></li>
+            <li><a href="case-card-example.html">Карточка кейса: заполненный образец</a></li>
+            <li><a href="../docs/tools.html">Каталог инструментов</a></li>
+            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="#запрос">Запрос</a>
+          <a href="#анализ-1с">Анализ 1С</a>
+          <a href="#критерии-и-проверки">Критерии и проверки</a>
+          <a href="#план-изменения">План изменения</a>
+          <a href="#выпуск">Выпуск</a>
+          <a href="#фактические-трудозатраты-и-результат">Фактические трудозатраты и результат</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Организация работы</p></div>
-        <h1 id="карточка-изменения-1с">Карточка изменения 1С</h1>
+        <p class="chapter-context">Справочник</p>
+        <h1 id="карточка-изменения-1с">Карточка задачи</h1>
       </header>
 
       <article class="main-article course-card">
@@ -152,11 +180,8 @@
         </ul>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="../docs/learning-03.html" data-stage-link
-          ><span>Назад</span> Обучение</a
-        ><a class="course-button" href="../index.html#map" data-next-step
-          ><span>Далее</span> Завершить курс и вернуться к карте →</a
-        >
+        <a rel="prev" href="../index.html#library"><span>Назад</span> Оглавление</a
+        ><a href="../docs/tools.html"><span>Далее · Справочник</span> Каталог инструментов →</a>
       </nav>
     </main>
     <script src="../code-scroll.js" defer></script>

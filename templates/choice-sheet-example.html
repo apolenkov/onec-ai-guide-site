@@ -3,33 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Лист выбора: заполненный образец · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
+    <nav class="course-topbar" aria-label="Навигация курса">
       <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-decision"
+        class="course-back"
+        href="../index.html#chapter-templates-choice-sheet-example"
         data-course-map
-        >← Карта курса</a
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
       <span class="course-step">Образец</span>
-    </header>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="task.html">Карточка задачи</a></li>
+            <li><a href="stage-map.html">Карта семи этапов</a></li>
+            <li><a href="stage-map-example.html">Карта семи этапов: заполненный образец</a></li>
+            <li><a href="choice-sheet.html">Лист выбора</a></li>
+            <li>
+              <a href="choice-sheet-example.html" aria-current="page"
+                >Лист выбора: заполненный образец</a
+              >
+            </li>
+            <li><a href="training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="training-plan-example.html">План первого прохода: заполненный образец</a>
+            </li>
+            <li><a href="case-card.html">Карточка кейса</a></li>
+            <li><a href="case-card-example.html">Карточка кейса: заполненный образец</a></li>
+            <li><a href="../docs/tools.html">Каталог инструментов</a></li>
+            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#четыре-вопроса">Четыре вопроса</a>
+          <a href="#решение">Решение</a>
+          <a href="#проверка-перед-сдачей">Проверка перед сдачей</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Выбор решения</p></div>
+        <p class="chapter-context">Справочник</p>
         <h1 id="лист-выбора-заполненный-образец">Лист выбора: заполненный образец</h1>
       </header>
 
       <article class="main-article course-card">
         <p class="chapter-start">
-          <a data-exercise-back href="../docs/decision.html#задание-лист-выбора"
-            >← К разделу «Выбор решения»</a
+          <a
+            data-exercise-back="Как выбрать вариант работы с ИИ"
+            href="../docs/decision.html#задание-лист-выбора"
+            >← К заданию в главе «Как выбрать вариант работы с ИИ»</a
           >
         </p>
 
@@ -37,7 +74,7 @@
           <p>
             Учебный пример для заказа без адреса. Показывает, как заполнить
             <a href="choice-sheet.html">шаблон</a>; числа и роли здесь учебные. Проверки T1–T5 — в
-            <a href="../docs/pilot-02.html#учебный-пример" data-stage-link="">учебном примере</a>.
+            <a href="../docs/pilot-02.html#учебный-пример">учебном примере</a>.
           </p>
         </blockquote>
         <ul>
@@ -94,9 +131,7 @@
                 <td>
                   <strong>Проведение, права, расчеты, обмены.</strong> Ошибка в проведении или
                   правах заметна на документе и движениях, нужна приемка владельца на T1–T5 из
-                  <a href="../docs/pilot-02.html#учебный-пример" data-stage-link=""
-                    >учебного примера</a
-                  >
+                  <a href="../docs/pilot-02.html#учебный-пример">учебного примера</a>
                 </td>
                 <td>Не сужает; проверка: пилот и приемка владельца</td>
               </tr>
@@ -146,12 +181,12 @@
       </article>
       <nav class="course-footer" aria-label="Навигация по шаблону">
         <a
-          class="course-button course-button-quiet"
-          data-exercise-back
+          rel="prev"
           href="../docs/decision.html#задание-лист-выбора"
-          ><span>Назад</span> К разделу «Выбор решения»</a
-        ><a class="course-button" data-exercise-next href="../docs/tools.html"
-          ><span>Далее</span> Инструменты →</a
+          data-exercise-back="Как выбрать вариант работы с ИИ"
+          ><span>Назад · задание в главе</span> Как выбрать вариант работы с ИИ</a
+        ><a href="../docs/learning.html" data-exercise-next
+          ><span>Далее · Курс</span> Первое занятие и упражнения по ролям →</a
         >
       </nav>
     </main>

@@ -3,43 +3,64 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>Выбор решения и процесса · ИИ в разработке 1С</title>
+    <title>Как выбрать вариант работы с ИИ · ИИ в разработке 1С</title>
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
     <a class="skip-link" href="#main">К содержанию</a>
-    <header class="course-topbar" aria-label="Навигация курса">
-      <a
-        class="course-back chapter-return-link"
-        href="../index.html#chapter-docs-decision"
-        data-course-map
-        >← Карта курса</a
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-decision" data-course-map
+        >← Оглавление</a
       >
       <span class="course-name">ИИ в разработке 1С</span>
-      <span class="course-step">Глава 5 из 12</span>
-      <a class="course-back course-return-context" href="../journey.html" data-return-link hidden
-        >К месту чтения</a
-      >
-    </header>
+      <span class="course-step">Курс · 4 из 5</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содержание</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <ul>
+            <li><a href="../journey.html">Семь этапов: от заявки до сопровождения</a></li>
+            <li><a href="../practice.html">Практика: заказ без адреса</a></li>
+            <li><a href="sdlc-research.html">Своя заявка по семи этапам</a></li>
+            <li><a href="decision.html" aria-current="page">Как выбрать вариант работы с ИИ</a></li>
+            <li><a href="learning.html">Первое занятие и упражнения по ролям</a></li>
+          </ul>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="decision.html" aria-current="page">Часть 1 из 4, вы здесь</a>
+          <a href="#цель">Цель</a>
+          <a href="#пример">Пример</a>
+          <a href="#задание-лист-выбора">Задание: «Лист выбора»</a>
+          <a href="decision-02.html">Часть 2 из 4</a>
+          <a href="decision-02.html#как-сравнить-инструменты">Как сравнить инструменты</a>
+          <a href="decision-02.html#кто-принимает-решение-и-что-записать"
+            >Кто принимает решение и что записать</a
+          >
+          <a href="decision-03.html">Часть 3 из 4</a>
+          <a href="decision-03.html#проверьте-себя">Проверьте себя</a>
+          <a href="decision-03.html#результат-ученика">Результат ученика</a>
+          <a href="decision-03.html#как-выбрать-процесс-независимо-от-модели"
+            >Как выбрать процесс независимо от модели</a
+          >
+          <a href="decision-03.html#что-подтверждают-российские-кейсы"
+            >Что подтверждают российские кейсы</a
+          >
+          <a href="decision-04.html">Часть 4 из 4</a>
+          <a href="decision-04.html#как-зафиксировать-решение">Как зафиксировать решение</a>
+        </nav>
+      </details>
+    </aside>
     <main class="reader course-shell" id="main">
       <header class="chapter-hero course-hero">
-        <div class="chapter-context"><p>Выбор решения</p></div>
-        <h1 id="как-выбрать-решение-и-процесс-для-команды-1с">
-          Как выбрать решение и процесс для команды 1С
-        </h1>
-        <details class="part-navigation">
-          <summary>Содержание главы · часть 1 из 4</summary>
-          <nav aria-label="Части главы">
-            <ol>
-              <li><span aria-current="page">Цель</span></li>
-              <li><a href="decision-02.html" data-stage-link>Как сравнить инструменты</a></li>
-              <li><a href="decision-03.html" data-stage-link>Проверьте себя</a></li>
-              <li><a href="decision-04.html" data-stage-link>Как зафиксировать решение</a></li>
-            </ol>
-          </nav>
-        </details>
+        <p class="chapter-context">Курс</p>
+        <h1 id="как-выбрать-решение-и-процесс-для-команды-1с">Как выбрать вариант работы с ИИ</h1>
       </header>
 
       <article class="main-article course-card">
@@ -53,14 +74,14 @@
         <p>
           Учебный заказ без адреса: 1С при проведении из формы показывает неблокирующее
           предупреждение о пустом адресе, и заказ проводится без подтверждения. Полный разбор — в
-          <a href="pilot-02.html#учебный-пример" data-stage-link="">учебном примере</a>.
+          <a href="pilot-02.html#учебный-пример">учебном примере</a>.
         </p>
         <p>Редакция от 22 декабря 2026 года.</p>
         <h2 id="задание-лист-выбора">Задание: «Лист выбора»</h2>
         <p>
           <strong>Время: 30-45 минут.</strong> Возьмите свою заявку или учебный заказ без адреса.
-          Шаблон — <a href="../templates/choice-sheet.html">choice-sheet.md</a>, образец —
-          <a href="../templates/choice-sheet-example.html">choice-sheet-example.md</a>. Ответьте на
+          Шаблон — <a href="../templates/choice-sheet.html">Лист выбора</a>,
+          <a href="../templates/choice-sheet-example.html">заполненный образец</a>. Ответьте на
           четыре вопроса и выберите один из вариантов А–Д. Без ссылки на факт или пометки «не
           проверено» ответ не считается.
         </p>
@@ -69,9 +90,7 @@
           помощник; <strong>Б</strong> — 1С:Напарник в 1С:EDT; <strong>В</strong> — публичный API
           1С:Напарника; <strong>Г</strong> — работа при запрете внешней передачи кода;
           <strong>Д</strong> — сохранить текущий порядок без ИИ. Подробнее в разделе
-          <a href="decision-02.html#как-сравнить-инструменты" data-stage-link=""
-            >«Как сравнить инструменты»</a
-          >.
+          <a href="decision-02.html#как-сравнить-инструменты">«Как сравнить инструменты»</a>.
         </p>
         <h3 id="какие-сведения-собрать-до-выбора">Какие сведения собрать до выбора</h3>
         <div
@@ -286,10 +305,11 @@
         </p>
       </article>
       <nav class="course-footer" aria-label="Навигация по главе">
-        <a class="course-button course-button-quiet" href="business-cases.html" data-stage-link
-          ><span>Назад</span> Бизнес-процессы</a
-        ><a class="course-button" href="decision-02.html" data-stage-link
-          ><span>Далее</span> Как сравнить инструменты →</a
+        <a rel="prev" href="sdlc-research-02.html"
+          ><span>Назад · Курс</span> Своя заявка по семи этапам</a
+        ><a href="decision-02.html"
+          ><span>Далее · Как выбрать вариант работы с ИИ, часть 2</span> Как сравнить
+          инструменты →</a
         >
       </nav>
     </main>
