@@ -203,6 +203,11 @@
 }
 
 @media (width < 480px) {
+  /* The answer comes from a script without places for hyphens, so its longest word has to fit. */
+  .demo-result > .demo-result-text {
+    font-size: var(--course-text-body);
+  }
+
   .step-num {
     display: none;
   }

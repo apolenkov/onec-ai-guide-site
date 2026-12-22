@@ -380,7 +380,7 @@ pre {
   }
 
   /* A link outside a sentence is high enough for a finger; the padding of an inline link moves nothing. */
-  :where(p, li, dd, th, td, strong, em) > a:where([href]) {
+  :where(p, li, th, td, strong) > a:where([href]) {
     padding-block: max(0px, (var(--course-target-height) + 2px - 1em) / 2);
   }
 
@@ -391,7 +391,11 @@ pre {
   }
 
   .course-topbar :is(.course-back, .course-step, .course-name) {
+    min-width: min-content;
+    max-width: 100%;
+    flex-shrink: 1;
     overflow: visible;
+    overflow-wrap: break-word;
     white-space: normal;
   }
 

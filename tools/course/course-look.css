@@ -391,9 +391,10 @@ body .lesson-content details + h3 {
     min-height: 24px;
   }
 
-  /* A link outside a sentence is 24 px high for a finger; the padding of an inline link moves nothing. */
+  /* A link outside a sentence is 24 px high for a finger with any font; the padding of an inline link moves
+     nothing. */
   :where(p, li, dd, th, td, strong, em) > a:where([href]) {
-    padding-block: max(0px, (24px - 1.1em) / 2);
+    padding-block: max(0px, (26px - 1em) / 2);
   }
 
   /* The bar takes its own place on the page: with large text it grows and pushes the page down, not covers it. */
