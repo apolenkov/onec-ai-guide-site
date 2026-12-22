@@ -15,7 +15,8 @@ const HEADINGS = new Set(["h1", "h2", "h3", "h4", "summary"]);
 const SYLLABLE =
   /(?<=[аеёиоуыэюя][а-яё]*)(?:[бвгдкптф][рл]|(?<![бвгдкптф](?=[рл]))[бвгджзклмнпрстфхцчшщ])(?=[аеёиоуыэюя])/giu;
 const RUSSIAN_WORD = /(1[СC]:)?([а-яё]+)/giu;
-const TOKEN = /<!--[\s\S]*?-->|<\/?([a-z][a-z0-9-]*)[^>]*>|[^<]+/giu;
+/** A comment, a tag, where a quoted attribute may hold ">", or the text up to the next tag. */
+const TOKEN = /<!--[\s\S]*?-->|<\/?([a-z][a-z0-9-]*)(?:"[^"]*"|'[^']*'|[^"'>])*>|[^<]+/giu;
 
 /** The word with a soft hyphen at the start of every syllable that leaves enough letters on both sides. */
 export function divided(word: string): string {

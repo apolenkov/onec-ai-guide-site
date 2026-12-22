@@ -44,3 +44,8 @@ test("only long words of the text are divided, shorter ones in headings too", ()
       "<p>Сопро-вож-де-ние разработка <code>Сопровождение</code></p><!-- Сопровождение -->",
   );
 });
+
+test("a tag with an angle bracket inside a quoted attribute stays as it is", () => {
+  const tag = `<a title="A > Сопровождение" data-note='B > Сопровождение'>`;
+  assert.equal(visible(withSoftHyphens(`${tag}Сопровождение</a>`)), `${tag}Сопро-вож-де-ние</a>`);
+});
