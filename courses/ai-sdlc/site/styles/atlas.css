@@ -69,7 +69,7 @@
 
 .stage > summary {
   display: grid;
-  grid-template-columns: 1.25em 1.5em minmax(0, 1fr);
+  grid-template-columns: 1.25em minmax(1.5em, max-content) minmax(0, 1fr);
 }
 
 .stage-number {
@@ -178,7 +178,7 @@
   }
 
   .stage > summary {
-    grid-template-columns: 1.25em 1.5em minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: 1.25em minmax(1.5em, max-content) minmax(0, 2fr) minmax(0, 3fr);
   }
 
   .stage-teaser {

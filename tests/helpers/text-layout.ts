@@ -107,11 +107,51 @@ function linesOf(node: Node): Line[] {
   });
 }
 
-function textLines(): Line[] {
+function textNodes(): Node[] {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const lines: Line[] = [];
-  while (walker.nextNode()) lines.push(...linesOf(walker.currentNode));
-  return lines;
+  const nodes: Node[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  return nodes;
+}
+
+/** The width a word may take: from the leftmost line of the text to the right edge of its block. */
+function lineWidth(element: Element, lines: readonly Line[]): number {
+  const block = ancestorsOf(element).find((item) => getComputedStyle(item).display !== "inline");
+  if (!block) return document.documentElement.clientWidth;
+  const edge = parseFloat(getComputedStyle(block).paddingRight);
+  return block.getBoundingClientRect().right - edge - Math.min(...lines.map(({ left }) => left));
+}
+
+/** Whether letters stand on both sides of a line end without a hyphen: the browser gives a hyphen its own box. */
+function isBroken(node: Node, start: number, word: string): boolean {
+  const range = document.createRange();
+  const boxes = Array.from(word, (_, index) => {
+    range.setStart(node, start + index);
+    range.setEnd(node, start + index + 1);
+    return Array.from(range.getClientRects(), ({ top }) => Math.round(top));
+  });
+  return boxes.some((tops, index) => {
+    const before = boxes[index - 1] ?? tops;
+    const letters = /^[\p{L}\p{N}]{2}$/u.test(word.slice(Math.max(index - 1, 0), index + 1));
+    return letters && tops.at(-1) !== before.at(-1) && before.length < 2;
+  });
+}
+
+/** The words that break without a hyphen. Addresses and code may break anywhere, and so may a word wider than a line if "long" allows it. */
+function brokenWords(node: Node, long: boolean): string[] {
+  const parent = node.parentElement;
+  const lines = linesOf(node);
+  if (!parent || parent.matches("code *, pre *, code, pre") || lines.length < 2) return [];
+  const range = document.createRange();
+  return Array.from((node.nodeValue ?? "").matchAll(/\S+/gu))
+    .filter(({ 0: word, index }) => {
+      if (/[/@_]|\w\.\w/u.test(word) || !isBroken(node, index, word)) return false;
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      const boxes = Array.from(range.getClientRects());
+      return !long || boxes.reduce((sum, { width }) => sum + width, 0) <= lineWidth(parent, lines);
+    })
+    .map(([word]) => `split: ${word}`);
 }
 
 /** The blocks that hide what does not fit into them; a block for screen readers only takes one pixel. */
@@ -175,10 +215,11 @@ function smallTargets(): string[] {
     .map((target) => `small: ${nameOf(target.textContent)}`);
 }
 
-/** The faults of the page as it stands at its top, as "kind: text". */
-function layoutFaults(): string[] {
+/** The faults of the page as it stands at its top, as "kind: text"; "long" lets a word wider than a line break. */
+function layoutFaults(long: boolean): string[] {
   const { scrollWidth, clientWidth } = document.documentElement;
-  const all = textLines().filter((line) => line.right - line.left > 1);
+  const nodes = textNodes();
+  const all = nodes.flatMap(linesOf).filter((line) => line.right - line.left > 1);
   const shown = all.map((line) => ({ ...line, ...shownPart(line) }));
   const lines = shown.filter((line) => line.right - line.left > 1 && line.bottom - line.top > 1);
   const faults = [
@@ -187,6 +228,7 @@ function layoutFaults(): string[] {
     ...all
       .filter((line, index) => lines.includes(shown[index] ?? line) && isCut(line))
       .map(({ name }) => `cut: ${name}`),
+    ...nodes.flatMap((node) => brokenWords(node, long)),
     ...overlaps(lines),
     ...barFaults(lines),
     ...smallTargets(),
@@ -203,7 +245,10 @@ const FUNCTIONS = [
   common,
   meet,
   linesOf,
-  textLines,
+  textNodes,
+  lineWidth,
+  isBroken,
+  brokenWords,
   clippingBlocks,
   shownPart,
   isCut,
@@ -222,5 +267,7 @@ export function enlarge(mode: TextMode, scale: number): string {
   return `enlargeText(${JSON.stringify(mode)}, ${String(scale)})`;
 }
 
-/** The expression that names the faults of the page. */
-export const FAULTS = "layoutFaults()";
+/** The expression that names the faults of the page; only the largest text may break a word that is wider than a line. */
+export function faults(scale: number): string {
+  return `layoutFaults(${String(scale >= 2)})`;
+}

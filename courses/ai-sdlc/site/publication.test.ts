@@ -256,7 +256,7 @@ test("the briefing narrow tables keep whole words and scroll inside the table bo
     "utf8",
   );
   assert.match(css, /th,\s*td\s*\{[^}]*overflow-wrap:\s*normal/su);
-  assert.match(css, /th,\s*td\s*\{[^}]*hyphens:\s*manual/su);
+  assert.match(css, /th,\s*td\s*\{[^}]*hyphens:\s*none/su);
   assert.doesNotMatch(css, /table-layout:\s*fixed/u);
   const narrow = css.slice(css.indexOf("@media screen and (width < 760px)"));
   assert.match(narrow, /table\s*\{[^}]*display:\s*block/u);

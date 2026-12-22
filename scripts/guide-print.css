@@ -12,6 +12,7 @@ html {
 }
 body {
   margin: 0;
+  hyphens: none;
   color: #202a35;
   background: #fff;
   font:

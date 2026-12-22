@@ -98,6 +98,8 @@ body {
   font-weight: var(--course-weight-regular);
   line-height: 1.55;
   overflow-wrap: break-word;
+  /* The build marks where long words may be divided; only a narrow screen needs it. */
+  hyphens: none;
 }
 
 h1,
@@ -365,10 +367,12 @@ pre {
   /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
   body {
     overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   table {
     overflow-wrap: break-word;
+    hyphens: none;
   }
 
   :where(a, summary) {

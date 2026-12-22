@@ -33,10 +33,11 @@ const VIEWPORTS = [
   { width: 320, height: 640 },
 ];
 
+// The build puts soft hyphens (U+00AD) into long words; the names above are written without them.
 const RUN = `axe
   .run(document, { runOnly: ${JSON.stringify(TAGS)}, elementRef: true, resultTypes: ["violations"] })
   .then(({ violations }) => violations.flatMap(({ id, nodes }) =>
-    nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\s+/g, " ").trim())))`;
+    nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\u00ad/g, "").replace(/\\s+/g, " ").trim())))`;
 
 /** Opens every closed block but the stages, which follow the address. A shared name lets only one be open. */
 async function openBlocks(page: Page): Promise<void> {

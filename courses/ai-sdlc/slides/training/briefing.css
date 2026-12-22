@@ -17,6 +17,7 @@
 
 .deck-header nav {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--course-space-4);
 }
 
@@ -73,7 +74,7 @@ td {
   text-align: left;
   vertical-align: top;
   overflow-wrap: normal;
-  hyphens: manual;
+  hyphens: none;
 }
 
 th:first-child {
