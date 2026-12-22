@@ -2,8 +2,5 @@
   "profile": "site",
   "tsconfig": {
     "skipLibCheck": "We do not edit dependency .d.ts files: the typings of @gradio/client fail with TS2834 under NodeNext and eslint-plugin-project-structure with TS2307. The repository has no .d.ts files of its own."
-  },
-  "eslint": {
-    "no-restricted-syntax:playwright.config.ts": "Playwright loads its settings only by a default export; the file holds no colors."
   }
 }

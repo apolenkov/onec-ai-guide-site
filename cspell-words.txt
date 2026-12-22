@@ -1,9 +1,5 @@
-adr
-analysed
 apolenkov
 apos
-cdp
-chezmoi
 clr
 colour
 dalshe
@@ -14,7 +10,6 @@ ffprobe
 filerepository
 hrefs
 huggingface
-jpe
 labelledby
 linkify
 magnit
@@ -23,7 +18,6 @@ mib
 mip
 noproxy
 onec
-otf
 pcm
 pdfinfo
 pdfs

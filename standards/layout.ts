@@ -224,7 +224,7 @@ const PROFILES: Readonly<Record<LayoutProfile, LayoutNode[]>> = {
 const LOCAL_FILE = "standards.local.json";
 const OWN_FOLDER = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const LOCAL_FIELDS = [
-  ...["profile", "parts", "folders", "trees", "layout"],
+  ...["profile", "parts", "folders", "trees", "layout", "nest"],
   ...["eslint", "tsconfig", "tsconfigFiles", "checks", "layers"],
 ];
 /** A pattern of an exception starts with the name of a folder or a file, so none covers the whole repository. */
@@ -261,10 +261,25 @@ function known<Name extends string>(names: readonly Name[], value: unknown): Nam
   throw new Error(`${LOCAL_FILE}: ${JSON.stringify(value)} is none of ${names.join(", ")}`);
 }
 
-function localLayout(rootDir: string): LocalLayout {
-  const path = join(rootDir, LOCAL_FILE);
+function readObject(path: string): Readonly<Record<string, unknown>> {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "{}";
-  const local = JSON.parse(text) as Readonly<Record<string, unknown>>;
+  return JSON.parse(text) as Readonly<Record<string, unknown>>;
+}
+
+/** Folders of NestJS applications: `"nest": ["apps/api"]`. An exact path; its package must depend on NestJS. */
+export function nestFolders(rootDir: string): string[] {
+  return list("nest", readObject(join(rootDir, LOCAL_FILE)).nest).map((value) => {
+    const name = String(value);
+    // The path is checked first: nothing outside the repository is read.
+    const exact = name.split("/").every((part) => OWN_FOLDER.test(part));
+    const { dependencies } = exact ? readObject(join(rootDir, name, "package.json")) : {};
+    if (Object.hasOwn(dependencies ?? {}, "@nestjs/core")) return name;
+    throw new Error(`${LOCAL_FILE} nest: '${name}' is not a folder of a NestJS package`);
+  });
+}
+
+function localLayout(rootDir: string): LocalLayout {
+  const local = readObject(join(rootDir, LOCAL_FILE));
   for (const field of Object.keys(local)) known(LOCAL_FIELDS, field);
   list("tsconfigFiles", local.tsconfigFiles);
   return {

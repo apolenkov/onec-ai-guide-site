@@ -3,7 +3,7 @@
 Common files that repositories copy with `standards:sync` and compare with `standards:check`.
 
 - `eslint.ts` exports `standardEslintConfig`; a repository imports it and adds its own layers and paths.
-- `test-syntax.ts` lists banned test patterns: silent skips, `only`, `todo`, tests registered under `if`; `eslint.ts` applies it to every `*.test.*` in TypeScript.
+- `test-syntax.ts` lists banned test patterns: silent skips, `only`, `todo`, tests registered under `if`; `eslint.ts` applies it to every test in TypeScript: `*.test.*`, `*.spec.*`, `*.check.*`.
 - `eslint.ts` also applies ready `eslint-node-test` rules (`only`, `skip`, `todo`, empty tests, repeated titles, constant assertions); `test-syntax.ts` covers only the remainder. A repository that copies the standard adds `eslint-node-test` 1.0.1 to its `devDependencies`. Lint catches the usual forms, not a deliberate disguise: a test runner also has to check the run result (no skipped or todo tests, not fewer tests than expected).
 - `layout.ts` exports `layoutConfig`: which folders a repository of each type may have; it checks every file, not only TypeScript. It also exports `standardLayerRules` for dependency-cruiser: no cycles at run time, no tests in working code, `lib` lowest, subjects apart, packages without applications.
 - `ls-lint.yml` holds the names of files and folders. `optional/limit-12.yml` holds the limit of 12 sources of one suffix in a folder, `optional/names-chezmoi.yml` the names of a chezmoi repository.
@@ -68,6 +68,23 @@ A function at the top level of a `*.tsx` file may start with a capital letter: J
 and the naming rule cannot see whether a function returns JSX. A nested function may not.
 
 Colors, numbers and repeated strings need names in code and do not need them in tests.
+
+Comments cannot switch a check off: `prettier-ignore` and every command of the spelling check (`cspell:`, its other names with a colon and `LocalWords:`) are errors.
+A word the dictionary does not know goes to the word list of the repository.
+
+Rules that depend on the place, each with its reason next to it in `eslint.ts`:
+
+- Tests are `*.test.*`, browser scenarios `*.spec.*` and tests started by hand `*.check.*`: all follow the rules for tests. The length of a function is not counted there: `describe` is a list of tests. Complexity and depth are.
+- `${count}` with a number is allowed in a template string; `undefined`, `null`, booleans and objects are not, except `Error`, `URL` and `URLSearchParams`, which print readable text.
+- `value == null` is allowed: it asks for `null` and `undefined` at once. Any other `==` is an error.
+- `class LoadError extends Error` is allowed; other classes and `this` are not, except in a NestJS application, which is built from classes. Name its folder in
+  `standards.local.json`: `"nest": ["apps/api"]`. The `package.json` of that folder must depend on `@nestjs/core`.
+- A default export is allowed only in the settings of tools that read it: `eslint.config.ts`, `knip.ts`, `.dependency-cruiser.ts`,
+  `prettier.config.ts`, `stylelint.config.ts`, `playwright.config.ts`. Another list goes to the `configFiles` option.
+- A test in `*.tsx` may declare a component inside itself; `app/**/route.ts` of Next.js exports `GET`, `POST` and the other methods.
+- `typeof import("./module.ts")` is allowed in tests: Vitest types a mocked module this way.
+- A repository with Vitest passes its plugin: `standardEslintConfig({ rootDir, vitest })`, where `vitest` is `@vitest/eslint-plugin`.
+  Its `unbound-method` replaces the shared rule in tests and allows only `expect(object.method)`; without the plugin the shared rule stays.
 
 ## Folders, names and layers
 

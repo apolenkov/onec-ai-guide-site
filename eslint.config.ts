@@ -30,11 +30,6 @@ export default defineConfig(
   ...layoutConfig({ rootDir: import.meta.dirname }),
   ...standardEslintConfig({ rootDir: import.meta.dirname, browserGlobals: globals.browser }),
   {
-    // Playwright loads its settings only by a default export.
-    files: ["playwright.config.ts"],
-    rules: { "no-restricted-syntax": "off" },
-  },
-  {
     // A page loads these files with a plain script tag.
     files: ["**/*.js"],
     languageOptions: { sourceType: "script" },

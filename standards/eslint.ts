@@ -1,5 +1,6 @@
 // Shared ESLint standard for TypeScript and JavaScript: strict types, security, functional style, English comments.
 import js from "@eslint/js";
+import type { ESLint } from "eslint";
 import { type Config, defineConfig } from "eslint/config";
 import nodeTest from "eslint-node-test";
 import functional from "eslint-plugin-functional";
@@ -8,6 +9,7 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
 
+import { nestFolders } from "./layout.ts";
 import { testSyntaxRules } from "./test-syntax.ts";
 
 const MAX_COGNITIVE_COMPLEXITY = 5;
@@ -19,7 +21,12 @@ const DUPLICATE_STRING_THRESHOLD = 3;
 const IGNORED_MAGIC_NUMBERS = [-1, 0, 1, 2];
 // Each pattern stands alone: a repository finds the block it extends by "**/*.test.ts".
 const TYPESCRIPT_FILES = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
-const TEST_FILES = ["**/*.test.ts", "**/*.test.tsx", "**/*.test.mts", "**/*.test.cts"];
+/** Unit tests, browser scenarios (Playwright names them *.spec.ts) and slow tests that a person starts (*.check.ts). */
+const TEST_FILES = [
+  ...["**/*.test.ts", "**/*.test.tsx", "**/*.test.mts", "**/*.test.cts"],
+  ...["**/*.spec.ts", "**/*.spec.tsx", "**/*.spec.mts", "**/*.spec.cts"],
+  ...["**/*.check.ts", "**/*.check.tsx", "**/*.check.mts", "**/*.check.cts"],
+];
 /** Code without types: a page loads *.js without a build, Node.js runs *.mjs and *.cjs. */
 const JAVASCRIPT_FILES = ["**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"];
 const LATIN_IDENTIFIER = "^[A-Za-z_$][A-Za-z0-9_$]*$";
@@ -29,12 +36,23 @@ const NAMED_COLOR = {
     ":matches(FunctionDeclaration, ArrowFunctionExpression) Literal[value=/^#[0-9a-fA-F]{3,8}$/]",
   message: "Use a named constant for colors.",
 };
+/** Their tools read the settings from the default export, which is an error everywhere else. */
 const DEFAULT_CONFIG_FILES = [
   "eslint.config.ts",
   "knip.ts",
   ".dependency-cruiser.ts",
   "prettier.config.ts",
   "stylelint.config.ts",
+  "playwright.config.ts",
+];
+
+/**
+ * Comments that switch a check off for a line or a file. New words go to the word list of the repository.
+ * The spelling check obeys every command after these names and a colon, so the names are forbidden, not a list of commands.
+ */
+const SWITCHING_COMMENTS = [
+  ...["prettier-ignore", "LocalWords:"],
+  ...["cspell:", "spell:", "spell-checker:", "spellchecker:"],
 ];
 
 const CAMEL_CASE_FUNCTION = { selector: "function", format: ["camelCase"] };
@@ -48,7 +66,8 @@ type Rules = NonNullable<Config["rules"]>;
 
 /** Rules that need no types: TypeScript and JavaScript follow all of them. */
 const UNTYPED_RULES: Rules = {
-  eqeqeq: "error",
+  // `value == null` asks for null and undefined at once and converts nothing else.
+  eqeqeq: ["error", "always", { null: "ignore" }],
   "prefer-const": "error",
   "sonarjs/assertions-in-tests": "error",
   "sonarjs/no-ignored-return": "error",
@@ -56,7 +75,7 @@ const UNTYPED_RULES: Rules = {
   "sonarjs/duplicates-in-character-class": "error",
   "sonarjs/stateful-regex": "error",
   "sonarjs/no-inverted-boolean-check": "error",
-  "no-warning-comments": ["error", { terms: ["prettier-ignore"], location: "anywhere" }],
+  "no-warning-comments": ["error", { terms: SWITCHING_COMMENTS, location: "anywhere" }],
   // Comments are in English: Cyrillic is an error unless the comment carries an "allow-cyrillic: <reason>" exception for quoted Russian text.
   "sonarjs/comment-regex": [
     "error",
@@ -67,7 +86,11 @@ const UNTYPED_RULES: Rules = {
     },
   ],
   "functional/no-let": ["error", { allowInFunctions: true }],
-  "functional/no-classes": "error",
+  // An error of its own kind cannot be made without a class.
+  "functional/no-classes": [
+    "error",
+    { ignoreCodePattern: String.raw`^class \w+ extends \w*Error\b` },
+  ],
   "functional/no-this-expressions": "error",
   "no-param-reassign": ["error", { props: true }],
   "no-continue": "error",
@@ -119,6 +142,15 @@ const TYPED_RULES: Rules = {
       allowForKnownSafeCalls: [{ from: "package", package: "node:test", name: ["test"] }],
     },
   ],
+  // A number prints as it is; undefined, objects and the rest of the strict list stay errors.
+  // Error, URL and URLSearchParams were allowed before too: the plugin lists them, because they print readable text.
+  "@typescript-eslint/restrict-template-expressions": [
+    "error",
+    {
+      ...{ allowAny: false, allowBoolean: false, allowNever: false },
+      ...{ allowNullish: false, allowRegExp: false, allowNumber: true },
+    },
+  ],
   // Types at module edges, names by kind, every union handled.
   "@typescript-eslint/explicit-module-boundary-types": "error",
   "@typescript-eslint/switch-exhaustiveness-check": "error",
@@ -131,6 +163,8 @@ export interface StandardEslintOptions {
   readonly configFiles?: readonly string[];
   /** Names a browser provides to JavaScript, for example `globals.browser`; any other unknown name is an error. */
   readonly browserGlobals?: Readonly<Record<string, boolean>>;
+  /** The plugin @vitest/eslint-plugin of a repository with Vitest; its rule knows `expect(object.method)`. */
+  readonly vitest?: ESLint.Plugin;
 }
 
 const LINTER_OPTIONS = { noInlineConfig: true, reportUnusedDisableDirectives: "error" } as const;
@@ -171,6 +205,55 @@ function componentConfig(): Config {
   };
 }
 
+/** A test may declare a component inside itself, to wrap what it renders. */
+function testComponentConfig(): Config {
+  const component = { selector: "function", format: ["camelCase", "PascalCase"] };
+  return {
+    files: TEST_FILES.filter((pattern) => pattern.endsWith(".tsx")),
+    rules: { "@typescript-eslint/naming-convention": ["error", component, TYPE_NAME] },
+  };
+}
+
+/** Next.js finds the handlers of a route by the name of the HTTP method. */
+function routeConfig(): Config {
+  const handler = {
+    selector: "function",
+    modifiers: ["exported"],
+    filter: { regex: "^(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$", match: true },
+    format: ["UPPER_CASE"],
+  };
+  return {
+    files: ["**/app/**/route.ts"],
+    rules: {
+      "@typescript-eslint/naming-convention": ["error", CAMEL_CASE_FUNCTION, handler, TYPE_NAME],
+    },
+  };
+}
+
+/** NestJS builds an application from decorated classes that keep their dependencies in `this`. */
+function nestConfig(rootDir: string): Config[] {
+  return nestFolders(rootDir).map((folder) => ({
+    files: TYPESCRIPT_FILES.map((pattern) => `${folder}/${pattern}`),
+    rules: {
+      "functional/no-classes": "off",
+      "functional/no-this-expressions": "off",
+      "@typescript-eslint/no-extraneous-class": ["error", { allowWithDecorator: true }],
+    },
+  }));
+}
+
+/** The same rule from Vitest: a method given to `expect` is not called, anywhere else it loses `this`. */
+function vitestConfig(vitest: ESLint.Plugin | undefined): Config[] {
+  if (vitest === undefined) return [];
+  return [
+    {
+      files: TEST_FILES,
+      plugins: { vitest },
+      rules: { "@typescript-eslint/unbound-method": "off", "vitest/unbound-method": "error" },
+    },
+  ];
+}
+
 function javaScriptConfig(globals: Readonly<Record<string, boolean>>): Config[] {
   return defineConfig({
     files: JAVASCRIPT_FILES,
@@ -186,7 +269,7 @@ function literalConfig(literalIgnorePaths: readonly string[]): Config {
   return {
     files: [...TYPESCRIPT_FILES, ...JAVASCRIPT_FILES],
     // Tests state sample inputs and expected results as literals.
-    ignores: [...TEST_FILES, "**/*.check.{ts,mts,cts}", ...literalIgnorePaths],
+    ignores: [...TEST_FILES, ...literalIgnorePaths],
     rules: {
       "@typescript-eslint/no-magic-numbers": [
         "error",
@@ -197,33 +280,35 @@ function literalConfig(literalIgnorePaths: readonly string[]): Config {
   };
 }
 
+/** Tests state colors as literals too, so the color rule is not in this list. */
+const TEST_RULES: Rules = {
+  // `describe` is a list of tests, not a function with logic; the limits of complexity and depth stay.
+  "max-lines-per-function": "off",
+  // `importOriginal<typeof import("./module.ts")>()` is the form of Vitest; a type import leaves no code.
+  "@typescript-eslint/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
+  "node-test/no-only-test": "error",
+  "node-test/no-skip-test": "error",
+  "node-test/no-todo-test": "error",
+  "node-test/prefer-todo": "error",
+  "node-test/no-identical-title": "error",
+  "node-test/no-constant-assertion": "error",
+  "node-test/no-identical-assertion-arguments": "error",
+  "no-restricted-syntax": ["error", NAMED_EXPORT, ...testSyntaxRules],
+  "sonarjs/no-exclusive-tests": "error",
+  "sonarjs/no-skipped-tests": "error",
+  "sonarjs/no-duplicate-test-title": "error",
+  "sonarjs/no-empty-test-title": "error",
+  "sonarjs/no-trivial-assertions": "error",
+  "sonarjs/inverted-assertion-arguments": "error",
+  "sonarjs/no-incomplete-assertions": "error",
+  "sonarjs/assertions-in-test-cases": "error",
+  "sonarjs/async-test-assertions": "error",
+  "sonarjs/no-incompatible-assertion-types": "error",
+  "sonarjs/hooks-before-test-cases": "error",
+};
+
 function testConfig(): Config {
-  return {
-    files: TEST_FILES,
-    plugins: { "node-test": nodeTest },
-    // Tests state colors as literals too, so the color rule is not in this list.
-    rules: {
-      "node-test/no-only-test": "error",
-      "node-test/no-skip-test": "error",
-      "node-test/no-todo-test": "error",
-      "node-test/prefer-todo": "error",
-      "node-test/no-identical-title": "error",
-      "node-test/no-constant-assertion": "error",
-      "node-test/no-identical-assertion-arguments": "error",
-      "no-restricted-syntax": ["error", NAMED_EXPORT, ...testSyntaxRules],
-      "sonarjs/no-exclusive-tests": "error",
-      "sonarjs/no-skipped-tests": "error",
-      "sonarjs/no-duplicate-test-title": "error",
-      "sonarjs/no-empty-test-title": "error",
-      "sonarjs/no-trivial-assertions": "error",
-      "sonarjs/inverted-assertion-arguments": "error",
-      "sonarjs/no-incomplete-assertions": "error",
-      "sonarjs/assertions-in-test-cases": "error",
-      "sonarjs/async-test-assertions": "error",
-      "sonarjs/no-incompatible-assertion-types": "error",
-      "sonarjs/hooks-before-test-cases": "error",
-    },
-  };
+  return { files: TEST_FILES, plugins: { "node-test": nodeTest }, rules: TEST_RULES };
 }
 
 function configFilesConfig(configFiles: readonly string[]): Config {
@@ -239,9 +324,13 @@ export function standardEslintConfig(options: StandardEslintOptions): Config[] {
   return [
     ...sharedTypeScriptConfig(options.rootDir),
     componentConfig(),
+    testComponentConfig(),
+    routeConfig(),
+    ...nestConfig(options.rootDir),
     ...javaScriptConfig(options.browserGlobals ?? {}),
     literalConfig(options.literalIgnorePaths ?? []),
     testConfig(),
+    ...vitestConfig(options.vitest),
     configFilesConfig(options.configFiles ?? DEFAULT_CONFIG_FILES),
   ];
 }
