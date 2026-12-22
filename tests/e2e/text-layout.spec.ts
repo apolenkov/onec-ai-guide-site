@@ -51,6 +51,26 @@ const PAGES: readonly (readonly [name: string, body: string, found: readonly str
     ["small: Отдельная ссылка"],
   ],
   [
+    "a page wider than the screen",
+    `<div style="width: 2000px">Широкий блок</div>`,
+    ["wide: 2000 px"],
+  ],
+  [
+    "a line that starts outside the screen",
+    `<p style="margin-left: -30px">Начало строки</p>`,
+    ["outside: Начало строки"],
+  ],
+  [
+    "a bar that takes too much of the screen",
+    `<div style="position: fixed; inset: 0 0 auto; height: 300px">Меню</div>`,
+    ["high bar: 300 px"],
+  ],
+  [
+    "a line under the bar",
+    `<div style="position: fixed; inset: 0 0 auto; height: 60px">Меню</div><p>Первая строка</p>`,
+    ["covered: Первая строка"],
+  ],
+  [
     "two words with a slash that break without a hyphen",
     `<p style="width: 80px; overflow-wrap: anywhere">разработка/сопровождение</p>`,
     ["split: разработка/сопровождение"],

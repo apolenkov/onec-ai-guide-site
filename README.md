@@ -89,7 +89,7 @@ openspec/                                   требования к издани
 
 Тексты, проверки и тесты готовят в том числе ИИ-агенты. Правку, которую написала модель, до слияния проверяет модель другого семейства в свежем контексте: замечания пишет ревьюер, исправляет автор. Правила ревью: [REVIEW.md](REVIEW.md).
 
-Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка PDF и PowerPoint с HTML, сценарии в браузере. CI и CodeQL запускают вручную: повторять локальный прогон на каждом pull request незачем. CI нужен для того, чего нет на компьютере, например для проверки правила заказа в OneScript.
+Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка PDF и PowerPoint с HTML, сценарии в браузере. CI и CodeQL запускают вручную: повторять локальный прогон на каждом pull request незачем. CI нужен для проверок, которых нет в `npm run check`: правило заказа в OneScript, BSL Language Server и поиск секретов.
 
 Решения записаны в OpenSpec-спецификациях:
 
@@ -110,4 +110,4 @@ openspec/                                   требования к издани
 
 - **MIT:** код и сборка, то есть все файлы, кроме двух текстов лицензий, шрифтов и названного в следующем пункте. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
 - **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF и PowerPoint, изображения, шаблоны CSV, тексты курсов в `courses/` и файлы с данными гайда: `scripts/download-facts.json`, `examples/order-address/cases.json` и `courses/ai-sdlc/data/*.yaml`.
-- **SIL Open Font License 1.1:** шрифты; тексты лицензий лежат рядом с ними: [Onest](courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md), [Montserrat](tools/fonts/montserrat/ofl.txt).
+- **SIL Open Font License 1.1:** шрифты (`.woff2`): [Montserrat и полный текст лицензии](tools/fonts/montserrat/ofl.txt), [Onest и Unbounded](courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md).

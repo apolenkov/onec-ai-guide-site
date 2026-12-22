@@ -12,6 +12,7 @@ import {
   digest,
   type DownloadRelease,
   localBytes,
+  READING_MAP,
   readRelease,
   RELEASE_PATH,
   releaseUrl,
@@ -23,7 +24,7 @@ const TAG = /^guide-pdf-\d{8}(-\d+)?$/;
 const LINKING_SOURCES = [
   "README.md",
   "404.html",
-  "courses/ai-sdlc/docs/reading-map.md",
+  READING_MAP,
   "courses/ai-sdlc/site/pages/overview.html",
   "courses/ai-sdlc/slides/training/briefing.html",
 ];

@@ -8,7 +8,7 @@ Gate every change to the published guide: links and addresses resolve, downloads
 
 ### Requirement: Every change is checked before publication
 
-The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI and CodeQL SHALL start by hand only, for what that computer cannot run. The checks SHALL include script lint, HTML validation, unit tests of the checks, the comparison of the pages with their build, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL stop the merge.
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI and CodeQL SHALL start by hand only, for the checks that `npm run check` does not have. The checks SHALL include script lint, HTML validation, unit tests of the checks, the comparison of the pages with their build, internal link and fragment checks, download consistency checks and browser scenarios. A failure in any of them SHALL stop the merge.
 
 #### Scenario: A change breaks an internal anchor
 

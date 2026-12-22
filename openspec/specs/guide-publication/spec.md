@@ -127,6 +127,20 @@ The guide SHALL have PDF editions of the choice chapter, of the chapter about ro
 - **WHEN** a reader consults the tariff terms on the page or in the PDF
 - **THEN** the text applies the limit of 1–100 users to a single tariff and explains that one 1C:ITS account may have multiple tariffs.
 
+### Requirement: Reproducible guide revision
+
+A build from the sources SHALL give the published guide again: the release recovery instructions, the dated access terms of EDT and the API, the distinction between measurements and estimates, the lesson checks and the reader navigation. The downloads SHALL come from the built pages.
+
+#### Scenario: Rebuild the guide from source
+
+- **WHEN** the maintainer builds the pages and prints the downloads from the sources
+- **THEN** the pages equal the published ones, and the downloads keep the recovery of documents created after a backup, the separate EDT and API terms, and T2 with a warning and posting without an additional answer.
+
+#### Scenario: A reader follows the link from the measurement formulas
+
+- **WHEN** a reader who came from the team guide follows a continuation, a return link or the link from the formulas to the opening of the chapter
+- **THEN** the reader arrives at the named content, and the route back to the team guide stays.
+
 ### Requirement: Every page names itself
 
 Every page SHALL have a title and a description that no other page has, an icon, a title and a description for a link in a chat, and its canonical address. The build SHALL stop at a page without one of them.

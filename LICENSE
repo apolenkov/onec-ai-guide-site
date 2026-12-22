@@ -1,8 +1,8 @@
 This repository is licensed in two parts.
 
 1. Code and build: the MIT License, the full text is below. It covers every
-   file that is not listed in part 2 and is not one of the two license texts,
-   LICENSE and LICENSE-CONTENT: the 1C order rule and its OneScript test
+   file that is not listed in part 2, is not a font and is not one of the two
+   license texts, LICENSE and LICENSE-CONTENT: the 1C order rule and its OneScript test
    (examples/), the browser scripts (.js), the style sheets (.css), the
    publication checks and the site build (scripts/), the tests (tests/), the
    TypeScript of the course builds (courses/**/*.ts) and the shared build tools
@@ -17,9 +17,9 @@ This repository is licensed in two parts.
    of the downloads), examples/order-address/cases.json (the rows of the
    order table) and courses/ai-sdlc/data/*.yaml (the numbers of the slides).
 
-Fonts keep their own license, the SIL Open Font License 1.1: the text next to
-the fonts (courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md and
-tools/fonts/montserrat/ofl.txt).
+Fonts (.woff2) keep their own license, the SIL Open Font License 1.1. Its full
+text is in tools/fonts/montserrat/ofl.txt; the authors of Onest and Unbounded
+are named in courses/ai-sdlc/slides/ai-in-1c-development/fonts/license.md.
 
 Material of other authors that the guide quotes or links to keeps its own
 license.
