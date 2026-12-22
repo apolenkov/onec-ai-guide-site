@@ -33,14 +33,14 @@ _A public guide in Russian on AI in 1C:Enterprise development. CI checks its lin
 
 ## С чего начать
 
-- [Карта этапов разработки](https://apolenkov.github.io/onec-ai-guide-site/journey.html): семь этапов от требований до сопровождения.
-- [Как выбрать подход](https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html): какие сведения собрать и как сравнить варианты.
-- [Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide-site/docs/team-patterns.html): хранилище или Git, ревью, проверки.
-- [Кейсы и ограничения](https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html): опубликованные замеры и чем они ограничены.
+- [Семь этапов: от заявки до сопровождения](https://apolenkov.github.io/onec-ai-guide-site/journey.html): что готовит ИИ и что решает человек на примере одного заказа.
+- [Как выбрать вариант работы с ИИ](https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html): какие сведения собрать и как сравнить варианты.
+- [Задания для ИИ и глубина проверок](https://apolenkov.github.io/onec-ai-guide-site/docs/team-patterns.html): хранилище или Git, ревью, проверки.
+- [Кейсы и бенчмарки](https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html): опубликованные замеры и чем они ограничены.
 
 ## Печатные материалы
 
-[Сравнение вариантов](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/decision.pdf) · [Порядок работы](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/operating-model.pdf) · [Презентация](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/briefing.pdf) · [Архивная карта](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/knowledge-map.pdf)
+[Как выбрать вариант работы с ИИ](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/decision.pdf) · [Кто за что отвечает](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/operating-model.pdf) · [Презентация для директора](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/briefing.pdf) · [Архивная схема](https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261219/knowledge-map.pdf)
 
 ## In English
 
@@ -67,7 +67,7 @@ npm run check       # линтер, сборка, ссылки, скачивае
 ## Устройство репозитория
 
 ```text
-index.html, journey.html, practice.html   карта курса, карта этапов, практика (собираются из courses/)
+index.html, journey.html, practice.html   оглавление, семь этапов, практика (собираются из courses/)
 docs/<глава>.html, <глава>-02.html         главы; -02 и -03 — следующие части той же главы
 training/                                   презентация для директора
 templates/                                  карточка задачи и журнал измерений с синтетической строкой

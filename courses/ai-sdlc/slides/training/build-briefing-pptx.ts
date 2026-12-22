@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 
+import { fillTitles } from "../../site/course-pages.ts";
 import { fillData } from "../data-tokens.ts";
 import type {
   Presentation,
@@ -432,7 +433,7 @@ function createDeck(html: string): Presentation {
 }
 
 async function main(): Promise<void> {
-  const deck = createDeck(fillData(await readFile(briefingPath, "utf8")));
+  const deck = createDeck(fillTitles(fillData(await readFile(briefingPath, "utf8"))));
   await mkdir(dirname(outputPath), { recursive: true });
   await deck.writeFile({ fileName: outputPath, compression: true });
 }
