@@ -59,5 +59,5 @@
 - [DORA. Исследование разработки с ИИ](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report) — 23.09.2025.
 - [METR. Контролируемое исследование опытных разработчиков](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) — 10.07.2025.
 - [METR. Ограничения повторного замера](https://metr.org/blog/2026-02-24-uplift-update/) — 24.02.2026.
-- [Birgitta Böckeler. Understanding Spec-Driven Development](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) — 15.10.2025.
+- [Birgitta Böckeler. Under­standing Spec-Driven Development](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) — 15.10.2025.
 - [OWASP GenAI Security Project. Excessive Agency](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) — редакция 2026, день не указан.

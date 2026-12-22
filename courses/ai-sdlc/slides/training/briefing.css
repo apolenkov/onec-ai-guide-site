@@ -146,6 +146,17 @@ thead {
   /* A word wider than the screen breaks. The table scrolls sideways, so its words stay whole. */
   body {
     overflow-wrap: anywhere;
+    hyphenate-limit-chars: 12 4 4;
+    hyphens: auto;
+  }
+  .slide :is(h1, h2) {
+    hyphenate-limit-chars: 9 4 4;
+  }
+  .slide h1 {
+    font-size: 1.75rem;
+  }
+  .slide h2 {
+    font-size: 1.45rem;
   }
   .deck-header,
   .deck {
@@ -180,6 +191,12 @@ thead {
   }
   th:first-child {
     width: 22%;
+  }
+}
+@media screen and (max-width: 340px) {
+  body,
+  .slide :is(h1, h2) {
+    hyphenate-limit-chars: 7 3 3;
   }
 }
 @page {

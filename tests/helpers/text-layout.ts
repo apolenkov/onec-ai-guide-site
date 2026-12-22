@@ -114,22 +114,54 @@ function textNodes(): Node[] {
   return nodes;
 }
 
-/** A word may break only when it is too long for its line: one shorter than half of the screen is not. */
-function isSplit(node: Node, start: number, length: number): boolean {
-  const range = document.createRange();
-  range.setStart(node, start);
-  range.setEnd(node, start + length);
-  const boxes = Array.from(range.getClientRects()).filter(({ width }) => width > 0);
-  const width = boxes.reduce((sum, box) => sum + box.width, 0);
-  const rows = new Set(boxes.map(({ top }) => Math.round(top)));
-  return rows.size > 1 && width < document.documentElement.clientWidth / 2;
+/** Whether the browser has the hyphenation rules of the page's language: Chromium on Linux comes without them. */
+function hyphenates(): boolean {
+  const probe = document.createElement("div");
+  probe.textContent = "договорилась";
+  probe.style.cssText =
+    "position: absolute; width: 5em; hyphens: auto; hyphenate-limit-chars: auto; overflow-wrap: normal";
+  document.body.append(probe);
+  const { height } = probe.getBoundingClientRect();
+  probe.style.hyphens = "manual";
+  const divided = height > probe.getBoundingClientRect().height;
+  probe.remove();
+  return divided;
 }
 
-function splitWords(node: Node): string[] {
-  if (linesOf(node).length < 2) return [];
-  const words = Array.from((node.nodeValue ?? "").matchAll(/[\p{L}\p{N}]{2,}/gu));
-  return words
-    .filter(({ 0: word, index }) => isSplit(node, index, word.length))
+/** A word on two lines. Without hyphenation a word breaks only if it is longer than half of the screen. */
+function isSplit(range: Range, limit: number): boolean {
+  const boxes = Array.from(range.getClientRects()).filter(({ width }) => width > 0);
+  const width = boxes.reduce((sum, box) => sum + box.width, 0);
+  return new Set(boxes.map(({ top }) => Math.round(top))).size > 1 && width < limit;
+}
+
+/** Whether letters stand on both sides of a line end without a hyphen: the browser gives a hyphen its own box. */
+function isBroken(node: Node, start: number, word: string): boolean {
+  const range = document.createRange();
+  const boxes = Array.from(word, (_, index) => {
+    range.setStart(node, start + index);
+    range.setEnd(node, start + index + 1);
+    return Array.from(range.getClientRects(), ({ top }) => Math.round(top));
+  });
+  return boxes.some((tops, index) => {
+    const before = boxes[index - 1] ?? tops;
+    const letters = /^[\p{L}\p{N}]{2}$/u.test(word.slice(Math.max(index - 1, 0), index + 1));
+    return letters && tops.at(-1) !== before.at(-1) && before.length < 2;
+  });
+}
+
+/** The words that break without a hyphen; addresses and code may break anywhere. */
+function brokenWords(node: Node, limit: number): string[] {
+  const parent = node.parentElement;
+  if (!parent || parent.matches("code *, pre *, code, pre") || linesOf(node).length < 2) return [];
+  const range = document.createRange();
+  return Array.from((node.nodeValue ?? "").matchAll(/[^\s\u00ad]+/gu))
+    .filter(({ 0: word, index }) => {
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      if (/[/@_]|\w\.\w/u.test(word) || !isSplit(range, limit)) return false;
+      return isBroken(node, index, word);
+    })
     .map(([word]) => `split: ${word}`);
 }
 
@@ -198,6 +230,7 @@ function smallTargets(): string[] {
 function layoutFaults(): string[] {
   const { scrollWidth, clientWidth } = document.documentElement;
   const nodes = textNodes();
+  const limit = hyphenates() ? Infinity : clientWidth / 2;
   const all = nodes.flatMap(linesOf).filter((line) => line.right - line.left > 1);
   const shown = all.map((line) => ({ ...line, ...shownPart(line) }));
   const lines = shown.filter((line) => line.right - line.left > 1 && line.bottom - line.top > 1);
@@ -207,7 +240,7 @@ function layoutFaults(): string[] {
     ...all
       .filter((line, index) => lines.includes(shown[index] ?? line) && isCut(line))
       .map(({ name }) => `cut: ${name}`),
-    ...nodes.flatMap(splitWords),
+    ...nodes.flatMap((node) => brokenWords(node, limit)),
     ...overlaps(lines),
     ...barFaults(lines),
     ...smallTargets(),
@@ -225,8 +258,10 @@ const FUNCTIONS = [
   meet,
   linesOf,
   textNodes,
+  hyphenates,
   isSplit,
-  splitWords,
+  isBroken,
+  brokenWords,
   clippingBlocks,
   shownPart,
   isCut,

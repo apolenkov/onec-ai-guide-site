@@ -497,10 +497,33 @@ body .lesson-content details + h4 {
   /* A word wider than the screen breaks. Tables scroll sideways, so their words stay whole. */
   body {
     overflow-wrap: anywhere;
+    hyphenate-limit-chars: 12 4 4;
+    hyphens: auto;
+  }
+
+  :is(h1, h2, h3) {
+    hyphenate-limit-chars: 9 4 4;
+  }
+
+  /* The rest of a long word on the next line may need one more hyphen. */
+  h1 {
+    hyphenate-limit-chars: 7 3 3;
+  }
+
+  table,
+  pre,
+  code {
+    hyphens: manual;
   }
 
   table {
     overflow-wrap: break-word;
+  }
+
+  /* The label and the name of the page run as one text, so a long word gets the whole line. */
+  .course-footer a {
+    display: inline-block;
+    align-content: center;
   }
 
   :where(a, summary) {
@@ -624,6 +647,13 @@ body .lesson-content details + h4 {
 
   .course-back[aria-current="page"] {
     padding: 6px 8px;
+  }
+}
+
+@media (max-width: 340px) {
+  body,
+  :is(h1, h2, h3) {
+    hyphenate-limit-chars: 7 3 3;
   }
 }
 

@@ -124,23 +124,28 @@
 }
 
 .order-figure-result {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px 14px;
   border-color: var(--course-green);
   background: var(--course-green-soft);
 }
 
 .order-figure-result strong {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   color: var(--course-green);
   font-size: 0.71rem;
   font-weight: 750;
   letter-spacing: 0.02em;
 }
 
+/* Two columns while the longest word fits into its half. */
 .order-figure-result span {
   position: relative;
+  min-width: min-content;
+  flex: 1 1 8em;
+  hyphenate-limit-chars: 7 3 3;
+  overflow-wrap: break-word;
   padding-left: 17px;
   color: var(--course-green);
   font-size: 0.83rem;
@@ -168,8 +173,11 @@
 
 @media (max-width: 360px) {
   .order-figure-result {
-    grid-template-columns: minmax(0, 1fr);
     gap: 7px;
+  }
+
+  .order-figure-result span {
+    flex-basis: 100%;
   }
 
   .order-figure-link {
