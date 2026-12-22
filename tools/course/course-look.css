@@ -1,55 +1,11 @@
-/* Values taken from AI PDLC guides: docs/pages/sdlc-development/site-nav-frame.css, guides/guide.css and guides/course-home.css. */
+/* The look of the 1C learning course. The guide has its own in courses/ai-sdlc/site/styles/course-look.css. */
+@import url("course-variables.css");
+
 :root {
   color-scheme: light;
-  --course-paper-0: #f4f1e8;
-  --course-paper-1: #fffdf8;
-  --course-paper-2: #eef3ef;
-  --course-ink-strong: #1f2d2a;
-  --course-ink-muted: #626862;
-  --course-ink-caption: #5b6b63;
-  --course-line: #d6d0c4;
-  --course-line-strong: #aeb7b1;
-  --course-green: #216650;
-  --course-green-soft: #e3f0ea;
-  --course-green-deep: #1a5443;
-  --course-blue: #3f6f88;
-  --course-blue-soft: #e8f0f5;
-  --course-amber-soft: #fff0d1;
-  --course-amber: #a86716;
-  --course-amber-text: #8f5610;
-  --course-amber-ink: #965b0d;
-  --course-risk: #9b4a3d;
-  --course-graphite: #17231f;
-  --course-poster-route: #172b26;
-  --course-poster-mint: #b1eccb;
-  --course-poster-gold: #ffd98a;
-  --course-poster-paper: #f3f7f2;
-  --course-white: #fff;
-  --course-space-1: 4px;
-  --course-space-2: 8px;
-  --course-space-3: 12px;
-  --course-space-4: 16px;
-  --course-space-6: 24px;
-  --course-space-8: 32px;
-  --course-radius-xs: 4px;
-  --course-radius-sm: 8px;
-  --course-radius-md: 12px;
-  --course-radius-lg: 16px;
-  --course-radius-xl: 28px;
-  --course-shadow-frame: 0 10px 32px rgb(31 45 42 / 8%);
-  --course-shadow-card: 0 10px 24px rgb(31 45 42 / 8%);
-  --course-font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --course-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --course-shell-max: 1408px;
   --course-gutter: 16px;
   --course-nav-reserve: 112px;
-  --course-page-bg: var(--course-paper-0);
-  --course-surface: var(--course-paper-1);
-  --course-surface-subtle: var(--course-paper-2);
-  --course-ink: var(--course-ink-strong);
-  --course-muted: var(--course-ink-muted);
-  --course-accent: var(--course-green);
-  --course-accent-soft: var(--course-green-soft);
   --course-focus: var(--course-blue);
   --course-h1-size: clamp(2.5rem, 4vw, 4rem);
   --course-h2-size: clamp(1.55rem, 3vw, 2rem);
@@ -90,7 +46,6 @@ body {
 h1,
 h2,
 h3,
-h4,
 p,
 figure,
 dl,
@@ -132,14 +87,9 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-:where(a, button, summary, [tabindex], input, select, textarea):focus-visible {
+:where(a, button, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--course-focus);
   outline-offset: 3px;
-}
-
-img,
-svg {
-  max-width: 100%;
 }
 
 code {
@@ -177,13 +127,11 @@ pre code {
 }
 
 .code-scroll-hint + pre,
-.code-scroll-hint + .table-wrap,
 .code-scroll-hint + .terminal {
   margin-top: 6px;
 }
 
-/* Self-check blocks in chapter articles and lessons share one look: gaps between questions, a 44px hit area, a visible focus ring and a gap before the next heading. */
-body .main-article details,
+/* Self-check blocks of the lessons: gaps between questions, a 44px hit area, a visible focus ring and a gap before the next heading. */
 body .lesson-content details {
   margin-block: var(--course-space-3);
   padding: 0 var(--course-space-3);
@@ -192,12 +140,10 @@ body .lesson-content details {
   background: var(--course-paper-2);
 }
 
-body .main-article details + details,
 body .lesson-content details + details {
   margin-block-start: var(--course-space-4);
 }
 
-body .main-article details > summary,
 body .lesson-content details > summary {
   display: flex;
   min-height: var(--course-control-height);
@@ -208,7 +154,6 @@ body .lesson-content details > summary {
 }
 
 /* The flex row hides the native marker, so the course draws its own. */
-body .main-article details > summary::before,
 body .lesson-content details > summary::before {
   flex: none;
   margin-inline-end: var(--course-space-2);
@@ -216,67 +161,22 @@ body .lesson-content details > summary::before {
   content: "▸";
 }
 
-body .main-article details[open] > summary::before,
 body .lesson-content details[open] > summary::before {
   content: "▾";
 }
 
-body .main-article details > summary:focus-visible,
 body .lesson-content details > summary:focus-visible {
   outline: 3px solid var(--course-focus);
   outline-offset: 2px;
 }
 
-body .main-article details > :not(summary),
 body .lesson-content details > :not(summary) {
   margin-block: 0 0.8em;
 }
 
-body .main-article details + h2,
-body .main-article details + h3,
-body .main-article details + h4,
 body .lesson-content details + h2,
-body .lesson-content details + h3,
-body .lesson-content details + h4 {
+body .lesson-content details + h3 {
   margin-block-start: var(--course-space-8);
-}
-
-.skip-link {
-  position: absolute;
-  z-index: 1100;
-  top: 12px;
-  left: 12px;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-  border-radius: var(--course-radius-sm);
-  background: var(--course-green);
-  color: var(--course-white);
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.skip-link:focus-visible {
-  width: auto;
-  height: auto;
-  padding: 8px 12px;
-  margin: 0;
-  overflow: visible;
-  clip-path: none;
-  white-space: normal;
-  outline: 3px solid var(--course-focus);
-  outline-offset: 2px;
-}
-
-.course-shell {
-  width: min(var(--course-shell-max), calc(100% - (2 * var(--course-gutter))));
-  margin-inline: auto;
-  padding-block: var(--course-nav-reserve) 64px;
 }
 
 .course-topbar {
@@ -371,10 +271,6 @@ body .lesson-content details + h4 {
   white-space: nowrap;
 }
 
-.course-back[data-return-link] {
-  margin-left: auto;
-}
-
 .course-hero {
   margin-bottom: var(--course-space-4);
   padding: var(--course-space-4) var(--course-space-8) var(--course-space-8);
@@ -392,24 +288,6 @@ body .lesson-content details + h4 {
   border: var(--course-card-border);
   border-radius: var(--course-card-radius);
   background: color-mix(in srgb, var(--course-surface) 96%, transparent);
-}
-
-.course-lead {
-  max-width: 70ch;
-  margin-block-start: 17px;
-  color: var(--course-muted);
-  font-size: var(--course-lead-size);
-  line-height: 1.5;
-}
-
-.course-eyebrow {
-  margin: 0 0 10px;
-  color: var(--course-accent);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  line-height: 1.5;
-  text-transform: uppercase;
 }
 
 .course-button,
@@ -569,25 +447,25 @@ body .lesson-content details + h4 {
   }
 }
 
-/* The two course maps follow the AI PDLC landing page. Lesson pages keep their reading scale. */
-.course-hero:is(.overview-hero, .map-intro) {
+/* The course map follows the AI PDLC landing page. Lesson pages keep their reading scale. */
+.course-hero.map-intro {
   --course-h1-size: clamp(2.25rem, 3.9vw, 3.6rem);
   padding: var(--course-space-6);
 }
 
-.course-hero:is(.overview-hero, .map-intro) h1 {
+.course-hero.map-intro h1 {
   font-size: var(--course-h1-size);
 }
 
 @media (560px < width <= 1120px) {
-  .course-hero:is(.overview-hero, .map-intro) {
+  .course-hero.map-intro {
     --course-h1-size: clamp(1.5rem, 3.75vw, 2.5rem);
     padding: var(--course-space-4);
   }
 }
 
 @media (max-width: 560px) {
-  .course-hero:is(.overview-hero, .map-intro) {
+  .course-hero.map-intro {
     --course-h1-size: clamp(1.375rem, 6vw, 1.75rem);
     padding: var(--course-space-3);
   }

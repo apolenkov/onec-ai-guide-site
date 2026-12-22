@@ -16,6 +16,7 @@ const SITE_FILES = [
   "primer.html",
   "deck.css",
   "../../../tools/course/course-look.css",
+  "../../../tools/course/course-variables.css",
 ] as const;
 const SCRIPTS = [
   ["deck.browser.ts", "deck.js"],
