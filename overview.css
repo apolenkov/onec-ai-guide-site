@@ -3,7 +3,7 @@
   max-width: 1120px;
 }
 
-.overview-hero {
+.hero-copy {
   display: grid;
   gap: var(--course-space-3);
 }
