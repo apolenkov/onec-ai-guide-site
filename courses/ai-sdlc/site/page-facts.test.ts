@@ -59,10 +59,10 @@ test("a mark with an address outside the course stops the build", () => {
   assert.throws(() => fillFacts("<!-- facts:docs/none.html -->"), /docs\/none\.html/u);
 });
 
-test("every page ends with the date of the check, the license, its source and a way to report", async () => {
+test("every page ends with the date of the update, the license, its source and a way to report", async () => {
   for (const [output, html] of await allPages()) {
     const footer = partOf(html, FOOTER);
-    assert.match(textOf(footer), /^Проверено \d{2}\.\d{2}\.\d{4} /u, output);
+    assert.match(textOf(footer), /^Обновлено \d{2}\.\d{2}\.\d{4} /u, output);
     const [license, source, report] = linksIn(footer);
     assert.match(license?.href ?? "", /\/licenses\/by\/4\.0/u, output);
     assert.ok(source?.href.startsWith(`${REPOSITORY_URL}blob/main/`), output);
