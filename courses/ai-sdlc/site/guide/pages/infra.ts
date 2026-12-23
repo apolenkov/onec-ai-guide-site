@@ -4,8 +4,8 @@
 import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { options } from "../components/lists.ts";
-import { node, pilot, places, wire } from "../components/net.ts";
-import { button, note } from "../components/speech.ts";
+import { aiFork, node, pilot, places, sides, wire } from "../components/net.ts";
+import { note } from "../components/speech.ts";
 import { aiTools } from "../stages.ts";
 
 const HEADING = "Где работает разработчик 1С";
@@ -14,7 +14,7 @@ const toolLink = `<a href="sources.html#${aiTools.naparnik.id}">${aiTools.naparn
 
 const net = [
   '<h2 class="hidden-text">Схема контура</h2>',
-  '<p class="net-outside"><b>Снаружи</b></p><p class="zone"><b>Контур компании</b></p>',
+  sides,
   node({
     place: "n-pc",
     kind: "plain",
@@ -54,31 +54,7 @@ const net = [
     title: "Выпуск",
     text: "разрешает человек",
   }),
-  wire("a-ask wire-down", "вопрос с кодом", `<b class="net-from">${icon("code")}${DESK}</b>`),
-  node({
-    place: "n-ib",
-    kind: "person",
-    icon: "person",
-    title: "Какой ИИ?",
-    text: "решает безопасность",
-  }),
-  wire("a-own", "внутри"),
-  node({
-    place: "n-own",
-    kind: "ai",
-    icon: "ai",
-    title: '<a href="sources.html#gigachat-own">Своя модель</a>',
-    text: "GigaChat у себя, с EDT не проверяли",
-  }),
-  '<b class="net-or">или</b>',
-  wire("a-cloud wire-back", "наружу"),
-  node({
-    place: "n-cloud",
-    kind: "ai",
-    icon: "ai",
-    title: toolLink,
-    text: "серверы фирмы 1С",
-  }),
+  aiFork(DESK, "GigaChat у себя, с EDT не проверяли", toolLink),
 ].join("");
 
 const variants = options([
@@ -118,10 +94,10 @@ const checks = pilot("Проверить пилотом", [
 
 const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и запускает сборку. Стола 1С в\u00A0ней не нашли: ставьте его рядом</p></div>
 <div class="net">${net}</div>
+<p class="next next-pair"><a class="button" href="adp.html">ADP подробно: ресурсы и рабочий день${icon("right")}</a><a class="button button-quiet" href="sources.html#team-and-infra">Источники</a></p>
 <section class="part"><h2>Куда поставить рабочее место</h2>${variants}</section>
 ${checks}
-${note("По документации на 23.12.2026, сами не запускали")}
-${button("sources.html#team-and-infra", "Источники")}`;
+${note("По документации на 23.12.2026, сами не запускали")}`;
 
 export const infra: GuidePage = {
   output: "infra.html",

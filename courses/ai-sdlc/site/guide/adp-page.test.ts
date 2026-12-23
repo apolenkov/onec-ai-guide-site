@@ -1,0 +1,97 @@
+// Tests the page of Astra Dev Platform: the servers of the table add up, every cell names its source, and it stays
+// inside what the documents say.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { textOf } from "../built-pages.ts";
+import { at } from "../checked.ts";
+import { guidePages } from "./guide-pages.ts";
+
+const html = guidePages().find(({ output }) => output === "adp.html")?.html ?? "";
+const text = textOf(html).replaceAll("\u00A0", " ");
+
+/** The rows of the table: the name, then what each column says. */
+const rows = new Map(
+  [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/gu)].map(
+    ([, name = "", cells = ""]) => [
+      name,
+      [...cells.matchAll(/<p>([^<]*)<\/p>/gu)].map(([, cell = ""]) =>
+        cell.replaceAll("\u00A0", " "),
+      ),
+    ],
+  ),
+);
+
+/** Cores, memory and disk in GB. */
+type Size = readonly [number, number, number];
+
+function sizeOf(cell: string): Size {
+  const found = /(\d+) (?:ядер|ядра|CPU), (\d+) ГБ, (\d+) (ГБ|ТБ)/u.exec(cell);
+  assert.ok(found, cell);
+  const [, cores, memory, disk, unit] = found;
+  return [Number(cores), Number(memory), Number(disk) * (unit === "ТБ" ? 1000 : 1)];
+}
+
+const times = (count: number, [cores, memory, disk]: Size): Size => [
+  count * cores,
+  count * memory,
+  count * disk,
+];
+
+const sum = (sizes: readonly Size[]): Size =>
+  sizes.reduce(([a, b, c], [d, e, f]) => [a + d, b + e, c + f], [0, 0, 0]);
+
+const cellOf = (name: string, column: number): string => at(rows.get(name) ?? [], column);
+const countOf = (cell: string): number => Number(at(cell.split(" "), 0));
+
+test("the servers of a trial add up to 34 cores, 116 GB of memory and 825 GB of disk", () => {
+  const desk = cellOf("1. Удаленный стол", 0);
+  const run = cellOf("3. Сборка 1С", 0);
+  assert.deepEqual(
+    sum([
+      times(countOf(desk), sizeOf(desk)),
+      sizeOf(cellOf("2. Код", 0)),
+      times(countOf(run), sizeOf(run)),
+      sizeOf(cellOf("4. Сервер 1С", 0)),
+    ]),
+    [34, 116, 825],
+  );
+});
+
+test("the servers of a team add up to 232 cores besides the 36 of ADP and to 948 GB of memory", () => {
+  const desks = times(
+    countOf(cellOf("1. Удаленный стол", 1)),
+    sizeOf(cellOf("1. Удаленный стол", 0)),
+  );
+  const runs = times(countOf(cellOf("3. Сборка 1С", 1)), sizeOf(cellOf("3. Сборка 1С", 0)));
+  // 14 nodes of Termidesk: 12 of 2 cores and 4 GB by its document, 2 of 4 and 8 for the database and the queue.
+  assert.match(cellOf("1. Удаленный стол", 1), /14 узлов/u);
+  const entry = sum([times(12, [2, 4, 50]), times(2, [4, 8, 100])]);
+  const own = sum([desks, runs, sizeOf(cellOf("4. Сервер 1С", 1)), entry]);
+  const adpSize = sizeOf(cellOf("2. Код", 1));
+  assert.equal(own[0], 232);
+  assert.equal(adpSize[0], 36);
+  assert.equal(own[1] + adpSize[1], 948);
+  assert.equal(Math.round((own[2] + adpSize[2]) / 100) / 10, 6.8);
+});
+
+test("every cell of the table has the kind of its source", () => {
+  assert.equal(rows.size, 7);
+  const cells = [...html.matchAll(/<td[^>]*>[\s\S]*?<\/td>/gu)].map(([cell]) => cell);
+  assert.equal(cells.length, 14);
+  for (const cell of cells)
+    assert.match(cell, /<small class="from">(?:оценка|документация|цены [^<]+)<\/small>/u);
+});
+
+test("the page shows the day, the parts of ADP, three ways in and five steps of a pilot", () => {
+  assert.equal(html.split('<li class="node node-').length - 1, 8);
+  assert.equal(html.split('class="answer').length - 1, 6);
+  assert.equal(html.split('<li class="chosen">').length, 2);
+  assert.equal(html.split('<li class="todo">').length, 6);
+});
+
+test("the page says that nobody ran it and promises nothing the documents do not", () => {
+  assert.match(text, /Документы на 23\.12\.2026, ничего не запускали/u);
+  assert.doesNotMatch(text, /ADP поддерживает|GPU нужны|цена Астры|хватит на 20|7 675 300|ё/iu);
+});

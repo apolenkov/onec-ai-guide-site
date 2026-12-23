@@ -92,7 +92,14 @@ test("the skip link leads past the menu", async ({ page }) => {
   await expect(page).toHaveURL(FIRST_STAGE);
 });
 
-for (const file of ["index.html", "ai.html", stageOutput("code"), "team.html", "infra.html"]) {
+for (const file of [
+  "index.html",
+  "ai.html",
+  stageOutput("code"),
+  "team.html",
+  "infra.html",
+  "adp.html",
+]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
     const count = await page.locator("a[href]:visible, pre[tabindex], summary").count();
@@ -116,7 +123,12 @@ test("the menu leads a team to its page, then to the infrastructure and the sour
   await page.locator("main .button").click();
   await expect(page).toHaveURL(/\/infra\.html$/u);
   await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
-  await page.locator("main .button").click();
+  await page.locator("main .button").first().click();
+  await expect(page).toHaveURL(/\/adp\.html$/u);
+  await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
+  await page.locator("main .back").click();
+  await expect(page).toHaveURL(/\/infra\.html$/u);
+  await page.locator("main").getByRole("link", { name: "Источники" }).click();
   await expect(page).toHaveURL(/\/sources\.html#team-and-infra$/u);
 });
 

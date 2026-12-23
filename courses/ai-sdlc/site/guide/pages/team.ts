@@ -1,6 +1,6 @@
 // The page of a team that writes in 1C already: find your way of work, add the AI, go through the first month.
 
-import { icon } from "../components/icons.ts";
+import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { timeline, type Way, ways } from "../components/ways.ts";
@@ -87,11 +87,44 @@ const month = timeline([
   },
 ]);
 
+type Line = readonly [sign: IconName, text: string];
+
+const readySkills: readonly (readonly [name: string, href: string, lines: readonly Line[]])[] = [
+  [
+    "cc-1c-skills",
+    "https://github.com/Nikolay-Shirokov/cc-1c-skills",
+    [
+      ["code", "Навыки для форм, метаданных, Конфигуратора"],
+      ["check", "Открытая лицензия MIT"],
+      ["check", "Без платных серверов"],
+    ],
+  ],
+  [
+    "ai_rules_1c",
+    "https://github.com/comol/ai_rules_1c",
+    [
+      ["ai", "Правила и роли, режим для DeepSeek, GLM, Qwen"],
+      ["warning", "Полные проверки на платных серверах: 7000\u00A0₽, компании 8500\u00A0₽"],
+      ["cross", "Файла лицензии нет"],
+      ["warning", "Плагин сам ставит правила в проект"],
+    ],
+  ],
+];
+
+const lineHtml = ([sign, text]: Line): string => `<li>${icon(sign)}<span>${text}</span></li>`;
+const skills = readySkills
+  .map(
+    ([name, href, lines]) =>
+      `<li><h3><a href="${href}">${name}</a></h3><ul>${lines.map(lineHtml).join("")}</ul></li>`,
+  )
+  .join("");
+
 const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead">Найдите свою строку</p></div>
 ${ways(rows)}
 <p class="onec-warning">${icon("warning")}<span>Облачный ИИ получает код, Напарник — и формы. <a href="https://code.1c.ai/user_agreement/">Соглашение</a> разрешает 1С обучать на них ИИ. Сначала согласие владельца кода</span></p>
 ${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/news/info.jsp?id=35186">доплаты нет до 01.02.2027</a>. Без EDT платный API, бета. <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html">Переход к EDT по частям</a>')}
 <section class="part"><h2>Как начать</h2>${month}</section>
+<section class="part"><h2>Готовые навыки 1С для ИИ-агента</h2><ul class="skills">${skills}</ul>${note("Сами не запускали. Начните с копии проекта")}</section>
 ${button("infra.html", "Удаленный стол, ADP")}`;
 
 export const team: GuidePage = {

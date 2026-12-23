@@ -82,8 +82,8 @@ test("a missing blank opens the page of the same blank, the table of the pilot o
 });
 
 test("the former chapter on ADP and the one on a team have their new pages", () => {
-  assert.equal(movedTo("docs/astra-platform.html"), "infra.html");
-  assert.equal(movedTo("docs/astra-platform-02.html"), "infra.html");
+  assert.equal(movedTo("docs/astra-platform.html"), "adp.html");
+  assert.equal(movedTo("docs/astra-platform-02.html"), "adp.html");
   assert.equal(movedTo("docs/team-patterns.html"), "team.html");
 });
 

@@ -13,3 +13,4 @@ viewports
 gigachat
 naparnik
 wbr
+Termidesk

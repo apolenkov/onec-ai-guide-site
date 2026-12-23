@@ -437,6 +437,11 @@
                   <details>
                     <summary>Ошибка?</summary>
                     <ul>
+                      <li>
+                        Папка уже есть: перейдите в <code>$HOME\onec-start</code>, удалите там
+                        <code>onec-ai-guide-site</code> и <code>order-address</code>, повторите
+                        команды.
+                      </li>
                       <li>Нечитаемые буквы: наберите <code>chcp 65001</code>, повторите тест.</li>
                     </ul>
                   </details>
@@ -923,7 +928,8 @@
                       tabindex="0"
                       role="group"
                       aria-label="Команды"
-                    ><code><span class="command">code test.os</span>
+                    ><code><span class="command">cd $HOME\onec-start\order-address</span>
+<span class="command">code test.os</span>
 <span class="command">code form-module.bsl</span></code></pre>
                   </div>
                   <div class="pair pair-equal">
@@ -976,7 +982,8 @@
                           tabindex="0"
                           role="group"
                           aria-label="Команды"
-                        ><code><span class="command">..\onescript\bin\oscript.exe test.os</span></code></pre>
+                        ><code><span class="command">cd $HOME\onec-start\order-address</span>
+<span class="command">..\onescript\bin\oscript.exe test.os</span></code></pre>
                       </div>
                     </div>
                     <span class="arrow" aria-hidden="true"
