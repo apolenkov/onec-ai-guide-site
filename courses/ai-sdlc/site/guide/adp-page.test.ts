@@ -98,15 +98,26 @@ test("the cards of the ways in stand under the heading of their part", () => {
 });
 
 test("an hour of the day is a time a machine reads and the night is a word", () => {
-  assert.match(html, /<time datetime="09:00">9:00<\/time>/u);
-  assert.equal(html.split("<time ").length - 1, 7);
+  const hours = [...html.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/gu)];
+  assert.deepEqual(
+    hours.map(([, machine, seen]) => [machine, seen]),
+    [
+      ["09:00", "9:00"],
+      ["09:15", "9:15"],
+      ["09:30", "9:30"],
+      ["14:00", "14:00"],
+      ["14:05", "14:05"],
+      ["15:00", "15:00"],
+      ["16:30", "16:30"],
+    ],
+  );
   assert.doesNotMatch(html, /<time>/u);
   assert.match(html, /<span>ночь<\/span>/u);
 });
 
 test("the merge and the two weeks of the pilot say what counts as success", () => {
   assert.match(text, /Двое правят форму через Git: слияние без потерь/u);
-  assert.match(text, /Две недели задач: дошли до тестовой базы/u);
+  assert.match(text, /Две недели: задачи дошли до тестовой базы/u);
 });
 
 test("the page says that nobody ran it and promises nothing the documents do not", () => {
