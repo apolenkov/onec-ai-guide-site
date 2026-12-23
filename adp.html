@@ -44,7 +44,12 @@
       </p>
       <div class="hero">
         <h1>Astra Dev Platform для 1С: что нужно и как это будет</h1>
-        <p class="lead">ADP дает код и сборку. Рабочее место и сервер 1С ставите рядом</p>
+        <p class="lead">
+          ADP хранит код и дает задание на сборку. Стол, машину сборки и сервер 1С ставите рядом
+        </p>
+        <p class="lead">
+          <b>Проба: 1 сервер. Команда, 20 человек: 4 сервера и 3 GPU.</b> Это наша оценка
+        </p>
       </div>
       <div class="net net-adp">
         <h2 class="hidden-text">Схема развертывания</h2>
@@ -127,7 +132,7 @@
           <h3>Выпуск</h3>
           <p>в рабочую базу, решает человек</p>
         </div>
-        <p class="net-key">Желтое ставите сами, белое дает ADP</p>
+        <p class="net-key">Желтое ставите сами, от ADP только номер 2</p>
         <span class="wire a-ask wire-down"
           ><b class="net-from"
             ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -250,22 +255,31 @@
               </td>
               <td data-label="Команда, 20 человек">
                 <p>ADP: 7,2 млн ₽ в год. Termidesk: 202 400 ₽ в год. 1С: 272 900 ₽ разово</p>
-                <small class="from">цены продавцов</small>
+                <small class="from"
+                  >цены продавцов и фирмы 1С, набор наш; Termidesk по старой редакции</small
+                >
               </td>
             </tr>
             <tr>
               <th scope="row">Люди</th>
               <td data-label="Проба, 1-2 человека">
-                <p>2 разработчика, 0,85 ставки помощи</p>
+                <p>2 разработчика. Помощь, ставки: DevOps 0,5, админ 1С 0,25, безопасность 0,1</p>
                 <small class="from">оценка</small>
               </td>
               <td data-label="Команда, 20 человек">
-                <p>20 разработчиков, 5,5 ставки поддержки</p>
+                <p>
+                  20 разработчиков. Поддержка, ставки: платформа 2, виртуализация 1, админ 1С 1,
+                  сборка 1, безопасность 0,5
+                </p>
                 <small class="from">оценка</small>
               </td>
             </tr>
           </tbody>
         </table>
+        <p class="footnote">
+          Ядра столов, сборки и серверов виртуальные: два на одно физическое. У ADP взят минимум,
+          число людей документ не называет
+        </p>
         <p class="footnote">
           Не посчитаны железо, Windows, гипервизор, ИТС.
           <a href="sources.html#infra-count">Как считали</a>
@@ -318,7 +332,7 @@
             <p>база обновляется сама</p>
           </li>
         </ol>
-        <p class="footnote">Пример дня, время примерное</p>
+        <p class="footnote">Пример дня, время примерное. Ночное обновление настраиваете сами</p>
       </section>
       <section class="part">
         <h2>Что из ADP нужно 1С</h2>
@@ -375,7 +389,7 @@
             </svg>
             <h3>OpenIDE</h3>
             <p>редактор</p>
-            <b class="answer">поддержку 1С не планируют</b>
+            <b class="answer">планов по 1С не объявили</b>
           </li>
         </ul>
       </section>
@@ -409,7 +423,7 @@
               <div class="mini-full"><small>Ноутбук</small><b>OpenIDE</b></div>
               <div class="mini-full"><small>Сервер</small><b>код</b></div>
             </div>
-            <p>OpenIDE работает на ноутбуке. EDT так не умеет: не нашли</p>
+            <p>OpenIDE работает на ноутбуке. Для EDT такого способа не нашли</p>
           </li>
         </ul>
       </section>
@@ -417,7 +431,7 @@
         <h2>Пилот по шагам</h2>
         <ul>
           <li class="todo">
-            <b class="pilot-num">1</b><span>Ответы Астры и своей безопасности</span>
+            <b class="pilot-num">1</b><span>Ответы Астры, показ ADP, своя безопасность</span>
           </li>
           <li class="todo"><b class="pilot-num">2</b><span>Полный день в EDT без помех</span></li>
           <li class="todo"><b class="pilot-num">3</b><span>Двое правят форму через Git</span></li>

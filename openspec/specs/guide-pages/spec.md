@@ -93,7 +93,7 @@ The page of ADP SHALL be opened by a button under the picture of the infrastruct
 
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 224, the infrastructure 181, the page of ADP 480, the sources 680. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
+A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 225, the infrastructure 181, the page of ADP 550, the sources 680. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 

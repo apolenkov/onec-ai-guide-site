@@ -113,7 +113,7 @@ export function firstStep(system: System): string {
       content:
         run(system, "example") +
         help(
-          "Папка уже есть: удалите <code>onec-start</code> и повторите шаг.",
+          `Папка уже есть: перейдите в <code>${system.os === "windows" ? String.raw`$HOME\onec-start` : "~/onec-start"}</code>, удалите там <code>onec-ai-guide-site</code> и <code>order-address</code>, повторите команды.`,
           EXAMPLE_ERROR[system.os],
         ),
     },

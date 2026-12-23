@@ -446,6 +446,19 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+.skills ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.skills ul li {
+  display: flex;
+  gap: 8px;
+}
+.skills .icon {
+  flex: none;
+  margin-top: 0.1em;
+}
 .tiles > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -819,7 +832,10 @@
 
 /* The narrowest phone: a name of a place is not cut inside a word */
 @media (width < 22.5rem) {
-  .net-adp .node h3 {
+  .net .node h3 {
     font-size: min(1.0625rem, 7vw);
+  }
+  .hours > .node {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
   }
 }

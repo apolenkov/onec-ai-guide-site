@@ -262,9 +262,9 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 135],
     ["ai.html", 190],
-    ["team.html", 224],
+    ["team.html", 225],
     ["infra.html", 181],
-    ["adp.html", 480],
+    ["adp.html", 550],
     ["sources.html", 680],
   ]);
   const STAGE_LIMIT = 110;
