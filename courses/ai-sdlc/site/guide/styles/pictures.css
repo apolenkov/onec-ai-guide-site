@@ -438,33 +438,6 @@
   padding: 6px 12px 10px;
 }
 
-/* A task for the AI, closed until a reader needs it. A link to it leaves its name on the screen. */
-.ai-task {
-  max-width: 860px;
-  margin-top: 22px;
-}
-
-.ai-task summary {
-  width: fit-content;
-  padding: 12px 16px;
-  border: 2px solid var(--ai);
-  border-radius: 10px;
-  background: var(--ai-soft);
-  color: var(--ai-ink);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.ai-task > div {
-  margin-top: 10px;
-  scroll-margin-top: 5rem;
-}
-
-.whole-name {
-  display: inline-block;
-  max-width: 100%;
-}
-
 .steps .footnote {
   margin-top: 8px;
 }

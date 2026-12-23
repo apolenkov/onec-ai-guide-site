@@ -111,16 +111,3 @@ test("a block of commands is copied without the sign before a command", async ({
   expect(text).toMatch(/^mkdir -p ~\/onec-start/u);
   expect(text).not.toContain("$ ");
 });
-
-test("the task for the AI opens under the scene and is copied whole", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto(stageOutput("tests"));
-  const copy = page.getByRole("button", { name: "Скопировать" });
-  await expect(copy).toBeHidden();
-  await page.getByText("Задание для ИИ", { exact: true }).click();
-  await copy.click();
-  await expect(page.getByRole("status")).toHaveText("Скопировано");
-  const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toMatch(/^Напиши черновик теста/u);
-  expect(text).toContain("ЗаказыПокупателейКлиентСервер");
-});

@@ -48,20 +48,6 @@ The page of a stage SHALL show the line of seven stages with the current one mar
 - **WHEN** the reader finishes the stage of support
 - **THEN** the new request is shown, and a link leads to the stage of requirements.
 
-### Requirement: A stage gives a task for the AI
-
-The stages of requirements, code, review and tests SHALL have one closed block under the scene with a task for the AI and a button that copies it. The task SHALL be about the order without an address, SHALL say what is given, what to return and what not to do, and SHALL have at most 80 words with its names. It SHALL use the names of `examples/order-address` and SHALL NOT ask for what the documentation of the tool does not offer: the AI writes a test and does not run it, a specification is a TXT file, an MD file or a picture. A task nobody has run SHALL say so.
-
-#### Scenario: A reader takes the task
-
-- **WHEN** the reader opens the block and presses the copy button
-- **THEN** the clipboard has the whole task without the names around it.
-
-#### Scenario: A reader only looks at the scene
-
-- **WHEN** the reader does not open the block
-- **THEN** the page shows its name in one line, and its words do not count in the limit of the stage.
-
 ### Requirement: Pictures carry the meaning
 
 A stage SHALL have at most 110 words, the home page 170, the sources 350 and the installation 450 without commands. No phrase of four words SHALL stand on two pages. A drawn window of 1C SHALL be called a drawing once on its page.
