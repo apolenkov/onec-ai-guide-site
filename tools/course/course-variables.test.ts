@@ -9,12 +9,7 @@ import agreed from "./shared-variables.json" with { type: "json" };
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const COPY = "tools/course/course-variables.css";
-const STYLE_FOLDERS = [
-  "tools/course",
-  "courses/ai-sdlc/site/styles",
-  "courses/ai-sdlc/slides/training",
-  "courses/onec-learning/slides",
-];
+const STYLE_FOLDERS = ["tools/course", "courses/onec-learning/slides"];
 
 /** The variables a stylesheet defines, with one space between the words of a value. */
 function definedIn(file: string): [name: string, value: string][] {

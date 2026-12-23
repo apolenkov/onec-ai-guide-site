@@ -1,9 +1,83 @@
-// Controls that only work with a script, so a script adds or shows them: the copy button of a ready prompt and
-// the buttons that open or close a whole group of blocks.
+// The copy buttons: they only work with a script, so a script adds them to commands, code and texts to paste.
+// The installation also remembers the chosen system, moves between systems with the arrows and opens the step
+// of the address.
 (() => {
-  /** The build marks where words may be divided; a copied prompt must not carry these marks. */
-  const LINE_MARKS = /[\u00ad\u2060]/g;
-  const SPACES = /\s+/g;
+  const SYSTEM = "os";
+  const ARROWS = "os-arrows";
+  const CURRENT = "aria-current";
+
+  /** A store may be closed to a page, such as in a private window: the page then only forgets. */
+  function read(store: () => Storage, key: string): string | null {
+    try {
+      return store().getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function keep(store: () => Storage, key: string, value: string): void {
+    try {
+      store().setItem(key, value);
+    } catch {
+      // The choice holds for this page only.
+    }
+  }
+
+  /** A closed step opens when the address names a place inside it. */
+  function openPlace(): void {
+    const place = document.getElementById(location.hash.slice(1));
+    const block = place?.closest("details");
+    if (!place || !block || block.open) return;
+    block.open = true;
+    place.scrollIntoView();
+  }
+
+  /** A link to the place already in the address changes nothing, so it opens the step by itself. A link to another
+   * page may end the same way: that one is left to the browser. */
+  function openAgain({ target }: Event): void {
+    const link = target instanceof Element ? target.closest("a") : null;
+    if (link?.pathname === location.pathname && link.hash === location.hash && link.hash !== "")
+      openPlace();
+  }
+
+  /** The map marks the step that is open; none while every step is closed. */
+  function markOpen(): void {
+    const open = document.querySelector("details.part[open] > div")?.id;
+    for (const link of document.querySelectorAll(".stages a")) {
+      if (link.getAttribute("href") === `#${open ?? ""}`) link.setAttribute(CURRENT, "step");
+      else link.removeAttribute(CURRENT);
+    }
+  }
+
+  /** The Mac stands at the address without a system: only there a remembered system leads away. */
+  function setUpSystem(switcher: HTMLElement): void {
+    const links = [...switcher.querySelectorAll("a")];
+    const here = links.findIndex((link) => link.hasAttribute(CURRENT));
+    const own = links[here]?.getAttribute("data-os") ?? "";
+    const named = new URLSearchParams(location.search).get(SYSTEM);
+    const asked = named ?? (own === "mac" ? read(() => localStorage, SYSTEM) : own);
+    const wanted = links.find((link) => link.getAttribute("data-os") === asked);
+    if (wanted && asked !== own) {
+      keep(() => localStorage, SYSTEM, asked ?? own);
+      location.replace(wanted.href + location.hash);
+      return;
+    }
+    if (named !== null || own !== "mac") keep(() => localStorage, SYSTEM, own);
+    if (read(() => sessionStorage, ARROWS) === "on") {
+      keep(() => sessionStorage, ARROWS, "");
+      links[here]?.focus();
+    }
+    switcher.addEventListener("keydown", (event) => {
+      const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (way === undefined) return;
+      event.preventDefault();
+      keep(() => sessionStorage, ARROWS, "on");
+      links[(here + way + links.length) % links.length]?.click();
+    });
+    addEventListener("hashchange", openPlace);
+    document.addEventListener("click", openAgain);
+    openPlace();
+  }
 
   async function copy(text: string): Promise<string> {
     try {
@@ -14,36 +88,42 @@
     }
   }
 
-  function addCopyButton(prompt: HTMLElement): void {
-    const source = prompt.querySelector("blockquote");
-    if (!source) return;
+  /** Commands are copied without the sign before them, of a change only the new line; code and a text to paste are
+   * copied whole. */
+  function textIn(block: HTMLElement): string {
+    for (const kind of [".command", "ins"]) {
+      const found = [...block.querySelectorAll(kind)];
+      if (found.length > 0) return found.map(({ textContent }) => textContent).join("\n");
+    }
+    const code = [...block.querySelectorAll("code")];
+    return code.map(({ textContent }) => textContent).join("\n");
+  }
+
+  function addCopyButton(block: HTMLElement): void {
     const button = document.createElement("button");
     button.setAttribute("type", "button");
     button.textContent = "Скопировать";
+    // A screen reader lists the buttons together, so each one names its step and its block.
+    const title = block.querySelector("p");
+    const name = [block.closest("li")?.querySelector("h3")?.textContent, title?.textContent].filter(
+      Boolean,
+    );
+    if (name.length > 0) button.setAttribute("aria-label", `Скопировать: ${name.join(", ")}`);
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     button.addEventListener("click", () => {
-      const text = source.textContent.replace(LINE_MARKS, "").replace(SPACES, " ").trim();
       status.replaceChildren("");
-      void copy(text).then((message) => {
+      void copy(textIn(block).trim()).then((message) => {
         status.replaceChildren(message);
       });
     });
-    prompt.append(button, status);
+    (title ?? block).append(button);
+    block.append(status);
   }
 
-  function showExpandButtons(group: HTMLElement): void {
-    const { expandAll = "" } = group.dataset;
-    group.addEventListener("click", (event) => {
-      if (!(event.target instanceof HTMLButtonElement)) return;
-      const { expand } = event.target.dataset;
-      document.querySelectorAll(expandAll).forEach((block) => {
-        block.toggleAttribute("open", expand === "open");
-      });
-    });
-    group.toggleAttribute("hidden", false);
-  }
-
-  document.querySelectorAll<HTMLElement>(".prompt").forEach(addCopyButton);
-  document.querySelectorAll<HTMLElement>("[data-expand-all]").forEach(showExpandButtons);
+  document.querySelectorAll<HTMLElement>("[data-copy]").forEach(addCopyButton);
+  document.querySelectorAll<HTMLElement>("details.part").forEach((part) => {
+    part.addEventListener("toggle", markOpen);
+  });
+  document.querySelectorAll<HTMLElement>(".os-switch").forEach(setUpSystem);
 })();

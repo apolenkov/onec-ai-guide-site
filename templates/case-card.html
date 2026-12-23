@@ -1,168 +1,53 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Карточка кейса · ИИ в разработке 1С</title>
+    <title>Страница переехала · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Бланк: пять вопросов к чужому опыту"
+      content="Теперь об этом страница «Источники»."
     />
-    <meta property="og:title" content="Карточка кейса" />
-    <link
-      rel="canonical"
-      href="https://apolenkov.github.io/onec-ai-guide-site/templates/case-card.html"
-    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/sources.html" />
     <link rel="icon" href="../icon.svg" />
-    <link rel="stylesheet" href="../course-look.css" />
-    <link rel="stylesheet" href="../site.css" />
-    <link rel="stylesheet" href="../course-menu.css" />
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/guide.css" />
+    <link rel="stylesheet" href="../styles/process.css" />
+    <link rel="stylesheet" href="../styles/pictures.css" />
   </head>
-  <body class="chapter">
-    <a class="skip-link" href="#main">К содержанию</a>
-    <nav class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back" href="../index.html#chapter-templates-case-card" data-course-map
-        >← Оглавление</a
-      >
-      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
-      <span class="course-step">Шаблон</span>
-    </nav>
-    <aside class="course-panel" aria-label="Курс">
-      <details>
-        <summary>Меню и содер­жа­ние</summary>
-        <nav class="course-menu" aria-label="Меню курса">
-          <p><a href="../index.html#library-map">Курс</a></p>
-          <p><a href="../index.html#library-workflow">Как сделать</a></p>
-          <p><a href="../index.html#library-reference">Справочник</a></p>
-          <ul>
-            <li><a href="task.html">Карточка задачи</a></li>
-            <li><a href="stage-map.html">Карта семи этапов</a></li>
-            <li><a href="stage-map-example.html">Карта семи этапов: запол­нен­ный образец</a></li>
-            <li><a href="choice-sheet.html">Лист выбора</a></li>
-            <li><a href="choice-sheet-example.html">Лист выбора: запол­нен­ный образец</a></li>
-            <li><a href="training-plan.html">План первого прохода</a></li>
-            <li>
-              <a href="training-plan-example.html">План первого прохода: запол­нен­ный образец</a>
-            </li>
-            <li><a href="case-card.html" aria-current="page">Карточка кейса</a></li>
-            <li><a href="case-card-example.html">Карточка кейса: запол­нен­ный образец</a></li>
-            <li><a href="../docs/tools.html">Каталог инс­тру­мен­тов</a></li>
-            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
-          </ul>
-          <p><a href="../index.html#library-experience">Почему так</a></p>
-        </nav>
-        <nav class="page-toc" aria-label="Содержание страницы">
-          <a href="#проверка-перед-сдачей">Проверка перед сдачей</a>
-        </nav>
-      </details>
-    </aside>
-    <main class="reader course-shell main-article" id="main">
-      <header class="chapter-hero course-hero">
-        <p class="chapter-context">Справочник</p>
-        <h1 id="карточка-кейса">Карточка кейса</h1>
-      </header>
-
-      <p class="chapter-start">
-        <a data-exercise-back href="../docs/evidence.html#задание-карточка-кейса"
-          >← К заданию в главе «Кейсы и бенчмарки»</a
-        >
-      </p>
-      <p class="template-download">
-        <a class="course-button" href="case-card.md" download>Скачать шаблон в .md</a>
-      </p>
-
-      <blockquote>
-        <p>
-          Заполните на один настоящий кейс из
-          <a href="https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html"
-            >главы о кейсах</a
-          >
-          или на свой случай. Время: 30–45 минут. Удалите подсказки после заполнения.
-        </p>
-      </blockquote>
-      <ul>
-        <li>Кейс и источник (ссылка, дата):</li>
-        <li>Кто заполняет и дата:</li>
-        <li>Чем кейс похож на нашу работу и чем отличается:</li>
-      </ul>
-      <div class="table-wrap" role="region" aria-labelledby="карточка-кейса" tabindex="0">
-        <table aria-label="Карточка кейса">
-          <thead>
-            <tr>
-              <th>Вопрос</th>
-              <th>Ответ на кейсе</th>
-              <th>Ссылка или пометка «не проверено»</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Что измерили</td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>С чем сравнили</td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Кто оценивал</td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Чего не проверяли</td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Годится ли нам и почему</td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
-      <ul>
-        <li>
-          У кейса есть название, ссылка на источник и дата публикации; каждое число сверено с
-          источником, непро­ве­рен­ное помечено словами «не проверено».
-        </li>
-        <li>
-          На все пять вопросов дан ответ по фактам кейса, без догадок и без переноса чужого эффекта
-          на свою команду.
-        </li>
-        <li>
-          Вывод «годится ли нам» объяснен одной-двумя фразами и опирается на свои задачи, версии 1С
-          и раз­ре­шен­ные данные.
-        </li>
-      </ul>
-
-      <nav class="course-footer" aria-label="Навигация по шаблону">
-        <a rel="prev" href="../docs/evidence.html#задание-карточка-кейса" data-exercise-back
-          ><span>Назад · задание в главе</span> Кейсы и бенчмарки</a
-        ><a href="case-card-example.html"
-          ><span>Далее · образец</span> Карточка кейса: запол­нен­ный образец →</a
-        >
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../index.html">Стандарт</a></li>
+          <li><a href="../ai.html">Процесс с ИИ</a></li>
+          <li><a href="../team.html">Команде</a></li>
+          <li><a href="../infra.html">Инфраструктура</a></li>
+          <li><a href="../sources.html">Источники</a></li>
+          <li><a href="../start.html">Новичку</a></li>
+        </ul>
       </nav>
-      <footer class="page-facts">
-        <span>Ссылки проверены 22.12.2026</span>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-          >Лицензия CC BY 4.0</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/templates/case-card.md"
-          >Исходник</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=templates/case-card.html"
-          >Сообщить об ошибке</a
-        >
-      </footer>
+    </header>
+    <main id="main">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="../sources.html#speed" data-moved
+          ><span id="карточка-кейса"></span><span id="проверка-перед-сдачей"></span>Источники<svg
+            class="icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+
+      <script src="../moved-page.js" defer></script>
     </main>
-    <script src="../code-scroll.js" defer></script>
-    <script src="../chapter-return.js" defer></script>
   </body>
 </html>

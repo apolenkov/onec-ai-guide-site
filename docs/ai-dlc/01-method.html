@@ -1,410 +1,56 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AI-DLC по первоисточникам · ИИ в разработке 1С</title>
+    <title>Страница переехала · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Понятия метода, состав пакета, данные и критика"
+      content="Теперь об этом страница «Процесс с ИИ»."
     />
-    <meta property="og:title" content="AI-DLC по первоисточникам" />
-    <link
-      rel="canonical"
-      href="https://apolenkov.github.io/onec-ai-guide-site/docs/ai-dlc/01-method.html"
-    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/ai.html" />
     <link rel="icon" href="../../icon.svg" />
-    <link rel="stylesheet" href="../../course-look.css" />
-    <link rel="stylesheet" href="../../site.css" />
-    <link rel="stylesheet" href="../../course-menu.css" />
+    <link rel="stylesheet" href="../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../styles/guide.css" />
+    <link rel="stylesheet" href="../../styles/process.css" />
+    <link rel="stylesheet" href="../../styles/pictures.css" />
   </head>
-  <body class="chapter">
-    <a class="skip-link" href="#main">К содержанию</a>
-    <nav class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back" href="../../index.html#chapter-docs-ai-dlc-01-method" data-course-map
-        >← Оглавление</a
-      >
-      <a class="course-name" href="../../index.html">ИИ в разработке 1С</a>
-      <span class="course-step">AI-⁠DLC · 2 из 6</span>
-    </nav>
-    <aside class="course-panel" aria-label="Курс">
-      <details>
-        <summary>Меню и содер­жа­ние</summary>
-        <nav class="course-menu" aria-label="Меню курса">
-          <p><a href="../../index.html#library-map">Курс</a></p>
-          <p><a href="../../index.html#library-workflow">Как сделать</a></p>
-          <p><a href="../../index.html#library-reference">Справочник</a></p>
-          <p><a href="../../index.html#library-experience">Почему так</a></p>
-          <p><a href="../../index.html#library-ai-dlc">AI-⁠DLC по желанию</a></p>
-          <ul>
-            <li><a href="../ai-dlc.html">AI-⁠DLC: итог и пять шагов</a></li>
-            <li><a href="01-method.html" aria-current="page">AI-⁠DLC по пер­воис­точ­ни­кам</a></li>
-            <li><a href="02-onec.html">AI-⁠DLC в команде 1С</a></li>
-            <li><a href="03-transition.html">AI-⁠DLC: этапы перехода</a></li>
-            <li><a href="04-background.html">AI-⁠DLC: фон и нерешенное</a></li>
-            <li><a href="05-sources.html">AI-⁠DLC: источники</a></li>
-          </ul>
-        </nav>
-        <nav class="page-toc" aria-label="Содержание главы">
-          <a href="#что-предложил-raja-sp">Что предложил Raja SP</a>
-          <a href="#что-в-последнем-выпуске">Что в последнем выпуске</a>
-          <a href="#установка-пакета-и-поддерживаемые-агенты"
-            >Установка пакета и под­дер­жи­вае­мые агенты</a
-          >
-          <a href="#данные-о-применении-и-критика">Данные о применении и критика</a>
-        </nav>
-      </details>
-    </aside>
-    <main class="reader course-shell main-article" id="main">
-      <header class="chapter-hero course-hero">
-        <p class="chapter-context">Объяснение</p>
-        <h1 id="3-ai-dlc-по-первоисточникам-a1">AI-⁠DLC по пер­воис­точ­ни­кам</h1>
-      </header>
-
-      <h2 id="что-предложил-raja-sp">Что пре­дло­жил Raja SP</h2>
-      <p>
-        В статье Builder Center от 23 июля и в статье AWS DevOps Blog от 31 июля 2025 года один
-        автор описал <strong>Inception, Construction, Operations</strong>. В Inception команда
-        переводит бизнес-цель в требования и части работы. В Construction проек­ти­рует, реализует и
-        проверяет каждую часть. В Operations использует тот же контекст при подготовке и
-        сопро­вож­де­нии выпуска. Обе публикации выражают позицию автора метода.
-        <a
-          href="https://builder.aws.com/content/30HonEOE2KzaYCYlyDRdbE25yxz/ai-driven-development-life-cycle-reimagining-software-engineering"
-          >Пер­во­на­чаль­ная публикация</a
-        >,
-        <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
-          >Статья AWS</a
-        >.
-      </p>
-      <ul>
-        <li>
-          <strong>Intent</strong> — бизнес- или тех­ни­чес­кая цель. Для учебного примера 1С возьмем
-          цель «при повторном проведении документа резерв остается прежним».
-        </li>
-        <li>
-          <strong>Unit of Work</strong> — связная часть цели с про­ве­ряе­мым резуль­та­том. Здесь в
-          нее войдут правило движения регистра, код проведения и тест на повторное проведение. Один
-          объект метаданных сам по себе еще не определяет границу работы.
-        </li>
-        <li>
-          <strong>Bolt</strong> — короткая итерация, в которую команда берет такую часть работы
-          целиком или частично. Завершение в этом примере означает, что тес­ти­ров­щик вос­произ­вел
-          нужное движение на стенде. Дли­тель­ность команда определяет по задаче.
-          <a href="https://prod.d13rzhkk8cj2z0.amplifyapp.com/aidlc.pdf"
-            >Опре­де­ле­ния Intent, Unit и Bolt в документе автора</a
-          >.
-        </li>
-      </ul>
-      <p>
-        <strong>Mob Elaboration</strong> — общая рабочая встреча. Перед командой одна цель. Агент
-        предлагает требования, истории и разбиение на части. Владелец продукта разрешает вопросы о
-        результате, аналитик проверяет смысл, инженеры находят пропуски. Решение группы попадает в
-        материалы проекта.
-      </p>
-      <p>
-        <strong>Mob Construction</strong> — совместная работа над реа­ли­за­цией. Агент предлагает
-        модель, конс­трук­цию, код и тесты. Архитектор или раз­ра­бот­чик разбирает варианты с
-        коллегами, команда проверяет результат и решает, что принять.
-        <a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/"
-          >Два ритуала в описании AWS</a
-        >, <a href="https://prod.d13rzhkk8cj2z0.amplifyapp.com/aidlc.pdf">Роли и ход работы</a>.
-      </p>
-      <h2 id="что-в-последнем-выпуске">Что в пос­лед­нем выпуске</h2>
-      <p>
-        <strong>Пять фаз и 33 стадии — верно для каталога</strong> стабильной версии
-        <strong>v2.12.0</strong> от 09.12.2026. В описании архи­тек­туры сказано: «33 stage files
-        across 5 phase directories». Каждый иден­ти­фи­ка­тор стадии учтен один раз. Я отдельно
-        пересчитал иден­ти­фи­ка­торы в таблицах фаз. На 17.12.2026 последняя пред­ва­ри­тель­ная
-        сборка — <strong>v2.12.1-preview.20261216.1</strong> от 17.12.2026 (дата в имени тега —
-        16.12); в ее описании архи­тек­туры тот же счет. Дальше в отчете исполь­зуется стабильная
-        версия. <a href="https://github.com/awslabs/aidlc-workflows/releases/tag/v2.12.0">Релиз</a>,
-        <a href="https://github.com/awslabs/aidlc-workflows/releases/tag/v2.12.1-preview.20261216.1"
-          >Пред­ва­ри­тель­ная сборка</a
-        >,
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/01-architecture.md"
-          >Архи­тек­тура стабильной версии</a
-        >,
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.1-preview.20261216.1/docs/reference/01-architecture.md"
-          >Архи­тек­тура пред­ва­ри­тель­ной сборки</a
-        >.
-      </p>
-      <div class="table-wrap" role="region" aria-labelledby="что-в-последнем-выпуске" tabindex="0">
-        <table aria-label="Что в последнем выпуске">
-          <thead>
-            <tr>
-              <th>Фаза в v2.12.0</th>
-              <th>Стадии в справочнике</th>
-              <th>Что получает команда</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Initialization</td>
-              <td>
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/initialization.md"
-                  >0.1-0.3, всего 3</a
-                >
-              </td>
-              <td>Рабочее пространство, сведения о проекте и начальное состояние.</td>
-            </tr>
-            <tr>
-              <td>Ideation</td>
-              <td>
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/ideation.md"
-                  >1.1-1.7, всего 7</a
-                >
-              </td>
-              <td>
-                Цель и границы продукта. По ситуации — исследование, оценка ограничений, состав
-                команды и эскиз.
-              </td>
-            </tr>
-            <tr>
-              <td>Inception</td>
-              <td>
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/inception.md"
-                  >2.1-2.9, всего 9</a
-                >
-              </td>
-              <td>
-                Требования, части работы и план. Для существующего решения — разбор кода. При
-                необходимости — истории, модель предметной области и контракты.
-              </td>
-            </tr>
-            <tr>
-              <td>Construction</td>
-              <td>
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/construction.md"
-                  >3.1-3.7, всего 7</a
-                >
-              </td>
-              <td>
-                Проектные решения и код по частям работы, затем общая сборка и проверка. При
-                необходимости — настройка непрерывной интеграции (CI).
-              </td>
-            </tr>
-            <tr>
-              <td>Operation</td>
-              <td>
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/operation.md"
-                  >4.1-4.7, всего 7</a
-                >
-              </td>
-              <td>
-                Подготовка среды и выпуска, наблюдение за работой, действия при сбое, проверка
-                производительности, обратная связь.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        <strong>Как выбрать стадии.</strong> Стартовые стадии Initialization выпол­няются в каждом
-        профиле авто­ма­ти­чески. Остальное зависит от профиля, типа задачи и состояния проекта.
-      </p>
-      <p>
-        В таблице AWS у Classic указано «15 / 30», у Express — «7 / 30». Зна­ме­на­тель исключает
-        общую ини­циа­ли­за­цию. Это размер заданного маршрута до учета условных стадий.
-      </p>
-      <p>
-        Classic пропускает Ideation и закан­чи­вает на Build and Test. Express подходит для уже
-        понятной задачи и пропускает, в частности, выделение частей работы и пла­ни­ро­ва­ние
-        поставки. Feature охватывает весь каталог после ини­циа­ли­за­ции, но, например, создание
-        среды нужно лишь при соот­ветст­вую­щем условии.
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/workflow-profiles.md"
-          >Профили и правило подсчета</a
-        >,
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/operation.md"
-          >Условия выполнения Operation</a
-        >.
-      </p>
-      <p>
-        <strong>Кто дает согласие.</strong> Обычная точка выбора — <code>Approve</code> или
-        <code>Request Changes</code>. При возврате команда уточняет требования или план, агент
-        вносит изменения и вновь показывает результат.
-      </p>
-      <p>
-        В Classic человек принимает каждую выпол­нен­ную стадию Inception. При Construction по
-        частям человек утверждает план кода каждой части и выбирает порядок про­ме­жу­точ­ных
-        проверок. Одно одобрение может покрывать несколько проектных стадий. Зафик­си­ро­ван­ное
-        согласие на план разработки не дает агенту полномочий на про­дук­тив­ную базу 1С. Последнее
-        — пре­дла­гае­мое правило выпуска команды.
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stage-protocol.md"
-          >Протокол стадии</a
-        >,
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/workflow-profiles.md"
-          >Точки одобрения в Classic</a
-        >.
-      </p>
-      <p>
-        <strong>Что остается после встречи.</strong> Для каждой цели пакет ведет запись в
-        <code>aidlc/spaces/…/intents/…</code>. Там лежат <code>aidlc-state.md</code>, журнал решений
-        в <code>audit/</code> и материалы стадий. Требования, план и результаты проверок нужны
-        следующему испол­ни­телю. <code>stage-graph.json</code> описывает каталог, а
-        <code>runtime-graph.json</code> показывает путь конкретной задачи. Для 1С к записи стоит
-        приложить версию кон­фи­гу­ра­ции, состав расширений и иден­ти­фи­ка­тор испытанной сборки.
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/01-architecture.md"
-          >Артефакты на диске</a
-        >,
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/13-runtime-graph.md"
-          >Граф запуска</a
-        >, <a href="https://infostart.ru/1c/articles/2825274/">Почему важна связь с поставкой</a>.
-      </p>
-      <h2 id="установка-пакета-и-поддерживаемые-агенты">
-        Уста­новка пакета и под­дер­жи­вае­мые агенты
-      </h2>
-      <p>
-        AWS Labs рас­прос­тра­няет правила и испол­няе­мый пакет по лицензии
-        <strong>MIT No Attribution (MIT-0)</strong>. В поставке есть настройки Claude Code
-        (<code>claude</code>), Codex CLI (<code>codex</code>), Cursor (<code>cursor</code>), GitHub
-        Copilot (<code>copilot</code>), opencode (<code>opencode</code>), Kiro IDE и Kiro CLI на
-        движке v3 (<code>kiro</code>), прежнего Kiro CLI (<code>kiro-v2</code>). EDT и 1С:Напар­ник
-        в перечне отсутст­вуют. Условия передачи проектных данных определяет также поставщик
-        выбранной модели.
-        <a href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/LICENSE"
-          >Текст лицензии</a
-        >,
-        <a href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/README.md"
-          >Сов­мес­ти­мые агенты и команды</a
-        >, <a href="https://code.1c.ai/user_agreement/">Пример условий сервиса 1С</a>.
-      </p>
-      <p>
-        Для пробы в проекте команда выбирает сов­мес­ти­мый агент, берет установщик нужного релиза
-        (<code>install.sh</code> для Unix или <code>install.ps1</code> для Windows) и
-        уста­на­вли­вает команду <code>aidlc</code>. Затем нас­траи­вает проект, например
-        <code>aidlc config --harness codex</code>, и запускает <code>aidlc doctor</code>. Для правил
-        Codex CLI нужен рабочий каталог Git, иначе агент не увидит обра­бот­чики событий проекта.
-        Cursor вне Git тоже может их пропустить. Для команды с хранилищем 1С подойдет отдельный
-        Git-каталог с раз­ре­шен­ной выгрузкой.
-      </p>
-      <p>
-        В чате Codex вход — <code>$aidlc</code>, в Claude Code — <code>/aidlc</code>. Проверка
-        готовности у AWS закан­чи­вается реальным вопросом агента и принятым ответом человека. Для
-        изо­ли­ро­ван­ной сети пре­дус­мо­трена установка из заранее дос­та­влен­ного комплекта.
-        Маршрут запросов выбранной модели проверяют отдельно.
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/01-getting-started.md"
-          >Инструкция AWS Labs</a
-        >,
-        <a href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/README.md"
-          >Установка без сети</a
-        >,
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/facilitator-guide.md"
-          >Проверка перед рабочей встречей</a
-        >.
-      </p>
-      <h2 id="данные-о-применении-и-критика">Данные о при­ме­не­нии и критика</h2>
-      <div
-        class="table-wrap"
-        role="region"
-        aria-labelledby="данные-о-применении-и-критика"
-        tabindex="0"
-      >
-        <table aria-label="Данные о применении и критика">
-          <thead>
-            <tr>
-              <th>Кто сообщает</th>
-              <th>Что наблюдали</th>
-              <th>Как читать результат</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Dynata и AWS, октябрь 2026</td>
-              <td>
-                На выбранной функциональности сервисной платформы команда работала с Kiro. Цитата:
-                «Approximately 70 percent reduction in development phase time». База сравнения:
-                «about four sprints were completed in roughly 1 sprint of developer time».
-              </td>
-              <td>
-                Компания сравнивала время этапа разработки с собственной оценкой по обычному
-                планированию. Число сопоставимых реализаций и контрольная группа не приведены. Это
-                не замер срока до промышленного выпуска.
-                <a
-                  href="https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/"
-                  >Отчет участников</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>Canly, практикум в апреле 2026</td>
-              <td>
-                «There were 33 participants in total across 7 teams». Здесь измерены люди и команды,
-                участвовавшие в практикуме. Участники отмечали трудность выбора критериев одобрения
-                и переноса практики на существующий продукт.
-              </td>
-              <td>
-                Масштаб обучения известен. По этим данным нельзя рассчитать экономию разработки.
-                <a href="https://note.com/canly/n/n85ba9c85de57?hl=en">Ретроспектива Canly</a>.
-              </td>
-            </tr>
-            <tr>
-              <td>mybest, сентябрь 2026</td>
-              <td>
-                Если человек за клавиатурой слабо знает предметную область, обсуждение
-                останавливается. Если коллеги обсуждают решение отдельно, агент продолжает со старым
-                контекстом.
-              </td>
-              <td>
-                Организационная цена метода. Ведущему стоит сразу записывать решение и возвращать
-                его группе на проверку.
-                <a href="https://note.com/mybest_product/n/n5113e47ef2da?hl=en">Опыт команды</a>.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        В Builder Center автор метода обещал «5X to 20X increase in velocity». У этого диапазона в
-        статье нет выборки, периода наблюдения и опре­де­ле­ния единицы скорости. Для бюджета отдела
-        1С его исполь­зо­вать нельзя. В про­ве­рен­ных материалах нет кон­тро­ли­руе­мой оценки
-        эффекта самого AI-⁠DLC отдельно от Kiro, подготовки участников и выбора задач.
-        <a
-          href="https://builder.aws.com/content/30HonEOE2KzaYCYlyDRdbE25yxz/ai-driven-development-life-cycle-reimagining-software-engineering"
-          >Заявление автора</a
-        >,
-        <a
-          href="https://aws.amazon.com/blogs/architecture/how-dynata-scaled-ai-across-the-development-lifecycle-with-ai-dlc-and-kiro-ide/"
-          >Как проводился практикум Dynata</a
-        >.
-      </p>
-
-      <nav class="course-footer" aria-label="Навигация по главе">
-        <a rel="prev" href="../ai-dlc.html"
-          ><span>Назад · AI-⁠DLC по желанию</span> AI-⁠DLC: итог и пять шагов</a
-        ><a href="02-onec.html"><span>Далее · AI-⁠DLC по желанию</span> AI-⁠DLC в команде 1С →</a>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../../index.html">Стандарт</a></li>
+          <li><a href="../../ai.html">Процесс с ИИ</a></li>
+          <li><a href="../../team.html">Команде</a></li>
+          <li><a href="../../infra.html">Инфраструктура</a></li>
+          <li><a href="../../sources.html">Источники</a></li>
+          <li><a href="../../start.html">Новичку</a></li>
+        </ul>
       </nav>
-      <footer class="page-facts">
-        <span>Ссылки проверены 22.12.2026</span>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-          >Лицензия CC BY 4.0</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/ai-dlc/01-method.md"
-          >Исходник</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=docs/ai-dlc/01-method.html"
-          >Сообщить об ошибке</a
-        >
-      </footer>
+    </header>
+    <main id="main">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="../../ai.html" data-moved
+          ><span id="3-ai-dlc-по-первоисточникам-a1"></span><span id="что-предложил-raja-sp"></span
+          ><span id="что-в-последнем-выпуске"></span
+          ><span id="установка-пакета-и-поддерживаемые-агенты"></span
+          ><span id="данные-о-применении-и-критика"></span>Процесс с ИИ<svg
+            class="icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+
+      <script src="../../moved-page.js" defer></script>
     </main>
-    <script src="../../code-scroll.js" defer></script>
-    <script src="../../chapter-return.js" defer></script>
   </body>
 </html>

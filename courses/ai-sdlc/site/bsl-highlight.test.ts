@@ -10,9 +10,19 @@ test("keywords, strings and comments get their classes, the rest is escaped text
   const html = highlightBsl('&НаКлиенте\nЕсли А < "если ""то""" Тогда // и <b>\nКонецЕсли;');
   assert.equal(
     html,
-    '&amp;НаКлиенте\n<span class="k">Если</span> А &lt; <span class="s">&quot;если &quot;&quot;то&quot;&quot;&quot;</span> ' +
-      '<span class="k">Тогда</span> <span class="c">// и &lt;b&gt;</span>\n<span class="k">КонецЕсли</span>;',
+    '&amp;НаКлиенте\n<span class="k">Если</span> <wbr>А &lt; <span class="s">&quot;если &quot;&quot;то&quot;&quot;&quot;</span> ' +
+      '<span class="k">Тогда</span> <wbr><span class="c">// и &lt;b&gt;</span>\n<span class="k">КонецЕсли</span>;',
   );
+});
+
+test("a long line may end after a sign or a keyword, never inside a name or a string", () => {
+  assert.equal(highlightBsl("А = Б.В(Г, Д());").replaceAll("<wbr>", "|"), "А = |Б.|В(|Г, |Д());");
+  const shown = highlightBsl("Если Не А(Б) Тогда Возврат В; КонецЕсли;");
+  assert.equal(
+    shown.replaceAll("<wbr>", "|").replace(/<[^>]+>/gu, ""),
+    "Если |Не |А(|Б) |Тогда |Возврат |В; |КонецЕсли;",
+  );
+  assert.equal(highlightBsl('"ул. Б, 1"'), '<span class="s">&quot;ул. Б, 1&quot;</span>');
 });
 
 const HEX = 16;
@@ -28,26 +38,20 @@ function luminance(color: string): number {
 }
 
 test("every color of the code has a contrast of at least 4.5 to 1 with its background", async () => {
-  const styles = path.join(import.meta.dirname, "styles", "course-look.css");
-  const variables = path.join(import.meta.dirname, "../../../tools/course/course-variables.css");
-  const [look, shared] = await Promise.all(
-    [styles, variables].map((file) => fs.readFile(file, "utf8")),
-  );
-  assert.ok(look && shared);
+  const styles = path.join(import.meta.dirname, "guide", "styles", "tokens.css");
   const values = new Map(
-    [...`${shared}\n${look}`.matchAll(/(--course-[\w-]+):\s*([^;]+);/gu)].map(
-      ([, name = "", value = ""]) => [name, value.trim()],
+    [...(await fs.readFile(styles, "utf8")).matchAll(/(--code[\w-]*):\s*(#[\da-f]{6});/gu)].map(
+      ([, name = "", value = ""]) => [name, value],
     ),
   );
-  const resolve = (value: string): string => {
-    const name = /^var\((--[\w-]+)\)$/u.exec(value)?.[1];
-    return name === undefined ? value : resolve(values.get(name) ?? "");
+  const colorOf = (name: string): number => {
+    const value = values.get(name);
+    assert.ok(value, name);
+    return luminance(value);
   };
-  const background = luminance(resolve("var(--course-surface-subtle)"));
-  for (const kind of ["k", "s", "c"]) {
-    const rule = new RegExp(`\\.bsl \\.${kind} \\{\\s*color: (var\\([\\w-]+\\));`, "u");
-    const color = luminance(resolve(rule.exec(look)?.[1] ?? ""));
-    const ratio = (background + 0.05) / (color + 0.05);
-    assert.ok(ratio >= 4.5, `${kind}: ${ratio.toFixed(2)}`);
-  }
+  for (const background of ["--code", "--code-added", "--code-removed"])
+    for (const color of ["--code-word", "--code-text", "--code-comment"]) {
+      const ratio = (colorOf(background) + 0.05) / (colorOf(color) + 0.05);
+      assert.ok(ratio >= 4.5, `${color} on ${background}: ${ratio.toFixed(2)}`);
+    }
 });

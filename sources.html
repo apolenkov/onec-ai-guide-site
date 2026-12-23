@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru" data-look="light" data-section="ai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Источники · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Откуда каждая цифра и правило, какой ИИ доступен в России и когда это проверено."
+    />
+    <meta property="og:title" content="Источники" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/sources.html" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="index.html">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="team.html">Команде</a></li>
+          <li><a href="infra.html">Инфраструктура</a></li>
+          <li><a href="sources.html" aria-current="page">Источники</a></li>
+          <li><a href="start.html">Новичку</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <h1>Источники</h1>
+      <p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы.</p>
+      <table class="tools" aria-label="Инструменты ИИ">
+        <thead>
+          <tr>
+            <th scope="col">Инструмент</th>
+            <th scope="col">Из России</th>
+            <th scope="col">Цена</th>
+            <th scope="col">Куда уходят данные</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="naparnik">
+            <th scope="row">1С:Напарник<small>помощник фирмы 1С в EDT, как Copilot</small></th>
+            <td data-label="Из России">
+              <p>Да, с аккаунтом 1С:ИТС (подписка на поддержку)</p>
+              <p class="source-links">
+                <a href="https://1c.ru/news/info.jsp?id=35186">Письмо №35186, 25.11.2026</a>
+              </p>
+            </td>
+            <td data-label="Цена">
+              <p>
+                Без доплаты до 01.02.2027, дальше не объявлено. API от 2 000 ₽ в месяц за
+                пользователя, бета
+              </p>
+              <p class="source-links">
+                <a href="https://1c.ru/news/info.jsp?id=35186">Письмо №35186, 25.11.2026</a>
+              </p>
+            </td>
+            <td data-label="Куда уходят данные">
+              <p>
+                На серверы 1С в России. Сайт обещает не учить модели на вашем коде без согласия, а
+                соглашение дает фирме право учить на нем модели
+              </p>
+              <p class="source-links">
+                <a href="https://v8.1c.ru/its/services/1s-naparnik/">Серверы</a>
+                <a href="https://code.1c.ai/">Обещание</a>
+                <a href="https://code.1c.ai/user_agreement/">Соглашение</a>
+              </p>
+            </td>
+          </tr>
+          <tr id="gigachat">
+            <th scope="row">GigaChat<small>модель Сбера</small></th>
+            <td data-label="Из России">
+              <p>Да, через облако cloud.ru. Чат Сбера только для некоммерческих целей</p>
+              <p class="source-links">
+                <a href="https://developers.sber.ru/docs/ru/policies/gigachat/agreement"
+                  >Соглашение чата</a
+                >
+              </p>
+            </td>
+            <td data-label="Цена">
+              <p>
+                По расходу или подписка от 2 400 ₽ в месяц (входит ли GigaChat, не проверяли).
+                GigaChat-4-708B бесплатно, пробная версия
+              </p>
+              <p class="source-links">
+                <a href="https://cloud.ru/docs/foundation-models/ug/topics/pricing">Цены</a>
+                <a
+                  href="https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models"
+                  >Модели</a
+                >
+              </p>
+            </td>
+            <td data-label="Куда уходят данные">
+              <p>В cloud.ru. GigaChat там внутренняя модель, запросы не хранят</p>
+              <p class="source-links">
+                <a
+                  href="https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models"
+                  >Модели</a
+                >
+                <a
+                  href="https://cloud.ru/documents/contracts/terms-of-service/evolution/foundation-models/description-foundation-models"
+                  >Условия</a
+                >
+              </p>
+            </td>
+          </tr>
+          <tr id="claude">
+            <th scope="row">Claude Code<small>помощник Anthropic в терминале</small></th>
+            <td data-label="Из России">
+              <p>Нет в списке стран</p>
+              <p class="source-links">
+                <a href="https://www.anthropic.com/legal/supported-regions">Список Anthropic</a>
+              </p>
+            </td>
+            <td data-label="Цена">
+              <p>Pro: 20 $ в месяц, 17 $ при оплате за год</p>
+              <p class="source-links"><a href="https://claude.com/pricing">Тарифы</a></p>
+            </td>
+            <td data-label="Куда уходят данные"><p>В Anthropic. Условия не проверяли</p></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footnote">
+        Claude Code в России недоступен: на этапах 1С:Напарник и GigaChat. Установка для тех, у кого
+        он есть.
+      </p>
+      <section class="source" id="speed">
+        <h2>23 ч с ИИ, 156 ч вручную</h2>
+        <p>
+          23 ч замер, 156 ч оценка одной компании, ассистент не назван. 12 задач, с кодом, по нашему
+          подсчету, две. Без постановки и проверки. Замера всех инструментов вместе и по этапам не
+          нашли.
+        </p>
+        <p class="source-links">
+          <a
+            href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
+            >Таблица и методика, 13.10.2026</a
+          >
+        </p>
+      </section>
+      <section class="source" id="magnit">
+        <h2>Опрос о Напарнике</h2>
+        <p>
+          Оценка участников: экономия в среднем 2 ч на разработчика за неделю. «0»: 13 из 44, наш
+          подсчет, слайд 16. Замеры скорости команд нестабильны, слайд 15.
+        </p>
+        <p class="source-links">
+          <a
+            href="https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4"
+            >Слайды доклада, Магнит, 2025</a
+          >
+        </p>
+      </section>
+      <section class="source" id="quality">
+        <h2>Что умеет ИИ</h2>
+        <p>
+          ТЗ Напарник читает только из TXT, MD или картинки. Сообщения коммитов фирма 1С обещает,
+          описание версии нет. Раскладку обращений по темам показывает пример Сбера.
+        </p>
+        <p class="source-links">
+          <a href="https://code.1c.ai/support/">Руководство, п. 14</a>
+          <a href="https://code.1c.ai/">Возможности</a>
+          <a href="https://developers.sber.ru/docs/ru/gigachat/prompts-hub/nlp/classification"
+            >Пример Сбера</a
+          >
+        </p>
+      </section>
+      <section class="source" id="std709">
+        <h2>Есть ли стандарт в 1С</h2>
+        <p>На код есть стандарты фирмы. Порядок работы: только рекомендация.</p>
+        <p class="source-links">
+          <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
+            >Разветвленная разработка, #std709</a
+          >
+          <a href="https://its.1c.ru/db/v8std">Стандарты кода, v8std</a>
+          <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html">Хранилище и Git</a>
+        </p>
+      </section>
+      <section class="source" id="backup">
+        <h2>Копия перед обновлением</h2>
+        <p>
+          Копировать базу велит руководство. Документы после копии при возврате пропадут: наш вывод.
+        </p>
+        <p class="source-links">
+          <a
+            href="https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/"
+            >Руководство администратора, 6.9</a
+          >
+          <a
+            href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/confsupport/i8102294.htm"
+            >Файлы поставки и обновления</a
+          >
+        </p>
+      </section>
+      <section class="source" id="checks">
+        <h2>Проверки без ИИ</h2>
+        <p>
+          Бесплатные проекты сообщества. Фирма 1С не обещает, что Напарник пишет тесты: это опыт
+          сторонних разработчиков.
+        </p>
+        <p class="source-links">
+          <a href="https://github.com/1c-syntax/bsl-language-server/releases"
+            >BSL Language Server</a
+          >
+          <a href="https://github.com/bia-technologies/yaxunit/releases">YAxUnit</a>
+          <a href="https://github.com/Pr-Mex/vanessa-automation/releases">Vanessa Automation</a>
+          <a href="https://github.com/AntonChausov/WorkmateMethodologies">Опыт с Напарником</a>
+          <a href="https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md"
+            >BSL LS: анализатор</a
+          >
+        </p>
+      </section>
+      <section class="source" id="team-and-infra">
+        <h2>Инфраструктура и команда</h2>
+        <div id="adp">
+          <h3>ADP, платформа Астры</h3>
+          <p>
+            Портал, GitFlic, задания ИИ-агентам. Обещана среда для кода по кнопке, но 1С не названа
+            ни в ней, ни в шаблонах.
+          </p>
+          <p class="source-links">
+            <a href="https://astra.ru/software-services/pk/astra-dev-platform/"
+              >Страница продукта</a
+            >
+            <a
+              href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
+              >Состав, 25.11.2026</a
+            >
+          </p>
+        </div>
+        <div id="gitflic">
+          <h3>GitFlic</h3>
+          <p>Раннер ставится и на машину с Windows.</p>
+          <p class="source-links">
+            <a href="https://docs.gitflic.ru/latest/setup/runner/agent_types/">Типы агентов</a>
+          </p>
+        </div>
+        <div id="termidesk">
+          <h3>Termidesk</h3>
+          <p>Удаленный рабочий стол, приложение или физический компьютер.</p>
+          <p class="source-links">
+            <a href="https://astra.ru/software-services/application-software-astra-group/termidesk/"
+              >Termidesk VDI</a
+            >
+          </p>
+        </div>
+        <div id="gigacode">
+          <h3>GigaCode</h3>
+          <p>Есть для VS Code и JetBrains, EDT среди сред не названа.</p>
+          <p class="source-links">
+            <a href="https://gitverse.ru/features/gigacode/install/">Установка</a>
+          </p>
+        </div>
+        <div id="gigachat-own">
+          <h3>GigaChat у себя</h3>
+          <p>ГигаЧат Бизнес ставят и на серверы заказчика: данные остаются в контуре.</p>
+          <p class="source-links">
+            <a href="https://gigaenterprise.ai/">Варианты поставки, ПАК</a>
+          </p>
+        </div>
+        <div id="qwen">
+          <h3>Qwen в МТС</h3>
+          <p>
+            Ревью веток задачей GitLab CI, модель внутри контура. Код попадает в Git через gitsync.
+            Замечания слияние пока не останавливают.
+          </p>
+          <p class="source-links">
+            <a href="https://habr.com/ru/companies/ru_mts/articles/1115944/"
+              >Статья МТС, 07.12.2026</a
+            >
+          </p>
+        </div>
+        <div id="gitsync">
+          <h3>gitsync</h3>
+          <p>
+            Переносит хранилище в Git. Выпуску 3.9.2 нужен OneScript 2.2.1, новичок ставит 2.2.0.
+          </p>
+          <p class="source-links">
+            <a href="https://github.com/oscript-library/gitsync/releases/tag/v3.9.2"
+              >Выпуск 3.9.2</a
+            >
+            <a
+              href="https://github.com/oscript-library/gitsync/blob/v3.9.2/src/core/%D0%9C%D0%BE%D0%B4%D1%83%D0%BB%D0%B8/%D0%9F%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B.os"
+              >Требование в коде</a
+            >
+            <a href="https://oscript.io/api/archive/latest">OneScript 2.2.1</a>
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

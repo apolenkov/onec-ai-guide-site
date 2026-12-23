@@ -4,38 +4,24 @@
 //   node scripts/build-site.ts --check    fails when a root page differs from the build, or when a root page
 //                                         is neither built nor listed as kept by hand in build-config.ts
 // Both fail on a file or a text that may not be published (courses/ai-sdlc/site/publication-guard.ts).
-// The pages are built into a temporary folder and formatted with Prettier like every other file, except the
-// files that .prettierignore keeps as they are built.
+// The pages are built into a temporary folder and formatted with Prettier like every other file.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { format, getFileInfo, resolveConfig } from "prettier";
+import { format, resolveConfig } from "prettier";
 
-import {
-  keptFiles,
-  keptFolders,
-  publishedExtensions,
-} from "../courses/ai-sdlc/site/build-config.ts";
+import { keptFiles, publishedExtensions } from "../courses/ai-sdlc/site/build-config.ts";
 import { pageProblems } from "../courses/ai-sdlc/site/publication-guard.ts";
 import { listFiles, ROOT } from "./lib/site.ts";
-import { withSoftHyphens } from "./lib/soft-hyphens.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
-const PRETTIER_IGNORE = path.join(ROOT, ".prettierignore");
-const FORMATTED = new Set([".html", ".css", ".js", ".md", ".json"]);
-// In the root itself these kinds are repository files, not parts of the site.
-const REPOSITORY_EXTENSIONS = new Set([".csv", ".md"]);
-const SITE_FOLDERS = ["docs", "templates", "training"];
-
-function isRootOnly(file: string): boolean {
-  return keptFiles.includes(file) || keptFolders.some((folder) => file.startsWith(folder));
-}
+const FORMATTED = new Set([".html", ".css", ".js"]);
+const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training"];
 
 function isSiteFile(file: string): boolean {
-  const topLevel = !file.includes("/") && !REPOSITORY_EXTENSIONS.has(path.extname(file));
-  return topLevel || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
+  return !file.includes("/") || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
 }
 
 /** The built pages as Prettier would leave them; a map from the path in the root to the text. */
@@ -43,15 +29,14 @@ async function formatted(folder: string, files: readonly string[]): Promise<Map<
   const result = new Map<string, Buffer>();
   for (const file of files) {
     const target = path.join(ROOT, file);
-    const source = await readFile(path.join(folder, file));
-    const bytes =
-      path.extname(file) === ".html"
-        ? Buffer.from(withSoftHyphens(source.toString("utf8")))
-        : source;
-    const info = await getFileInfo(target, { ignorePath: PRETTIER_IGNORE });
-    const keep = info.ignored || !FORMATTED.has(path.extname(file));
+    const bytes = await readFile(path.join(folder, file));
     const options = { ...(await resolveConfig(target)), filepath: target };
-    result.set(file, keep ? bytes : Buffer.from(await format(bytes.toString("utf8"), options)));
+    result.set(
+      file,
+      FORMATTED.has(path.extname(file))
+        ? Buffer.from(await format(bytes.toString("utf8"), options))
+        : bytes,
+    );
   }
   return result;
 }
@@ -84,7 +69,7 @@ async function differences(built: Map<string, Buffer>): Promise<string[]> {
 async function orphans(built: Map<string, Buffer>): Promise<string[]> {
   const present = await listFiles(publishedExtensions);
   return present
-    .filter((file) => isSiteFile(file) && !built.has(file) && !isRootOnly(file))
+    .filter((file) => isSiteFile(file) && !built.has(file) && !keptFiles.includes(file))
     .map((file) => `${file}: not built from the course sources and not listed as kept by hand`);
 }
 

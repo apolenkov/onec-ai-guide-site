@@ -1,226 +1,362 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#f4f1e8" />
-<title>ИИ в разработке 1С</title>
-<meta name="description" property="og:description" content="Как применять ИИ в разработке 1С: процесс, инструменты и организация команды.">
-<meta property="og:title" content="ИИ в разработке 1С">
-<link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/">
-<link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="course-look.css" />
-<link rel="stylesheet" href="overview.css" />
-<link rel="stylesheet" href="overview-figure.css" />
-<script src="code-scroll.js" defer></script>
-</head>
-<body class="overview-page">
-<a class="skip-link" href="#overview-title">К содержанию курса</a>
-<nav class="course-topbar" aria-label="Навигация курса">
-<a class="course-back" href="#library" aria-current="page">Оглавление</a>
-<a class="course-name" href="index.html">ИИ в разработке 1С</a>
-</nav>
-<div class="overview course-shell">
-<main>
-<div class="overview-start">
-<section class="overview-hero course-hero" aria-labelledby="overview-title">
-<div class="hero-copy" id="summary">
-<h1 id="overview-title">ИИ в раз­ра­ботке 1С</h1>
-<p class="hero-conclusion"><strong>Для кого.</strong> Для команды разработки 1С: от заявки до выпуска.</p>
-<p class="hero-limit"><strong>С чего начать.</strong> Начните с требований или выберите нужный этап ниже.</p>
-<p class="hero-result"><strong>Что получится.</strong> Вы разберете заказ без адреса и поймете, где ИИ
-помогает, а решение и проверку оставляют людям.</p>
-</div>
-</section>
-<section class="overview-map" id="map" aria-labelledby="map-title">
-<h2 id="map-title">От заявки до сопро­вож­де­ния</h2>
-<div class="process-groups">
-<section class="process-group" aria-labelledby="phase-task">
-<h3 id="phase-task">Понять задачу</h3>
-<ol>
-<li class="course-start"><a id="stage-requirements" href="journey.html"><span>01</span><b>Начать с требований →</b></a></li>
-<li><a id="stage-design" href="journey.html#design"><span>02</span><b>Проек­ти­ро­ва­ние</b></a></li>
-</ol>
-<p class="group-output"><span>На выходе</span>Заявка с критериями и планом работ</p>
-</section>
-<section class="process-group" aria-labelledby="phase-build">
-<h3 id="phase-build">Изменить и про­ве­рить</h3>
-<ol>
-<li><a id="stage-code" href="journey.html#code"><span>03</span><b>Код</b></a></li>
-<li><a id="stage-review" href="journey.html#review"><span>04</span><b>Ревью</b></a></li>
-<li><a id="stage-tests" href="journey.html#tests"><span>05</span><b>Тесты</b></a></li>
-</ol>
-<p class="group-output"><span>На выходе</span>Изменение с резуль­та­тами проверок</p>
-</section>
-<section class="process-group" aria-labelledby="overview-release">
-<h3 id="overview-release">Выпус­тить и отс­ле­дить</h3>
-<ol>
-<li><a id="stage-delivery" href="journey.html#delivery"><span>06</span><b>Выпуск</b></a></li>
-<li><a id="stage-support" href="journey.html#support"><span>07</span><b>Сопро­вож­де­ние</b></a></li>
-</ol>
-<p class="group-output"><span>На выходе</span>Версия и обращения после выпуска</p>
-</section>
-</div>
-</section>
-</div>
-<section class="overview-section" id="team" aria-labelledby="team-title">
-<h2 id="team-title">Маршруты по ролям</h2>
-<div class="routes"><div class="route"><h3>Раз­ра­бот­чик</h3><p>33 минуты чтения и упражнение</p>
-<ol><li><a href="journey.html">Семь этапов: от заявки до сопро­вож­де­ния</a><span>4 мин</span></li>
-<li><a href="practice.html">Практика: заказ без адреса</a><span>5 мин</span></li>
-<li><a href="docs/pilot.html">Доработка по шагам</a><span>9 мин</span></li>
-<li><a href="docs/decision.html#как-сравнить-инструменты">Как выбрать вариант работы с ИИ</a><span>3 мин, о данных и вариантах</span></li>
-<li><a href="docs/team-patterns.html">Задания для ИИ и глубина проверок</a><span>8 мин</span></li>
-<li><a href="docs/learning.html#упражнение-разработчика-и-qa">Первое занятие и упражнения по ролям</a><span>4 мин и упражнение</span></li></ol>
-<p><b>Что получится.</b> Изменение, тесты и протокол.</p></div>
-<div class="route"><h3>Аналитик</h3><p>35 минут чтения, задание на 30-45 минут и упражнение</p>
-<ol><li><a href="journey.html">Семь этапов: от заявки до сопро­вож­де­ния</a><span>4 мин</span></li>
-<li><a href="practice.html">Практика: заказ без адреса</a><span>5 мин</span></li>
-<li><a href="docs/pilot.html">Доработка по шагам</a><span>9 мин</span></li>
-<li><a href="docs/sdlc-research.html">Своя заявка по семи этапам</a><span>8 мин и задание</span></li>
-<li><a href="docs/team-patterns.html">Задания для ИИ и глубина проверок</a><span>5 мин</span></li>
-<li><a href="docs/learning.html">Первое занятие и упражнения по ролям</a><span>4 мин и упражнение</span></li></ol>
-<p><b>Что получится.</b> Карта семи этапов своей заявки, постановка и таблица сценариев.</p></div>
-<div class="route"><h3>Руко­во­ди­тель</h3><p>43 минуты чтения и два задания по 30-45 минут</p>
-<ol><li><a href="journey.html">Семь этапов: от заявки до сопро­вож­де­ния</a><span>4 мин</span></li>
-<li><a href="docs/pilot.html">Доработка по шагам</a><span>7 мин</span></li>
-<li><a href="docs/decision.html">Как выбрать вариант работы с ИИ</a><span>13 мин и задание</span></li>
-<li><a href="docs/operating-model.html">Кто за что отвечает</a><span>9 мин</span></li>
-<li><a href="docs/measurement.html">Как измерить результат</a><span>2 мин</span></li>
-<li><a href="docs/learning.html">Первое занятие и упражнения по ролям</a><span>8 мин и задание</span></li></ol>
-<p><b>Что получится.</b> Лист выбора, журнал измерений и план занятия.</p></div></div>
-</section>
-<section
-id="practice"
-class="overview-section overview-example"
-aria-labelledby="example-overview-title">
-<div>
-<h2 id="example-overview-title">Учебный пример заказа без адреса</h2>
-<p>Заказчик выбрал пре­ду­преж­де­ние без подт­верж­де­ния. Ниже показан ожидаемый результат;
-для внедрения команда проверяет его на тестовой базе.</p>
-<nav class="example-links" aria-label="Шаги учебного примера">
-<a id="practice-experience" href="practice.html#experience">Пример заказа</a>
-<a id="practice-choice" href="practice.html#choice">Выбор инс­тру­мента</a>
-<a id="practice-workflow" href="practice.html#workflow">Путь задачи</a>
-</nav>
-</div>
-<figure class="order-figure" aria-labelledby="order-figure-caption">
-<div class="order-figure-doc" role="group" aria-label="Заказ покупателя без адреса доставки">
-<span class="order-figure-doc-title">Заказ покупателя</span>
-<span class="order-figure-field"><span>Адрес доставки</span><strong>не указан</strong></span>
-</div>
-<p class="order-figure-link"><span class="order-figure-arrow" aria-hidden="true"></span>ИИ предлагает проверку</p>
-<div class="order-figure-check">
-<span class="order-figure-kind">Черновик условия</span>
-<strong>Если адрес не указан, показать пре­ду­преж­де­ние</strong>
-</div>
-<p class="order-figure-link"><span class="order-figure-arrow" aria-hidden="true"></span>Заказчик оценивает правило</p>
-<div class="order-figure-decision">
-<span>Решение заказчика</span><strong>пре­ду­пре­дить и продолжить</strong>
-</div>
-<p class="order-figure-link"><span class="order-figure-arrow" aria-hidden="true"></span>Тест проверит порядок действий</p>
-<div class="order-figure-result" role="group" aria-label="Ожидаемый результат на тестовой базе">
-<strong>Ожидаемый результат</strong>
-<span>Пре­ду­преж­де­ние появится</span>
-<span>Допол­ни­тель­ный ответ не потре­буется</span>
-<span>Заказ будет проведен</span>
-</div>
-<figcaption id="order-figure-caption">
-Один из трех случаев приемки: проведение из формы заказа без адреса и без подт­верж­де­ния.
-</figcaption>
-</figure>
-</section>
-<section
-class="overview-section course-library"
-id="library"
-aria-labelledby="library-title">
-<h2 id="library-title">Главы и файлы</h2>
-<div class="course-library-grid">
-<section id="library-map" aria-labelledby="library-map-title">
-<h3 id="library-map-title"><span id="library-choice"><span id="library-choice-title">Курс</span></span></h3>
-<ul><li><a id="chapter-journey" href="journey.html">Семь этапов: от заявки до сопро­вож­де­ния</a><span>Один заказ: что готовит ИИ, что решает человек</span></li>
-<li><a id="chapter-practice" href="practice.html">Практика: заказ без адреса</a><span>Меняете адрес и видите ожидаемый ответ 1С</span></li>
-<li><a id="chapter-docs-sdlc-research" href="docs/sdlc-research.html">Своя заявка по семи этапам</a><span>Кто решает на каждом этапе и какой документ остается</span></li>
-<li><a id="chapter-docs-decision" href="docs/decision.html">Как выбрать вариант работы с ИИ</a><span>Четыре вопроса, варианты А-Д и лист выбора</span></li>
-<li><a id="chapter-docs-learning" href="docs/learning.html">Первое занятие и упражнения по ролям</a><span>План занятия на три часа и упражнения ролей</span></li></ul>
-</section>
-<section id="library-workflow" aria-labelledby="library-workflow-title">
-<h3 id="library-workflow-title">Как сделать</h3>
-<ul><li><a id="chapter-docs-pilot" href="docs/pilot.html">Доработка по шагам</a><span>Восемь шагов, проверки T1-T5, выпуск и откат</span></li>
-<li><a id="chapter-docs-team-patterns" href="docs/team-patterns.html">Задания для ИИ и глубина проверок</a><span>Четыре задания помощнику и сколько нужно проверок</span></li>
-<li><a id="chapter-docs-operating-model" href="docs/operating-model.html">Кто за что отвечает</a><span>Роли, допуск к выпуску и восс­та­но­вле­ние базы</span></li>
-<li><a id="chapter-docs-measurement" href="docs/measurement.html">Как измерить результат</a><span>Что записывать по задаче, неделе и месяцу</span></li></ul>
-</section>
-<section id="library-reference" aria-labelledby="library-reference-title">
-<h3 id="library-reference-title">Спра­воч­ник</h3>
-<ul><li><a id="chapter-templates-task" href="templates/task.html">Карточка задачи</a><span>Бланк: запрос, проверки, выпуск, тру­до­за­траты</span></li>
-<li><a id="chapter-templates-stage-map" href="templates/stage-map.html">Карта семи этапов</a><span>Бланк: этап, помощь ИИ, решение, документ</span></li>
-<li><a id="chapter-templates-stage-map-example" href="templates/stage-map-example.html">Карта семи этапов: запол­нен­ный образец</a><span>Как заполнить карту для заказа без адреса</span></li>
-<li><a id="chapter-templates-choice-sheet" href="templates/choice-sheet.html">Лист выбора</a><span>Бланк: четыре вопроса и решение</span></li>
-<li><a id="chapter-templates-choice-sheet-example" href="templates/choice-sheet-example.html">Лист выбора: запол­нен­ный образец</a><span>Как учебная команда выбрала вариант</span></li>
-<li><a id="chapter-templates-training-plan" href="templates/training-plan.html">План первого прохода</a><span>Бланк занятия: время, роли, проверки, разбор</span></li>
-<li><a id="chapter-templates-training-plan-example" href="templates/training-plan-example.html">План первого прохода: запол­нен­ный образец</a><span>План занятия по заказу без адреса</span></li>
-<li><a id="chapter-templates-case-card" href="templates/case-card.html">Карточка кейса</a><span>Бланк: пять вопросов к чужому опыту</span></li>
-<li><a id="chapter-templates-case-card-example" href="templates/case-card-example.html">Карточка кейса: запол­нен­ный образец</a><span>Разбор кейса о 12 задачах внедрения</span></li>
-<li id="tools"><a id="chapter-docs-tools" href="docs/tools.html">Каталог инс­тру­мен­тов</a><span id="tools-title">Инструмент под задачу, как проверить ответ</span></li>
-<li><a id="chapter-docs-astra-platform" href="docs/astra-platform.html">Astra Developer Platform и 1С</a><span>Что дает платформа, что запросить до выбора</span></li></ul>
-</section>
-<section id="library-experience" aria-labelledby="library-experience-title">
-<h3 id="library-experience-title">Почему так</h3>
-<ul><li><a id="chapter-docs-evidence" href="docs/evidence.html">Кейсы и бенчмарки</a><span>Что измерили, с чем сравнили, чего не проверяли</span></li>
-<li><a id="chapter-docs-business-cases" href="docs/business-cases.html">ИИ в бизнес-процессах 1С</a><span>Поиск по ИТС, рас­поз­на­ва­ние, прогноз спроса</span></li>
-<li><section id="library-ai-dlc" aria-labelledby="library-ai-dlc-title">
-<h4 id="library-ai-dlc-title">AI-⁠DLC по желанию</h4>
-<p>Полный разбор метода AWS для тех, кто планирует переход. Короткий вход есть в главе «Первое занятие и упражнения по ролям».</p>
-<ul><li><a id="chapter-docs-ai-dlc" href="docs/ai-dlc.html">AI-⁠DLC: итог и пять шагов</a><span>Чем метод AWS отличается от помощника</span></li>
-<li><a id="chapter-docs-ai-dlc-01-method" href="docs/ai-dlc/01-method.html">AI-⁠DLC по пер­воис­точ­ни­кам</a><span>Понятия метода, состав пакета, данные и критика</span></li>
-<li><a id="chapter-docs-ai-dlc-02-onec" href="docs/ai-dlc/02-onec.html">AI-⁠DLC в команде 1С</a><span>Стадии для Кон­фи­гу­ра­тора и EDT</span></li>
-<li><a id="chapter-docs-ai-dlc-03-transition" href="docs/ai-dlc/03-transition.html">AI-⁠DLC: этапы перехода</a><span>Условия входа, обучение, замер, остановка</span></li>
-<li><a id="chapter-docs-ai-dlc-04-background" href="docs/ai-dlc/04-background.html">AI-⁠DLC: фон и нерешенное</a><span>DORA, METR, безо­пас­ность и открытые вопросы</span></li>
-<li><a id="chapter-docs-ai-dlc-05-sources" href="docs/ai-dlc/05-sources.html">AI-⁠DLC: источники</a><span>Публикации, выпуски и спра­воч­ники с датами</span></li></ul>
-</section></li>
-<li><a id="chapter-training-briefing" href="training/briefing.html">Пре­зен­та­ция для директора</a><span>Восемь слайдов для разговора о внедрении</span></li></ul>
-</section>
-<section id="library-files" aria-labelledby="library-files-title">
-<h3 id="library-files-title">Пре­зен­та­ция и файлы</h3>
-<ul>
-<li><a
-href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-3/briefing.pdf">Пре­зен­та­ция для директора (PDF)</a></li>
-<li><a href="templates/pilot.csv" download>Журнал измерений для обычной очереди (CSV)</a></li>
-<li><a
-href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-3/decision.pdf">Как выбрать вариант работы с ИИ (PDF)</a></li>
-<li><a
-href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-3/operating-model.pdf">Кто за что отвечает (PDF)</a></li>
-</ul>
-</section>
-</div>
-</section>
-<section
-id="sources"
-class="overview-section reading-sources"
-aria-labelledby="sources-title">
-<h2 id="sources-title">Источ­ники и мате­риалы</h2>
-<p>Интегратор: 12 задач с ИИ заняли около
-23 ч по замеру и
-156 ч вручную по экспертной оценке, без постановки и
-проверки. Бюджет проекта, по его оценке, может снизиться на
-25–75%, срок сокра­титься до двух раз.
-Согла­со­ва­ния и ожидание остаются. Источник:
-<a
-href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/">отчет инте­гра­тора</a>.</p>
-<ul>
-<li><a href="https://code.1c.ai/support/">Офи­циаль­ное руко­водство 1С:Напар­ника</a>.</li>
-<li><a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>.</li>
-<li><a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> и
-<a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>.</li>
-<li><a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic CI/CD</a>.</li>
-</ul>
-</section>
-</main>
-<footer class="page-facts"><span>Ссылки проверены 22.12.2026</span>
-<a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru">Лицензия CC BY 4.0</a>
-<a href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/site/pages/overview.html">Исходник</a>
-<a href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=index.html">Сообщить об ошибке</a></footer>
-</div>
-</body>
+<html lang="ru" data-look="light" data-section="standard">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Семь этапов доработки 1С: инструменты, кто делает и какой результат."
+    />
+    <meta property="og:title" content="Стандарт разработки 1С" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="index.html" aria-current="page">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="team.html">Команде</a></li>
+          <li><a href="infra.html">Инфраструктура</a></li>
+          <li><a href="sources.html">Источники</a></li>
+          <li><a href="start.html">Новичку</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <div>
+        <span id="summary"></span><span id="overview-title"></span><span id="map"></span
+        ><span id="map-title"></span><span id="phase-task"></span><span id="phase-build"></span
+        ><span id="overview-release"></span><span id="practice"></span
+        ><span id="example-overview-title"></span><span id="practice-experience"></span
+        ><span id="practice-choice"></span><span id="practice-workflow"></span
+        ><span id="order-figure-caption"></span><span id="library"></span
+        ><span id="library-title"></span><span id="library-map"></span
+        ><span id="library-map-title"></span><span id="chapter-docs-sdlc-research"></span
+        ><span id="chapter-docs-astra-platform"></span><span id="library-experience"></span
+        ><span id="library-experience-title"></span><span id="chapter-docs-evidence"></span
+        ><span id="chapter-docs-business-cases"></span><span id="library-choice"></span
+        ><span id="library-choice-title"></span><span id="chapter-docs-decision"></span
+        ><span id="chapter-docs-tools"></span><span id="library-workflow"></span
+        ><span id="library-workflow-title"></span><span id="chapter-docs-operating-model"></span
+        ><span id="chapter-docs-team-patterns"></span><span id="chapter-docs-pilot"></span
+        ><span id="chapter-docs-measurement"></span><span id="chapter-docs-learning"></span
+        ><span id="chapter-templates-task"></span><span id="library-ai-dlc"></span
+        ><span id="library-ai-dlc-title"></span><span id="chapter-docs-ai-dlc"></span
+        ><span id="chapter-docs-ai-dlc-01-method"></span
+        ><span id="chapter-docs-ai-dlc-02-onec"></span
+        ><span id="chapter-docs-ai-dlc-03-transition"></span
+        ><span id="chapter-docs-ai-dlc-04-background"></span
+        ><span id="chapter-docs-ai-dlc-05-sources"></span><span id="library-files"></span
+        ><span id="library-files-title"></span><span id="tools"></span><span id="tools-title"></span
+        ><span id="team"></span><span id="team-title"></span><span id="sources"></span
+        ><span id="sources-title"></span><span id="chapter-journey"></span
+        ><span id="chapter-practice"></span><span id="library-reference"></span
+        ><span id="library-reference-title"></span><span id="chapter-templates-stage-map"></span
+        ><span id="chapter-templates-stage-map-example"></span
+        ><span id="chapter-templates-choice-sheet"></span
+        ><span id="chapter-templates-choice-sheet-example"></span
+        ><span id="chapter-templates-training-plan"></span
+        ><span id="chapter-templates-training-plan-example"></span
+        ><span id="chapter-templates-case-card"></span
+        ><span id="chapter-templates-case-card-example"></span
+        ><span id="chapter-training-briefing"></span>
+      </div>
+      <div class="hero">
+        <h1>Стандарт разработки 1С</h1>
+        <nav class="switch" aria-label="Одна схема">
+          <a href="index.html" aria-current="page"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+            >Без ИИ</a
+          ><a href="ai.html"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="8" width="16" height="11" rx="3" />
+              <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+            >С ИИ</a
+          >
+        </nav>
+        <p class="lead">
+          Этапы собрали мы:
+          <a href="sources.html#std709">единого стандарта на весь путь у 1С не нашли</a>
+        </p>
+      </div>
+      <div class="flow">
+        <div class="flow-rows" aria-hidden="true">
+          <span>Инструменты</span><span>Кто делает</span><span>Результат</span>
+        </div>
+        <ol class="flow-stages">
+          <li id="stage-requirements">
+            <h2>
+              <a href="process/requirements.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18v12H3z" />
+                    <path d="m3 7 9 7 9-7" /></svg></span
+                ><span class="stage-name">Требования</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Трекер задач <small>= Jira</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Аналитик</span
+                  >
+                  <span class="flow-act">собирает требования</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Технический проект</span>
+              </p>
+            </div>
+          </li>
+          <li id="stage-design">
+            <h2>
+              <a href="process/design.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 4v14h6M5 10h6" />
+                    <rect x="12" y="7" width="8" height="6" />
+                    <rect x="12" y="15" width="8" height="6" /></svg></span
+                ><span class="stage-name">Проектирование</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Дерево конфигурации
+                <small>= схема базы, типы, API</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Разработчик</span
+                  >
+                  <span class="flow-act">ищет, что менять</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>План изменений</span>
+              </p>
+            </div>
+          </li>
+          <li id="stage-code">
+            <h2>
+              <a href="process/code.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span
+                ><span class="stage-name">Код</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Конфигуратор и хранилище или EDT и Git
+                <small>хранилище = SVN с блокировкой</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Разработчик</span
+                  >
+                  <span class="flow-act">пишет код</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Доработка <small>= feature branch</small></span>
+              </p>
+            </div>
+          </li>
+          <li id="stage-review">
+            <h2>
+              <a href="process/review.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path d="m16 16 4.5 4.5" /></svg></span
+                ><span class="stage-name">Ревью</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Проверка конфигурации, BSL LS
+                <small>= ESLint</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Ревьюер</span
+                  >
+                  <span class="flow-act">ищет ошибки</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Проверенный код</span>
+              </p>
+            </div>
+            <p class="stage-back back-1">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 15 4 10l5-5" />
+                <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
+              ><span><b>Правка</b><span class="back-rest">: снова код</span></span>
+            </p>
+          </li>
+          <li id="stage-tests">
+            <h2>
+              <a href="process/tests.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
+                ><span class="stage-name">Тесты</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>YAxUnit, Vanessa
+                <small>= Jest, Cucumber</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Тестировщик</span
+                  >
+                  <span class="flow-act">пишет и запускает тесты</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Тесты прошли, код принят <small>= merge</small></span>
+              </p>
+            </div>
+            <p class="stage-back back-2">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 15 4 10l5-5" />
+                <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
+              ><span><b>Правка</b><span class="back-rest">: снова код</span></span>
+            </p>
+          </li>
+          <li id="stage-delivery">
+            <h2>
+              <a href="process/delivery.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                    <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
+                ><span class="stage-name">Выпуск</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Копия базы, обновление
+                <small>= rollback, деплой</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Ответственный</span
+                  >
+                  <span class="flow-act">описывает и ставит версию</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Новая версия <small>= release</small></span>
+              </p>
+            </div>
+          </li>
+          <li id="stage-support">
+            <h2>
+              <a href="process/support.html"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg></span
+                ><span class="stage-name">Поддержка</span></a
+              >
+            </h2>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Трекер задач
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Поддержка</span
+                  >
+                  <span class="flow-act">разбирает обращения</span>
+                </p>
+              </div>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Новая заявка <small>= issue</small></span>
+              </p>
+            </div>
+            <p class="stage-back back-6">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 15 4 10l5-5" />
+                <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
+              ><span><b>Заявка</b><span class="back-rest">: снова требования</span></span>
+            </p>
+          </li>
+        </ol>
+      </div>
+      <p class="next">
+        <a class="button" href="ai.html"
+          >Добавить ИИ<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+    </main>
+  </body>
 </html>

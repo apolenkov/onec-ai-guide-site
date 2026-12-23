@@ -28,8 +28,8 @@ async function assertNotFound(pathname: string): Promise<void> {
 }
 
 test("a page opens under the project path and at the root", async () => {
-  const source = await readFile(path.join(ROOT, "docs", "tools.html"), "utf8");
-  for (const pathname of [`${SITE_PATH}docs/tools.html`, "/docs/tools.html?stage=code"]) {
+  const source = await readFile(path.join(ROOT, "process", "code.html"), "utf8");
+  for (const pathname of [`${SITE_PATH}process/code.html`, "/process/code.html?from=a"]) {
     const response = await fetch(urlOf(pathname));
     assert.equal(response.status, 200, pathname);
     assert.equal(await response.text(), source);
@@ -42,6 +42,6 @@ test("a missing address answers with the 404 page of the site", async () => {
   await assertNotFound("/missing");
 });
 
-test("an old PDF address is not found even when the restored file lies on the disk", async () => {
+test("an old PDF address answers with the 404 page, which leads to the release", async () => {
   for (const file of Object.keys(release.files)) await assertNotFound(SITE_PATH + file);
 });

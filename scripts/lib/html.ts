@@ -5,19 +5,18 @@ import { parse, parseFragment } from "parse5";
 
 export type HtmlNode = DefaultTreeAdapterMap["node"];
 export type HtmlElement = DefaultTreeAdapterMap["element"];
-export type HtmlChildNode = DefaultTreeAdapterMap["childNode"];
+type HtmlChildNode = DefaultTreeAdapterMap["childNode"];
 
 // scriptingEnabled: false parses <noscript> content as markup, so its links are checked too.
 const OPTIONS = { sourceCodeLocationInfo: true, scriptingEnabled: false };
-const NO_TEXT = new Set(["script", "style", "template"]);
 
 /** The children of a node; leaf nodes have none. */
-export function children(node: HtmlNode): readonly HtmlChildNode[] {
+function children(node: HtmlNode): readonly HtmlChildNode[] {
   return "childNodes" in node ? node.childNodes : [];
 }
 
 /** True when the node is an element. */
-export function isElement(node: HtmlNode): node is HtmlElement {
+function isElement(node: HtmlNode): node is HtmlElement {
   return "tagName" in node && typeof node.tagName === "string";
 }
 
@@ -52,11 +51,4 @@ export function* elements(node: HtmlNode): Generator<HtmlElement> {
 
 export function attribute(element: HtmlElement, name: string): string | undefined {
   return element.attrs.find((attr) => attr.name === name)?.value;
-}
-
-/** Text of a node; text from different elements is separated by a space. */
-export function nodeText(node: HtmlNode): string {
-  if (node.nodeName === "#text" && "value" in node) return node.value;
-  if (isElement(node) && NO_TEXT.has(node.tagName)) return "";
-  return children(node).map(nodeText).join(" ");
 }

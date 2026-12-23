@@ -1,15 +1,12 @@
-// Browser scenarios for the guide opened from the disk, without a server: pages, their links and the releases.
-// The redirect from an old PDF address needs the 404 page of a server and is not expected here.
+// Browser scenarios for the guide opened from the disk, without a server: pages, their styles, scripts and links.
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { listFiles, REPOSITORY_URL, ROOT } from "../../scripts/lib/site.ts";
-import release from "../../scripts/pdf-release.json" with { type: "json" };
+import { listFiles, ROOT } from "../../scripts/lib/site.ts";
 
-const base = `${REPOSITORY_URL}releases/download/${release.tag}/`;
 const pages: string[] = await listFiles([".html"]);
 const urlOf = (file: string): string => pathToFileURL(path.join(ROOT, file)).href;
 
@@ -38,39 +35,10 @@ for (const file of pages) {
   });
 }
 
-test("the reader walks from the landing page to a chapter and back on the disk", async ({
-  page,
-}) => {
-  await page.goto(urlOf("index.html"));
-  await page.locator("#stage-code").click();
-  await expect(page).toHaveURL(`${urlOf("journey.html")}#code`);
-  await expect(page.locator("details.stage#code")).toHaveAttribute("open", "");
-
-  await page.goto(`${urlOf("docs/tools.html")}?stage=code`);
-  await page.locator("[data-return-link]").click();
-  await expect(page).toHaveURL(`${urlOf("journey.html")}#code`);
-});
-
-test("a former address of a chapter part opened from the disk links its section", async ({
+test("a former address opened from the disk waits for the reader and links the new page", async ({
   page,
 }) => {
   await page.goto(`${urlOf("docs/decision-02.html")}#main`);
-  await page.getByRole("link", { name: "Открыть этот раздел в главе" }).click();
-  await expect(page).toHaveURL(`${urlOf("docs/decision.html")}#main`);
+  await page.locator("a[data-moved]").click();
+  await expect(page).toHaveURL(`${urlOf("sources.html")}#naparnik`);
 });
-
-for (const file of ["index.html", "404.html", "training/briefing.html"]) {
-  test(`${file} opened from the disk leads to the PDF releases`, async ({ page }) => {
-    await page.route(`${base}*`, (route) =>
-      route.fulfill({ contentType: "text/plain", body: "release" }),
-    );
-    await page.goto(urlOf(file));
-    const assets = (await hrefsOn(page)).filter(({ href }) => href.startsWith(base));
-    expect(assets.length).toBeGreaterThan(0);
-    for (const { href } of assets) {
-      await page.goto(urlOf(file));
-      await page.locator(`a[href="${href}"]`).first().click();
-      await expect(page).toHaveURL(href);
-    }
-  });
-}

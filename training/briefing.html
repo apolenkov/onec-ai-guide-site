@@ -1,292 +1,55 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#173b30" />
-    <title>Презентация для директора · ИИ в разработке 1С</title>
+    <title>Страница переехала · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Восемь слайдов для разговора о внедрении"
+      content="Теперь об этом страница «Процесс с ИИ»."
     />
-    <meta property="og:title" content="Презентация для директора" />
-    <link
-      rel="canonical"
-      href="https://apolenkov.github.io/onec-ai-guide-site/training/briefing.html"
-    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/ai.html" />
     <link rel="icon" href="../icon.svg" />
-    <link rel="stylesheet" href="../course-look.css" />
-    <link rel="stylesheet" href="briefing.css" />
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/guide.css" />
+    <link rel="stylesheet" href="../styles/process.css" />
+    <link rel="stylesheet" href="../styles/pictures.css" />
   </head>
   <body>
-    <header class="deck-header">
-      <a href="../index.html#chapter-training-briefing">← Оглавление</a>
-      <nav aria-label="Следующий шаг и скачивание">
-        <a href="../practice.html">Далее: Практика: заказ без адреса&nbsp;→</a>
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/releases/download/guide-pdf-20261223-3/briefing.pdf"
-          >PDF</a
-        >
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../index.html">Стандарт</a></li>
+          <li><a href="../ai.html">Процесс с ИИ</a></li>
+          <li><a href="../team.html">Команде</a></li>
+          <li><a href="../infra.html">Инфраструктура</a></li>
+          <li><a href="../sources.html">Источники</a></li>
+          <li><a href="../start.html">Новичку</a></li>
+        </ul>
       </nav>
     </header>
-    <main class="deck" aria-label="Презентация для директора">
-      <section class="slide opening" aria-labelledby="slide-1">
-        <h1 id="slide-1">Пре­зен­та­ция для дирек­тора</h1>
-        <h2 class="lead">ИИ помогает в 1С, когда команда дого­во­ри­лась о порядке работы</h2>
-        <p class="lead">
-          Сначала изучите варианты и выберите инс­тру­менты и процесс. Затем поручайте ИИ конкретные
-          действия от заявки до выпуска.
-        </p>
-        <p>
-          Заказчик утверждает правило. Спе­циа­листы проверяют код и поведение 1С. Ответст­вен­ный
-          за выпуск решает, что выпускать.
-        </p>
-        <p class="note">Редакция от 4 декабря 2026</p>
-      </section>
-
-      <section class="slide" aria-labelledby="slide-2">
-        <h2 id="slide-2">Открытые данные опи­сы­вают отдель­ные задачи</h2>
-        <ul class="points">
-          <li>
-            <strong>12 задач инте­гра­тора.</strong> Около 23 ч по замеру с ИИ и 156 ч по экспертной
-            оценке ручной работы. Постановку и проверку отдельно не учитывали. Оценка инте­гра­тора
-            для проекта: бюджет может снизиться на 25–75%, срок сокра­титься до двух раз.
-            Согла­со­ва­ния и ожидание остаются.
-            <a
-              href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
-              >Отчет от 13.10.2026</a
-            >.
-          </li>
-          <li>
-            <strong>Опрос в «Магните».</strong> Из 44 участников 13 указали нулевую экономию.
-            Средняя самооценка около 2 ч в неделю.
-            <a href="../docs/evidence.html#magnit">Данные опроса и доклад</a>.
-          </li>
-        </ul>
-        <p class="note">
-          Для решения о внедрении сравните время и качество на сопос­та­ви­мых задачах своей
-          команды.
-        </p>
-      </section>
-
-      <section class="slide" aria-labelledby="slide-3">
-        <h2 id="slide-3">Команда согла­сует правило до правки кода</h2>
-        <p>Жизненный цикл разработки (SDLC) охватывает путь от заявки до сопро­вож­де­ния.</p>
-        <table aria-label="Этапы от требований до кода">
-          <thead>
-            <tr>
-              <th scope="col">Этап</th>
-              <th scope="col">Что делает ИИ</th>
-              <th scope="col">Что решает человек</th>
-              <th scope="col">Инструмент</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">1. Требования</th>
-              <td data-label="Что делает ИИ">Предлагает вопросы и примеры.</td>
-              <td data-label="Что решает человек">Заказчик задает правило и принимает примеры.</td>
-              <td data-label="Инструмент">Разрешенный помощник для текста.</td>
-            </tr>
-            <tr>
-              <th scope="row">2. Проектирование</th>
-              <td data-label="Что делает ИИ">Ищет место для проверки адреса.</td>
-              <td data-label="Что решает человек">Разработчик выбирает, где менять программу.</td>
-              <td data-label="Инструмент">
-                <a href="https://code.1c.ai/support/">1С:Напарник</a> в 1С:EDT, среде разработки 1С.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">3. Код</th>
-              <td data-label="Что делает ИИ">Пишет черновик правки.</td>
-              <td data-label="Что решает человек">
-                Разработчик сверяет его с правилами и сохраняет версию.
-              </td>
-              <td data-label="Инструмент">
-                <a href="https://code.1c.ai/support/">1С:Напарник</a> пишет код.
-                <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>
-                проверяет BSL, встроенный язык 1С.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="note">
-          <a href="../journey.html#requirements">Семь этапов: от заявки до сопро­вож­де­ния</a>
-        </p>
-      </section>
-
-      <section class="slide" aria-labelledby="slide-4">
-        <h2 id="slide-4">Люди про­ве­ряют версию, выпус­кают ее и раз­би­рают сбои</h2>
-        <table aria-label="Этапы от проверки кода до сопровождения">
-          <thead>
-            <tr>
-              <th scope="col">Этап</th>
-              <th scope="col">Что делает ИИ</th>
-              <th scope="col">Что решает человек</th>
-              <th scope="col">Инструмент</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">4. Ревью</th>
-              <td data-label="Что делает ИИ">Ищет расхождения с заявкой.</td>
-              <td data-label="Что решает человек">
-                Ревьюер проверяет замечания и принимает правку.
-              </td>
-              <td data-label="Инструмент">
-                Сравнение версий в
-                <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a>. Анализ
-                кода в
-                <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a>.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">5. Тесты</th>
-              <td data-label="Что делает ИИ">Предлагает случаи для проверки.</td>
-              <td data-label="Что решает человек">Тестировщик проверяет их в тестовой базе.</td>
-              <td data-label="Инструмент">
-                <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a> для правил,
-                <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a> для
-                действий пользователя.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">6. Выпуск</th>
-              <td data-label="Что делает ИИ">Готовит описание обновления.</td>
-              <td data-label="Что решает человек">
-                Ответственный за выпуск сверяет версию, проверки и порядок восстановления.
-              </td>
-              <td data-label="Инструмент">
-                <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> хранит версии
-                кода и запускает проверки.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">7. Сопровождение</th>
-              <td data-label="Что делает ИИ">Группирует обезличенные обращения.</td>
-              <td data-label="Что решает человек">
-                Поддержка воспроизводит сбой и возвращает задачу в очередь.
-              </td>
-              <td data-label="Инструмент">Система учета обращений и разрешенный помощник.</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="note">
-          <a href="../journey.html#review">Семь этапов: от заявки до сопро­вож­де­ния</a>
-        </p>
-      </section>
-
-      <section class="slide" aria-labelledby="slide-5">
-        <h2 id="slide-5">Пример заказа дает команде про­ве­ряе­мое правило</h2>
-        <ul class="points">
-          <li>
-            <strong>Заказчик и аналитик.</strong> Менеджер просит пре­ду­преж­дать о пустом адресе
-            доставки. ИИ уточняет, нужно ли ждать ответа. Заказчик выбирает небло­ки­рую­щее
-            сообщение при проведении из формы. Заказ без адреса проводится без подт­верж­де­ния.
-          </li>
-          <li>
-            <strong>Раз­ра­бот­чик и ревьюер.</strong> Раз­ра­бот­чик готовит правку по
-            согла­со­ван­ному правилу и сохраняет версию. Ревьюер проверяет, что пре­ду­преж­де­ние
-            не блокирует проведение.
-          </li>
-          <li>
-            <strong>Тес­ти­ров­щик и ответст­вен­ный за выпуск.</strong> На заранее записанных
-            непро­ве­ден­ных заказах тес­ти­ров­щик проверяет проведение с адресом и без адреса,
-            затем запись черновика, права другой роли и адрес из пробелов. Остальные условия
-            проведения должны быть выполнены. Ответст­вен­ный за выпуск выпускает про­ве­рен­ную
-            версию.
-          </li>
-        </ul>
-        <p class="note">
-          Это учебный сценарий. Проверки формы и проведения требуют платформы 1С.
-          <a href="../practice.html#experience">Учебный интерактив</a> ·
-          <a href="../docs/pilot.html#учебный-пример">Карточка проверок T1-T5</a>
-        </p>
-      </section>
-
-      <section class="slide" aria-labelledby="slide-6">
-        <h2 id="slide-6">
-          Поль­зо­ва­тель 1С:Напар­ника дает фирме 1С лицензию на пере­дан­ный код
-        </h2>
-        <ul class="points">
-          <li>
-            Напарник обра­ба­ты­вает запросы и материалы проекта на серверах под контролем 1С. Пункт
-            10 соглашения описывает лицензию и право выдачи субли­цен­зий.
-          </li>
-          <li>
-            До под­клю­че­ния выясните, какие материалы команда вправе передать и какие права может
-            пре­дос­та­вить.
-          </li>
-        </ul>
-        <p class="note">
-          <a href="../docs/decision.html#что-передает-1снапарник"
-            >Условия и ссылки на соглашение 1С</a
+    <main id="main">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="../ai.html" data-moved
+          ><span id="slide-1"></span><span id="slide-2"></span><span id="slide-3"></span
+          ><span id="slide-4"></span><span id="slide-5"></span><span id="slide-6"></span
+          ><span id="slide-7"></span><span id="slide-8"></span>Процесс с ИИ<svg
+            class="icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-        </p>
-      </section>
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
 
-      <section class="slide" aria-labelledby="slide-7">
-        <h2 id="slide-7">Astra Developer Platform поя­ви­лась в прайс-⁠листе 1С Дис­трибью­ции</h2>
-        <p class="lead">
-          Платформа включена в прайс-⁠лист 1С Дис­трибью­ции с 23 ноября 2026 года. В
-          опу­бли­ко­ван­ном перечне шаблон для 1С не указан.
-          <a
-            href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
-            >1С Дис­трибью­ция, 25.11.2026</a
-          >.
-        </p>
-        <p>
-          Платформа объединяет портал раз­ра­бот­чика, GitFlic для версий и проверок и выпуск в
-          рабочую среду. ИИ-агент предлагает правку, человек решает, принять ли ее.
-          <a
-            href="https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/"
-            >Описание платформы</a
-          >.
-        </p>
-        <p class="note">
-          <a href="../docs/astra-platform.html"
-            >Воз­мож­ности платформы и открытые вопросы для 1С</a
-          >
-        </p>
-      </section>
-
-      <section class="slide" aria-labelledby="slide-8">
-        <h2 id="slide-8">Директор выбирает подход по задачам обычной очереди</h2>
-        <ol class="points">
-          <li>
-            <strong>Изучите текущую работу.</strong> Возьмите несколько закрытых карточек одного
-            типа. Найдите, где команда ждет, уточняет или пере­де­лы­вает.
-          </li>
-          <li>
-            <strong>Выберите инструмент и порядок.</strong> Сравните текстового помощника,
-            1С:Напар­ника, внутренний сервис и текущую работу без ИИ. Определите допустимые данные,
-            ревьюера и ответст­вен­ного за выпуск.
-          </li>
-          <li>
-            <strong>Примените решение в обычной очереди.</strong> По похожим задачам сравните время
-            от заявки до приемки с учетом проверок, число возвратов и дефекты после выпуска.
-          </li>
-        </ol>
-        <p class="note">
-          <a href="../docs/decision.html">Как выбрать вариант работы с ИИ</a> ·
-          <a href="../docs/measurement.html">Как измерить результат</a>
-        </p>
-      </section>
+      <script src="../moved-page.js" defer></script>
     </main>
-    <footer class="page-facts">
-      <span>Ссылки проверены 22.12.2026</span>
-      <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-        >Лицензия CC BY 4.0</a
-      >
-      <a
-        href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/slides/training/briefing.html"
-        >Исходник</a
-      >
-      <a
-        href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=training/briefing.html"
-        >Сообщить об ошибке</a
-      >
-    </footer>
   </body>
 </html>

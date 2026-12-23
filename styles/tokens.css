@@ -1,0 +1,75 @@
+/* Every color, font and radius of the site. The first color is 1C, the second is the AI, green is the decision of a
+   person. The look is chosen by one word: LOOK in components/layout.ts. */
+:root {
+  color-scheme: light;
+
+  --font: system-ui, -apple-system, sans-serif;
+  --font-code: ui-monospace, menlo, monospace;
+  --page: #fff;
+  --surface: #fff;
+  --ink: #1b1b1a;
+  --muted: #5b5b54;
+  --line: #e2e2dc;
+
+  /* 1C */
+  --onec: #fff0a8;
+  --onec-ink: #1b1b1a;
+
+  /* AI */
+  --ai: #5a3bf0;
+  --ai-soft: #ece8ff;
+  --ai-ink: #3a1fc0;
+
+  /* The decision of a person */
+  --person: #1f7a45;
+  --person-soft: #e4f4ea;
+
+  /* The header, the main button, the stage a reader is on */
+  --header: #fff;
+  --header-ink: #1b1b1a;
+  --action: #1b1b1a;
+  --action-ink: #fff;
+  --current: #ffd83d;
+  --current-ink: #1b1b1a;
+
+  /* The drawn windows of 1C and of the terminal keep the colors of the programs in both looks */
+  --window: #fff;
+  --window-ink: #22231f;
+  --window-line: #c8c5b4;
+  --window-title: #fbe98b;
+  --window-main: #ffd83d;
+  --window-label: #6a6a5e;
+  --window-warning: #fff6d2;
+  --window-warning-ink: #8f5600;
+  --window-empty: #d2461e;
+  --window-empty-soft: #fff3ee;
+  --code: #f7f7f4;
+  --code-edge: rgb(30 28 10 / 32%);
+  --code-word: #b3261e;
+  --code-text: #1d5fa8;
+  --code-comment: #41703a;
+  --code-added: #dff3e4;
+  --code-removed: #fde3dc;
+  --terminal: #1d1f27;
+  --terminal-ink: #f1f1ee;
+  --terminal-muted: #b9bcc8;
+  --terminal-ok: #7fdca0;
+  --terminal-fail: #ff9d85;
+}
+
+:root[data-look="blue"] {
+  --page: #eaf1f7;
+  --ink: #0d2238;
+  --muted: #43586e;
+  --line: #cfdce8;
+  --onec: #d9e8fb;
+  --onec-ink: #0d3f8a;
+  --ai: #ff7a1a;
+  --ai-soft: #ffe9d9;
+  --ai-ink: #8f3b00;
+  --header: #0d2238;
+  --header-ink: #fff;
+  --action: #1a5fc8;
+  --current: #1a5fc8;
+  --current-ink: #fff;
+}

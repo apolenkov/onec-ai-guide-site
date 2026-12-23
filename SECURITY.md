@@ -6,9 +6,9 @@ This repository is a static site served by GitHub Pages from `main`. It has no s
 
 Reports that matter here include:
 
-- script injection through URL parameters or fragments, for example `?stage=` and `?from=` read by `chapter-return.js`;
+- script injection through URL parameters or fragments, for example the fragment read by `moved-page.js`;
 - links that lead to a hijacked or malicious site;
-- personal, customer or other non-public data in the pages or the PDF downloads;
+- personal, customer or other non-public data in the pages or the PDF files of the releases;
 - workflow changes that widen the permissions of the CI token.
 
 ## Report a vulnerability
@@ -19,4 +19,4 @@ Include the page or file, the steps to reproduce, the expected impact and a sugg
 
 ## Data in examples
 
-Examples and templates use synthetic data only. The sample row in `templates/pilot.csv` is marked `SYNTHETIC_DEMO`. Report any real personal or customer data through the same private channel.
+Examples use synthetic data only. Report any real personal or customer data through the same private channel.

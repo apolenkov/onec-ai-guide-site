@@ -6,31 +6,8 @@ export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide-site/";
 export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/";
 
-/** The former later parts of a chapter, such as docs/pilot-02.html: small pages that lead into the chapter now. */
+/** The former later parts of a chapter, such as docs/pilot-02.html. */
 export const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
-
-/** A page a reader stays on: a former address of a chapter part moves on at once. */
-export const staysOpen = (file: string): boolean => !PART_SUFFIX.test(file);
-
-// Chapter navigation is on the page but not in the printed edition. The download check and the
-// PDF printing both read this list, so they cannot disagree about which navigation is left out.
-export const NAVIGATION_CLASSES = [
-  "chapter-context",
-  "chapter-start",
-  "chapter-continue",
-  "topic-neighbors",
-];
-
-/** The elements removed from a chapter before it is printed: scripts, styles, its frame, navigation, hidden parts. */
-export const PRINT_EXCLUDED_SELECTOR = [
-  "script",
-  "style",
-  "header",
-  "footer",
-  "nav",
-  ...NAVIGATION_CLASSES.map((name) => `.${name}`),
-  "[hidden]",
-].join(", ");
 
 // courses/ and tools/ hold the sources and the build; the checks read the published pages they make.
 const SKIPPED_DIRS = new Set([
@@ -51,9 +28,6 @@ const ENTITIES: Readonly<Record<string, string>> = {
   nbsp: " ",
 };
 const ENTITY_PATTERN = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi;
-/** The marks of the build for the ends of lines: a soft hyphen and a word joiner. */
-const LINE_MARKS = /[\u00ad\u2060]/g;
-const SPACES = /\s+/gu;
 
 /** A relative path with "/" as the separator, whatever the system uses. */
 export function toPosix(file: string, separator = path.sep): string {
@@ -81,11 +55,6 @@ function decodeEntity(match: string, name: string): string {
 
 export function decodeEntities(text: string): string {
   return text.replace(ENTITY_PATTERN, decodeEntity);
-}
-
-/** Collapses every kind of space and drops the marks for the ends of lines, so text from different formats compares equal. */
-export function normalizeText(text: string): string {
-  return text.normalize("NFC").replace(LINE_MARKS, "").replace(SPACES, " ").trim();
 }
 
 export function lineOf(text: string, index: number): number {

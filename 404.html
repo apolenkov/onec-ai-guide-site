@@ -8,122 +8,110 @@
     <meta
       name="description"
       property="og:description"
-      content="По этому адресу страницы нет. Откройте оглавление курса или печатные материалы."
+      content="По этому адресу страницы нет. Откройте процесс доработки 1С или прежние файлы."
     />
     <meta property="og:title" content="Страница не найдена" />
     <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/404.html" />
     <link rel="icon" href="https://apolenkov.github.io/onec-ai-guide-site/icon.svg" />
     <style>
       /* The page opens at any missing address, so it carries its styles with it. A test compares these variables
-         with the look of the course. */
+         with styles/tokens.css. */
       :root {
-        --course-paper-0: #f4f1e8;
-        --course-paper-1: #fffdf8;
-        --course-ink-strong: #1f2d2a;
-        --course-line: #d6d0c4;
-        --course-green: #216650;
-        --course-green-deep: #1a5443;
-        --course-blue: #3f6f88;
-        --course-white: #fff;
-        --course-sheet-max: 880px;
+        --font: system-ui, -apple-system, sans-serif;
+        --page: #fff;
+        --ink: #1b1b1a;
+        --muted: #5b5b54;
+        --line: #e2e2dc;
+        --ai: #5a3bf0;
+        --ai-ink: #3a1fc0;
+        --action: #1b1b1a;
+        --action-ink: #fff;
       }
       * {
         box-sizing: border-box;
       }
-      /* A word wider than the screen of a phone breaks. */
       body {
         margin: 0;
-        background: var(--course-paper-0);
-        color: var(--course-ink-strong);
-        font:
-          1.0625rem/1.55 Inter,
-          "Liberation Sans",
-          ui-sans-serif,
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        font: 1rem/1.35 var(--font);
         overflow-wrap: anywhere;
       }
+      header {
+        padding: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      header a {
+        color: inherit;
+        font-size: 1.0625rem;
+        font-weight: 800;
+        text-decoration: none;
+      }
       main {
-        max-width: var(--course-sheet-max);
-        min-height: 100vh;
-        margin-inline: auto;
-        padding: 32px 16px 48px;
-        background: var(--course-paper-1);
+        max-width: 1380px;
+        margin: auto;
+        padding: 20px 16px 40px;
       }
       h1 {
-        margin: 0 0 16px;
-        font-size: 1.875rem;
-        line-height: 1.12;
+        margin: 0 0 20px;
+        font-size: 1.625rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.028em;
       }
       h2 {
-        margin: 48px 0 16px;
-        font-size: 1.5rem;
-        line-height: 1.2;
+        margin: 40px 0 8px;
+        font-size: 1.125rem;
       }
-      p {
-        margin: 0 0 16px;
+      a:focus-visible {
+        outline: 3px solid var(--ai);
+        outline-offset: 3px;
+      }
+      .button {
+        display: inline-block;
+        padding: 13px 20px;
+        border-radius: 10px;
+        background: var(--action);
+        color: var(--action-ink);
+        font-size: 1.0625rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .button:hover {
+        background: var(--ai-ink);
       }
       ul {
         margin: 0;
-        padding-left: 1.4em;
+        padding: 0;
+        list-style: none;
       }
-      /* A link is 24 px high for a finger with any font. */
-      a {
-        padding-block: max(0px, (26px - 1em) / 2);
-        color: var(--course-green);
+      li a {
+        display: inline-block;
+        padding: 6px 0;
+        color: var(--muted);
         text-underline-offset: 0.2em;
       }
-      a:focus-visible {
-        outline: 3px solid var(--course-blue);
-        outline-offset: 2px;
-      }
-      .contents {
-        display: inline-block;
-        padding: 10px 16px;
-        border-radius: 4px;
-        background: var(--course-green);
-        color: var(--course-white);
-        font-weight: 600;
-        text-decoration: none;
-      }
-      .contents:hover {
-        background: var(--course-green-deep);
-      }
-      footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 4px 16px;
-        margin-top: 48px;
-        padding-top: 12px;
-        border-top: 1px solid var(--course-line);
-        font-size: 0.8125rem;
-      }
-      @media (width >= 760px) {
+      @media (width >= 48rem) {
+        header {
+          padding: 18px max(40px, (100% - 1380px) / 2 + 40px);
+        }
         main {
-          padding: 32px 32px 64px;
+          padding: 28px 40px 48px;
         }
         h1 {
           font-size: 2.5rem;
         }
       }
-      /* Keeps the links of the list more than 24 px apart: the smallest step for a finger. */
-      li {
-        margin-block: 10px;
-      }
     </style>
   </head>
   <body>
+    <header>
+      <a href="https://apolenkov.github.io/onec-ai-guide-site/">ИИ в разработке 1С</a>
+    </header>
     <main>
       <h1>Страница не найдена</h1>
-      <p>Адрес изменился или в нем ошибка. Все страницы курса собраны в оглавлении.</p>
-      <a class="contents" href="https://apolenkov.github.io/onec-ai-guide-site/#library"
-        >Открыть оглавление</a
-      >
-      <h2>Печатные материалы</h2>
-      <p>PDF и PowerPoint переехали в раздел выпусков.</p>
+      <a class="button" href="https://apolenkov.github.io/onec-ai-guide-site/">Открыть процесс</a>
+      <h2>Прежние файлы</h2>
       <ul>
         <li>
           <a
@@ -161,22 +149,15 @@
           >
         </li>
       </ul>
-      <footer>
-        <span>Ссылки проверены 22.12.2026</span>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-          >Лицензия CC BY 4.0</a
-        >
-        <a href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/404.html">Исходник</a>
-        <a href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=404.html"
-          >Сообщить об ошибке</a
-        >
-      </footer>
     </main>
     <script>
-      for (const link of document.querySelectorAll("a[data-path]")) {
-        if (location.pathname === "/onec-ai-guide-site/" + link.dataset.path)
-          location.replace(link.href);
-      }
+      const file = location.pathname.replace("/onec-ai-guide-site/", "");
+      const link = document.querySelector(`a[data-path="${CSS.escape(file)}"]`);
+      // A former blank in Markdown goes where its page goes, the table of the pilot goes to the process with the AI.
+      const isBlank = /^templates\/[a-z-]+\.md$/.test(file);
+      if (link) location.replace(link.href);
+      else if (isBlank) location.replace(`/onec-ai-guide-site/${file.replace(/md$/, "html")}`);
+      else if (file === "templates/pilot.csv") location.replace("/onec-ai-guide-site/ai.html");
     </script>
   </body>
 </html>

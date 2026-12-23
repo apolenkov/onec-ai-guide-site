@@ -1,0 +1,465 @@
+// Tests the pages of the installation: three systems of one view, the recorded run of the Mac in full, no command of
+// another system, and the run fits the example it was made with.
+
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { test } from "node:test";
+
+import { ROOT } from "../../../../scripts/lib/site.ts";
+import { type OrderCase, parseOrderCases } from "../../../../tests/helpers/order-cases.ts";
+import { at } from "../checked.ts";
+import type { TerminalLine } from "./components/code.ts";
+import { startPages } from "./pages/start.ts";
+import {
+  ARCHIVE,
+  BREAK,
+  DEMO,
+  EDT_PROMPT,
+  FORM_CHANGE,
+  GIGACHAT_PROMPT,
+  NOT_IN_1C,
+  PICKUP_CASE,
+  promptOf,
+  RULE_CHANGE,
+  RUN_FILES,
+  runs,
+  TEST_CHANGE,
+} from "./start-page-run.ts";
+
+const example = (file: string): Promise<string> =>
+  readFile(path.join(ROOT, "examples/order-address", file), "utf8");
+
+/** The text of a piece of code as a reader copies it. */
+const codeText = (html: string): string =>
+  html
+    .replace(/<[^>]+>/gu, "")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+
+const mainOf = (output: string): string => {
+  const page = startPages.find((found) => found.output === output);
+  assert.ok(page, output);
+  return page.main;
+};
+
+const WINDOWS = "start-windows.html";
+const WINDOWS_TEST = String.raw`..\onescript\bin\oscript.exe test.os`;
+const MAC = "start.html";
+const DEBIAN = "start-debian.html";
+const PAGES = [WINDOWS, MAC, DEBIAN] as const;
+
+const blocksOf = (output: string): string[] =>
+  [...mainOf(output).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)].map(([, html = ""]) =>
+    codeText(html),
+  );
+
+const commandsOf = (output: string): string[] =>
+  [...mainOf(output).matchAll(/<span class="command">([\s\S]*?)<\/span>/gu)].map(([, html = ""]) =>
+    codeText(html),
+  );
+
+const textsOf = (lines: readonly TerminalLine[]): string[] => lines.map(([, text]) => text);
+
+const isCommand = ([kind]: TerminalLine): boolean => kind === "command";
+
+const STEPS = ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6", "remove"];
+
+/** Each step of a page: its id, its summary and whether it is open. */
+const partsOf = (output: string): { id: string; summary: string; open: boolean }[] =>
+  [
+    ...mainOf(output).matchAll(
+      /<details class="part" name="step"( open)?><summary>((?:(?!<\/summary>)[\s\S])*)<\/summary><div id="([\w-]+)">/gu,
+    ),
+  ].map(([, open, summary = "", id = ""]) => ({ id, summary, open: open !== undefined }));
+
+test("each system has a map of six steps, the removal and one open step", () => {
+  for (const output of PAGES) {
+    const parts = partsOf(output);
+    assert.deepEqual(
+      parts.map(({ id }) => id),
+      STEPS,
+      output,
+    );
+    assert.deepEqual(
+      parts.filter(({ open }) => open).map(({ id }) => id),
+      ["step-1"],
+      output,
+    );
+    const stops = [...mainOf(output).matchAll(/<h2><a href="#(step-\d)"/gu)].map(([, id]) => id);
+    assert.deepEqual(stops, STEPS.slice(0, 6), output);
+  }
+});
+
+test("the choice of the system is three links, so it works without a script", () => {
+  for (const output of PAGES) {
+    const [, nav = ""] =
+      /<nav class="os-switch"[^>]*>([\s\S]*?)<\/nav>/u.exec(mainOf(output)) ?? [];
+    assert.deepEqual(
+      [...nav.matchAll(/href="([^"]+)"/gu)].map(([, href]) => href),
+      [WINDOWS, `${MAC}?os=mac`, DEBIAN],
+      output,
+    );
+    assert.equal(nav.split('aria-current="page"').length, 2, output);
+  }
+});
+
+/** Parts of a command that belongs to one system only. */
+const ONLY_WINDOWS = [
+  "winget",
+  "Get-FileHash",
+  "Expand-Archive",
+  "Remove-Item",
+  "Copy-Item",
+  "oscript.exe",
+  "win-x64",
+  "irm ",
+];
+const ONLY_MAC = ["ditto ", "codesign", "shasum", "softwareupdate", "osx-arm64", "xcode-select"];
+const ONLY_DEBIAN = ["sudo ", "apt ", "sha256sum", "linux-x64", "xdg-user-dir"];
+const NOT_WINDOWS = ["../onescript", "~/", "chmod", "curl -"];
+
+test("a page has no command of another system", () => {
+  const foreign = new Map([
+    [WINDOWS, [ONLY_MAC, ONLY_DEBIAN, NOT_WINDOWS]],
+    [MAC, [ONLY_WINDOWS, ONLY_DEBIAN]],
+    [DEBIAN, [ONLY_WINDOWS, ONLY_MAC]],
+  ]);
+  for (const [output, patterns] of foreign) {
+    const commands = commandsOf(output);
+    assert.ok(commands.length > 0, output);
+    for (const pattern of patterns)
+      assert.deepEqual(
+        commands.filter((command) => pattern.some((part) => command.includes(part))),
+        [],
+        `${output}: ${pattern.join(", ")}`,
+      );
+  }
+});
+
+test("a command is written without the sign the page draws before it", () => {
+  for (const output of PAGES)
+    assert.deepEqual(
+      commandsOf(output).filter((command) => /^(?:\$|>) /u.test(command)),
+      [],
+      output,
+    );
+  assert.match(mainOf(WINDOWS), /<div class="commands ps" data-copy><p>PowerShell<\/p>/u);
+  assert.doesNotMatch(mainOf(MAC) + mainOf(DEBIAN), /commands ps|PowerShell</u);
+});
+
+test("the sums of the archives are the ones of the release of OneScript", async () => {
+  // Read on GitHub on 23.12.2026; the one of Linux is also what the checks of the repository verify.
+  const workflow = await readFile(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+  const line = workflow.split("\n").find((found) => found.includes("SCRIPT_SHA256: "));
+  const linux = line?.split(": ")[1] ?? "";
+  const sums = new Map([
+    [WINDOWS, "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267"],
+    [MAC, "c1869194b2fd1935b9ca190dc0604426f6b1f4a43729b287b38133a16dc3b744"],
+    [DEBIAN, linux],
+  ]);
+  for (const [output, sum] of sums) {
+    const found = commandsOf(output).flatMap((command) => command.match(/[0-9a-f]{64}/gu) ?? []);
+    assert.deepEqual(found, [sum], output);
+  }
+});
+
+test("every step nobody ran says so, on each system", () => {
+  const notRun = (output: string): string[] =>
+    partsOf(output)
+      .filter(({ summary }) => summary.includes("не запускали"))
+      .map(({ id }) => id);
+  assert.deepEqual(notRun(WINDOWS), STEPS);
+  assert.deepEqual(notRun(DEBIAN), STEPS);
+  assert.deepEqual(notRun(MAC), ["step-4", "step-5", "step-6", "remove"]);
+  for (const [output, unchecked] of [
+    [WINDOWS, 6],
+    [MAC, 3],
+    [DEBIAN, 6],
+  ] as const)
+    assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
+});
+
+test("only the Mac gives its own answers, the others say what should come", () => {
+  assert.match(mainOf(MAC), /Ответ нашего Mac/u);
+  for (const output of [WINDOWS, DEBIAN]) {
+    assert.match(mainOf(output), /Должно быть/u, output);
+    assert.doesNotMatch(mainOf(output), /Ответ нашего/u, output);
+  }
+});
+
+/** What a page shows of an answer: the limit of OneScript only at the first step, of the broken rule the first
+ * failure and the count. The whole answer is in the run data. */
+function shownOf(name: string, answer: readonly string[]): readonly string[] {
+  if (name === "example") return answer;
+  if (name !== "broken") return answer.filter((text) => text !== NOT_IN_1C[1]);
+  const first = answer.find((text) => text.startsWith("FAIL "));
+  return [first ?? "", "…", at(answer, answer.length - 1)];
+}
+
+test("the page of the Mac shows every block of the recorded run", () => {
+  const blocks = new Set(blocksOf(MAC));
+  for (const [name, lines] of Object.entries(runs)) {
+    assert.ok(blocks.has(textsOf(lines.filter(isCommand)).join("\n")), `commands of ${name}`);
+    const answer = shownOf(name, textsOf(lines.filter((line) => !isCommand(line)))).join("\n");
+    assert.ok(blocks.has(answer), `answer of ${name}`);
+  }
+  for (const output of PAGES)
+    assert.equal(mainOf(output).split(NOT_IN_1C[1]).length - 1, 1, output);
+});
+
+/** The page from one step to the end of it. */
+const partOf = (output: string, id: string): string =>
+  at(at(mainOf(output).split(`<div id="${id}">`), 1).split("</div></details>"), 0);
+
+const commandsIn = (html: string): string[] =>
+  [...html.matchAll(/<span class="command">([\s\S]*?)<\/span>/gu)].map(([, found = ""]) =>
+    codeText(found),
+  );
+
+test("Напарник gets the module of the clone, not the one the work has changed", () => {
+  const clone = "onec-ai-guide-site/examples/order-address/common-module.bsl";
+  for (const [output, command] of [
+    [WINDOWS, `code $HOME\\onec-start\\${clone.replaceAll("/", "\\")}`],
+    [MAC, `code ~/onec-start/${clone}`],
+    [DEBIAN, `code ~/onec-start/${clone}`],
+  ] as const) {
+    const step = partOf(output, "step-6");
+    assert.match(step, /вставьте исходный модуль/u, output);
+    assert.deepEqual(
+      commandsIn(step).filter((found) => found.startsWith("code ")),
+      [command],
+      output,
+    );
+  }
+});
+
+test("the removal takes the traces of the course, and the programs only apart from them", () => {
+  const extension = "code --uninstall-extension 1c-syntax.language-1c-bsl";
+  const claude = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
+  const wanted = [
+    [
+      WINDOWS,
+      [extension, "cd $HOME", String.raw`Remove-Item -Recurse -Force $HOME\onec-start`],
+      [
+        "winget uninstall --id Microsoft.VisualStudioCode -e",
+        "winget uninstall --id Git.Git -e",
+        String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
+        String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
+      ],
+    ],
+    [MAC, [extension, "cd ~", "rm -rf ~/onec-start"], claude],
+    [
+      DEBIAN,
+      [extension, "cd ~", "rm -rf ~/onec-start", "rm -rf ~/edt"],
+      ["sudo apt-get remove code", "sudo apt-get remove git", ...claude],
+    ],
+  ] as const;
+  for (const [output, own, programs] of wanted) {
+    const [before = "", after = ""] = partOf(output, "remove").split(
+      "Только если ставили для курса:",
+    );
+    assert.deepEqual(commandsIn(before), own, output);
+    assert.deepEqual(commandsIn(after), programs, output);
+    assert.match(after, /этой программы уже нет, пропустите строку/u, output);
+  }
+});
+
+test("on Debian a downloaded file is taken from the folder of downloads", () => {
+  const downloads = 'cd "$(xdg-user-dir DOWNLOAD)"';
+  for (const [id, file] of [
+    ["step-2", "./code_*.deb"],
+    ["step-4", "training_8_5_4_2072_LinuxRun.tar.gz"],
+    ["step-6", "1c_edt_distr_*.tar.gz"],
+  ] as const) {
+    const found = [...partOf(DEBIAN, id).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)]
+      .map(([, html = ""]) => codeText(html))
+      .find((block) => block.includes(file));
+    assert.equal(found?.split("\n")[0], downloads, id);
+  }
+  assert.match(commandsOf(DEBIAN).join("\n"), /^mkdir -p ~\/edt /mu);
+});
+
+test("a step before the last leads on to the next one", () => {
+  const onward = [...STEPS.slice(1, 6).map((id) => [id]), [], []];
+  for (const output of PAGES) {
+    const found = STEPS.map((id) =>
+      [...partOf(output, id).matchAll(/<a class="button" href="#([\w-]+)">/gu)].map(
+        ([, next]) => next,
+      ),
+    );
+    assert.deepEqual(found, onward, output);
+  }
+});
+
+test("each page gives the file, the case and the prompts in full", () => {
+  for (const output of PAGES) {
+    const test = output === WINDOWS ? WINDOWS_TEST : "../onescript/bin/oscript test.os";
+    for (const text of [DEMO, PICKUP_CASE, promptOf(test), GIGACHAT_PROMPT, EDT_PROMPT])
+      assert.ok(blocksOf(output).includes(text), `${output}: ${text}`);
+  }
+});
+
+/** The texts a reader pastes somewhere: a case, a prompt. */
+const pastedOf = (output: string): string[] =>
+  [
+    ...mainOf(output).matchAll(
+      /<div data-copy><div class="code code-(?:ai|plain)"><p>[^<]*<\/p><pre><code>([\s\S]*?)<\/code>/gu,
+    ),
+  ].map(([, html = ""]) => codeText(html));
+
+test("a text to paste writes paths as its system does", () => {
+  for (const [output, foreign] of [
+    [WINDOWS, ["../", "~/"]],
+    [MAC, ["\\", ".exe"]],
+    [DEBIAN, ["\\", ".exe"]],
+  ] as const) {
+    const texts = pastedOf(output);
+    assert.ok(texts.length > 1, output);
+    assert.deepEqual(
+      texts.filter((text) => foreign.some((part) => text.includes(part))),
+      [],
+      output,
+    );
+  }
+});
+
+test("the example is the one the blocks were run with", async () => {
+  for (const [file, digest] of Object.entries(RUN_FILES)) {
+    const found = createHash("sha256")
+      .update(await example(file))
+      .digest("hex");
+    assert.equal(found, digest, `run the steps again: ${file} has changed`);
+  }
+});
+
+test("the page and the checks of the ROOT use one version of OneScript", async () => {
+  const workflow = await readFile(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+  const version = /SCRIPT_VERSION: (\S+)/u.exec(workflow)?.[1] ?? "";
+  assert.equal(ARCHIVE, `OneScript-${version}-osx-arm64.zip`);
+});
+
+interface Case extends OrderCase {
+  delivery?: string;
+}
+
+type Rule = (address: string, posting: boolean, pickup: boolean) => boolean;
+
+const FILLED = "ул. Учебная, 1";
+const EMPTY = ["", "   "];
+const addresses = new Map([
+  ["Заполнен", [FILLED]],
+  ["Пустой", EMPTY],
+  ["Любой", [FILLED, ...EMPTY]],
+]);
+
+const answer = (value: boolean): string => (value ? "True" : "False");
+
+/** The line test.os prints for one address of a case. */
+function lineOf({ address, action, delivery, warns }: Case, value: string, got: boolean): string {
+  const means = delivery === undefined ? "" : `, ${delivery.toLowerCase()}`;
+  const name = `${address}, ${action.toLowerCase()}${means} [адрес «${value}»]`;
+  return got === warns
+    ? `ok    ${name}`
+    : `FAIL  ${name}: ожидалось ${answer(warns)}, получено ${answer(got)}`;
+}
+
+/** The lines test.os prints for the cases when the module holds this rule. */
+function printed(cases: readonly Case[], rule: Rule): string[] {
+  return cases.flatMap((row) =>
+    (addresses.get(row.address) ?? []).map((value) =>
+      lineOf(row, value, rule(value, row.action === "Провести", row.delivery !== undefined)),
+    ),
+  );
+}
+
+const checksOf = (lines: readonly TerminalLine[]): string[] =>
+  textsOf(lines).filter((text) => /^(?:ok|FAIL) /u.test(text));
+
+test("the output on the page follows from the cases of the example", async () => {
+  const { cases } = parseOrderCases(await example("cases.json"));
+  const [pickup] = parseOrderCases(`{"policy": "", "cases": [${PICKUP_CASE}]}`).cases;
+  assert.ok(pickup);
+  const added = [{ ...pickup, delivery: "Самовывоз" }];
+  const isEmpty = (address: string): boolean => address.trim() === "";
+  const shipped: Rule = (address, posting) => posting && isEmpty(address);
+  assert.deepEqual(checksOf(runs.example), printed(cases, shipped));
+  assert.deepEqual(
+    checksOf(runs.broken),
+    printed(cases, (address, posting) => posting || isEmpty(address)),
+  );
+  assert.deepEqual(checksOf(runs.pickupMissing), printed(added, shipped));
+  assert.deepEqual(
+    checksOf(runs.pickupDone),
+    printed(added, (address, posting, isPickup) => posting && !isPickup && isEmpty(address)),
+  );
+});
+
+test("the lines a reader or the AI changes are in the example", async () => {
+  const [rule, form, check] = [
+    await example("common-module.bsl"),
+    await example("form-module.bsl"),
+    await example("test.os"),
+  ];
+  for (const line of [...BREAK.removed, ...RULE_CHANGE.removed]) assert.ok(rule.includes(line));
+  for (const line of FORM_CHANGE.removed) assert.ok(form.includes(line));
+  for (const line of TEST_CHANGE.removed) assert.ok(check.includes(line));
+});
+
+test("the limit of 1C on macOS stands before the first step and once", () => {
+  const [before = "", after = ""] = mainOf(MAC).split('id="step-1"');
+  assert.match(
+    before,
+    /Шаги 4-5: 1С заявлена <a href="https:\/\/dl04\.1c\.ru\/[^"]+">до macOS&nbsp;26<\/a>/u,
+  );
+  assert.doesNotMatch(after, /macOS&nbsp;26/u);
+});
+
+test("the closed steps name the files and the module of the example", () => {
+  for (const output of PAGES) {
+    const closed = codeText(at(mainOf(output).split('id="step-4"'), 1));
+    for (const name of ["common-module.bsl", "form-module.bsl"])
+      assert.ok(closed.includes(name), name);
+    // Both the Designer and EDT need the module under the name the form calls.
+    assert.equal(closed.split("ЗаказыПокупателейКлиентСервер").length - 1, 2, output);
+  }
+});
+
+test("step 5 opens the files, adds the fields before the form, then runs a new order", () => {
+  for (const [output, keys] of [
+    [WINDOWS, "F7"],
+    [MAC, "Fn+F7"],
+    [DEBIAN, "F7"],
+  ] as const) {
+    const form = at(at(mainOf(output).split('id="step-5"'), 1).split('id="step-6"'), 0).replaceAll(
+      "<wbr>",
+      "",
+    );
+    const places = [
+      "code common-module.bsl form-module.bsl",
+      "(строка, 100)",
+      "Самовывоз (булево)",
+      "<span>Формы</span>",
+      "<span>Форма документа</span>",
+      "<span>Готово</span>",
+      "вставьте form-module.bsl",
+      "ПередЗаписью",
+      `<span>${keys}</span>`,
+      "<span>Создать</span>",
+      "<span>Пустой адрес</span>",
+      "<span>Провести</span>",
+    ].map((part) => form.indexOf(part));
+    assert.ok(
+      places.every((place) => place >= 0),
+      output,
+    );
+    assert.deepEqual(
+      places,
+      places.toSorted((left, right) => left - right),
+      output,
+    );
+  }
+});

@@ -1,208 +1,54 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Карта семи этапов · ИИ в разработке 1С</title>
+    <title>Страница переехала · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Бланк: этап, помощь ИИ, решение, документ"
+      content="Теперь об этом страница «Процесс с ИИ»."
     />
-    <meta property="og:title" content="Карта семи этапов" />
-    <link
-      rel="canonical"
-      href="https://apolenkov.github.io/onec-ai-guide-site/templates/stage-map.html"
-    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/ai.html" />
     <link rel="icon" href="../icon.svg" />
-    <link rel="stylesheet" href="../course-look.css" />
-    <link rel="stylesheet" href="../site.css" />
-    <link rel="stylesheet" href="../course-menu.css" />
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/guide.css" />
+    <link rel="stylesheet" href="../styles/process.css" />
+    <link rel="stylesheet" href="../styles/pictures.css" />
   </head>
-  <body class="chapter">
-    <a class="skip-link" href="#main">К содержанию</a>
-    <nav class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back" href="../index.html#chapter-templates-stage-map" data-course-map
-        >← Оглавление</a
-      >
-      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
-      <span class="course-step">Шаблон</span>
-    </nav>
-    <aside class="course-panel" aria-label="Курс">
-      <details>
-        <summary>Меню и содер­жа­ние</summary>
-        <nav class="course-menu" aria-label="Меню курса">
-          <p><a href="../index.html#library-map">Курс</a></p>
-          <p><a href="../index.html#library-workflow">Как сделать</a></p>
-          <p><a href="../index.html#library-reference">Справочник</a></p>
-          <ul>
-            <li><a href="task.html">Карточка задачи</a></li>
-            <li><a href="stage-map.html" aria-current="page">Карта семи этапов</a></li>
-            <li><a href="stage-map-example.html">Карта семи этапов: запол­нен­ный образец</a></li>
-            <li><a href="choice-sheet.html">Лист выбора</a></li>
-            <li><a href="choice-sheet-example.html">Лист выбора: запол­нен­ный образец</a></li>
-            <li><a href="training-plan.html">План первого прохода</a></li>
-            <li>
-              <a href="training-plan-example.html">План первого прохода: запол­нен­ный образец</a>
-            </li>
-            <li><a href="case-card.html">Карточка кейса</a></li>
-            <li><a href="case-card-example.html">Карточка кейса: запол­нен­ный образец</a></li>
-            <li><a href="../docs/tools.html">Каталог инс­тру­мен­тов</a></li>
-            <li><a href="../docs/astra-platform.html">Astra Developer Platform и 1С</a></li>
-          </ul>
-          <p><a href="../index.html#library-experience">Почему так</a></p>
-        </nav>
-        <nav class="page-toc" aria-label="Содержание страницы">
-          <a href="#если-рассматриваете-новую-платформу">Если расс­ма­три­ваете новую платформу</a>
-          <a href="#проверка-перед-сдачей">Проверка перед сдачей</a>
-        </nav>
-      </details>
-    </aside>
-    <main class="reader course-shell main-article" id="main">
-      <header class="chapter-hero course-hero">
-        <p class="chapter-context">Справочник</p>
-        <h1 id="карта-семи-этапов">Карта семи этапов</h1>
-      </header>
-
-      <p class="chapter-start">
-        <a
-          data-exercise-back
-          href="../docs/sdlc-research.html#задание-карта-семи-этапов-для-своей-заявки"
-          >← К заданию в главе «Своя заявка по семи этапам»</a
-        >
-      </p>
-      <p class="template-download">
-        <a class="course-button" href="stage-map.md" download>Скачать шаблон в .md</a>
-      </p>
-
-      <blockquote>
-        <p>
-          Заполните на свою заявку или на учебный заказ без адреса. Время: 30-45 минут. Удалите
-          подсказки после заполнения.
-        </p>
-      </blockquote>
-      <ul>
-        <li>Заявка:</li>
-        <li>Автор и дата:</li>
-        <li>Маршрут исходников (Кон­фи­гу­ра­тор + хранилище или EDT + Git):</li>
-        <li>Платформа или пилот (если расс­ма­три­вается):</li>
-      </ul>
-      <div class="table-wrap" role="region" aria-labelledby="карта-семи-этапов" tabindex="0">
-        <table aria-label="Карта семи этапов">
-          <thead>
-            <tr>
-              <th>Этап</th>
-              <th>Что готовит ИИ</th>
-              <th>Кто решает</th>
-              <th>Какой артефакт</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Требования</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Проектирование</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Код</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Ревью</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Тесты</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Выпуск</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>Сопровождение</td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h2 id="если-рассматриваете-новую-платформу">Если расс­ма­три­ваете новую плат­форму</h2>
-      <p>
-        Отметьте, что подт­верж­дено для ADP или другой поставки; чего не проверили, напишите прямо.
-      </p>
-      <ul>
-        <li class="check-item">
-          Данные: какие исходники видит агент, что уходит в запрос, где хранятся контекст и журналы.
-        </li>
-        <li class="check-item">
-          Кон­фи­гу­ра­ция: сборка на закре­плен­ных версиях 1С/EDT/runner и BSL-проверки в чистом
-          контуре.
-        </li>
-        <li class="check-item">
-          Контур и LLM: агент, протокол (ACP или MCP), модель, endpoint и отключение внешних
-          вызовов.
-        </li>
-        <li class="check-item">
-          Поддержка: матрица версий ОС, GitFlic, «Боцмана», EDT, платформы 1С, runner и агента;
-          сроки.
-        </li>
-      </ul>
-      <h2 id="проверка-перед-сдачей">Проверка перед сдачей</h2>
-      <ul>
-        <li>
-          Все семь этапов на месте; в каждой строке есть действие ИИ, решение человека и
-          про­ве­ряе­мый артефакт.
-        </li>
-        <li>
-          Для учебного заказа: при пустом адресе 1С показывает небло­ки­рую­щее пре­ду­преж­де­ние и
-          проводит заказ без подт­верж­де­ния; черновик сох­ра­няется без пре­ду­преж­де­ния.
-        </li>
-        <li>Нет вымыш­лен­ных чисел и дат: у фактов есть ссылка или пометка «не проверено».</li>
-      </ul>
-
-      <nav class="course-footer" aria-label="Навигация по шаблону">
-        <a
-          rel="prev"
-          href="../docs/sdlc-research.html#задание-карта-семи-этапов-для-своей-заявки"
-          data-exercise-back
-          ><span>Назад · задание в главе</span> Своя заявка по семи этапам</a
-        ><a href="stage-map-example.html"
-          ><span>Далее · образец</span> Карта семи этапов: запол­нен­ный образец →</a
-        >
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../index.html">Стандарт</a></li>
+          <li><a href="../ai.html">Процесс с ИИ</a></li>
+          <li><a href="../team.html">Команде</a></li>
+          <li><a href="../infra.html">Инфраструктура</a></li>
+          <li><a href="../sources.html">Источники</a></li>
+          <li><a href="../start.html">Новичку</a></li>
+        </ul>
       </nav>
-      <footer class="page-facts">
-        <span>Ссылки проверены 22.12.2026</span>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-          >Лицензия CC BY 4.0</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/templates/stage-map.md"
-          >Исходник</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=templates/stage-map.html"
-          >Сообщить об ошибке</a
-        >
-      </footer>
+    </header>
+    <main id="main">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="../ai.html" data-moved
+          ><span id="карта-семи-этапов"></span><span id="если-рассматриваете-новую-платформу"></span
+          ><span id="проверка-перед-сдачей"></span>Процесс с ИИ<svg
+            class="icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+
+      <script src="../moved-page.js" defer></script>
     </main>
-    <script src="../code-scroll.js" defer></script>
-    <script src="../chapter-return.js" defer></script>
   </body>
 </html>

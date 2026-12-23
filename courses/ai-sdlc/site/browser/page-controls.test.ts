@@ -1,20 +1,13 @@
-// Tests of page-controls.browser.ts: the copy button of a prompt and the buttons of a group of blocks.
+// Tests of page-controls.browser.ts: the copy buttons of commands, code and texts to paste.
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
-import {
-  type Handler,
-  HTMLButtonElementStub,
-  lastAttribute,
-  lastToggle,
-  runBrowser,
-} from "./fixtures.ts";
+import { type Handler, lastAttribute, runBrowser } from "./fixtures.ts";
 
 function fakeNode() {
   return {
     textContent: "",
     setAttribute: mock.fn<(name: string, value: string) => void>(),
-    toggleAttribute: mock.fn<(name: string, force: boolean) => void>(),
     replaceChildren: mock.fn<(text: string) => void>(),
     addEventListener: mock.fn<(type: string, handler: Handler) => void>(),
   };
@@ -22,64 +15,232 @@ function fakeNode() {
 
 type FakeNode = ReturnType<typeof fakeNode>;
 
-function click(node: FakeNode, event: unknown = {}): void {
-  node.addEventListener.mock.calls[0]?.arguments[1](event);
+const fakeAppend = () => mock.fn<(node: FakeNode) => void>();
+
+const named = ([textContent = ""]: string[]): { textContent: string } => ({ textContent });
+
+interface Copy {
+  button: FakeNode;
+  status: FakeNode;
 }
 
-function run(writeText: (text: string) => Promise<void>) {
-  const source = { textContent: "  Найди объ\u00ADект\n  и место\u2060.  " };
-  const prompt = {
-    querySelector: () => source,
-    append: mock.fn<(button: FakeNode, status: FakeNode) => void>(),
-  };
-  const group = { ...fakeNode(), dataset: { expandAll: ".choice-card" } };
-  const blocks = [fakeNode(), fakeNode()];
-  const found: Record<string, unknown[]> = {
-    ".prompt": [prompt],
-    "[data-expand-all]": [group],
-    ".choice-card": blocks,
-  };
+/** Runs the script on blocks with these texts by selector and gives the button and the status of each. */
+function run(
+  writeText: (text: string) => Promise<void>,
+  texts: readonly Record<string, string[]>[],
+): Copy[] {
+  const titles = texts.map(({ p }) =>
+    p === undefined ? null : { ...named(p), append: fakeAppend() },
+  );
+  const blocks = texts.map((found, index) => ({
+    closest: () => ({
+      querySelector: () => (found.h3 === undefined ? null : named(found.h3)),
+    }),
+    querySelector: () => titles[index],
+    querySelectorAll: (selector: string) =>
+      (found[selector] ?? []).map((textContent) => ({ textContent })),
+    append: fakeAppend(),
+  }));
   runBrowser("page-controls.browser.ts", {
     document: {
-      querySelectorAll: (selector: string) => found[selector] ?? [],
+      querySelectorAll: (selector: string) => (selector === "[data-copy]" ? blocks : []),
       createElement: fakeNode,
     },
     navigator: { clipboard: { writeText } },
-    HTMLButtonElement: HTMLButtonElementStub,
   });
-  const [button, status] = prompt.append.mock.calls[0]?.arguments ?? [];
-  assert.ok(button && status);
-  return { button, status, group, blocks };
+  return blocks.map(({ append }, index) => {
+    // The button stands in the title of a block that has one, the answer always at the end of the block.
+    const added = [...(titles[index]?.append.mock.calls ?? []), ...append.mock.calls];
+    const [button, status] = added.map((call) => call.arguments[0]);
+    assert.ok(button && status);
+    return { button, status };
+  });
 }
 
-const settled = (): Promise<void> =>
-  new Promise((resolve) => {
+async function click({ button }: Copy): Promise<void> {
+  button.addEventListener.mock.calls[0]?.arguments[1]({});
+  await new Promise((resolve) => {
     setImmediate(resolve);
   });
+}
 
-test("the copy button copies the prompt without the marks of the build and says so", async () => {
+const said = ({ status }: Copy): string =>
+  status.replaceChildren.mock.calls.at(-1)?.arguments[0] ?? "";
+
+test("commands are copied line by line, code keeps its lines, of a change the new line", async () => {
   const writeText = mock.fn<(text: string) => Promise<void>>(() => Promise.resolve());
-  const { button, status } = run(writeText);
-  assert.equal(button.textContent, "Скопировать");
-  assert.equal(lastAttribute(status, "role"), "status");
-  click(button);
-  await settled();
-  assert.equal(writeText.mock.calls[0]?.arguments[0], "Найди объект и место.");
-  assert.equal(status.replaceChildren.mock.calls.at(-1)?.arguments[0], "Скопировано");
+  const copies = run(writeText, [
+    { ".command": ["cd a", "ls  b"], code: ["cd a\nls  b"] },
+    { code: ["Если А Тогда\n\tБ();"] },
+    { ins: ["Б(а, в);"], code: ["Б(а);\nБ(а, в);"] },
+  ]);
+  for (const copy of copies) {
+    assert.equal(copy.button.textContent, "Скопировать");
+    assert.equal(lastAttribute(copy.status, "role"), "status");
+    await click(copy);
+    assert.equal(said(copy), "Скопировано");
+  }
+  assert.deepEqual(
+    writeText.mock.calls.map((call) => call.arguments[0]),
+    ["cd a\nls  b", "Если А Тогда\n\tБ();", "Б(а, в);"],
+  );
+});
+
+test("a button says which step and block it copies", () => {
+  const label = ({ button }: Copy): string | undefined =>
+    button.setAttribute.mock.calls.find((call) => call.arguments[0] === "aria-label")?.arguments[1];
+  const [full, bare] = run(
+    () => Promise.resolve(),
+    [{ h3: ["Запустите"], p: ["Терминал"] }, { code: ["a"] }],
+  );
+  assert.ok(full && bare);
+  assert.equal(label(full), "Скопировать: Запустите, Терминал");
+  assert.equal(label(bare), undefined);
 });
 
 test("a clipboard that refuses is told to the reader", async () => {
-  const { button, status } = run(() => Promise.reject(new Error("denied")));
-  click(button);
-  await settled();
-  assert.match(status.replaceChildren.mock.calls.at(-1)?.arguments[0] ?? "", /вручную/u);
+  for (const copy of run(() => Promise.reject(new Error("denied")), [{ code: ["a"] }])) {
+    await click(copy);
+    assert.match(said(copy), /вручную/u);
+  }
 });
 
-test("the buttons of a group appear with the script and open or close all its blocks", () => {
-  const { group, blocks } = run(() => Promise.resolve());
-  assert.equal(lastToggle(group, "hidden"), false);
-  for (const expand of ["open", "close"]) {
-    click(group, { target: { fakeRole: "button", dataset: { expand } } });
-    for (const block of blocks) assert.equal(lastToggle(block, "open"), expand === "open");
-  }
+const SYSTEMS = ["windows", "mac", "debian"] as const;
+
+interface Visit {
+  /** The system of the page that is opened. */
+  own: (typeof SYSTEMS)[number];
+  search?: string;
+  hash?: string;
+  stored?: string;
+  /** The store is closed, as in a private window. */
+  closed?: boolean;
+}
+
+interface Link {
+  hash: string;
+  pathname: string;
+}
+
+/** A pressed place of the page, with the link around it if there is one. Every object stands for an element here. */
+const pressed = (link: Link | null): object => ({ closest: () => link });
+
+/** Runs the script on the switch of one page of the installation. */
+function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
+  const kept = new Map(stored === undefined ? [] : [["os", stored]]);
+  const visitKept = new Map<string, string>();
+  const storeOf = (values: Map<string, string>) => ({
+    getItem: (key: string): string | null => {
+      if (closed) throw new Error("closed");
+      return values.get(key) ?? null;
+    },
+    setItem: (key: string, value: string): void => {
+      if (closed) throw new Error("closed");
+      values.set(key, value);
+    },
+  });
+  const links = SYSTEMS.map((os) => ({
+    getAttribute: () => os,
+    href: `https://example.org/${os}`,
+    hasAttribute: () => os === own,
+    focus: mock.fn(),
+    click: mock.fn(),
+  }));
+  const listeners = new Map<string, Handler>();
+  const switcher = {
+    querySelectorAll: () => links,
+    addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
+  };
+  const block = { open: false };
+  const place = { closest: () => block, scrollIntoView: mock.fn() };
+  const replace = mock.fn<(address: string) => void>();
+  runBrowser("page-controls.browser.ts", {
+    document: {
+      querySelectorAll: (selector: string) => (selector === ".os-switch" ? [switcher] : []),
+      getElementById: (id: string) => (id === "step-3" ? place : null),
+      addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
+    },
+    Element: Object,
+    location: { search, hash, replace, pathname: "/start.html" },
+    localStorage: storeOf(kept),
+    sessionStorage: storeOf(visitKept),
+    URLSearchParams,
+    addEventListener: () => undefined,
+  });
+  const gone = replace.mock.calls.map((call) => call.arguments[0]);
+  return { gone, kept, visitKept, links, listeners, block };
+}
+
+test("the address or the remembered choice leads to the page of the system", () => {
+  const asked = visit({ own: "mac", search: "?os=windows", hash: "#step-3" });
+  assert.deepEqual(asked.gone, ["https://example.org/windows#step-3"]);
+  assert.equal(asked.kept.get("os"), "windows");
+  assert.deepEqual(visit({ own: "mac", stored: "debian" }).gone, ["https://example.org/debian"]);
+  const chosen = visit({ own: "mac", search: "?os=mac", stored: "debian" });
+  assert.deepEqual([chosen.gone, chosen.kept.get("os")], [[], "mac"]);
+  const other = visit({ own: "windows", stored: "debian" });
+  assert.deepEqual([other.gone, other.kept.get("os")], [[], "windows"]);
+});
+
+test("the arrows of the keyboard move to the system beside", () => {
+  const { links, listeners, visitKept } = visit({ own: "mac" });
+  const preventDefault = mock.fn();
+  listeners.get("keydown")?.({ key: "ArrowRight", preventDefault });
+  listeners.get("keydown")?.({ key: "ArrowLeft", preventDefault });
+  listeners.get("keydown")?.({ key: "a", preventDefault });
+  assert.deepEqual(
+    links.map(({ click }) => click.mock.callCount()),
+    [1, 0, 1],
+  );
+  assert.equal(preventDefault.mock.callCount(), 2);
+  assert.equal(visitKept.get("os-arrows"), "on");
+});
+
+test("a link to the place of the address opens its step again, one to another page does not", () => {
+  const { block, listeners } = visit({ own: "mac", hash: "#step-3" });
+  const press = (link: Link | null): boolean => {
+    // Another step was opened by hand, so this one is closed.
+    block.open = false;
+    listeners.get("click")?.({ target: pressed(link) });
+    return block.open;
+  };
+  const same = { hash: "#step-3", pathname: "/start.html" };
+  assert.equal(press(same), true);
+  assert.equal(press(same), true);
+  assert.equal(press({ ...same, pathname: "/start-debian.html" }), false);
+  assert.equal(press({ ...same, hash: "#step-2" }), false);
+  assert.equal(press(null), false);
+});
+
+test("the step of the address opens, also when the store is closed", () => {
+  const { block, gone } = visit({ own: "mac", hash: "#step-3", closed: true });
+  assert.equal(block.open, true);
+  assert.deepEqual(gone, []);
+});
+
+test("the map marks the open step and nothing while every step is closed", () => {
+  let open: string | null = null;
+  const marks = new Map<string, string>();
+  const links = ["#step-1", "#step-2"].map((href) => ({
+    getAttribute: () => href,
+    setAttribute: (_name: string, value: string) => marks.set(href, value),
+    removeAttribute: () => marks.delete(href),
+  }));
+  const toggles: Handler[] = [];
+  const part = { addEventListener: (_type: string, handler: Handler) => toggles.push(handler) };
+  runBrowser("page-controls.browser.ts", {
+    document: {
+      querySelectorAll: (selector: string) => {
+        if (selector === "details.part") return [part];
+        return selector === ".stages a" ? links : [];
+      },
+      querySelector: () => (open === null ? null : { id: open }),
+    },
+  });
+  open = "step-2";
+  toggles[0]?.({});
+  assert.deepEqual([...marks], [["#step-2", "step"]]);
+  open = null;
+  toggles[0]?.({});
+  assert.deepEqual([...marks], []);
 });
