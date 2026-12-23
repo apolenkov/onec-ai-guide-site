@@ -19,7 +19,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 <div class="hero"><h1>${HEADING}</h1>
 ${switcher(false)}
 <p class="lead">Этапы собрали мы: <a href="sources.html#std709">единого стандарта на весь путь у 1С не нашли</a></p>
-<p class="verdict">Руководителю: 1С:Напарник экономит разработчику около 2&nbsp;ч в&nbsp;неделю (оценка&nbsp;2025), но ускорение команды не доказано. <a href="${AI}">Сравнить</a></p></div>
+<p class="verdict">Руководителю: 1С:Напарник экономит разработчику около 2&nbsp;ч в&nbsp;неделю (оценка&nbsp;2025), но ускорение команды не доказано. <a href="price.html">Когда окупится</a></p></div>
 ${processHtml(false)}
 ${button(AI, "Добавить ИИ")}`;
 

@@ -87,7 +87,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toMatch(/стандарт/u);
   await page.keyboard.press("Tab");
-  expect((await focused(page)).text).toBe("Сравнить");
+  expect((await focused(page)).text).toBe("Когда окупится");
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toBe(stages[0]?.title);
   await page.keyboard.press("Enter");
@@ -101,10 +101,13 @@ for (const file of [
   "team.html",
   "infra.html",
   "adp.html",
+  "price.html",
 ]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
-    const count = await page.locator("a[href]:visible, pre[tabindex], summary").count();
+    const count = await page
+      .locator("a[href]:visible, pre[tabindex], summary, input:visible")
+      .count();
     for (let index = 0; index < count; index += 1) {
       await page.keyboard.press("Tab");
       const { text, drawn } = await focused(page);
@@ -132,6 +135,32 @@ test("the menu leads a team to its page, then to the infrastructure and the sour
   await expect(page).toHaveURL(/\/infra\.html$/u);
   await page.locator("main").getByRole("link", { name: "Источники" }).click();
   await expect(page).toHaveURL(/\/sources\.html#team-and-infra$/u);
+});
+
+test("a reader puts in their team and the hours that return the price follow", async ({ page }) => {
+  await page.goto("price.html");
+  const answers = page.locator(".counter output b");
+  await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
+  await page.getByLabel("Человек").fill("10");
+  await page.getByLabel("Час работы").fill("4000");
+  await expect(answers).toHaveText(["0,2-0,9\u00A0ч", "4,7-6,4\u00A0ч"]);
+  // A wrong number shows what to put in instead of the last answer.
+  const ask = page.locator(".counter .ask");
+  await expect(ask).toBeHidden();
+  for (const wrong of ["", "2", "12.5", "60"]) {
+    await page.getByLabel("Человек").fill(wrong);
+    await expect(answers.first(), wrong).toBeHidden();
+    await page.keyboard.press("Tab");
+    await expect(ask, wrong).toBeVisible();
+    await expect(answers.first(), wrong).toBeHidden();
+  }
+  await page.getByLabel("Человек").fill("20");
+  await page.getByLabel("Час работы").fill("500");
+  await page.keyboard.press("Tab");
+  await expect(ask).toBeVisible();
+  await page.getByLabel("Час работы").fill("2000");
+  await expect(ask).toBeHidden();
+  await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
 });
 
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {

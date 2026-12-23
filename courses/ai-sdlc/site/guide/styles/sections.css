@@ -410,7 +410,7 @@
   background: var(--surface);
   color: var(--ink);
 }
-.resources tbody tr:first-child {
+.resources .total {
   font-weight: 800;
 }
 .resources .from {
@@ -484,7 +484,113 @@
   border: 2px solid var(--ink);
 }
 
+/* Hours that return the price: a cell is half an hour, the line stands at the hours of the survey */
+.payback {
+  display: grid;
+  gap: var(--space-20);
+  margin-top: var(--space-16);
+}
+.payback li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-12);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.payback b {
+  font-size: var(--size-22);
+  font-weight: 800;
+}
+.scale {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.scale i {
+  position: relative;
+  height: 28px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.scale-ai .full {
+  background: var(--ai);
+}
+.scale-ai .maybe {
+  border: 2px solid var(--ai);
+  background: var(--ai-soft);
+}
+.scale-plain .full {
+  background: var(--muted);
+}
+.scale-plain .maybe {
+  background: var(--muted);
+  opacity: 0.4;
+}
+/* The hours go on past the end of the scale */
+.scale .more {
+  clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%);
+}
+.scale .mark::after {
+  position: absolute;
+  top: -6px;
+  right: -3px;
+  bottom: -6px;
+  width: 4px;
+  background: var(--ink);
+  content: "";
+}
+.how {
+  margin-top: var(--space-20);
+}
+.how summary {
+  padding: var(--space-8) 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.how li {
+  max-width: 80ch;
+  margin-top: var(--space-8);
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  margin-top: var(--space-14);
+}
+.fields label {
+  display: grid;
+  gap: var(--space-4);
+  font-weight: 700;
+}
+.fields input {
+  width: 9rem;
+  max-width: 100%;
+  padding: var(--space-10) var(--space-12);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--size-22);
+}
+.fields input:invalid {
+  border-color: var(--window-empty);
+}
+.counter output {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-16);
+  font-size: var(--size-19);
+}
+.counter output b {
+  color: var(--ai-ink);
+  white-space: nowrap;
+}
 @media (width >= 48rem) {
+  .prices .tools td {
+    width: 38%;
+  }
   .next-pair {
     display: flex;
     justify-content: flex-end;

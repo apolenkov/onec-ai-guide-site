@@ -20,6 +20,7 @@ export const guideOutputs: readonly string[] = [
   "team.html",
   "infra.html",
   "adp.html",
+  "price.html",
   "sources.html",
 ];
 

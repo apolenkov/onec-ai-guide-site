@@ -42,7 +42,7 @@ export interface GuidePage {
 function menuItemOf(output: string): string {
   if (output.startsWith("start-")) return "start.html";
   if (output === "adp.html") return "infra.html";
-  return output.startsWith("process/") ? AI : output;
+  return output.startsWith("process/") || output === "price.html" ? AI : output;
 }
 
 function menuHtml(output: string): string {

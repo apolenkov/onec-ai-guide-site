@@ -59,20 +59,26 @@ type Cell = readonly [text: string, from: string];
 export interface Resource {
   name: string;
   cells: readonly Cell[];
+  /** The row that sums up the others. */
+  total?: true;
 }
 
 /** What to buy and whom to call; on a phone each cell stands under the name of its column. */
-export function resources(columns: readonly string[], rows: readonly Resource[]): string {
+export function resources(
+  columns: readonly string[],
+  rows: readonly Resource[],
+  label = "Ресурсы",
+): string {
   const [, ...others] = columns;
   const head = columns.map((name) => `<th scope="col">${escapeHtml(name)}</th>`);
-  const body = rows.map(({ name, cells }) => {
+  const body = rows.map(({ name, cells, total }) => {
     const shown = cells.map(
       ([text, from], index) =>
         `<td data-label="${escapeHtml(others[index] ?? "")}"><p>${escapeHtml(text)}</p><small class="from">${escapeHtml(from)}</small></td>`,
     );
-    return `<tr><th scope="row">${escapeHtml(name)}</th>${shown.join("")}</tr>`;
+    return `<tr${total ? ' class="total"' : ""}><th scope="row">${escapeHtml(name)}</th>${shown.join("")}</tr>`;
   });
-  return `<table class="tools resources" aria-label="Ресурсы"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+  return `<table class="tools resources" aria-label="${escapeHtml(label)}"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }
 
 export interface Hour {

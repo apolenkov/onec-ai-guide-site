@@ -1,6 +1,6 @@
 // The copy buttons: they only work with a script, so a script adds them to commands, code and texts to paste.
 // The installation also remembers the chosen system, moves between systems with the arrows and opens the step
-// of the address.
+// of the address. The page of prices counts the payback for the team of the reader.
 (() => {
   const SYSTEM = "os";
   const ARROWS = "os-arrows";
@@ -117,9 +117,44 @@
     (title ?? block).append(button);
     block.append(status);
   }
+  /** Shows or hides lines of the answer. */
+  function show(section, lines, shown) {
+    section.querySelectorAll(`output > ${lines}`).forEach((line) => {
+      line.toggleAttribute("hidden", !shown);
+    });
+  }
+  /** The hours a week that return the price for the team in the fields; a wrong number shows what to put in instead. */
+  function setUpCounter(section) {
+    const [people, hour] = section.querySelectorAll("input");
+    if (!people || !hour) return;
+    const weeks = Number(section.dataset.weeks);
+    const isRight = () => people.checkValidity() && hour.checkValidity();
+    const count = () => {
+      show(section, "span:not(.ask)", isRight());
+      if (!isRight()) return;
+      show(section, ".ask", false);
+      const [team, price] = [people.valueAsNumber, hour.valueAsNumber];
+      for (const answer of section.querySelectorAll("[data-money]")) {
+        const { money, moneyEach, hours, hoursEach } = answer.dataset;
+        const work = Number(hours) + Number(hoursEach) * team;
+        const sum = Number(money) + Number(moneyEach) * team + work * price;
+        answer.textContent = (sum / (team * weeks * price)).toLocaleString("ru-RU", {
+          maximumFractionDigits: 1,
+        });
+      }
+    };
+    section.addEventListener("input", count);
+    // Only a finished number is called wrong, not each key on the way to it.
+    section.addEventListener("change", () => {
+      show(section, ".ask", !isRight());
+    });
+    section.removeAttribute("hidden");
+    count();
+  }
   document.querySelectorAll("[data-copy]").forEach(addCopyButton);
   document.querySelectorAll("details.part").forEach((part) => {
     part.addEventListener("toggle", markOpen);
   });
   document.querySelectorAll(".os-switch").forEach(setUpSystem);
+  document.querySelectorAll(".counter").forEach(setUpCounter);
 })();

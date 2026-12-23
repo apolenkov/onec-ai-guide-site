@@ -30,7 +30,7 @@ ${processHtml(true)}
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>
 <div class="people" role="img" aria-label="Закрашен 1 человек из ${String(TEAM)}">${figures}</div>
 <div class="facts"><p>Наш расчет: ${String(TEAM)}&nbsp;×&nbsp;2&nbsp;ч, неделя 40&nbsp;ч</p>
-<p class="open">Быстрее ли команда сдает работу, не доказано</p></div></section>
+<p class="open">Быстрее ли команда сдает работу, не доказано. <a href="price.html">Сколько это стоит</a></p></div></section>
 ${button(stageOutput("requirements"), "Начать с требований")}`;
 
 export const ai: GuidePage = {
