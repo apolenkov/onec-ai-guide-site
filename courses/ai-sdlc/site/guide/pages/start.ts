@@ -28,7 +28,8 @@ interface Stop {
   title: string;
   icon: IconName;
   gives: string;
-  time: string;
+  /** Nobody has estimated a step without it. */
+  time?: string;
   /** HTML: the name of a tool leads to the page of sources. */
   price: string;
   /** What of the step was not run though its commands were; a step without it was not run at all. */
@@ -37,7 +38,10 @@ interface Stop {
   ai?: true;
 }
 
-const FREE = "Бесплатно";
+/** A word on its own is a sentence in the table and goes on after the time on a phone, so there it is in small letters. */
+const free = (words: string): string => `<span class="price-words">${words}</span>`;
+
+const FREE = free("Бесплатно");
 
 const way: readonly Stop[] = [
   {
@@ -74,7 +78,7 @@ const way: readonly Stop[] = [
     icon: "box",
     gives: "1С с базой",
     time: "час, оценка",
-    price: "Бесплатно, анкета",
+    price: free("Бесплатно, анкета"),
   },
   {
     id: "step-5",
@@ -89,7 +93,6 @@ const way: readonly Stop[] = [
     title: "6. Напарник",
     icon: "ai",
     gives: "ИИ дописал правило",
-    time: "не оценивали",
     price: '<a href="sources.html#naparnik">1С:ИТС</a>; цену EDT не проверяли',
     ai: true,
   },
@@ -113,8 +116,8 @@ function stopHtml(stop: Stop): string {
 <h2><a href="#${id}"><span class="dot">${icon(stop.icon)}</span><span class="stage-name">${escapeHtml(title)}</span></a></h2>
 <dl>
 ${cell("Получится", escapeHtml(gives), ai === true ? "cell-made-by-ai" : "cell-onec")}
-${cell("Время", time)}
-${cell("Цена", price)}
+${cell("Время", time ?? "не оценивали", time === undefined ? "cell-time cell-time-unknown" : "cell-time")}
+${cell("Цена", price, "cell-price")}
 ${state}
 </dl>
 </li>`;
@@ -263,10 +266,12 @@ interface Part {
   /** One line under the title, HTML. */
   idea: string;
   list: readonly Step[];
+  /** One more way on after the steps, HTML. */
+  next?: string;
 }
 
-function partHtml({ id, title, icon: name, idea, list }: Part): string {
-  return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list, { inPart: true })}<p class="return"><a class="back" href="#way">${icon("up")}К шагам</a></p></section>`;
+function partHtml({ id, title, icon: name, idea, list, next = "" }: Part): string {
+  return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list, { inPart: true })}<p class="return"><a class="back" href="#way">${icon("up")}К шагам</a>${next}</p></section>`;
 }
 
 /** Steps nobody has run yet, closed. The browser opens the block when a link leads to the id inside it. */
@@ -277,22 +282,23 @@ const text = (html: string): string => `<p>${html}</p>`;
 const name = (word: string): string => `<code>${nameHtml(word)}</code>`;
 
 const MODULE = name("ЗаказыПокупателейКлиентСервер");
+const MODULE_FILE = `<code>${`${FOLDER}/common-module.bsl`.replaceAll("/", "/<wbr>")}</code>`;
 
 const platformSteps: readonly Step[] = [
   {
     icon: "person",
     title: "Заполните анкету",
     content: text(
-      '<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>: ФИО, e-mail',
+      '<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С</a>: ФИО, e-mail',
     ),
   },
-  { icon: "mail", title: "Скачайте архив из письма: ссылка живет сутки", content: "" },
+  { icon: "mail", title: "Скачайте архив из письма за сутки", content: "" },
   { icon: "box", title: "Распакуйте, откройте .dmg, поставьте .pkg", content: "" },
   {
     icon: "tree",
     title: "Создайте базу без конфигурации, запустите Конфигуратор",
     content: text(
-      '<a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000454.html">Порядок кнопок</a>',
+      '<a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000454.html">Кнопки</a>',
     ),
   },
 ];
@@ -302,27 +308,30 @@ const formSteps: readonly Step[] = [
   {
     icon: "code",
     title: "Создайте общий модуль: клиент, сервер",
-    content: text(
-      `${MODULE}, вставьте <code>${FOLDER.replaceAll("/", "/<wbr>")}/<wbr>common-module.bsl</code>`,
-    ),
+    content: text(`${MODULE}, вставьте ${MODULE_FILE}`),
   },
   {
     icon: "tree",
     title: "Создайте документ с формой",
     content: text(
-      `${name("ЗаказПокупателя")}, реквизиты ${name("АдресДоставки")} (строка) и ${name("Самовывоз")} (булево)`,
+      `${name("ЗаказПокупателя")}, реквизиты ${name("АдресДоставки")} (строка), ${name("Самовывоз")} (булево)`,
     ),
   },
   { icon: "code", title: "Вставьте form-module.bsl в модуль формы", content: "" },
+  {
+    icon: "checks",
+    title: "В свойствах формы, События, Перед записью: выберите ПередЗаписью",
+    content: "",
+  },
   { icon: "terminal", title: "Fn+F7 обновит базу, Fn+F5 запустит", content: "" },
 ];
 
 const edtSteps: readonly Step[] = [
   {
     icon: "download",
-    title: "Поставьте Rosetta\u00A02, затем EDT",
+    title: "Поставьте Rosetta\u00A02, EDT",
     content: text(
-      '<a href="https://edt.1c.ru/docs/new/download.php">Сборка для Intel</a>, скачивание по учетной записи',
+      '<a href="https://edt.1c.ru/docs/new/download.php">Сборка Intel</a>, нужна учетная запись',
     ),
   },
   {
@@ -342,11 +351,11 @@ const edtSteps: readonly Step[] = [
   {
     icon: "code",
     title: "Создайте общий модуль",
-    content: text(`${MODULE}, вставьте <code>common-module.bsl</code>`),
+    content: text(`${MODULE}, вставьте ${MODULE_FILE}`),
   },
   {
     icon: "talk",
-    title: "Отдайте задание, сверьте ответ",
+    title: "Отдайте задание",
     content: pair(
       pasted("1С:Напарник", EDT_PROMPT, { ai: true }),
       bslCode({ title: "Должно получиться", ...RULE_CHANGE }),
@@ -368,6 +377,7 @@ const parts: readonly Part[] = [
     icon: "code",
     idea: "Типы не пишут, регистр не важен, сравнивают одним знаком =.",
     list: secondStep,
+    next: `<a class="back" href="#step-6">Из России: к шагу 6${icon("right")}</a>`,
   },
   {
     id: "step-3",
@@ -380,7 +390,7 @@ const parts: readonly Part[] = [
 
 const ways = routes([
   {
-    who: '<a href="sources.html#claude">Claude доступен</a>',
+    who: "Claude доступен",
     stops: [{ step: 1 }, { step: 2 }, { step: 3, ai: true }],
   },
   {
@@ -400,8 +410,8 @@ ${ways}
 ${way.map(stopHtml).join("\n")}
 </ol>
 </div>
-<p class="onec-warning">${icon("warning")}<span>Шаги 4-6: 1С заявлена <a href="https://dl04.1c.ru/content/Platform/8_5_4_2072/1cv8upd_8_5_4_2072.htm">до macOS&nbsp;26</a>. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a></span></p>
-<p class="footnote">Проверено на macOS 27, 23.12.2026</p>
+<p class="onec-warning">${icon("warning")}<span>Шаги 4-5: 1С заявлена <a href="https://dl04.1c.ru/content/Platform/8_5_4_2072/1cv8upd_8_5_4_2072.htm">до macOS&nbsp;26</a>. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a></span></p>
+<p class="footnote">Команды шагов 1-3 проверены на macOS 27, 23.12.2026</p>
 ${parts.map(partHtml).join("\n")}
 <section class="part"><h2>Дальше не проверено</h2>
 <ul class="papers">

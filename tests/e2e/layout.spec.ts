@@ -91,13 +91,47 @@ test("the longest name of a stage keeps to its column on a small computer", asyn
   expect(wide).toEqual([]);
 });
 
+test("the time and the price of a step are one line on a phone and two rows of a table on a computer", async ({
+  page,
+}) => {
+  await page.goto("start.html");
+  const topOf = async (cell: string): Promise<number> =>
+    page
+      .locator(`.stages > li:first-child ${cell} dd`)
+      .evaluate((value) => value.getBoundingClientRect().top);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await topOf(".cell-price")).toBeGreaterThan((await topOf(".cell-time")) + 20);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addStyleTag({ content: LARGE_TEXT });
+  expect(Math.abs((await topOf(".cell-price")) - (await topOf(".cell-time")))).toBeLessThan(2);
+});
+
+test("the header and the text start at one line", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const leftOf = async (selector: string): Promise<number> =>
+    page.locator(selector).evaluate((block) => block.getBoundingClientRect().left);
+  for (const [file, name] of [
+    ["index.html", ".logo"],
+    ["404.html", "header a"],
+  ] as const) {
+    await page.goto(file);
+    expect(await leftOf(name), file).toBeCloseTo(await leftOf("h1"), 0);
+  }
+});
+
 test("a line of code wider than a phone scrolls inside its box with the keyboard", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("process/code.html");
   await page.addStyleTag({ content: LARGE_TEXT });
-  const code = page.locator("pre.bsl").first();
+  const wide = await page
+    .locator("pre.bsl")
+    .evaluateAll((blocks) =>
+      blocks.findIndex(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth),
+    );
+  expect(wide, "a block wider than its box").toBeGreaterThanOrEqual(0);
+  const code = page.locator("pre.bsl").nth(wide);
   await code.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => code.evaluate(({ scrollLeft }) => scrollLeft)).toBeGreaterThan(0);

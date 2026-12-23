@@ -234,6 +234,11 @@ main {
   padding: 0 0 28px 56px;
 }
 
+/* The last step of a scene has nothing under it to keep away from */
+.scene .steps > li:last-child {
+  padding-bottom: 0;
+}
+
 .stages > li:not(:last-child)::before,
 .steps > li:not(:last-child)::before {
   content: "";
@@ -606,6 +611,9 @@ main > .onec-warning {
 }
 
 .return {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
   margin-top: 12px;
 }
 
@@ -655,6 +663,55 @@ main > .onec-warning {
   color: var(--ink);
 }
 
+/* On a phone the time and the price of a step are one line of text between its colored cells */
+@media (width < 48rem) {
+  .stages dl:has(.cell-time) {
+    display: block;
+    padding-left: 12px;
+  }
+
+  .stages dl:has(.cell-time) > div:not(.cell-time, .cell-price) {
+    margin: 0 0 8px -12px;
+  }
+
+  .stages dl > .cell-time,
+  .stages dl > .cell-price,
+  :is(.cell-time, .cell-price) dd {
+    display: inline;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cell-price::before {
+    content: "· ";
+    font-weight: 700;
+  }
+
+  .stages dl:has(.cell-time) > .cell-price + div {
+    margin-top: 8px;
+  }
+
+  .price-words {
+    text-transform: lowercase;
+  }
+
+  .cell-price dt,
+  .cell-time:not(.cell-time-unknown) dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Without its name "not estimated" could be about the price */
+  .cell-time-unknown dt {
+    display: inline;
+    font-size: min(0.9375rem, 6.8vw);
+    font-weight: 700;
+  }
+}
+
 @media (width >= 48rem) {
   .bubble {
     padding: 16px 18px;
@@ -662,7 +719,7 @@ main > .onec-warning {
 
   .top {
     flex-wrap: nowrap;
-    padding: 6px 40px 0;
+    padding: 6px max(40px, (100% - 1380px) / 2 + 40px) 0;
   }
 
   .top ul {
@@ -892,7 +949,7 @@ main > .onec-warning {
   }
 
   /* A cell without a color needs no height of its own */
-  .stages dl > :is(.cell-person, .cell-checked, :not([class])) {
+  .stages dl > :is(.cell-person, .cell-checked, .cell-time, .cell-price, :not([class])) {
     min-height: 44px;
   }
 
@@ -927,7 +984,7 @@ main > .onec-warning {
     grid-area: 2 / 1 / 3 / 4;
   }
 
-  .scene:has(.scene-words) > li:nth-child(5) {
+  .scene:has(.scene-words) > li:last-child {
     grid-area: 1 / 5 / 3 / 6;
   }
 

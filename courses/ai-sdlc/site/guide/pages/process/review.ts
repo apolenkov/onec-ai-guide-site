@@ -25,15 +25,12 @@ export const review: StagePage = {
     decision: {
       who: "Ревьюер",
       picture:
-        decided("Убрать строку") +
-        bslCode({ title: "Исправлено", code: WRONG_CALL, removed: [WRONG_LINE] }),
+        bslCode({ title: "Исправлено", code: WRONG_CALL, removed: [WRONG_LINE] }) +
+        decided("Убрать строку"),
     },
     result: {
       title: "После ревью",
-      items: [
-        { text: "Правка идет в тесты", team: true },
-        { text: "Проведение заказа: проверить", done: false },
-      ],
+      items: [{ text: "В тесты: проводится ли заказ", team: true }],
     },
     wide: "even",
   },

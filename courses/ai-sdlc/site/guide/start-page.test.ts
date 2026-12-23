@@ -148,7 +148,7 @@ test("the limit of 1C on macOS stands before the first step and once", () => {
   const [before = "", after = ""] = start.main.split('id="step-1"');
   assert.match(
     before,
-    /Шаги 4-6: 1С заявлена <a href="https:\/\/dl04\.1c\.ru\/[^"]+">до macOS&nbsp;26<\/a>/u,
+    /Шаги 4-5: 1С заявлена <a href="https:\/\/dl04\.1c\.ru\/[^"]+">до macOS&nbsp;26<\/a>/u,
   );
   assert.doesNotMatch(after, /macOS&nbsp;26|аренда Windows/u);
 });
@@ -159,6 +159,17 @@ test("the closed steps name the files and the module of the example", () => {
     assert.ok(closed.includes(name), name);
   // Both the Designer and EDT need the module under the name the form calls.
   assert.equal(closed.split("ЗаказыПокупателейКлиентСервер").length - 1, 2);
+});
+
+test("a reader from Russia goes on from step 2 to step 6", () => {
+  const [, second = ""] = start.main.split('<section class="part" id="step-2">');
+  const [part = ""] = second.split("</section>");
+  assert.match(part, /href="#way">[\s\S]*href="#step-6">Из России: к шагу 6/u);
+});
+
+test("the handler is chosen in the form after its code is pasted", () => {
+  const [, pasted = ""] = start.main.split("<h3>Вставьте form-module.bsl в модуль формы</h3>");
+  assert.match(pasted, /^[\s\S]{0,900}Перед записью: выберите ПередЗаписью<\/h3>[\s\S]*Fn\+F7/u);
 });
 
 test("a step that was not run says so on the way and stands closed under its own heading", () => {

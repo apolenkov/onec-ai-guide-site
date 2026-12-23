@@ -18,7 +18,7 @@ export interface Scene {
   decision: { who?: string; picture: string };
   /** How it is now: the result of the stage in one to four short lines. */
   result: { title: string; items: readonly ResultItem[] };
-  /** Words of 1C the scene needs; on a large screen they stand under the first two parts. */
+  /** Words of 1C the decision needs: they come before it, on a large screen under the first two parts. */
   words?: string;
   /** The stage the result goes back to; an arrow under the result leads there. */
   returnsTo?: StageId;
@@ -60,13 +60,15 @@ function returnHtml(from: StageId, to: StageId): string {
 export function sceneHtml(stage: Stage, scene: Scene): string {
   const { before, ai, decision, result, words, returnsTo, wide = "decision" } = scene;
   const sources = relativeTo(stageOutput(stage.id), "sources.html");
-  const parts = [
-    person(before.who) + before.picture,
-    aiName(toolLabel(stage), `${sources}#${stage.ai.tool.id}`) + ai,
-    (decision.who === undefined ? "" : person(decision.who, { decides: true })) + decision.picture,
-  ].map((part) => `<li>${part}</li>`);
-  const drawn =
-    parts.join(ARROW) + (words === undefined ? "" : `<li class="scene-words">${words}</li>`);
+  const decider = decision.who === undefined ? "" : person(decision.who, { decides: true });
+  const drawn = [
+    `<li>${person(before.who)}${before.picture}</li>`,
+    ARROW,
+    `<li>${aiName(toolLabel(stage), `${sources}#${stage.ai.tool.id}`)}${ai}</li>`,
+    words === undefined ? "" : `<li class="scene-words">${words}</li>`,
+    ARROW,
+    `<li>${decider}${decision.picture}</li>`,
+  ].join("");
   return `<ol class="scene" data-wide="${wide}">${drawn}</ol>
 ${drawingNote(drawn)}
 ${resultHtml(result)}${returnsTo === undefined ? "" : returnHtml(stage.id, returnsTo)}`;
