@@ -253,7 +253,22 @@
       "step-6",
       "remove"
     ],
-    "adp.html": ["main"]
+    "adp.html": ["main"],
+    "price.html": [
+      "main",
+      "people",
+      "hour",
+      "price-edt",
+      "price-api",
+      "price-its",
+      "price-gigacode",
+      "price-gigachat",
+      "price-gigachat-own",
+      "price-qwen",
+      "price-card",
+      "price-server",
+      "price-free"
+    ]
   },
   "contextLinks": [
     "docs/astra-platform.html?stage=code",

@@ -1,0 +1,263 @@
+// Prices and payback: what each way to the AI costs a team and how many hours a week return the money.
+// The sums are counted in economy.ts; every price here has its page and the day it was read.
+
+import { AI } from "../../build-config.ts";
+import { icon } from "../components/icons.ts";
+import type { GuidePage } from "../components/layout.ts";
+import { toolTable } from "../components/lists.ts";
+import { resources } from "../components/net.ts";
+import { counter, payback } from "../components/payback.ts";
+import { button, note } from "../components/speech.ts";
+import {
+  adpTeam,
+  adpTrial,
+  type Cost,
+  hoursToReturn,
+  money,
+  naparnik,
+  ownModel,
+  ownModelTrial,
+  type Range,
+  saved,
+  span,
+  sumOf,
+  SURVEY_HOURS,
+  TEAM,
+  TRIAL,
+  yearCost,
+  yearsToReturn,
+} from "../economy.ts";
+
+const NAME = "Цены и окупаемость";
+const NAPARNIK = "1С:Напарник";
+const OWN = "Своя модель";
+const ADP = "Серверы и ADP";
+const COUNTED = "наш расчет";
+
+const both = <T>([low, high]: Range<T>, count: (value: T) => number): Range<number> => [
+  count(low),
+  count(high),
+];
+const costOf = (costs: Range<Cost>, people: number): Range<number> =>
+  both(costs, (cost) => yearCost(cost, people));
+const hoursOf = (sums: Range<number>, people: number): Range<number> =>
+  both(sums, (sum) => hoursToReturn(sum, people));
+
+function cell(sums: Range<number>, people: number, more = ""): readonly [string, string] {
+  return [`${money(sums)}. Вернутся при ${span(hoursOf(sums, people))}\u00A0ч${more}`, COUNTED];
+}
+
+const years = span(both(ownModel, (cost) => yearsToReturn(cost, TEAM)));
+const worth = (people: number): string => sumOf(saved(people));
+
+const year = resources(
+  ["Путь", "Проба, 2 человека", "Команда, 20 человек"],
+  [
+    {
+      name: NAPARNIK,
+      cells: [cell(costOf(naparnik, TRIAL), TRIAL), cell(costOf(naparnik, TEAM), TEAM)],
+    },
+    {
+      name: OWN,
+      cells: [
+        cell(costOf(ownModelTrial, TRIAL), TRIAL),
+        cell(
+          costOf(ownModel, TEAM),
+          TEAM,
+          `. При ${String(SURVEY_HOURS)}\u00A0ч нужно ${years} года`,
+        ),
+      ],
+    },
+    {
+      name: ADP,
+      cells: [
+        [`${money(adpTrial)} без ADP`, COUNTED],
+        [`${money(adpTeam)}. Берут ради закрытого контура, не ради ИИ`, COUNTED],
+      ],
+    },
+    {
+      name: "Экономия по опросу",
+      cells: [
+        [worth(TRIAL), "оценка участников опроса"],
+        [worth(TEAM), "оценка участников опроса"],
+      ],
+    },
+  ],
+);
+
+const prices = toolTable(
+  ["Что", "Цена", "Условие"],
+  [
+    {
+      id: "price-edt",
+      name: "Напарник в EDT",
+      cells: [
+        [
+          "0\u00A0₽ до 01.02.2027. Потом цену сообщат письмом",
+          ["Письмо фирмы 1С", "https://1c.ru/news/info.jsp?id=35186"],
+        ],
+        ["Нужен аккаунт 1С:ИТС"],
+      ],
+    },
+    {
+      id: "price-api",
+      name: "Напарник по API",
+      cells: [
+        [
+          "2\u00A0000, 4\u00A0500 или 10\u00A0000\u00A0₽ с человека в месяц",
+          ["Портал 1С:ИТС", "https://portal.1c.ru/applications/1C-Second-Pilot"],
+        ],
+        ["Бета. После нее цены объявят заново"],
+      ],
+    },
+    {
+      id: "price-its",
+      name: "1С:ИТС ПРОФ",
+      cells: [
+        [
+          "75\u00A0924\u00A0₽ первый год, продление 63\u00A0276\u00A0₽",
+          [
+            "Инфостарт, с 27.11.2026",
+            "https://infostart.ru/journal/news/mir-1s/stoimost-its-izmenitsya-s-27-noyabrya-prodlite-dogovor-seychas_2850202/",
+          ],
+        ],
+        [
+          "На сайте 1С прежние 68\u00A0400 и 57\u00A0000\u00A0₽: уточните у партнера",
+          ["Тариф ПРОФ", "https://v8.1c.ru/its/tarify/its-prof/"],
+        ],
+      ],
+    },
+    {
+      id: "price-gigacode",
+      name: "GigaCode",
+      cells: [
+        [
+          "Себе 0\u00A0₽. Компании 1\u00A0699\u00A0₽ с человека в месяц, на своих серверах 3\u00A0500\u00A0₽",
+          ["Тарифы", "https://gitverse.ru/features/gigacode/pricing/"],
+        ],
+        ["Языка 1С в списке нет"],
+      ],
+    },
+    {
+      id: "price-gigachat",
+      name: "GigaChat в облаке",
+      cells: [
+        [
+          "GigaChat-4-37B: 45\u00A0₽ за 1\u00A0млн токенов вопроса, 185\u00A0₽ за 1\u00A0млн токенов ответа",
+          ["cloud.ru", "https://cloud.ru/products/evolution-foundation-models"],
+        ],
+        ["Токен: кусок слова"],
+      ],
+    },
+    {
+      id: "price-gigachat-own",
+      name: "GigaChat на своих серверах",
+      cells: [
+        ["По запросу", ["ГигаЧат Бизнес", "https://gigaenterprise.ai/"]],
+        [
+          "Открытую GigaChat 4 37B нельзя брать ради дохода",
+          ["Лицензия", "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/blob/main/LICENSE.txt"],
+        ],
+      ],
+    },
+    {
+      id: "price-qwen",
+      name: "Qwen4-35B",
+      cells: [
+        [
+          "0\u00A0₽, лицензия Apache 2.0",
+          ["Карточка модели", "https://huggingface.co/Qwen/Qwen4-35B-A3B"],
+        ],
+        ["Весит 60\u00A0ГБ, нужна карта на 96\u00A0ГБ. На коде 1С не проверяли"],
+      ],
+    },
+    {
+      id: "price-card",
+      name: "Видеокарта",
+      cells: [
+        [
+          "96\u00A0ГБ: 3\u00A0043\u00A0200\u00A0₽. 48\u00A0ГБ: 1\u00A0255\u00A0200\u00A0₽",
+          [
+            "RTX PRO 6000",
+            "https://serverflow.ru/catalog/komplektuyushchie/videokarty/videokarta-nvidia-rtx-pro-6000-blackwell-server-edition-96gb-gddr7/",
+          ],
+          ["L40S", "https://serverflow.ru/catalog/komplektuyushchie/videokarty/nvidia-l40s/"],
+        ],
+        ["Подойдет ли карта к серверу, спросите продавца"],
+      ],
+    },
+    {
+      id: "price-server",
+      name: "Сервер",
+      cells: [
+        [
+          "Новый, 192\u00A0ГБ и 32 ядра: 2\u00A0963\u00A0629\u00A0₽. С тремя картами по 96\u00A0ГБ: 9\u00A0200\u00A0000\u00A0₽",
+          ["XCOM", "https://www.xcom-shop.ru/catalog/servery_i_shd/servery/"],
+          ["С картами", "https://serverflow.ru/catalog/ai-servers/gpu-servery/"],
+        ],
+        [
+          "Подержанный, 128 ядер, 512\u00A0ГБ: 1\u00A0388\u00A0000\u00A0₽",
+          [
+            "ServerFlow",
+            "https://serverflow.ru/catalog/servery/dvukhprotsessornye-2-cpu/?PAGEN_1=5",
+          ],
+        ],
+      ],
+    },
+    {
+      id: "price-free",
+      name: "EDT, OneScript, BSL LS, YAxUnit, Vanessa, gitsync",
+      cells: [["0\u00A0₽"], ["Платформа 1С платная", ["Цены 1С", "sources.html#onec-needs"]]],
+    },
+  ],
+  "Цены",
+);
+
+const part = (heading: string, html: string): string =>
+  `<section class="part"><h2>${heading}</h2>${html}</section>`;
+
+const how = `<details class="how"><summary>Как считали</summary><ul>${[
+  "<b>Факт:</b> цены из таблицы ниже",
+  "<b>Допущение:</b> в году 46 рабочих недель. Учеба: Напарник 10&nbsp;ч, своя модель 8&nbsp;ч на человека. Настройка своей модели 200&nbsp;ч, присмотр 8&nbsp;ч в неделю; для пробы 60 и 2&nbsp;ч",
+  "<b>Напарник:</b> меньшее число без доплаты, большее с уровнем ПРОФ по API и новым договором ИТС. Это не цена фирмы, а наш потолок на время после 01.02.2027",
+  "<b>Своя модель:</b> меньшее число с одной картой на 96&nbsp;ГБ, большее с тремя. Для пробы меньшее, если сервер уже есть. Хватит ли карт на 20 человек, не проверяли",
+  "<b>ADP:</b> меньшее число с подержанными серверами, большее с новыми, для команды еще три карты и лицензии",
+  "<b>Не вошли:</b> электричество, Windows, гипервизор, ставки администраторов",
+]
+  .map((line) => `<li>${line}</li>`)
+  .join("")}</ul></details>`;
+
+const main = `<p><a class="back" href="${AI}">${icon("left")}Процесс с ИИ</a></p>
+<div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>Напарник окупится за год, если сэкономит каждому из 20 человек час в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">Участники <a href="sources.html#magnit">опроса</a> называют 2 часа. Это их оценка, замера нет</p></div>
+${part(
+  "Сколько часов в неделю вернут деньги за год",
+  payback(
+    [
+      { name: NAPARNIK, hours: hoursOf(costOf(naparnik, TEAM), TEAM), kind: "ai" },
+      { name: OWN, hours: hoursOf(costOf(ownModel, TEAM), TEAM), kind: "ai" },
+      { name: ADP, hours: hoursOf(adpTeam, TEAM), kind: "plain" },
+    ],
+    SURVEY_HOURS,
+  ) +
+    note(
+      "Черта: 2 часа из опроса. Светлые клетки: если выйдет дороже. Шкала до 10 часов. Час работы 2\u00A0000\u00A0₽: наше допущение. Сэкономленный час вернет деньги, только если занят работой",
+    ),
+)}
+${counter("Подставьте свою команду", [
+  [NAPARNIK, naparnik],
+  [OWN, ownModel],
+])}
+${part("Расходы за первый год", year)}
+${how}
+<div class="prices">${part("Цены на 24.12.2026", prices)}</div>
+${button("team.html", "Как подключить команду")}
+<script src="page-controls.js" defer></script>`;
+
+export const price: GuidePage = {
+  output: "price.html",
+  heading: NAME,
+  description:
+    "Цены 1С:Напарника, GigaChat и серверов и сколько часов в неделю ИИ должен экономить, чтобы окупиться.",
+  style: "styles/sections.css",
+  main,
+};

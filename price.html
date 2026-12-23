@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ru" data-look="light" data-section="ai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Цены и окупаемость · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Цены 1С:Напарника, GigaChat и серверов и сколько часов в неделю ИИ должен экономить, чтобы окупиться."
+    />
+    <meta property="og:title" content="Цены и окупаемость" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/price.html" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="index.html">Стандарт</a></li>
+          <li><a href="ai.html" aria-current="true">Процесс с ИИ</a></li>
+          <li><a href="team.html">Команде</a></li>
+          <li><a href="infra.html">Инфраструктура</a></li>
+          <li><a href="sources.html">Источники</a></li>
+          <li><a href="start.html">Новичку</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <p>
+        <a class="back" href="ai.html"
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5" />
+            <path d="m11 6-6 6 6 6" /></svg
+          >Процесс с ИИ</a
+        >
+      </p>
+      <div class="hero">
+        <h1>Сколько стоит ИИ и когда окупится</h1>
+        <p class="lead">
+          <b
+            >Напарник окупится за год, если сэкономит каждому из 20 человек час в неделю. Своей
+            модели нужно от 4 до 6 часов</b
+          >
+        </p>
+        <p class="lead">
+          Участники <a href="sources.html#magnit">опроса</a> называют 2 часа. Это их оценка, замера
+          нет
+        </p>
+      </div>
+      <section class="part">
+        <h2>Сколько часов в неделю вернут деньги за год</h2>
+        <ul class="payback">
+          <li class="scale-ai">
+            <h3>1С:Напарник</h3>
+            <b>0,2-0,8&nbsp;ч</b>
+            <div class="scale" aria-hidden="true">
+              <i class="full"></i><i class="maybe"></i><i></i><i class="mark"></i><i></i><i></i
+              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+              ><i></i><i></i>
+            </div>
+          </li>
+          <li class="scale-ai">
+            <h3>Своя модель</h3>
+            <b>4,1-5,8&nbsp;ч</b>
+            <div class="scale" aria-hidden="true">
+              <i class="full"></i><i class="full"></i><i class="full"></i><i class="full mark"></i
+              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+              ><i class="maybe"></i><i class="maybe"></i><i class="maybe"></i><i class="maybe"></i
+              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </li>
+          <li class="scale-plain">
+            <h3>Серверы и ADP</h3>
+            <b>9,2-22&nbsp;ч</b>
+            <div class="scale" aria-hidden="true">
+              <i class="full"></i><i class="full"></i><i class="full"></i><i class="full mark"></i
+              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+              ><i class="full"></i><i class="full"></i><i class="maybe"></i><i class="maybe"></i>
+            </div>
+          </li>
+        </ul>
+        <p class="footnote">
+          Черта: 2 часа из опроса. Светлые клетки: если выйдет дороже. Шкала до 10 часов. Час работы
+          2 000 ₽: наше допущение. Сэкономленный час вернет деньги, только если занят работой
+        </p>
+      </section>
+      <section class="part counter" data-weeks="46" hidden>
+        <h2>Подставьте свою команду</h2>
+        <div class="fields">
+          <label
+            >Человек<input
+              id="people"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="50"
+              value="20"
+          /></label>
+          <label
+            >Час работы, ₽<input
+              id="hour"
+              type="number"
+              inputmode="numeric"
+              min="100"
+              max="20000"
+              value="2000"
+          /></label>
+        </div>
+        <output for="people hour"
+          ><span
+            >1С:Напарник:
+            <b
+              ><span data-money="0" data-money-each="0" data-hours="0" data-hours-each="10"
+                >0,2</span
+              >-<span data-money="75924" data-money-each="54000" data-hours="0" data-hours-each="10"
+                >0,8</span
+              >&nbsp;ч</b
+            ></span
+          ><span
+            >Своя модель:
+            <b
+              ><span data-money="6006829" data-money-each="0" data-hours="568" data-hours-each="8"
+                >4,1</span
+              >-<span data-money="9200000" data-money-each="0" data-hours="568" data-hours-each="8"
+                >5,8</span
+              >&nbsp;ч</b
+            ></span
+          ></output
+        >
+      </section>
+      <section class="part">
+        <h2>Расходы за первый год</h2>
+        <table class="tools resources" aria-label="Ресурсы">
+          <thead>
+            <tr>
+              <th scope="col">Путь</th>
+              <th scope="col">Проба, 2 человека</th>
+              <th scope="col">Команда, 20 человек</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1С:Напарник</th>
+              <td data-label="Проба, 2 человека">
+                <p>40-224 тыс. ₽. Вернутся при 0,2-1,2 ч</p>
+                <small class="from">наш расчет</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>0,4-1,6 млн ₽. Вернутся при 0,2-0,8 ч</p>
+                <small class="from">наш расчет</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Своя модель</th>
+              <td data-label="Проба, 2 человека">
+                <p>3,4-6,3 млн ₽. Вернутся при 18-34 ч</p>
+                <small class="from">наш расчет</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>7,5-10,7 млн ₽. Вернутся при 4,1-5,8 ч. При 2 ч нужно 2,3-3,4 года</p>
+                <small class="from">наш расчет</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Серверы и ADP</th>
+              <td data-label="Проба, 2 человека">
+                <p>1,4-3 млн ₽ без ADP</p>
+                <small class="from">наш расчет</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>17-41 млн ₽. Берут ради закрытого контура, не ради ИИ</p>
+                <small class="from">наш расчет</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Экономия по опросу</th>
+              <td data-label="Проба, 2 человека">
+                <p>368 тыс. ₽</p>
+                <small class="from">оценка участников опроса</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>3,7 млн ₽</p>
+                <small class="from">оценка участников опроса</small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <details class="how">
+        <summary>Как считали</summary>
+        <ul>
+          <li><b>Факт:</b> цены из таблицы ниже</li>
+          <li>
+            <b>Допущение:</b> в году 46 рабочих недель. Учеба: Напарник 10&nbsp;ч, своя модель
+            8&nbsp;ч на человека. Настройка своей модели 200&nbsp;ч, присмотр 8&nbsp;ч в неделю; для
+            пробы 60 и 2&nbsp;ч
+          </li>
+          <li>
+            <b>Напарник:</b> меньшее число без доплаты, большее с уровнем ПРОФ по API и новым
+            договором ИТС. Это не цена фирмы, а наш потолок на время после 01.02.2027
+          </li>
+          <li>
+            <b>Своя модель:</b> меньшее число с одной картой на 96&nbsp;ГБ, большее с тремя. Для
+            пробы меньшее, если сервер уже есть. Хватит ли карт на 20 человек, не проверяли
+          </li>
+          <li>
+            <b>ADP:</b> меньшее число с подержанными серверами, большее с новыми, для команды еще
+            три карты и лицензии
+          </li>
+          <li><b>Не вошли:</b> электричество, Windows, гипервизор, ставки администраторов</li>
+        </ul>
+      </details>
+      <div class="prices">
+        <section class="part">
+          <h2>Цены на 24.12.2026</h2>
+          <table class="tools" aria-label="Цены">
+            <thead>
+              <tr>
+                <th scope="col">Что</th>
+                <th scope="col">Цена</th>
+                <th scope="col">Условие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="price-edt">
+                <th scope="row">Напарник в EDT</th>
+                <td data-label="Цена">
+                  <p>0 ₽ до 01.02.2027. Потом цену сообщат письмом</p>
+                  <p class="source-links">
+                    <a href="https://1c.ru/news/info.jsp?id=35186">Письмо фирмы 1С</a>
+                  </p>
+                </td>
+                <td data-label="Условие"><p>Нужен аккаунт 1С:ИТС</p></td>
+              </tr>
+              <tr id="price-api">
+                <th scope="row">Напарник по API</th>
+                <td data-label="Цена">
+                  <p>2 000, 4 500 или 10 000 ₽ с человека в месяц</p>
+                  <p class="source-links">
+                    <a href="https://portal.1c.ru/applications/1C-Second-Pilot">Портал 1С:ИТС</a>
+                  </p>
+                </td>
+                <td data-label="Условие"><p>Бета. После нее цены объявят заново</p></td>
+              </tr>
+              <tr id="price-its">
+                <th scope="row">1С:ИТС ПРОФ</th>
+                <td data-label="Цена">
+                  <p>75 924 ₽ первый год, продление 63 276 ₽</p>
+                  <p class="source-links">
+                    <a
+                      href="https://infostart.ru/journal/news/mir-1s/stoimost-its-izmenitsya-s-27-noyabrya-prodlite-dogovor-seychas_2850202/"
+                      >Инфостарт, с 27.11.2026</a
+                    >
+                  </p>
+                </td>
+                <td data-label="Условие">
+                  <p>На сайте 1С прежние 68 400 и 57 000 ₽: уточните у партнера</p>
+                  <p class="source-links">
+                    <a href="https://v8.1c.ru/its/tarify/its-prof/">Тариф ПРОФ</a>
+                  </p>
+                </td>
+              </tr>
+              <tr id="price-gigacode">
+                <th scope="row">GigaCode</th>
+                <td data-label="Цена">
+                  <p>Себе 0 ₽. Компании 1 699 ₽ с человека в месяц, на своих серверах 3 500 ₽</p>
+                  <p class="source-links">
+                    <a href="https://gitverse.ru/features/gigacode/pricing/">Тарифы</a>
+                  </p>
+                </td>
+                <td data-label="Условие"><p>Языка 1С в списке нет</p></td>
+              </tr>
+              <tr id="price-gigachat">
+                <th scope="row">GigaChat в облаке</th>
+                <td data-label="Цена">
+                  <p>
+                    GigaChat-4-37B: 45 ₽ за 1 млн токенов вопроса, 185 ₽ за 1 млн токенов ответа
+                  </p>
+                  <p class="source-links">
+                    <a href="https://cloud.ru/products/evolution-foundation-models">cloud.ru</a>
+                  </p>
+                </td>
+                <td data-label="Условие"><p>Токен: кусок слова</p></td>
+              </tr>
+              <tr id="price-gigachat-own">
+                <th scope="row">GigaChat на своих серверах</th>
+                <td data-label="Цена">
+                  <p>По запросу</p>
+                  <p class="source-links">
+                    <a href="https://gigaenterprise.ai/">ГигаЧат Бизнес</a>
+                  </p>
+                </td>
+                <td data-label="Условие">
+                  <p>Открытую GigaChat 4 37B нельзя брать ради дохода</p>
+                  <p class="source-links">
+                    <a href="https://huggingface.co/ai-sage/GigaChat4-37B-A4B/blob/main/LICENSE.txt"
+                      >Лицензия</a
+                    >
+                  </p>
+                </td>
+              </tr>
+              <tr id="price-qwen">
+                <th scope="row">Qwen4-35B</th>
+                <td data-label="Цена">
+                  <p>0 ₽, лицензия Apache 2.0</p>
+                  <p class="source-links">
+                    <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Карточка модели</a>
+                  </p>
+                </td>
+                <td data-label="Условие">
+                  <p>Весит 60 ГБ, нужна карта на 96 ГБ. На коде 1С не проверяли</p>
+                </td>
+              </tr>
+              <tr id="price-card">
+                <th scope="row">Видеокарта</th>
+                <td data-label="Цена">
+                  <p>96 ГБ: 3 043 200 ₽. 48 ГБ: 1 255 200 ₽</p>
+                  <p class="source-links">
+                    <a
+                      href="https://serverflow.ru/catalog/komplektuyushchie/videokarty/videokarta-nvidia-rtx-pro-6000-blackwell-server-edition-96gb-gddr7/"
+                      >RTX PRO 6000</a
+                    >
+                    <a
+                      href="https://serverflow.ru/catalog/komplektuyushchie/videokarty/nvidia-l40s/"
+                      >L40S</a
+                    >
+                  </p>
+                </td>
+                <td data-label="Условие"><p>Подойдет ли карта к серверу, спросите продавца</p></td>
+              </tr>
+              <tr id="price-server">
+                <th scope="row">Сервер</th>
+                <td data-label="Цена">
+                  <p>Новый, 192 ГБ и 32 ядра: 2 963 629 ₽. С тремя картами по 96 ГБ: 9 200 000 ₽</p>
+                  <p class="source-links">
+                    <a href="https://www.xcom-shop.ru/catalog/servery_i_shd/servery/">XCOM</a>
+                    <a href="https://serverflow.ru/catalog/ai-servers/gpu-servery/">С картами</a>
+                  </p>
+                </td>
+                <td data-label="Условие">
+                  <p>Подержанный, 128 ядер, 512 ГБ: 1 388 000 ₽</p>
+                  <p class="source-links">
+                    <a
+                      href="https://serverflow.ru/catalog/servery/dvukhprotsessornye-2-cpu/?PAGEN_1=5"
+                      >ServerFlow</a
+                    >
+                  </p>
+                </td>
+              </tr>
+              <tr id="price-free">
+                <th scope="row">EDT, OneScript, BSL LS, YAxUnit, Vanessa, gitsync</th>
+                <td data-label="Цена"><p>0 ₽</p></td>
+                <td data-label="Условие">
+                  <p>Платформа 1С платная</p>
+                  <p class="source-links"><a href="sources.html#onec-needs">Цены 1С</a></p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+      <p class="next">
+        <a class="button" href="team.html"
+          >Как подключить команду<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+      <script src="page-controls.js" defer></script>
+    </main>
+  </body>
+</html>

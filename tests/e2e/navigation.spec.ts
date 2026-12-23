@@ -87,7 +87,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toMatch(/стандарт/u);
   await page.keyboard.press("Tab");
-  expect((await focused(page)).text).toBe("Сравнить");
+  expect((await focused(page)).text).toBe("Когда окупится");
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toBe(stages[0]?.title);
   await page.keyboard.press("Enter");
@@ -101,6 +101,7 @@ for (const file of [
   "team.html",
   "infra.html",
   "adp.html",
+  "price.html",
 ]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
@@ -132,6 +133,18 @@ test("the menu leads a team to its page, then to the infrastructure and the sour
   await expect(page).toHaveURL(/\/infra\.html$/u);
   await page.locator("main").getByRole("link", { name: "Источники" }).click();
   await expect(page).toHaveURL(/\/sources\.html#team-and-infra$/u);
+});
+
+test("a reader puts in their team and the hours that return the price follow", async ({ page }) => {
+  await page.goto("price.html");
+  const answers = page.locator(".counter output b");
+  await expect(answers).toHaveText(["0,2-0,8\u00A0ч", "4,1-5,8\u00A0ч"]);
+  await page.getByLabel("Человек").fill("10");
+  await page.getByLabel("Час работы").fill("4000");
+  await expect(answers).toHaveText(["0,2-0,6\u00A0ч", "4,7-6,4\u00A0ч"]);
+  // A wrong number leaves the last answer.
+  await page.getByLabel("Человек").fill("0");
+  await expect(answers).toHaveText(["0,2-0,6\u00A0ч", "4,7-6,4\u00A0ч"]);
 });
 
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {

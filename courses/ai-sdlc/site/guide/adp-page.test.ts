@@ -77,9 +77,9 @@ test("the servers of a team add up to 232 cores besides the 36 of ADP and to 948
 });
 
 test("every cell of the table has the kind of its source", () => {
-  assert.equal(rows.size, 7);
+  assert.equal(rows.size, 8);
   const cells = [...html.matchAll(/<td[^>]*>[\s\S]*?<\/td>/gu)].map(([cell]) => cell);
-  assert.equal(cells.length, 14);
+  assert.equal(cells.length, 16);
   for (const cell of cells)
     assert.match(cell, /<small class="from">(?:оценка|документация|цены [^<]+)<\/small>/u);
 });

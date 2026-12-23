@@ -16,6 +16,7 @@ import {
   wire,
 } from "../components/net.ts";
 import { button, note } from "../components/speech.ts";
+import { money, teamServers, trialServer } from "../economy.ts";
 import { aiTools } from "../stages.ts";
 
 /** The name of the tab; the heading of the page says more. */
@@ -80,6 +81,7 @@ const net = [
 
 const ESTIMATE = "оценка";
 const DOCUMENTED = "документация";
+const SHOPS = "цены магазинов, 24.12.2026";
 
 const need = resources(
   ["Нужно", "Проба, 1-2 человека", "Команда, 20 человек"],
@@ -117,6 +119,13 @@ const need = resources(
       cells: [
         ["8 ядер, 16\u00A0ГБ, 200\u00A0ГБ", ESTIMATE],
         ["16 ядер, 64\u00A0ГБ, 1\u00A0ТБ", ESTIMATE],
+      ],
+    },
+    {
+      name: "Цена серверов",
+      cells: [
+        [money(trialServer), SHOPS],
+        [`${money(teamServers)} с GPU`, SHOPS],
       ],
     },
     {
@@ -227,7 +236,7 @@ ${part(
       "Ядра столов, сборки и серверов виртуальные: два на одно физическое. У ADP взят минимум, число людей документ не называет",
     ) +
     note(
-      'Не посчитаны железо, Windows, гипервизор, ИТС. <a href="sources.html#infra-count">Как считали</a>',
+      'Не посчитаны Windows, гипервизор, ИТС. <a href="sources.html#infra-count">Как считали</a>. <a href="price.html">Окупится ли ИИ</a>',
     ) +
     note("Дорого? GitFlic ставят без ADP бесплатно, но без правил одобрения слияний"),
 )}

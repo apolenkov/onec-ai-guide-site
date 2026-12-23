@@ -37,6 +37,7 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its links and exa
 - [Команде](https://apolenkov.github.io/onec-ai-guide-site/team.html): что подключить к хранилищу, Конфигуратору с Git или EDT с Git и с чего начать.
 - [Инфраструктура](https://apolenkov.github.io/onec-ai-guide-site/infra.html): где работает разработчик 1С и что проверить пилотом.
 - [Astra Dev Platform для 1С](https://apolenkov.github.io/onec-ai-guide-site/adp.html): что купить и поставить рядом, день разработчика и пилот.
+- [Цены и окупаемость](https://apolenkov.github.io/onec-ai-guide-site/price.html): сколько стоит ИИ за первый год и сколько часов в неделю вернут деньги.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
 - С нуля на [Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows и Debian не запускали.
 
@@ -65,7 +66,7 @@ npm run check       # линтер, сборка, ссылки, тесты, сц
 ## Устройство репозитория
 
 ```text
-index.html, ai.html, process/, start*.html, team.html, infra.html, adp.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
+index.html, ai.html, process/, start*.html, team.html, infra.html, adp.html, price.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
 journey.html, practice.html, docs/, templates/,
 training/                                        прежние адреса: каждый ведет на новую страницу

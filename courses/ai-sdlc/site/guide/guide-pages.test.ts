@@ -73,6 +73,7 @@ test("the guide has the standard, the process, seven stages, three pages for rea
       "team.html",
       "infra.html",
       "adp.html",
+      "price.html",
       "sources.html",
     ],
   );
@@ -82,7 +83,7 @@ test("the guide has the standard, the process, seven stages, three pages for rea
 function markedFor(output: string): string {
   if (isStart(output)) return "start.html";
   if (output === "adp.html") return "infra.html";
-  return output.startsWith("process/") ? "ai.html" : output;
+  return output.startsWith("process/") || output === "price.html" ? "ai.html" : output;
 }
 
 test("the menu has six items and marks the one a page belongs to", () => {
@@ -264,9 +265,10 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 154],
     ["ai.html", 190],
-    ["team.html", 258],
+    ["team.html", 260],
     ["infra.html", 185],
-    ["adp.html", 560],
+    ["adp.html", 575],
+    ["price.html", 522],
     ["sources.html", 680],
   ]);
   const STAGE_LIMIT = 110;

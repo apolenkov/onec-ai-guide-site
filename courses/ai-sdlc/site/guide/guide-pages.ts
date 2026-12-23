@@ -7,6 +7,7 @@ import { adp } from "./pages/adp.ts";
 import { ai } from "./pages/ai.ts";
 import { home } from "./pages/home.ts";
 import { infra } from "./pages/infra.ts";
+import { price } from "./pages/price.ts";
 import { code } from "./pages/process/code.ts";
 import { delivery } from "./pages/process/delivery.ts";
 import { design } from "./pages/process/design.ts";
@@ -29,6 +30,7 @@ export const guide: readonly GuidePage[] = [
   team,
   infra,
   adp,
+  price,
   sources,
 ];
 

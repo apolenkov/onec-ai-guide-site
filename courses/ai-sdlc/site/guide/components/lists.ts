@@ -142,7 +142,11 @@ export interface ToolRow {
 }
 
 /** The AI tools in a table; on a phone each cell stands under the name of its column. */
-export function toolTable(columns: readonly string[], rows: readonly ToolRow[]): string {
+export function toolTable(
+  columns: readonly string[],
+  rows: readonly ToolRow[],
+  label = "Инструменты ИИ",
+): string {
   const [first = "", ...others] = columns;
   const head = [first, ...others].map((name) => `<th scope="col">${escapeHtml(name)}</th>`);
   const body = rows.map(({ id, name, about, cells }) => {
@@ -153,5 +157,5 @@ export function toolTable(columns: readonly string[], rows: readonly ToolRow[]):
     );
     return `<tr id="${id}"><th scope="row">${escapeHtml(name)}${what}</th>${shown.join("")}</tr>`;
   });
-  return `<table class="tools" aria-label="Инструменты ИИ"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+  return `<table class="tools" aria-label="${label}"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }
