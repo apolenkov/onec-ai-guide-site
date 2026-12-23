@@ -206,7 +206,7 @@ function partsHtml(system: System): string {
 
 const NEEDS: Record<Os, string> = {
   windows: "Windows 11 на x64",
-  mac: "Mac с Apple, Git",
+  mac: "процессор Apple, Git",
   debian: "Debian 12 на x64",
 };
 
@@ -220,7 +220,7 @@ const WARNING: Record<Os, string> = {
 
 function pageOfSystem(system: System): GuidePage {
   const { os, name, output, ran } = system;
-  const heading = `С нуля на ${name}: задача с ИИ`;
+  const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = ran ? '<p class="footnote">Проверено: macOS 27, 23.12.2026</p>' : "";
   const main = `<div class="hero"><h1>${heading}</h1>${osSwitch(os)}
 <p class="lead">Нужны: ${NEEDS[os]}</p></div>
