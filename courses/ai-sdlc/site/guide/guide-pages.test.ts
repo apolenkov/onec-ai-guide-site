@@ -23,9 +23,21 @@ function inside(html: string, tag: "main" | "header"): string {
   return at(html.split(new RegExp(`</?${tag}[^>]*>`, "u")), 1);
 }
 
-/** The closed steps 4 to 6 of the installation: nobody has run them, so they have a limit of their own. */
-const CLOSED_STEP =
-  /<li><details><summary>[^<]*<\/summary><div id="step-[\s\S]*?<\/details><\/li>/gu;
+/** A block that can be closed and holds no other such block. */
+const BLOCK =
+  /<details(?<attributes>[^>]*)>(?<summary><summary>(?:(?!<\/summary>)[\s\S])*<\/summary>)(?<body>(?:(?!<\/?details)[\s\S])*)<\/details>/u;
+
+/** A page as a reader gets it: of a closed block only its name is on the screen. */
+function seen(html: string): string {
+  const found = BLOCK.exec(html);
+  if (found === null) return html;
+  const { attributes = "", summary = "", body = "" } = found.groups ?? {};
+  const shown = attributes.includes(" open") ? summary + body : summary;
+  return seen(html.replace(found[0], () => `<div>${shown}</div>`));
+}
+
+/** The installation stands on three pages, one for each system. */
+const isStart = (output: string): boolean => /^start(?:-\w+)?\.html$/u.test(output);
 
 /** Texts of the blocks of <main> a reader sees: no line of stages, names of rows, note of a drawing, code or
  * name of a terminal. */
@@ -33,12 +45,13 @@ function blocksOf(html: string): string[] {
   return inside(html, "main")
     .replace(/<nav[\s\S]*?<\/nav>/gu, "")
     .replace(/<p class="drawing-note">[\s\S]*?<\/p>/gu, "")
-    .replace(/(<div class="commands"[^>]*>)<p>[^<]*<\/p>/gu, "$1")
+    .replace(/(<div class="commands[^"]*"[^>]*>)<p>[^<]*<\/p>/gu, "$1")
     .replace(/<(\w+) class="hidden-text">[^<]*<\/\1>/gu, "")
     .replace(/<pre[\s\S]*?<\/pre>/gu, "")
+    .replace(/(<div class="terminal-window">)<p>[^<]*<\/p>/gu, "$1")
     .replace(/<div class="(?:flow-)?rows"[\s\S]*?<\/div>/gu, "")
     .replace(/<dt class="row-name">[^<]*<\/dt>/gu, "")
-    .split(/<\/?(?:h1|h2|h3|p|li|dt|dd|div|small|span|b|br|a|tr|th|td)\b[^>]*>/u)
+    .split(/<\/?(?:h1|h2|h3|p|li|dt|dd|div|small|span|b|br|a|tr|th|td|summary)\b[^>]*>/u)
     .map(textOf)
     .filter((text) => text !== "");
 }
@@ -54,7 +67,9 @@ test("the guide has the standard, the process, seven stages, three pages for rea
       "index.html",
       "ai.html",
       ...stageOutputs,
+      "start-windows.html",
       "start.html",
+      "start-debian.html",
       "team.html",
       "infra.html",
       "sources.html",
@@ -71,7 +86,8 @@ test("the menu has six items and marks the one a page belongs to", () => {
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));
-    const expected = output.startsWith("process/") ? "ai.html" : output;
+    const section = isStart(output) ? "start.html" : output;
+    const expected = output.startsWith("process/") ? "ai.html" : section;
     assert.deepEqual(
       current.map(({ href }) => targetOf(output, href)?.output),
       [expected],
@@ -240,21 +256,17 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 135],
     ["ai.html", 190],
-    ["start.html", 450],
     ["team.html", 175],
     ["infra.html", 175],
     ["sources.html", 489],
   ]);
   const STAGE_LIMIT = 110;
-  const CLOSED_LIMIT = 120;
+  // What a reader of the installation sees at once: no commands and no closed blocks.
+  const START_LIMIT = 170;
   const count = (html: string): number => wordsOf(blocksOf(html).join(" ")).length;
-  const closed = pageOf("start.html").match(CLOSED_STEP) ?? [];
-  assert.equal(closed.length, 3);
-  const closedWords = count(`<main>${closed.join("")}</main>`);
-  assert.ok(closedWords <= CLOSED_LIMIT, `closed steps: ${String(closedWords)} words`);
   for (const [output, html] of pages) {
-    const words = count(html.replace(CLOSED_STEP, ""));
-    const limit = limits.get(output) ?? STAGE_LIMIT;
+    const words = isStart(output) ? count(seen(html)) : count(html);
+    const limit = isStart(output) ? START_LIMIT : (limits.get(output) ?? STAGE_LIMIT);
     assert.ok(words <= limit, `${output}: ${String(words)} words of ${String(limit)}`);
   }
 });
@@ -287,9 +299,11 @@ test("a phrase stands on one page only", () => {
   const found = [...pages].flatMap(([output, html]) =>
     [...phrasesOf(html)]
       .filter((phrase) => output !== "ai.html" || !standard.has(phrase))
-      .map((phrase) => ({ output, phrase })),
+      .map((phrase) => ({ output: isStart(output) ? "start.html" : output, phrase })),
   );
-  const repeated = [...Map.groupBy(found, ({ phrase }) => phrase)]
+  // The three systems are one installation, so a phrase of theirs counts once.
+  const once = new Map(found.map((place) => [`${place.output} ${place.phrase}`, place]));
+  const repeated = [...Map.groupBy(once.values(), ({ phrase }) => phrase)]
     .filter(([, places]) => places.length > 1)
     .map(([phrase, places]) => `${phrase}: ${places.map(({ output }) => output).join(", ")}`);
   assert.deepEqual(repeated, []);

@@ -1,4 +1,5 @@
-// Tests the page of the installation: it shows the run in full, and the run fits the example it was made with.
+// Tests the pages of the installation: three systems of one view, the recorded run of the Mac in full, no command of
+// another system, and the run fits the example it was made with.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -8,20 +9,22 @@ import { test } from "node:test";
 
 import { ROOT } from "../../../../scripts/lib/site.ts";
 import { type OrderCase, parseOrderCases } from "../../../../tests/helpers/order-cases.ts";
+import { at } from "../checked.ts";
 import type { TerminalLine } from "./components/code.ts";
-import { start } from "./pages/start.ts";
+import { startPages } from "./pages/start.ts";
 import {
   ARCHIVE,
   BREAK,
-  CLAUDE_START,
   DEMO,
   EDT_PROMPT,
   FORM_CHANGE,
+  GIGACHAT_PROMPT,
   PICKUP_CASE,
   PROMPT,
   RULE_CHANGE,
   RUN_FILES,
   runs,
+  TEST_CHANGE,
 } from "./start-page-run.ts";
 
 const example = (file: string): Promise<string> =>
@@ -36,35 +39,169 @@ const codeText = (html: string): string =>
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
 
-const blocks = [...start.main.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)].map(([, html = ""]) =>
-  codeText(html),
-);
+const mainOf = (output: string): string => {
+  const page = startPages.find((found) => found.output === output);
+  assert.ok(page, output);
+  return page.main;
+};
+
+const WINDOWS = "start-windows.html";
+const MAC = "start.html";
+const DEBIAN = "start-debian.html";
+const PAGES = [WINDOWS, MAC, DEBIAN] as const;
+
+const blocksOf = (output: string): string[] =>
+  [...mainOf(output).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)].map(([, html = ""]) =>
+    codeText(html),
+  );
+
+const commandsOf = (output: string): string[] =>
+  [...mainOf(output).matchAll(/<span class="command">([\s\S]*?)<\/span>/gu)].map(([, html = ""]) =>
+    codeText(html),
+  );
+
 const textsOf = (lines: readonly TerminalLine[]): string[] => lines.map(([, text]) => text);
 
 const isCommand = ([kind]: TerminalLine): boolean => kind === "command";
 
-test("the page shows every block of the run in its order and adds only the start of Claude Code", () => {
-  const { pickupDone, commit, ...before } = runs;
-  const shown: readonly (readonly TerminalLine[])[] = [
-    ...Object.values(before),
-    CLAUDE_START,
-    pickupDone,
-    commit,
-  ];
-  const terminals = shown.flatMap((lines) => [
-    textsOf(lines.filter(isCommand)).join("\n"),
-    textsOf(lines.filter((line) => !isCommand(line))).join("\n"),
-  ]);
-  assert.deepEqual(
-    blocks.filter((block) => terminals.includes(block)),
-    terminals,
-  );
-  assert.equal(start.main.split('<div class="commands" data-copy>').length - 1, shown.length);
+const STEPS = ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6", "remove"];
+
+/** Each step of a page: its id, its summary and whether it is open. */
+const partsOf = (output: string): { id: string; summary: string; open: boolean }[] =>
+  [
+    ...mainOf(output).matchAll(
+      /<details class="part" name="step"( open)?><summary>((?:(?!<\/summary>)[\s\S])*)<\/summary><div id="([\w-]+)">/gu,
+    ),
+  ].map(([, open, summary = "", id = ""]) => ({ id, summary, open: open !== undefined }));
+
+test("each system has a map of six steps, the removal and one open step", () => {
+  for (const output of PAGES) {
+    const parts = partsOf(output);
+    assert.deepEqual(
+      parts.map(({ id }) => id),
+      STEPS,
+      output,
+    );
+    assert.deepEqual(
+      parts.filter(({ open }) => open).map(({ id }) => id),
+      ["step-1"],
+      output,
+    );
+    const stops = [...mainOf(output).matchAll(/<h2><a href="#(step-\d)"/gu)].map(([, id]) => id);
+    assert.deepEqual(stops, STEPS.slice(0, 6), output);
+  }
 });
 
-test("the page gives the file, the case and the prompts in full", () => {
-  for (const text of [DEMO, PICKUP_CASE, PROMPT, EDT_PROMPT])
-    assert.ok(blocks.includes(text), text);
+test("the choice of the system is three links, so it works without a script", () => {
+  for (const output of PAGES) {
+    const [, nav = ""] =
+      /<nav class="os-switch"[^>]*>([\s\S]*?)<\/nav>/u.exec(mainOf(output)) ?? [];
+    assert.deepEqual(
+      [...nav.matchAll(/href="([^"]+)"/gu)].map(([, href]) => href),
+      [WINDOWS, `${MAC}?os=mac`, DEBIAN],
+      output,
+    );
+    assert.equal(nav.split('aria-current="page"').length, 2, output);
+  }
+});
+
+/** Parts of a command that belongs to one system only. */
+const ONLY_WINDOWS = [
+  "winget",
+  "Get-FileHash",
+  "Expand-Archive",
+  "Remove-Item",
+  "Copy-Item",
+  "oscript.exe",
+  "win-x64",
+  "irm ",
+];
+const ONLY_MAC = ["ditto ", "codesign", "shasum", "softwareupdate", "osx-arm64"];
+const ONLY_DEBIAN = ["sudo ", "apt ", "sha256sum", "linux-x64"];
+const NOT_WINDOWS = ["../onescript", "~/", "chmod", "curl -"];
+
+test("a page has no command of another system", () => {
+  const foreign = new Map([
+    [WINDOWS, [ONLY_MAC, ONLY_DEBIAN, NOT_WINDOWS]],
+    [MAC, [ONLY_WINDOWS, ONLY_DEBIAN]],
+    [DEBIAN, [ONLY_WINDOWS, ONLY_MAC]],
+  ]);
+  for (const [output, patterns] of foreign) {
+    const commands = commandsOf(output);
+    assert.ok(commands.length > 0, output);
+    for (const pattern of patterns)
+      assert.deepEqual(
+        commands.filter((command) => pattern.some((part) => command.includes(part))),
+        [],
+        `${output}: ${pattern.join(", ")}`,
+      );
+  }
+});
+
+test("a command is written without the sign the page draws before it", () => {
+  for (const output of PAGES)
+    assert.deepEqual(
+      commandsOf(output).filter((command) => /^(?:\$|>) /u.test(command)),
+      [],
+      output,
+    );
+  assert.match(mainOf(WINDOWS), /<div class="commands ps" data-copy><p>PowerShell<\/p>/u);
+  assert.doesNotMatch(mainOf(MAC) + mainOf(DEBIAN), /commands ps|PowerShell</u);
+});
+
+test("the sums of the archives are the ones of the release of OneScript", async () => {
+  // Read on GitHub on 23.12.2026; the one of Linux is also what the checks of the repository verify.
+  const workflow = await readFile(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+  const line = workflow.split("\n").find((found) => found.includes("SCRIPT_SHA256: "));
+  const linux = line?.split(": ")[1] ?? "";
+  const sums = new Map([
+    [WINDOWS, "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267"],
+    [MAC, "c1869194b2fd1935b9ca190dc0604426f6b1f4a43729b287b38133a16dc3b744"],
+    [DEBIAN, linux],
+  ]);
+  for (const [output, sum] of sums) {
+    const found = commandsOf(output).flatMap((command) => command.match(/[0-9a-f]{64}/gu) ?? []);
+    assert.deepEqual(found, [sum], output);
+  }
+});
+
+test("every step nobody ran says so, on each system", () => {
+  const notRun = (output: string): string[] =>
+    partsOf(output)
+      .filter(({ summary }) => summary.includes("не запускали"))
+      .map(({ id }) => id);
+  assert.deepEqual(notRun(WINDOWS), STEPS);
+  assert.deepEqual(notRun(DEBIAN), STEPS);
+  assert.deepEqual(notRun(MAC), ["step-4", "step-5", "step-6", "remove"]);
+  for (const [output, unchecked] of [
+    [WINDOWS, 6],
+    [MAC, 3],
+    [DEBIAN, 6],
+  ] as const)
+    assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
+});
+
+test("only the Mac gives its own answers, the others say what should come", () => {
+  assert.match(mainOf(MAC), /Ответ нашего Mac/u);
+  for (const output of [WINDOWS, DEBIAN]) {
+    assert.match(mainOf(output), /Должно быть/u, output);
+    assert.doesNotMatch(mainOf(output), /Ответ нашего/u, output);
+  }
+});
+
+test("the page of the Mac shows every block of the recorded run", () => {
+  const blocks = new Set(blocksOf(MAC));
+  for (const [name, lines] of Object.entries(runs)) {
+    assert.ok(blocks.has(textsOf(lines.filter(isCommand)).join("\n")), `commands of ${name}`);
+    const answer = textsOf(lines.filter((line) => !isCommand(line))).join("\n");
+    assert.ok(blocks.has(answer), `answer of ${name}`);
+  }
+});
+
+test("each page gives the file, the case and the prompts in full", () => {
+  for (const output of PAGES)
+    for (const text of [DEMO, PICKUP_CASE, PROMPT, GIGACHAT_PROMPT, EDT_PROMPT])
+      assert.ok(blocksOf(output).includes(text), `${output}: ${text}`);
 });
 
 test("the example is the one the blocks were run with", async () => {
@@ -139,48 +276,56 @@ test("the output on the page follows from the cases of the example", async () =>
 });
 
 test("the lines a reader or the AI changes are in the example", async () => {
-  const [rule, form] = [await example("common-module.bsl"), await example("form-module.bsl")];
+  const [rule, form, check] = [
+    await example("common-module.bsl"),
+    await example("form-module.bsl"),
+    await example("test.os"),
+  ];
   for (const line of [...BREAK.removed, ...RULE_CHANGE.removed]) assert.ok(rule.includes(line));
   for (const line of FORM_CHANGE.removed) assert.ok(form.includes(line));
+  for (const line of TEST_CHANGE.removed) assert.ok(check.includes(line));
 });
 
 test("the limit of 1C on macOS stands before the first step and once", () => {
-  const [before = "", after = ""] = start.main.split('id="step-1"');
+  const [before = "", after = ""] = mainOf(MAC).split('id="step-1"');
   assert.match(
     before,
     /Шаги 4-5: 1С заявлена <a href="https:\/\/dl04\.1c\.ru\/[^"]+">до macOS&nbsp;26<\/a>/u,
   );
-  assert.doesNotMatch(after, /macOS&nbsp;26|аренда Windows/u);
+  assert.doesNotMatch(after, /macOS&nbsp;26/u);
 });
 
 test("the closed steps name the files and the module of the example", () => {
-  const closed = codeText(start.main.split('id="step-4"')[1] ?? "");
-  for (const name of ["common-module.bsl", "form-module.bsl"])
-    assert.ok(closed.includes(name), name);
-  // Both the Designer and EDT need the module under the name the form calls.
-  assert.equal(closed.split("ЗаказыПокупателейКлиентСервер").length - 1, 2);
+  for (const output of PAGES) {
+    const closed = codeText(at(mainOf(output).split('id="step-4"'), 1));
+    for (const name of ["common-module.bsl", "form-module.bsl"])
+      assert.ok(closed.includes(name), name);
+    // Both the Designer and EDT need the module under the name the form calls.
+    assert.equal(closed.split("ЗаказыПокупателейКлиентСервер").length - 1, 2, output);
+  }
 });
 
-test("a reader from Russia goes on from step 2 to step 6", () => {
-  const [, second = ""] = start.main.split('<section class="part" id="step-2">');
-  const [part = ""] = second.split("</section>");
-  assert.match(part, /href="#way">[\s\S]*href="#step-6">Из России: к шагу 6/u);
-});
-
-test("the handler is chosen in the form after its code is pasted", () => {
-  const [, pasted = ""] = start.main.split("<h3>Вставьте form-module.bsl в модуль формы</h3>");
-  assert.match(pasted, /^[\s\S]{0,900}Перед записью: выберите ПередЗаписью<\/h3>[\s\S]*Fn\+F7/u);
-});
-
-test("a step that was not run says so on the way and stands closed under its own heading", () => {
-  const [way = "", later = ""] = start.main.split("<h2>Дальше не проверено</h2>");
-  const states = way
-    .split('<h2><a href="#step-')
-    .slice(1)
-    .map((stop) => stop.includes('class="cell-checked"'));
-  assert.deepEqual(states, [true, true, true, false, false, false]);
-  assert.equal(way.split("<dd>Не проверено</dd>").length, 4);
-  // An id inside a closed block opens it when the way links to it.
-  for (const id of ["step-4", "step-5", "step-6", "remove"])
-    assert.match(later, new RegExp(`<details><summary>[^<]+</summary><div id="${id}">`, "u"));
+test("the handler is chosen in the form after its code is pasted, then the keys of the system run it", () => {
+  for (const [output, keys] of [
+    [WINDOWS, "F7"],
+    [MAC, "Fn+F7"],
+    [DEBIAN, "F7"],
+  ] as const) {
+    const form = at(at(mainOf(output).split('id="step-5"'), 1).split('id="step-6"'), 0).replaceAll(
+      "<wbr>",
+      "",
+    );
+    const places = ["вставьте form-module.bsl", "ПередЗаписью", `<span>${keys}</span>`].map(
+      (part) => form.indexOf(part),
+    );
+    assert.ok(
+      places.every((place) => place >= 0),
+      output,
+    );
+    assert.deepEqual(
+      places,
+      places.toSorted((left, right) => left - right),
+      output,
+    );
+  }
 });

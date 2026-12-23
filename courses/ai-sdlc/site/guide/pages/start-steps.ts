@@ -1,0 +1,315 @@
+// Steps 1 to 3 of the installation: run 1C code, write a program, give a rule to the AI. They are the same on every
+// system; the commands come from start-page-systems.ts and start-page-run.ts.
+
+import { bslCode, commandBlock, commandRun, copied, pasted, terminal } from "../components/code.ts";
+import { chain, type Step, steps } from "../components/lists.ts";
+import { pair } from "../components/pair.ts";
+import { note } from "../components/speech.ts";
+import {
+  BREAK,
+  CLAUDE_START,
+  DEMO,
+  FORM_CHANGE,
+  GIGACHAT_PROMPT,
+  PICKUP_CASE,
+  PROMPT,
+  RULE_CHANGE,
+  TEST_CHANGE,
+} from "../start-page-run.ts";
+import { type Block, EXTENSION_COMMAND, type Os, type System } from "../start-page-systems.ts";
+
+/** What to do when a step fails; closed until a reader needs it. Texts are HTML. */
+export const help = (...answers: readonly string[]): string =>
+  `<div class="footnote"><details><summary>Ошибка?</summary><ul>${answers.map((answer) => `<li>${answer}</li>`).join("")}</ul></details></div>`;
+
+export const list = (items: readonly Step[]): string => steps(items, { inPart: true });
+
+/** Where the answer under commands comes from. */
+const from = ({ ran }: System): string => (ran ? "Ответ нашего Mac" : "Должно быть");
+
+const shellOf = ({ os }: System): { powershell: boolean } => ({ powershell: os === "windows" });
+
+export const typed = (system: System, commands: readonly string[]): string =>
+  commandBlock(commands, shellOf(system));
+
+const run = (system: System, block: Block): string =>
+  commandRun(system.runs[block], { ...shellOf(system), answer: from(system) });
+
+const saveKey = ({ key }: System): string => `${key}+S`;
+
+function gitSteps(system: System): Step[] {
+  const { os, typed: more } = system;
+  if (os === "mac") return [];
+  const check =
+    os === "windows"
+      ? typed(system, ["git --version"]) +
+        help("<code>git</code> не распознано: откройте новое окно.")
+      : "";
+  const title = os === "windows" ? "Поставьте Git" : "Поставьте Git и библиотеки";
+  return [{ icon: "download", title, content: typed(system, more.prepare) + check }];
+}
+
+const UNPACK_ERROR: Record<Os, string> = {
+  windows: "Smart App Control блокирует: защиту не выключайте.",
+  mac: "<code>killed</code>: повторите строку с <code>codesign</code>.",
+  debian: "<code>valid ICU package</code>: поставьте <code>libicu72</code>.",
+};
+
+const EXAMPLE_ERROR: Record<Os, string> = {
+  windows: "Нечитаемые буквы: наберите <code>chcp 65001</code>, повторите тест.",
+  mac: "<code>Permission denied</code>: повторите строку с <code>chmod</code>.",
+  debian: "<code>Permission denied</code>: повторите строку с <code>chmod</code>.",
+};
+
+export function firstStep(system: System): string {
+  return list([
+    ...gitSteps(system),
+    {
+      icon: "download",
+      title: "Скачайте и сверьте сумму",
+      content: run(system, "download") + help("Сумма не совпала: скачайте заново."),
+    },
+    {
+      icon: "box",
+      title: "Распакуйте",
+      content: run(system, "unpack") + help(UNPACK_ERROR[system.os]),
+    },
+    {
+      icon: "checks",
+      title: "Возьмите пример, запустите тест",
+      content: run(system, "example") + help(EXAMPLE_ERROR[system.os]),
+    },
+  ]);
+}
+
+const CHEAT_SHEET = `// function f(a, b = 1) { return a; }
+Функция Ф(А, Б = 1) Возврат А; КонецФункции
+
+// if (a && !b) { } else { }
+Если А И Не Б Тогда … Иначе … КонецЕсли;
+
+// for (const x of list) { }
+Для Каждого Х Из Список Цикл … КонецЦикла;
+
+// const list = []; list.push(1); list.length
+Список = Новый Массив;
+Список.Добавить(1);
+Список.Количество();
+
+// { city: "Пермь" }
+Новый Структура("Город", "Пермь")
+
+// console.log(\`Заказ \${n}\`)
+Сообщить(СтрШаблон("Заказ %1", Н));`;
+
+const DOWNLOAD = '<p><a href="https://code.visualstudio.com/download">Скачать VS\u00A0Code</a></p>';
+
+const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> = {
+  windows: {
+    install: (system) => typed(system, system.typed.vscode) + note("Откройте новое окно."),
+    lost: "<code>code</code> не распознано: откройте новое окно.",
+  },
+  mac: {
+    install: () =>
+      DOWNLOAD + chain(["Applications", "Cmd+Shift+P", "shell command", "Install 'code'"]),
+    lost: "<code>command not found: code</code>: повторите команду в VS\u00A0Code.",
+  },
+  debian: {
+    install: (system) => DOWNLOAD + typed(system, system.typed.vscode),
+    lost: "apt не находит файл: откройте терминал в папке загрузки.",
+  },
+};
+
+function editorStep(system: System): Step {
+  const { install, lost } = EDITOR[system.os];
+  return {
+    icon: "download",
+    title: "VS Code и цвета 1С",
+    content: install(system) + typed(system, [EXTENSION_COMMAND]) + help(lost),
+  };
+}
+
+function breakStep(system: System): Step {
+  return {
+    icon: "code",
+    title: "Сломайте правило: вместо И напишите Или",
+    content: pair(
+      typed(system, [`cd ${system.folder}`, "code common-module.bsl"]),
+      bslCode({ title: "common-module.bsl", ...BREAK }),
+    ),
+  };
+}
+
+function programStep(system: System): Step {
+  const home = system.os === "windows" ? String.raw`cd $HOME\onec-start` : "cd ~/onec-start";
+  const files = pair(
+    copied(bslCode({ title: "demo.os", code: DEMO })),
+    bslCode({ title: "TypeScript и 1С", code: CHEAT_SHEET }),
+    { arrow: false },
+  );
+  const lost = help(
+    "<code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите выше.",
+  );
+  return {
+    icon: "code",
+    title: "Напишите свою программу",
+    content: typed(system, [home, "code demo.os"]) + files + run(system, "demo") + lost,
+  };
+}
+
+export function secondStep(system: System): string {
+  const save = saveKey(system);
+  return list([
+    editorStep(system),
+    breakStep(system),
+    {
+      icon: "cross",
+      title: `${save}, запустите тест`,
+      content: run(system, "broken") + help(`Все <code>ok</code>: нажмите ${save}.`),
+    },
+    { icon: "check", title: "Верните файл", content: run(system, "restored") },
+    programStep(system),
+  ]);
+}
+
+function askStep(system: System): Step {
+  return {
+    icon: "talk",
+    title: "Попросите GigaChat",
+    content:
+      '<p><a href="https://giga.chat">giga.chat</a></p>' +
+      pasted("Запрос", GIGACHAT_PROMPT, { ai: true }) +
+      chain(["Вставить модуль", "Отправить", "Ответ в файл", saveKey(system)]),
+  };
+}
+
+function callsStep(system: System): Step {
+  return {
+    icon: "search",
+    title: "Поправьте два вызова",
+    content:
+      typed(system, ["code test.os", "code form-module.bsl"]) +
+      pair(
+        bslCode({ title: "test.os", ...TEST_CHANGE }),
+        bslCode({ title: "form-module.bsl", ...FORM_CHANGE }),
+        { arrow: false },
+      ),
+  };
+}
+
+function checkStep(system: System): Step {
+  const answer = system.runs.pickupDone.filter(([kind]) => kind !== "command");
+  const checked = system.ran
+    ? note("Замены строк прогнали на Mac 23.12, модуль поправили руками: GigaChat не спрашивали.")
+    : "";
+  return {
+    icon: "checks",
+    title: "Запустите тест",
+    content:
+      pair(typed(system, [system.test]), terminal(answer, from(system))) +
+      checked +
+      help("Тест падает на модуле: уберите лишний текст из чата."),
+  };
+}
+
+/** The way without Claude: the chat of a browser gets the module, the reader changes the two calls by hand. */
+function gigaChatPath(system: System): string {
+  const copy: Step = {
+    icon: "code",
+    title: "Скопируйте модуль",
+    content:
+      typed(system, [`cd ${system.folder}`, "code common-module.bsl"]) +
+      chain([`${system.key}+A`, `${system.key}+C`]),
+  };
+  return list([copy, askStep(system), callsStep(system), checkStep(system)]);
+}
+
+function installStep(system: System): Step {
+  const lost =
+    system.os === "windows"
+      ? "<code>irm</code> не распознано: это CMD, откройте PowerShell."
+      : "<code>command not found: claude</code>: откройте новое окно.";
+  return {
+    icon: "ai",
+    title: "Поставьте Claude Code",
+    content: typed(system, system.typed.claude) + help(lost),
+  };
+}
+
+function openStep(system: System): Step {
+  const screen = commandRun(
+    [
+      ["command", `cd ${system.folder}`],
+      ["command", "claude"],
+      ...CLAUDE_START.filter(([kind]) => kind !== "command"),
+    ],
+    { ...shellOf(system), answer: "Рисунок" },
+  );
+  return {
+    icon: "terminal",
+    title: "В новом окне: запустите, выберите Yes",
+    content: screen + note("Порядок ответов не проверен."),
+  };
+}
+
+function reviewSteps(system: System): Step[] {
+  return [
+    {
+      icon: "checks",
+      title: "Наберите /exit, проверьте сами",
+      content:
+        run(system, "pickupDone") +
+        help("Лишние правки: <code>git restore common-module.bsl form-module.bsl test.os</code>"),
+    },
+    {
+      icon: "search",
+      title: "Тест не видит форму: прочитайте",
+      content: bslCode({ title: "form-module.bsl", ...FORM_CHANGE }),
+    },
+  ];
+}
+
+function claudePath(system: System): string {
+  const task: Step = {
+    icon: "talk",
+    title: "Отдайте задание, разрешите правки",
+    content: pair(
+      pasted("Claude Code", PROMPT, { ai: true }),
+      bslCode({ title: "common-module.bsl", ...RULE_CHANGE }),
+    ),
+  };
+  return list([installStep(system), openStep(system), task, ...reviewSteps(system)]);
+}
+
+/** One of two ways; opening one closes the other. */
+const way = (title: string, html: string, open = ""): string =>
+  `<details class="choice" name="ai-way"${open}><summary>${title}</summary>${html}</details>`;
+
+function caseSteps(system: System): Step[] {
+  return [
+    {
+      icon: "person",
+      title: "Добавьте случай последним, после запятой",
+      content: pair(
+        typed(system, [`cd ${system.folder}`, "code cases.json"]),
+        pasted("cases.json", PICKUP_CASE),
+      ),
+    },
+    {
+      icon: "cross",
+      title: "Запустите тест: код старый",
+      content:
+        run(system, "pickupMissing") +
+        help("<code>Invalid JSON reader state</code> или ошибка чтения JSON: нет запятой."),
+    },
+  ];
+}
+
+export function thirdStep(system: System): string {
+  return (
+    list(caseSteps(system)) +
+    way("GigaChat: из России", gigaChatPath(system), " open") +
+    way("Claude Code: 20 $ в месяц, России нет", claudePath(system)) +
+    list([{ icon: "check", title: "Сохраните работу", content: run(system, "commit") }])
+  );
+}

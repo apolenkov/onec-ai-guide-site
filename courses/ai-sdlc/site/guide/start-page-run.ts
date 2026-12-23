@@ -2,7 +2,8 @@
 // Change a line only after a new run of the blocks in their order. No files, no network.
 // The last run: 23 December 2026, macOS 27.3, Apple M3 Max, OneScript 2.2.0, an empty home folder.
 // Not run: the windows of VS Code and Claude Code. The edits were made in the files, the one of the AI by a model of
-// Claude from the prompt below. "…" stands for the output that is left out.
+// Claude from the prompt below. "…" stands for the output that is left out. The lines of git before the first commit were
+// run on the same day apart from the rest, in an empty home folder: they print nothing, so the answers did not change.
 
 import type { TerminalLine } from "./components/code.ts";
 
@@ -56,7 +57,10 @@ export const runs = {
     ["command", "git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git"],
     ["command", "cp -R onec-ai-guide-site/examples/order-address order-address"],
     ["command", "cd order-address"],
-    ["command", 'git init && git add . && git commit -m "start"'],
+    ["command", "git init"],
+    ["command", 'git config user.name "Student"'],
+    ["command", 'git config user.email "student@example.invalid"'],
+    ["command", 'git add . && git commit -m "start"'],
     TEST,
     CUT,
     ...FIRST_PASSED,
@@ -165,6 +169,12 @@ export const PROMPT =
   "Потом выполни ../onescript/bin/oscript test.os и покажи вывод. " +
   "Если что-то неясно, сначала спроси.";
 
+/** The task for GigaChat in the chat of a browser: it gets the module and gives it back. GigaChat was not asked. */
+export const GIGACHAT_PROMPT =
+  "Это общий модуль на языке 1С. Добавь функции НужноПредупреждение третий обязательный параметр " +
+  "Самовывоз (Булево) и опиши его в комментарии. При самовывозе функция возвращает Ложь. " +
+  "Больше ничего не меняй. Верни весь модуль.";
+
 /** The same task for 1C:Naparnik in EDT, step 6: only the module. Not run. */
 export const EDT_PROMPT =
   "В функцию НужноПредупреждение добавь третий обязательный параметр Самовывоз (Булево). " +
@@ -211,4 +221,15 @@ export const FORM_CHANGE: Change = {
   code: `${OLD_CALL}\n${NEW_CALL}`,
   removed: [OLD_CALL],
   added: [NEW_CALL],
+};
+
+const OLD_CHECK = "Получено = Модуль.НужноПредупреждение(АдресДоставки, Проведение);";
+const NEW_CHECK =
+  'Получено = Модуль.НужноПредупреждение(АдресДоставки, Проведение, СтрНайти(Случай, "самовывоз") > 0);';
+
+/** The line of test.os a reader of the way with GigaChat changes by hand. */
+export const TEST_CHANGE: Change = {
+  code: `${OLD_CHECK}\n${NEW_CHECK}`,
+  removed: [OLD_CHECK],
+  added: [NEW_CHECK],
 };

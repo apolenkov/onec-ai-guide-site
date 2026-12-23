@@ -14,7 +14,7 @@ import { review } from "./pages/process/review.ts";
 import { support } from "./pages/process/support.ts";
 import { tests } from "./pages/process/tests.ts";
 import { sources } from "./pages/sources.ts";
-import { start } from "./pages/start.ts";
+import { startPages } from "./pages/start.ts";
 import { team } from "./pages/team.ts";
 import { stagePage } from "./stage-page.ts";
 
@@ -24,7 +24,7 @@ export const guide: readonly GuidePage[] = [
   home,
   ai,
   ...stagePages.map(stagePage),
-  start,
+  ...startPages,
   team,
   infra,
   sources,

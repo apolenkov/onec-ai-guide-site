@@ -18,7 +18,7 @@ export interface StagePage {
 function nextButton(id: StageId): string {
   const next = stageAfter(id);
   return next === undefined
-    ? button("../start.html", "Дальше: установка на Mac")
+    ? button("../start.html", "Дальше: новичку")
     : button(`${next.id}.html`, `Дальше: ${next.title.toLowerCase()}`);
 }
 

@@ -202,31 +202,11 @@ main {
   padding: 6px 0;
 }
 
-/* The head of the installation and of the two pictures */
+/* The head of a page */
 .hero {
   display: grid;
   gap: 14px;
   margin-bottom: 22px;
-}
-
-.number {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.number b {
-  min-width: 2.7em;
-  color: var(--ink);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
 }
 
 .footnote {
@@ -467,72 +447,7 @@ main > .onec-warning {
   font-weight: 600;
 }
 
-/* Which steps a reader goes through: one line for each reader */
-.routes {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.routes > li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
-}
-
-.routes ol {
-  display: flex;
-}
-
-.routes li li {
-  display: flex;
-  align-items: center;
-}
-
-.routes li li + li::before {
-  content: "";
-  width: 22px;
-  height: 4px;
-  background: var(--action);
-}
-
-.routes li .route-unchecked::before {
-  height: 0;
-  border-top: 4px dashed var(--muted);
-  background: none;
-}
-
-.routes ol a {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 3px solid var(--action);
-  border-radius: 50%;
-  background: var(--action);
-  color: var(--action-ink);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.routes .route-ai a {
-  border-color: var(--ai);
-  background: var(--ai-soft);
-  color: var(--ai-ink);
-}
-
-.routes .route-unchecked a {
-  border-style: dashed;
-}
-
-.route-note {
-  color: var(--muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-/* A part of the installation: its icon, name and idea, then the steps */
+/* A part of a page: its icon, name and idea, then the steps */
 .part {
   margin-top: 40px;
   scroll-margin-top: 16px;
@@ -673,55 +588,6 @@ main > .onec-warning {
   color: var(--ink);
 }
 
-/* On a phone the time and the price of a step are one line of text between its colored cells */
-@media (width < 48rem) {
-  .stages dl:has(.cell-time) {
-    display: block;
-    padding-left: 12px;
-  }
-
-  .stages dl:has(.cell-time) > div:not(.cell-time, .cell-price) {
-    margin: 0 0 8px -12px;
-  }
-
-  .stages dl > .cell-time,
-  .stages dl > .cell-price,
-  :is(.cell-time, .cell-price) dd {
-    display: inline;
-    margin: 0;
-    padding: 0;
-  }
-
-  .cell-price::before {
-    content: "· ";
-    font-weight: 700;
-  }
-
-  .stages dl:has(.cell-time) > .cell-price + div {
-    margin-top: 8px;
-  }
-
-  .price-words {
-    text-transform: lowercase;
-  }
-
-  .cell-price dt,
-  .cell-time:not(.cell-time-unknown) dt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  /* Without its name "not estimated" could be about the price */
-  .cell-time-unknown dt {
-    display: inline;
-    font-size: min(0.9375rem, 6.8vw);
-    font-weight: 700;
-  }
-}
-
 @media (width >= 48rem) {
   .bubble {
     padding: 16px 18px;
@@ -764,17 +630,8 @@ main > .onec-warning {
     order: 1;
   }
 
-  .routes b {
-    min-width: 9em;
-  }
-
   .part > h2 {
     font-size: 1.75rem;
-  }
-
-  .number b {
-    min-width: 0;
-    font-size: 2.75rem;
   }
 
   .stages dl {
@@ -922,7 +779,7 @@ main > .onec-warning {
   }
 
   /* A cell without a color needs no height of its own */
-  .stages dl > :is(.cell-checked, .cell-time, .cell-price, :not([class])) {
+  .stages dl > :is(.cell-checked, :not([class])) {
     min-height: 44px;
   }
 

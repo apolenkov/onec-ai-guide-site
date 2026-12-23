@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="ru" data-look="light" data-section="ai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>С нуля на Debian: задача с ИИ · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Шесть шагов на Debian 12 для тех, кто не знает 1С: запустить код, написать программу, поручить доработку ИИ."
+    />
+    <meta property="og:title" content="С нуля на Debian: задача с ИИ" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/start-debian.html" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+    <link rel="stylesheet" href="styles/start.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="index.html">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="start.html" aria-current="true">Новичку</a></li>
+          <li><a href="team.html">Команде</a></li>
+          <li><a href="infra.html">Инфраструктура</a></li>
+          <li><a href="sources.html">Источники</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="hero">
+        <h1>С нуля на Debian: задача с ИИ</h1>
+        <nav class="os-switch" aria-label="Ваша система">
+          <a href="start-windows.html" data-os="windows">Windows</a
+          ><a href="start.html?os=mac" data-os="mac">Mac</a
+          ><a href="start-debian.html" data-os="debian" aria-current="page">Debian</a>
+        </nav>
+        <p class="lead">Нужны: Debian 12 на x64</p>
+      </div>
+      <p class="start-first">
+        <a class="button" href="#step-1"
+          >Начать шаг&nbsp;1<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+      <p class="dash"><span role="img" aria-label="Пунктир"></span>команды мы не запускали</p>
+      <div class="process" id="way">
+        <div class="rows" aria-hidden="true">
+          <span>Получится</span><span>Ставим</span><span>Время, цена</span>
+        </div>
+        <ol class="stages">
+          <li class="unchecked">
+            <h2>
+              <a href="#step-1" aria-current="step"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 5h18v14H3z" />
+                    <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg></span
+                ><span class="stage-name">1. Код 1С</span
+                ><span class="hidden-text">: не запускали</span></a
+              >
+            </h2>
+            <dl>
+              <div class="cell-onec">
+                <dt class="row-name">Получится</dt>
+                <dd>Код 1С работает</dd>
+              </div>
+              <div>
+                <dt class="row-name">Ставим</dt>
+                <dd>Git, OneScript</dd>
+              </div>
+              <div>
+                <dt class="row-name">Время, цена</dt>
+                <dd>15 минут<small>бесплатно</small></dd>
+              </div>
+            </dl>
+          </li>
+          <li class="unchecked">
+            <h2>
+              <a href="#step-2"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span
+                ><span class="stage-name">2. Язык</span
+                ><span class="hidden-text">: не запускали</span></a
+              >
+            </h2>
+            <dl>
+              <div class="cell-onec">
+                <dt class="row-name">Получится</dt>
+                <dd>Своя программа</dd>
+              </div>
+              <div>
+                <dt class="row-name">Ставим</dt>
+                <dd>VS Code</dd>
+              </div>
+              <div>
+                <dt class="row-name">Время, цена</dt>
+                <dd>15 минут<small>бесплатно</small></dd>
+              </div>
+            </dl>
+          </li>
+          <li class="unchecked">
+            <h2>
+              <a href="#step-3"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="8" width="16" height="11" rx="3" />
+                    <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+                ><span class="stage-name">3. Задача ИИ</span
+                ><span class="hidden-text">: не запускали</span></a
+              >
+            </h2>
+            <dl>
+              <div class="cell-made-by-ai">
+                <dt class="row-name">Получится</dt>
+                <dd>ИИ дописал правило</dd>
+              </div>
+              <div>
+                <dt class="row-name">Ставим</dt>
+                <dd>
+                  <a href="sources.html#gigachat">GigaChat</a> или
+                  <a href="sources.html#claude">Claude</a>
+                </dd>
+              </div>
+              <div>
+                <dt class="row-name">Время, цена</dt>
+                <dd>20-30 минут<small>GigaChat: учеба бесплатно</small></dd>
+              </div>
+            </dl>
+          </li>
+          <li class="unchecked">
+            <h2>
+              <a href="#step-4"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                    <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
+                ><span class="stage-name">4. Настоящая 1С</span
+                ><span class="hidden-text">: не запускали</span></a
+              >
+            </h2>
+            <dl>
+              <div class="cell-onec">
+                <dt class="row-name">Получится</dt>
+                <dd>1С с базой</dd>
+              </div>
+              <div>
+                <dt class="row-name">Ставим</dt>
+                <dd>Учебная 1С</dd>
+              </div>
+              <div>
+                <dt class="row-name">Время, цена</dt>
+                <dd>≈ час<small>бесплатно, анкета</small></dd>
+              </div>
+            </dl>
+          </li>
+          <li class="unchecked">
+            <h2>
+              <a href="#step-5"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
+                ><span class="stage-name">5. Форма</span
+                ><span class="hidden-text">: не запускали</span></a
+              >
+            </h2>
+            <dl>
+              <div class="cell-onec">
+                <dt class="row-name">Получится</dt>
+                <dd>Правило в форме</dd>
+              </div>
+              <div>
+                <dt class="row-name">Ставим</dt>
+                <dd>Ничего</dd>
+              </div>
+              <div>
+                <dt class="row-name">Время, цена</dt>
+                <dd>≈ час<small>бесплатно</small></dd>
+              </div>
+            </dl>
+          </li>
+          <li class="unchecked">
+            <h2>
+              <a href="#step-6"
+                ><span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="8" width="16" height="11" rx="3" />
+                    <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+                ><span class="stage-name">6. Напарник</span
+                ><span class="hidden-text">: не запускали</span></a
+              >
+            </h2>
+            <dl>
+              <div class="cell-made-by-ai">
+                <dt class="row-name">Получится</dt>
+                <dd>ИИ в среде 1С</dd>
+              </div>
+              <div>
+                <dt class="row-name">Ставим</dt>
+                <dd>EDT<small>Debian и учебная 1С не заявлены</small></dd>
+              </div>
+              <div>
+                <dt class="row-name">Время, цена</dt>
+                <dd>
+                  не оценивали<small>нужен <a href="sources.html#naparnik">1С:ИТС</a></small>
+                </dd>
+              </div>
+            </dl>
+          </li>
+        </ol>
+      </div>
+      <p class="onec-warning">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4 2.8 20h18.4z" />
+          <path d="M12 10v5M12 17.4v.1" /></svg
+        ><span
+          >Берите Debian 12: Debian 13 и ARM 1С
+          <a
+            href="https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/operatsionnye-sistemy/"
+            >не называет</a
+          ></span
+        >
+      </p>
+
+      <details class="part" name="step" open>
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h18v14H3z" />
+                <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg></span
+            >1. Запустите код 1С без 1С
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="step-1">
+          <p>OneScript: Node.js для 1С.</p>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+              ></span>
+              <h3>Поставьте Git и библиотеки</h3>
+              <div>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">sudo apt update</span>
+<span class="command">sudo apt install git curl unzip ca-certificates libicu72 libssl3</span>
+<span class="command">git --version</span></code></pre>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+              ></span>
+              <h3>Скачайте и сверьте сумму</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">mkdir -p ~/onec-start &amp;&amp; cd ~/onec-start</span>
+<span class="command">curl -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/OneScript-2.2.0-linux-x64.zip</span>
+<span class="command">echo &quot;3b3b0a96e141d6758b74cbf492d5e5c11823bfd92318caff1aaa19bd500f1df7  OneScript-2.2.0-linux-x64.zip&quot; | sha256sum -c</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre
+                        class="terminal"
+                      ><code><span class="ok">OneScript-2.2.0-linux-x64.zip: OK</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>Сумма не совпала: скачайте заново.</li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                  <path d="m3 8 9 5 9-5M12 13v9" /></svg
+              ></span>
+              <h3>Распакуйте</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">unzip -q OneScript-2.2.0-linux-x64.zip -d onescript</span>
+<span class="command">chmod +x onescript/bin/oscript</span>
+<span class="command">onescript/bin/oscript -version</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre class="terminal"><code><span class="ok">2.2.0</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li><code>valid ICU package</code>: поставьте <code>libicu72</code>.</li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
+              ></span>
+              <h3>Возьмите пример, запустите тест</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git</span>
+<span class="command">cp -R onec-ai-guide-site/examples/order-address order-address</span>
+<span class="command">cd order-address</span>
+<span class="command">git init</span>
+<span class="command">git config user.name &quot;Student&quot;</span>
+<span class="command">git config user.email &quot;student@example.invalid&quot;</span>
+<span class="command">git add . &amp;&amp; git commit -m &quot;start&quot;</span>
+<span class="command">../onescript/bin/oscript test.os</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre class="terminal"><code><span class="output">…</span>
+<span class="ok">ok    Заполнен, провести [адрес «ул. Учебная, 1»]</span>
+<span class="ok">ok    Пустой, провести [адрес «»]</span>
+<span class="ok">ok    Пустой, провести [адрес «   »]</span>
+<span class="ok">ok    Любой, записать черновик [адрес «ул. Учебная, 1»]</span>
+<span class="ok">ok    Любой, записать черновик [адрес «»]</span>
+<span class="ok">ok    Любой, записать черновик [адрес «   »]</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span>
+<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        <code>Permission denied</code>: повторите строку с <code>chmod</code>.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <details class="part" name="step">
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span
+            >2. Сломайте правило, напишите программу
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="step-2">
+          <p>Тест ловит ошибку, потом пишете свое.</p>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+              ></span>
+              <h3>VS Code и цвета 1С</h3>
+              <div>
+                <p><a href="https://code.visualstudio.com/download">Скачать VS Code</a></p>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">sudo apt install ./code_*.deb</span></code></pre>
+                </div>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">code --install-extension 1c-syntax.language-1c-bsl</span></code></pre>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>apt не находит файл: откройте терминал в папке загрузки.</li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ></span>
+              <h3>Сломайте правило: вместо И напишите Или</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">code common-module.bsl</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="code">
+                      <p>common-module.bsl</p>
+                      <pre
+                        class="bsl"
+                        tabindex="0"
+                        role="group"
+                        aria-label="common-module.bsl"
+                      ><code><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
+</span><span class="ln d0">
+</span><span class="ln d1">	<span class="k">Возврат</span> <wbr>Проведение
+</span><span class="ln d2">		<del><span class="k">И</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);</del>
+</span><span class="ln d2">		<ins><span class="k">Или</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);</ins></span></code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" /></svg
+              ></span>
+              <h3>Ctrl+S, запустите тест</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">../onescript/bin/oscript test.os</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre
+                        class="terminal"
+                      ><code><span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
+<span class="ok">ok    Пустой, провести [адрес «»]</span>
+<span class="ok">ok    Пустой, провести [адрес «   »]</span>
+<span class="ok">ok    Любой, записать черновик [адрес «ул. Учебная, 1»]</span>
+<span class="fail">FAIL  Любой, записать черновик [адрес «»]: ожидалось False, получено True</span>
+<span class="fail">FAIL  Любой, записать черновик [адрес «   »]: ожидалось False, получено True</span>
+<span class="fail">Не совпало <span class="together">проверок: 3</span></span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>Все <code>ok</code>: нажмите Ctrl+S.</li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              ></span>
+              <h3>Верните файл</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">git restore common-module.bsl</span>
+<span class="command">../onescript/bin/oscript test.os</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre class="terminal"><code><span class="output">…</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span>
+<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ></span>
+              <h3>Напишите свою программу</h3>
+              <div>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">cd ~/onec-start</span>
+<span class="command">code demo.os</span></code></pre>
+                </div>
+                <div class="pair pair-equal">
+                  <div>
+                    <div data-copy>
+                      <div class="code">
+                        <p>demo.os</p>
+                        <pre
+                          class="bsl"
+                          tabindex="0"
+                          role="group"
+                          aria-label="demo.os"
+                        ><code><span class="ln d0"><span class="c">// Стоимость доставки: функция, <wbr>условие, <wbr>цикл, <wbr>массив и структура.<wbr></span>
+</span><span class="ln d0"><span class="k">Функция</span> <wbr>СтоимостьДоставки(<wbr>Адрес, <wbr>Вес = <wbr>1)
+</span><span class="ln d1">	<span class="k">Если</span> <wbr>ПустаяСтрока(<wbr>Адрес) <wbr><span class="k">Тогда</span>
+</span><span class="ln d2">		<span class="k">Возврат</span> <wbr>0;
+</span><span class="ln d1">	<span class="k">ИначеЕсли</span> <wbr>Вес &gt; 10 <span class="k">Тогда</span>
+</span><span class="ln d2">		<span class="k">Возврат</span> <wbr>900;
+</span><span class="ln d1">	<span class="k">Иначе</span>
+</span><span class="ln d2">		<span class="k">Возврат</span> <wbr>300;
+</span><span class="ln d1">	<span class="k">КонецЕсли</span>;
+</span><span class="ln d0"><span class="k">КонецФункции</span>
+</span><span class="ln d0">
+</span><span class="ln d0">Заказы = <wbr><span class="k">Новый</span> <wbr>Массив;
+</span><span class="ln d0">Заказы.<wbr>Добавить(<wbr><span class="k">Новый</span> <wbr>Структура(<wbr><span class="s">&quot;Номер, Адрес, Вес&quot;</span>, <wbr>1, <wbr><span class="s">&quot;ул. Учебная, 1&quot;</span>, <wbr>12));
+</span><span class="ln d0">Заказы.<wbr>Добавить(<wbr><span class="k">Новый</span> <wbr>Структура(<wbr><span class="s">&quot;Номер, Адрес, Вес&quot;</span>, <wbr>2, <wbr><span class="s">&quot;&quot;</span>, <wbr>3));
+</span><span class="ln d0">
+</span><span class="ln d0"><span class="k">Для</span> <wbr><span class="k">Каждого</span> <wbr>Заказ <span class="k">Из</span> <wbr>Заказы <span class="k">Цикл</span>
+</span><span class="ln d1">	Сумма = <wbr>СтоимостьДоставки(<wbr>Заказ.<wbr>Адрес, <wbr>Заказ.<wbr>Вес);
+</span><span class="ln d1">	Сообщить(<wbr>СтрШаблон(<wbr><span class="s">&quot;Заказ %1: доставка %2&quot;</span>, <wbr>Заказ.<wbr>Номер, <wbr>Сумма));
+</span><span class="ln d0"><span class="k">КонецЦикла</span>;</span></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="code">
+                      <p>TypeScript и 1С</p>
+                      <pre
+                        class="bsl"
+                        tabindex="0"
+                        role="group"
+                        aria-label="TypeScript и 1С"
+                      ><code><span class="ln d0"><span class="c">// function f(<wbr>a, <wbr>b = <wbr>1) <wbr>{ return a; <wbr>}</span>
+</span><span class="ln d0"><span class="k">Функция</span> <wbr>Ф(<wbr>А, <wbr>Б = <wbr>1) <wbr><span class="k">Возврат</span> <wbr>А; <wbr><span class="k">КонецФункции</span>
+</span><span class="ln d0">
+</span><span class="ln d0"><span class="c">// if (<wbr>a &amp;&amp; !b) <wbr>{ } else { }</span>
+</span><span class="ln d0"><span class="k">Если</span> <wbr>А <span class="k">И</span> <wbr><span class="k">Не</span> <wbr>Б <span class="k">Тогда</span> <wbr>… <span class="k">Иначе</span> <wbr>… <span class="k">КонецЕсли</span>;
+</span><span class="ln d0">
+</span><span class="ln d0"><span class="c">// for (<wbr>const x of list) <wbr>{ }</span>
+</span><span class="ln d0"><span class="k">Для</span> <wbr><span class="k">Каждого</span> <wbr>Х <span class="k">Из</span> <wbr>Список <span class="k">Цикл</span> <wbr>… <span class="k">КонецЦикла</span>;
+</span><span class="ln d0">
+</span><span class="ln d0"><span class="c">// const list = <wbr>[]; <wbr>list.<wbr>push(<wbr>1); <wbr>list.<wbr>length</span>
+</span><span class="ln d0">Список = <wbr><span class="k">Новый</span> <wbr>Массив;
+</span><span class="ln d0">Список.<wbr>Добавить(<wbr>1);
+</span><span class="ln d0">Список.<wbr>Количество();
+</span><span class="ln d0">
+</span><span class="ln d0"><span class="c">// { city: &quot;Пермь&quot; }</span>
+</span><span class="ln d0"><span class="k">Новый</span> <wbr>Структура(<wbr><span class="s">&quot;Город&quot;</span>, <wbr><span class="s">&quot;Пермь&quot;</span>)
+</span><span class="ln d0">
+</span><span class="ln d0"><span class="c">// console.<wbr>log(<wbr>`Заказ ${n}`)</span>
+</span><span class="ln d0">Сообщить(<wbr>СтрШаблон(<wbr><span class="s">&quot;Заказ %1&quot;</span>, <wbr>Н));</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start</span>
+<span class="command">onescript/bin/oscript demo.os</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre class="terminal"><code><span class="ok">Заказ 1: доставка 900</span>
+<span class="ok">Заказ 2: доставка 0</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        <code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите
+                        выше.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <details class="part" name="step">
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="8" width="16" height="11" rx="3" />
+                <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            >3. Поручите правило ИИ
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="step-3">
+          <p>Новое правило: при самовывозе адрес не нужен.</p>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+              ></span>
+              <h3>Добавьте случай последним, после запятой</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">code cases.json</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div data-copy>
+                      <div class="code code-plain">
+                        <p>cases.json</p>
+                        <pre><code>{
+  &quot;address&quot;: &quot;Пустой&quot;,
+  &quot;action&quot;: &quot;Провести&quot;,
+  &quot;delivery&quot;: &quot;Самовывоз&quot;,
+  &quot;outcome&quot;: &quot;Проводит заказ без предупреждения&quot;,
+  &quot;warns&quot;: false
+}</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" /></svg
+              ></span>
+              <h3>Запустите тест: код старый</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">../onescript/bin/oscript test.os</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre class="terminal"><code><span class="output">…</span>
+<span class="fail">FAIL  Пустой, провести, самовывоз [адрес «»]: ожидалось False, получено True</span>
+<span class="fail">FAIL  Пустой, провести, самовывоз [адрес «   »]: ожидалось False, получено True</span>
+<span class="fail">Не совпало <span class="together">проверок: 2</span></span></code></pre>
+                    </div>
+                  </div>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        <code>Invalid JSON reader state</code> или ошибка чтения JSON: нет запятой.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <details class="choice" name="ai-way" open>
+            <summary>GigaChat: из России</summary>
+            <ol class="steps">
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+                ></span>
+                <h3>Скопируйте модуль</h3>
+                <div>
+                  <div class="commands" data-copy>
+                    <p>Терминал</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="Команды"
+                    ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">code common-module.bsl</span></code></pre>
+                  </div>
+                  <ol class="chain">
+                    <li><span>Ctrl+A</span></li>
+                    <li><span>Ctrl+C</span></li>
+                  </ol>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg
+                ></span>
+                <h3>Попросите GigaChat</h3>
+                <div>
+                  <p><a href="https://giga.chat">giga.chat</a></p>
+                  <div data-copy>
+                    <div class="code code-ai">
+                      <p>Запрос</p>
+                      <pre><code>Это общий модуль на языке 1С. Добавь функции НужноПредупреждение третий обязательный параметр Самовывоз (Булево) и опиши его в комментарии. При самовывозе функция возвращает Ложь. Больше ничего не меняй. Верни весь модуль.</code></pre>
+                    </div>
+                  </div>
+                  <ol class="chain">
+                    <li><span>Вставить модуль</span></li>
+                    <li><span>Отправить</span></li>
+                    <li><span>Ответ в файл</span></li>
+                    <li><span>Ctrl+S</span></li>
+                  </ol>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path d="m16 16 4.5 4.5" /></svg
+                ></span>
+                <h3>Поправьте два вызова</h3>
+                <div>
+                  <div class="commands" data-copy>
+                    <p>Терминал</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="Команды"
+                    ><code><span class="command">code test.os</span>
+<span class="command">code form-module.bsl</span></code></pre>
+                  </div>
+                  <div class="pair pair-equal">
+                    <div>
+                      <div class="code">
+                        <p>test.os</p>
+                        <pre
+                          class="bsl"
+                          tabindex="0"
+                          role="group"
+                          aria-label="test.os"
+                        ><code><span class="ln d0"><del>Получено = <wbr>Модуль.<wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение);</del>
+</span><span class="ln d0"><ins>Получено = <wbr>Модуль.<wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение, <wbr>СтрНайти(<wbr>Случай, <wbr><span class="s">&quot;самовывоз&quot;</span>) <wbr>&gt; 0);</ins></span></code></pre>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="code">
+                        <p>form-module.bsl</p>
+                        <pre
+                          class="bsl"
+                          tabindex="0"
+                          role="group"
+                          aria-label="form-module.bsl"
+                        ><code><span class="ln d0"><del><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span></del>
+</span><span class="ln d0"><ins><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение, <wbr>Объект.<wbr>Самовывоз) <wbr><span class="k">Тогда</span></ins></span></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
+                ></span>
+                <h3>Запустите тест</h3>
+                <div>
+                  <div class="pair">
+                    <div>
+                      <div class="commands" data-copy>
+                        <p>Терминал</p>
+                        <pre
+                          tabindex="0"
+                          role="group"
+                          aria-label="Команды"
+                        ><code><span class="command">../onescript/bin/oscript test.os</span></code></pre>
+                      </div>
+                    </div>
+                    <span class="arrow" aria-hidden="true"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 12h15" />
+                        <path d="m13 6 6 6-6 6" /></svg
+                    ></span>
+                    <div>
+                      <div class="terminal-window">
+                        <p>Должно быть</p>
+                        <pre class="terminal"><code><span class="output">…</span>
+<span class="ok">ok    Пустой, провести, самовывоз [адрес «»]</span>
+<span class="ok">ok    Пустой, провести, самовывоз [адрес «   »]</span>
+<span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
+<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span>
+<span class="output">…</span></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="footnote">
+                    <details>
+                      <summary>Ошибка?</summary>
+                      <ul>
+                        <li>Тест падает на модуле: уберите лишний текст из чата.</li>
+                      </ul>
+                    </details>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </details>
+          <details class="choice" name="ai-way">
+            <summary>Claude Code: 20 $ в месяц, России нет</summary>
+            <ol class="steps">
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="8" width="16" height="11" rx="3" />
+                    <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ></span>
+                <h3>Поставьте Claude Code</h3>
+                <div>
+                  <div class="commands" data-copy>
+                    <p>Терминал</p>
+                    <pre
+                      tabindex="0"
+                      role="group"
+                      aria-label="Команды"
+                    ><code><span class="command">curl -fsSL https://claude.ai/install.sh | bash</span></code></pre>
+                  </div>
+                  <div class="footnote">
+                    <details>
+                      <summary>Ошибка?</summary>
+                      <ul>
+                        <li><code>command not found: claude</code>: откройте новое окно.</li>
+                      </ul>
+                    </details>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 5h18v14H3z" />
+                    <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
+                ></span>
+                <h3>В новом окне: запустите, выберите Yes</h3>
+                <div>
+                  <div class="pair">
+                    <div>
+                      <div class="commands" data-copy>
+                        <p>Терминал</p>
+                        <pre
+                          tabindex="0"
+                          role="group"
+                          aria-label="Команды"
+                        ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">claude</span></code></pre>
+                      </div>
+                    </div>
+                    <span class="arrow" aria-hidden="true"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 12h15" />
+                        <path d="m13 6 6 6-6 6" /></svg
+                    ></span>
+                    <div>
+                      <div class="terminal-window">
+                        <p>Рисунок</p>
+                        <pre class="terminal"><code><span class="output">❯ No, exit</span>
+<span class="ok">  Yes, I trust this folder</span></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="footnote">Порядок ответов не проверен.</p>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg
+                ></span>
+                <h3>Отдайте задание, разрешите правки</h3>
+                <div>
+                  <div class="pair">
+                    <div>
+                      <div data-copy>
+                        <div class="code code-ai">
+                          <p>Claude Code</p>
+                          <pre><code>Ты в папке с учебным примером на языке 1С. Сейчас при проведении заказа без адреса форма предупреждает менеджера. Новое правило: при самовывозе адрес не нужен, предупреждения нет. Я уже добавил в cases.json случай с полем delivery, этот файл не меняй. В common-module.bsl добавь функции НужноПредупреждение третий обязательный параметр Самовывоз (Булево) и опиши его в комментарии. В test.os передавай его из случая: Истина, если delivery равно «Самовывоз», и Ложь, если поля delivery нет. В form-module.bsl передавай Объект.Самовывоз. Больше ничего не меняй. Потом выполни ../<wbr>onescript/<wbr>bin/<wbr>oscript test.os и покажи вывод. Если что-то неясно, сначала спроси.</code></pre>
+                        </div>
+                      </div>
+                    </div>
+                    <span class="arrow" aria-hidden="true"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 12h15" />
+                        <path d="m13 6 6 6-6 6" /></svg
+                    ></span>
+                    <div>
+                      <div class="code">
+                        <p>common-module.bsl</p>
+                        <pre
+                          class="bsl"
+                          tabindex="0"
+                          role="group"
+                          aria-label="common-module.bsl"
+                        ><code><span class="ln d0"><del><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Экспорт</span></del>
+</span><span class="ln d0"><ins><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение, <wbr>Самовывоз) <wbr><span class="k">Экспорт</span></ins>
+</span><span class="ln d0">
+</span><span class="ln d1">	<span class="k">Возврат</span> <wbr>Проведение
+</span><span class="ln d2">		<ins><span class="k">И</span> <wbr><span class="k">Не</span> <wbr>Самовывоз</ins>
+</span><span class="ln d2">		<span class="k">И</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);</span></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
+                ></span>
+                <h3>Наберите /exit, проверьте сами</h3>
+                <div>
+                  <div class="pair">
+                    <div>
+                      <div class="commands" data-copy>
+                        <p>Терминал</p>
+                        <pre
+                          tabindex="0"
+                          role="group"
+                          aria-label="Команды"
+                        ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">../onescript/bin/oscript test.os</span>
+<span class="command">git --no-pager diff</span></code></pre>
+                      </div>
+                    </div>
+                    <span class="arrow" aria-hidden="true"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 12h15" />
+                        <path d="m13 6 6 6-6 6" /></svg
+                    ></span>
+                    <div>
+                      <div class="terminal-window">
+                        <p>Должно быть</p>
+                        <pre class="terminal"><code><span class="output">…</span>
+<span class="ok">ok    Пустой, провести, самовывоз [адрес «»]</span>
+<span class="ok">ok    Пустой, провести, самовывоз [адрес «   »]</span>
+<span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
+<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span>
+<span class="output">…</span></code></pre>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="footnote">
+                    <details>
+                      <summary>Ошибка?</summary>
+                      <ul>
+                        <li>
+                          Лишние правки:
+                          <code>git restore common-module.bsl form-module.bsl test.os</code>
+                        </li>
+                      </ul>
+                    </details>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="dot"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" />
+                    <path d="m16 16 4.5 4.5" /></svg
+                ></span>
+                <h3>Тест не видит форму: прочитайте</h3>
+                <div>
+                  <div class="code">
+                    <p>form-module.bsl</p>
+                    <pre
+                      class="bsl"
+                      tabindex="0"
+                      role="group"
+                      aria-label="form-module.bsl"
+                    ><code><span class="ln d0"><del><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span></del>
+</span><span class="ln d0"><ins><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение, <wbr>Объект.<wbr>Самовывоз) <wbr><span class="k">Тогда</span></ins></span></code></pre>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </details>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              ></span>
+              <h3>Сохраните работу</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div class="commands" data-copy>
+                      <p>Терминал</p>
+                      <pre
+                        tabindex="0"
+                        role="group"
+                        aria-label="Команды"
+                      ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">git commit -am &quot;Pickup needs no address&quot;</span></code></pre>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="terminal-window">
+                      <p>Должно быть</p>
+                      <pre class="terminal"><code><span class="output">…</span>
+<span class="output"> 4 files changed, …</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <details class="part" name="step">
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
+            >4. Поставьте настоящую 1С
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="step-4">
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18v12H3z" />
+                  <path d="m3 7 9 7 9-7" /></svg
+              ></span>
+              <h3>Анкета, архив из письма за сутки</h3>
+              <div>
+                <p><a href="https://online.1c.ru/catalog/free/36179915/">Учебная 1С</a></p>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        Нет <code>libwebkit2gtk</code>:
+                        <code>sudo apt install libwebkit2gtk-4.0-37</code> (сторонний совет).
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                  <path d="m3 8 9 5 9-5M12 13v9" /></svg
+              ></span>
+              <h3>Поставьте</h3>
+              <div>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">tar -xzf training_8_5_4_2072_LinuxRun.tar.gz</span>
+<span class="command">chmod +x setup-training-8.5.4.2072-x86_64.run</span>
+<span class="command">sudo ./setup-training-8.5.4.2072-x86_64.run</span></code></pre>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 4v14h6M5 10h6" />
+                  <rect x="12" y="7" width="8" height="6" />
+                  <rect x="12" y="15" width="8" height="6" /></svg
+              ></span>
+              <h3>Создайте базу Учеба</h3>
+              <div>
+                <ol class="chain">
+                  <li><span>1С:Предприятие</span></li>
+                  <li><span>Добавить…</span></li>
+                  <li><span>Создание новой базы</span></li>
+                  <li><span>Далее</span></li>
+                  <li><span>Без конфигурации</span></li>
+                  <li><span>Далее</span></li>
+                  <li><span>Учеба</span></li>
+                  <li><span>На этом компьютере</span></li>
+                  <li><span>Далее</span></li>
+                  <li><span>Далее</span></li>
+                  <li><span>Готово</span></li>
+                </ol>
+                <ol class="chain">
+                  <li><span>Конфигуратор</span></li>
+                  <li><span>Конфигурация</span></li>
+                  <li><span>Открыть конфигурацию</span></li>
+                </ol>
+                <p class="footnote">Увидите дерево: Общие, Справочники, Документы.</p>
+              </div>
+            </li>
+          </ol>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <details class="part" name="step">
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
+            >5. Повторите правило в форме
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="step-5">
+          <p>Тот же модуль в настоящей 1С.</p>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ></span>
+              <h3>Общий модуль</h3>
+              <div>
+                <ol class="chain">
+                  <li><span>Общие</span></li>
+                  <li><span>Общие модули</span></li>
+                  <li><span>Добавить</span></li>
+                </ol>
+                <p>
+                  Имя <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>, вставьте
+                  common-module.bsl
+                </p>
+                <ol class="chain">
+                  <li><span>Клиент (управляемое приложение)</span></li>
+                  <li><span>Сервер</span></li>
+                </ol>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 4v14h6M5 10h6" />
+                  <rect x="12" y="7" width="8" height="6" />
+                  <rect x="12" y="15" width="8" height="6" /></svg
+              ></span>
+              <h3>Документ с формой</h3>
+              <div>
+                <ol class="chain">
+                  <li><span>Документы</span></li>
+                  <li><span>Добавить</span></li>
+                  <li>
+                    <span>Заказ<wbr />Покупателя</span>
+                  </li>
+                  <li><span>Формы</span></li>
+                  <li><span>Форма документа</span></li>
+                </ol>
+                <p>Реквизиты: Адрес<wbr />Доставки (строка), Самовывоз (булево)</p>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
+              ></span>
+              <h3>Модуль и событие формы</h3>
+              <div>
+                <p>Во вкладку «Модуль» вставьте form-module.bsl</p>
+                <ol class="chain">
+                  <li><span>Свойства формы</span></li>
+                  <li><span>События</span></li>
+                  <li>
+                    <span>Перед<wbr />Записью</span>
+                  </li>
+                </ol>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18v14H3z" />
+                  <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
+              ></span>
+              <h3>Запустите и проверьте</h3>
+              <div>
+                <ol class="chain">
+                  <li><span>F7</span></li>
+                  <li><span>F5</span></li>
+                  <li><span>Пустой адрес</span></li>
+                  <li><span>Провести</span></li>
+                </ol>
+                <p class="footnote">Увидите предупреждение об адресе. С самовывозом его нет.</p>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>«Переменная не определена»: проверьте имя модуля и флажок «Клиент».</li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <details class="part" name="step">
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="8" width="16" height="11" rx="3" />
+                <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            >6. Включите Напарника в EDT
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="step-6">
+          <p>
+            EDT не называет учебную 1С из шага 4:
+            <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html"
+              >нужна</a
+            >
+            8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты
+            <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.
+          </p>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+              ></span>
+              <h3>Поставьте EDT</h3>
+              <div>
+                <p>
+                  <a href="https://edt.1c.ru/docs/new/download.php">EDT 2026.2.2</a>, нужна учетная
+                  запись
+                </p>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">mkdir ~/edt &amp;&amp; tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt &amp;&amp; cd ~/edt</span>
+<span class="command">sudo ./1ce-installer</span></code></pre>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>Окно не появилось: уберите кириллицу из пути.</li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+              ></span>
+              <h3>Включите Напарника</h3>
+              <div>
+                <ol class="chain">
+                  <li><span>Файл</span></li>
+                  <li><span>Новый</span></li>
+                  <li><span>Проект конфигурации</span></li>
+                  <li><span>Готово</span></li>
+                </ol>
+                <ol class="chain">
+                  <li><span>Окно</span></li>
+                  <li><span>Параметры</span></li>
+                  <li><span>1С:Напарник</span></li>
+                  <li><span>Токен пользователя</span></li>
+                  <li><span>Проверить</span></li>
+                  <li><span>Применить</span></li>
+                </ol>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        Нет «1С:Напарник»:
+                        <a href="https://code.1c.ai/plugin/">поставьте плагин</a>.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ></span>
+              <h3>Создайте общий модуль</h3>
+              <div>
+                <p>
+                  <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>, вставьте из файла
+                </p>
+                <div data-copy>
+                  <div class="code code-plain">
+                    <p>Путь</p>
+                    <pre><code>~/<wbr>onec-start/<wbr>order-address/<wbr>common-module.bsl</code></pre>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg
+              ></span>
+              <h3>Отдайте задание</h3>
+              <div>
+                <div class="pair">
+                  <div>
+                    <div data-copy>
+                      <div class="code code-ai">
+                        <p>1С:Напарник</p>
+                        <pre><code>В функцию НужноПредупреждение добавь третий обязательный параметр Самовывоз (Булево). При самовывозе адрес не нужен, предупреждения нет. Больше ничего не меняй.</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="arrow" aria-hidden="true"
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h15" />
+                      <path d="m13 6 6 6-6 6" /></svg
+                  ></span>
+                  <div>
+                    <div class="code">
+                      <p>Должно получиться</p>
+                      <pre
+                        class="bsl"
+                        tabindex="0"
+                        role="group"
+                        aria-label="Должно получиться"
+                      ><code><span class="ln d0"><del><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Экспорт</span></del>
+</span><span class="ln d0"><ins><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение, <wbr>Самовывоз) <wbr><span class="k">Экспорт</span></ins>
+</span><span class="ln d0">
+</span><span class="ln d1">	<span class="k">Возврат</span> <wbr>Проведение
+</span><span class="ln d2">		<ins><span class="k">И</span> <wbr><span class="k">Не</span> <wbr>Самовывоз</ins>
+</span><span class="ln d2">		<span class="k">И</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);</span></code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <details class="part" name="step">
+        <summary>
+          <h2>
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" /></svg></span
+            >Как удалить
+          </h2>
+          <span class="not-run">не запускали</span>
+        </summary>
+        <div id="remove">
+          <div class="commands" data-copy>
+            <p>Терминал</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды"
+            ><code><span class="command">code --uninstall-extension 1c-syntax.language-1c-bsl</span>
+<span class="command">rm -rf ~/onec-start</span>
+<span class="command">rm -f ~/.local/bin/claude</span>
+<span class="command">rm -rf ~/.local/share/claude</span>
+<span class="command">sudo apt-get remove code</span></code></pre>
+          </div>
+          <p>Деинсталлятор учебной 1С не нашли.</p>
+          <p class="footnote">
+            Настройки <code>~/.claude</code> остаются. EDT удаляет его «Установщик».
+          </p>
+          <div class="footnote">
+            <details>
+              <summary>Ошибка?</summary>
+              <ul>
+                <li>Команда не найдена: этой программы уже нет, пропустите строку.</li>
+              </ul>
+            </details>
+          </div>
+          <p class="return">
+            <a class="back" href="#way"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20V5" />
+                <path d="m6 11 6-6 6 6" /></svg
+              >К шагам</a
+            >
+          </p>
+        </div>
+      </details>
+      <p class="next">
+        <a class="button" href="index.html"
+          >К процессу<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+      <script src="page-controls.js" defer></script>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+/* The installation from nothing: the switch of the system, one open step, commands and buttons to press. */
+.os-switch {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+.os-switch a {
+  flex: 1;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.os-switch a[aria-current] {
+  background: var(--action);
+  color: var(--action-ink);
+}
+.start-first {
+  margin-bottom: 18px;
+}
+.dash {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.dash span {
+  flex: none;
+  width: 44px;
+  border-top: 4px dashed var(--muted);
+}
+
+/* The step to start with */
+.stages [aria-current] .dot {
+  background: var(--onec);
+  color: var(--onec-ink);
+}
+
+/* One step is open, the others are one line each */
+details.part {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px solid var(--line);
+}
+.part > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  cursor: pointer;
+}
+.part > summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.part[open] > summary::after {
+  content: "−";
+}
+.part summary h2 {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 14px;
+  align-items: center;
+  max-width: calc(100% - 2.5rem);
+  font-size: min(1.3125rem, 7.4vw);
+  line-height: 1.15;
+}
+.part > div {
+  scroll-margin-top: 9rem;
+}
+.part > div > p {
+  margin-top: 8px;
+}
+.part > div > .steps,
+.part > div > ol {
+  margin-top: 16px;
+}
+.not-run {
+  padding: 2px 8px;
+  border: 2px dashed var(--muted);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* One of two ways of a step */
+.choice {
+  margin-bottom: 14px;
+  border: 2px solid var(--ai-soft);
+  border-radius: 12px;
+}
+.choice > summary {
+  padding: 12px 14px;
+  background: var(--ai-soft);
+  color: var(--ai-ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.choice > ol {
+  padding: 14px 10px 0;
+}
+
+/* A long command scrolls inside its box, the window of PowerShell has its own sign */
+.commands pre {
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.commands .command {
+  display: inline;
+  padding: 0;
+  text-indent: 0;
+}
+.commands.ps .command::before {
+  content: ">\a0";
+}
+.commands pre:focus-visible {
+  outline: 3px solid var(--ai);
+  outline-offset: -3px;
+}
+.steps > li > div > * + * {
+  margin-top: 10px;
+}
+
+/* The button to copy stands in the row of the name of the window */
+[data-copy] p {
+  flex-flow: row wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding-right: 0.5rem;
+}
+
+/* Buttons to press, one after another */
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 6px;
+  align-items: center;
+}
+.chain li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.chain li + li::before {
+  content: "→";
+  font-weight: 800;
+}
+.chain span {
+  padding: 5px 11px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 48rem) {
+  .start-first {
+    display: none;
+  }
+}

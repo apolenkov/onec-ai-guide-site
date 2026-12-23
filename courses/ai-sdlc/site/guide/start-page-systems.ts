@@ -1,0 +1,208 @@
+// Data: the three systems of start.html and its two sister pages, and the commands of each. The answers of the Mac are
+// the run of start-page-run.ts. Nobody has run the commands of Windows and Debian: their answers are what should come,
+// taken from the run of the Mac. The commands of VS Code, Claude Code, EDT and of the removal were run on no system.
+// No files, no network.
+
+import type { TerminalLine } from "./components/code.ts";
+import { runs } from "./start-page-run.ts";
+
+export type Os = "windows" | "mac" | "debian";
+
+export type Block = keyof typeof runs;
+
+export interface System {
+  os: Os;
+  /** The name in the switch. */
+  name: string;
+  output: string;
+  /** The folder of the example as the reader types it. */
+  folder: string;
+  /** The command of the test, run in that folder. */
+  test: string;
+  /** The key that saves, and the one held with it. */
+  key: "Cmd" | "Ctrl";
+  /** True only for the blocks of the recorded run. */
+  ran: boolean;
+  runs: Record<Block, readonly TerminalLine[]>;
+  /** Commands nobody has run. */
+  typed: {
+    prepare: readonly string[];
+    vscode: readonly string[];
+    claude: readonly string[];
+    edt: readonly string[];
+    remove: readonly string[];
+  };
+}
+
+export const EXTENSION_COMMAND = "code --install-extension 1c-syntax.language-1c-bsl";
+const NO_EXTENSION = "code --uninstall-extension 1c-syntax.language-1c-bsl";
+const CLONE = "git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git";
+const NAME = 'git config user.name "Student"';
+const EMAIL = 'git config user.email "student@example.invalid"';
+const SAVE = 'git commit -am "Pickup needs no address"';
+const CLAUDE_SH = "curl -fsSL https://claude.ai/install.sh | bash";
+
+const WINDOWS_ARCHIVE = "OneScript-2.2.0-win-x64.zip";
+const WINDOWS_SHA256 = "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267";
+const DEBIAN_ARCHIVE = "OneScript-2.2.0-linux-x64.zip";
+const DEBIAN_SHA256 = "3b3b0a96e141d6758b74cbf492d5e5c11823bfd92318caff1aaa19bd500f1df7";
+
+/** The block of the Mac with the commands of another system: the answer is the one to expect. */
+function retyped(
+  block: Block,
+  commands: readonly string[],
+  answer: readonly TerminalLine[] = runs[block].filter(([kind]) => kind !== "command"),
+): readonly TerminalLine[] {
+  return [...commands.map((command): TerminalLine => ["command", command]), ...answer];
+}
+
+const TEST = "../onescript/bin/oscript test.os";
+const WINDOWS_TEST = String.raw`..\onescript\bin\oscript.exe test.os`;
+const WINDOWS_FOLDER = String.raw`$HOME\onec-start\order-address`;
+const WINDOWS_OPEN = String.raw`cd $HOME\onec-start\order-address`;
+
+const windows: System = {
+  os: "windows",
+  name: "Windows",
+  output: "start-windows.html",
+  folder: WINDOWS_FOLDER,
+  test: WINDOWS_TEST,
+  key: "Ctrl",
+  ran: false,
+  runs: {
+    download: retyped(
+      "download",
+      [
+        String.raw`New-Item -ItemType Directory -Force $HOME\onec-start`,
+        String.raw`cd $HOME\onec-start`,
+        `curl.exe -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/${WINDOWS_ARCHIVE}`,
+        `(Get-FileHash ${WINDOWS_ARCHIVE}).Hash -eq "${WINDOWS_SHA256}"`,
+      ],
+      [["ok", "True"]],
+    ),
+    unpack: retyped("unpack", [
+      `Expand-Archive ${WINDOWS_ARCHIVE} onescript`,
+      String.raw`.\onescript\bin\oscript.exe -version`,
+    ]),
+    example: retyped("example", [
+      CLONE,
+      String.raw`Copy-Item -Recurse onec-ai-guide-site\examples\order-address order-address`,
+      "cd order-address",
+      "git init",
+      NAME,
+      EMAIL,
+      "git add .",
+      'git commit -m "start"',
+      WINDOWS_TEST,
+    ]),
+    broken: retyped("broken", [WINDOWS_OPEN, WINDOWS_TEST]),
+    restored: retyped("restored", [WINDOWS_OPEN, "git restore common-module.bsl", WINDOWS_TEST]),
+    demo: retyped("demo", [
+      String.raw`cd $HOME\onec-start`,
+      String.raw`.\onescript\bin\oscript.exe demo.os`,
+    ]),
+    pickupMissing: retyped("pickupMissing", [WINDOWS_OPEN, WINDOWS_TEST]),
+    pickupDone: retyped("pickupDone", [WINDOWS_OPEN, WINDOWS_TEST, "git --no-pager diff"]),
+    commit: retyped("commit", [WINDOWS_OPEN, SAVE]),
+  },
+  typed: {
+    prepare: ["winget install --id Git.Git -e --source winget"],
+    vscode: ["winget install --id Microsoft.VisualStudioCode -e"],
+    claude: ["irm https://claude.ai/install.ps1 | iex"],
+    edt: [],
+    remove: [
+      NO_EXTENSION,
+      "cd $HOME",
+      String.raw`Remove-Item -Recurse -Force $HOME\onec-start`,
+      "winget uninstall --id Microsoft.VisualStudioCode",
+      "winget uninstall --id Git.Git",
+      String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
+      String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
+    ],
+  },
+};
+
+const REMOVE_SH = [
+  NO_EXTENSION,
+  "rm -rf ~/onec-start",
+  "rm -f ~/.local/bin/claude",
+  "rm -rf ~/.local/share/claude",
+];
+
+const mac: System = {
+  os: "mac",
+  name: "Mac",
+  output: "start.html",
+  folder: "~/onec-start/order-address",
+  test: TEST,
+  key: "Cmd",
+  ran: true,
+  runs,
+  typed: {
+    prepare: [],
+    vscode: [],
+    claude: [CLAUDE_SH],
+    edt: ["softwareupdate --install-rosetta"],
+    remove: REMOVE_SH,
+  },
+};
+
+const OPEN = "cd ~/onec-start/order-address";
+
+const debian: System = {
+  os: "debian",
+  name: "Debian",
+  output: "start-debian.html",
+  folder: "~/onec-start/order-address",
+  test: TEST,
+  key: "Ctrl",
+  ran: false,
+  runs: {
+    download: retyped(
+      "download",
+      [
+        "mkdir -p ~/onec-start && cd ~/onec-start",
+        `curl -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/${DEBIAN_ARCHIVE}`,
+        `echo "${DEBIAN_SHA256}  ${DEBIAN_ARCHIVE}" | sha256sum -c`,
+      ],
+      [["ok", `${DEBIAN_ARCHIVE}: OK`]],
+    ),
+    unpack: retyped("unpack", [
+      `unzip -q ${DEBIAN_ARCHIVE} -d onescript`,
+      "chmod +x onescript/bin/oscript",
+      "onescript/bin/oscript -version",
+    ]),
+    example: retyped("example", [
+      CLONE,
+      "cp -R onec-ai-guide-site/examples/order-address order-address",
+      "cd order-address",
+      "git init",
+      NAME,
+      EMAIL,
+      'git add . && git commit -m "start"',
+      TEST,
+    ]),
+    broken: retyped("broken", [OPEN, TEST]),
+    restored: retyped("restored", [OPEN, "git restore common-module.bsl", TEST]),
+    demo: runs.demo,
+    pickupMissing: retyped("pickupMissing", [OPEN, TEST]),
+    pickupDone: retyped("pickupDone", [OPEN, TEST, "git --no-pager diff"]),
+    commit: retyped("commit", [OPEN, SAVE]),
+  },
+  typed: {
+    prepare: [
+      "sudo apt update",
+      "sudo apt install git curl unzip ca-certificates libicu72 libssl3",
+      "git --version",
+    ],
+    vscode: ["sudo apt install ./code_*.deb"],
+    claude: [CLAUDE_SH],
+    edt: [
+      "mkdir ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt",
+      "sudo ./1ce-installer",
+    ],
+    remove: [...REMOVE_SH, "sudo apt-get remove code"],
+  },
+};
+
+export const systems: readonly System[] = [windows, mac, debian];

@@ -94,12 +94,30 @@ export function terminal(lines: readonly TerminalLine[], title?: string): string
     : `<div class="terminal-window"><p>${escapeHtml(title)}</p>${screen}</div>`;
 }
 
+export interface Shell {
+  /** PowerShell has its own sign before a command and its own name of the window. */
+  powershell?: boolean;
+  /** Says over the answer where it comes from. */
+  answer?: string;
+}
+
+/** Commands to copy. A long one scrolls inside its box, so the box takes the keyboard too. */
+export function commandBlock(
+  commands: readonly string[],
+  { powershell = false }: Shell = {},
+): string {
+  const [kind, name] = powershell ? ["commands ps", "PowerShell"] : ["commands", "Терминал"];
+  const typed = commands
+    .map((command) => `<span class="command">${escapeHtml(command)}</span>`)
+    .join("\n");
+  return `<div class="${kind}" data-copy><p>${name}</p><pre tabindex="0" role="group" aria-label="Команды"><code>${typed}</code></pre></div>`;
+}
+
 /** Commands to copy and, next to them, what the terminal answers. The script adds the copy button. */
-export function commandRun(lines: readonly TerminalLine[]): string {
-  const commands = lines.filter(([kind]) => kind === "command");
+export function commandRun(lines: readonly TerminalLine[], shell: Shell = {}): string {
+  const commands = lines.filter(([kind]) => kind === "command").map(([, text]) => text);
   const answer = lines.filter(([kind]) => kind !== "command");
-  const typed = `<div class="commands" data-copy><p>Терминал</p><pre><code>${linesHtml(commands)}</code></pre></div>`;
-  return pair(typed, terminal(answer));
+  return pair(commandBlock(commands, shell), terminal(answer, shell.answer));
 }
 
 /** A text to paste that is not 1C code: a path or data; `ai` is for a task to the AI. */

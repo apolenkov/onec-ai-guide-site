@@ -6,11 +6,11 @@ import { test } from "node:test";
 import { stageAt } from "../stages.ts";
 import { bslCode, commandRun, terminal } from "./code.ts";
 import {
+  chain,
   checkList,
   objectTree,
   options,
   papers,
-  routes,
   source,
   steps,
   terms,
@@ -132,8 +132,8 @@ test("lists keep their order and name the outcome in words", () => {
   );
   assert.match(terms([["Записать", "черновик", "draft"]]), /<dd>черновик <small>= draft</u);
   assert.match(
-    routes([{ who: "Все", stops: [{ step: 1 }, { step: 6, ai: true, unchecked: true }] }]),
-    /<li><a href="#step-1">[\s\S]*<li class="route-ai route-unchecked"><a href="#step-6">/u,
+    chain(["Далее", "Готово"]),
+    /class="chain"><li><span>Далее<\/span><\/li><li><span>Готово/u,
   );
   assert.match(papers(["Заявка"], "ai"), /class="papers papers-ai"/u);
   assert.match(steps([{ icon: "check", title: "Готово", content: "<p>1</p>" }]), /<h2>Готово/u);

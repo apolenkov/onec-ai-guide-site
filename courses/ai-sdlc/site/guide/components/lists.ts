@@ -92,25 +92,10 @@ export function steps(list: readonly Step[], { inPart = false } = {}): string {
   return `<ol class="steps">${shown.join("")}</ol>`;
 }
 
-export interface Route {
-  /** Who goes this way, HTML. */
-  who: string;
-  /** Numbers of the steps; `ai` is where the AI works, `unchecked` is a step nobody has run. */
-  stops: readonly { step: number; ai?: true; unchecked?: true }[];
-  note?: string;
-}
-
-/** Ways through the steps of one page, one line for each reader. */
-export function routes(list: readonly Route[]): string {
-  const shown = list.map(({ who, stops, note }) => {
-    const line = stops.map(({ step, ai, unchecked }) => {
-      const kind = [ai && "route-ai", unchecked && "route-unchecked"].filter(Boolean).join(" ");
-      return `<li${kind === "" ? "" : ` class="${kind}"`}><a href="#step-${String(step)}"><span class="hidden-text">шаг </span>${String(step)}</a></li>`;
-    });
-    const end = note === undefined ? "" : `<span class="route-note">${escapeHtml(note)}</span>`;
-    return `<li><b>${who}</b><ol>${line.join("")}</ol>${end}</li>`;
-  });
-  return `<ul class="routes">${shown.join("")}</ul>`;
+/** Buttons to press one after another, as a line of pictures of them. */
+export function chain(buttons: readonly string[]): string {
+  const shown = buttons.map((button) => `<li><span>${nameHtml(button)}</span></li>`);
+  return `<ol class="chain">${shown.join("")}</ol>`;
 }
 
 export interface Source {
