@@ -1,17 +1,50 @@
 // The stage "delivery". Only this file holds its text and pictures.
 
-import { aiBubble, bubble, decided } from "../../components/speech.ts";
+import { checkList, options, papers, steps } from "../../components/lists.ts";
+import { onecWindow } from "../../components/onec-window.ts";
+import { aiBubble } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
+
+const rollout = steps([
+  { icon: "box", title: "Копия базы", content: "" },
+  { icon: "download", title: "Обновление", content: "" },
+  { icon: "checks", title: "Проверка на заказе", content: "" },
+]);
 
 export const delivery: StagePage = {
   id: "delivery",
-  heading: "Выпуск: обновить и откатить",
-  description: "Как подготовить выпуск доработки 1С и описание версии с помощью ИИ.",
+  heading: "Выпуск: обновить или вернуть",
+  description: "Как обновить рабочую базу 1С, что пишет ИИ и когда возвращают копию.",
   scene: {
-    before: { who: "Ответственный", picture: bubble("Копия базы готова") },
-    ai: aiBubble("Описание версии"),
-    decision: { who: "Ответственный", picture: decided("Выпускаем") },
-    result: { title: "Выпуск", items: ["Можно откатить"] },
-    wide: "even",
+    before: {
+      who: "Разработчик",
+      picture: checkList([
+        ["ok", "Правка в Git"],
+        ["ok", "Ревью пройдено"],
+        ["ok", "Тесты прошли"],
+      ]),
+    },
+    ai: aiBubble("Менеджерам: если адрес пуст, 1С предупредит и проведет заказ"),
+    decision: {
+      who: "Ответственный",
+      picture:
+        rollout +
+        options([
+          {
+            title: "Оставить",
+            picture: onecWindow({
+              title: "Заказ покупателя",
+              done: "Проведен",
+              warning: "Адрес не заполнен",
+            }),
+            chosen: "Работает, оставляем",
+          },
+          {
+            title: "Вернуть копию",
+            picture: papers(["Заказы после копии пропадут"]),
+          },
+        ]),
+    },
+    result: { title: "Выпуск", items: ["Новая версия в работе", "Объявление у менеджеров"] },
   },
 };

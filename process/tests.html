@@ -104,7 +104,7 @@
         </ol>
       </nav>
       <h1>Тесты: все ли случаи</h1>
-      <ol class="scene" data-wide="even">
+      <ol class="scene" data-wide="decision">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -112,7 +112,13 @@
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Тес­ти­ров­щик
           </p>
-          <p class="bubble">Что проверить?</p>
+          <div class="code">
+            <p>Правило нарочно сломано</p>
+            <pre class="bsl" tabindex="0"><code><span class="k">Возврат</span> Проведение
+  <del><span class="k">И</span> ПустаяСтрока(<wbr></del>
+  <ins><span class="k">Или</span> ПустаяСтрока(<wbr></ins>
+    АдресДоставки);</code></pre>
+          </div>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,7 +133,13 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#naparnik">1С:Напар­ник</a>
           </p>
-          <p class="bubble bubble-ai">Черновик теста</p>
+          <div class="code">
+            <p>Черновик теста, пример</p>
+            <pre class="bsl" tabindex="0"><code><span class="c">// Адрес есть: молчать</span>
+Проверить(<wbr><span class="s">&quot;Заполнен&quot;</span>,<wbr>
+  <span class="s">&quot;ул. <wbr>Учебная, <wbr>1&quot;</span>,<wbr>
+  <span class="k">Истина</span>, <wbr><span class="k">Ложь</span>);</code></pre>
+          </div>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -140,20 +152,32 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Тес­ти­ров­щик
+            >Тес­ти­ров­щик запускает сам
           </p>
+          <pre class="terminal"><code><span class="command">../onescript/bin/oscript test.os</span>
+<span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
+<span class="output">…</span>
+<span class="fail">Не совпало проверок: 3</span>
+<span class="command">git restore common-module.bsl</span>
+<span class="command">../onescript/bin/oscript test.os</span>
+<span class="ok">ok    Заполнен, провести [адрес «ул. Учебная, 1»]</span>
+<span class="output">…</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; пропусков: 0.</span>
+<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            >Запустил сам
+            >Тесту можно верить
           </p>
         </li>
       </ol>
 
       <section class="result">
-        <h2>Прогон</h2>
+        <h2>Осталось про­ве­рить в тестовой базе</h2>
         <ul>
-          <li>Все прошли</li>
+          <li>Пре­ду­преж­де­ние видно в форме</li>
+          <li>Заказ проводится</li>
+          <li>Черновик сох­ра­няется</li>
         </ul>
       </section>
       <p class="next">

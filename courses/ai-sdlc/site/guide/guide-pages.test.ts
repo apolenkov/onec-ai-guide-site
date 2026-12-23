@@ -22,14 +22,16 @@ function inside(html: string, tag: "main" | "header"): string {
   return at(html.split(new RegExp(`</?${tag}[^>]*>`, "u")), 1);
 }
 
-/** Texts of the blocks of <main>, without the line of stages, the note of a drawing and code. */
+/** Texts of the blocks of <main> a reader sees: no line of stages, note of a drawing, code or name of a terminal. */
 function blocksOf(html: string): string[] {
   return inside(html, "main")
     .replace(/<nav[\s\S]*?<\/nav>/gu, "")
     .replace(/<p class="drawing-note">[\s\S]*?<\/p>/gu, "")
+    .replace(/(<div class="commands"[^>]*>)<p>[^<]*<\/p>/gu, "$1")
+    .replace(/<(\w+) class="hidden-text">[^<]*<\/\1>/gu, "")
     .replace(/<pre[\s\S]*?<\/pre>/gu, "")
     .replace(/<div class="rows"[\s\S]*?<\/div>/gu, "")
-    .split(/<\/?(?:h1|h2|p|li|dt|dd|div|small|span|b|br|a)\b[^>]*>/u)
+    .split(/<\/?(?:h1|h2|p|li|dt|dd|div|small|span|b|br|a|tr|th|td)\b[^>]*>/u)
     .map(textOf)
     .filter((text) => text !== "");
 }

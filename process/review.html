@@ -104,7 +104,7 @@
         </ol>
       </nav>
       <h1>Ревью: что про­пус­тили</h1>
-      <ol class="scene" data-wide="even">
+      <ol class="scene" data-wide="ai">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -112,7 +112,7 @@
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Раз­ра­бот­чик
           </p>
-          <p class="bubble">Посмотрите правку</p>
+          <p class="bubble">Добавил пре­ду­преж­де­ние. Посмотрите</p>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,7 +127,16 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#naparnik">1С:Напар­ник</a>
           </p>
-          <p class="bubble bubble-ai">Есть замечание</p>
+          <div class="code">
+            <p>Учебная ошибка в модуле формы</p>
+            <pre
+              class="bsl"
+              tabindex="0"
+            ><code><span class="k">Если</span> ПустаяСтрока(<wbr>Адрес) <span class="k">Тогда</span>
+  Сообщить(<wbr><span class="s">&quot;Адрес пуст&quot;</span>);
+  <mark>Отказ = <wbr><span class="k">Истина</span>;</mark></code></pre>
+          </div>
+          <p class="bubble bubble-ai">Эта строка отменит запись, и заказ не проведется</p>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -145,15 +154,24 @@
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            >Исправить до слияния
+            >Убрать строку
           </p>
+          <div class="code">
+            <p>Исправлено</p>
+            <pre
+              class="bsl"
+              tabindex="0"
+            ><code>Сообщить(<wbr><span class="s">&quot;Адрес пуст&quot;</span>);
+<del>Отказ = <wbr><span class="k">Истина</span>;</del></code></pre>
+          </div>
         </li>
       </ol>
 
       <section class="result">
         <h2>После ревью</h2>
         <ul>
-          <li>Замечание закрыто</li>
+          <li>Заказ без адреса проводится</li>
+          <li>Правка идет в тесты</li>
         </ul>
       </section>
       <p class="next">

@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Поддержка: что болит · ИИ в разработке 1С</title>
+    <title>Поддержка: разобрать обращения · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Как ИИ раскладывает обращения пользователей 1С по темам, а человек выбирает заявку."
+      content="Как ИИ раскладывает обращения пользователей 1С по темам, а человек повторяет ошибку."
     />
-    <meta property="og:title" content="Поддержка: что болит" />
+    <meta property="og:title" content="Поддержка: разобрать обращения" />
     <link
       rel="canonical"
       href="https://apolenkov.github.io/onec-ai-guide-site/process/support.html"
@@ -103,16 +103,20 @@
           </li>
         </ol>
       </nav>
-      <h1>Под­держка: что болит</h1>
-      <ol class="scene" data-wide="even">
+      <h1>Под­держка: разо­брать обра­ще­ния</h1>
+      <ol class="scene" data-wide="decision">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Поль­зо­ва­тель
+            >Менеджеры (без имен и телефонов)
           </p>
-          <p class="bubble">Заказ не находится</p>
+          <ul class="papers">
+            <li>Заказ с сайта пришел без адреса</li>
+            <li>Курьер не знал, куда ехать</li>
+            <li>Где накладная?</li>
+          </ul>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,7 +131,10 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#gigachat">GigaChat в cloud.ru</a>
           </p>
-          <p class="bubble bubble-ai">Тема: поиск заказа</p>
+          <ul class="papers papers-ai">
+            <li>Тема «Адрес»: два обращения</li>
+            <li>Тема «Печать»: одно</li>
+          </ul>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -140,22 +147,54 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Поддержка
+            >Поддержка повторяет на копии базы
           </p>
+          <div class="onec">
+            <p class="onec-title">Загрузка заказа с сайта</p>
+            <div class="onec-commands">
+              <span class="main">Загрузить</span
+              ><b
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Загружен</b
+              >
+            </div>
+            <dl>
+              <div>
+                <dt>Адрес</dt>
+                <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
+              </div>
+            </dl>
+          </div>
+          <ul class="checks">
+            <li class="fail">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" /></svg
+              ><span>Пре­ду­преж­де­ние<span class="hidden-text">: нет</span></span>
+            </li>
+          </ul>
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            >Берем в работу
+            >Обмен в план не входил
           </p>
         </li>
       </ol>
-
+      <p class="drawing-note">Окно 1С: рисунок, не снимок программы</p>
       <section class="result">
         <h2>Новая заявка</h2>
         <ul>
-          <li>Возврат к тре­бо­ва­ниям</li>
+          <li>Проверять адрес и в заказах с сайта</li>
         </ul>
       </section>
+      <p class="return">
+        <a class="back" href="requirements.html"
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5" />
+            <path d="m11 6-6 6 6 6" /></svg
+          >Снова этап «Требования»</a
+        >
+      </p>
       <p class="next">
         <a class="button" href="../start.html"
           >Дальше: установка на Mac<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">

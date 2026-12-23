@@ -281,7 +281,8 @@ main {
   color: var(--onec-ink);
 }
 
-.cell-ai {
+.cell-ai,
+.cell-made-by-ai {
   background: var(--ai-soft);
   color: var(--ai-ink);
 }
@@ -371,6 +372,40 @@ main {
   clip-path: inset(50%);
 }
 
+.process ~ .onec-warning {
+  margin-top: 12px;
+  border: 1px solid var(--window-line);
+  border-radius: 10px;
+}
+
+/* Steps nobody has run yet */
+.unchecked .dot {
+  border: 3px dashed var(--muted);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.need {
+  color: var(--muted);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* A part of the installation: its icon, name and idea, then the steps */
+.part {
+  margin-top: 40px;
+  scroll-margin-top: 16px;
+}
+
+.part > h2 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 1.3125rem;
+  line-height: 1.15;
+}
+
 /* The scene: before, the AI, the person; then the result */
 .scene {
   display: grid;
@@ -381,6 +416,11 @@ main {
 
 .scene > li {
   min-width: 0;
+}
+
+/* One gap between the pictures of a part, whatever they are */
+.scene > li > * + * {
+  margin-top: 12px;
 }
 
 .arrow {
@@ -394,7 +434,6 @@ main {
   display: flex;
   gap: 7px;
   align-items: center;
-  margin-bottom: 8px;
   font-weight: 700;
 }
 
@@ -434,6 +473,10 @@ main {
 
 .result {
   margin-top: 22px;
+}
+
+.return {
+  margin-top: 12px;
 }
 
 .result h2 {
@@ -488,6 +531,15 @@ main {
 
   .hero h1 {
     flex: 1 1 14em;
+  }
+
+  .need {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .part > h2 {
+    font-size: 1.75rem;
   }
 
   .number b {
@@ -622,6 +674,13 @@ main {
     clip-path: inset(50%);
   }
 
+  .stages > .unchecked:not(:last-child)::before,
+  .stages > li:has(+ .unchecked)::before {
+    height: 0;
+    border-top: 4px dashed var(--line);
+    background: none;
+  }
+
   /* The tool stands in its own row, under what it does */
   .stages dl > .cell-ai {
     display: grid;
@@ -675,6 +734,29 @@ main {
 
   .arrow {
     transform: none;
+  }
+
+  /* Steps inside a scene go from left to right, as the stages do */
+  .scene .steps {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .scene .steps > li {
+    padding: 52px 8px 0 0;
+  }
+
+  .scene .steps > li:not(:last-child)::before {
+    inset: 20px 0 auto;
+    width: auto;
+    height: 4px;
+  }
+
+  .scene .steps h2 {
+    min-height: 0;
+    margin: 0;
+    font-size: 1rem;
   }
 }
 

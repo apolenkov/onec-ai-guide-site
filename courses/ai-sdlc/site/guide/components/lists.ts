@@ -42,13 +42,12 @@ export function objectTree(nodes: readonly TreeNode[]): string {
   return `<div class="tree">${nodesHtml(nodes)}</div>`;
 }
 
-/** Checks with their outcome, passed or failed. */
+/** Checks with their outcome; a screen reader hears "yes" or "no" after each. */
 export function checkList(
   checks: readonly (readonly [result: "ok" | "fail", text: string])[],
 ): string {
   const shown = checks.map(([result, text]) => {
-    const [mark, word] =
-      result === "ok" ? (["check", "прошла"] as const) : (["cross", "упала"] as const);
+    const [mark, word] = result === "ok" ? (["check", "да"] as const) : (["cross", "нет"] as const);
     return `<li class="${result}">${icon(mark)}<span>${escapeHtml(text)}<span class="hidden-text">: ${word}</span></span></li>`;
   });
   return `<ul class="checks">${shown.join("")}</ul>`;
@@ -81,13 +80,42 @@ export interface Source {
   id: string;
   title: string;
   text: string;
-  links: readonly (readonly [text: string, href: string])[];
-  /** The day the source was opened: "23.12.2026". */
-  checked: string;
+  links: readonly Link[];
 }
 
-/** One source: what it says, its links and the day it was checked. */
-export function source({ id, title, text, links, checked }: Source): string {
+type Link = readonly [text: string, href: string];
+
+function linksHtml(links: readonly Link[]): string {
   const shown = links.map(([name, href]) => `<a href="${href}">${escapeHtml(name)}</a>`);
-  return `<section class="source" id="${id}"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p><p class="source-links">${shown.join(" ")}<span>Проверено ${checked}</span></p></section>`;
+  return shown.length === 0 ? "" : `<p class="source-links">${shown.join(" ")}</p>`;
+}
+
+/** One source: what it says and its links. */
+export function source({ id, title, text, links }: Source): string {
+  return `<section class="source" id="${id}"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p>${linksHtml(links)}</section>`;
+}
+
+/** What a cell of the table says and where it is written. */
+export type ToolCell = readonly [text: string, ...links: Link[]];
+
+export interface ToolRow {
+  /** The place the names of the tool lead to: sources.html#<id>. */
+  id: string;
+  name: string;
+  /** One cell for each column after the name. */
+  cells: readonly ToolCell[];
+}
+
+/** The AI tools in a table; on a phone each cell stands under the name of its column. */
+export function toolTable(columns: readonly string[], rows: readonly ToolRow[]): string {
+  const [first = "", ...others] = columns;
+  const head = [first, ...others].map((name) => `<th scope="col">${escapeHtml(name)}</th>`);
+  const body = rows.map(({ id, name, cells }) => {
+    const shown = cells.map(
+      ([text, ...links], index) =>
+        `<td data-label="${escapeHtml(others[index] ?? "")}"><p>${escapeHtml(text)}</p>${linksHtml(links)}</td>`,
+    );
+    return `<tr id="${id}"><th scope="row">${escapeHtml(name)}</th>${shown.join("")}</tr>`;
+  });
+  return `<table class="tools"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }

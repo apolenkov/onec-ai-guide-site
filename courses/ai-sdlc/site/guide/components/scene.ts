@@ -1,7 +1,7 @@
 // The scene of a stage: it was so, the AI helped, a person decided. Under it stands what the stage leaves.
 
 import { escapeHtml, relativeTo } from "../../html-text.ts";
-import { type Stage, stageOutput, toolLabel } from "../stages.ts";
+import { type Stage, stageAt, type StageId, stageOutput, toolLabel } from "../stages.ts";
 import { icon } from "./icons.ts";
 import { aiName, person } from "./speech.ts";
 
@@ -14,6 +14,8 @@ export interface Scene {
   decision: { who?: string; picture: string };
   /** How it is now: the result of the stage in one to four short lines. */
   result: { title: string; items: readonly string[] };
+  /** The stage the result goes back to; an arrow under the result leads there. */
+  returnsTo?: StageId;
   /** The widest part of the scene on a large screen; "even" makes all three equal. */
   wide?: "before" | "ai" | "decision" | "even";
 }
@@ -33,8 +35,14 @@ function resultHtml({ title, items }: Scene["result"]): string {
   return `<section class="result"><h2>${escapeHtml(title)}</h2><ul>${shown.join("")}</ul></section>`;
 }
 
+/** The way back from the last stage to an earlier one. */
+function returnHtml(from: StageId, to: StageId): string {
+  const href = relativeTo(stageOutput(from), stageOutput(to));
+  return `\n<p class="return"><a class="back" href="${href}">${icon("left")}Снова этап «${stageAt(to).title}»</a></p>`;
+}
+
 export function sceneHtml(stage: Stage, scene: Scene): string {
-  const { before, ai, decision, result, wide = "decision" } = scene;
+  const { before, ai, decision, result, returnsTo, wide = "decision" } = scene;
   const sources = relativeTo(stageOutput(stage.id), "sources.html");
   const parts = [
     person(before.who) + before.picture,
@@ -44,5 +52,5 @@ export function sceneHtml(stage: Stage, scene: Scene): string {
   const drawn = parts.join(ARROW);
   return `<ol class="scene" data-wide="${wide}">${drawn}</ol>
 ${drawingNote(drawn)}
-${resultHtml(result)}`;
+${resultHtml(result)}${returnsTo === undefined ? "" : returnHtml(stage.id, returnsTo)}`;
 }

@@ -1,6 +1,7 @@
 // The stage "design". Only this file holds its text and pictures.
 
-import { aiBubble, bubble, decided } from "../../components/speech.ts";
+import { objectTree, papers } from "../../components/lists.ts";
+import { bubble, decided } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 
 export const design: StagePage = {
@@ -9,9 +10,31 @@ export const design: StagePage = {
   description: "Как найти место правки в конфигурации 1С с помощью ИИ.",
   scene: {
     before: { who: "Разработчик", picture: bubble("Где проверять адрес?") },
-    ai: aiBubble("Нашел модуль заказа"),
-    decision: { who: "Разработчик", picture: decided("Место выбрано") },
-    result: { title: "Что меняем", items: ["Модуль заказа"] },
+    ai: objectTree([
+      {
+        name: "Общие модули",
+        children: [{ name: "Заказы покупателей", found: true }],
+      },
+      {
+        name: "Документы",
+        children: [
+          {
+            name: "Заказ покупателя",
+            children: [{ name: "Модуль формы", found: true }, { name: "Модуль объекта" }],
+          },
+        ],
+      },
+    ]),
+    decision: {
+      who: "Разработчик",
+      picture:
+        papers(["Модуль решает, нужно ли предупреждать", "Форма показывает сообщение"]) +
+        decided("Берем оба места"),
+    },
+    result: {
+      title: "План правки",
+      items: ["Одна новая функция", "Права и движения прежние", "Обмен и список: отдельно"],
+    },
     wide: "even",
   },
 };

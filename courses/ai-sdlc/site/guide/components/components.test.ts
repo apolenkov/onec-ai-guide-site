@@ -3,9 +3,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { bslCode, terminal } from "./code.ts";
-import { checkList, objectTree, options, papers, source, steps } from "./lists.ts";
+import { stageAt } from "../stages.ts";
+import { bslCode, commandRun, terminal } from "./code.ts";
+import { checkList, objectTree, options, papers, source, steps, toolTable } from "./lists.ts";
 import { onecWindow } from "./onec-window.ts";
+import { type Scene, sceneHtml } from "./scene.ts";
 import { bubble } from "./speech.ts";
 
 test("a component escapes the text it is given", () => {
@@ -45,8 +47,12 @@ test("code marks the changed lines and refuses a mark for a line it does not hav
   const title = "Модуль объекта";
   const code = "Если Пусто Тогда\n  Отказ = Истина;\n  Сообщить(1);\nКонецЕсли;";
   const html = bslCode({ title, code, removed: ["Отказ = Истина;"], added: ["Сообщить(1);"] });
-  assert.match(html, /<del> {2}Отказ = <span class="k">Истина<\/span>;<\/del>/u);
-  assert.match(html, /<ins> {2}Сообщить\(1\);<\/ins>/u);
+  assert.match(html, / {2}<del>Отказ = <wbr><span class="k">Истина<\/span>;<\/del>/u);
+  assert.match(html, / {2}<ins>Сообщить\(<wbr>1\);<\/ins>/u);
+  assert.match(
+    bslCode({ title, code, marked: ["КонецЕсли;"] }),
+    /<mark><span class="k">КонецЕсли/u,
+  );
   assert.throws(() => bslCode({ title, code, added: ["Нет такой"] }), /has no line "Нет такой"/u);
 });
 
@@ -55,7 +61,7 @@ test("lists keep their order and name the outcome in words", () => {
     ["ok", "Адрес есть"],
     ["fail", "Адреса нет"],
   ]);
-  assert.match(checks, /class="ok"[\s\S]*: прошла[\s\S]*class="fail"[\s\S]*: упала/u);
+  assert.match(checks, /class="ok"[\s\S]*: да[\s\S]*class="fail"[\s\S]*: нет/u);
   const variants = options([
     { title: "Первый", picture: "" },
     { title: "Второй", picture: "", chosen: "Решено" },
@@ -67,15 +73,48 @@ test("lists keep their order and name the outcome in words", () => {
   assert.match(steps([{ icon: "check", title: "Готово", content: "<p>1</p>" }]), /<h2>Готово/u);
 });
 
-test("a source has its place, its links and the day it was checked", () => {
+test("a source has its place and its links", () => {
   const html = source({
     id: "tool",
     title: "Tool",
     text: "Text",
     links: [["Page", "https://example.org/"]],
-    checked: "23.12.2026",
   });
   assert.match(html, /<section class="source" id="tool">/u);
   assert.match(html, /<a href="https:\/\/example\.org\/">Page<\/a>/u);
-  assert.match(html, /Проверено 23\.12\.2026/u);
+});
+
+test("a cell of the table of tools carries the name of its column for a phone", () => {
+  const html = toolTable(
+    ["Tool", "Price", "Data"],
+    [{ id: "t", name: "T", cells: [["Free", ["Page", "https://example.org/"]], ["Here"]] }],
+  );
+  assert.match(html, /<tr id="t"><th scope="row">T<\/th><td data-label="Price"><p>Free<\/p>/u);
+  assert.match(html, /<td data-label="Data"><p>Here<\/p><\/td>/u);
+});
+
+test("commands to copy stand apart from the answer of the terminal", () => {
+  const html = commandRun([
+    ["command", "ls"],
+    ["output", "file"],
+  ]);
+  const [typed = "", answer = ""] = html.split('class="arrow"');
+  assert.match(typed, /data-copy><p>Терминал<\/p>[\s\S]*>ls</u);
+  assert.doesNotMatch(typed, /file/u);
+  assert.match(answer, /class="terminal"[\s\S]*>file</u);
+});
+
+test("a result that goes back to an earlier stage has an arrow to it", () => {
+  const scene: Scene = {
+    before: { who: "A", picture: "" },
+    ai: "",
+    decision: { picture: "" },
+    result: { title: "R", items: ["r"] },
+  };
+  const support = stageAt("support");
+  assert.doesNotMatch(sceneHtml(support, scene), /class="return"/u);
+  assert.match(
+    sceneHtml(support, { ...scene, returnsTo: "requirements" }),
+    /class="result"[\s\S]*class="return"><a class="back" href="requirements\.html">[\s\S]*Требования/u,
+  );
 });

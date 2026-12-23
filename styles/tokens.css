@@ -44,9 +44,10 @@
   --window-empty: #d2461e;
   --window-empty-soft: #fff3ee;
   --code: #f7f7f4;
+  --code-edge: rgb(30 28 10 / 32%);
   --code-word: #b3261e;
   --code-text: #1d5fa8;
-  --code-comment: #4c7a3f;
+  --code-comment: #41703a;
   --code-added: #dff3e4;
   --code-removed: #fde3dc;
   --terminal: #1d1f27;

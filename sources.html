@@ -30,45 +30,162 @@
     </header>
     <main id="main">
       <h1>Источ­ники</h1>
-      <section class="source" id="naparnik">
-        <h2>1С:Напар­ник</h2>
-        <p>Помощник фирмы «1С» внутри среды EDT.</p>
-        <p class="source-links">
-          <a href="https://code.1c.ai/support/">Руко­водство</a><span>Проверено 23.12.2026</span>
-        </p>
-      </section>
-      <section class="source" id="gigachat">
-        <h2>GigaChat</h2>
-        <p>Модель Сбера. Новым компаниям доступна через российское облако cloud.ru.</p>
-        <p class="source-links">
-          <a href="https://cloud.ru/docs/foundation-models/ug/topics/pricing"
-            >Тари­фи­ка­ция cloud.ru</a
-          ><span>Проверено 23.12.2026</span>
-        </p>
-      </section>
-      <section class="source" id="std709">
-        <h2>Порядок раз­ра­ботки 1С</h2>
-        <p>
-          Мето­ди­чес­кая реко­мен­да­ция фирмы, не обя­за­тель­ный стандарт. Единого документа от
-          заявки до поддержки не нашли.
-        </p>
-        <p class="source-links">
-          <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
-            >Технология раз­вет­влен­ной разработки, #std709</a
-          ><span>Проверено 23.12.2026</span>
-        </p>
-      </section>
+      <p class="footnote">
+        Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы по учебному примеру.
+      </p>
+      <table class="tools">
+        <thead>
+          <tr>
+            <th scope="col">Инструмент</th>
+            <th scope="col">Из России</th>
+            <th scope="col">Цена</th>
+            <th scope="col">Куда уходят данные</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr id="naparnik">
+            <th scope="row">1С:Напарник</th>
+            <td data-label="Из России">
+              <p>Да, с аккаунтом 1С:ИТС</p>
+              <p class="source-links"><a href="https://code.1c.ai/support/">Руководство</a></p>
+            </td>
+            <td data-label="Цена">
+              <p>Без доплаты до 01.02.2027, дальше не объявлено. API от 2 000 ₽ в месяц, бета</p>
+              <p class="source-links">
+                <a href="https://1c.ru/news/info.jsp?id=35186">Письмо фирмы, 25.11.2026</a>
+              </p>
+            </td>
+            <td data-label="Куда уходят данные">
+              <p>
+                На серверы «1С» в России. Сайт обещает не учить модели на коде без согласия,
+                соглашение это разрешает
+              </p>
+              <p class="source-links">
+                <a href="https://v8.1c.ru/its/services/1s-naparnik/">Серверы</a>
+                <a href="https://code.1c.ai/">Обещание</a>
+                <a href="https://code.1c.ai/user_agreement/">Соглашение</a>
+              </p>
+            </td>
+          </tr>
+          <tr id="gigachat">
+            <th scope="row">GigaChat</th>
+            <td data-label="Из России">
+              <p>Да, через облако cloud.ru. Чат Сбера только для некоммерческих целей</p>
+              <p class="source-links">
+                <a href="https://developers.sber.ru/docs/ru/policies/gigachat/agreement"
+                  >Соглашение чата</a
+                >
+              </p>
+            </td>
+            <td data-label="Цена">
+              <p>По расходу. GigaChat-4-708B бесплатно, пробная версия</p>
+              <p class="source-links">
+                <a href="https://cloud.ru/docs/foundation-models/ug/topics/pricing">Цены</a>
+                <a
+                  href="https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models"
+                  >Модели</a
+                >
+              </p>
+            </td>
+            <td data-label="Куда уходят данные">
+              <p>
+                В cloud.ru. Запросы к своим моделям там не хранят; своя ли GigaChat, не проверяли
+              </p>
+              <p class="source-links">
+                <a
+                  href="https://cloud.ru/documents/contracts/terms-of-service/evolution/foundation-models/description-foundation-models"
+                  >Условия</a
+                >
+              </p>
+            </td>
+          </tr>
+          <tr id="claude">
+            <th scope="row">Claude Code</th>
+            <td data-label="Из России">
+              <p>Нет в списке стран</p>
+              <p class="source-links">
+                <a href="https://www.anthropic.com/legal/supported-regions">Список Anthropic</a>
+              </p>
+            </td>
+            <td data-label="Цена">
+              <p>Подписка от 20 $</p>
+              <p class="source-links"><a href="https://claude.com/pricing">Тарифы</a></p>
+            </td>
+            <td data-label="Куда уходят данные"><p>В Anthropic. Условия не проверяли</p></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footnote">
+        России нет в списке стран Anthropic, поэтому на этапах стоит 1С:Напар­ник. Установка на Mac
+        показана с Claude Code: она для тех, кому он доступен.
+      </p>
       <section class="source" id="speed">
-        <h2>×6,8 и до ×2</h2>
+        <h2>×6,8 и до ×2: оценки</h2>
         <p>
-          С ИИ 22,85 ч, вручную 155,75 ч. Постановку и проверку отдельно не учитывали. Срок проекта
-          автор оценил сам. По этапам ускорение не измеряли.
+          12 задач внедрения одной компании: 22,85 ч с ИИ по замеру, 155,75 ч вручную по мнению
+          экспертов. Постановку и проверку не считали. Срок до двух раз короче: тоже оценка. По
+          этапам ускорение не измеряли.
         </p>
         <p class="source-links">
           <a
             href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
             >Таблица и методика, 13.10.2026</a
-          ><span>Проверено 23.12.2026</span>
+          >
+        </p>
+      </section>
+      <section class="source" id="quality">
+        <h2>31 из 35: качество</h2>
+        <p>
+          Учебные задачи, Напарник 1.0.7 в EDT, один прогон в сентябре. Через API в декабре 26 из
+          35: каналы разные, сравнивать нельзя.
+        </p>
+        <p class="source-links">
+          <a href="https://infostart.ru/1c/articles/2794367/">Прогон в EDT, 21.09.2026</a>
+          <a href="https://infostart.ru/1c/articles/2862553/">Прогон через API, 02.12.2026</a>
+        </p>
+      </section>
+      <section class="source" id="std709">
+        <h2>Порядок раз­ра­ботки 1С</h2>
+        <p>
+          Реко­мен­да­ция фирмы, не обя­за­тель­ный стандарт. Единого документа от заявки до
+          поддержки не нашли, роли на этапах расставили мы.
+        </p>
+        <p class="source-links">
+          <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
+            >Раз­вет­влен­ная разработка, #std709</a
+          >
+        </p>
+      </section>
+      <section class="source" id="backup">
+        <h2>Копия перед обно­вле­нием</h2>
+        <p>
+          Копировать базу велит руко­водство. Что после возврата копии новые документы исчезнут,
+          вывели мы.
+        </p>
+        <p class="source-links">
+          <a
+            href="https://1c-dn.com/library/tutorials/1c_enterprise_administrator_guide_file_mode_8_3_27/"
+            >Руко­водство адми­нис­тра­тора, 6.9</a
+          >
+          <a
+            href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/confsupport/i8102294.htm"
+            >Файлы поставки и обновления</a
+          >
+        </p>
+      </section>
+      <section class="source" id="checks">
+        <h2>Проверки без ИИ</h2>
+        <p>
+          Бесплатные проекты сообщества, работают на своем компьютере. Писать тесты фирма «1С» для
+          Напарника не обещает: это чужой опыт.
+        </p>
+        <p class="source-links">
+          <a href="https://github.com/1c-syntax/bsl-language-server/releases"
+            >BSL Language Server</a
+          >
+          <a href="https://github.com/bia-technologies/yaxunit/releases">YAxUnit</a>
+          <a href="https://github.com/Pr-Mex/vanessa-automation/releases">Vanessa Automation</a>
+          <a href="https://github.com/AntonChausov/WorkmateMethodologies">Опыт с Напарником</a>
         </p>
       </section>
     </main>

@@ -144,22 +144,49 @@
 }
 
 .code pre,
+.commands pre,
 .terminal {
   padding: 12px;
   font-family: var(--font-code);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
+  tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .code code,
+.commands code,
 .terminal code {
   font: inherit;
 }
 
+/* A line of 1C code ends only where the build allows it, else the box scrolls; a shadow marks the hidden part */
+.code .bsl {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--code) 40%, transparent) left / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--code) 40%, transparent) right / 32px 100% no-repeat local,
+    linear-gradient(to right, var(--code-edge), transparent) left / 12px 100% no-repeat scroll,
+    linear-gradient(to left, var(--code-edge), transparent) right / 12px 100% no-repeat scroll,
+    var(--code);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.bsl wbr {
+  white-space: pre-wrap;
+}
+
+.bsl:has(> code > ins, > code > del) {
+  padding-left: 1.8em;
+}
+
 .code ins,
-.code del {
+.code del,
+.code mark {
+  position: relative;
+  color: inherit;
   text-decoration: none;
 }
 
@@ -167,8 +194,24 @@
   background: var(--code-added);
 }
 
-.code del {
+.code del,
+.code mark {
   background: var(--code-removed);
+}
+
+.code del {
+  text-decoration: line-through;
+}
+
+.code ins::before,
+.code del::before {
+  content: "+";
+  position: absolute;
+  left: -1.2em;
+}
+
+.code del::before {
+  content: "−";
 }
 
 .code .k {
@@ -205,6 +248,77 @@
 
 .terminal .fail {
   color: var(--terminal-fail);
+}
+
+/* Commands to type and their answer stand apart, so nobody copies the answer */
+.commands {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.commands p {
+  min-height: 3.25rem;
+  padding: 0.95rem 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.commands .command::before {
+  content: "$ ";
+  color: var(--muted);
+  user-select: none;
+}
+
+/* Two pictures: the action and what comes of it */
+.pair {
+  display: grid;
+  gap: 10px;
+}
+
+.pair > div {
+  min-width: 0;
+}
+
+/* A block to copy: the button stands in the title */
+[data-copy] {
+  position: relative;
+}
+
+[data-copy] .code p {
+  padding-top: 3.25rem;
+}
+
+[data-copy] button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--window-line);
+  border-radius: 7px;
+  background: var(--action);
+  color: var(--action-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-copy] [role="status"] {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.steps .footnote {
+  margin-top: 8px;
+}
+
+.steps > li > div > .code {
+  max-width: 860px;
 }
 
 .tree {
@@ -276,12 +390,74 @@
 
 .steps,
 .source {
-  max-width: 860px;
   margin-top: 24px;
 }
 
 .source {
+  max-width: 860px;
   scroll-margin-top: 20px;
+}
+
+/* The AI tools: rows of cells on a phone, a table on a wide screen */
+.tools {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+.tools,
+.tools tbody,
+.tools tr,
+.tools th,
+.tools td {
+  display: block;
+}
+
+.tools thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.tools tr {
+  margin-bottom: 14px;
+  border: 2px solid var(--ai);
+  border-radius: 12px;
+  scroll-margin-top: 20px;
+}
+
+.tools tr:target {
+  outline: 3px solid var(--ai);
+}
+
+.tools th,
+.tools td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tools tbody th {
+  background: var(--ai-soft);
+  color: var(--ai-ink);
+  font-size: 1.125rem;
+}
+
+.tools tbody tr {
+  overflow: hidden;
+}
+
+.tools td + td {
+  border-top: 1px solid var(--line);
+}
+
+.tools td::before {
+  content: attr(data-label);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .source h2 {
@@ -309,5 +485,76 @@
   .options {
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
+  }
+
+  .code pre,
+  .commands pre,
+  .terminal {
+    font-size: 0.875rem;
+  }
+
+  .tools {
+    display: table;
+  }
+
+  .tools thead {
+    position: static;
+    display: table-header-group;
+    clip-path: none;
+  }
+
+  .tools tbody {
+    display: table-row-group;
+  }
+
+  .tools tr {
+    display: table-row;
+    border: 0;
+  }
+
+  .tools th,
+  .tools td {
+    display: table-cell;
+    border: 1px solid var(--line);
+  }
+
+  .tools thead th {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .tools td {
+    width: 28%;
+  }
+
+  .tools td::before {
+    content: none;
+  }
+}
+
+/* The way of six steps on the page of installation fills the row of the home page made for seven */
+@media (width >= 75rem) {
+  .process:has(.stages > :nth-child(6):last-child) {
+    grid-template-columns: 92px repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 48rem) {
+  [data-copy] .code p {
+    min-height: 3.25rem;
+    padding: 0.9rem 9.5rem 0.9rem 12px;
+  }
+}
+
+@media (width >= 75rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .pair-equal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
   }
 }

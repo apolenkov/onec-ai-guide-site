@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Выпуск: обновить и откатить · ИИ в разработке 1С</title>
+    <title>Выпуск: обновить или вернуть · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Как подготовить выпуск доработки 1С и описание версии с помощью ИИ."
+      content="Как обновить рабочую базу 1С, что пишет ИИ и когда возвращают копию."
     />
-    <meta property="og:title" content="Выпуск: обновить и откатить" />
+    <meta property="og:title" content="Выпуск: обновить или вернуть" />
     <link
       rel="canonical"
       href="https://apolenkov.github.io/onec-ai-guide-site/process/delivery.html"
@@ -103,16 +103,32 @@
           </li>
         </ol>
       </nav>
-      <h1>Выпуск: обновить и откатить</h1>
-      <ol class="scene" data-wide="even">
+      <h1>Выпуск: обновить или вернуть</h1>
+      <ol class="scene" data-wide="decision">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Ответст­вен­ный
+            >Раз­ра­бот­чик
           </p>
-          <p class="bubble">Копия базы готова</p>
+          <ul class="checks">
+            <li class="ok">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              ><span>Правка в Git<span class="hidden-text">: да</span></span>
+            </li>
+            <li class="ok">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              ><span>Ревью пройдено<span class="hidden-text">: да</span></span>
+            </li>
+            <li class="ok">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              ><span>Тесты прошли<span class="hidden-text">: да</span></span>
+            </li>
+          </ul>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -127,7 +143,9 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#naparnik">1С:Напар­ник</a>
           </p>
-          <p class="bubble bubble-ai">Описание версии</p>
+          <p class="bubble bubble-ai">
+            Менеджерам: если адрес пуст, 1С пре­ду­пре­дит и проведет заказ
+          </p>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -142,18 +160,73 @@
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Ответст­вен­ный
           </p>
-          <p class="decided">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            >Выпускаем
-          </p>
+          <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                  <path d="m3 8 9 5 9-5M12 13v9" /></svg
+              ></span>
+              <h2>Копия базы</h2>
+              <div></div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+              ></span>
+              <h2>Обно­вле­ние</h2>
+              <div></div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
+              ></span>
+              <h2>Проверка на заказе</h2>
+              <div></div>
+            </li>
+          </ol>
+          <ul class="options">
+            <li class="chosen">
+              <h2>Оставить</h2>
+              <div class="onec">
+                <p class="onec-title">Заказ покупателя</p>
+                <div class="onec-commands">
+                  <b
+                    ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                    >Проведен</b
+                  >
+                </div>
+                <p class="onec-warning">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4 2.8 20h18.4z" />
+                    <path d="M12 10v5M12 17.4v.1" /></svg
+                  >Адрес не заполнен
+                </p>
+              </div>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Работает, оставляем
+              </p>
+            </li>
+            <li>
+              <h2>Вернуть копию</h2>
+              <ul class="papers">
+                <li>Заказы после копии пропадут</li>
+              </ul>
+            </li>
+          </ul>
         </li>
       </ol>
-
+      <p class="drawing-note">Окно 1С: рисунок, не снимок программы</p>
       <section class="result">
         <h2>Выпуск</h2>
         <ul>
-          <li>Можно откатить</li>
+          <li>Новая версия в работе</li>
+          <li>Объявление у менеджеров</li>
         </ul>
       </section>
       <p class="next">

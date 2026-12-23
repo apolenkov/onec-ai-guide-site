@@ -1,20 +1,13 @@
-// Tests of page-controls.browser.ts: the copy button of a prompt and the buttons of a group of blocks.
+// Tests of page-controls.browser.ts: the copy buttons of commands, code and texts to paste.
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
-import {
-  type Handler,
-  HTMLButtonElementStub,
-  lastAttribute,
-  lastToggle,
-  runBrowser,
-} from "./fixtures.ts";
+import { type Handler, lastAttribute, runBrowser } from "./fixtures.ts";
 
 function fakeNode() {
   return {
     textContent: "",
     setAttribute: mock.fn<(name: string, value: string) => void>(),
-    toggleAttribute: mock.fn<(name: string, force: boolean) => void>(),
     replaceChildren: mock.fn<(text: string) => void>(),
     addEventListener: mock.fn<(type: string, handler: Handler) => void>(),
   };
@@ -22,64 +15,67 @@ function fakeNode() {
 
 type FakeNode = ReturnType<typeof fakeNode>;
 
-function click(node: FakeNode, event: unknown = {}): void {
-  node.addEventListener.mock.calls[0]?.arguments[1](event);
+interface Copy {
+  button: FakeNode;
+  status: FakeNode;
 }
 
-function run(writeText: (text: string) => Promise<void>) {
-  const source = { textContent: "  Найди объ\u00ADект\n  и место\u2060.  " };
-  const prompt = {
-    querySelector: () => source,
+/** Runs the script on blocks with these texts by selector and gives the button and the status of each. */
+function run(
+  writeText: (text: string) => Promise<void>,
+  texts: readonly Record<string, string[]>[],
+): Copy[] {
+  const blocks = texts.map((found) => ({
+    querySelectorAll: (selector: string) =>
+      (found[selector] ?? []).map((textContent) => ({ textContent })),
     append: mock.fn<(button: FakeNode, status: FakeNode) => void>(),
-  };
-  const group = { ...fakeNode(), dataset: { expandAll: ".choice-card" } };
-  const blocks = [fakeNode(), fakeNode()];
-  const found: Record<string, unknown[]> = {
-    ".prompt": [prompt],
-    "[data-expand-all]": [group],
-    ".choice-card": blocks,
-  };
+  }));
   runBrowser("page-controls.browser.ts", {
     document: {
-      querySelectorAll: (selector: string) => found[selector] ?? [],
+      querySelectorAll: (selector: string) => (selector === "[data-copy]" ? blocks : []),
       createElement: fakeNode,
     },
     navigator: { clipboard: { writeText } },
-    HTMLButtonElement: HTMLButtonElementStub,
   });
-  const [button, status] = prompt.append.mock.calls[0]?.arguments ?? [];
-  assert.ok(button && status);
-  return { button, status, group, blocks };
+  return blocks.map(({ append }) => {
+    const [button, status] = append.mock.calls[0]?.arguments ?? [];
+    assert.ok(button && status);
+    return { button, status };
+  });
 }
 
-const settled = (): Promise<void> =>
-  new Promise((resolve) => {
+async function click({ button }: Copy): Promise<void> {
+  button.addEventListener.mock.calls[0]?.arguments[1]({});
+  await new Promise((resolve) => {
     setImmediate(resolve);
   });
+}
 
-test("the copy button copies the prompt without the marks of the build and says so", async () => {
+const said = ({ status }: Copy): string =>
+  status.replaceChildren.mock.calls.at(-1)?.arguments[0] ?? "";
+
+test("commands are copied line by line, code keeps its lines and loses the marks of the build", async () => {
   const writeText = mock.fn<(text: string) => Promise<void>>(() => Promise.resolve());
-  const { button, status } = run(writeText);
-  assert.equal(button.textContent, "Скопировать");
-  assert.equal(lastAttribute(status, "role"), "status");
-  click(button);
-  await settled();
-  assert.equal(writeText.mock.calls[0]?.arguments[0], "Найди объект и место.");
-  assert.equal(status.replaceChildren.mock.calls.at(-1)?.arguments[0], "Скопировано");
+  const copies = run(writeText, [
+    { ".command": ["cd a", "ls  b"], code: ["cd a\nls  b"] },
+    { code: ["Если А Тогда\n\tБ();"] },
+    { code: ["Найди объ\u00ADект и место\u2060."] },
+  ]);
+  for (const copy of copies) {
+    assert.equal(copy.button.textContent, "Скопировать");
+    assert.equal(lastAttribute(copy.status, "role"), "status");
+    await click(copy);
+    assert.equal(said(copy), "Скопировано");
+  }
+  assert.deepEqual(
+    writeText.mock.calls.map((call) => call.arguments[0]),
+    ["cd a\nls  b", "Если А Тогда\n\tБ();", "Найди объект и место."],
+  );
 });
 
 test("a clipboard that refuses is told to the reader", async () => {
-  const { button, status } = run(() => Promise.reject(new Error("denied")));
-  click(button);
-  await settled();
-  assert.match(status.replaceChildren.mock.calls.at(-1)?.arguments[0] ?? "", /вручную/u);
-});
-
-test("the buttons of a group appear with the script and open or close all its blocks", () => {
-  const { group, blocks } = run(() => Promise.resolve());
-  assert.equal(lastToggle(group, "hidden"), false);
-  for (const expand of ["open", "close"]) {
-    click(group, { target: { fakeRole: "button", dataset: { expand } } });
-    for (const block of blocks) assert.equal(lastToggle(block, "open"), expand === "open");
+  for (const copy of run(() => Promise.reject(new Error("denied")), [{ code: ["a"] }])) {
+    await click(copy);
+    assert.match(said(copy), /вручную/u);
   }
 });

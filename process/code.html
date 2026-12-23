@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Код: черновик и правка · ИИ в разработке 1С</title>
+    <title>Код: правило на BSL · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Как агент пишет черновик кода 1С, а разработчик его принимает."
+      content="Учебный код 1С для заказа без адреса с пояснениями для разработчика на TypeScript."
     />
-    <meta property="og:title" content="Код: черновик и правка" />
+    <meta property="og:title" content="Код: правило на BSL" />
     <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/process/code.html" />
     <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../styles/tokens.css" />
@@ -100,8 +100,8 @@
           </li>
         </ol>
       </nav>
-      <h1>Код: черновик и правка</h1>
-      <ol class="scene" data-wide="even">
+      <h1>Код: правило на BSL</h1>
+      <ol class="scene" data-wide="ai">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -109,7 +109,7 @@
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Раз­ра­бот­чик
           </p>
-          <p class="bubble">Нужна проверка адреса</p>
+          <p class="bubble">Заказ без адреса проводи, но покажи пре­ду­преж­де­ние</p>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -124,7 +124,33 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#naparnik">Агент 1С:Напар­ника</a>
           </p>
-          <p class="bubble bubble-ai">Черновик готов</p>
+          <div class="code">
+            <p>Учебный пример: общий модуль</p>
+            <pre class="bsl" tabindex="0"><code><span class="c">// TS: export function</span>
+<span class="k">Функция</span> НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Экспорт</span>
+
+  <span class="c">// TS: posting &amp;&amp; !address.<wbr>trim()</span>
+  <span class="k">Возврат</span> Проведение
+    <span class="k">И</span> ПустаяСтрока(<wbr>АдресДоставки);
+
+<span class="k">КонецФункции</span></code></pre>
+          </div>
+          <div class="code">
+            <p>Модуль формы, перед записью</p>
+            <pre
+              class="bsl"
+              tabindex="0"
+            ><code>Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
+  <span class="c">// TS: модуль.<wbr>функция, <wbr>без import</span>
+  <span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
+    <span class="k">Возврат</span>;
+  <span class="k">КонецЕсли</span>;
+
+  Сообщение = <wbr><span class="k">Новый</span> СообщениеПользователю;
+  Сообщение.<wbr>Текст = <wbr>НСтр(<wbr><span class="s">&quot;ru = <wbr>'Адрес доставки не заполнен. <wbr>Уточните его перед доставкой.<wbr>'&quot;</span>);
+  <span class="c">// TS: как toast, <wbr>ответа не ждет</span>
+  Сообщение.<wbr>Сообщить();</code></pre>
+          </div>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -139,6 +165,33 @@
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Раз­ра­бот­чик
           </p>
+          <div class="onec">
+            <p class="onec-title">Заказ покупателя</p>
+            <div class="onec-commands">
+              <span class="main">Провести</span><span>Записать</span
+              ><b
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Проведен</b
+              >
+            </div>
+            <dl>
+              <div>
+                <dt>Клиент</dt>
+                <dd>ООО «Ромашка»</dd>
+              </div>
+              <div>
+                <dt>Адрес</dt>
+                <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
+              </div>
+            </dl>
+            <p class="onec-warning">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4 2.8 20h18.4z" />
+                <path d="M12 10v5M12 17.4v.1" /></svg
+              >Адрес доставки не заполнен. Уточните его перед доставкой.
+            </p>
+          </div>
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
@@ -146,11 +199,13 @@
           </p>
         </li>
       </ol>
-
+      <p class="drawing-note">Окно 1С: рисунок, не снимок программы</p>
       <section class="result">
-        <h2>Изме­нен­ный код</h2>
+        <h2>Что про­ве­рено</h2>
         <ul>
-          <li>Одна функция</li>
+          <li>Правило: тест OneScript</li>
+          <li>Форма: только BSL LS</li>
+          <li>Запуск в 1С: еще нет</li>
         </ul>
       </section>
       <p class="next">
