@@ -8,7 +8,7 @@ Show how a 1C change is made, first as a standard of the team and then with AI, 
 
 ### Requirement: Six items in the menu
 
-The menu of every page SHALL have six items: the standard, the process with AI, the page for a newcomer (the installation from nothing), the page of a team, the infrastructure and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have six items: the standard, the process with AI, the page of a team, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on a stage
 

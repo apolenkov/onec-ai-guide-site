@@ -222,7 +222,7 @@ const KEPT: Record<Os, string> = {
 
 /** Where Claude Code keeps its settings. */
 const SETTINGS: Record<Os, string> = {
-  windows: String.raw`$env:USERPROFILE<wbr>\.claude`,
+  windows: String.raw`$env:<wbr>USERPROFILE<wbr>\.claude`,
   mac: "~/.claude",
   debian: "~/.claude",
 };

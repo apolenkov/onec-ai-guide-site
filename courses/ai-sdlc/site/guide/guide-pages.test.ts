@@ -82,7 +82,7 @@ test("the menu has six items and marks the one a page belongs to", () => {
     const items = linksIn(at(inside(html, "header").split("<nav"), 1));
     assert.deepEqual(
       items.map(({ text }) => text),
-      ["Стандарт", "Процесс с ИИ", "Новичку", "Команде", "Инфраструктура", "Источники"],
+      ["Стандарт", "Процесс с ИИ", "Команде", "Инфраструктура", "Источники", "Новичку"],
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));

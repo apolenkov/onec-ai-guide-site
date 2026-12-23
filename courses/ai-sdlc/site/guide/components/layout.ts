@@ -13,10 +13,10 @@ const SITE_NAME = "ИИ в разработке 1С";
 const menu: readonly (readonly [output: string, title: string])[] = [
   [HOME, "Стандарт"],
   [AI, "Процесс с ИИ"],
-  ["start.html", "Новичку"],
   ["team.html", "Команде"],
   ["infra.html", "Инфраструктура"],
   ["sources.html", "Источники"],
+  ["start.html", "Новичку"],
 ];
 
 /** A built page: its path from the root of the site and its text. */
