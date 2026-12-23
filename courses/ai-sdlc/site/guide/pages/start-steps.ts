@@ -120,12 +120,19 @@ const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> 
   },
 };
 
+/** The other systems say it at the step itself; the step of the Mac was run, but not this part of it. */
+const notRunOnMac = ({ ran }: System, what: string): string => (ran ? note(what) : "");
+
 function editorStep(system: System): Step {
   const { install, lost } = EDITOR[system.os];
   return {
     icon: "download",
     title: "VS Code и цвета 1С",
-    content: install(system) + typed(system, [EXTENSION_COMMAND]) + help(lost),
+    content:
+      install(system) +
+      typed(system, [EXTENSION_COMMAND]) +
+      notRunOnMac(system, "VS Code не запускали.") +
+      help(lost),
   };
 }
 
@@ -232,7 +239,10 @@ function installStep(system: System): Step {
   return {
     icon: "ai",
     title: "Поставьте Claude Code",
-    content: typed(system, system.typed.claude) + help(lost),
+    content:
+      typed(system, system.typed.claude) +
+      notRunOnMac(system, "Установку не запускали.") +
+      help(lost),
   };
 }
 

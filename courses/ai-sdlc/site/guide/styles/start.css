@@ -58,13 +58,13 @@ details.part {
   cursor: pointer;
 }
 .part > summary::after {
-  content: "+";
+  content: "+" / "";
   margin-left: auto;
   font-size: 1.5rem;
   font-weight: 800;
 }
 .part[open] > summary::after {
-  content: "−";
+  content: "−" / "";
 }
 .part summary h2 {
   display: flex;
