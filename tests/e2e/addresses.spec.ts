@@ -89,7 +89,7 @@ test("every other saved place of the home page is on its first screen", async ({
 test("a former blank for downloading leads where its page leads", async ({ page }) => {
   for (const [file, target] of [
     ["templates/case-card.md", SITE_PATH + movedTo("templates/case-card.html")],
-    ["templates/pilot.csv", SITE_PATH],
+    ["templates/pilot.csv", `${SITE_PATH}ai.html`],
   ] as const) {
     const response = await page.goto(SITE_PATH + file, { waitUntil: "commit" });
     expect(response?.status()).toBe(HTTP_NOT_FOUND);

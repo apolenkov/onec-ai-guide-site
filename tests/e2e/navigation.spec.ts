@@ -16,10 +16,12 @@ async function focused(page: Page): Promise<{ text: string; drawn: boolean }> {
   });
 }
 
-test("the reader walks from the home page through the seven stages to the installation", async ({
+test("the reader walks from the standard through the process with the AI and the seven stages to the installation", async ({
   page,
 }) => {
   await page.goto("index.html");
+  await page.locator("main .button").click();
+  await expect(page).toHaveURL(/\/ai\.html$/u);
   await page.locator("main .button").click();
   for (const { id, title } of stages) {
     await expect(page).toHaveURL(new RegExp(`/${stageOutput(id)}$`, "u"));
@@ -29,17 +31,19 @@ test("the reader walks from the home page through the seven stages to the instal
   await expect(page).toHaveURL(/\/start\.html$/u);
 });
 
-test("a stage opened from the home page leads back to the whole process", async ({ page }) => {
+test("a stage opened from the standard leads back to the whole process with the AI", async ({
+  page,
+}) => {
   await page.goto("index.html");
   await page.locator("#stage-tests h2 a").click();
   await expect(page).toHaveURL(/\/process\/tests\.html$/u);
   await page.getByRole("link", { name: "Весь процесс" }).click();
-  await expect(page).toHaveURL(/\/index\.html$/u);
+  await expect(page).toHaveURL(/\/ai\.html$/u);
 });
 
 test("the name of a tool opens its line in the sources", async ({ page }) => {
-  await page.goto("index.html");
-  await page.locator("#stage-support .cell-ai a").click();
+  await page.goto("ai.html");
+  await page.locator('.lead a[href$="#gigachat"]').click();
   await expect(page).toHaveURL(/\/sources\.html#gigachat$/u);
   await expect(page.locator("#gigachat")).toBeInViewport();
 });
@@ -75,7 +79,11 @@ test("the skip link leads past the menu", async ({ page }) => {
   expect(await focused(page)).toEqual({ text: "К содержанию", drawn: true });
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/u);
-  // The line about the standard stands before the picture, so its link is the first stop.
+  // The switch and the line about the standard stand before the picture.
+  for (const name of ["Без ИИ", "С ИИ"]) {
+    await page.keyboard.press("Tab");
+    expect((await focused(page)).text).toBe(name);
+  }
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toMatch(/стандарт/u);
   await page.keyboard.press("Tab");
@@ -84,7 +92,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   await expect(page).toHaveURL(FIRST_STAGE);
 });
 
-for (const file of ["index.html", stageOutput("code")]) {
+for (const file of ["index.html", "ai.html", stageOutput("code")]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
     const count = await page.locator("a[href]:visible, pre[tabindex], summary").count();
