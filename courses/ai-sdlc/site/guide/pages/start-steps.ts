@@ -1,7 +1,15 @@
 // Steps 1 to 3 of the installation: run 1C code, write a program, give a rule to the AI. They are the same on every
 // system; the commands come from start-page-systems.ts and start-page-run.ts.
 
-import { bslCode, commandBlock, commandRun, copied, pasted, terminal } from "../components/code.ts";
+import {
+  bslCode,
+  commandBlock,
+  commandRun,
+  copied,
+  pasted,
+  terminal,
+  type TerminalLine,
+} from "../components/code.ts";
 import { chain, type Step, steps } from "../components/lists.ts";
 import { pair } from "../components/pair.ts";
 import { note } from "../components/speech.ts";
@@ -11,6 +19,7 @@ import {
   DEMO,
   FORM_CHANGE,
   GIGACHAT_PROMPT,
+  NOT_IN_1C,
   PICKUP_CASE,
   PROMPT,
   RULE_CHANGE,
@@ -32,23 +41,39 @@ const shellOf = ({ os }: System): { powershell: boolean } => ({ powershell: os =
 export const typed = (system: System, commands: readonly string[]): string =>
   commandBlock(commands, shellOf(system));
 
+/** What a block shows of its answer; the run data keeps all of it, and the tests check that. The limit of OneScript
+ * is said once, at the first step; of the broken rule the first failure and the count tell enough. */
+function shown(system: System, block: Block): readonly TerminalLine[] {
+  const lines = system.runs[block];
+  if (block === "example") return lines;
+  if (block !== "broken") return lines.filter(([, text]) => text !== NOT_IN_1C[1]);
+  const failed = lines.filter(([kind]) => kind === "fail");
+  return [
+    ...lines.filter(([kind]) => kind === "command"),
+    ...failed.slice(0, 1),
+    ["output", "…"],
+    ...failed.slice(-1),
+  ];
+}
+
 const run = (system: System, block: Block): string =>
-  commandRun(system.runs[block], { ...shellOf(system), answer: from(system) });
+  commandRun(shown(system, block), { ...shellOf(system), answer: from(system) });
 
 const saveKey = ({ key }: System): string => `${key}+S`;
 
-/** The Mac has Git with its developer tools; the other two install it and look at its version. */
+/** The Mac has Git with its developer tools and looks at its version; the other two install it first. */
 function gitSteps(system: System): Step[] {
   const { os, typed: more } = system;
-  if (os === "mac") return [];
+  const version = run(system, "git");
+  if (os === "mac") {
+    const content =
+      version +
+      help(
+        `Нет Git: выполните и дождитесь конца установки. Установку не запускали.${typed(system, more.git)}`,
+      );
+    return [{ icon: "search", title: "Проверьте Git", content }];
+  }
   const windows = os === "windows";
-  const version = commandRun(
-    [
-      ["command", "git --version"],
-      ["ok", windows ? "git version 2.…" : "git version 2.39.…"],
-    ],
-    { ...shellOf(system), answer: from(system) },
-  );
   const again = windows
     ? note("Новое окно:") + version + help("<code>git</code> не распознано: откройте еще одно.")
     : version;
@@ -57,7 +82,8 @@ function gitSteps(system: System): Step[] {
 }
 
 const UNPACK_ERROR: Record<Os, string> = {
-  windows: "Smart App Control блокирует: защиту не выключайте.",
+  windows:
+    'Smart App Control блокирует: исключения нет, защиту не выключайте. Пройдите шаги 1-3 на <a href="start-debian.html">Debian</a> или <a href="start.html?os=mac">Mac</a>.',
   mac: "<code>killed</code>: повторите строку с <code>codesign</code>.",
   debian: "<code>valid ICU package</code>: поставьте <code>libicu72</code>.",
 };
@@ -158,8 +184,8 @@ function breakStep(system: System): Step {
 function programStep(system: System): Step {
   const home = system.os === "windows" ? String.raw`cd $HOME\onec-start` : "cd ~/onec-start";
   const files = pair(
-    copied(bslCode({ title: "demo.os", code: DEMO })),
-    bslCode({ title: "TypeScript и 1С", code: CHEAT_SHEET }),
+    copied(bslCode({ title: "demo.os", code: DEMO, whole: true })),
+    bslCode({ title: "TypeScript и 1С", code: CHEAT_SHEET, folded: true }),
     { arrow: false },
   );
   const lost = help(
@@ -167,7 +193,7 @@ function programStep(system: System): Step {
   );
   return {
     icon: "code",
-    title: "Напишите свою программу",
+    title: `Вставьте программу, ${saveKey(system)}, запустите`,
     content: typed(system, [home, "code demo.os"]) + files + run(system, "demo") + lost,
   };
 }
@@ -201,19 +227,19 @@ function askStep(system: System): Step {
 function callsStep(system: System): Step {
   return {
     icon: "search",
-    title: "Поправьте два вызова",
+    title: `Поправьте два вызова, ${saveKey(system)} в каждом`,
     content:
       typed(system, ["code test.os", "code form-module.bsl"]) +
       pair(
-        bslCode({ title: "test.os", ...TEST_CHANGE }),
-        bslCode({ title: "form-module.bsl", ...FORM_CHANGE }),
+        copied(bslCode({ title: "test.os", ...TEST_CHANGE, whole: true })),
+        copied(bslCode({ title: "form-module.bsl", ...FORM_CHANGE, whole: true })),
         { arrow: false },
       ),
   };
 }
 
 function checkStep(system: System): Step {
-  const answer = system.runs.pickupDone.filter(([kind]) => kind !== "command");
+  const answer = shown(system, "pickupDone").filter(([kind]) => kind !== "command");
   const checked = system.ran
     ? note("Замены строк прогнали на Mac 23.12, модуль поправили руками: GigaChat не спрашивали.")
     : "";
@@ -242,15 +268,20 @@ function gigaChatPath(system: System): string {
 function installStep(system: System): Step {
   const lost =
     system.os === "windows"
-      ? "<code>irm</code> не распознано: это CMD, откройте PowerShell."
-      : "<code>command not found: claude</code>: откройте новое окно.";
+      ? [
+          "<code>irm</code> не распознано: это CMD, откройте PowerShell.",
+          "<code>claude</code> не распознано: выполните команду из «Setup notes» установщика, откройте новое окно.",
+        ]
+      : [
+          `<code>command not found: claude</code>: выполните и откройте новое окно.${typed(system, system.typed.path)}`,
+        ];
   return {
     icon: "ai",
     title: "Поставьте Claude Code",
     content:
       typed(system, system.typed.claude) +
       notRunOnMac(system, "Установку не запускали.") +
-      help(lost),
+      help(...lost),
   };
 }
 
@@ -265,7 +296,7 @@ function openStep(system: System): Step {
   );
   return {
     icon: "terminal",
-    title: "В новом окне: запустите, выберите Yes",
+    title: "В новом окне: запустите, войдите, выберите Yes",
     content: screen + note("Порядок ответов не проверен."),
   };
 }
@@ -282,7 +313,7 @@ function reviewSteps(system: System): Step[] {
     {
       icon: "search",
       title: "Тест не видит форму: прочитайте",
-      content: bslCode({ title: "form-module.bsl", ...FORM_CHANGE }),
+      content: bslCode({ title: "form-module.bsl", ...FORM_CHANGE, whole: true }),
     },
   ];
 }
@@ -307,7 +338,7 @@ function caseSteps(system: System): Step[] {
   return [
     {
       icon: "person",
-      title: "Добавьте случай последним, после запятой",
+      title: `Добавьте случай в конец cases, после запятой, ${saveKey(system)}`,
       content: pair(
         typed(system, [`cd ${system.folder}`, "code cases.json"]),
         pasted("cases.json", PICKUP_CASE),

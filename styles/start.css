@@ -184,6 +184,62 @@ details.part {
   overflow-wrap: anywhere;
 }
 
+/* The way on at the end of a step */
+.part .return {
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+.part .return .button {
+  flex: 0 1 20rem;
+}
+
+/* A table of another language stays closed under its title */
+details.code > summary {
+  padding: 8px 12px;
+  background: var(--window-title);
+  color: var(--window-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (width < 48rem) {
+  /* A file and a changed line keep their lines, the box scrolls */
+  .code-whole .bsl .ln,
+  .code-whole .bsl .c {
+    white-space: pre;
+  }
+  .code-whole .bsl wbr {
+    display: none;
+  }
+
+  /* A step of the map is its name and one line: what is installed, the time and the price */
+  .stages dl,
+  .stages dl > div,
+  .stages dd {
+    display: inline;
+  }
+  .stages dl {
+    display: block;
+  }
+  .stages dl > div {
+    padding: 0;
+  }
+  .stages dl > :not(:nth-child(2), :nth-child(3)),
+  .stages dt {
+    display: none;
+  }
+  .stages dl > :nth-child(3) dd::before,
+  .stages small::before {
+    content: " · " / "";
+  }
+  .stages small {
+    display: inline;
+    font-size: inherit;
+  }
+}
+
 @media (width >= 48rem) {
   .start-first {
     display: none;

@@ -143,7 +143,10 @@ const list: readonly Source[] = [
       ["YAxUnit", "https://github.com/bia-technologies/yaxunit/releases"],
       ["Vanessa Automation", "https://github.com/Pr-Mex/vanessa-automation/releases"],
       ["Опыт с Напарником", "https://github.com/AntonChausov/WorkmateMethodologies"],
-      ["Описание", "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md"],
+      [
+        "BSL LS: анализатор",
+        "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md",
+      ],
     ],
   },
 ];

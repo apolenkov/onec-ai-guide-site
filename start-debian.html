@@ -41,7 +41,7 @@
           ><a href="start.html?os=mac" data-os="mac">Mac</a
           ><a href="start-debian.html" data-os="debian" aria-current="page">Debian</a>
         </nav>
-        <p class="lead">Нужны: Debian 12 на x64</p>
+        <p class="lead">Нужны: Debian 12 x64</p>
       </div>
       <p class="start-first">
         <a class="button" href="#step-1"
@@ -50,7 +50,7 @@
             <path d="m13 6 6 6-6 6" /></svg
         ></a>
       </p>
-      <p class="dash"><span role="img" aria-label="Пунктир"></span>команды мы не запускали</p>
+      <p class="dash"><span role="img" aria-label="Пунктир"></span>не запускали</p>
       <div class="process" id="way">
         <div class="rows" aria-hidden="true">
           <span>Получится</span><span>Ставим</span><span>Время, цена</span>
@@ -433,7 +433,11 @@
             </li>
           </ol>
           <p class="return">
-            <a class="back" href="#way"
+            <a class="button" href="#step-2"
+              >Дальше: шаг&nbsp;2<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg></a
+            ><a class="back" href="#way"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 20V5" />
                 <path d="m6 11 6-6 6 6" /></svg
@@ -469,7 +473,8 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">sudo apt install ./code_*.deb</span></code></pre>
+                  ><code><span class="command">cd &quot;$(xdg-user-dir DOWNLOAD)&quot;</span>
+<span class="command">sudo apt install ./code_*.deb</span></code></pre>
                 </div>
                 <div class="commands" data-copy>
                   <p>Терминал</p>
@@ -562,11 +567,7 @@
                       <pre
                         class="terminal"
                       ><code><span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
-<span class="ok">ok    Пустой, провести [адрес «»]</span>
-<span class="ok">ok    Пустой, провести [адрес «   »]</span>
-<span class="ok">ok    Любой, записать черновик [адрес «ул. Учебная, 1»]</span>
-<span class="fail">FAIL  Любой, записать черновик [адрес «»]: ожидалось False, получено True</span>
-<span class="fail">FAIL  Любой, записать черновик [адрес «   »]: ожидалось False, получено True</span>
+<span class="output">…</span>
 <span class="fail">Не совпало <span class="together">проверок: 3</span></span></code></pre>
                     </div>
                   </div>
@@ -610,8 +611,7 @@
                     <div class="terminal-window">
                       <p>Должно быть</p>
                       <pre class="terminal"><code><span class="output">…</span>
-<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span>
-<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span></code></pre>
                     </div>
                   </div>
                 </div>
@@ -622,7 +622,7 @@
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
               ></span>
-              <h3>Напишите свою программу</h3>
+              <h3>Вставьте программу, Ctrl+S, запустите</h3>
               <div>
                 <div class="commands" data-copy>
                   <p>Терминал</p>
@@ -636,7 +636,7 @@
                 <div class="pair pair-equal">
                   <div>
                     <div data-copy>
-                      <div class="code">
+                      <div class="code code-whole">
                         <p>demo.os</p>
                         <pre
                           class="bsl"
@@ -666,8 +666,8 @@
                     </div>
                   </div>
                   <div>
-                    <div class="code">
-                      <p>TypeScript и 1С</p>
+                    <details class="code">
+                      <summary>TypeScript и 1С</summary>
                       <pre
                         class="bsl"
                         tabindex="0"
@@ -692,7 +692,7 @@
 </span><span class="ln d0">
 </span><span class="ln d0"><span class="c">// console.<wbr>log(<wbr>`Заказ ${n}`)</span>
 </span><span class="ln d0">Сообщить(<wbr>СтрШаблон(<wbr><span class="s">&quot;Заказ %1&quot;</span>, <wbr>Н));</span></code></pre>
-                    </div>
+                    </details>
                   </div>
                 </div>
                 <div class="pair">
@@ -735,7 +735,11 @@
             </li>
           </ol>
           <p class="return">
-            <a class="back" href="#way"
+            <a class="button" href="#step-3"
+              >Дальше: шаг&nbsp;3<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg></a
+            ><a class="back" href="#way"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 20V5" />
                 <path d="m6 11 6-6 6 6" /></svg
@@ -764,7 +768,7 @@
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
               ></span>
-              <h3>Добавьте случай последним, после запятой</h3>
+              <h3>Добавьте случай в конец cases, после запятой, Ctrl+S</h3>
               <div>
                 <div class="pair">
                   <div>
@@ -900,7 +904,7 @@
                     <circle cx="11" cy="11" r="6.5" />
                     <path d="m16 16 4.5 4.5" /></svg
                 ></span>
-                <h3>Поправьте два вызова</h3>
+                <h3>Поправьте два вызова, Ctrl+S в каждом</h3>
                 <div>
                   <div class="commands" data-copy>
                     <p>Терминал</p>
@@ -913,27 +917,31 @@
                   </div>
                   <div class="pair pair-equal">
                     <div>
-                      <div class="code">
-                        <p>test.os</p>
-                        <pre
-                          class="bsl"
-                          tabindex="0"
-                          role="group"
-                          aria-label="test.os"
-                        ><code><span class="ln d0"><del>Получено = <wbr>Модуль.<wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение);</del>
+                      <div data-copy>
+                        <div class="code code-whole">
+                          <p>test.os</p>
+                          <pre
+                            class="bsl"
+                            tabindex="0"
+                            role="group"
+                            aria-label="test.os"
+                          ><code><span class="ln d0"><del>Получено = <wbr>Модуль.<wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение);</del>
 </span><span class="ln d0"><ins>Получено = <wbr>Модуль.<wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение, <wbr>СтрНайти(<wbr>Случай, <wbr><span class="s">&quot;самовывоз&quot;</span>) <wbr>&gt; 0);</ins></span></code></pre>
+                        </div>
                       </div>
                     </div>
                     <div>
-                      <div class="code">
-                        <p>form-module.bsl</p>
-                        <pre
-                          class="bsl"
-                          tabindex="0"
-                          role="group"
-                          aria-label="form-module.bsl"
-                        ><code><span class="ln d0"><del><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span></del>
+                      <div data-copy>
+                        <div class="code code-whole">
+                          <p>form-module.bsl</p>
+                          <pre
+                            class="bsl"
+                            tabindex="0"
+                            role="group"
+                            aria-label="form-module.bsl"
+                          ><code><span class="ln d0"><del><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span></del>
 </span><span class="ln d0"><ins><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение, <wbr>Объект.<wbr>Самовывоз) <wbr><span class="k">Тогда</span></ins></span></code></pre>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -969,7 +977,6 @@
 <span class="ok">ok    Пустой, провести, самовывоз [адрес «»]</span>
 <span class="ok">ok    Пустой, провести, самовывоз [адрес «   »]</span>
 <span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
-<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span>
 <span class="output">…</span></code></pre>
                       </div>
                     </div>
@@ -1009,7 +1016,17 @@
                     <details>
                       <summary>Ошибка?</summary>
                       <ul>
-                        <li><code>command not found: claude</code>: откройте новое окно.</li>
+                        <li>
+                          <code>command not found: claude</code>: выполните и откройте новое окно.
+                          <div class="commands" data-copy>
+                            <p>Терминал</p>
+                            <pre
+                              tabindex="0"
+                              role="group"
+                              aria-label="Команды"
+                            ><code><span class="command">echo 'export PATH=&quot;$HOME/.local/bin:$PATH&quot;' &gt;&gt; ~/.bashrc</span></code></pre>
+                          </div>
+                        </li>
                       </ul>
                     </details>
                   </div>
@@ -1021,7 +1038,7 @@
                     <path d="M3 5h18v14H3z" />
                     <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
                 ></span>
-                <h3>В новом окне: запустите, выберите Yes</h3>
+                <h3>В новом окне: запустите, войдите, выберите Yes</h3>
                 <div>
                   <div class="pair">
                     <div>
@@ -1123,7 +1140,6 @@
 <span class="ok">ok    Пустой, провести, самовывоз [адрес «»]</span>
 <span class="ok">ok    Пустой, провести, самовывоз [адрес «   »]</span>
 <span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
-<span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span>
 <span class="output">…</span></code></pre>
                       </div>
                     </div>
@@ -1149,7 +1165,7 @@
                 ></span>
                 <h3>Тест не видит форму: прочитайте</h3>
                 <div>
-                  <div class="code">
+                  <div class="code code-whole">
                     <p>form-module.bsl</p>
                     <pre
                       class="bsl"
@@ -1200,7 +1216,11 @@
             </li>
           </ol>
           <p class="return">
-            <a class="back" href="#way"
+            <a class="button" href="#step-4"
+              >Дальше: шаг&nbsp;4<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg></a
+            ><a class="back" href="#way"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 20V5" />
                 <path d="m6 11 6-6 6 6" /></svg
@@ -1258,7 +1278,8 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">tar -xzf training_8_5_4_2072_LinuxRun.tar.gz</span>
+                  ><code><span class="command">cd &quot;$(xdg-user-dir DOWNLOAD)&quot;</span>
+<span class="command">tar -xzf training_8_5_4_2072_LinuxRun.tar.gz</span>
 <span class="command">chmod +x setup-training-8.5.4.2072-x86_64.run</span>
 <span class="command">sudo ./setup-training-8.5.4.2072-x86_64.run</span></code></pre>
                 </div>
@@ -1296,7 +1317,11 @@
             </li>
           </ol>
           <p class="return">
-            <a class="back" href="#way"
+            <a class="button" href="#step-5"
+              >Дальше: шаг&nbsp;5<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg></a
+            ><a class="back" href="#way"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 20V5" />
                 <path d="m6 11 6-6 6 6" /></svg
@@ -1318,6 +1343,25 @@
         <div id="step-5">
           <p>Тот же модуль в настоящей 1С.</p>
           <ol class="steps">
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18v14H3z" />
+                  <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
+              ></span>
+              <h3>Откройте два файла</h3>
+              <div>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">cd ~/onec-start/order-address</span>
+<span class="command">code common-module.bsl form-module.bsl</span></code></pre>
+                </div>
+              </div>
+            </li>
             <li>
               <span class="dot"
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1355,10 +1399,14 @@
                   <li>
                     <span>Заказ<wbr />Покупателя</span>
                   </li>
-                  <li><span>Формы</span></li>
-                  <li><span>Форма документа</span></li>
                 </ol>
-                <p>Реквизиты: Адрес<wbr />Доставки (строка), Самовывоз (булево)</p>
+                <p>Реквизиты: Адрес<wbr />Доставки (строка, 100), Самовывоз (булево)</p>
+                <ol class="chain">
+                  <li><span>Формы</span></li>
+                  <li><span>Добавить</span></li>
+                  <li><span>Форма документа</span></li>
+                  <li><span>Готово</span></li>
+                </ol>
               </div>
             </li>
             <li>
@@ -1389,6 +1437,10 @@
                 <ol class="chain">
                   <li><span>F7</span></li>
                   <li><span>F5</span></li>
+                  <li>
+                    <span>Заказ<wbr />Покупателя</span>
+                  </li>
+                  <li><span>Создать</span></li>
                   <li><span>Пустой адрес</span></li>
                   <li><span>Провести</span></li>
                 </ol>
@@ -1405,7 +1457,11 @@
             </li>
           </ol>
           <p class="return">
-            <a class="back" href="#way"
+            <a class="button" href="#step-6"
+              >Дальше: шаг&nbsp;6<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg></a
+            ><a class="back" href="#way"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 20V5" />
                 <path d="m6 11 6-6 6 6" /></svg
@@ -1452,7 +1508,8 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">mkdir ~/edt &amp;&amp; tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt &amp;&amp; cd ~/edt</span>
+                  ><code><span class="command">cd &quot;$(xdg-user-dir DOWNLOAD)&quot;</span>
+<span class="command">mkdir -p ~/edt &amp;&amp; tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt &amp;&amp; cd ~/edt</span>
 <span class="command">sudo ./1ce-installer</span></code></pre>
                 </div>
                 <div class="footnote">
@@ -1509,13 +1566,16 @@
               <h3>Создайте общий модуль</h3>
               <div>
                 <p>
-                  <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>, вставьте из файла
+                  <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>, вставьте исходный
+                  модуль
                 </p>
-                <div data-copy>
-                  <div class="code code-plain">
-                    <p>Путь</p>
-                    <pre><code>~/<wbr>onec-start/<wbr>order-address/<wbr>common-module.bsl</code></pre>
-                  </div>
+                <div class="commands" data-copy>
+                  <p>Терминал</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">code ~/onec-start/onec-ai-guide-site/examples/order-address/common-module.bsl</span></code></pre>
                 </div>
               </div>
             </li>
@@ -1589,9 +1649,19 @@
               aria-label="Команды"
             ><code><span class="command">code --uninstall-extension 1c-syntax.language-1c-bsl</span>
 <span class="command">rm -rf ~/onec-start</span>
+<span class="command">rm -rf ~/edt</span></code></pre>
+          </div>
+          <p>Только если ставили для курса:</p>
+          <div class="commands" data-copy>
+            <p>Терминал</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды"
+            ><code><span class="command">sudo apt-get remove code</span>
+<span class="command">sudo apt-get remove git</span>
 <span class="command">rm -f ~/.local/bin/claude</span>
-<span class="command">rm -rf ~/.local/share/claude</span>
-<span class="command">sudo apt-get remove code</span></code></pre>
+<span class="command">rm -rf ~/.local/share/claude</span></code></pre>
           </div>
           <p>Деинсталлятор учебной 1С не нашли.</p>
           <p class="footnote">

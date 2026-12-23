@@ -4,6 +4,7 @@
 (() => {
   const SYSTEM = "os";
   const ARROWS = "os-arrows";
+  const CURRENT = "aria-current";
 
   /** A store may be closed to a page, such as in a private window: the page then only forgets. */
   function read(store: () => Storage, key: string): string | null {
@@ -31,10 +32,19 @@
     place.scrollIntoView();
   }
 
+  /** The map marks the step that is open; none while every step is closed. */
+  function markOpen(): void {
+    const open = document.querySelector("details.part[open] > div")?.id;
+    for (const link of document.querySelectorAll(".stages a")) {
+      if (link.getAttribute("href") === `#${open ?? ""}`) link.setAttribute(CURRENT, "step");
+      else link.removeAttribute(CURRENT);
+    }
+  }
+
   /** The Mac stands at the address without a system: only there a remembered system leads away. */
   function setUpSystem(switcher: HTMLElement): void {
     const links = [...switcher.querySelectorAll("a")];
-    const here = links.findIndex((link) => link.hasAttribute("aria-current"));
+    const here = links.findIndex((link) => link.hasAttribute(CURRENT));
     const own = links[here]?.getAttribute("data-os") ?? "";
     const named = new URLSearchParams(location.search).get(SYSTEM);
     const asked = named ?? (own === "mac" ? read(() => localStorage, SYSTEM) : own);
@@ -69,11 +79,15 @@
     }
   }
 
-  /** Commands are copied without the sign before them; code and a text to paste are copied whole. */
+  /** Commands are copied without the sign before them, of a change only the new line; code and a text to paste are
+   * copied whole. */
   function textIn(block: HTMLElement): string {
-    const commands = [...block.querySelectorAll(".command")];
-    const source = commands.length > 0 ? commands : [...block.querySelectorAll("code")];
-    return source.map(({ textContent }) => textContent).join("\n");
+    for (const kind of [".command", "ins"]) {
+      const found = [...block.querySelectorAll(kind)];
+      if (found.length > 0) return found.map(({ textContent }) => textContent).join("\n");
+    }
+    const code = [...block.querySelectorAll("code")];
+    return code.map(({ textContent }) => textContent).join("\n");
   }
 
   function addCopyButton(block: HTMLElement): void {
@@ -99,5 +113,8 @@
   }
 
   document.querySelectorAll<HTMLElement>("[data-copy]").forEach(addCopyButton);
+  document.querySelectorAll<HTMLElement>("details.part").forEach((part) => {
+    part.addEventListener("toggle", markOpen);
+  });
   document.querySelectorAll<HTMLElement>(".os-switch").forEach(setUpSystem);
 })();

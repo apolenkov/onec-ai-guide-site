@@ -51,6 +51,7 @@ const platforms: Record<Os, Platform> = {
     catalog: `${CATALOG}36179915/`,
     unpack: (system) =>
       typed(system, [
+        'cd "$(xdg-user-dir DOWNLOAD)"',
         "tar -xzf training_8_5_4_2072_LinuxRun.tar.gz",
         "chmod +x setup-training-8.5.4.2072-x86_64.run",
         "sudo ./setup-training-8.5.4.2072-x86_64.run",
@@ -103,8 +104,11 @@ const documentStep: Step = {
   icon: "tree",
   title: "Документ с формой",
   content:
-    chain(["Документы", ADD, "ЗаказПокупателя", "Формы", "Форма документа"]) +
-    text(`Реквизиты: ${nameHtml("АдресДоставки")} (строка), ${nameHtml("Самовывоз")} (булево)`),
+    chain(["Документы", ADD, "ЗаказПокупателя"]) +
+    text(
+      `Реквизиты: ${nameHtml("АдресДоставки")} (строка, 100), ${nameHtml("Самовывоз")} (булево)`,
+    ) +
+    chain(["Формы", ADD, "Форма документа", "Готово"]),
 };
 
 const eventStep: Step = {
@@ -121,11 +125,16 @@ export function formStep(system: System): string {
     icon: "terminal",
     title: "Запустите и проверьте",
     content:
-      chain([...keys, "Пустой адрес", "Провести"]) +
+      chain([...keys, "ЗаказПокупателя", "Создать", "Пустой адрес", "Провести"]) +
       note("Увидите предупреждение об адресе. С самовывозом его нет.") +
       help("«Переменная не определена»: проверьте имя модуля и флажок «Клиент»."),
   };
-  return list([moduleStep, documentStep, eventStep, check]);
+  const files: Step = {
+    icon: "terminal",
+    title: "Откройте два файла",
+    content: typed(system, [`cd ${system.folder}`, "code common-module.bsl form-module.bsl"]),
+  };
+  return list([files, moduleStep, documentStep, eventStep, check]);
 }
 
 interface Edt {
@@ -166,16 +175,23 @@ const assistantStep: Step = {
     help(`Нет «1С:Напарник»: ${link("https://code.1c.ai/plugin/", "поставьте плагин")}.`),
 };
 
+/** The module of the clone: the copy in the folder of the work already holds the new rule. */
+const ORIGINAL: Record<Os, string> = {
+  windows: String.raw`$HOME\onec-start\onec-ai-guide-site\examples\order-address\common-module.bsl`,
+  mac: "~/onec-start/onec-ai-guide-site/examples/order-address/common-module.bsl",
+  debian: "~/onec-start/onec-ai-guide-site/examples/order-address/common-module.bsl",
+};
+
 export function edtStep(system: System): string {
-  const separator = system.os === "windows" ? "\\" : "/";
-  const file = `${system.folder}${separator}common-module.bsl`;
   return list([
     setUpStep(system),
     assistantStep,
     {
       icon: "code",
       title: "Создайте общий модуль",
-      content: text(`${MODULE_NAME}, вставьте из файла`) + pasted("Путь", file),
+      content:
+        text(`${MODULE_NAME}, вставьте исходный модуль`) +
+        typed(system, [`code ${ORIGINAL[system.os]}`]),
     },
     {
       icon: "talk",
@@ -190,19 +206,28 @@ export function edtStep(system: System): string {
 
 const KEPT: Record<Os, string> = {
   windows: "Учебную 1С: Параметры, Приложения. Папку базы удалите отдельно.",
-  mac: "VS\u00A0Code из Applications в Корзину. Удаление учебной 1С не нашли.",
+  mac: "Удаление учебной 1С не нашли.",
   debian: "Деинсталлятор учебной 1С не нашли.",
 };
 
+const GONE = "этой программы уже нет, пропустите строку.";
+
+const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
+  windows: ["Файл занят: закройте VS\u00A0Code и 1С.", `Программа не найдена: ${GONE}`],
+  mac: [`Команда не найдена: ${GONE}`],
+  debian: [`Команда не найдена: ${GONE}`],
+};
+
+/** The traces of the course first; a program only goes when the reader installed it for the course. */
 export function removal(system: System): string {
-  const lost =
-    system.os === "windows"
-      ? "Файл занят: закройте VS\u00A0Code и 1С."
-      : "Команда не найдена: этой программы уже нет, пропустите строку.";
+  const byHand = system.os === "mac" ? text("VS\u00A0Code из Applications в Корзину.") : "";
   return (
     typed(system, system.typed.remove) +
+    text("Только если ставили для курса:") +
+    typed(system, system.typed.removePrograms) +
+    byHand +
     text(KEPT[system.os]) +
     note("Настройки <code>~/.claude</code> остаются. EDT удаляет его «Установщик».") +
-    help(lost)
+    help(...REMOVAL_ERRORS[system.os])
   );
 }

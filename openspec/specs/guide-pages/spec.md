@@ -84,7 +84,7 @@ The page of the infrastructure SHALL show in one picture where the screen, the c
 
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 175, the infrastructure 175, the sources 476. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
+A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 175, the infrastructure 175, the sources 478. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 
@@ -111,7 +111,7 @@ The installation SHALL stand on one page for each system, Windows, Mac and Debia
 
 ### Requirement: One step is open
 
-A page of the installation SHALL show a map of six steps and one open step; the others and the removal SHALL be closed, and the map and the former addresses `step-1` to `step-6` and `remove` SHALL open them. Buttons of a program to press SHALL stand as a line of pictures, not as a paragraph. The step of the task for AI SHALL give two ways, GigaChat and Claude Code. The step of EDT SHALL say that EDT does not name the learning platform of the fourth step.
+A page of the installation SHALL show a map of six steps and one open step; the others and the removal SHALL be closed, and the map and the former addresses `step-1` to `step-6` and `remove` SHALL open them. Buttons of a program to press SHALL stand as a line of pictures, not as a paragraph. The step of the task for AI SHALL give two ways, GigaChat and Claude Code. The step of EDT SHALL say that EDT does not name the learning platform of the fourth step, and SHALL give the module of the clone, without the new rule. Each step before the sixth SHALL end with a button to the next one, and the map SHALL mark the open step. The removal SHALL give the traces of the course apart from the programs a reader may have had before it.
 
 #### Scenario: A reader presses a step on the map
 

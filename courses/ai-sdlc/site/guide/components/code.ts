@@ -15,6 +15,10 @@ export interface BslCode {
   marked?: readonly string[];
   /** The AI wrote it: the block takes the frame and the color of the AI. */
   ai?: boolean;
+  /** On a phone each line stays one line and the box scrolls, such as a line before and after a change. */
+  whole?: boolean;
+  /** Closed under its title. */
+  folded?: boolean;
 }
 
 function lineHtml(line: string, { added = [], removed = [], marked = [] }: BslCode): string {
@@ -64,8 +68,14 @@ export function bslCode(fragment: BslCode): string {
     lineBox(line, index === lines.length - 1 ? "" : "\n", fragment),
   );
   const title = escapeHtml(fragment.title);
-  const kind = fragment.ai === true ? "code code-ai" : "code";
-  return `<div class="${kind}"><p>${title}</p><pre class="bsl" tabindex="0" role="group" aria-label="${title}"><code>${shown.join("")}</code></pre></div>`;
+  const kinds = ["code"];
+  if (fragment.ai === true) kinds.push("code-ai");
+  if (fragment.whole === true) kinds.push("code-whole");
+  const kind = kinds.join(" ");
+  const box = `<pre class="bsl" tabindex="0" role="group" aria-label="${title}"><code>${shown.join("")}</code></pre>`;
+  return fragment.folded === true
+    ? `<details class="${kind}"><summary>${title}</summary>${box}</details>`
+    : `<div class="${kind}"><p>${title}</p>${box}</div>`;
 }
 
 /** A line of the terminal: a command to type, plain output, a passed or a failed check. */

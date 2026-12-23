@@ -26,11 +26,18 @@ export interface System {
   runs: Record<Block, readonly TerminalLine[]>;
   /** Commands nobody has run. */
   typed: {
+    /** When there is no Git. */
+    git: readonly string[];
+    /** When the terminal does not find Claude Code. */
+    path: readonly string[];
     prepare: readonly string[];
     vscode: readonly string[];
     claude: readonly string[];
     edt: readonly string[];
+    /** The extension and the folders of the course only. */
     remove: readonly string[];
+    /** Programs a reader may have had before the course. */
+    removePrograms: readonly string[];
   };
 }
 
@@ -41,6 +48,11 @@ const NAME = 'git config user.name "Student"';
 const EMAIL = 'git config user.email "student@example.invalid"';
 const SAVE = 'git commit -am "Pickup needs no address"';
 const CLAUDE_SH = "curl -fsSL https://claude.ai/install.sh | bash";
+
+const pathTo = (profile: string): string =>
+  `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ${profile}`;
+/** The browser of Debian saves a file here, under a name in the language of the system. */
+const DOWNLOADS = 'cd "$(xdg-user-dir DOWNLOAD)"';
 
 const WINDOWS_ARCHIVE = "OneScript-2.2.0-win-x64.zip";
 const WINDOWS_SHA256 = "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267";
@@ -70,6 +82,7 @@ const windows: System = {
   key: "Ctrl",
   ran: false,
   runs: {
+    git: retyped("git", ["git --version"], [["ok", "git version 2.…"]]),
     download: retyped(
       "download",
       [
@@ -106,28 +119,24 @@ const windows: System = {
     commit: retyped("commit", [WINDOWS_OPEN, SAVE]),
   },
   typed: {
+    git: [],
+    path: [],
     prepare: ["winget install --id Git.Git -e --source winget"],
     vscode: ["winget install --id Microsoft.VisualStudioCode -e"],
     claude: ["irm https://claude.ai/install.ps1 | iex"],
     edt: [],
-    remove: [
-      NO_EXTENSION,
-      "cd $HOME",
-      String.raw`Remove-Item -Recurse -Force $HOME\onec-start`,
-      "winget uninstall --id Microsoft.VisualStudioCode",
-      "winget uninstall --id Git.Git",
+    remove: [NO_EXTENSION, "cd $HOME", String.raw`Remove-Item -Recurse -Force $HOME\onec-start`],
+    removePrograms: [
+      "winget uninstall --id Microsoft.VisualStudioCode -e",
+      "winget uninstall --id Git.Git -e",
       String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
       String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
     ],
   },
 };
 
-const REMOVE_SH = [
-  NO_EXTENSION,
-  "rm -rf ~/onec-start",
-  "rm -f ~/.local/bin/claude",
-  "rm -rf ~/.local/share/claude",
-];
+const REMOVE_SH = [NO_EXTENSION, "rm -rf ~/onec-start"];
+const REMOVE_CLAUDE_SH = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
 
 const mac: System = {
   os: "mac",
@@ -139,11 +148,14 @@ const mac: System = {
   ran: true,
   runs,
   typed: {
+    git: ["xcode-select --install"],
+    path: [pathTo("~/.zshrc")],
     prepare: [],
     vscode: [],
     claude: [CLAUDE_SH],
     edt: ["softwareupdate --install-rosetta"],
     remove: REMOVE_SH,
+    removePrograms: REMOVE_CLAUDE_SH,
   },
 };
 
@@ -158,6 +170,7 @@ const debian: System = {
   key: "Ctrl",
   ran: false,
   runs: {
+    git: retyped("git", ["git --version"], [["ok", "git version 2.39.…"]]),
     download: retyped(
       "download",
       [
@@ -190,17 +203,21 @@ const debian: System = {
     commit: retyped("commit", [OPEN, SAVE]),
   },
   typed: {
+    git: [],
+    path: [pathTo("~/.bashrc")],
     prepare: [
       "sudo apt update",
       "sudo apt install git curl unzip ca-certificates libicu72 libssl3",
     ],
-    vscode: ["sudo apt install ./code_*.deb"],
+    vscode: [DOWNLOADS, "sudo apt install ./code_*.deb"],
     claude: [CLAUDE_SH],
     edt: [
-      "mkdir ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt",
+      DOWNLOADS,
+      "mkdir -p ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt",
       "sudo ./1ce-installer",
     ],
-    remove: [...REMOVE_SH, "sudo apt-get remove code"],
+    remove: [...REMOVE_SH, "rm -rf ~/edt"],
+    removePrograms: ["sudo apt-get remove code", "sudo apt-get remove git", ...REMOVE_CLAUDE_SH],
   },
 };
 

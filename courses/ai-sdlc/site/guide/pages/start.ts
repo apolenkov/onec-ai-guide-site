@@ -136,7 +136,9 @@ const cell = (name: string, html: string, kind = ""): string =>
 
 function checkCell(system: System, stop: Stop): string {
   if (!system.ran) return "";
-  if (stop.except === undefined) return cell("Проверка", "Не запускали");
+  // The dashed way and its legend say it in words; a reader by voice hears it in the cell.
+  if (stop.except === undefined)
+    return cell("Проверка", '—<span class="hidden-text">не запускали</span>');
   const except = stop.except === "" ? "" : `<small>${stop.except}</small>`;
   return cell("Проверка", `${icon("check")}<span>Запускали${except}</span>`, "cell-checked");
 }
@@ -158,8 +160,7 @@ ${checkCell(system, stop)}
 
 function mapHtml(system: System): string {
   const rows = ["Получится", "Ставим", "Время, цена", ...(system.ran ? ["Проверка"] : [])];
-  const legend = system.ran ? "не запускали" : "команды мы не запускали";
-  return `<p class="dash"><span role="img" aria-label="Пунктир"></span>${legend}</p>
+  return `<p class="dash"><span role="img" aria-label="Пунктир"></span>не запускали</p>
 <div class="process" id="way">
 <div class="rows" aria-hidden="true">${rows.map((row) => `<span>${row}</span>`).join("")}</div>
 <ol class="stages">
@@ -173,10 +174,14 @@ ${stopsOf(system.os)
 /** One step is open; opening another closes it. A link to the id inside a closed step opens that step. */
 function partHtml(
   { id, heading, name, body }: { id: string; heading: string; name: IconName; body: string },
-  { ran, open }: { ran: boolean; open: boolean },
+  { ran, open, next }: { ran: boolean; open: boolean; next?: number },
 ): string {
+  const on =
+    next === undefined
+      ? ""
+      : `<a class="button" href="#step-${String(next)}">Дальше: шаг&nbsp;${String(next)}${icon("right")}</a>`;
   const state = ran ? "" : '<span class="not-run">не запускали</span>';
-  return `<details class="part" name="step"${open ? " open" : ""}><summary><h2><span class="dot">${icon(name)}</span>${heading}</h2>${state}</summary><div id="${id}">${body}<p class="return"><a class="back" href="#way">${icon("up")}К шагам</a></p></div></details>`;
+  return `<details class="part" name="step"${open ? " open" : ""}><summary><h2><span class="dot">${icon(name)}</span>${heading}</h2>${state}</summary><div id="${id}">${body}<p class="return">${on}<a class="back" href="#way">${icon("up")}К шагам</a></p></div></details>`;
 }
 
 const EDT_LIMIT =
@@ -191,10 +196,15 @@ function partsHtml(system: System): string {
     "<p>Тот же модуль в настоящей 1С.</p>" + formStep(system),
     EDT_LIMIT + edtStep(system),
   ];
-  const parts = stopsOf(system.os).map((stop, index) =>
+  const stops = stopsOf(system.os);
+  const parts = stops.map((stop, index) =>
     partHtml(
       { id: stop.id, heading: stop.heading, name: stop.icon, body: bodies[index] ?? "" },
-      { ran: wasRun(system, stop), open: index === 0 },
+      {
+        ran: wasRun(system, stop),
+        open: index === 0,
+        ...(index + 1 < stops.length ? { next: index + 2 } : {}),
+      },
     ),
   );
   const last = partHtml(
@@ -205,14 +215,14 @@ function partsHtml(system: System): string {
 }
 
 const NEEDS: Record<Os, string> = {
-  windows: "Windows 11 на x64",
-  mac: "процессор Apple, Git",
-  debian: "Debian 12 на x64",
+  windows: "Windows 11 x64",
+  mac: "процессор Apple",
+  debian: "Debian 12 x64",
 };
 
 const WARNING: Record<Os, string> = {
   windows:
-    '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript без подписи. Исключение добавить нельзя',
+    '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
   mac: 'Шаги 4-5: 1С заявлена <a href="https://dl04.1c.ru/content/Platform/8_5_4_2072/1cv8upd_8_5_4_2072.htm">до macOS&nbsp;26</a>',
   debian:
     'Берите Debian 12: Debian 13 и ARM 1С <a href="https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/operatsionnye-sistemy/">не называет</a>',

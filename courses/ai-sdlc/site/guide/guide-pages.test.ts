@@ -258,7 +258,7 @@ test("a page keeps to its number of words", () => {
     ["ai.html", 190],
     ["team.html", 175],
     ["infra.html", 175],
-    ["sources.html", 476],
+    ["sources.html", 478],
   ]);
   const STAGE_LIMIT = 110;
   // What a reader of the installation sees at once: no commands and no closed blocks.

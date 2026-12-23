@@ -19,6 +19,7 @@ import {
   EDT_PROMPT,
   FORM_CHANGE,
   GIGACHAT_PROMPT,
+  NOT_IN_1C,
   PICKUP_CASE,
   PROMPT,
   RULE_CHANGE,
@@ -116,8 +117,8 @@ const ONLY_WINDOWS = [
   "win-x64",
   "irm ",
 ];
-const ONLY_MAC = ["ditto ", "codesign", "shasum", "softwareupdate", "osx-arm64"];
-const ONLY_DEBIAN = ["sudo ", "apt ", "sha256sum", "linux-x64"];
+const ONLY_MAC = ["ditto ", "codesign", "shasum", "softwareupdate", "osx-arm64", "xcode-select"];
+const ONLY_DEBIAN = ["sudo ", "apt ", "sha256sum", "linux-x64", "xdg-user-dir"];
 const NOT_WINDOWS = ["../onescript", "~/", "chmod", "curl -"];
 
 test("a page has no command of another system", () => {
@@ -189,12 +190,107 @@ test("only the Mac gives its own answers, the others say what should come", () =
   }
 });
 
+/** What a page shows of an answer: the limit of OneScript only at the first step, of the broken rule the first
+ * failure and the count. The whole answer is in the run data. */
+function shownOf(name: string, answer: readonly string[]): readonly string[] {
+  if (name === "example") return answer;
+  if (name !== "broken") return answer.filter((text) => text !== NOT_IN_1C[1]);
+  const first = answer.find((text) => text.startsWith("FAIL "));
+  return [first ?? "", "…", at(answer, answer.length - 1)];
+}
+
 test("the page of the Mac shows every block of the recorded run", () => {
   const blocks = new Set(blocksOf(MAC));
   for (const [name, lines] of Object.entries(runs)) {
     assert.ok(blocks.has(textsOf(lines.filter(isCommand)).join("\n")), `commands of ${name}`);
-    const answer = textsOf(lines.filter((line) => !isCommand(line))).join("\n");
+    const answer = shownOf(name, textsOf(lines.filter((line) => !isCommand(line)))).join("\n");
     assert.ok(blocks.has(answer), `answer of ${name}`);
+  }
+  for (const output of PAGES)
+    assert.equal(mainOf(output).split(NOT_IN_1C[1]).length - 1, 1, output);
+});
+
+/** The page from one step to the end of it. */
+const partOf = (output: string, id: string): string =>
+  at(at(mainOf(output).split(`<div id="${id}">`), 1).split("</div></details>"), 0);
+
+const commandsIn = (html: string): string[] =>
+  [...html.matchAll(/<span class="command">([\s\S]*?)<\/span>/gu)].map(([, found = ""]) =>
+    codeText(found),
+  );
+
+test("Напарник gets the module of the clone, not the one the work has changed", () => {
+  const clone = "onec-ai-guide-site/examples/order-address/common-module.bsl";
+  for (const [output, command] of [
+    [WINDOWS, `code $HOME\\onec-start\\${clone.replaceAll("/", "\\")}`],
+    [MAC, `code ~/onec-start/${clone}`],
+    [DEBIAN, `code ~/onec-start/${clone}`],
+  ] as const) {
+    const step = partOf(output, "step-6");
+    assert.match(step, /вставьте исходный модуль/u, output);
+    assert.deepEqual(
+      commandsIn(step).filter((found) => found.startsWith("code ")),
+      [command],
+      output,
+    );
+  }
+});
+
+test("the removal takes the traces of the course, and the programs only apart from them", () => {
+  const extension = "code --uninstall-extension 1c-syntax.language-1c-bsl";
+  const claude = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
+  const wanted = [
+    [
+      WINDOWS,
+      [extension, "cd $HOME", String.raw`Remove-Item -Recurse -Force $HOME\onec-start`],
+      [
+        "winget uninstall --id Microsoft.VisualStudioCode -e",
+        "winget uninstall --id Git.Git -e",
+        String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
+        String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
+      ],
+    ],
+    [MAC, [extension, "rm -rf ~/onec-start"], claude],
+    [
+      DEBIAN,
+      [extension, "rm -rf ~/onec-start", "rm -rf ~/edt"],
+      ["sudo apt-get remove code", "sudo apt-get remove git", ...claude],
+    ],
+  ] as const;
+  for (const [output, own, programs] of wanted) {
+    const [before = "", after = ""] = partOf(output, "remove").split(
+      "Только если ставили для курса:",
+    );
+    assert.deepEqual(commandsIn(before), own, output);
+    assert.deepEqual(commandsIn(after), programs, output);
+    assert.match(after, /этой программы уже нет, пропустите строку/u, output);
+  }
+});
+
+test("on Debian a downloaded file is taken from the folder of downloads", () => {
+  const downloads = 'cd "$(xdg-user-dir DOWNLOAD)"';
+  for (const [id, file] of [
+    ["step-2", "./code_*.deb"],
+    ["step-4", "training_8_5_4_2072_LinuxRun.tar.gz"],
+    ["step-6", "1c_edt_distr_*.tar.gz"],
+  ] as const) {
+    const found = [...partOf(DEBIAN, id).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)]
+      .map(([, html = ""]) => codeText(html))
+      .find((block) => block.includes(file));
+    assert.equal(found?.split("\n")[0], downloads, id);
+  }
+  assert.match(commandsOf(DEBIAN).join("\n"), /^mkdir -p ~\/edt /mu);
+});
+
+test("a step before the last leads on to the next one", () => {
+  const onward = [...STEPS.slice(1, 6).map((id) => [id]), [], []];
+  for (const output of PAGES) {
+    const found = STEPS.map((id) =>
+      [...partOf(output, id).matchAll(/<a class="button" href="#([\w-]+)">/gu)].map(
+        ([, next]) => next,
+      ),
+    );
+    assert.deepEqual(found, onward, output);
   }
 });
 
@@ -305,7 +401,7 @@ test("the closed steps name the files and the module of the example", () => {
   }
 });
 
-test("the handler is chosen in the form after its code is pasted, then the keys of the system run it", () => {
+test("step 5 opens the files, adds the fields before the form, then runs a new order", () => {
   for (const [output, keys] of [
     [WINDOWS, "F7"],
     [MAC, "Fn+F7"],
@@ -315,9 +411,20 @@ test("the handler is chosen in the form after its code is pasted, then the keys 
       "<wbr>",
       "",
     );
-    const places = ["вставьте form-module.bsl", "ПередЗаписью", `<span>${keys}</span>`].map(
-      (part) => form.indexOf(part),
-    );
+    const places = [
+      "code common-module.bsl form-module.bsl",
+      "(строка, 100)",
+      "Самовывоз (булево)",
+      "<span>Формы</span>",
+      "<span>Форма документа</span>",
+      "<span>Готово</span>",
+      "вставьте form-module.bsl",
+      "ПередЗаписью",
+      `<span>${keys}</span>`,
+      "<span>Создать</span>",
+      "<span>Пустой адрес</span>",
+      "<span>Провести</span>",
+    ].map((part) => form.indexOf(part));
     assert.ok(
       places.every((place) => place >= 0),
       output,

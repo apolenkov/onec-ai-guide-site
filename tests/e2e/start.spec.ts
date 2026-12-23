@@ -61,3 +61,62 @@ test("a command of PowerShell is copied without its sign", async ({ page, contex
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toBe("winget install --id Git.Git -e --source winget");
 });
+
+test("the button at the end of a step opens the next one, and the map follows", async ({
+  page,
+}) => {
+  await page.goto("start.html");
+  const marked = page.locator(".stages [aria-current]");
+  await expect(marked).toHaveAttribute("href", "#step-1");
+  await page.getByRole("link", { name: "Дальше: шаг 2" }).click();
+  await expect(page.locator("#step-2")).toBeVisible();
+  await expect(page.locator("#step-1")).toBeHidden();
+  await expect(marked).toHaveAttribute("href", "#step-2");
+  await page.locator("#step-2").locator("xpath=..").locator("summary").first().click();
+  await expect(marked).toHaveCount(0);
+});
+
+test("the EDT step gives the module of the clone, the Debian one starts in the downloads", async ({
+  page,
+}) => {
+  await page.goto("start-debian.html#step-6");
+  const step = page.locator("#step-6");
+  await expect(step).toContainText("вставьте исходный модуль");
+  await expect(step).toContainText("onec-ai-guide-site/examples/order-address/common-module.bsl");
+  await expect(step).toContainText('cd "$(xdg-user-dir DOWNLOAD)"');
+});
+
+test("the removal of programs stands apart, under its own words", async ({ page }) => {
+  await page.goto("start-windows.html#remove");
+  const removal = page.locator("#remove");
+  await expect(removal.getByRole("group", { name: "Команды" })).toHaveCount(2);
+  await expect(removal.getByRole("group", { name: "Команды" }).first()).not.toContainText("winget");
+  await expect(removal).toContainText("Только если ставили для курса:");
+});
+
+test("step 5 opens the two files first and runs a new order last", async ({ page }) => {
+  await page.goto("start.html#step-5");
+  const step = page.locator("#step-5");
+  await expect(step.getByRole("group", { name: "Команды" })).toContainText(
+    "code common-module.bsl form-module.bsl",
+  );
+  await expect(step.locator(".chain").last()).toContainText(/ЗаказПокупателя.*Создать.*Провести/su);
+});
+
+test("on a phone a change keeps its two lines and the copy gives the new one", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("start.html#step-3");
+  const change = page.locator("#step-3 [data-copy]", {
+    has: page.getByRole("group", { name: "test.os" }),
+  });
+  await change.getByRole("button").click();
+  await expect(change.getByRole("status")).toHaveText("Скопировано");
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('СтрНайти(Случай, "самовывоз") > 0);');
+  expect(text).not.toContain("\n");
+  await expect(page.locator("#step-3 .code-whole pre").first()).toHaveCSS("overflow-x", "auto");
+});

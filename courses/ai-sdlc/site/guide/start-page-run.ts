@@ -4,6 +4,7 @@
 // Not run: the windows of VS Code and Claude Code. The edits were made in the files, the one of the AI by a model of
 // Claude from the prompt below. "…" stands for the output that is left out. The lines of git before the first commit were
 // run on the same day apart from the rest, in an empty home folder: they print nothing, so the answers did not change.
+// "git --version" of the first step was run apart too.
 
 import type { TerminalLine } from "./components/code.ts";
 
@@ -20,7 +21,7 @@ const ARCHIVE_SHA256 = "c1869194b2fd1935b9ca190dc0604426f6b1f4a43729b287b38133a1
 const OPEN_EXAMPLE: TerminalLine = ["command", "cd ~/onec-start/order-address"];
 const TEST: TerminalLine = ["command", "../onescript/bin/oscript test.os"];
 const CUT: TerminalLine = ["output", "…"];
-const NOT_IN_1C: TerminalLine = [
+export const NOT_IN_1C: TerminalLine = [
   "output",
   "Форма, запись и проведение на платформе 1С не выполнялись.",
 ];
@@ -36,6 +37,10 @@ const FIRST_PASSED: readonly TerminalLine[] = [
 
 /** Commands and their output, in the order of the page. */
 export const runs = {
+  git: [
+    ["command", "git --version"],
+    ["ok", "git version 2.54.0 (Apple Git-157)"],
+  ],
   download: [
     ["command", "mkdir -p ~/onec-start && cd ~/onec-start"],
     [

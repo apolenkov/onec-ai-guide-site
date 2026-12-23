@@ -67,11 +67,12 @@ async function click({ button }: Copy): Promise<void> {
 const said = ({ status }: Copy): string =>
   status.replaceChildren.mock.calls.at(-1)?.arguments[0] ?? "";
 
-test("commands are copied line by line, code keeps its lines", async () => {
+test("commands are copied line by line, code keeps its lines, of a change the new line", async () => {
   const writeText = mock.fn<(text: string) => Promise<void>>(() => Promise.resolve());
   const copies = run(writeText, [
     { ".command": ["cd a", "ls  b"], code: ["cd a\nls  b"] },
     { code: ["Если А Тогда\n\tБ();"] },
+    { ins: ["Б(а, в);"], code: ["Б(а);\nБ(а, в);"] },
   ]);
   for (const copy of copies) {
     assert.equal(copy.button.textContent, "Скопировать");
@@ -81,7 +82,7 @@ test("commands are copied line by line, code keeps its lines", async () => {
   }
   assert.deepEqual(
     writeText.mock.calls.map((call) => call.arguments[0]),
-    ["cd a\nls  b", "Если А Тогда\n\tБ();"],
+    ["cd a\nls  b", "Если А Тогда\n\tБ();", "Б(а, в);"],
   );
 });
 
@@ -189,4 +190,31 @@ test("the step of the address opens, also when the store is closed", () => {
   const { block, gone } = visit({ own: "mac", hash: "#step-3", closed: true });
   assert.equal(block.open, true);
   assert.deepEqual(gone, []);
+});
+
+test("the map marks the open step and nothing while every step is closed", () => {
+  let open: string | null = null;
+  const marks = new Map<string, string>();
+  const links = ["#step-1", "#step-2"].map((href) => ({
+    getAttribute: () => href,
+    setAttribute: (_name: string, value: string) => marks.set(href, value),
+    removeAttribute: () => marks.delete(href),
+  }));
+  const toggles: Handler[] = [];
+  const part = { addEventListener: (_type: string, handler: Handler) => toggles.push(handler) };
+  runBrowser("page-controls.browser.ts", {
+    document: {
+      querySelectorAll: (selector: string) => {
+        if (selector === "details.part") return [part];
+        return selector === ".stages a" ? links : [];
+      },
+      querySelector: () => (open === null ? null : { id: open }),
+    },
+  });
+  open = "step-2";
+  toggles[0]?.({});
+  assert.deepEqual([...marks], [["#step-2", "step"]]);
+  open = null;
+  toggles[0]?.({});
+  assert.deepEqual([...marks], []);
 });
