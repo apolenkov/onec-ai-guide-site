@@ -1,5 +1,5 @@
-/* The pages of a team (rows of ways of work, the first month) and of the infrastructure (one picture of the company,
-   three places for a workplace, the checks of a pilot). */
+/* The pages of a team (rows of ways of work, the first month, ready skills) and of the infrastructure (the picture of
+   the company, places for a workplace, what to buy, a day of a developer, the checks of a pilot). */
 .ways {
   display: grid;
   gap: 26px;
@@ -216,7 +216,7 @@
   color: var(--person);
 }
 
-/* Three places for a workplace */
+/* Places for a workplace */
 .mini {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -248,6 +248,12 @@
   color: var(--onec-ink);
   font-size: min(0.875rem, 4vw);
   line-height: 1.2;
+}
+.mini:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mini:has(> :nth-child(2):last-child) > div {
+  min-height: 62px;
 }
 .part .options {
   margin-top: 14px;
@@ -375,6 +381,146 @@
     width: 19px;
     height: 3px;
     background: var(--ink);
+  }
+}
+
+/* The page of ADP: the fourth server, what to buy, the day and the parts of the product */
+.net-key {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.next-pair {
+  display: grid;
+  gap: 10px;
+}
+.next-pair .button-quiet,
+.next-pair .button-quiet:hover {
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+.resources tr {
+  border-color: var(--ink);
+}
+.resources tbody th {
+  background: var(--surface);
+  color: var(--ink);
+}
+.resources tbody tr:first-child {
+  font-weight: 800;
+}
+.resources .from {
+  color: var(--muted);
+}
+.hours {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.hours > .node {
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  align-content: start;
+}
+.hours time {
+  grid-row: span 2;
+  align-self: start;
+  font-weight: 800;
+}
+.hours > .node p {
+  grid-column: 2;
+}
+.tiles,
+.skills {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tiles > li,
+.skills > li {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tiles > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  align-content: start;
+  align-items: center;
+}
+.tiles p {
+  grid-column: 1 / -1;
+}
+.answer {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 3px 8px;
+  border: 2px dashed var(--muted);
+  border-radius: 8px;
+}
+.answer-yes {
+  border: 2px solid var(--ink);
+}
+
+@media (width >= 48rem) {
+  .next-pair {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 64rem) {
+  .net-adp > .zone {
+    grid-row: 3 / 14;
+  }
+  .net-adp > .n-srv {
+    grid-row: 10;
+  }
+  .net-adp > .a-prod {
+    grid-row: 11;
+  }
+  .net-adp > .n-out {
+    grid-row: 12;
+    margin-bottom: 0;
+  }
+  .net-adp > .net-key {
+    grid-row: 13;
+    margin-bottom: 14px;
+  }
+  .net-adp > .a-ask {
+    grid-row: 14;
+  }
+  .net-adp > .n-ib {
+    grid-row: 15;
+  }
+  .net-adp > .a-own {
+    grid-row: 16;
+  }
+  .net-adp > .n-own {
+    grid-row: 17;
+  }
+  .net-adp > .net-or {
+    grid-row: 18;
+  }
+  .net-adp > .a-cloud {
+    grid-row: 19;
+  }
+  .net-adp > .n-cloud {
+    grid-row: 20;
+  }
+  .net-adp::after {
+    grid-row: 16 / 20;
   }
 }
 
@@ -607,5 +753,73 @@
   .net .a-out small {
     right: calc(50% + 14px);
     left: auto;
+  }
+}
+
+/* The page of ADP on a computer: it stands after the rules of the common picture, which it changes */
+@media (width >= 64rem) {
+  .net-adp {
+    grid-template-rows: 46px 118px 62px 118px 62px 118px 20px;
+  }
+  .net-adp > .n-srv {
+    grid-area: 4 / 7;
+  }
+  .net-adp > .a-prod {
+    grid-area: 5 / 7;
+  }
+  .net-adp > .n-out {
+    grid-area: 6 / 7;
+  }
+  .net-adp > .net-key {
+    grid-area: 6 / 3 / 7 / 6;
+    place-self: center;
+  }
+  .net-adp .a-prod small {
+    inset: calc(50% - 0.6em) auto auto calc(50% + 14px);
+  }
+  .resources td {
+    width: 41%;
+  }
+  .hours {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding-top: 14px;
+    border-top: 4px solid var(--action);
+  }
+  .hours > .node {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 8px;
+  }
+  .hours time {
+    grid-row: auto;
+  }
+  .hours > .node p {
+    grid-column: 1;
+  }
+}
+
+@media (width >= 64rem) and (width < 75rem) {
+  .net-adp {
+    grid-template-rows: 46px 128px 62px 128px 62px 128px 16px;
+  }
+  .net-adp .a-prod small {
+    right: calc(50% + 14px);
+    left: auto;
+  }
+  .net-adp .node h3 {
+    white-space: normal;
+  }
+  .pilot ul:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .hours {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The narrowest phone: a name of a place is not cut inside a word */
+@media (width < 22.5rem) {
+  .net-adp .node h3 {
+    font-size: min(1.0625rem, 7vw);
   }
 }

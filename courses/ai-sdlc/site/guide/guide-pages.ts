@@ -3,6 +3,7 @@
 // No files, no network.
 
 import { type GuidePage, type Page, pageHtml } from "./components/layout.ts";
+import { adp } from "./pages/adp.ts";
 import { ai } from "./pages/ai.ts";
 import { home } from "./pages/home.ts";
 import { infra } from "./pages/infra.ts";
@@ -27,6 +28,7 @@ export const guide: readonly GuidePage[] = [
   ...startPages,
   team,
   infra,
+  adp,
   sources,
 ];
 

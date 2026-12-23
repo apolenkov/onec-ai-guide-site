@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ru" data-look="light" data-section="ai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Astra Dev Platform для 1С · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Astra Dev Platform для 1С: серверы, лицензии, день разработчика и пилот."
+    />
+    <meta property="og:title" content="Astra Dev Platform для 1С" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/adp.html" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="index.html">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="team.html">Команде</a></li>
+          <li><a href="infra.html" aria-current="true">Инфраструктура</a></li>
+          <li><a href="sources.html">Источники</a></li>
+          <li><a href="start.html">Новичку</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <p>
+        <a class="back" href="infra.html"
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5" />
+            <path d="m11 6-6 6 6 6" /></svg
+          >Инфраструктура</a
+        >
+      </p>
+      <div class="hero">
+        <h1>Astra Dev Platform для 1С: что нужно и как это будет</h1>
+        <p class="lead">ADP дает код и сборку. Рабочее место и сервер 1С ставите рядом</p>
+      </div>
+      <div class="net net-adp">
+        <h2 class="hidden-text">Схема развертывания</h2>
+        <p class="net-outside"><b>Снаружи</b></p>
+        <p class="zone"><b>Контур компании</b></p>
+        <div class="node n-pc node-plain">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+          </svg>
+          <h3>Ноутбук</h3>
+          <p>только экран, кода нет</p>
+        </div>
+        <span class="wire a-pc"
+          ><small>экран</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-desk node-onec">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+          </svg>
+          <h3>1. Удаленный стол</h3>
+          <p>Windows на каждого: EDT, своя база</p>
+        </div>
+        <span class="wire a-git"
+          ><small>код</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-adp node-plain">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4v14h6M5 10h6" />
+            <rect x="12" y="7" width="8" height="6" />
+            <rect x="12" y="15" width="8" height="6" />
+          </svg>
+          <h3>2. ADP</h3>
+          <p>GitFlic: задачи, код, слияния</p>
+        </div>
+        <span class="wire a-ci"
+          ><small>задание</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-run node-onec">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" />
+          </svg>
+          <h3>3. Сборка 1С</h3>
+          <p>отдельная Windows: EDT, тесты</p>
+        </div>
+        <span class="wire a-out wire-down"
+          ><small>сборка</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-srv node-onec">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+            <path d="m3 8 9 5 9-5M12 13v9" />
+          </svg>
+          <h3>4. Сервер 1С</h3>
+          <p>тестовые базы без личных данных</p>
+        </div>
+        <span class="wire a-prod wire-down"
+          ><small>приемка</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-out node-person">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+          </svg>
+          <h3>Выпуск</h3>
+          <p>в рабочую базу, решает человек</p>
+        </div>
+        <p class="net-key">Желтое ставите сами, белое дает ADP</p>
+        <span class="wire a-ask wire-down"
+          ><b class="net-from"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+            >Удаленный стол</b
+          ><small>вопрос с кодом</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-ib node-person">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+          </svg>
+          <h3>Какой ИИ?</h3>
+          <p>решает безопасность</p>
+        </div>
+        <span class="wire a-own"
+          ><small>внутри</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-own node-ai">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="8" width="16" height="11" rx="3" />
+            <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+          </svg>
+          <h3><a href="sources.html#gigachat-own">Своя модель</a></h3>
+          <p>GigaChat, с EDT не пробовали</p>
+        </div>
+        <b class="net-or">или</b
+        ><span class="wire a-cloud wire-back"
+          ><small>наружу</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-cloud node-ai">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="8" width="16" height="11" rx="3" />
+            <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+          </svg>
+          <h3><a href="sources.html#naparnik">1С:Напарник</a></h3>
+          <p>серверы фирмы 1С</p>
+        </div>
+      </div>
+      <section class="part">
+        <h2>Что нужно купить и кого позвать</h2>
+        <table class="tools resources" aria-label="Ресурсы">
+          <thead>
+            <tr>
+              <th scope="col">Нужно</th>
+              <th scope="col">Проба, 1-2 человека</th>
+              <th scope="col">Команда, 20 человек</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Серверы, всего</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>1 сервер: 32 ядра, 192 ГБ, 2 ТБ</p>
+                <small class="from">оценка</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>4 сервера по 64 ядра, 384 ГБ. Диски 14 ТБ, 3 GPU</p>
+                <small class="from">оценка</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">1. Удаленный стол</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>2 стола по 8 ядер, 32 ГБ, 200 ГБ</p>
+                <small class="from">оценка</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>20 таких же. Вход: Termidesk, 14 узлов</p>
+                <small class="from">оценка</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">2. Код</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>GitFlic без ADP: 2 ядра, 4 ГБ, 25 ГБ</p>
+                <small class="from">документация</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>ADP: 36 CPU, 84 ГБ, 420 ГБ, 3 GPU</p>
+                <small class="from">документация</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">3. Сборка 1С</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>1 машина: 8 ядер, 32 ГБ, 200 ГБ</p>
+                <small class="from">оценка</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>3 такие же</p>
+                <small class="from">оценка</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">4. Сервер 1С</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>8 ядер, 16 ГБ, 200 ГБ</p>
+                <small class="from">оценка</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>16 ядер, 64 ГБ, 1 ТБ</p>
+                <small class="from">оценка</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Лицензии</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>1С: 53 100 ₽ разово. GitFlic, EDT: 0 ₽</p>
+                <small class="from">цены фирм, набор наш</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>ADP: 7,2 млн ₽ в год. Termidesk: 202 400 ₽ в год. 1С: 272 900 ₽ разово</p>
+                <small class="from">цены продавцов</small>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Люди</th>
+              <td data-label="Проба, 1-2 человека">
+                <p>2 разработчика, 0,85 ставки помощи</p>
+                <small class="from">оценка</small>
+              </td>
+              <td data-label="Команда, 20 человек">
+                <p>20 разработчиков, 5,5 ставки поддержки</p>
+                <small class="from">оценка</small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="footnote">
+          Не посчитаны железо, Windows, гипервизор, ИТС.
+          <a href="sources.html#infra-count">Как считали</a>
+        </p>
+        <p class="footnote">
+          Дорого? GitFlic ставят без ADP бесплатно, но без правил одобрения слияний
+        </p>
+      </section>
+      <section class="part">
+        <h2>День разработчика</h2>
+        <ol class="hours">
+          <li class="node node-onec">
+            <time>9:00</time>
+            <h3>Вход</h3>
+            <p>открывает свой стол</p>
+          </li>
+          <li class="node node-plain">
+            <time>9:15</time>
+            <h3>Ветка</h3>
+            <p>берет задачу</p>
+          </li>
+          <li class="node node-onec">
+            <time>9:30</time>
+            <h3>Код</h3>
+            <p>пишет, отлаживает в EDT</p>
+          </li>
+          <li class="node node-plain">
+            <time>14:00</time>
+            <h3>Отправка</h3>
+            <p>просит слить ветку</p>
+          </li>
+          <li class="node node-onec">
+            <time>14:05</time>
+            <h3>Сборка</h3>
+            <p>полчаса, человек свободен</p>
+          </li>
+          <li class="node node-plain">
+            <time>15:00</time>
+            <h3>Ревью</h3>
+            <p>исправляет замечания</p>
+          </li>
+          <li class="node node-person">
+            <time>16:30</time>
+            <h3>Слияние</h3>
+            <p>разрешает коллега</p>
+          </li>
+          <li class="node node-onec">
+            <time>ночь</time>
+            <h3>Тест</h3>
+            <p>база обновляется сама</p>
+          </li>
+        </ol>
+        <p class="footnote">Пример дня, время примерное</p>
+      </section>
+      <section class="part">
+        <h2>Что из ADP нужно 1С</h2>
+        <ul class="tiles">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4v14h6M5 10h6" />
+              <rect x="12" y="7" width="8" height="6" />
+              <rect x="12" y="15" width="8" height="6" />
+            </svg>
+            <h3>GitFlic</h3>
+            <p>код, задачи, слияния</p>
+            <b class="answer answer-yes">нужно</b>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+              <path d="m3 8 9 5 9-5M12 13v9" />
+            </svg>
+            <h3>Боцман</h3>
+            <p>Kubernetes под платформой</p>
+            <b class="answer answer-yes">основа</b>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 5h18v14H3z" />
+              <path d="m7 10 3 2.5L7 15M12.5 15H17" />
+            </svg>
+            <h3>Портал</h3>
+            <p>шаблоны Go, Java, Python, C#, TypeScript, React</p>
+            <b class="answer">шаблона 1С нет</b>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20V5" />
+              <path d="m6 11 6-6 6 6" />
+            </svg>
+            <h3>ArgoCD</h3>
+            <p>выкладка в Kubernetes</p>
+            <b class="answer">не для базы 1С, оценка</b>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="8" width="16" height="11" rx="3" />
+              <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+            </svg>
+            <h3>ИИ-агенты</h3>
+            <p>правят код и просят слить</p>
+            <b class="answer">модель и 1С не названы</b>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+            </svg>
+            <h3>OpenIDE</h3>
+            <p>редактор</p>
+            <b class="answer">поддержку 1С не планируют</b>
+          </li>
+        </ul>
+      </section>
+      <section class="part">
+        <h2>Как разработчик подключается</h2>
+        <ul class="options">
+          <li class="chosen">
+            <h2>Клиент Termidesk</h2>
+            <div class="mini">
+              <div class="mini-full"><small>Ноутбук</small><b>экран</b></div>
+              <div class="mini-full"><small>Стол</small><b>EDT</b></div>
+            </div>
+            <p>Окно своего стола на ноутбуке</p>
+            <p class="decided">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              >Советуем
+            </p>
+          </li>
+          <li>
+            <h2>Браузер</h2>
+            <div class="mini">
+              <div class="mini-full"><small>Ноутбук</small><b>HTML5</b></div>
+              <div class="mini-full"><small>Стол</small><b>EDT</b></div>
+            </div>
+            <p>Тот же стол, ничего не ставить. Сами не проверяли</p>
+          </li>
+          <li>
+            <h2>Своя IDE по SSH</h2>
+            <div class="mini">
+              <div class="mini-full"><small>Ноутбук</small><b>OpenIDE</b></div>
+              <div class="mini-full"><small>Сервер</small><b>код</b></div>
+            </div>
+            <p>OpenIDE работает на ноутбуке. EDT так не умеет: не нашли</p>
+          </li>
+        </ul>
+      </section>
+      <section class="result pilot">
+        <h2>Пилот по шагам</h2>
+        <ul>
+          <li class="todo">
+            <b class="pilot-num">1</b><span>Ответы Астры и своей безопасности</span>
+          </li>
+          <li class="todo"><b class="pilot-num">2</b><span>Полный день в EDT без помех</span></li>
+          <li class="todo"><b class="pilot-num">3</b><span>Двое правят форму через Git</span></li>
+          <li class="todo"><b class="pilot-num">4</b><span>Пять сборок подряд без ошибок</span></li>
+          <li class="todo"><b class="pilot-num">5</b><span>Две недели настоящих задач</span></li>
+        </ul>
+      </section>
+      <p class="footnote">Шаг не прошел: дальше не покупаем</p>
+      <p class="footnote">Документы на 23.12.2026, ничего не запускали</p>
+      <p class="next">
+        <a class="button" href="sources.html#team-and-infra"
+          >Источники<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+    </main>
+  </body>
+</html>

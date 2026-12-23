@@ -212,7 +212,10 @@
       "gigacode",
       "qwen",
       "gitsync",
-      "gigachat-own"
+      "gigachat-own",
+      "adp-needs",
+      "onec-needs",
+      "infra-count"
     ],
     "start.html": [
       "main",
@@ -249,7 +252,8 @@
       "step-5",
       "step-6",
       "remove"
-    ]
+    ],
+    "adp.html": ["main"]
   },
   "contextLinks": [
     "docs/astra-platform.html?stage=code",

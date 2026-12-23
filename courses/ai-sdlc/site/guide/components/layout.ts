@@ -41,6 +41,7 @@ export interface GuidePage {
 /** The menu item a page belongs to: the stages are parts of the process with the AI. */
 function menuItemOf(output: string): string {
   if (output.startsWith("start-")) return "start.html";
+  if (output === "adp.html") return "infra.html";
   return output.startsWith("process/") ? AI : output;
 }
 

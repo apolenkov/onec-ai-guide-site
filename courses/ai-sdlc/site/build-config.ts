@@ -19,6 +19,7 @@ export const guideOutputs: readonly string[] = [
   "start-debian.html",
   "team.html",
   "infra.html",
+  "adp.html",
   "sources.html",
 ];
 

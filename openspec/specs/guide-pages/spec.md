@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation on three systems, the pages of a team and of the infrastructure, and one page of sources.
+Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation on three systems, the pages of a team, of the infrastructure and of Astra Dev Platform, and one page of sources.
 
 ## Requirements
 
 ### Requirement: Six items in the menu
 
-The menu of every page SHALL have six items: the standard, the process with AI, the page of a team, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have six items: the standard, the process with AI, the page of a team, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. A stage belongs to the process with AI, the page of ADP to the infrastructure. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on a stage
 
@@ -66,7 +66,7 @@ The page of a stage SHALL show the line of seven stages with the current one mar
 
 ### Requirement: A team finds its way of work
 
-The page of a team SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. It SHALL warn that a cloud AI receives the code and SHALL link the agreement of the tool. It SHALL say who does what on the first day, in the first week and in the month, and who decides.
+The page of a team SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. It SHALL warn that a cloud AI receives the code and SHALL link the agreement of the tool. It SHALL say who does what on the first day, in the first week and in the month, and who decides. It SHALL show ready skills of 1C for an AI agent with their links, what each needs and that nobody here ran them.
 
 #### Scenario: A team writes in the Designer
 
@@ -82,9 +82,18 @@ The page of the infrastructure SHALL show in one picture where the screen, the c
 - **WHEN** the reader looks at the three variants
 - **THEN** the advised one is marked, and the checks of the pilot stand under them as not made.
 
+### Requirement: What stands beside Astra Dev Platform
+
+The page of ADP SHALL be opened by a button under the picture of the infrastructure and SHALL lead back to it. It SHALL show in the picture of the company the numbered places beside ADP: the remote desk, ADP, the build of 1C and the server of 1C. It SHALL show what to buy and whom to call for a trial and for a team, and every cell of this table SHALL name the kind of its source: an estimate, a documentation or the price of a seller. The servers of the table SHALL add up to the totals counted in the sources. It SHALL show a day of a developer, the parts of ADP with the answer whether 1C needs each, three ways to connect with one advised, and the steps of a pilot. It SHALL NOT say that ADP supports 1C, that the GPU are needed for AI, that a price is one of Astra, or that the minimum is enough for a number of people.
+
+#### Scenario: A manager asks how many servers are needed
+
+- **WHEN** the reader opens the page of ADP
+- **THEN** the picture numbers the places, and the first row of the table says the servers of a trial and of a team.
+
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 175, the infrastructure 175, the sources 478. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
+A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 224, the infrastructure 181, the page of ADP 480, the sources 680. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 
@@ -157,7 +166,7 @@ At 360 CSS pixels with text of 160 percent and at 1440 CSS pixels no page SHALL 
 
 ### Requirement: A former address leads to its new page
 
-Every former address SHALL open a small page with one button to the page that has the subject now. The former chapter on ADP SHALL lead to the infrastructure, the former chapter on the work of a team to the page of a team. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own page. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
+Every former address SHALL open a small page with one button to the page that has the subject now. The former chapter on ADP SHALL lead to the page of ADP, the former chapter on the work of a team to the page of a team. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own page. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
 
 #### Scenario: A reader opens an old bookmark
 

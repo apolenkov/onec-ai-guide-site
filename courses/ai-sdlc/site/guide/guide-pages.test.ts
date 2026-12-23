@@ -72,10 +72,18 @@ test("the guide has the standard, the process, seven stages, three pages for rea
       "start-debian.html",
       "team.html",
       "infra.html",
+      "adp.html",
       "sources.html",
     ],
   );
 });
+
+/** The page the menu marks: the page itself or the one it is a part of. */
+function markedFor(output: string): string {
+  if (isStart(output)) return "start.html";
+  if (output === "adp.html") return "infra.html";
+  return output.startsWith("process/") ? "ai.html" : output;
+}
 
 test("the menu has six items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
@@ -86,11 +94,9 @@ test("the menu has six items and marks the one a page belongs to", () => {
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));
-    const section = isStart(output) ? "start.html" : output;
-    const expected = output.startsWith("process/") ? "ai.html" : section;
     assert.deepEqual(
       current.map(({ href }) => targetOf(output, href)?.output),
-      [expected],
+      [markedFor(output)],
       output,
     );
   }
@@ -256,9 +262,10 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 135],
     ["ai.html", 190],
-    ["team.html", 175],
-    ["infra.html", 175],
-    ["sources.html", 478],
+    ["team.html", 224],
+    ["infra.html", 181],
+    ["adp.html", 480],
+    ["sources.html", 680],
   ]);
   const STAGE_LIMIT = 110;
   // What a reader of the installation sees at once: no commands and no closed blocks.
@@ -328,6 +335,13 @@ test("a team finds its way of work, what to add to it and what stays", () => {
   assert.match(html, /t000219\.html">Переход к EDT по частям<\/a>/u);
 });
 
+test("the infrastructure leads to the page of ADP and to its sources under the picture", () => {
+  assert.match(
+    pageOf("infra.html"),
+    /<p class="next next-pair"><a class="button" href="adp\.html">ADP подробно: ресурсы и рабочий день[\s\S]*?href="sources\.html#team-and-infra">Источники<\/a><\/p>/u,
+  );
+});
+
 test("the infrastructure advises a place beside ADP and says that nobody ran it", () => {
   const html = pageOf("infra.html");
   const text = textOf(html).replaceAll("\u00A0", " ");
@@ -342,7 +356,18 @@ test("the sources of a team and of the infrastructure stand in one group, each w
   const items = [...group.matchAll(/<div id="([\w-]+)"><h3>[\s\S]*?<\/div>/gu)];
   assert.deepEqual(
     items.map(([, id]) => id),
-    ["adp", "gitflic", "termidesk", "gigacode", "gigachat-own", "qwen", "gitsync"],
+    [
+      "adp",
+      "adp-needs",
+      "gitflic",
+      "termidesk",
+      "onec-needs",
+      "infra-count",
+      "gigacode",
+      "gigachat-own",
+      "qwen",
+      "gitsync",
+    ],
   );
   for (const [item, id] of items) assert.ok(linksIn(item).length > 0, id);
 });
