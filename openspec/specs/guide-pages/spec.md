@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation, the pages of a team and of the infrastructure, and one page of sources.
+Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation on three systems, the pages of a team and of the infrastructure, and one page of sources.
 
 ## Requirements
 
 ### Requirement: Six items in the menu
 
-The menu of every page SHALL have six items: the standard, the process with AI, the page for a newcomer (the installation on a Mac), the page of a team, the infrastructure and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have six items: the standard, the process with AI, the page for a newcomer (the installation from nothing), the page of a team, the infrastructure and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on a stage
 
@@ -84,7 +84,7 @@ The page of the infrastructure SHALL show in one picture where the screen, the c
 
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 175, the infrastructure 175, the sources 489 and the installation 450 without commands. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture. A drawn window of 1C SHALL be called a drawing once on its page.
+A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 175, the infrastructure 175, the sources 489. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 
@@ -100,9 +100,27 @@ The code of the rule on the pages SHALL agree with `examples/order-address`. Add
 - **WHEN** the function changes and a page still shows the former one
 - **THEN** the unit test fails.
 
+### Requirement: A newcomer chooses a system
+
+The installation SHALL stand on one page for each system, Windows, Mac and Debian, in the same view: `start-windows.html`, `start.html` and `start-debian.html`. Three links in the same place SHALL lead between them. An address with `?os=` SHALL lead to the page of that system and keep the place after `#`. The choice SHALL be remembered, and the arrows of the keyboard SHALL move between the systems. Without JavaScript the address of the installation SHALL show the Mac and the links to the other two. A page SHALL NOT have a command of another system.
+
+#### Scenario: A reader opens a saved place of a step
+
+- **WHEN** a reader who chose Windows opens `start.html#step-3`
+- **THEN** the third step opens on the page of Windows.
+
+### Requirement: One step is open
+
+A page of the installation SHALL show a map of six steps and one open step; the others and the removal SHALL be closed, and the map and the former addresses `step-1` to `step-6` and `remove` SHALL open them. Buttons of a program to press SHALL stand as a line of pictures, not as a paragraph. The step of the task for AI SHALL give two ways, GigaChat and Claude Code. The step of EDT SHALL say that EDT does not name the learning platform of the fourth step.
+
+#### Scenario: A reader presses a step on the map
+
+- **WHEN** the reader presses the fourth step
+- **THEN** the fourth step opens and the open one closes.
+
 ### Requirement: The installation is a run that somebody made
 
-The page of the installation SHALL show, for each step, what the reader gets, the time, the price and whether it was run, with the system and the date. Commands SHALL stand apart from the answer of the terminal. The commands and answers SHALL be the ones of a recorded run. A step nobody has run SHALL be marked and closed. A drawn answer SHALL be called a drawing.
+A page of the installation SHALL show, for each step, what the reader gets, what to install, the time and the price. Commands SHALL stand apart from the answer of the terminal, and a long command SHALL scroll inside its box. The answers of the Mac SHALL be the ones of a recorded run with its system and date. An answer nobody has seen SHALL be called what should come. Every step nobody has run SHALL say so, on the map and at its name. A drawn answer SHALL be called a drawing. A check of the second way that was made without asking the tool SHALL say so.
 
 #### Scenario: A reader copies commands
 
@@ -111,8 +129,8 @@ The page of the installation SHALL show, for each step, what the reader gets, th
 
 #### Scenario: A step was not run
 
-- **WHEN** the reader looks at the way through the steps
-- **THEN** the step says that it was not checked.
+- **WHEN** the reader opens the installation of Windows or Debian
+- **THEN** every step says that it was not run.
 
 ### Requirement: One look from one set of variables
 

@@ -25,7 +25,7 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its links and exa
 Если ИИ предложит обязательное подтверждение или запрет только из-за пустого адреса, это нарушит строку «Пустой, провести». Строки таблицы и политика `warning-only` записаны в [`examples/order-address/cases.json`](examples/order-address/cases.json); модульный тест сверяет файл с README. С этими строками работают:
 
 - правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет OneScript-тест всех трех строк (шесть наборов входных данных, без пропусков) и статический анализ трех файлов в BSL Language Server;
-- этап [«Код»](https://apolenkov.github.io/onec-ai-guide-site/process/code.html) и [установка на Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
+- этап [«Код»](https://apolenkov.github.io/onec-ai-guide-site/process/code.html) и [установка с нуля](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
 
 **Что этими проверками не доказано.** OneScript выполняет только функцию `НужноПредупреждение`; окно 1С на сайте нарисовано. Форма, сообщение, запись, проведение и движения на платформе 1С здесь не выполняются. Для них нужен отдельный протокол на конкретной конфигурации. Имена метаданных в BSL иллюстративные; проведение из списка, программный вызов, обмен и команда «Провести и закрыть» требуют отдельной приемки, если включены в задачу.
 
@@ -34,7 +34,7 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its links and exa
 - [Стандарт разработки 1С](https://apolenkov.github.io/onec-ai-guide-site/): семь этапов одной схемой. Инструменты, кто делает и результат.
 - [Процесс с ИИ](https://apolenkov.github.io/onec-ai-guide-site/ai.html): та же схема. Что делает ИИ, что решает человек и сколько времени это экономит.
 - Семь этапов, от [требований](https://apolenkov.github.io/onec-ai-guide-site/process/requirements.html) до [поддержки](https://apolenkov.github.io/onec-ai-guide-site/process/support.html): что было, что ответил ИИ, что решил человек.
-- [Установка на Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены.
+- С нуля на [Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows и Debian не запускали.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
 
 ## In English
@@ -62,7 +62,7 @@ npm run check       # линтер, сборка, ссылки, тесты, сц
 ## Устройство репозитория
 
 ```text
-index.html, ai.html, process/, start.html, team.html, infra.html, sources.html   страницы сайта, собираются из courses/ai-sdlc/site
+index.html, ai.html, process/, start*.html, team.html, infra.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
 journey.html, practice.html, docs/, templates/,
 training/                                        прежние адреса: каждый ведет на новую страницу
