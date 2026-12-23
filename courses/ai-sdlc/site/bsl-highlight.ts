@@ -15,7 +15,7 @@ const KEYWORDS = new Set(
 /** A string, a comment or a word; a preprocessor line stays plain. */
 const TOKEN = /("(?:[^"\n]|"")*"?)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{N}_]*)/gu;
 
-/** A line may end only after a dot, an opening bracket, a comma or an equals sign. */
+/** A line may end only after a dot, an opening bracket, a comma or an equals sign, never inside a string. */
 const LINE_END = /[.(,=][ \t]*(?=[^\s)]|$)/gu;
 
 function codeHtml(text: string): string {
@@ -23,7 +23,7 @@ function codeHtml(text: string): string {
 }
 
 function span(kind: "k" | "s" | "c", text: string): string {
-  return `<span class="${kind}">${codeHtml(text)}</span>`;
+  return `<span class="${kind}">${kind === "s" ? escapeHtml(text) : codeHtml(text)}</span>`;
 }
 
 function tokenHtml(match: RegExpExecArray): string {

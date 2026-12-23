@@ -140,7 +140,7 @@
               aria-label="Черновик теста, пример"
             ><code><span class="ln d0"><span class="c">// Адрес есть: молчать</span>
 </span><span class="ln d0">Проверить(<wbr><span class="s">&quot;Заполнен&quot;</span>,<wbr>
-</span><span class="ln d1">  <span class="s">&quot;ул. <wbr>Учебная, <wbr>1&quot;</span>,<wbr>
+</span><span class="ln d1">  <span class="s">&quot;ул. Учебная, 1&quot;</span>,<wbr>
 </span><span class="ln d1">  <span class="c">// проведение: да, <wbr>предупреждать: нет</span>
 </span><span class="ln d1">  <span class="k">Истина</span>, <wbr><span class="k">Ложь</span>);</span></code></pre>
           </div>
@@ -159,18 +159,21 @@
             >Тес­ти­ров­щик
           </p>
           <p class="bubble">Нарочно сломал: И на Или</p>
-          <pre
-            class="terminal"
-          ><code><span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
+          <div class="terminal-window">
+            <p>OneScript: запуск кода 1С без 1С, как Node.js</p>
+            <pre
+              class="terminal"
+            ><code><span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
 <span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
 <span class="output">…</span>
-<span class="fail">Не совпало проверок: 3</span>
+<span class="fail">Не совпало <span class="together">проверок: 3</span></span>
 <span class="command">git restore common-module.bsl</span>
 <span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
 <span class="ok">ok    Заполнен, провести [адрес «ул. Учебная, 1»]</span>
 <span class="output">…</span>
-<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; пропусков: 0.</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span>
 <span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
+          </div>
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
@@ -185,19 +188,17 @@
           <li class="todo">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="7.5" /></svg
-            ><span
-              >Пре­ду­преж­де­ние видно в форме<span class="hidden-text">: не сделано</span></span
-            >
+            ><span>YAxUnit: правило в модуле<span class="hidden-text">: не сделано</span></span>
           </li>
           <li class="todo">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="7.5" /></svg
-            ><span>Заказ проводится<span class="hidden-text">: не сделано</span></span>
+            ><span>Vanessa: провести без адреса<span class="hidden-text">: не сделано</span></span>
           </li>
           <li class="todo">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="7.5" /></svg
-            ><span>Черновик сох­ра­няется<span class="hidden-text">: не сделано</span></span>
+            ><span>Vanessa: записать черновик<span class="hidden-text">: не сделано</span></span>
           </li>
         </ul>
       </section>

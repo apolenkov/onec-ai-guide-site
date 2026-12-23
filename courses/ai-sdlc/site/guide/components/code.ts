@@ -23,7 +23,8 @@ function lineHtml(line: string, { added = [], removed = [], marked = [] }: BslCo
   const shown = highlightBsl(text);
   if (added.includes(text)) return `${indent}<ins>${shown}</ins>`;
   if (removed.includes(text)) return `${indent}<del>${shown}</del>`;
-  if (marked.includes(text)) return `${indent}<mark>${shown}</mark>`;
+  if (marked.includes(text))
+    return `${indent}<mark>${shown}<span class="hidden-text">: строка с ошибкой</span></mark>`;
   return indent + shown;
 }
 
@@ -70,10 +71,13 @@ export function bslCode(fragment: BslCode): string {
 /** A line of the terminal: a command to type, plain output, a passed or a failed check. */
 export type TerminalLine = readonly [kind: "command" | "output" | "ok" | "fail", text: string];
 
-/** A command too long for its box may go on after a slash; the copied text has no marks. */
+/** A command too long for its box may go on after a slash; the copied text has no marks. A count at the end of an
+ * answer stays with its name. */
 function lineText(kind: TerminalLine[0], text: string): string {
   const safe = escapeHtml(text);
-  return kind === "command" ? safe.replaceAll("/", "/<wbr>") : safe;
+  return kind === "command"
+    ? safe.replaceAll("/", "/<wbr>")
+    : safe.replace(/[^ ]+: \d+\.?$/u, '<span class="together">$&</span>');
 }
 
 function linesHtml(lines: readonly TerminalLine[]): string {
@@ -82,8 +86,12 @@ function linesHtml(lines: readonly TerminalLine[]): string {
     .join("\n");
 }
 
-export function terminal(lines: readonly TerminalLine[]): string {
-  return `<pre class="terminal"><code>${linesHtml(lines)}</code></pre>`;
+/** `title` says which program runs in the terminal. */
+export function terminal(lines: readonly TerminalLine[], title?: string): string {
+  const screen = `<pre class="terminal"><code>${linesHtml(lines)}</code></pre>`;
+  return title === undefined
+    ? screen
+    : `<div class="terminal-window"><p>${escapeHtml(title)}</p>${screen}</div>`;
 }
 
 /** Commands to copy and, next to them, what the terminal answers. The script adds the copy button. */
@@ -94,10 +102,10 @@ export function commandRun(lines: readonly TerminalLine[]): string {
   return pair(typed, terminal(answer));
 }
 
-/** A text to paste that is not 1C code: a path, data or a task for the AI. */
-export function pasted(title: string, text: string): string {
+/** A text to paste that is not 1C code: a path or data; `ai` is for a task to the AI. */
+export function pasted(title: string, text: string, { ai = false } = {}): string {
   return copied(
-    `<div class="code"><p>${escapeHtml(title)}</p><pre><code>${lineText("command", text)}</code></pre></div>`,
+    `<div class="code ${ai ? "code-ai" : "code-plain"}"><p>${escapeHtml(title)}</p><pre><code>${lineText("command", text)}</code></pre></div>`,
   );
 }
 

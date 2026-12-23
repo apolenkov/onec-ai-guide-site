@@ -14,10 +14,12 @@ export const design: StagePage = {
       [
         {
           name: "Общие модули",
-          children: [{ name: "Заказы покупателей", found: true }],
+          typescript: "utils.ts",
+          children: [{ name: "ЗаказыПокупателейКлиентСервер", found: true }],
         },
         {
           name: "Документы",
+          typescript: "сущности с формой",
           children: [
             {
               name: "Заказ покупателя",
@@ -37,7 +39,7 @@ export const design: StagePage = {
     result: {
       title: "План правки",
       items: [
-        "Одна новая функция",
+        "Новая функция в модуле, вызов в форме",
         "Права и записи учета не трогаем",
         "Заказы с сайта: отдельной задачей",
       ],

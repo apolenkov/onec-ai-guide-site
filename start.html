@@ -31,14 +31,42 @@
     <main id="main">
       <div class="hero">
         <h1>Уста­новка на Mac: первая задача в 1С с ИИ</h1>
-        <p class="need">
-          Нужны: процессор Apple, VS Code, Git. Шаг 3: Claude Code; из России: 1С:Напар­ник,
-          <a href="#step-6">шаг 6</a>
-        </p>
+        <p class="need">Нужны: процессор Apple, VS Code, Git</p>
         <p class="number">
           <b>≈1&nbsp;час</b><span>шаги 1-3,<br />оценка</span>
         </p>
       </div>
+      <ul class="routes">
+        <li>
+          <b><a href="sources.html#claude">Claude доступен</a></b>
+          <ol>
+            <li>
+              <a href="#step-1"><span class="hidden-text">шаг </span>1</a>
+            </li>
+            <li>
+              <a href="#step-2"><span class="hidden-text">шаг </span>2</a>
+            </li>
+            <li class="route-ai">
+              <a href="#step-3"><span class="hidden-text">шаг </span>3</a>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <b>Из России</b>
+          <ol>
+            <li>
+              <a href="#step-1"><span class="hidden-text">шаг </span>1</a>
+            </li>
+            <li>
+              <a href="#step-2"><span class="hidden-text">шаг </span>2</a>
+            </li>
+            <li class="route-ai route-unchecked">
+              <a href="#step-6"><span class="hidden-text">шаг </span>6</a>
+            </li>
+          </ol>
+          <span class="route-note">шаг 6 не проверен</span>
+        </li>
+      </ul>
       <div class="process" id="way">
         <div class="rows" aria-hidden="true">
           <span>Что получится</span><span>Время</span><span>Цена</span><span>Проверили мы</span>
@@ -57,7 +85,7 @@
             <dl>
               <div class="cell-onec">
                 <dt class="row-name">Получится</dt>
-                <dd>Код 1С на Mac</dd>
+                <dd>Код 1С работает</dd>
               </div>
               <div>
                 <dt class="row-name">Время</dt>
@@ -89,7 +117,7 @@
             <dl>
               <div class="cell-onec">
                 <dt class="row-name">Получится</dt>
-                <dd>Своя программа на 1С</dd>
+                <dd>Своя программа</dd>
               </div>
               <div>
                 <dt class="row-name">Время</dt>
@@ -130,7 +158,7 @@
               </div>
               <div>
                 <dt class="row-name">Цена</dt>
-                <dd><a href="sources.html#claude">Claude</a>, от 20 $ в месяц</dd>
+                <dd><a href="sources.html#claude">Claude</a>, 20&nbsp;$ в месяц</dd>
               </div>
               <div class="cell-checked">
                 <dt class="row-name">Проверили мы</dt>
@@ -159,11 +187,11 @@
               </div>
               <div>
                 <dt class="row-name">Время</dt>
-                <dd>около часа, оценка</dd>
+                <dd>час, оценка</dd>
               </div>
               <div>
                 <dt class="row-name">Цена</dt>
-                <dd>Бесплатно, нужна анкета</dd>
+                <dd>Бесплатно, анкета</dd>
               </div>
               <div>
                 <dt class="row-name">Проверка</dt>
@@ -187,7 +215,7 @@
               </div>
               <div>
                 <dt class="row-name">Время</dt>
-                <dd>около часа, оценка</dd>
+                <dd>час, оценка</dd>
               </div>
               <div>
                 <dt class="row-name">Цена</dt>
@@ -204,16 +232,15 @@
               <a href="#step-6"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 4v14h6M5 10h6" />
-                    <rect x="12" y="7" width="8" height="6" />
-                    <rect x="12" y="15" width="8" height="6" /></svg></span
-                ><span class="stage-name">6. EDT</span></a
+                    <rect x="4" y="8" width="16" height="11" rx="3" />
+                    <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+                ><span class="stage-name">6. Напарник</span></a
               >
             </h2>
             <dl>
-              <div class="cell-onec">
+              <div class="cell-made-by-ai">
                 <dt class="row-name">Получится</dt>
-                <dd>Среда 1С и Напарник</dd>
+                <dd>ИИ дописал правило</dd>
               </div>
               <div>
                 <dt class="row-name">Время</dt>
@@ -232,16 +259,6 @@
         </ol>
       </div>
       <p class="footnote">Проверено на macOS 27, 23.12.2026</p>
-      <p class="onec-warning">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 4 2.8 20h18.4z" />
-          <path d="M12 10v5M12 17.4v.1" /></svg
-        ><span
-          >1С заявлена до macOS 26. Запасной путь:
-          <a href="https://vdsina.ru/landing/windows">аренда Windows</a>, серверы от
-          2&nbsp;400&nbsp;₽ за месяц, тариф от 2 vCPU, 4&nbsp;ГБ.</span
-        >
-      </p>
       <section class="part" id="step-1">
         <h2>
           <span class="dot"
@@ -280,7 +297,7 @@
               </div>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li><code>FAILED</code>: скачайте заново.</li>
                   </ul>
@@ -317,7 +334,7 @@
               </div>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li><code>killed</code>: повторите строку с <code>codesign</code>.</li>
                   </ul>
@@ -356,13 +373,13 @@
 <span class="ok">ok    Любой, записать черновик [адрес «ул. Учебная, 1»]</span>
 <span class="ok">ok    Любой, записать черновик [адрес «»]</span>
 <span class="ok">ok    Любой, записать черновик [адрес «   »]</span>
-<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; пропусков: 0.</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span>
 <span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
                 </div>
               </div>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li>
                       <code>Please tell me who you are</code>: выполните команды из ответа Git.
@@ -382,7 +399,7 @@
               <div class="pair">
                 <div>
                   <div data-copy>
-                    <div class="code">
+                    <div class="code code-plain">
                       <p>VS Code: Cmd+O, Shift+Cmd+G, вставьте путь, дважды Enter</p>
                       <pre><code>~/<wbr>onec-start/<wbr>order-address/<wbr>common-module.bsl</code></pre>
                     </div>
@@ -440,16 +457,13 @@
 <span class="ok">ok    Любой, записать черновик [адрес «ул. Учебная, 1»]</span>
 <span class="fail">FAIL  Любой, записать черновик [адрес «»]: ожидалось False, получено True</span>
 <span class="fail">FAIL  Любой, записать черновик [адрес «   »]: ожидалось False, получено True</span>
-<span class="fail">Не совпало проверок: 3</span></code></pre>
+<span class="fail">Не совпало <span class="together">проверок: 3</span></span></code></pre>
                 </div>
               </div>
-              <p class="footnote">
-                На русском Mac вместо <code>False</code> и <code>True</code> будет
-                <code>Нет</code> и <code>Да</code>.
-              </p>
+              <p class="footnote">На русском Mac: <code>Нет</code>, <code>Да</code>.</p>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li>Все <code>ok</code>: файл не сохранен, нажмите Cmd+S.</li>
                   </ul>
@@ -480,14 +494,21 @@
                 ></span>
                 <div>
                   <pre class="terminal"><code><span class="output">…</span>
-<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; пропусков: 0.</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span>
 <span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span></code></pre>
                 </div>
               </div>
             </div>
           </li>
         </ol>
-        <p class="return"><a class="back" href="#way">К шагам</a></p>
+        <p class="return">
+          <a class="back" href="#way"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20V5" />
+              <path d="m6 11 6-6 6 6" /></svg
+            >К шагам</a
+          >
+        </p>
       </section>
       <section class="part" id="step-2">
         <h2>
@@ -527,8 +548,8 @@
 </span><span class="ln d0"><span class="k">КонецФункции</span>
 </span><span class="ln d0">
 </span><span class="ln d0">Заказы = <wbr><span class="k">Новый</span> Массив;
-</span><span class="ln d0">Заказы.<wbr>Добавить(<wbr><span class="k">Новый</span> Структура(<wbr><span class="s">&quot;Номер, <wbr>Адрес, <wbr>Вес&quot;</span>, <wbr>1, <wbr><span class="s">&quot;ул. <wbr>Учебная, <wbr>1&quot;</span>, <wbr>12));
-</span><span class="ln d0">Заказы.<wbr>Добавить(<wbr><span class="k">Новый</span> Структура(<wbr><span class="s">&quot;Номер, <wbr>Адрес, <wbr>Вес&quot;</span>, <wbr>2, <wbr><span class="s">&quot;&quot;</span>, <wbr>3));
+</span><span class="ln d0">Заказы.<wbr>Добавить(<wbr><span class="k">Новый</span> Структура(<wbr><span class="s">&quot;Номер, Адрес, Вес&quot;</span>, <wbr>1, <wbr><span class="s">&quot;ул. Учебная, 1&quot;</span>, <wbr>12));
+</span><span class="ln d0">Заказы.<wbr>Добавить(<wbr><span class="k">Новый</span> Структура(<wbr><span class="s">&quot;Номер, Адрес, Вес&quot;</span>, <wbr>2, <wbr><span class="s">&quot;&quot;</span>, <wbr>3));
 </span><span class="ln d0">
 </span><span class="ln d0"><span class="k">Для</span> <span class="k">Каждого</span> Заказ <span class="k">Из</span> Заказы <span class="k">Цикл</span>
 </span><span class="ln d1">	Сумма = <wbr>СтоимостьДоставки(<wbr>Заказ.<wbr>Адрес, <wbr>Заказ.<wbr>Вес);
@@ -597,19 +618,25 @@
               </div>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li>
                       <code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите выше.
                     </li>
-                    <li>Нет цвета: расширение <code>Language 1C (BSL)</code>.</li>
                   </ul>
                 </details>
               </div>
             </div>
           </li>
         </ol>
-        <p class="return"><a class="back" href="#way">К шагам</a></p>
+        <p class="return">
+          <a class="back" href="#way"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20V5" />
+              <path d="m6 11 6-6 6 6" /></svg
+            >К шагам</a
+          >
+        </p>
       </section>
       <section class="part" id="step-3">
         <h2>
@@ -619,10 +646,7 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
           >3. Поручите задачу Claude Code
         </h2>
-        <p>
-          Новое правило: при самовывозе адрес не нужен.
-          <a href="sources.html#claude">Кому доступен Claude</a>.
-        </p>
+        <p>Новое правило: при самовывозе адрес не нужен.</p>
         <ol class="steps">
           <li>
             <span class="dot"
@@ -635,8 +659,8 @@
               <div class="pair">
                 <div>
                   <div data-copy>
-                    <div class="code">
-                      <p>VS Code: откройте файл</p>
+                    <div class="code code-plain">
+                      <p>VS Code</p>
                       <pre><code>~/<wbr>onec-start/<wbr>order-address/<wbr>cases.json</code></pre>
                     </div>
                   </div>
@@ -648,7 +672,7 @@
                 ></span>
                 <div>
                   <div data-copy>
-                    <div class="code">
+                    <div class="code code-plain">
                       <p>cases.json</p>
                       <pre><code>{
   &quot;address&quot;: &quot;Пустой&quot;,
@@ -687,12 +711,12 @@
                   <pre class="terminal"><code><span class="output">…</span>
 <span class="fail">FAIL  Пустой, провести, самовывоз [адрес «»]: ожидалось False, получено True</span>
 <span class="fail">FAIL  Пустой, провести, самовывоз [адрес «   »]: ожидалось False, получено True</span>
-<span class="fail">Не совпало проверок: 2</span></code></pre>
+<span class="fail">Не совпало <span class="together">проверок: 2</span></span></code></pre>
                 </div>
               </div>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li>
                       <code>Недопустимое состояние потока чтения JSON</code> или
@@ -732,7 +756,7 @@
               <p class="footnote">Рисунок: порядок не проверен.</p>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li>
                       <code>command not found: claude</code>:
@@ -753,7 +777,7 @@
               <div class="pair">
                 <div>
                   <div data-copy>
-                    <div class="code">
+                    <div class="code code-ai">
                       <p>Claude Code</p>
                       <pre><code>Ты в папке с учебным примером на языке 1С. Сейчас при проведении заказа без адреса форма предупреждает менеджера. Новое правило: при самовывозе адрес не нужен, предупреждения нет. Я уже добавил в cases.json случай с полем delivery, этот файл не меняй. В common-module.bsl добавь функции НужноПредупреждение третий обязательный параметр Самовывоз (Булево) и опиши его в комментарии. В test.os передавай его из случая: Истина, если delivery равно «Самовывоз», и Ложь, если поля delivery нет. В form-module.bsl передавай Объект.Самовывоз. Больше ничего не меняй. Потом выполни ../<wbr>onescript/<wbr>bin/<wbr>oscript test.os и покажи вывод. Если что-то неясно, сначала спроси.</code></pre>
                     </div>
@@ -808,14 +832,14 @@
                   <pre class="terminal"><code><span class="output">…</span>
 <span class="ok">ok    Пустой, провести, самовывоз [адрес «»]</span>
 <span class="ok">ok    Пустой, провести, самовывоз [адрес «   »]</span>
-<span class="ok">Проверено строк: 4; наборов входных данных функции: 8; пропусков: 0.</span>
+<span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
 <span class="output">Форма, запись и проведение на платформе 1С не выполнялись.</span>
 <span class="output">…</span></code></pre>
                 </div>
               </div>
               <div class="footnote">
                 <details>
-                  <summary>Не вышло?</summary>
+                  <summary>Ошибка?</summary>
                   <ul>
                     <li>
                       ИИ изменил лишнее:
@@ -874,46 +898,171 @@
             </div>
           </li>
         </ol>
-        <p class="return"><a class="back" href="#way">К шагам</a></p>
+        <p class="return">
+          <a class="back" href="#way"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20V5" />
+              <path d="m6 11 6-6 6 6" /></svg
+            >К шагам</a
+          >
+        </p>
       </section>
       <section class="part">
         <h2>Дальше не про­ве­рено</h2>
+        <p class="onec-warning">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4 2.8 20h18.4z" />
+            <path d="M12 10v5M12 17.4v.1" /></svg
+          ><span
+            >1С заявлена до macOS 26. Запасной путь:
+            <a href="https://vdsina.ru/landing/windows">аренда Windows</a> от 2&nbsp;vCPU и
+            4&nbsp;ГБ, цена на сайте.</span
+          >
+        </p>
         <ul class="papers">
           <li>
             <details>
               <summary>4. Пос­тавьте нас­тоя­щую 1С</summary>
-              <p id="step-4">
-                <a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>:
-                ссылка из письма живет сутки. Анкету и лицензию заполняйте сами.
-              </p>
+              <div id="step-4">
+                <p>
+                  <a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>:
+                  ссылка из письма живет сутки.
+                </p>
+              </div>
             </details>
           </li>
           <li>
             <details>
               <summary>5. Пов­то­рите правило в форме</summary>
-              <p id="step-5">
-                Документ <code>Заказ<wbr />Покупателя</code> с рек­ви­зи­тами
-                <code>Адрес<wbr />Доставки</code> и <code>Самовывоз</code>, общий модуль
-                <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>, код из шагов 1 и 3.
-              </p>
+              <div id="step-5">
+                <ol class="steps">
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 4v14h6M5 10h6" />
+                        <rect x="12" y="7" width="8" height="6" />
+                        <rect x="12" y="15" width="8" height="6" /></svg
+                    ></span>
+                    <h3>Создайте в Кон­фи­гу­ра­торе</h3>
+                    <div>
+                      <p>
+                        Документ <code>Заказ<wbr />Покупателя</code> с рек­ви­зи­тами
+                        <code>Адрес<wbr />Доставки</code> и <code>Самовывоз</code>, общий модуль
+                        <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+                    ></span>
+                    <h3>Вставьте код шагов 1 и 3 в модуль и форму</h3>
+                    <div></div>
+                  </li>
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 5h18v14H3z" />
+                        <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
+                    ></span>
+                    <h3>Fn+F7 обновит базу, Fn+F5 запустит</h3>
+                    <div></div>
+                  </li>
+                </ol>
+              </div>
             </details>
           </li>
           <li>
             <details>
               <summary>6. Напарник в EDT</summary>
-              <p id="step-6">
-                <a href="https://edt.1c.ru/docs/new/download.php">EDT</a> 2025.1+ для Intel,
-                Напарник внутри. Ключ из 1С:ИТС вставьте в меню Окно, Параметры, 1С:Напар­ник.
-                <a href="https://code.1c.ai/support/">Руко­водство</a>.
-              </p>
+              <div id="step-6">
+                <ol class="steps">
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+                    ></span>
+                    <h3>Пос­тавьте Rosetta 2, затем EDT</h3>
+                    <div>
+                      <p>
+                        <a href="https://edt.1c.ru/docs/new/download.php">EDT</a> собрана для Intel,
+                        о про­цес­со­рах Apple 1С не пишет. Скачивание по учетной записи.
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="8" width="16" height="11" rx="3" />
+                        <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                    ></span>
+                    <h3>Включите Напар­ника</h3>
+                    <div>
+                      <p>
+                        EDT 2025.1+: Окно, Параметры, 1С:Напар­ник, ключ из 1С:ИТС.
+                        <a href="https://code.1c.ai/support/">Руко­водство</a>
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+                    ></span>
+                    <h3>Создайте общий модуль, вставьте код шага 1</h3>
+                    <div></div>
+                  </li>
+                  <li>
+                    <span class="dot"
+                      ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg
+                    ></span>
+                    <h3>Отдайте задание, сверьте ответ</h3>
+                    <div>
+                      <div class="pair">
+                        <div>
+                          <div data-copy>
+                            <div class="code code-ai">
+                              <p>1С:Напар­ник</p>
+                              <pre><code>В функцию НужноПредупреждение добавь третий обязательный параметр Самовывоз (Булево). При самовывозе адрес не нужен, предупреждения нет. Больше ничего не меняй.</code></pre>
+                            </div>
+                          </div>
+                        </div>
+                        <span class="arrow" aria-hidden="true"
+                          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 12h15" />
+                            <path d="m13 6 6 6-6 6" /></svg
+                        ></span>
+                        <div>
+                          <div class="code">
+                            <p>Должно получиться</p>
+                            <pre
+                              class="bsl"
+                              tabindex="0"
+                              role="group"
+                              aria-label="Должно получиться"
+                            ><code><span class="ln d0"><del><span class="k">Функция</span> НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Экспорт</span></del>
+</span><span class="ln d0"><ins><span class="k">Функция</span> НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение, <wbr>Самовывоз) <span class="k">Экспорт</span></ins>
+</span><span class="ln d0">
+</span><span class="ln d1">	<span class="k">Возврат</span> Проведение
+</span><span class="ln d2">		<ins><span class="k">И</span> <span class="k">Не</span> Самовывоз</ins>
+</span><span class="ln d2">		<span class="k">И</span> ПустаяСтрока(<wbr>АдресДоставки);</span></code></pre>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                </ol>
+              </div>
             </details>
           </li>
           <li>
             <details>
               <summary>Как удалить</summary>
-              <p id="remove">
-                Удалите папку <code>~/onec-start</code> и расширение VS Code, если ставили.
-              </p>
+              <div id="remove">
+                <p>Удалите папку <code>~/onec-start</code>.</p>
+              </div>
             </details>
           </li>
         </ul>

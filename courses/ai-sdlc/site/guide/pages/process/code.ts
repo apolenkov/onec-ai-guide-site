@@ -54,8 +54,8 @@ export const code: StagePage = {
     result: {
       title: "Что проверено",
       items: [
-        { text: "Правило: тест OneScript", done: true },
-        { text: "Форма: только BSL\u00A0LS", done: true },
+        { text: "Модуль и форма: BSL\u00A0LS", done: true },
+        { text: "Тесты: после ревью", done: false },
         { text: "Запуск в 1С: еще нет", done: false },
       ],
     },

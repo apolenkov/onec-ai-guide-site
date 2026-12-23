@@ -37,26 +37,29 @@ export const tests: StagePage = {
       who: "Тестировщик",
       picture:
         bubble("Нарочно сломал: И на Или") +
-        terminal([
-          TEST,
-          lineOf(runs.broken, "FAIL"),
-          CUT,
-          lineOf(runs.broken, "Не совпало"),
-          lineOf(runs.restored, "git restore"),
-          TEST,
-          lineOf(runs.example, "ok"),
-          CUT,
-          lineOf(runs.restored, "Проверено"),
-          lineOf(runs.restored, "Форма"),
-        ]) +
+        terminal(
+          [
+            TEST,
+            lineOf(runs.broken, "FAIL"),
+            CUT,
+            lineOf(runs.broken, "Не совпало"),
+            lineOf(runs.restored, "git restore"),
+            TEST,
+            lineOf(runs.example, "ok"),
+            CUT,
+            lineOf(runs.restored, "Проверено"),
+            lineOf(runs.restored, "Форма"),
+          ],
+          "OneScript: запуск кода 1С без 1С, как Node.js",
+        ) +
         decided("Тесту можно верить"),
     },
     result: {
       title: "Осталось проверить в тестовой базе",
       items: [
-        { text: "Предупреждение видно в форме", done: false },
-        { text: "Заказ проводится", done: false },
-        { text: "Черновик сохраняется", done: false },
+        { text: "YAxUnit: правило в модуле", done: false },
+        { text: "Vanessa: провести без адреса", done: false },
+        { text: "Vanessa: записать черновик", done: false },
       ],
     },
   },

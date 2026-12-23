@@ -12,6 +12,7 @@ const paths = {
   ai: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5"/>',
   right: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
   left: '<path d="M20 12H5"/><path d="m11 6-6 6 6 6"/>',
+  up: '<path d="M12 20V5"/><path d="m6 11 6-6 6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cross: '<path d="m6 6 12 12M18 6 6 18"/>',
   todo: '<circle cx="12" cy="12" r="7.5"/>',

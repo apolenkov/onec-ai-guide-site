@@ -5,7 +5,17 @@ import { test } from "node:test";
 
 import { stageAt } from "../stages.ts";
 import { bslCode, commandRun, terminal } from "./code.ts";
-import { checkList, objectTree, options, papers, source, steps, toolTable } from "./lists.ts";
+import {
+  checkList,
+  objectTree,
+  options,
+  papers,
+  routes,
+  source,
+  steps,
+  terms,
+  toolTable,
+} from "./lists.ts";
 import { onecWindow } from "./onec-window.ts";
 import { type Scene, sceneHtml } from "./scene.ts";
 import { bubble } from "./speech.ts";
@@ -101,7 +111,19 @@ test("lists keep their order and name the outcome in words", () => {
   ]);
   assert.equal(variants.split('class="chosen"').length, 2);
   const tree = objectTree([{ name: "Документы", children: [{ name: "Заказ", found: true }] }]);
-  assert.match(tree, /<li>Документы<ul><li><mark>Заказ<\/mark>/u);
+  assert.match(
+    tree,
+    /<li>Документы<ul><li><mark>Заказ<span class="hidden-text">: нашел ИИ<\/span><\/mark>/u,
+  );
+  assert.match(
+    objectTree([{ name: "ОбщиеМодули", typescript: "utils.ts" }]),
+    /Общие<wbr>Модули <small>= utils\.ts</u,
+  );
+  assert.match(terms([["Записать", "черновик", "draft"]]), /<dd>черновик <small>= draft</u);
+  assert.match(
+    routes([{ who: "Все", stops: [{ step: 1 }, { step: 6, ai: true, unchecked: true }] }]),
+    /<li><a href="#step-1">[\s\S]*<li class="route-ai route-unchecked"><a href="#step-6">/u,
+  );
   assert.match(papers(["Заявка"], "ai"), /class="papers papers-ai"/u);
   assert.match(steps([{ icon: "check", title: "Готово", content: "<p>1</p>" }]), /<h2>Готово/u);
   assert.match(

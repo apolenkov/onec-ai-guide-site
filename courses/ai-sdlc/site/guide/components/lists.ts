@@ -1,6 +1,6 @@
 // Pictures made of lists: variants to choose from, the tree of a configuration, checks, requests, steps and sources.
 
-import { escapeHtml } from "../../html-text.ts";
+import { escapeHtml, nameHtml } from "../../html-text.ts";
 import { icon, type IconName } from "./icons.ts";
 import { decided } from "./speech.ts";
 
@@ -21,16 +21,32 @@ export function options(variants: readonly Option[]): string {
   return `<ul class="options">${shown.join("")}</ul>`;
 }
 
-/** An object of the configuration; `found` marks the place the AI or the developer points at. */
+/** Words of 1C: what each means and its twin for a TypeScript developer. */
+export function terms(
+  list: readonly (readonly [word: string, meaning: string, typescript: string])[],
+): string {
+  const shown = list.map(
+    ([word, meaning, typescript]) =>
+      `<div><dt>${escapeHtml(word)}</dt><dd>${escapeHtml(meaning)} <small>= ${escapeHtml(typescript)}</small></dd></div>`,
+  );
+  return `<dl class="terms">${shown.join("")}</dl>`;
+}
+
+/** An object of the configuration; `found` marks the place the AI points at. */
 export interface TreeNode {
   name: string;
+  /** The same thing in the words of a TypeScript developer. */
+  typescript?: string;
   found?: boolean;
   children?: readonly TreeNode[];
 }
 
-function nodeHtml({ name, found = false, children = [] }: TreeNode): string {
-  const title = found ? `<mark>${escapeHtml(name)}</mark>` : escapeHtml(name);
-  return `<li>${title}${children.length === 0 ? "" : nodesHtml(children)}</li>`;
+function nodeHtml({ name, typescript, found = false, children = [] }: TreeNode): string {
+  const title = found
+    ? `<mark>${nameHtml(name)}<span class="hidden-text">: нашел ИИ</span></mark>`
+    : nameHtml(name);
+  const twin = typescript === undefined ? "" : ` <small>= ${escapeHtml(typescript)}</small>`;
+  return `<li>${title}${twin}${children.length === 0 ? "" : nodesHtml(children)}</li>`;
 }
 
 function nodesHtml(nodes: readonly TreeNode[]): string {
@@ -74,6 +90,27 @@ export function steps(list: readonly Step[], { inPart = false } = {}): string {
       `<li><span class="dot">${icon(step.icon)}</span><${tag}>${escapeHtml(step.title)}</${tag}><div>${step.content}</div></li>`,
   );
   return `<ol class="steps">${shown.join("")}</ol>`;
+}
+
+export interface Route {
+  /** Who goes this way, HTML. */
+  who: string;
+  /** Numbers of the steps; `ai` is where the AI works, `unchecked` is a step nobody has run. */
+  stops: readonly { step: number; ai?: true; unchecked?: true }[];
+  note?: string;
+}
+
+/** Ways through the steps of one page, one line for each reader. */
+export function routes(list: readonly Route[]): string {
+  const shown = list.map(({ who, stops, note }) => {
+    const line = stops.map(({ step, ai, unchecked }) => {
+      const kind = [ai && "route-ai", unchecked && "route-unchecked"].filter(Boolean).join(" ");
+      return `<li${kind === "" ? "" : ` class="${kind}"`}><a href="#step-${String(step)}"><span class="hidden-text">шаг </span>${String(step)}</a></li>`;
+    });
+    const end = note === undefined ? "" : `<span class="route-note">${escapeHtml(note)}</span>`;
+    return `<li><b>${who}</b><ol>${line.join("")}</ol>${end}</li>`;
+  });
+  return `<ul class="routes">${shown.join("")}</ul>`;
 }
 
 export interface Source {

@@ -15,6 +15,7 @@ import {
   BREAK,
   CLAUDE_START,
   DEMO,
+  EDT_PROMPT,
   FORM_CHANGE,
   PICKUP_CASE,
   PROMPT,
@@ -61,8 +62,9 @@ test("the page shows every block of the run in its order and adds only the start
   assert.equal(start.main.split('<div class="commands" data-copy>').length - 1, shown.length);
 });
 
-test("the page gives the file, the case and the prompt in full", () => {
-  for (const text of [DEMO, PICKUP_CASE, PROMPT]) assert.ok(blocks.includes(text), text);
+test("the page gives the file, the case and the prompts in full", () => {
+  for (const text of [DEMO, PICKUP_CASE, PROMPT, EDT_PROMPT])
+    assert.ok(blocks.includes(text), text);
 });
 
 test("the example is the one the blocks were run with", async () => {
@@ -152,5 +154,5 @@ test("a step that was not run says so on the way and stands closed under its own
   assert.equal(way.split("<dd>Не проверено</dd>").length, 4);
   // An id inside a closed block opens it when the way links to it.
   for (const id of ["step-4", "step-5", "step-6", "remove"])
-    assert.match(later, new RegExp(`<details><summary>[^<]+</summary><p id="${id}">`, "u"));
+    assert.match(later, new RegExp(`<details><summary>[^<]+</summary><div id="${id}">`, "u"));
 });

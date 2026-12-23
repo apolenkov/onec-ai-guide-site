@@ -165,6 +165,11 @@ export const PROMPT =
   "Потом выполни ../onescript/bin/oscript test.os и покажи вывод. " +
   "Если что-то неясно, сначала спроси.";
 
+/** The same task for 1C:Naparnik in EDT, step 6: only the module. Not run. */
+export const EDT_PROMPT =
+  "В функцию НужноПредупреждение добавь третий обязательный параметр Самовывоз (Булево). " +
+  "При самовывозе адрес не нужен, предупреждения нет. Больше ничего не меняй.";
+
 interface Change {
   code: string;
   added: readonly string[];

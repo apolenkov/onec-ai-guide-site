@@ -15,6 +15,8 @@ function fakeNode() {
 
 type FakeNode = ReturnType<typeof fakeNode>;
 
+const fakeAppend = () => mock.fn<(node: FakeNode) => void>();
+
 const named = ([textContent = ""]: string[]): { textContent: string } => ({ textContent });
 
 interface Copy {
@@ -27,14 +29,17 @@ function run(
   writeText: (text: string) => Promise<void>,
   texts: readonly Record<string, string[]>[],
 ): Copy[] {
-  const blocks = texts.map((found) => ({
+  const titles = texts.map(({ p }) =>
+    p === undefined ? null : { ...named(p), append: fakeAppend() },
+  );
+  const blocks = texts.map((found, index) => ({
     closest: () => ({
       querySelector: () => (found.h3 === undefined ? null : named(found.h3)),
     }),
-    querySelector: () => (found.p === undefined ? null : named(found.p)),
+    querySelector: () => titles[index],
     querySelectorAll: (selector: string) =>
       (found[selector] ?? []).map((textContent) => ({ textContent })),
-    append: mock.fn<(button: FakeNode, status: FakeNode) => void>(),
+    append: fakeAppend(),
   }));
   runBrowser("page-controls.browser.ts", {
     document: {
@@ -43,8 +48,10 @@ function run(
     },
     navigator: { clipboard: { writeText } },
   });
-  return blocks.map(({ append }) => {
-    const [button, status] = append.mock.calls[0]?.arguments ?? [];
+  return blocks.map(({ append }, index) => {
+    // The button stands in the title of a block that has one, the answer always at the end of the block.
+    const added = [...(titles[index]?.append.mock.calls ?? []), ...append.mock.calls];
+    const [button, status] = added.map((call) => call.arguments[0]);
     assert.ok(button && status);
     return { button, status };
   });

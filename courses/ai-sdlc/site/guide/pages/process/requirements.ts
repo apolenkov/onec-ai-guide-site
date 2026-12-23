@@ -1,6 +1,6 @@
 // The stage "requirements": the sample for the other stages. Only this file holds its text and pictures.
 
-import { options, papers } from "../../components/lists.ts";
+import { options, papers, terms } from "../../components/lists.ts";
 import { type OnecWindow, onecWindow } from "../../components/onec-window.ts";
 import { bubble } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
@@ -23,20 +23,25 @@ export const requirements: StagePage = {
     ai: papers(["Проверить адрес в заказе", "Показать предупреждение"], "ai"),
     decision: {
       who: "Заказчик выбирает",
-      picture: options([
-        {
-          title: "Ждать ответа",
-          picture: onecWindow({
-            ...order,
-            question: { text: "Адрес пустой. Провести?", answers: ["Да", "Нет"] },
-          }),
-        },
-        {
-          title: "Сразу провести",
-          picture: onecWindow({ ...order, done: "Проведен", warning: "Адрес не заполнен" }),
-          chosen: "Так решил заказчик",
-        },
-      ]),
+      picture:
+        options([
+          {
+            title: "Ждать ответа",
+            picture: onecWindow({
+              ...order,
+              question: { text: "Адрес пустой. Провести?", answers: ["Да", "Нет"] },
+            }),
+          },
+          {
+            title: "Сразу провести",
+            picture: onecWindow({ ...order, done: "Проведен", warning: "Адрес не заполнен" }),
+            chosen: "Так решил заказчик",
+          },
+        ]) +
+        terms([
+          ["Записать", "сохранить черновик", "draft"],
+          ["Провести", "подтвердить: заказ попадает в учет", "commit"],
+        ]),
     },
     result: {
       title: "Технический проект",

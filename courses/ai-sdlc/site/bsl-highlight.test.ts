@@ -17,6 +17,7 @@ test("keywords, strings and comments get their classes, the rest is escaped text
 
 test("a long line may end only after a dot, a bracket, a comma or an equals sign", () => {
   assert.equal(highlightBsl("А = Б.В(Г, Д());").replaceAll("<wbr>", "|"), "А = |Б.|В(|Г, |Д());");
+  assert.equal(highlightBsl('"ул. Б, 1"'), '<span class="s">&quot;ул. Б, 1&quot;</span>');
 });
 
 const HEX = 16;

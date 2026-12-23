@@ -21,10 +21,10 @@
     button.setAttribute("type", "button");
     button.textContent = "Скопировать";
     // A screen reader lists the buttons together, so each one names its step and its block.
-    const name = [
-      block.closest("li")?.querySelector("h3")?.textContent,
-      block.querySelector("p")?.textContent,
-    ].filter(Boolean);
+    const title = block.querySelector("p");
+    const name = [block.closest("li")?.querySelector("h3")?.textContent, title?.textContent].filter(
+      Boolean,
+    );
     if (name.length > 0) button.setAttribute("aria-label", `Скопировать: ${name.join(", ")}`);
     const status = document.createElement("span");
     status.setAttribute("role", "status");
@@ -34,7 +34,8 @@
         status.replaceChildren(message);
       });
     });
-    block.append(button, status);
+    (title ?? block).append(button);
+    block.append(status);
   }
   document.querySelectorAll("[data-copy]").forEach(addCopyButton);
 })();

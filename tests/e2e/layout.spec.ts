@@ -39,6 +39,34 @@ for (const { width, height, large } of VIEWPORTS) {
   });
 }
 
+for (const { width, height, large } of VIEWPORTS) {
+  test(`the sign of a changed line is inside its box at ${String(width)} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const file of ["process/review.html", "start.html"]) {
+      await page.goto(file);
+      if (large) await page.addStyleTag({ content: LARGE_TEXT });
+      const signs = await page
+        .locator(".code ins:visible, .code del:visible")
+        .evaluateAll((lines) =>
+          lines.map((line) => {
+            const { content, left, textIndent } = getComputedStyle(line, "::before");
+            const start =
+              line.getBoundingClientRect().left + parseFloat(left) + parseFloat(textIndent);
+            return {
+              content,
+              room: start - (line.closest("pre")?.getBoundingClientRect().left ?? 0),
+            };
+          }),
+        );
+      expect(signs.length).toBeGreaterThan(0);
+      for (const { content, room } of signs) {
+        expect(content).toMatch(/[+−]/u);
+        expect(room).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+}
+
 test("the first screen of the home page on a computer shows all seven stages", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("index.html");

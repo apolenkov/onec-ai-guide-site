@@ -23,6 +23,7 @@ body {
 
 h1,
 h2,
+h3,
 p,
 ul,
 ol,
@@ -171,9 +172,13 @@ main {
 }
 
 /* Home: the head with two numbers */
-.hero {
+.hero,
+.numbers {
   display: grid;
   gap: 14px;
+}
+
+.hero {
   margin-bottom: 22px;
 }
 
@@ -224,7 +229,7 @@ main {
 .stages > li,
 .steps > li {
   position: relative;
-  padding: 0 0 22px 56px;
+  padding: 0 0 28px 56px;
 }
 
 .stages > li:not(:last-child)::before,
@@ -236,6 +241,14 @@ main {
   left: 20px;
   width: 4px;
   background: var(--action);
+}
+
+/* The way to a step nobody has run is broken */
+.stages > .unchecked:not(:last-child)::before,
+.stages > li:has(+ .unchecked)::before {
+  width: 0;
+  border-left: 4px dashed var(--muted);
+  background: none;
 }
 
 .stages h2,
@@ -340,7 +353,6 @@ main {
   align-items: center;
   padding: 6px 0;
   font-weight: 700;
-  text-decoration: none;
 }
 
 .rail ol {
@@ -402,8 +414,8 @@ main {
   clip-path: inset(50%);
 }
 
-.process ~ .onec-warning {
-  margin-top: 12px;
+.part > .onec-warning {
+  margin-bottom: 12px;
   border: 1px solid var(--window-line);
   border-radius: 10px;
 }
@@ -418,6 +430,71 @@ main {
 .need {
   color: var(--muted);
   font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* Which steps a reader goes through: one line for each reader */
+.routes {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.routes > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+
+.routes ol {
+  display: flex;
+}
+
+.routes li li {
+  display: flex;
+  align-items: center;
+}
+
+.routes li li + li::before {
+  content: "";
+  width: 22px;
+  height: 4px;
+  background: var(--action);
+}
+
+.routes li .route-unchecked::before {
+  height: 0;
+  border-top: 4px dashed var(--muted);
+  background: none;
+}
+
+.routes ol a {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid var(--action);
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.routes .route-ai a {
+  border-color: var(--ai);
+  background: var(--ai-soft);
+  color: var(--ai-ink);
+}
+
+.routes .route-unchecked a {
+  border-style: dashed;
+}
+
+.route-note {
+  color: var(--muted);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -463,7 +540,7 @@ main {
 .who {
   display: flex;
   gap: 7px;
-  align-items: center;
+  align-items: flex-start;
   font-weight: 700;
 }
 
@@ -539,6 +616,12 @@ main {
   text-align: center;
 }
 
+/* A line with a sign starts where the lines above and below it start */
+.result :is(.done, .todo) {
+  justify-content: flex-start;
+  text-align: left;
+}
+
 /* A check that was not made looks like a step that was not run: white with a broken edge */
 .result .todo {
   border: 2px dashed var(--muted);
@@ -580,9 +663,18 @@ main {
     flex: 1 1 14em;
   }
 
+  .numbers {
+    display: flex;
+    gap: 36px;
+  }
+
   .need {
     flex-basis: 100%;
     order: 1;
+  }
+
+  .routes b {
+    min-width: 9em;
   }
 
   .part > h2 {
@@ -724,9 +816,10 @@ main {
 
   .stages > .unchecked:not(:last-child)::before,
   .stages > li:has(+ .unchecked)::before {
+    width: auto;
     height: 0;
-    border-top: 4px dashed var(--line);
-    background: none;
+    border-top: 4px dashed var(--muted);
+    border-left: 0;
   }
 
   /* The tool stands in its own row, under what it does */
@@ -766,6 +859,7 @@ main {
   .scene {
     grid-template-columns: minmax(0, 0.85fr) 34px minmax(0, 0.85fr) 34px minmax(0, 1.75fr);
     gap: 14px;
+    align-items: start;
   }
 
   .scene[data-wide="before"] {
@@ -776,13 +870,12 @@ main {
     grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr);
   }
 
-  /* Next to tall code the story starts at the top */
   .scene[data-wide="ai"] {
     grid-template-columns: minmax(0, 0.7fr) 34px minmax(0, 2.1fr) 34px minmax(0, 0.7fr);
-    align-items: start;
   }
 
-  .scene[data-wide="ai"] > .arrow {
+  /* The names of all three stand on one line, the arrows at the first picture under them */
+  .scene > .arrow {
     margin-top: 3rem;
   }
 
@@ -795,6 +888,11 @@ main {
 
   .arrow {
     transform: none;
+  }
+
+  .result :is(.done, .todo) {
+    justify-content: center;
+    text-align: center;
   }
 
   /* Steps inside a scene go from left to right, as the stages do */

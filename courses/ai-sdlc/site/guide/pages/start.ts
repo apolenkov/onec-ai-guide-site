@@ -1,16 +1,17 @@
 // The page of the installation on a Mac. Only this file holds its text; commands and output come from start-page-run.ts.
 
-import { escapeHtml } from "../../html-text.ts";
+import { escapeHtml, nameHtml } from "../../html-text.ts";
 import { bslCode, commandRun, copied, pasted } from "../components/code.ts";
 import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
-import { type Step, steps } from "../components/lists.ts";
+import { routes, type Step, steps } from "../components/lists.ts";
 import { pair } from "../components/pair.ts";
 import { button } from "../components/speech.ts";
 import {
   BREAK,
   CLAUDE_START,
   DEMO,
+  EDT_PROMPT,
   FORM_CHANGE,
   PICKUP_CASE,
   PROMPT,
@@ -43,7 +44,7 @@ const way: readonly Stop[] = [
     id: "step-1",
     title: "1. Код 1С",
     icon: "terminal",
-    gives: "Код 1С на Mac",
+    gives: "Код 1С работает",
     time: "15 минут",
     price: FREE,
     checked: "Кроме VS Code",
@@ -52,7 +53,7 @@ const way: readonly Stop[] = [
     id: "step-2",
     title: "2. Язык",
     icon: "code",
-    gives: "Своя программа на 1С",
+    gives: "Своя программа",
     time: "15 минут",
     price: FREE,
     checked: "Кроме VS Code",
@@ -63,7 +64,7 @@ const way: readonly Stop[] = [
     icon: "ai",
     gives: "ИИ дописал правило",
     time: "20-30 минут",
-    price: '<a href="sources.html#claude">Claude</a>, от 20 $ в месяц',
+    price: '<a href="sources.html#claude">Claude</a>, 20&nbsp;$ в месяц',
     checked: "Кроме чата",
     ai: true,
   },
@@ -72,24 +73,25 @@ const way: readonly Stop[] = [
     title: "4. Настоящая 1С",
     icon: "box",
     gives: "1С с базой",
-    time: "около часа, оценка",
-    price: "Бесплатно, нужна анкета",
+    time: "час, оценка",
+    price: "Бесплатно, анкета",
   },
   {
     id: "step-5",
     title: "5. Форма",
     icon: "checks",
     gives: "Правило в форме заказа",
-    time: "около часа, оценка",
+    time: "час, оценка",
     price: FREE,
   },
   {
     id: "step-6",
-    title: "6. EDT",
-    icon: "tree",
-    gives: "Среда 1С и Напарник",
+    title: "6. Напарник",
+    icon: "ai",
+    gives: "ИИ дописал правило",
     time: "не оценивали",
     price: '<a href="sources.html#naparnik">1С:ИТС</a>; цену EDT не проверяли',
+    ai: true,
   },
 ];
 
@@ -116,7 +118,7 @@ ${state}
 
 /** What to do when a step fails; closed until a reader needs it. Texts are HTML. */
 const help = (...answers: readonly string[]): string =>
-  `<div class="footnote"><details><summary>Не вышло?</summary><ul>${answers.map((answer) => `<li>${answer}</li>`).join("")}</ul></details></div>`;
+  `<div class="footnote"><details><summary>Ошибка?</summary><ul>${answers.map((answer) => `<li>${answer}</li>`).join("")}</ul></details></div>`;
 
 /** One line under a picture. */
 const note = (text: string): string => `<p class="footnote">${text}</p>`;
@@ -160,9 +162,7 @@ const firstStep: readonly Step[] = [
     title: "Сохраните файл, запустите тест",
     content:
       commandRun(runs.broken) +
-      note(
-        "На русском Mac вместо <code>False</code> и <code>True</code> будет <code>Нет</code> и <code>Да</code>.",
-      ) +
+      note("На русском Mac: <code>Нет</code>, <code>Да</code>.") +
       help(NOT_SAVED),
   },
   { icon: "check", title: "Верните файл", content: commandRun(runs.restored) },
@@ -203,10 +203,7 @@ const secondStep: readonly Step[] = [
     title: "Запустите",
     content:
       commandRun(runs.demo) +
-      help(
-        "<code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите выше.",
-        "Нет цвета: расширение <code>Language 1C (BSL)</code>.",
-      ),
+      help("<code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите выше."),
   },
 ];
 
@@ -214,10 +211,7 @@ const thirdStep: readonly Step[] = [
   {
     icon: "person",
     title: "Добавьте случай последним, после запятой",
-    content: pair(
-      pasted("VS Code: откройте файл", `${FOLDER}/cases.json`),
-      pasted("cases.json", PICKUP_CASE),
-    ),
+    content: pair(pasted("VS Code", `${FOLDER}/cases.json`), pasted("cases.json", PICKUP_CASE)),
   },
   {
     icon: "cross",
@@ -242,7 +236,7 @@ const thirdStep: readonly Step[] = [
     icon: "talk",
     title: "Отдайте задание, разрешите правки",
     content: pair(
-      pasted("Claude Code", PROMPT),
+      pasted("Claude Code", PROMPT, { ai: true }),
       bslCode({ title: "common-module.bsl", ...RULE_CHANGE }),
     ),
   },
@@ -271,12 +265,53 @@ interface Part {
 }
 
 function partHtml({ id, title, icon: name, idea, list }: Part): string {
-  return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list, { inPart: true })}<p class="return"><a class="back" href="#way">К шагам</a></p></section>`;
+  return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list, { inPart: true })}<p class="return"><a class="back" href="#way">${icon("up")}К шагам</a></p></section>`;
 }
 
 /** Steps nobody has run yet: one line each, closed. */
-const later = (id: string, title: string, text: string): string =>
-  `<li><details><summary>${title}</summary><p id="${id}">${text}</p></details></li>`;
+const later = (id: string, title: string, html: string): string =>
+  `<li><details><summary>${title}</summary><div id="${id}">${html}</div></details></li>`;
+
+const text = (html: string): string => `<p>${html}</p>`;
+const name = (word: string): string => `<code>${nameHtml(word)}</code>`;
+
+const formSteps: readonly Step[] = [
+  {
+    icon: "tree",
+    title: "Создайте в Конфигураторе",
+    content: text(
+      `Документ ${name("ЗаказПокупателя")} с реквизитами ${name("АдресДоставки")} и ${name("Самовывоз")}, общий модуль ${name("ЗаказыПокупателейКлиентСервер")}`,
+    ),
+  },
+  { icon: "code", title: "Вставьте код шагов 1 и 3 в модуль и форму", content: "" },
+  { icon: "terminal", title: "Fn+F7 обновит базу, Fn+F5 запустит", content: "" },
+];
+
+const edtSteps: readonly Step[] = [
+  {
+    icon: "download",
+    title: "Поставьте Rosetta\u00A02, затем EDT",
+    content: text(
+      '<a href="https://edt.1c.ru/docs/new/download.php">EDT</a> собрана для Intel, о процессорах Apple 1С не пишет. Скачивание по учетной записи.',
+    ),
+  },
+  {
+    icon: "ai",
+    title: "Включите Напарника",
+    content: text(
+      'EDT 2025.1+: Окно, Параметры, 1С:Напарник, ключ из 1С:ИТС. <a href="https://code.1c.ai/support/">Руководство</a>',
+    ),
+  },
+  { icon: "code", title: "Создайте общий модуль, вставьте код шага 1", content: "" },
+  {
+    icon: "talk",
+    title: "Отдайте задание, сверьте ответ",
+    content: pair(
+      pasted("1С:Напарник", EDT_PROMPT, { ai: true }),
+      bslCode({ title: "Должно получиться", ...RULE_CHANGE }),
+    ),
+  },
+];
 
 const parts: readonly Part[] = [
   {
@@ -297,14 +332,27 @@ const parts: readonly Part[] = [
     id: "step-3",
     title: "3. Поручите задачу Claude Code",
     icon: "ai",
-    idea: 'Новое правило: при самовывозе адрес не нужен. <a href="sources.html#claude">Кому доступен Claude</a>.',
+    idea: "Новое правило: при самовывозе адрес не нужен.",
     list: thirdStep,
   },
 ];
 
+const ways = routes([
+  {
+    who: '<a href="sources.html#claude">Claude доступен</a>',
+    stops: [{ step: 1 }, { step: 2 }, { step: 3, ai: true }],
+  },
+  {
+    who: "Из России",
+    stops: [{ step: 1 }, { step: 2 }, { step: 6, ai: true, unchecked: true }],
+    note: "шаг 6 не проверен",
+  },
+]);
+
 const main = `<div class="hero"><h1>${HEADING}</h1>
-<p class="need">Нужны: процессор Apple, VS Code, Git. Шаг 3: Claude Code; из России: 1С:Напарник, <a href="#step-6">шаг 6</a></p>
+<p class="need">Нужны: процессор Apple, VS Code, Git</p>
 <p class="number"><b>≈1&nbsp;час</b><span>шаги 1-3,<br>оценка</span></p></div>
+${ways}
 <div class="process" id="way">
 <div class="rows" aria-hidden="true">${ROWS.map((row) => `<span>${row}</span>`).join("")}</div>
 <ol class="stages">
@@ -312,14 +360,14 @@ ${way.map(stopHtml).join("\n")}
 </ol>
 </div>
 <p class="footnote">Проверено на macOS 27, 23.12.2026</p>
-<p class="onec-warning">${icon("warning")}<span>1С заявлена до macOS 26. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a>, серверы от 2&nbsp;400&nbsp;₽ за месяц, тариф от 2 vCPU, 4&nbsp;ГБ.</span></p>
 ${parts.map(partHtml).join("\n")}
 <section class="part"><h2>Дальше не проверено</h2>
+<p class="onec-warning">${icon("warning")}<span>1С заявлена до macOS 26. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a> от 2&nbsp;vCPU и 4&nbsp;ГБ, цена на сайте.</span></p>
 <ul class="papers">
-${later("step-4", "4. Поставьте настоящую 1С", '<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>: ссылка из письма живет сутки. Анкету и лицензию заполняйте сами.')}
-${later("step-5", "5. Повторите правило в форме", "Документ <code>Заказ<wbr>Покупателя</code> с реквизитами <code>Адрес<wbr>Доставки</code> и <code>Самовывоз</code>, общий модуль <code>Заказы<wbr>Покупателей<wbr>Клиент<wbr>Сервер</code>, код из шагов 1 и 3.")}
-${later("step-6", "6. Напарник в EDT", `<a href="https://edt.1c.ru/docs/new/download.php">EDT</a> 2025.1+ для Intel, Напарник внутри. Ключ из 1С:ИТС вставьте в меню Окно, Параметры, 1С:Напарник. <a href="https://code.1c.ai/support/">Руководство</a>.`)}
-${later("remove", "Как удалить", "Удалите папку <code>~/onec-start</code> и расширение VS Code, если ставили.")}
+${later("step-4", "4. Поставьте настоящую 1С", text('<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>: ссылка из письма живет сутки.'))}
+${later("step-5", "5. Повторите правило в форме", steps(formSteps, { inPart: true }))}
+${later("step-6", "6. Напарник в EDT", steps(edtSteps, { inPart: true }))}
+${later("remove", "Как удалить", text("Удалите папку <code>~/onec-start</code>."))}
 </ul></section>
 ${button("index.html", "К процессу")}
 <script src="page-controls.js" defer></script>`;
