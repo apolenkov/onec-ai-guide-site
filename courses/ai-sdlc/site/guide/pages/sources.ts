@@ -163,23 +163,71 @@ const teamAndInfra: readonly Source[] = [
         "Состав, 25.11.2026",
         "https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/",
       ],
+      ["Языки OpenIDE", "https://docs.openide.ru/languages/"],
+      ["OpenIDE по SSH", "https://docs.openide.ru/tools/remote-targets/"],
+    ],
+  },
+  {
+    id: "adp-needs",
+    title: "Минимум и цена ADP",
+    text: "Минимум без ваших данных. Зачем GPU и на сколько людей, не сказано; CPU считаем ядрами. Продавцы просят от 360\u00A0000\u00A0₽ за человека в год, прайса Астры не нашли.",
+    links: [
+      [
+        "Описание системы",
+        "https://astra.ru/upload/iblock/7e1/0qmetpwsas0374nqaikn1pvs4c7cqcp2/Obshchee-opisanie-sistemy.pdf",
+      ],
+      ["Лицензии, 04.12.2026", "https://astra.ru/local/ajax/download/docs/12/22400/"],
+      ["Migsoft", "https://migsoft.ru/astra-linux/astra-dev-platform"],
+      ["Softmagazin", "https://www.softmagazin.ru/pao-gruppa-astra/"],
     ],
   },
   {
     id: "gitflic",
     title: "GitFlic",
-    text: "Раннер ставится и на машину с Windows.",
-    links: [["Типы агентов", "https://docs.gitflic.ru/latest/setup/runner/agent_types/"]],
+    text: "Раннер ставится и на машину с Windows. Своя установка есть бесплатная, людей без ограничения.",
+    links: [
+      ["Типы агентов", "https://docs.gitflic.ru/latest/setup/runner/agent_types/"],
+      ["Требования сервера", "https://docs.gitflic.ru/latest/setup/gitflic_app/min_req/"],
+      ["Требования раннера", "https://docs.gitflic.ru/latest/setup/runner/min_req/"],
+      ["Тарифы", "https://gitflic.ru/price"],
+    ],
   },
   {
     id: "termidesk",
     title: "Termidesk",
-    text: "Удаленный рабочий стол, приложение или физический компьютер.",
+    text: "Удаленный рабочий стол, приложение или физический компьютер. Для пробы 4 подключения на 90 дней. Цена продавца 10\u00A0120\u00A0₽ в год дана для старой редакции VDI.",
     links: [
       [
         "Termidesk VDI",
         "https://astra.ru/software-services/application-software-astra-group/termidesk/",
       ],
+      [
+        "Узлы",
+        "https://astra.ru/upload/iblock/001/jcwh5x11pqr8zj7cmzjax2zsih1xzh5g/Termidesk-4-Termidesk-Terminal-_-VDI-v1.3.pdf",
+      ],
+      ["Редакции", "https://docs.termidesk.ru/ru-termidesk-doc/v7.0/features/diff-license.html"],
+      ["Цена у продавца", "https://infars.ru/software/product/termidesk/"],
+    ],
+  },
+  {
+    id: "onec-needs",
+    title: "Требования и цены 1С",
+    text: "EDT для самых больших конфигураций: от 16\u00A0ГБ. Цены 2026 года, электронная поставка.",
+    links: [
+      ["EDT", "https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html"],
+      [
+        "Платформа",
+        "https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/apparatnye-trebovaniya/",
+      ],
+      ["Письмо №33865", "https://1c.ru/news/info.jsp?id=33865"],
+    ],
+  },
+  {
+    id: "infra-count",
+    title: "Как считали ресурсы",
+    text: "Стол: Windows 4, EDT 10, Конфигуратор 8, тест 4\u00A0ГБ и запас. Сборка: 20 человек, по две в день, по полчаса. Два виртуальных ядра на одно физическое, диски вдвое, один сервер запасной. 1С: 25 мест и сервер.",
+    links: [
+      ["Требования EDT", "https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html"],
     ],
   },
   {
