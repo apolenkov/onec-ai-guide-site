@@ -232,7 +232,7 @@ function pageOfSystem(system: System): GuidePage {
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = ran ? '<p class="footnote">Проверено: macOS 27, 23.12.2026</p>' : "";
   const main = `<div class="hero"><h1>${heading}</h1>${osSwitch(os)}
-<p class="lead">Нужно: ${NEEDS[os]}</p></div>
+<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около 3&nbsp;часов</p></div>
 <p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
 ${mapHtml(system)}
 <p class="onec-warning">${icon("warning")}<span>${WARNING[os]}</span></p>

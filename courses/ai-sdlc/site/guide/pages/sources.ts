@@ -272,7 +272,7 @@ export const sources: GuidePage = {
     '<p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
     toolTable(COLUMNS, tools),
     '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
-    ...list.map(source),
+    `<div class="source-list">${list.map(source).join("")}</div>`,
     sourceGroup("team-and-infra", "Инфраструктура и команда", teamAndInfra),
   ].join("\n"),
 };

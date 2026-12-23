@@ -213,7 +213,9 @@ test("the standard has no AI in its picture and its words", () => {
   // The switch and the button only lead to the other page.
   const own = inside(pageOf("index.html"), "main")
     .replace(/<nav[\s\S]*?<\/nav>/u, "")
-    .replace(/<p class="next">[\s\S]*?<\/p>/u, "");
+    .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
+    // The one line for a manager says what the other page gives and leads there.
+    .replace(/<p class="verdict">[\s\S]*?<\/p>/u, "");
   assert.doesNotMatch(own, /cell-mated|class="mate"|ИИ|Напарник|GigaChat/u);
 });
 
@@ -260,16 +262,16 @@ test("a link inside the guide opens a page and a place that exist", () => {
 
 test("a page keeps to its number of words", () => {
   const limits = new Map([
-    ["index.html", 135],
+    ["index.html", 154],
     ["ai.html", 190],
-    ["team.html", 226],
-    ["infra.html", 181],
+    ["team.html", 258],
+    ["infra.html", 185],
     ["adp.html", 560],
     ["sources.html", 680],
   ]);
   const STAGE_LIMIT = 110;
   // What a reader of the installation sees at once: no commands and no closed blocks.
-  const START_LIMIT = 170;
+  const START_LIMIT = 185;
   const count = (html: string): number => wordsOf(blocksOf(html).join(" ")).length;
   for (const [output, html] of pages) {
     const words = isStart(output) ? count(seen(html)) : count(html);

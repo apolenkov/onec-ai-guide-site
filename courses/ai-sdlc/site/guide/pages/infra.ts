@@ -28,7 +28,7 @@ const net = [
     kind: "onec",
     icon: "code",
     title: DESK,
-    text: "Termidesk или RDP: Windows, EDT, копия базы",
+    text: "Termidesk или RDP: Windows, EDT (это среда разработки 1С), копия базы",
   }),
   wire("a-git", "код"),
   node({

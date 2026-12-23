@@ -125,7 +125,7 @@ export function sourceGroup(id: string, title: string, list: readonly Source[]):
     (item) =>
       `<div id="${item.id}"><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.text)}</p>${linksHtml(item.links)}</div>`,
   );
-  return `<section class="source" id="${id}"><h2>${escapeHtml(title)}</h2>${shown.join("")}</section>`;
+  return `<section class="source" id="${id}"><h2>${escapeHtml(title)}</h2><div class="source-list">${shown.join("")}</div></section>`;
 }
 
 /** What a cell of the table says and where it is written. */

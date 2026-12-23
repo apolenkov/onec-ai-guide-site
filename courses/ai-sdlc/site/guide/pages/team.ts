@@ -45,7 +45,7 @@ const rows: readonly Way[] = [
   },
   {
     icon: "tree",
-    now: "EDT и\u00A0Git",
+    now: "Среда разработки 1С EDT и\u00A0Git",
     adds: [
       {
         icon: "ai",
@@ -106,7 +106,7 @@ const readySkills: readonly (readonly [name: string, href: string, lines: readon
       ["ai", "Правила и роли, режим для DeepSeek, GLM, Qwen"],
       [
         "warning",
-        'Полные проверки на платных серверах: <a href="https://vibecoding1c.ru/mcp_server">7000\u00A0₽, компании 8500\u00A0₽</a>',
+        'Полный текст 14 правил и проверки платные: <a href="https://vibecoding1c.ru/mcp_server">7000\u00A0₽, компании 8500\u00A0₽</a>',
       ],
       ["cross", "Файла лицензии нет"],
       ["warning", "Плагин сам ставит правила в проект"],
@@ -127,7 +127,7 @@ ${ways(rows)}
 <p class="onec-warning">${icon("warning")}<span>Облачный ИИ получает код, Напарник — и формы. <a href="https://code.1c.ai/user_agreement/">Соглашение</a> разрешает 1С обучать на них ИИ. Сначала согласие владельца кода</span></p>
 ${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/news/info.jsp?id=35186">доплаты нет до 01.02.2027</a>. Без EDT платный API, бета. <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html">Переход к EDT по частям</a>')}
 <section class="part"><h2>Как начать</h2>${month}</section>
-<section class="part"><h2>Готовые навыки 1С для ИИ-агента</h2><ul class="skills">${skills}</ul>${note("Сами не запускали, 23.12.2026. Начните с копии проекта")}</section>
+<section class="part"><h2>Готовые навыки 1С для ИИ-агента</h2><ul class="skills">${skills}</ul>${note("Проба ai_rules_1c, 23.12.2026: одна задача без серверов и 1С. ИИ прочитал код и поставил с правилами 95 и\u00A096 из 100, без них 91 и\u00A092. cc-1c-skills не запускали. Начните с копии проекта")}</section>
 ${button("infra.html", "Удаленный стол, ADP")}`;
 
 export const team: GuidePage = {

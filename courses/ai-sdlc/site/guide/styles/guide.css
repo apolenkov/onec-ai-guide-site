@@ -54,7 +54,7 @@ code {
 
 /* The longest name of a stage fits a phone of 320 px with large text */
 h1 {
-  font-size: min(1.625rem, 10.5vw);
+  font-size: min(var(--size-26), 10.5vw);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.028em;
@@ -86,7 +86,7 @@ h1 {
   top: 0;
   left: 0;
   z-index: 2;
-  padding: 12px 16px;
+  padding: var(--space-12) var(--space-16);
   background: var(--action);
   color: var(--action-ink);
   transform: translateY(-110%);
@@ -99,16 +99,16 @@ h1 {
 .top {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 30px;
+  gap: var(--space-4) var(--space-32);
   align-items: center;
-  padding: 10px 16px 0;
+  padding: var(--space-10) var(--space-16) 0;
   border-bottom: 1px solid var(--line);
   background: var(--header);
   color: var(--header-ink);
 }
 
 .logo {
-  font-size: 1.0625rem;
+  font-size: var(--size-16);
   font-weight: 800;
   text-decoration: none;
 }
@@ -116,7 +116,7 @@ h1 {
 /* The mark of the page a reader is on stays under its name */
 .top ul {
   display: flex;
-  gap: 14px;
+  gap: var(--space-14);
 }
 
 /* The two pictures of the process lead the menu */
@@ -133,7 +133,7 @@ h1 {
   .top ul {
     display: grid;
     grid-template-columns: repeat(3, auto);
-    gap: 0 14px;
+    gap: 0 var(--space-14);
     justify-content: start;
   }
 }
@@ -142,8 +142,8 @@ h1 {
   display: flex;
   align-items: flex-end;
   height: 100%;
-  padding: 8px 0;
-  font-size: min(0.9375rem, 4.4vw);
+  padding: var(--space-8) 0;
+  font-size: min(var(--size-15), 4.4vw);
   line-height: 1.2;
   text-wrap: balance;
   font-weight: 600;
@@ -166,23 +166,23 @@ h1 {
 main {
   max-width: 1380px;
   margin: auto;
-  padding: 20px 16px 40px;
+  padding: var(--space-20) var(--space-16) var(--space-40);
 }
 
 .next {
-  margin-top: 24px;
+  margin-top: var(--space-24);
 }
 
 .button {
   display: flex;
-  gap: 10px;
+  gap: var(--space-10);
   align-items: center;
   justify-content: center;
-  padding: 13px 20px;
+  padding: var(--space-14) var(--space-20);
   border-radius: 10px;
   background: var(--action);
   color: var(--action-ink);
-  font-size: 1.0625rem;
+  font-size: var(--size-16);
   font-weight: 700;
   text-decoration: none;
 }
@@ -190,29 +190,29 @@ main {
 /* A former address: the button to the new page and the places with pages of their own */
 .moved {
   display: flex;
-  margin-top: 20px;
+  margin-top: var(--space-20);
 }
 
 .moved-places {
-  margin-top: 14px;
+  margin-top: var(--space-14);
 }
 
 .moved-places a {
   display: inline-block;
-  padding: 6px 0;
+  padding: var(--space-6) 0;
 }
 
 /* The head of a page */
 .hero {
   display: grid;
-  gap: 14px;
-  margin-bottom: 22px;
+  gap: var(--space-14);
+  margin-bottom: var(--space-24);
 }
 
 .footnote {
-  margin-top: 18px;
+  margin-top: var(--space-16);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--size-15);
 }
 
 /* A step on a vertical line: the stages of the process and the steps of the installation */
@@ -226,13 +226,17 @@ main {
   border-radius: 50%;
   background: var(--action);
   color: var(--action-ink);
-  font-size: 18px;
+}
+
+.dot > .icon {
+  width: 22.5px;
+  height: 22.5px;
 }
 
 .stages > li,
 .steps > li {
   position: relative;
-  padding: 0 0 28px 56px;
+  padding: 0 0 var(--space-24) var(--space-56);
 }
 
 /* The last step of a scene has nothing under it to keep away from */
@@ -264,16 +268,16 @@ main {
   display: flex;
   align-items: center;
   min-height: 44px;
-  margin-bottom: 6px;
-  font-size: min(1.125rem, 8.4vw);
+  margin-bottom: var(--space-6);
+  font-size: min(var(--size-19), 8.4vw);
   font-weight: 800;
 }
 
 .stages h2 a {
   display: flex;
-  gap: 12px;
+  gap: var(--space-12);
   align-items: center;
-  margin-left: -56px;
+  margin-left: calc(-1 * var(--space-56));
   text-decoration: none;
 }
 
@@ -293,28 +297,28 @@ main {
 .stages dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: var(--space-6);
 }
 
 .stages dl > div {
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
   border-radius: 10px;
 }
 
 .stages dt {
-  font-size: 0.8125rem;
+  font-size: var(--size-13);
   font-weight: 600;
 }
 
 .stages dd {
-  font-size: min(0.9375rem, 6.8vw);
+  font-size: min(var(--size-15), 6.8vw);
   font-weight: 700;
   line-height: 1.25;
 }
 
 .stages small {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--size-13);
   font-weight: 500;
 }
 
@@ -330,7 +334,7 @@ main {
 
 .cell-checked dd {
   display: flex;
-  gap: 5px;
+  gap: var(--space-6);
   align-items: center;
 }
 
@@ -346,28 +350,28 @@ main {
 /* The line of seven stages on a page of a stage */
 .back {
   display: inline-flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
-  padding: 6px 0;
+  padding: var(--space-6) 0;
   font-weight: 700;
 }
 
 .rail {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-16);
 }
 
 .rail ol {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 
 .neighbors {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
-  margin-top: 6px;
-  font-size: min(0.9375rem, 5.5vw);
+  gap: 0 var(--space-16);
+  margin-top: var(--space-6);
+  font-size: min(var(--size-15), 5.5vw);
 }
 
 .neighbors [rel="next"] {
@@ -392,7 +396,7 @@ main {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 7px;
+  gap: var(--space-8);
   justify-items: center;
   color: var(--muted);
   font-weight: 600;
@@ -405,7 +409,11 @@ main {
   border: 3px solid var(--line);
   background: var(--surface);
   color: inherit;
-  font-size: 15px;
+}
+
+.rail .dot > .icon {
+  width: 18.75px;
+  height: 18.75px;
 }
 
 .rail [aria-current] {
@@ -428,7 +436,7 @@ main {
 }
 
 main > .onec-warning {
-  margin-top: 18px;
+  margin-top: var(--space-16);
   border: 1px solid var(--window-line);
   border-radius: 10px;
 }
@@ -443,31 +451,37 @@ main > .onec-warning {
 /* What a reader has to know before the picture */
 .lead {
   color: var(--muted);
-  font-size: 1.0625rem;
+  font-size: var(--size-16);
   font-weight: 600;
+}
+
+/* A line holds at most 80 letters; the box keeps its width for the grid of the title */
+.lead,
+.verdict {
+  padding-right: max(0px, 100% - 62ch);
 }
 
 /* A part of a page: its icon, name and idea, then the steps */
 .part {
-  margin-top: 40px;
+  margin-top: var(--space-40);
   scroll-margin-top: 16px;
 }
 
 .part > h2 {
   display: flex;
-  gap: 14px;
+  gap: var(--space-14);
   align-items: center;
-  margin-bottom: 8px;
-  font-size: 1.3125rem;
+  margin-bottom: var(--space-8);
+  font-size: var(--size-22);
   line-height: 1.15;
 }
 
 /* The scene: before, the AI, the person; then the result */
 .scene {
   display: grid;
-  gap: 12px;
+  gap: var(--space-12);
   align-items: center;
-  margin-top: 20px;
+  margin-top: var(--space-20);
 }
 
 .scene > li {
@@ -476,19 +490,23 @@ main > .onec-warning {
 
 /* One gap between the pictures of a part, whatever they are */
 .scene > li > * + * {
-  margin-top: 12px;
+  margin-top: var(--space-12);
 }
 
 .arrow {
   justify-self: center;
-  font-size: 1.5rem;
   line-height: 0;
   transform: rotate(90deg);
 }
 
+.arrow .icon {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
 .who {
   display: flex;
-  gap: 7px;
+  gap: var(--space-8);
   align-items: flex-start;
   font-weight: 700;
 }
@@ -502,11 +520,11 @@ main > .onec-warning {
 }
 
 .bubble {
-  padding: 16px 14px;
+  padding: var(--space-16) var(--space-14);
   border: 2px solid var(--ink);
   border-radius: 12px;
   background: var(--surface);
-  font-size: clamp(1rem, 5.5vw, 1.125rem);
+  font-size: clamp(var(--size-16), 5.5vw, var(--size-19));
   font-weight: 600;
 }
 
@@ -518,49 +536,49 @@ main > .onec-warning {
 
 .decided {
   display: flex;
-  gap: 6px;
+  gap: var(--space-6);
   align-items: center;
   color: var(--person);
   font-weight: 700;
 }
 
 .drawing-note {
-  margin-top: 10px;
+  margin-top: var(--space-10);
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: var(--size-13);
   text-align: right;
 }
 
 .result {
-  margin-top: 22px;
+  margin-top: var(--space-24);
 }
 
 .return {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
-  margin-top: 12px;
+  gap: 0 var(--space-24);
+  margin-top: var(--space-12);
 }
 
 .result h2 {
-  margin-bottom: 8px;
-  font-size: 1rem;
+  margin-bottom: var(--space-8);
+  font-size: var(--size-16);
   font-weight: 700;
   line-height: 1.2;
 }
 
 .result ul {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 .result li {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
   justify-content: center;
   min-height: 58px;
-  padding: 10px 14px;
+  padding: var(--space-10) var(--space-14);
   border-radius: 10px;
   background: var(--onec);
   color: var(--onec-ink);
@@ -590,34 +608,34 @@ main > .onec-warning {
 
 @media (width >= 48rem) {
   .bubble {
-    padding: 16px 18px;
+    padding: var(--space-16) var(--space-16);
   }
 
   .top {
-    padding: 6px max(40px, (100% - 1380px) / 2 + 40px) 0;
+    padding: var(--space-6) max(var(--space-40), (100% - 1380px) / 2 + var(--space-40)) 0;
   }
 
   .top ul {
-    gap: 20px;
+    gap: var(--space-20);
   }
 
   .top li a {
-    padding: 14px 0;
-    font-size: 1rem;
+    padding: var(--space-14) 0;
+    font-size: var(--size-16);
   }
 
   main {
-    padding: 28px 40px 48px;
+    padding: var(--space-24) var(--space-40) var(--space-48);
   }
 
   h1 {
-    font-size: 2.5rem;
+    font-size: var(--size-40);
   }
 
   .hero {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px 36px;
+    gap: var(--space-14) var(--space-36);
     align-items: center;
   }
 
@@ -631,7 +649,7 @@ main > .onec-warning {
   }
 
   .part > h2 {
-    font-size: 1.75rem;
+    font-size: var(--size-28);
   }
 
   .stages dl {
@@ -641,7 +659,11 @@ main > .onec-warning {
   .rail .dot {
     width: 42px;
     height: 42px;
-    font-size: 16px;
+  }
+
+  .rail .dot > .icon {
+    width: 20px;
+    height: 20px;
   }
 
   .rail li:not(:first-child)::before {
@@ -651,7 +673,7 @@ main > .onec-warning {
   .result {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 20px;
+    gap: var(--space-20);
     align-items: center;
   }
 
@@ -690,7 +712,7 @@ main > .onec-warning {
     display: grid;
     grid-template-rows: auto repeat(4, auto);
     grid-template-columns: 92px repeat(7, minmax(0, 1fr));
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .rows {
@@ -699,7 +721,7 @@ main > .onec-warning {
     grid-template-rows: subgrid;
     align-items: center;
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-size: var(--size-15);
     font-weight: 700;
     line-height: 1.2;
   }
@@ -729,20 +751,24 @@ main > .onec-warning {
 
   .stages h2 {
     justify-content: center;
-    margin-bottom: 8px;
-    font-size: min(1.125rem, 1.3vw);
+    margin-bottom: var(--space-8);
+    font-size: min(var(--size-19), 1.3vw);
   }
 
   .stages h2 a {
     flex-direction: column;
-    gap: 9px;
+    gap: var(--space-8);
     margin: 0;
   }
 
   .stages .dot {
     width: 66px;
     height: 66px;
-    font-size: 25px;
+  }
+
+  .stages .dot > .icon {
+    width: 31.25px;
+    height: 31.25px;
   }
 
   .stages dl {
@@ -750,14 +776,14 @@ main > .onec-warning {
     grid-row: 2 / -1;
     grid-template-rows: subgrid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .stages dl > div {
     display: grid;
     place-content: center;
     min-height: 78px;
-    padding: 10px 8px;
+    padding: var(--space-10) var(--space-8);
     text-align: center;
   }
 
@@ -785,7 +811,7 @@ main > .onec-warning {
 
   .scene {
     grid-template-columns: minmax(0, 0.85fr) 34px minmax(0, 0.85fr) 34px minmax(0, 1.75fr);
-    gap: 14px;
+    gap: var(--space-14);
     align-items: start;
   }
 
@@ -825,8 +851,8 @@ main > .onec-warning {
 
   /* Tall code and the result stay on one screen */
   .scene[data-wide="ai"] .code pre {
-    padding-block: 8px;
-    font-size: 0.8125rem;
+    padding-block: var(--space-8);
+    font-size: var(--size-13);
     line-height: 1.4;
   }
 
@@ -847,7 +873,7 @@ main > .onec-warning {
   }
 
   .scene .steps > li {
-    padding: 52px 8px 0 0;
+    padding: var(--space-52) var(--space-8) 0 0;
   }
 
   .scene .steps > li:not(:last-child)::before {
@@ -859,7 +885,7 @@ main > .onec-warning {
   .scene .steps :is(h2, h3) {
     min-height: 0;
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--size-16);
   }
 }
 
@@ -879,5 +905,38 @@ main > .onec-warning {
   .top li a:hover,
   .rail a:hover {
     text-decoration: underline;
+  }
+}
+
+/* On paper every closed step is printed open, long lines wrap, and what only a screen can press is left out */
+@media print {
+  body {
+    print-color-adjust: exact;
+  }
+
+  details::details-content {
+    content-visibility: visible;
+  }
+
+  main pre,
+  main .commands pre,
+  main .code .bsl,
+  main .code-whole .bsl .ln,
+  main .code-whole .bsl .c {
+    background: var(--surface);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .skip,
+  .top nav,
+  .switch,
+  main .os-switch,
+  main .start-first,
+  main .return,
+  main .next,
+  main [data-copy] button,
+  main .part > summary::after {
+    display: none;
   }
 }

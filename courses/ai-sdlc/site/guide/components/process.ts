@@ -75,7 +75,7 @@ function stageHtml(stage: Stage, withAi: boolean): string {
 ${toolsHtml(stage, withAi)}
 <div class="flow-work">${workHtml(stage, withAi)}</div>
 ${resultHtml(stage, withAi)}
-</div>${note}${backHtml(stage)}
+</div>${backHtml(stage)}${note}
 </li>`;
 }
 

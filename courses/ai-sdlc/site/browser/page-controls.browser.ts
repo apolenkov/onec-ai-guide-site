@@ -23,13 +23,17 @@
     }
   }
 
-  /** A closed step opens when the address names a place inside it. */
+  /** A closed step opens when the address names a place inside it, and the name of that step takes the focus: a link
+   * to a place inside a step would otherwise leave the focus nowhere. The browser may have opened the step itself. */
   function openPlace(): void {
     const place = document.getElementById(location.hash.slice(1));
     const block = place?.closest("details");
-    if (!place || !block || block.open) return;
-    block.open = true;
-    place.scrollIntoView();
+    if (!place || !block) return;
+    if (!block.open) {
+      block.open = true;
+      place.scrollIntoView();
+    }
+    block.querySelector("summary")?.focus({ preventScroll: true });
   }
 
   /** A link to the place already in the address changes nothing, so it opens the step by itself. A link to another
@@ -63,10 +67,7 @@
       return;
     }
     if (named !== null || own !== "mac") keep(() => localStorage, SYSTEM, own);
-    if (read(() => sessionStorage, ARROWS) === "on") {
-      keep(() => sessionStorage, ARROWS, "");
-      links[here]?.focus();
-    }
+    const byArrows = read(() => sessionStorage, ARROWS) === "on";
     switcher.addEventListener("keydown", (event) => {
       const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (way === undefined) return;
@@ -77,6 +78,11 @@
     addEventListener("hashchange", openPlace);
     document.addEventListener("click", openAgain);
     openPlace();
+    // After an arrow the focus stays on the switch, not on the step of the address.
+    if (byArrows) {
+      keep(() => sessionStorage, ARROWS, "");
+      links[here]?.focus();
+    }
   }
 
   async function copy(text: string): Promise<string> {
