@@ -1,5 +1,60 @@
 // The copy buttons: they only work with a script, so a script adds them to commands, code and texts to paste.
+// The installation also remembers the chosen system, moves between systems with the arrows and opens the step
+// of the address.
 (() => {
+  const SYSTEM = "os";
+  const ARROWS = "os-arrows";
+  /** A store may be closed to a page, such as in a private window: the page then only forgets. */
+  function read(store, key) {
+    try {
+      return store().getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  function keep(store, key, value) {
+    try {
+      store().setItem(key, value);
+    } catch {
+      // The choice holds for this page only.
+    }
+  }
+  /** A closed step opens when the address names a place inside it. */
+  function openPlace() {
+    const place = document.getElementById(location.hash.slice(1));
+    const block = place?.closest("details");
+    if (!place || !block || block.open) return;
+    block.open = true;
+    place.scrollIntoView();
+  }
+  /** The Mac stands at the address without a system: only there a remembered system leads away. */
+  function setUpSystem(switcher) {
+    const links = [...switcher.querySelectorAll("a")];
+    const here = links.findIndex((link) => link.hasAttribute("aria-current"));
+    const own = links[here]?.getAttribute("data-os") ?? "";
+    const named = new URLSearchParams(location.search).get(SYSTEM);
+    const asked = named ?? (own === "mac" ? read(() => localStorage, SYSTEM) : own);
+    const wanted = links.find((link) => link.getAttribute("data-os") === asked);
+    if (wanted && asked !== own) {
+      keep(() => localStorage, SYSTEM, asked ?? own);
+      location.replace(wanted.href + location.hash);
+      return;
+    }
+    if (named !== null || own !== "mac") keep(() => localStorage, SYSTEM, own);
+    if (read(() => sessionStorage, ARROWS) === "on") {
+      keep(() => sessionStorage, ARROWS, "");
+      links[here]?.focus();
+    }
+    switcher.addEventListener("keydown", (event) => {
+      const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (way === undefined) return;
+      event.preventDefault();
+      keep(() => sessionStorage, ARROWS, "on");
+      links[(here + way + links.length) % links.length]?.click();
+    });
+    addEventListener("hashchange", openPlace);
+    openPlace();
+  }
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -36,4 +91,5 @@
     block.append(status);
   }
   document.querySelectorAll("[data-copy]").forEach(addCopyButton);
+  document.querySelectorAll(".os-switch").forEach(setUpSystem);
 })();

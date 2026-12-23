@@ -103,3 +103,90 @@ test("a clipboard that refuses is told to the reader", async () => {
     assert.match(said(copy), /вручную/u);
   }
 });
+
+const SYSTEMS = ["windows", "mac", "debian"] as const;
+
+interface Visit {
+  /** The system of the page that is opened. */
+  own: (typeof SYSTEMS)[number];
+  search?: string;
+  hash?: string;
+  stored?: string;
+  /** The store is closed, as in a private window. */
+  closed?: boolean;
+}
+
+/** Runs the script on the switch of one page of the installation. */
+function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
+  const kept = new Map(stored === undefined ? [] : [["os", stored]]);
+  const visitKept = new Map<string, string>();
+  const storeOf = (values: Map<string, string>) => ({
+    getItem: (key: string): string | null => {
+      if (closed) throw new Error("closed");
+      return values.get(key) ?? null;
+    },
+    setItem: (key: string, value: string): void => {
+      if (closed) throw new Error("closed");
+      values.set(key, value);
+    },
+  });
+  const links = SYSTEMS.map((os) => ({
+    getAttribute: () => os,
+    href: `https://example.org/${os}`,
+    hasAttribute: () => os === own,
+    focus: mock.fn(),
+    click: mock.fn(),
+  }));
+  const listeners = new Map<string, Handler>();
+  const switcher = {
+    querySelectorAll: () => links,
+    addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
+  };
+  const block = { open: false };
+  const place = { closest: () => block, scrollIntoView: mock.fn() };
+  const replace = mock.fn<(address: string) => void>();
+  runBrowser("page-controls.browser.ts", {
+    document: {
+      querySelectorAll: (selector: string) => (selector === ".os-switch" ? [switcher] : []),
+      getElementById: (id: string) => (id === "step-3" ? place : null),
+    },
+    location: { search, hash, replace },
+    localStorage: storeOf(kept),
+    sessionStorage: storeOf(visitKept),
+    URLSearchParams,
+    addEventListener: () => undefined,
+  });
+  const gone = replace.mock.calls.map((call) => call.arguments[0]);
+  return { gone, kept, visitKept, links, listeners, block };
+}
+
+test("the address or the remembered choice leads to the page of the system", () => {
+  const asked = visit({ own: "mac", search: "?os=windows", hash: "#step-3" });
+  assert.deepEqual(asked.gone, ["https://example.org/windows#step-3"]);
+  assert.equal(asked.kept.get("os"), "windows");
+  assert.deepEqual(visit({ own: "mac", stored: "debian" }).gone, ["https://example.org/debian"]);
+  const chosen = visit({ own: "mac", search: "?os=mac", stored: "debian" });
+  assert.deepEqual([chosen.gone, chosen.kept.get("os")], [[], "mac"]);
+  const other = visit({ own: "windows", stored: "debian" });
+  assert.deepEqual([other.gone, other.kept.get("os")], [[], "windows"]);
+});
+
+test("the arrows of the keyboard move to the system beside", () => {
+  const { links, listeners, visitKept } = visit({ own: "mac" });
+  const preventDefault = mock.fn();
+  listeners.get("keydown")?.({ key: "ArrowRight", preventDefault });
+  listeners.get("keydown")?.({ key: "ArrowLeft", preventDefault });
+  listeners.get("keydown")?.({ key: "a", preventDefault });
+  assert.deepEqual(
+    links.map(({ click }) => click.mock.callCount()),
+    [1, 0, 1],
+  );
+  assert.equal(preventDefault.mock.callCount(), 2);
+  assert.equal(visitKept.get("os-arrows"), "on");
+});
+
+test("the step of the address opens, also when the store is closed", () => {
+  const { block, gone } = visit({ own: "mac", hash: "#step-3", closed: true });
+  assert.equal(block.open, true);
+  assert.deepEqual(gone, []);
+});
