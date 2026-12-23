@@ -24,7 +24,7 @@ const PRACTICE_ROUTES: readonly PracticeRoute[] = [
   },
   {
     link: "Кто за что отвечает",
-    label: "К практике «Структура проекта»",
+    label: "К практике «Путь задачи»",
     step: "workflow",
   },
 ];
@@ -63,7 +63,7 @@ test("a chapter opened from a map stage returns to that stage", async ({ page })
   await expect(page.locator("details.stage#tests")).not.toHaveAttribute("open", "");
 });
 
-test("chapter parts keep the stage the reader came from", async ({ page }) => {
+test("the links of a chapter keep the stage the reader came from", async ({ page }) => {
   await page.goto("docs/tools.html?stage=tests");
   const hrefs = await chapterLinks(page);
   expect(hrefs.length).toBeGreaterThan(0);
@@ -98,7 +98,7 @@ test("the practice page shows one step at a time", async ({ page }) => {
     "step",
   );
 
-  await steps.getByRole("link", { name: /Структура проекта/ }).click();
+  await steps.getByRole("link", { name: /Путь задачи/ }).click();
   await expect(page.locator("section#workflow")).toBeVisible();
   await expect(page.locator("section#choice")).toBeHidden();
 });
@@ -122,6 +122,20 @@ test("the map opens one stage at a time and the address follows it", async ({ pa
   await expect(page.locator(OPEN_STAGE)).toHaveCount(0);
   await expect(page.locator(".reader-locator")).toBeHidden();
   await expect(page.locator("[data-stage-step]")).toHaveText("Все этапы");
+});
+
+test("the buttons open and close all stages and all situations", async ({ page }) => {
+  for (const [address, blocks] of [
+    ["journey.html", "details.stage"],
+    ["practice.html#choice", ".choice-card"],
+  ] as const) {
+    await page.goto(address);
+    const all = page.locator(blocks);
+    await page.getByRole("button", { name: "Раскрыть все" }).click();
+    await expect(page.locator(`${blocks}[open]`)).toHaveCount(await all.count());
+    await page.getByRole("button", { name: "Свернуть все" }).click();
+    await expect(page.locator(`${blocks}[open]`)).toHaveCount(0);
+  }
 });
 
 test("unknown return parameters leave chapter links unchanged", async ({ page }) => {

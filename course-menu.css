@@ -43,18 +43,13 @@
   overflow-wrap: anywhere;
 }
 
-/* The contents: links to sections stand under the link to their part of the chapter. */
+/* The contents: the sections of the page, set off by a line. */
 .page-toc a[href*="#"] {
   padding-left: var(--course-space-4);
   border-left: 2px solid var(--course-line);
   border-radius: 0 var(--course-radius) var(--course-radius) 0;
 }
 
-.page-toc a[href*="#"] + a:not([href*="#"]) {
-  margin-top: var(--course-space-2);
-}
-
-.page-toc a:not([href*="#"]),
 .course-panel p a {
   font-weight: var(--course-weight-medium);
 }

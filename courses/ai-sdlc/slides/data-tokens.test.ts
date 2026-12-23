@@ -38,7 +38,7 @@ const SOURCES: readonly (readonly [string, ...string[]])[] = [
     "22,85 ч против 155,75 ч",
     "31 из 35",
     "с 491 до 66 ч",
-    "49 страниц на сайте",
+    "29 страниц на сайте",
   ],
   [
     "ai-in-1c-development/slides-2.browser.ts",

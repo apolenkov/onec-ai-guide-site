@@ -2,8 +2,8 @@
 // reader to the place and back, with JavaScript and without it.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { SITE_URL } from "../../scripts/lib/site.ts";
-import recorded from "../../scripts/published-addresses.json" with { type: "json" };
+import { PART_SUFFIX, SITE_URL, staysOpen } from "../../scripts/lib/site.ts";
+import { recorded } from "../../scripts/recorded-addresses.ts";
 import { chapterLinks } from "./chapter-links.ts";
 
 interface Origin {
@@ -39,7 +39,7 @@ const STAGES: Readonly<Record<string, string>> = {
 const PRACTICE_STEPS: Readonly<Record<string, string>> = {
   experience: "Пример заказа",
   choice: "Выбор инструмента",
-  workflow: "Структура проекта",
+  workflow: "Путь задачи",
 };
 const LANDING_SECTIONS: Readonly<Record<string, string>> = {
   overview: "sources",
@@ -128,7 +128,6 @@ async function expectContext(page: Page, origin: Origin): Promise<void> {
     "href",
     new RegExp(`index\\.html#${origin.map}$`),
   );
-  // A link to a template may also name the part of the chapter it was opened from.
   const [[key = "", value = ""] = []] = new URLSearchParams(origin.context);
   for (const href of await chapterLinks(page)) {
     expect(new URL(href).searchParams.get(key), href).toBe(value);
@@ -194,7 +193,9 @@ for (const origin of ORIGINS) {
   });
 }
 
-const chapters = Object.keys(recorded.pages).filter((file) => /^(?:docs|templates)\//u.test(file));
+const chapters = Object.keys(recorded.pages)
+  .filter(staysOpen)
+  .filter((file) => /^(?:docs|templates)\//u.test(file));
 for (const file of chapters) {
   // An exercise template returns to its exercise instead of the stage or the practice step.
   const isExercise = Object.keys(EXERCISES).some((name) => file.startsWith(`templates/${name}`));
@@ -233,17 +234,38 @@ for (const { pathname, search, hash } of contextUrls.filter(
 
 for (const url of contextUrls.filter(({ searchParams }) => searchParams.has("part"))) {
   const address = url.pathname + url.search;
-  const template = address.slice(SITE_PATH.length);
-  const exercise = template.replace(/^templates\/|(?:-example)?\.html.*$/gu, "");
+  const template = url.pathname.slice(SITE_PATH.length);
+  const exercise = template.replace(/^templates\/|(?:-example)?\.html$/gu, "");
 
   test(`the published link ${address} returns to the exercise`, async ({ page }) => {
     await page.goto(address);
-    const back = page.locator("[data-exercise-back]").first();
-    const number = String(Number(url.searchParams.get("part")));
-    await expect(back).toHaveText(new RegExp(`^Назад к заданию в главе «.+», часть ${number}$`));
-    await back.click();
-    const part = `${EXERCISES[exercise] ?? ""}-${url.searchParams.get("part") ?? ""}`;
-    await expect(page).toHaveURL(`${SITE_PATH}docs/${part}.html`);
+    await page.locator("[data-exercise-back]").first().click();
+    await expect(page).toHaveURL(new RegExp(`/docs/${EXERCISES[exercise] ?? ""}\\.html#`));
     await expect(page.locator(`a[href="../${template}"]`).first()).toBeVisible();
+  });
+}
+
+// A former address of a chapter part, with a section it held.
+const moved = Object.entries(recorded.pages).filter(([file]) => !staysOpen(file));
+
+for (const [file, ids] of moved) {
+  const id = ids.filter((one) => one !== "main").at(-1) ?? "main";
+  const chapter = file.replace(PART_SUFFIX, "");
+  const hash = `#${encodeURIComponent(id)}`;
+
+  test(`${file} moves to its chapter with the section and the context`, async ({ page }) => {
+    await page.goto(`${SITE_PATH}${file}?from=choice${hash}`);
+    await expect(page).toHaveURL(`${SITE_PATH}${chapter}?from=choice${hash}`);
+    await expectPlace(page, id);
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test(`${file} shows the link to its chapter`, async ({ page }) => {
+      await page.goto(SITE_PATH + file);
+      await page.getByRole("link", { name: "Открыть этот раздел в главе" }).click();
+      await expect(page).toHaveURL(new RegExp(`/${chapter.replaceAll(".", "\\.")}#`));
+    });
   });
 }

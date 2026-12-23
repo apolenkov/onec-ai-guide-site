@@ -2,15 +2,10 @@
   "$comment": "Facts and business rules that each download must share with the HTML it was made from. Update the HTML, the download and this list together.",
   "editions": [
     {
-      "html": [
-        "docs/decision.html",
-        "docs/decision-02.html",
-        "docs/decision-03.html",
-        "docs/decision-04.html"
-      ],
+      "html": ["docs/decision.html"],
       "downloads": ["docs/decision.pdf"],
       "facts": [
-        "Редакция от 22 декабря 2026 года.",
+        "Редакция от 23 декабря 2026 года.",
         "без доплаты до 1 февраля 2027 года",
         "бета с 1 декабря 2026 года",
         "Письмо 1С №35186 от 25.11.2026, уточнено 15.12.2026",
@@ -24,11 +19,7 @@
       ]
     },
     {
-      "html": [
-        "docs/operating-model.html",
-        "docs/operating-model-02.html",
-        "docs/operating-model-03.html"
-      ],
+      "html": ["docs/operating-model.html"],
       "downloads": ["docs/operating-model.pdf"],
       "facts": [
         "4 декабря 2026",

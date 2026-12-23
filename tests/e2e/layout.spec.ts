@@ -1,9 +1,9 @@
 // Browser scenarios for page layout, tables and script errors.
 import { expect, test } from "@playwright/test";
 
-import { listFiles } from "../../scripts/lib/site.ts";
+import { listFiles, staysOpen } from "../../scripts/lib/site.ts";
 
-const pages: string[] = await listFiles([".html"]);
+const pages: string[] = (await listFiles([".html"])).filter(staysOpen);
 
 test.describe("every page", () => {
   test.use({ viewport: { width: 320, height: 640 } });

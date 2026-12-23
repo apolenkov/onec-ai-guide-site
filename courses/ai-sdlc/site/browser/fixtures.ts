@@ -29,6 +29,7 @@ export const ElementStub = roleStub("Element");
 export const HTMLElementStub = roleStub("HTMLElement");
 export const HTMLDetailsElementStub = roleStub("HTMLDetailsElement", "details");
 export const HTMLInputElementStub = roleStub("HTMLInputElement", "input");
+export const HTMLButtonElementStub = roleStub("HTMLButtonElement", "button");
 
 /** Runs the browser script `name` from this folder in a fresh vm context. */
 export function runBrowser(name: string, context: Record<string, unknown>): void {

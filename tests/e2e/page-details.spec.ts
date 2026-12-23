@@ -2,10 +2,10 @@
 // of letters, printing and the page for an unknown address.
 import { expect, type Page, test } from "@playwright/test";
 
-import { listFiles } from "../../scripts/lib/site.ts";
+import { listFiles, staysOpen } from "../../scripts/lib/site.ts";
 
 const NOT_FOUND = "404.html";
-const pages = await listFiles([".html"]);
+const pages = (await listFiles([".html"])).filter(staysOpen);
 const chapters = pages.filter((file) => file.includes("/") && !file.startsWith("training/"));
 
 /** The left edge of the letters of the heading and of every paragraph that starts at the edge of the page. */

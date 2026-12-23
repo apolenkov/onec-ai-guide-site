@@ -128,17 +128,13 @@ async function assertTemplatePage(file: string, pages: Page[]): Promise<void> {
   const page = pages.find(({ output: name }) => name === outputFile);
   assert.ok(page, `нет страницы ${outputFile}`);
   assert.match(page.html, /<main class="reader course-shell main-article" id="main">/u, outputFile);
-  assert.match(page.html, /<table>/u, `${outputFile}: таблица не собрана`);
+  assert.match(page.html, /<table aria-label="[^"]+">/u, `${outputFile}: таблица не названа`);
   assert.doesNotMatch(page.html, /\|\s*-{3,}/u, `${outputFile}: сырой Markdown`);
 }
 
 function chapterHtmlOf(source: string, pages: Page[]): string {
   const [, output] = chapterOf(source);
-  const base = output.replace(/\.html$/u, "");
-  return pages
-    .filter((page) => page.output === output || page.output.startsWith(`${base}-`))
-    .map((page) => page.html)
-    .join("\n");
+  return pages.find((page) => page.output === output)?.html ?? "";
 }
 
 function assertBuiltLinks(stage: StageContent, pages: Page[]): void {

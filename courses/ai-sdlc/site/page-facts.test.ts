@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { elements, parseDocument } from "../../../scripts/lib/html.ts";
 import { REPOSITORY_URL, ROOT, SITE_URL } from "../../../scripts/lib/site.ts";
-import { builtPages, chapterPage, linksIn, partOf, textOf } from "./built-pages.ts";
+import { builtPages, linksIn, partOf, textOf } from "./built-pages.ts";
 import { homePage, notFoundPage } from "./course-pages.ts";
 import { factsFooter, fillFacts, headFacts, headProblems } from "./page-facts.ts";
 
@@ -100,17 +100,6 @@ test("no page skips a level of headings", async () => {
       assert.ok(level <= (levels[index - 1] ?? 0) + 1, `${output}: h${String(level)}`);
     });
   }
-});
-
-test("a part cut inside a section repeats the name of the section", async () => {
-  const pages = await builtPages();
-  const cut = [...pages].filter(
-    ([output, html]) => output !== chapterPage(output) && html.includes("продолжение</span></h2>"),
-  );
-  assert.deepEqual(
-    cut.map(([output]) => output),
-    ["docs/measurement-03.html"],
-  );
 });
 
 test("the page for an unknown address has the colours of the course", async () => {

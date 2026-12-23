@@ -155,7 +155,6 @@
   margin-block: var(--course-space-3);
 }
 
-.demo-disclosure,
 .project-record,
 .guide-library,
 .choice-card,
@@ -163,14 +162,14 @@
   border-bottom: 1px solid var(--course-line);
 }
 
-.demo-disclosure,
+.demo-help,
+.ai-check,
 .choice-list,
 .project-steps {
   margin-top: var(--course-space-6);
   border-top: 1px solid var(--course-line);
 }
 
-.demo-disclosure-body,
 .choice-detail,
 .project-detail,
 .project-record > :not(summary) {
@@ -178,10 +177,67 @@
   padding-bottom: var(--course-space-4);
 }
 
-.demo-disclosure-body p + p,
+.demo-help p + p,
 .choice-detail p + p,
 .project-detail p + p {
   margin-top: var(--course-space-3);
+}
+
+.demo-help {
+  padding-top: var(--course-space-4);
+}
+
+.demo-help > h3,
+.order-demo > h3 {
+  margin-block: var(--course-space-4) var(--course-space-2);
+}
+
+.ai-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--course-space-2);
+  min-width: 0;
+  padding: var(--course-space-4) 0 0;
+  border-width: 1px 0 0;
+}
+
+.ai-check legend {
+  padding: 0;
+  font-size: var(--course-text-h3);
+  font-weight: var(--course-weight-bold);
+}
+
+.ai-check label {
+  display: flex;
+  min-height: var(--course-control-height);
+  align-items: center;
+  gap: var(--course-space-2);
+  padding: var(--course-space-1) var(--course-space-2);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
+  cursor: pointer;
+}
+
+.ai-check label:has(:checked) {
+  border-color: var(--course-fill);
+  box-shadow: inset 0 0 0 1px var(--course-fill);
+}
+
+.ai-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--course-fill);
+}
+
+.ai-check label code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.step-next {
+  margin-top: var(--course-space-6);
 }
 
 .demo-followups,
@@ -227,7 +283,7 @@
 @media (width >= 760px) {
   .demo-controls {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
   }
 
   .demo-field {
@@ -239,8 +295,11 @@
     padding-inline: var(--course-space-3);
   }
 
+  .demo-answer {
+    grid-area: 1 / 2 / 4;
+  }
+
   .demo-result {
-    grid-area: 1 / 2 / 3;
     padding: var(--course-space-6);
   }
 }

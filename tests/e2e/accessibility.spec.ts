@@ -3,7 +3,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import axe from "axe-core";
 
-import { listFiles } from "../../scripts/lib/site.ts";
+import { listFiles, staysOpen } from "../../scripts/lib/site.ts";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -41,9 +41,9 @@ async function openBlocks(page: Page): Promise<void> {
   });
 }
 
-const places = (await listFiles([".html"])).flatMap((file) =>
-  (VIEWS[file] ?? [""]).map((view) => ({ file, view })),
-);
+const places = (await listFiles([".html"]))
+  .filter(staysOpen)
+  .flatMap((file) => (VIEWS[file] ?? [""]).map((view) => ({ file, view })));
 
 for (const viewport of VIEWPORTS) {
   for (const { file, view } of places) {

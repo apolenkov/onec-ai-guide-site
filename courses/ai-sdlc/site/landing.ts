@@ -3,7 +3,7 @@
 
 import { type Page } from "./chapters/chapter-pages.ts";
 import { courseMenu, coursePanel } from "./chapters/course-panel.ts";
-import { footerNav, linkAfter, linkBefore } from "./chapters/transitions.ts";
+import { readingFooter } from "./chapters/transitions.ts";
 import {
   type CourseEntry,
   courseGroups,
@@ -13,6 +13,7 @@ import {
   sectionEntryId,
 } from "./course-pages.ts";
 import { escapeHtml } from "./html-text.ts";
+import { PAGE_WEIGHT_LIMIT } from "./page-weight.ts";
 import { routesHtml } from "./routes.ts";
 
 /** The texts the three pages are made of. */
@@ -25,8 +26,6 @@ export interface LandingSources {
   lessonChoice: string;
   lessonProject: string;
 }
-
-const pageBytes = 20_000;
 
 /** Published ids of a former group: its links open the group that has most of its pages now. */
 const formerGroups: ReadonlyMap<string, string> = new Map([["map", "library-choice"]]);
@@ -90,7 +89,7 @@ function compact(html: string): string {
     .replace(/(<(?:p|li)(?: [^>]*)?>)\n/gu, "$1");
 }
 
-/** These pages are published as built, and every byte counts. */
+/** These pages are published as built, so the indentation of the sources is dropped. */
 function withoutIndent(html: string): string {
   return html
     .split(PREFORMATTED)
@@ -100,10 +99,9 @@ function withoutIndent(html: string): string {
 
 /** The menu and the footer of a page that stands in the reading order but is not a chapter. */
 function navigationParts(output: string): [name: string, content: string][] {
-  const links = [linkBefore(output, output, new Map()), linkAfter(output)];
   return [
-    ["menu", coursePanel(courseMenu({ output, page: output }))],
-    ["footer", footerNav("Навигация по курсу", links)],
+    ["menu", coursePanel(courseMenu(output))],
+    ["footer", readingFooter("Навигация по курсу", output)],
   ];
 }
 
@@ -156,7 +154,8 @@ export function composeLanding(sources: LandingSources): Page[] {
     { output: "journey.html", html: withoutIndent(composeAtlas(sources)) },
     { output: "practice.html", html: withoutIndent(composePractice(sources)) },
   ];
-  const oversized = pages.find(({ html }) => Buffer.byteLength(html) > pageBytes);
-  if (oversized) throw new Error(`Page exceeds 20,000 bytes: ${oversized.output}`);
+  const oversized = pages.find(({ html }) => Buffer.byteLength(html) > PAGE_WEIGHT_LIMIT);
+  if (oversized)
+    throw new Error(`Page is heavier than ${String(PAGE_WEIGHT_LIMIT)} bytes: ${oversized.output}`);
   return pages;
 }

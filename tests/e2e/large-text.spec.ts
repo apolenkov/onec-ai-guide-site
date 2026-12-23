@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { listFiles, ROOT } from "../../scripts/lib/site.ts";
+import { listFiles, ROOT, staysOpen } from "../../scripts/lib/site.ts";
 import { enlarge, faults, jump, LAYOUT_SCRIPT, type TextMode } from "../helpers/text-layout.ts";
 
 const HEIGHT = 780;
@@ -27,7 +27,7 @@ const JUMP_VIEWS = VIEWS.filter(
   ({ width, mode, scale }) =>
     mode === "text" && [NARROWEST, WIDEST].includes(width) && [1, 2].includes(scale),
 );
-const files = await listFiles([".html"]);
+const files = (await listFiles([".html"])).filter(staysOpen);
 
 /** The places inside the pages that some page links to, as "file#id". */
 async function linkedPlaces(): Promise<readonly string[]> {

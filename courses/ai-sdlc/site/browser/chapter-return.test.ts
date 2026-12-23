@@ -82,28 +82,17 @@ test("a template keeps the stage in its links and returns only to its exercise",
   assert.equal(new URL(next.href).search, "?stage=code");
 });
 
-test("the template and its example return to the exact chapter continuation", () => {
-  for (const chapter of ["evidence.html", "evidence-02.html"]) {
-    const back = {
-      href: `file:///course/docs/${chapter}#exercise`,
-      dataset: { exerciseBack: "Кейсы и бенчмарки" },
-      textContent: "",
-    };
-    const next = {
-      href: "file:///course/templates/case-card-example.html",
-      getAttribute: () => "case-card-example.html",
-    };
-    runBrowser("chapter-return.browser.ts", {
-      location: { search: "?part=03" },
-      URL,
-      URLSearchParams,
-      document: {
-        querySelector: (selector: string) => (selector === "[data-exercise-next]" ? next : null),
-        querySelectorAll: (selector: string) => (selector === "[data-exercise-back]" ? [back] : []),
-      },
-    });
-    assert.equal(back.href, "file:///course/docs/evidence-03.html");
-    assert.equal(back.textContent, "Назад к заданию в главе «Кейсы и бенчмарки», часть 3");
-    assert.equal(next.href, "file:///course/templates/case-card-example.html?part=03");
-  }
+test("a saved address with a part number keeps the exercise links of the page", () => {
+  const address = "file:///course/docs/evidence.html#exercise";
+  const back = { href: address, dataset: {}, textContent: "К заданию" };
+  runBrowser("chapter-return.browser.ts", {
+    location: { search: "?part=03" },
+    URL,
+    URLSearchParams,
+    document: {
+      querySelector: () => null,
+      querySelectorAll: (selector: string) => (selector === "[data-exercise-back]" ? [back] : []),
+    },
+  });
+  assert.deepEqual([back.href, back.textContent], [address, "К заданию"]);
 });

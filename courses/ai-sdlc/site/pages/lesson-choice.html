@@ -1,11 +1,16 @@
-<h2 id="choice-title">В каких условиях работает команда?</h2>
+<h2 id="choice-title">[[step:choice]]</h2>
 <p>
-  На примере заказа без адреса сравните четыре ситуации. Сначала определите, какие данные можно
-  передавать.
+  В каких условиях работает команда? На примере заказа без адреса сравните четыре ситуации. Сначала
+  определите, какие данные можно передавать.
 </p>
 
+<div class="expand-all" data-expand-all=".choice-card" hidden>
+  <button type="button" data-expand="open">Раскрыть все</button>
+  <button type="button" data-expand="close">Свернуть все</button>
+</div>
+
 <div class="choice-list">
-  <details class="choice-card" name="team-situation" open>
+  <details class="choice-card" open>
     <summary>Конфигуратор и разрешенный помощник</summary>
     <div class="choice-detail">
       <p>
@@ -19,7 +24,7 @@
     </div>
   </details>
 
-  <details class="choice-card" name="team-situation">
+  <details class="choice-card">
     <summary>EDT и 1С:Напарник</summary>
     <div class="choice-detail">
       <p>
@@ -29,7 +34,7 @@
       <p>
         До подключения Напарника проверьте, какие материалы проекта можно передать на серверы 1С и
         какие права команда вправе предоставить.
-        <a href="docs/decision-02.html?from=choice#что-передает-1снапарник"
+        <a href="docs/decision.html?from=choice#что-передает-1снапарник"
           >Что передается 1С и на каких условиях</a
         >.
       </p>
@@ -37,7 +42,7 @@
     </div>
   </details>
 
-  <details class="choice-card" name="team-situation">
+  <details class="choice-card">
     <summary>Код нельзя передавать</summary>
     <div class="choice-detail">
       <p>
@@ -51,7 +56,7 @@
     </div>
   </details>
 
-  <details class="choice-card" name="team-situation">
+  <details class="choice-card">
     <summary>Польза пока неясна</summary>
     <div class="choice-detail">
       <p>
@@ -70,3 +75,5 @@
   <a href="docs/decision.html?from=choice">[[name:docs/decision.html]]</a>
   <a href="docs/tools.html?from=choice">[[name:docs/tools.html]]</a>
 </nav>
+
+<p class="step-next"><a class="course-button" href="#workflow">Дальше: [[step:workflow]]</a></p>

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="course-menu.css">
 <script defer src="code-scroll.js"></script>
 <script defer src="atlas.js"></script>
+<script defer src="page-controls.js"></script>
 </head>
 <body class="atlas-page">
 <a class="skip-link" href="#stages">К этапам разработки</a>
@@ -42,10 +43,13 @@
 <section class="atlas-map" aria-labelledby="stages-title" id="stages">
 <div class="atlas-section-head"><h2 id="stages-title">Семь этапов раз­ра­ботки</h2><p>Откройте этап, чтобы разобрать пример.</p></div>
 <div class="reader-locator" hidden><span id="reading-position"></span><a href="#stages">Все этапы</a></div>
+<div class="expand-all" data-stage-all hidden><button type="button" data-expand="open">Раскрыть все</button><button type="button" data-expand="close">Свернуть все</button></div>
 <div class="stage-list">
 <details class="stage" id="requirements" data-phase="Понять задачу" open>
 <summary><span class="stage-number">01</span><span class="stage-title">Тре­бо­ва­ния</span><span class="stage-teaser">Согла­со­вать правило для пустого адреса</span></summary>
-<div class="stage-body"><p><b>ИИ уточняет заявку</b>Если адрес пуст, достаточно показать сообщение и сразу продолжить проведение или нужно дождаться ответа менеджера?</p><p><b>Заказчик</b>Из формы заказ проводится после пре­ду­преж­де­ния без подт­верж­де­ния. С адресом пре­ду­преж­де­ние не нужно. Черновик можно записать без сообщения. Остальные проверки действуют как прежде.</p><p class="stage-tool"><b>Инструмент</b>Раз­ре­шен­ный текстовый помощник для черновика заявки.</p><p class="stage-result"><b>Результат</b>Раз­ра­бот­чик получает проверки T1-T5: три случая и две допол­ни­тель­ные. По ним заказчик примет доработку.</p>
+<div class="stage-body"><p><b>ИИ уточняет заявку</b>Если адрес пуст, достаточно показать сообщение и сразу продолжить проведение или нужно дождаться ответа менеджера?</p><p><b>Решение заказчика</b>Из формы заказ проводится после пре­ду­преж­де­ния без подт­верж­де­ния. С адресом пре­ду­преж­де­ние не нужно. Черновик можно записать без сообщения. Остальные проверки действуют как прежде.</p><p class="stage-tool"><b>Инструмент</b>Раз­ре­шен­ный текстовый помощник для черновика заявки.</p><p class="stage-result"><b>Результат</b>Раз­ра­бот­чик получает проверки T1-T5: три случая, T4 (права) и T5 (пробелы в адресе). По ним заказчик примет доработку.</p>
+<figure class="prompt"><figcaption>Готовый промпт, то есть задание для ИИ. Пример для заявки «пре­ду­преж­дать, когда в заказе нет адреса доставки»</figcaption>
+<blockquote>Выпиши условия из заявки: когда пре­ду­преж­дать и можно ли провести заказ без адреса. Дай примеры: адрес пустой, из одних пробелов и заполнен; заказ проводят и записывают черновиком. Какие вопросы еще открыты?</blockquote></figure>
 <details class="stage-references"><summary>Источ­ники к этапу</summary><ul><li><a href="https://github.com/comol/ai_rules_1c/blob/f4dbf88a4d77231bd310f11598515d4b7522ec70/content/agents/planner.md">Пример роли пла­ни­ров­щика 1С</a><span>Пример поручения для помощника.</span></li><li><a href="docs/tools.html?stage=requirements">Инс­тру­менты для уточнения задачи</a><span>Средства для фор­му­ли­ровки требований.</span></li></ul></details>
 </div>
 </details>
@@ -57,19 +61,52 @@
 </details>
 <details class="stage" id="code" data-phase="Изменить и проверить" open>
 <summary><span class="stage-number">03</span><span class="stage-title">Код</span><span class="stage-teaser">Добавить пре­ду­преж­де­ние в про­ве­де­ние</span></summary>
-<div class="stage-body"><p><b>ИИ готовит код</b>Предлагает проверку адреса и текст небло­ки­рую­щего сообщения.</p><p><b>Раз­ра­бот­чик</b>Сверяет код с объектами кон­фи­гу­ра­ции. Проверяет синтаксис отдельно от выполнения формы и проведения на тестовой базе.</p><p class="stage-tool"><b>Инструмент</b><a href="https://code.1c.ai/support/">1С:Напар­ник</a> предлагает код. <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a> проверяет исходники на встроенном языке 1С.</p><p class="stage-result"><b>Результат</b>На ревью передают изменение модуля и ссылку на согла­со­ван­ные проверки T1-T5.</p>
+<div class="stage-body"><p><b>ИИ готовит код</b>Предлагает проверку адреса и текст небло­ки­рую­щего сообщения.</p><p><b>Раз­ра­бот­чик</b>Сверяет код с объектами кон­фи­гу­ра­ции. Проверяет синтаксис отдельно от выполнения формы и проведения на тестовой базе.</p><p class="stage-tool"><b>Инструмент</b><a href="https://code.1c.ai/support/">1С:Напар­ник</a> предлагает код. <a href="https://1c-syntax.github.io/bsl-language-server/">BSL Language Server</a> проверяет исходники на встроенном языке 1С.</p><p class="stage-result"><b>Результат</b>На ревью передают изменение модуля и ссылку на согла­со­ван­ные проверки T1-T5, среди них T4 (права) и T5 (пробелы в адресе).</p>
+<div class="stage-code"><p class="bsl-name">Общий модуль: правило</p>
+<pre class="bsl" tabindex="0"><code><span class="k">Функция</span> НужноПредупреждение(АдресДоставки, Проведение) <span class="k">Экспорт</span>
+
+	<span class="k">Возврат</span> Проведение
+		<span class="k">И</span> ПустаяСтрока(АдресДоставки);
+
+<span class="k">КонецФункции</span></code></pre>
+<p class="bsl-name">Модуль формы: вызов правила</p>
+<pre class="bsl" tabindex="0"><code>&amp;НаКлиенте
+<span class="k">Процедура</span> ПередЗаписью(Отказ, ПараметрыЗаписи)
+
+	<span class="k">Если</span> Отказ <span class="k">Тогда</span>
+		<span class="k">Возврат</span>;
+	<span class="k">КонецЕсли</span>;
+
+	Проведение = ПараметрыЗаписи.РежимЗаписи = РежимЗаписиДокумента.Проведение;
+	<span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.НужноПредупреждение(Объект.АдресДоставки, Проведение) <span class="k">Тогда</span>
+		<span class="k">Возврат</span>;
+	<span class="k">КонецЕсли</span>;
+
+	Сообщение = <span class="k">Новый</span> СообщениеПользователю;
+	Сообщение.Текст = НСтр(<span class="s">&quot;ru = 'Адрес доставки не заполнен. Уточните его перед доставкой.'&quot;</span>);
+	Сообщение.Сообщить();
+	<span class="c">// Штатная запись продолжается. Другие проверки по-прежнему могут установить отказ.</span>
+
+<span class="k">КонецПроцедуры</span></code></pre>
+<p class="bsl-note">Функцию проверяет тест OneScript (выполняет код 1С без платформы), оба модуля проверяет анализатор кода BSL Language Server; на платформе 1С:Пред­прия­тие форму не запускали.</p></div>
+<figure class="prompt"><figcaption>Готовый промпт, то есть задание для ИИ</figcaption>
+<blockquote>Найди объект, процедуру и место вызова в пере­чис­лен­ных модулях. Сравни правку в расширении с правкой основной кон­фи­гу­ра­ции. Назови недос­таю­щие сведения.</blockquote></figure>
 <details class="stage-references"><summary>Источ­ники к этапу</summary><ul><li><a href="https://code.1c.ai/changelog/">История версий 1С:Напар­ника</a><span>Изменения воз­мож­нос­тей помощника.</span></li><li><a href="docs/astra-platform.html?stage=code">Astra Developer Platform: функции и границы</a><span>Среда разработки и ее огра­ни­че­ния.</span></li></ul></details>
 </div>
 </details>
 <details class="stage" id="review" data-phase="Изменить и проверить" open>
 <summary><span class="stage-number">04</span><span class="stage-title">Ревью</span><span class="stage-teaser">Сверить про­ве­де­ние и черновик</span></summary>
-<div class="stage-body"><p><b>ИИ ищет рас­хож­де­ния</b>Ищет остановку проведения ради адреса, запрос подт­верж­де­ния или пре­ду­преж­де­ние при записи черновика.</p><p><b>Ревьюер</b>Сверяет замечания с кодом и задачей. Проверяет, что сообщение не требует ответа и не сбрасывает отказ другой проверки.</p><p class="stage-tool"><b>Инструмент</b>В <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a> и Git можно сравнивать версии. В <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> можно связать проверку с версией.</p><p class="stage-result"><b>Результат</b>Тес­ти­ров­щик получает про­ве­рен­ную версию и проверки T1-T5: три случая и две допол­ни­тель­ные.</p>
+<div class="stage-body"><p><b>ИИ ищет рас­хож­де­ния</b>Ищет остановку проведения ради адреса, запрос подт­верж­де­ния или пре­ду­преж­де­ние при записи черновика.</p><p><b>Ревьюер</b>Сверяет замечания с кодом и задачей. Проверяет, что сообщение не требует ответа и не сбрасывает отказ другой проверки.</p><p class="stage-tool"><b>Инструмент</b>В <a href="https://v8.1c.ru/platforma/gruppovaya-razrabotka/">хранилище 1С</a> и Git можно сравнивать версии. В <a href="https://docs.gitflic.ru/latest/cicd/pipeline/">GitFlic</a> можно связать проверку с версией.</p><p class="stage-result"><b>Результат</b>Тес­ти­ров­щик получает про­ве­рен­ную версию и проверки T1-T5: три случая, T4 (права) и T5 (пробелы в адресе).</p>
+<figure class="prompt"><figcaption>Готовый промпт, то есть задание для ИИ</figcaption>
+<blockquote>Сопоставь изменение с примерами приемки. Для каждого замечания укажи строку, условия и способ проверки.</blockquote></figure>
 <details class="stage-references"><summary>Источ­ники к этапу</summary><ul><li><a href="https://its.1c.ru/db/v8std/browse/13/-1">Стандарты разработки 1С</a><span>Сверка с правилами разработки.</span></li><li><a href="docs/evidence.html?stage=review">Опу­бли­ко­ван­ные кейсы и огра­ни­че­ния данных</a><span>Кейсы применения и их огра­ни­че­ния.</span></li></ul></details>
 </div>
 </details>
 <details class="stage" id="tests" data-phase="Изменить и проверить" open>
 <summary><span class="stage-number">05</span><span class="stage-title">Тесты</span><span class="stage-teaser">Про­ве­рить про­ве­де­ние и сох­ра­не­ние</span></summary>
-<div class="stage-body"><p><b>ИИ готовит сценарии</b>Описывает проведение с адресом, пре­ду­преж­де­ние без подт­верж­де­ния при пустом адресе и запись черновика.</p><p><b>Тес­ти­ров­щик</b>Выполняет их на заранее записанных непро­ве­ден­ных заказах в тестовой базе. Проверяет сообщение, сох­ра­нен­ное состояние, обычные пробелы и сохранение дейст­вую­щих прав.</p><p class="stage-tool"><b>Инструмент</b>YAxUnit для отдельных правил и Vanessa Automation для действий поль­зо­ва­теля. OneScript проверяет только функцию решения и не заменяет эти плат­фор­мен­ные сценарии.</p><p class="stage-result"><b>Результат</b>Ответст­вен­ный за выпуск видит версию кон­фи­гу­ра­ции и фак­ти­чес­кие результаты проверок T1-T5.</p>
+<div class="stage-body"><p><b>ИИ готовит сценарии</b>Описывает проведение с адресом, пре­ду­преж­де­ние без подт­верж­де­ния при пустом адресе и запись черновика.</p><p><b>Тес­ти­ров­щик</b>Выполняет их на заранее записанных непро­ве­ден­ных заказах в тестовой базе. Проверяет сообщение, сох­ра­нен­ное состояние, обычные пробелы и сохранение дейст­вую­щих прав.</p><p class="stage-tool"><b>Инструмент</b>YAxUnit для отдельных правил и Vanessa Automation для действий поль­зо­ва­теля. OneScript проверяет только функцию решения и не заменяет эти плат­фор­мен­ные сценарии.</p><p class="stage-result"><b>Результат</b>Ответст­вен­ный за выпуск видит версию кон­фи­гу­ра­ции и фак­ти­чес­кие результаты проверок T1-T5, среди них T4 (права) и T5 (пробелы в адресе).</p>
+<figure class="prompt"><figcaption>Готовый промпт, то есть задание для ИИ</figcaption>
+<blockquote>Подготовь входные данные и ожидаемые результаты. Отдельно опиши повторное проведение.</blockquote></figure>
 <details class="stage-references"><summary>Источ­ники к этапу</summary><ul><li><a href="https://bia-technologies.github.io/yaxunit/">YAxUnit: доку­мен­та­ция</a><span>Модульные тесты.</span></li><li><a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation: проект</a><span>Авто­ма­ти­за­ция функ­цио­наль­ных сценариев.</span></li></ul></details>
 </div>
 </details>
@@ -82,7 +119,7 @@
 <details class="stage" id="support" data-phase="Выпустить и отследить" open>
 <summary><span class="stage-number">07</span><span class="stage-title">Сопро­вож­де­ние</span><span class="stage-teaser">Отс­ле­дить пре­ду­преж­де­ния и обра­ще­ния</span></summary>
 <div class="stage-body"><p><b>ИИ разбирает обращения</b>Группирует обез­ли­чен­ные сообщения менеджеров. Например, выделяет жалобы на пре­ду­преж­де­ние при записи черновика.</p><p><b>Поддержка</b>Проверяет такое обращение на копии базы и связывает его с версией обновления.</p><p class="stage-tool"><b>Инструмент</b>Система учета обращений и раз­ре­шен­ный текстовый помощник.</p><p class="stage-result"><b>Результат</b>Если ошибка подт­вер­ди­лась, в работу воз­вра­щается заявка с шагами вос­произ­ве­де­ния и тестом для следующего выпуска.</p>
-<a class="course-button stage-next" href="index.html#library">К главам и файлам</a>
+<p><a href="index.html#library">К главам и файлам</a></p>
 <details class="stage-references"><summary>Источ­ники к этапу</summary><ul><li><a href="https://v8.1c.ru/platforma/iskusstvennyy-intellekt/">ИИ в платформе 1С: опу­бли­ко­ван­ное описание</a><span>ИИ в продуктах платформы 1С.</span></li><li><a href="docs/measurement.html?stage=support">Метрики времени, затрат и качества</a><span>Что наблюдать и сравнивать.</span></li></ul></details>
 </div>
 </details>

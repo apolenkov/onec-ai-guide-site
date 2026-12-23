@@ -6,6 +6,12 @@ export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide-site/";
 export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/";
 
+/** The former later parts of a chapter, such as docs/pilot-02.html: small pages that lead into the chapter now. */
+export const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
+
+/** A page a reader stays on: a former address of a chapter part moves on at once. */
+export const staysOpen = (file: string): boolean => !PART_SUFFIX.test(file);
+
 // Chapter navigation is on the page but not in the printed edition. The download check and the
 // PDF printing both read this list, so they cannot disagree about which navigation is left out.
 export const NAVIGATION_CLASSES = [

@@ -1,0 +1,10 @@
+# Built pages. They are made by `npm run build:site` from courses/ and are never edited by hand. A chapter is
+# one page of up to 120 KB, so the size guard for hand-written files must not count these files; review reads
+# the sources. Sources and the hand-written 404.html are not marked.
+/index.html linguist-generated
+/journey.html linguist-generated
+/practice.html linguist-generated
+/docs/*.html linguist-generated
+/docs/ai-dlc/*.html linguist-generated
+/templates/*.html linguist-generated
+/training/briefing.html linguist-generated

@@ -7,6 +7,7 @@ import {
   eventPlayer,
   type Handler,
   HTMLDetailsElementStub,
+  HTMLElementStub,
   lastToggle,
   type Listen,
   runBrowser,
@@ -67,12 +68,22 @@ interface Page {
   position: { replaceChildren: Mock<(text: string) => void> };
   locator: { toggleAttribute: Mock<(name: string, force: boolean) => void> };
   pushState: Mock<(state: null, title: string, url: string) => void>;
+  allButtons: AllButtons;
   setHash: (next: string) => void;
   event: (type: string, payload?: object) => void;
   click: (target: unknown, overrides?: object) => { prevented: boolean };
 }
 
+interface AllButtons {
+  addEventListener: Mock<(type: string, handler: Handler) => void>;
+  toggleAttribute: Mock<(name: string, force: boolean) => void>;
+}
+
 function pageParts(stages: Stage[]) {
+  const allButtons: AllButtons = {
+    addEventListener: mock.fn<(type: string, handler: Handler) => void>(),
+    toggleAttribute: mock.fn<(name: string, force: boolean) => void>(),
+  };
   const mapLink = { hash: "map" };
   const stageStep = { replaceChildren: mock.fn<(text: string) => void>() };
   const locator = { toggleAttribute: mock.fn<(name: string, force: boolean) => void>() };
@@ -87,11 +98,12 @@ function pageParts(stages: Stage[]) {
     },
     querySelector: (selector: string) => {
       if (selector === "[data-stage-step]") return stageStep;
+      if (selector === "[data-stage-all]") return allButtons;
       return selector === "[data-course-map]" ? mapLink : undefined;
     },
     getElementById: (id: string) => (id === "reading-position" ? position : undefined),
   };
-  return { mapLink, stageStep, locator, position, document };
+  return { mapLink, stageStep, locator, position, allButtons, document };
 }
 
 function clickOn(
@@ -135,13 +147,14 @@ function runAtlas({ document, listen, hash, pushState }: AtlasRun): void {
     location,
     URL,
     Element: ElementStub,
+    HTMLElement: HTMLElementStub,
     HTMLDetailsElement: HTMLDetailsElementStub,
   });
 }
 
 function open(initialHash: string): Page {
   const stages = ["requirements", "design", "code"].map(fakeStage);
-  const { mapLink, stageStep, locator, position, document } = pageParts(stages);
+  const { mapLink, stageStep, locator, position, allButtons, document } = pageParts(stages);
   const listen = mock.fn<(type: string, handler: Handler) => void>();
   const hash = mock.fn<(next: string) => void>();
   hash(initialHash);
@@ -157,6 +170,7 @@ function open(initialHash: string): Page {
     position,
     locator,
     pushState,
+    allButtons,
     setHash: (next): void => {
       hash(next);
     },
@@ -260,6 +274,29 @@ test("a hashchange event opens the stage named in the address", () => {
     [openIds(page), activeId(page), positionText(page)],
     [["requirements"], "requirements", "Этап 1 из 3 · Понять задачу"],
   );
+});
+
+function pressAll(page: Page, expand: "open" | "close"): void {
+  page.allButtons.addEventListener.mock.calls[0]?.arguments[1]({
+    target: { fakeRole: "button", dataset: { expand } },
+  });
+}
+
+test("the buttons over the list open and close all stages", () => {
+  const page = open("#design");
+  assert.equal(lastToggle(page.allButtons, "hidden"), false);
+  pressAll(page, "open");
+  assert.deepEqual(openIds(page), ["requirements", "design", "code"]);
+  assert.deepEqual([activeId(page), lastToggle(page.locator, "hidden")], [undefined, true]);
+  // With several stages open the browser closes the one whose summary is clicked and keeps the others.
+  const summary = page.stages[0]?.summary;
+  const clicked = page.click({
+    fakeRole: "summary",
+    closest: (selector: string) => (selector === "details.stage > summary" ? summary : null),
+  });
+  assert.equal(clicked.prevented, false);
+  pressAll(page, "close");
+  assert.deepEqual(openIds(page), []);
 });
 
 test("a page without stages is left alone", () => {

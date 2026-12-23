@@ -4,7 +4,7 @@
 import { type CoursePage, coursePages } from "./course-pages.ts";
 import { escapeHtml } from "./html-text.ts";
 
-/** `href` is a page of the course or a later part of it; minutes are its words divided by 180, rounded up. */
+/** `href` is a page of the course or a section of it; minutes are its words divided by 180, rounded up. */
 type Step = readonly [href: string, time: string];
 
 interface Route {
@@ -25,9 +25,9 @@ export const routes: readonly Route[] = [
       [STAGES, "4 мин"],
       ["practice.html", "5 мин"],
       [STEP_BY_STEP, "9 мин"],
-      ["docs/decision-02.html", "3 мин, о данных и вариантах"],
+      ["docs/decision.html#как-сравнить-инструменты", "3 мин, о данных и вариантах"],
       ["docs/team-patterns.html", "8 мин"],
-      ["docs/learning-02.html", "4 мин и упражнение"],
+      ["docs/learning.html#упражнение-разработчика-и-qa", "4 мин и упражнение"],
     ],
     result: "Изменение, тесты и протокол.",
   },
@@ -59,9 +59,9 @@ export const routes: readonly Route[] = [
   },
 ];
 
-/** The page a step opens: a later part of a chapter bears the name of the chapter. */
+/** The page a step opens: a section of a chapter bears the name of the chapter. */
 function pageOf(href: string): CoursePage {
-  const output = href.replace(/-\d{2}\.html$/u, ".html");
+  const output = href.replace(/#.*$/u, "");
   const page = coursePages.find((candidate) => candidate.output === output);
   if (!page) throw new Error(`No course page is described for ${href}`);
   return page;

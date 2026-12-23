@@ -1,14 +1,14 @@
 // Browser measures of the look: sizes of text, headings, length of lines, borders of controls, first screens.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { listFiles } from "../../scripts/lib/site.ts";
+import { listFiles, staysOpen } from "../../scripts/lib/site.ts";
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const VIEWPORTS = [DESKTOP, PHONE];
 
 /** The page for an unknown address has no styles of its own yet. */
-const pages = (await listFiles([".html"])).filter((file) => file !== "404.html");
+const pages = (await listFiles([".html"])).filter((file) => file !== "404.html" && staysOpen(file));
 
 interface TextLook {
   sizes: number[];
@@ -144,7 +144,7 @@ function borderContrast(control: Element): number {
 
 const CONTROLS: readonly (readonly [file: string, selector: string])[] = [
   ["index.html", ".course-back"],
-  ["docs/decision-02.html", ".course-back:visible, .course-footer [rel='prev'], .course-panel"],
+  ["docs/decision.html", ".course-back:visible, .course-footer [rel='prev'], .course-panel"],
   ["practice.html", ".course-back, .course-footer [rel='prev'], .guide-steps, .demo-field label"],
 ];
 
@@ -190,12 +190,12 @@ for (const viewport of VIEWPORTS) {
     }
   });
 
-  test(`the answer of the example is on the first screen at ${String(viewport.width)} px`, async ({
+  test(`the question of the example is on the first screen at ${String(viewport.width)} px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("practice.html");
-    await expect(page.locator("[data-demo-result]")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('input[name="lesson-answer"]').first()).toBeInViewport({ ratio: 1 });
   });
 }
 

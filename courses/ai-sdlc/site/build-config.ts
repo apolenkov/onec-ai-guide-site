@@ -1,6 +1,8 @@
 // Sources of the published pages, their reading order and copied files. The pages themselves are in course-pages.ts.
 // A copied `<name>.browser.ts` is written as `<name>.js` by `toBrowserJs`.
 
+import { PART_SUFFIX } from "../../../scripts/lib/site.ts";
+import { recorded } from "../../../scripts/recorded-addresses.ts";
 import { aiDlc, courseGroups, homePage, ownPages, pageAt } from "./course-pages.ts";
 
 export type Chapter = [source: string, output: string, title: string];
@@ -135,7 +137,25 @@ export const copiedFiles: [source: string, output: string][] = [
   ["site/browser/learning-path.browser.ts", "learning-path.js"],
   ["site/browser/order-example.browser.ts", "order-example.js"],
   ["site/browser/chapter-return.browser.ts", "chapter-return.js"],
+  ["site/browser/moved-page.browser.ts", "moved-page.js"],
+  ["site/browser/page-controls.browser.ts", "page-controls.js"],
 ];
+
+/** A published address of a former later part of a chapter, with the ids it held. */
+export interface FormerPart {
+  output: string;
+  chapter: string;
+  ids: readonly string[];
+}
+
+/** Chapters were once cut into several pages; the recorded addresses of the later parts keep working. */
+export const formerParts: readonly FormerPart[] = Object.entries(recorded.pages)
+  .filter(([page]) => PART_SUFFIX.test(page))
+  .map(([output, ids]) => ({
+    output,
+    chapter: output.replace(PART_SUFFIX, ""),
+    ids: ids.filter((id) => id !== "main"),
+  }));
 
 // Where each source ends up in the published site; links between chapters resolve through it.
 const publishedSources = new Map<string, string>([

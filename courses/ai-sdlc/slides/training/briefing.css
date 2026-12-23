@@ -95,10 +95,36 @@ thead {
     border-inline: 0;
   }
 
+  /* A row stands as a block and every cell names its column, so four columns fit a phone. */
   table {
     display: block;
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  th:first-child {
+    width: auto;
+  }
+
+  td::before {
+    display: block;
+    color: var(--course-muted);
+    content: attr(data-label);
   }
 }
 

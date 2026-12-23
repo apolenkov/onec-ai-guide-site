@@ -12,7 +12,7 @@ import {
 } from "../../scripts/lib/addresses.ts";
 import { ROOT } from "../../scripts/lib/site.ts";
 import release from "../../scripts/pdf-release.json" with { type: "json" };
-import recorded from "../../scripts/published-addresses.json" with { type: "json" };
+import { recorded } from "../../scripts/recorded-addresses.ts";
 import { temporaryFolder } from "../helpers/temporary-folder.ts";
 
 const OLD: PublishedAddresses = {

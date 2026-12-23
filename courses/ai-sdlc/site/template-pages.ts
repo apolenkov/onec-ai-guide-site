@@ -44,10 +44,8 @@ function downloadLink(page: TemplatePage): string {
   return `<p class="template-download"><a class="course-button" href="${href}" download>Скачать шаблон в .md</a></p>\n`;
 }
 
-/** Marks a link back to the exercise; the browser code names the part of the chapter with the title in it. */
-function exerciseBack(page: TemplatePage): string {
-  return `data-exercise-back="${escapeHtml(chapterTitle(page))}"`;
-}
+/** Marks a link back to the exercise: such a page needs no other link back. */
+const exerciseBack = "data-exercise-back";
 
 /** A template leads to its sample, a sample to the page after the chapter of its exercise. */
 function nextStep(page: TemplatePage): Transition {
@@ -65,12 +63,9 @@ function templateFooter(page: TemplatePage, chapterHref: string): string {
     place: "задание в главе",
     title: chapterTitle(page),
     href: chapterHref,
-    marks: exerciseBack(page),
+    marks: exerciseBack,
   };
-  return footerNav("Навигация по шаблону", [
-    back,
-    { ...nextStep(page), marks: "data-exercise-next" },
-  ]);
+  return footerNav("Навигация по шаблону", [back, nextStep(page)]);
 }
 
 function chapterReturnHref(
@@ -87,17 +82,12 @@ function chapterReturnHref(
 }
 
 function returnLink(page: TemplatePage, chapterHref: string): string {
-  return `<p class="chapter-start"><a ${exerciseBack(page)} href="${chapterHref}">← К заданию в главе «${escapeHtml(chapterTitle(page))}»</a></p>\n`;
+  return `<p class="chapter-start"><a ${exerciseBack} href="${chapterHref}">← К заданию в главе «${escapeHtml(chapterTitle(page))}»</a></p>\n`;
 }
 
 function templatePanel({ output }: TemplatePage, tokens: Token[]): string {
-  const contents = {
-    label: "Содержание страницы",
-    pageOutputs: [output],
-    headings: contentsOf([tokens]),
-    index: 0,
-  };
-  return coursePanel(courseMenu({ output, page: output }), pageContents(contents));
+  const contents = pageContents("Содержание страницы", contentsOf(tokens));
+  return coursePanel(courseMenu(output), contents);
 }
 
 function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLinks): Page {
@@ -117,7 +107,7 @@ function renderTemplatePage(page: TemplatePage, text: string, links: TemplateLin
     afterHero: "",
     footer: templateFooter(page, chapterHref),
     navigation: {
-      ...chapterNavigation(page.output, page.output),
+      ...chapterNavigation(page.output),
       place: page.kind === "template" ? "Шаблон" : "Образец",
     },
     panel: templatePanel(page, headed),

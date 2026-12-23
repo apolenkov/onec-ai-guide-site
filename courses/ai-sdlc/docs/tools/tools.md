@@ -27,3 +27,6 @@ MCP (Model Context Protocol) позволяет помощнику обраща�
 - [Тестирование](tools-ide-1c-testing-and-benchmarks.md#тестирование)
 - [Бенчмарк моделей](tools-ide-1c-testing-and-benchmarks.md#бенчмарк-моделей)
 - [Как применять инструменты в работе команды](tools-ide-1c-testing-and-benchmarks.md#как-применять-инструменты-в-работе-команды)
+- [Напарник 1.1.0: что проверить](tools-ide-1c-testing-and-benchmarks.md#напарник-110-что-проверить)
+- [MCP-инструменты для 1С](tools-ide-1c-testing-and-benchmarks.md#mcp-инструменты-для-1с)
+- [Версии EDT и инструментов](tools-ide-1c-testing-and-benchmarks.md#версии-edt-и-инструментов)

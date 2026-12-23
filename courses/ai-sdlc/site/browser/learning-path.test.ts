@@ -137,6 +137,7 @@ interface Page {
   files: FakeNode;
   nested: FakeNode;
   details: FakeNode[];
+  footerNext: Pick<FakeNode, "toggleAttribute">;
   setHash: (next: string) => void;
   event: (type: string, payload?: object) => void;
   visible: () => string[];
@@ -163,6 +164,7 @@ interface PageParts {
   files: FakeNode;
   downloads: FakeNode;
   nested: FakeNode;
+  footerNext?: Pick<FakeNode, "toggleAttribute">;
 }
 
 function idFinder(parts: PageParts): (id: string) => FakeNode | undefined {
@@ -180,7 +182,10 @@ function runPage(parts: PageParts, listen: Listen, hash: Mock<(next: string) => 
   runBrowser("learning-path.browser.ts", {
     document: {
       querySelectorAll: (selector: string) => (selector === "[data-step]" ? steps : []),
-      querySelector: (selector: string) => (selector === ".guide-steps" ? navigation : undefined),
+      querySelector: (selector: string) => {
+        if (selector === ".course-footer a:not([rel])") return parts.footerNext;
+        return selector === ".guide-steps" ? navigation : undefined;
+      },
       getElementById: idFinder(parts),
       addEventListener: listen,
     },
@@ -209,8 +214,10 @@ function open(hashValue: string): Page {
   const listen = mock.fn<(type: string, handler: Handler) => void>();
   const hash = mock.fn<(next: string) => void>();
   hash(hashValue);
-  runPage({ steps, navigation, files, downloads, nested }, listen, hash);
+  const footerNext = { toggleAttribute: mock.fn<(name: string, force: boolean) => void>() };
+  runPage({ steps, navigation, files, downloads, nested, footerNext }, listen, hash);
   return {
+    footerNext,
     steps,
     links,
     navigation,
@@ -317,4 +324,8 @@ test("the script returns when the page has no guide steps", () => {
       HTMLDetailsElement: HTMLDetailsElementStub,
     });
   });
+});
+
+test("with the script the footer does not lead past the later steps", () => {
+  assert.equal(toggle(open("#experience").footerNext, "hidden"), true);
 });
