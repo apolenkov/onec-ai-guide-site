@@ -1,0 +1,77 @@
+// The frame of every page: head, menu of three items and the line of seven stages.
+
+import { escapeHtml, relativeTo } from "../../html-text.ts";
+import { headFacts } from "../../page-facts.ts";
+import { type StageId, stageOutput, stages } from "../stages.ts";
+import { icon } from "./icons.ts";
+
+/** The look of the site: "light" or "blue". Both are sets of variables in styles/tokens.css. */
+const LOOK = "light";
+const HOME = "index.html";
+const SITE_NAME = "ИИ в разработке 1С";
+
+const menu: readonly (readonly [output: string, title: string])[] = [
+  [HOME, "Процесс"],
+  ["start.html", "Установка на Mac"],
+  ["sources.html", "Источники"],
+];
+
+export interface GuidePage {
+  output: string;
+  /** The heading of the page and the name of its tab. */
+  heading: string;
+  description: string;
+  /** Everything in <main>, the heading too. */
+  main: string;
+}
+
+/** The menu item a page belongs to: the stages are parts of the process. */
+function menuItemOf(output: string): string {
+  return output.startsWith("process/") ? HOME : output;
+}
+
+function menuHtml(output: string): string {
+  const items = menu.map(([target, title]) => {
+    const kind = target === output ? "page" : "true";
+    const current = target === menuItemOf(output) ? ` aria-current="${kind}"` : "";
+    return `<li><a href="${relativeTo(output, target)}"${current}>${title}</a></li>`;
+  });
+  return `<header class="top"><a class="logo" href="${relativeTo(output, HOME)}">${SITE_NAME}</a>
+<nav aria-label="Разделы"><ul>${items.join("")}</ul></nav></header>`;
+}
+
+/** The seven stages on one line; on a phone the names are read aloud and the icons stay. */
+export function rail(current: StageId): string {
+  const output = stageOutput(current);
+  const items = stages.map(({ id, title, icon: name }) => {
+    const mark = id === current ? ' aria-current="page"' : "";
+    return `<li><a href="${relativeTo(output, stageOutput(id))}"${mark}><span class="dot">${icon(name)}</span><span class="rail-name">${title}</span></a></li>`;
+  });
+  return `<nav class="rail" aria-label="Этапы"><a class="back" href="${relativeTo(output, HOME)}">${icon("left")}Весь процесс</a>
+<ol>${items.join("")}</ol></nav>`;
+}
+
+export function pageHtml({ output, heading, description, main }: GuidePage): string {
+  const styles = ["styles/tokens.css", "styles/guide.css", "styles/pictures.css"].map(
+    (name) => `<link rel="stylesheet" href="${relativeTo(output, name)}">`,
+  );
+  const title = output === HOME ? SITE_NAME : `${heading} · ${SITE_NAME}`;
+  return `<!doctype html>
+<html lang="ru" data-look="${LOOK}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+${headFacts({ output, title: heading, description })}
+${styles.join("\n")}
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+${menuHtml(output)}
+<main id="main">
+${main}
+</main>
+</body>
+</html>
+`;
+}

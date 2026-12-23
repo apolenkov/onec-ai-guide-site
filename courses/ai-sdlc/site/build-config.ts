@@ -4,6 +4,7 @@
 import { PART_SUFFIX } from "../../../scripts/lib/site.ts";
 import { recorded } from "../../../scripts/recorded-addresses.ts";
 import { aiDlc, courseGroups, homePage, ownPages, pageAt } from "./course-pages.ts";
+import { stageOutput, stages } from "./guide/stages.ts";
 
 export type Chapter = [source: string, output: string, title: string];
 
@@ -125,6 +126,9 @@ export const copiedFiles: [source: string, output: string][] = [
   ["slides/training/briefing.html", "training/briefing.html"],
   ["slides/training/briefing.css", "training/briefing.css"],
   ["site/icon.svg", "icon.svg"],
+  ["site/guide/styles/tokens.css", "styles/tokens.css"],
+  ["site/guide/styles/guide.css", "styles/guide.css"],
+  ["site/guide/styles/pictures.css", "styles/pictures.css"],
   ["site/browser/atlas.browser.ts", "atlas.js"],
   ["site/styles/overview.css", "overview.css"],
   ["site/styles/overview-figure.css", "overview-figure.css"],
@@ -172,8 +176,14 @@ export const outputForSource = publishedSources;
 
 // The publication list. Chapters, template pages and copied files above are part of it; a file or a
 // local link outside the list stops the build. publication-guard.ts reads it.
-/** Pages that landing.ts composes. */
-export const landingPages = [homePage.output, ...landingOutputs];
+/** Pages that landing.ts composes and the pages of the guide (guide/guide-pages.ts). */
+export const landingPages = [
+  homePage.output,
+  ...landingOutputs,
+  ...stages.map(({ id }) => stageOutput(id)),
+  "start.html",
+  "sources.html",
+];
 /** Pages of the repository root that are kept by hand. */
 export const keptFiles = ["404.html"];
 /** Folders of the repository root that the build does not make and pages may link to. */

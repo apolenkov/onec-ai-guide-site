@@ -18,7 +18,8 @@ import {
 } from "./chapters/chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
 import { markCheckLists } from "./chapters/check-lists.ts";
-import { fillTitles } from "./course-pages.ts";
+import { fillTitles, homePage } from "./course-pages.ts";
+import { guidePages } from "./guide/guide-pages.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
 import { movedPages } from "./moved-pages.ts";
 import { fillFacts } from "./page-facts.ts";
@@ -99,7 +100,11 @@ export async function buildPages(root: string): Promise<Page[]> {
   return [
     ...loaded.map(({ edition }) => renderChapter(edition, { chapterAnchors, outputForSource })),
     ...(await renderTemplatePages(root, { chapterAnchors, outputForSource })),
-    ...composeLanding(await readLandingSources(root, snippets)),
+    // The guide has its own home page; the former one stays only as a source until the old pages are removed.
+    ...composeLanding(await readLandingSources(root, snippets)).filter(
+      ({ output }) => output !== homePage.output,
+    ),
+    ...guidePages(),
   ];
 }
 

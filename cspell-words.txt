@@ -34,3 +34,5 @@ sdlc
 tts
 viewports
 wavs
+gigachat
+naparnik

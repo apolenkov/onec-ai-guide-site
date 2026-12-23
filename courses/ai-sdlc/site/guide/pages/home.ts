@@ -1,0 +1,43 @@
+// The home page: the seven stages in one picture that is also the way to each of them.
+
+import { escapeHtml } from "../../html-text.ts";
+import { icon } from "../components/icons.ts";
+import type { GuidePage } from "../components/layout.ts";
+import { button } from "../components/speech.ts";
+import { type Stage, stageOutput, stages, toolLabel } from "../stages.ts";
+
+const HEADING = "Как делают доработки 1С вместе с ИИ";
+const ROWS = ["Как принято в 1С", "Что делает ИИ", "Каким ИИ", "Кто решает"];
+
+function stageHtml(stage: Stage): string {
+  const { id, title, onec, typescript, ai, decides } = stage;
+  return `<li>
+<h2><a href="${stageOutput(id)}"><span class="dot">${icon(stage.icon)}</span><span class="stage-name">${title}</span></a></h2>
+<dl>
+<div class="cell-onec"><dt>В 1С</dt><dd>${escapeHtml(onec)} <small>= ${escapeHtml(typescript)}</small></dd></div>
+<div class="cell-ai"><dt><a href="sources.html#${ai.tool.id}">${escapeHtml(toolLabel(stage))}</a></dt><dd>${escapeHtml(ai.does)}</dd></div>
+<div class="cell-person"><dt>Решает</dt><dd>${icon("person")}${escapeHtml(decides)}</dd></div>
+</dl>
+</li>`;
+}
+
+const main = `<div class="hero"><h1>${HEADING}</h1>
+<p class="number number-ai"><b>×6,8</b><span>быстрее, оценка<br>12 задач внедрения</span></p>
+<p class="number"><b>до&nbsp;×2</b><span>короче срок,<br>тоже оценка</span></p></div>
+<div class="process">
+<div class="rows" aria-hidden="true">${ROWS.map((row) => `<span>${row}</span>`).join("")}</div>
+<ol class="stages">
+${stages.map(stageHtml).join("\n")}
+</ol>
+</div>
+<p class="footnote">23 ч с ИИ, вручную эксперты оценили в 156 ч. <a href="sources.html#speed">Откуда цифры</a><br>
+Семь этапов собрали мы: код, проверка и выпуск по <a href="sources.html#std709">рекомендации 1С</a>, остальное обычная практика.</p>
+${button(stageOutput("requirements"), "Начать с требований")}`;
+
+export const home: GuidePage = {
+  output: "index.html",
+  heading: HEADING,
+  description:
+    "Семь этапов доработки 1С: как принято, что берет на себя ИИ, каким инструментом и кто решает.",
+  main,
+};

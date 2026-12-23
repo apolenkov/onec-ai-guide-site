@@ -1,0 +1,27 @@
+// The line icons of the guide: one weight, one grid of 24. An icon is decoration, its meaning stands in the text beside it.
+
+const paths = {
+  mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 7 9-7"/>',
+  tree: '<path d="M5 4v14h6M5 10h6"/><rect x="12" y="7" width="8" height="6"/><rect x="12" y="15" width="8" height="6"/>',
+  code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  checks: '<path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8"/>',
+  box: '<path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v9"/>',
+  talk: '<path d="M4 12a8 8 0 1 1 3 6.2L4 20z"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+  ai: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5"/>',
+  right: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
+  left: '<path d="M20 12H5"/><path d="m11 6-6 6 6 6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  cross: '<path d="m6 6 12 12M18 6 6 18"/>',
+  warning: '<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v5M12 17.4v.1"/>',
+  terminal: '<path d="M3 5h18v14H3z"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/>',
+} as const;
+
+export type IconName = keyof typeof paths;
+
+/** The size comes from the place: `.icon` is 1.25em unless a rule of the place says otherwise. */
+export function icon(name: IconName): string {
+  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+}

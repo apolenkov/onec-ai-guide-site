@@ -27,7 +27,7 @@ const PRETTIER_IGNORE = path.join(ROOT, ".prettierignore");
 const FORMATTED = new Set([".html", ".css", ".js", ".md", ".json"]);
 // In the root itself these kinds are repository files, not parts of the site.
 const REPOSITORY_EXTENSIONS = new Set([".csv", ".md"]);
-const SITE_FOLDERS = ["docs", "templates", "training"];
+const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training"];
 
 function isRootOnly(file: string): boolean {
   return keptFiles.includes(file) || keptFolders.some((folder) => file.startsWith(folder));
