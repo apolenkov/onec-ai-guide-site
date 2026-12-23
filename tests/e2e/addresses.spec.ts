@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { formerPages, HOME } from "../../courses/ai-sdlc/site/build-config.ts";
 import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
-import { movedTo } from "../../courses/ai-sdlc/site/moved-pages.ts";
+import { movedTo, ownPlaces } from "../../courses/ai-sdlc/site/moved-pages.ts";
 import { SITE_URL } from "../../scripts/lib/site.ts";
 import { recorded } from "../../scripts/recorded-addresses.ts";
 
@@ -48,6 +48,27 @@ for (const { output, ids } of formerPages) {
     });
   });
 }
+
+/** Every recorded place that leads to a page of its own. */
+const placesWithPages = formerPages.flatMap(({ output, ids }) =>
+  [...ownPlaces(output)]
+    .filter(([id]) => ids.includes(id))
+    .map(([id, target]) => ({ output, id, target })),
+);
+
+for (const { output, id, target } of placesWithPages) {
+  test(`${output}#${id} opens the page of this place`, async ({ page }) => {
+    await page.goto(`${SITE_PATH}${output}#${encodeURIComponent(id)}`);
+    await expect(page).toHaveURL(SITE_PATH + target);
+  });
+}
+
+test("a saved place with a broken encoding opens the main page of its address", async ({
+  page,
+}) => {
+  await page.goto(`${SITE_PATH}journey.html#%D0%`);
+  await expect(page).toHaveURL(SITE_PATH + movedTo("journey.html"));
+});
 
 for (const { id } of stages) {
   test(`the stage #${id} of the former stage page opens its own page`, async ({ page }) => {

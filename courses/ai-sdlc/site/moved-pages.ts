@@ -62,6 +62,11 @@ const places: Readonly<Record<string, ReadonlyMap<string, string>>> = {
 /** The address of the chapter a page was a part of. */
 const chapterOf = (output: string): string => output.replace(PART_SUFFIX, "");
 
+/** The places of a former page that lead to a page of their own, with the address of this page. */
+export function ownPlaces(output: string): ReadonlyMap<string, string> {
+  return places[chapterOf(output)] ?? new Map<string, string>();
+}
+
 /** Where a former address leads: the page and, after #, the place on it. */
 export function movedTo(output: string): string {
   const target = moves.get(chapterOf(output));
@@ -79,7 +84,7 @@ function headingOf(target: string): string {
 /** The former page: its main link holds the places that went nowhere else, so a saved place shows the link. */
 function formerPage({ output, ids }: FormerPage): GuidePage {
   const target = movedTo(output);
-  const own = places[chapterOf(output)] ?? new Map<string, string>();
+  const own = ownPlaces(output);
   const marks = ids.filter((id) => !own.has(id)).map((id) => `<span id="${id}"></span>`);
   const list = ids.flatMap((id) => {
     const place = own.get(id);

@@ -54,7 +54,7 @@ A stage SHALL have at most 110 words, the home page 170, the sources 350 and the
 
 ### Requirement: The code comes from the example
 
-The code of the rule on the pages SHALL agree with `examples/order-address`. Added and removed lines SHALL be marked with a sign as well as a color. A line of 1C code SHALL end only after a dot, a bracket, a comma or an equals sign; a longer name SHALL scroll inside its own box with a visible edge. Every color of the code SHALL have a contrast of at least 4.5 to 1 with its background.
+The code of the rule on the pages SHALL agree with `examples/order-address`. Added and removed lines SHALL be marked with a sign as well as a color. A line of 1C code SHALL end only after a dot, a bracket, a comma, an equals sign, a semicolon or a keyword, never inside a name or a string; a longer name SHALL scroll inside its own box with a visible edge. Every color of the code SHALL have a contrast of at least 4.5 to 1 with its background.
 
 #### Scenario: The rule changes in the example
 

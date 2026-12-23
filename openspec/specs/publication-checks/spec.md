@@ -103,14 +103,19 @@ The browser scenarios SHALL fail when a page scrolls sideways at 1440 CSS pixels
 - **WHEN** a block does not fit 360 CSS pixels
 - **THEN** the check fails and names the page.
 
-### Requirement: Long words are divided with a hyphen
+### Requirement: Words are short and have no invisible marks
 
-The build SHALL mark where long Russian words may be divided, so that the hyphens do not depend on the browser. A page MAY switch the marks off where its words are short.
+No page SHALL have a soft hyphen or another invisible mark inside its words, because a reader copies it with the text. A word of the guide SHALL have at most 15 letters, so that it fits its box on a phone with large text. A longer name of 1C or a path SHALL have places where the line may end, marked with `<wbr>`; they add neither a hyphen nor a sign to the copied text.
 
-#### Scenario: The browser has no hyphenation for Russian
+#### Scenario: A page gets a soft hyphen
 
-- **WHEN** a page uses the marks and a long word stands at the end of a line
-- **THEN** the word is divided at a mark of the build and gets a hyphen.
+- **WHEN** a page in the root has a soft hyphen or a word joiner
+- **THEN** the unit test fails and names the page.
+
+#### Scenario: An author uses a long word
+
+- **WHEN** a page of the guide has a word of more than 15 letters without a place to end the line
+- **THEN** the unit test fails and names the page and the word.
 
 ### Requirement: The README explains the example and the checks
 
