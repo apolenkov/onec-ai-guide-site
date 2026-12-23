@@ -1,4 +1,4 @@
-// The frame of every page: head, menu of four items and the line of seven stages.
+// The frame of every page: head, menu of six items and the line of seven stages.
 
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
@@ -14,6 +14,8 @@ const menu: readonly (readonly [output: string, title: string])[] = [
   [HOME, "Стандарт"],
   [AI, "Процесс с ИИ"],
   ["start.html", "Новичку"],
+  ["team.html", "Команде"],
+  ["infra.html", "Инфраструктура"],
   ["sources.html", "Источники"],
 ];
 
@@ -30,6 +32,8 @@ export interface GuidePage {
   description: string;
   /** Everything in <main>, the heading too. */
   main: string;
+  /** A stylesheet only this page needs. */
+  style?: string;
   /** Only a former address has it: the page that has the subject now. */
   movedTo?: string;
 }
@@ -76,12 +80,14 @@ export function rail(current: StageId): string {
 <p class="neighbors">${neighborsHtml(current)}</p></nav>`;
 }
 
-export function pageHtml({ output, heading, description, main, movedTo }: GuidePage): string {
+export function pageHtml(page: GuidePage): string {
+  const { output, heading, description, main, style, movedTo } = page;
   const styles = [
     "styles/tokens.css",
     "styles/guide.css",
     "styles/process.css",
     "styles/pictures.css",
+    ...(style === undefined ? [] : [style]),
   ].map((name) => `<link rel="stylesheet" href="${relativeTo(output, name)}">`);
   const title = output === HOME ? SITE_NAME : `${heading} · ${SITE_NAME}`;
   return `<!doctype html>

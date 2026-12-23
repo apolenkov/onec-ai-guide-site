@@ -1,7 +1,8 @@
 // The page of sources. Only this file holds its text. Other pages link to the ids of the tools, std709 and speed.
+// The group at the end holds what the pages of a team and of the infrastructure stand on.
 
 import type { GuidePage } from "../components/layout.ts";
-import { type Source, source, type ToolRow, toolTable } from "../components/lists.ts";
+import { type Source, source, sourceGroup, type ToolRow, toolTable } from "../components/lists.ts";
 import { aiTools } from "../stages.ts";
 
 const HEADING = "Источники";
@@ -146,6 +147,83 @@ const list: readonly Source[] = [
   },
 ];
 
+/** What the pages of a team and of the infrastructure stand on. */
+const teamAndInfra: readonly Source[] = [
+  {
+    id: "adp",
+    title: "ADP, платформа Астры",
+    text: "Портал, GitFlic и задания ИИ-агентам. В списке шаблонов 1С нет, рабочее место 1С в описании не нашли.",
+    links: [
+      ["Страница продукта", "https://astra.ru/software-services/pk/astra-dev-platform/"],
+      [
+        "Состав, 25.11.2026",
+        "https://dist.1c.ru/news/obnovlyen-prays-list-na-produkty-astra-linux-ot-gruppy-astra23/",
+      ],
+    ],
+  },
+  {
+    id: "gitflic",
+    title: "GitFlic",
+    text: "Конвейер выполняет агент там, где его поставили. Есть реестр пакетов OneScript.",
+    links: [
+      ["Типы агентов", "https://docs.gitflic.ru/latest/setup/runner/agent_types/"],
+      ["Реестр пакетов", "https://docs.gitflic.ru/latest/registry/onescript/"],
+    ],
+  },
+  {
+    id: "termidesk",
+    title: "Termidesk",
+    text: "Удаленный рабочий стол, приложение или физический компьютер. С EDT мы его не проверяли.",
+    links: [
+      [
+        "Termidesk VDI",
+        "https://astra.ru/software-services/application-software-astra-group/termidesk/",
+      ],
+    ],
+  },
+  {
+    id: "gigacode",
+    title: "GigaCode",
+    text: "Есть для VS Code и JetBrains, EDT среди сред не названа.",
+    links: [["Установка", "https://gitverse.ru/features/gigacode/install/"]],
+  },
+  {
+    id: "qwen",
+    title: "Qwen в МТС",
+    text: "Ревью веток задачей GitLab CI, модель внутри контура. Слияние замечания пока не останавливают. Опыт одной команды, не Напарник.",
+    links: [["Статья МТС, 07.12.2026", "https://habr.com/ru/companies/ru_mts/articles/1115944/"]],
+  },
+  {
+    id: "gitsync",
+    title: "gitsync",
+    text: "Переносит версии хранилища в Git. Выпуску 3.9.2 нужен OneScript 2.2.1.",
+    links: [
+      ["Выпуск 3.9.2", "https://github.com/oscript-library/gitsync/releases/tag/v3.9.2"],
+      [
+        "Требование в коде",
+        "https://github.com/oscript-library/gitsync/blob/v3.9.2/src/core/%D0%9C%D0%BE%D0%B4%D1%83%D0%BB%D0%B8/%D0%9F%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B.os",
+      ],
+    ],
+  },
+  {
+    id: "bsl-ls",
+    title: "BSL Language Server",
+    text: "Режим анализатора проверяет исходники из командной строки.",
+    links: [
+      ["Описание", "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md"],
+    ],
+  },
+  {
+    id: "onescript",
+    title: "OneScript",
+    text: "Запускает gitsync. Выпуск 2.2.1 лежит на oscript.io, новичку мы даем 2.2.0.",
+    links: [
+      ["Выпуск 2.2.0", "https://github.com/EvilBeaver/OneScript/releases/tag/v2.2.0"],
+      ["Список файлов", "https://oscript.io/api/archive/latest"],
+    ],
+  },
+];
+
 export const sources: GuidePage = {
   output: "sources.html",
   heading: HEADING,
@@ -156,5 +234,6 @@ export const sources: GuidePage = {
     toolTable(COLUMNS, tools),
     '<p class="footnote">Claude Code в России недоступен: на этапах 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     ...list.map(source),
+    sourceGroup("team-and-infra", "Инфраструктура и команда", teamAndInfra),
   ].join("\n"),
 };

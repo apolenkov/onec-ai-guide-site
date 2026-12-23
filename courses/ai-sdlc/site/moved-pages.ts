@@ -12,6 +12,8 @@ import { escapeHtml, relativeTo } from "./html-text.ts";
 
 const START = "start.html";
 const SOURCES = "sources.html";
+const TEAM = "team.html";
+const INFRA = "infra.html";
 const TOOLS = `${SOURCES}#naparnik`;
 const NUMBERS = `${SOURCES}#speed`;
 const REQUIREMENTS = stageOutput("requirements");
@@ -28,7 +30,7 @@ const moves: ReadonlyMap<string, string> = new Map([
   ["docs/ai-dlc/03-transition.html", AI],
   ["docs/ai-dlc/04-background.html", AI],
   ["docs/ai-dlc/05-sources.html", SOURCES],
-  ["docs/astra-platform.html", `${START}#step-4`],
+  ["docs/astra-platform.html", INFRA],
   ["docs/business-cases.html", SOURCES],
   ["docs/decision.html", TOOLS],
   ["docs/tools.html", TOOLS],
@@ -36,7 +38,7 @@ const moves: ReadonlyMap<string, string> = new Map([
   ["docs/measurement.html", NUMBERS],
   ["docs/learning.html", START],
   ["docs/operating-model.html", AI],
-  ["docs/team-patterns.html", stageOutput("review")],
+  ["docs/team-patterns.html", TEAM],
   ["templates/task.html", REQUIREMENTS],
   ["templates/stage-map.html", AI],
   ["templates/stage-map-example.html", AI],

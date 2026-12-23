@@ -15,6 +15,8 @@ export const guideOutputs: readonly string[] = [
   AI,
   ...stages.map(({ id }) => stageOutput(id)),
   "start.html",
+  "team.html",
+  "infra.html",
   "sources.html",
 ];
 
@@ -38,6 +40,7 @@ export const copiedFiles: readonly (readonly [source: string, output: string])[]
   ["guide/styles/guide.css", "styles/guide.css"],
   ["guide/styles/process.css", "styles/process.css"],
   ["guide/styles/pictures.css", "styles/pictures.css"],
+  ["guide/styles/sections.css", "styles/sections.css"],
   ["browser/moved-page.browser.ts", "moved-page.js"],
   ["browser/page-controls.browser.ts", "page-controls.js"],
 ];

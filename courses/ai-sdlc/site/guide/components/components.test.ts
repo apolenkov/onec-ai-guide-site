@@ -16,9 +16,11 @@ import {
   terms,
   toolTable,
 } from "./lists.ts";
+import { pilot, places, wire } from "./net.ts";
 import { onecWindow } from "./onec-window.ts";
 import { type Scene, sceneHtml } from "./scene.ts";
 import { bubble } from "./speech.ts";
+import { timeline, ways } from "./ways.ts";
 
 /** A scene with nothing but the lines of its result. */
 function sceneOf(items: Scene["result"]["items"]): Scene {
@@ -180,4 +182,33 @@ test("a result that goes back to an earlier stage has an arrow to it", () => {
     sceneHtml(support, { ...scene, returnsTo: "requirements" }),
     /class="result"[\s\S]*class="return"><a class="back" href="requirements\.html">[\s\S]*требования/u,
   );
+});
+
+test("a row of work and the first month keep their order and escape their words", () => {
+  const row = ways([
+    {
+      icon: "box",
+      now: "a < b",
+      adds: [
+        { icon: "tree", name: "one" },
+        { icon: "ai", name: "two", ai: true },
+      ],
+      fresh: "new",
+      same: "old",
+    },
+  ]);
+  assert.match(row, /a &lt; b/u);
+  assert.match(row, /chip-plain[\s\S]*way-plus[\s\S]*chip-ai/u);
+  const month = timeline([{ title: "D", actions: [{ who: "A", does: "x < y", decides: true }] }]);
+  assert.match(month, /<li class="decides">[\s\S]*x &lt; y/u);
+});
+
+test("the picture of the company names its arrows, marks an empty place and numbers the checks", () => {
+  assert.match(wire("a-x", "a < b"), /<small>a &lt; b<\/small>/u);
+  const mini = places([
+    ["Empty", []],
+    ["Full", ["EDT"]],
+  ]);
+  assert.match(mini, /<div><small>Empty<\/small><\/div><div class="mini-full">/u);
+  assert.match(pilot("H", ["a", "b"]), />1<\/b>[\s\S]*>2<\/b>/u);
 });

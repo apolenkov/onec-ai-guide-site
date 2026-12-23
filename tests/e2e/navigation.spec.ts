@@ -92,7 +92,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   await expect(page).toHaveURL(FIRST_STAGE);
 });
 
-for (const file of ["index.html", "ai.html", stageOutput("code")]) {
+for (const file of ["index.html", "ai.html", stageOutput("code"), "team.html", "infra.html"]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
     const count = await page.locator("a[href]:visible, pre[tabindex], summary").count();
@@ -106,6 +106,30 @@ for (const file of ["index.html", "ai.html", stageOutput("code")]) {
     await expect(page).not.toHaveURL(new RegExp(`/${file}$`, "u"));
   });
 }
+
+test("the menu leads a team to its page, then to the infrastructure and the sources", async ({
+  page,
+}) => {
+  await page.goto("index.html");
+  await page.locator(".top").getByRole("link", { name: "Команде" }).click();
+  await expect(page).toHaveURL(/\/team\.html$/u);
+  await page.locator("main .button").click();
+  await expect(page).toHaveURL(/\/infra\.html$/u);
+  await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
+  await page.locator("main .button").click();
+  await expect(page).toHaveURL(/\/sources\.html$/u);
+});
+
+test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("team.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  const tops = await page
+    .locator(".top li")
+    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(tops.length).toBe(6);
+  expect(new Set(tops).size).toBe(2);
+});
 
 test("a block of commands is copied without the sign before a command", async ({
   page,

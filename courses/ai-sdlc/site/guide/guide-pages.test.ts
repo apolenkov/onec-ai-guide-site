@@ -47,19 +47,27 @@ function wordsOf(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+(?:[.,:-][\p{L}\p{N}]+)*/gu) ?? [];
 }
 
-test("the guide has the standard, the process with the AI, seven stages, the installation and the sources", () => {
+test("the guide has the standard, the process, seven stages, three pages for readers and the sources", () => {
   assert.deepEqual(
     [...pages.keys()],
-    ["index.html", "ai.html", ...stageOutputs, "start.html", "sources.html"],
+    [
+      "index.html",
+      "ai.html",
+      ...stageOutputs,
+      "start.html",
+      "team.html",
+      "infra.html",
+      "sources.html",
+    ],
   );
 });
 
-test("the menu has four items and marks the one a page belongs to", () => {
+test("the menu has six items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
     const items = linksIn(at(inside(html, "header").split("<nav"), 1));
     assert.deepEqual(
       items.map(({ text }) => text),
-      ["Стандарт", "Процесс с ИИ", "Новичку", "Источники"],
+      ["Стандарт", "Процесс с ИИ", "Новичку", "Команде", "Инфраструктура", "Источники"],
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));
@@ -233,7 +241,9 @@ test("a page keeps to its number of words", () => {
     ["index.html", 135],
     ["ai.html", 190],
     ["start.html", 450],
-    ["sources.html", 350],
+    ["team.html", 175],
+    ["infra.html", 175],
+    ["sources.html", 489],
   ]);
   const STAGE_LIMIT = 110;
   const CLOSED_LIMIT = 120;
@@ -290,4 +300,35 @@ test("a drawn window of 1C is called a drawing once on its page", () => {
     const notes = html.split('class="drawing-note"').length - 1;
     assert.equal(notes, html.includes('class="onec"') ? 1 : 0, output);
   }
+});
+
+test("a team finds its way of work, what to add to it and what stays", () => {
+  const html = pageOf("team.html");
+  const rows = [...html.matchAll(/<section class="way">[\s\S]*?<\/section>/gu)].map(([row]) => row);
+  assert.equal(rows.length, 3);
+  for (const row of rows) assert.match(textOf(row), /Новое: .+Остается: /u);
+  const text = textOf(html).replaceAll("\u00A0", " ");
+  assert.match(text, /копия хранилища в Git/u);
+  assert.match(text, /ИИ пишет черновик в отдельной ветке/u);
+  assert.match(html, /<a href="https:\/\/code\.1c\.ai\/user_agreement\/">Соглашение<\/a>/u);
+  assert.match(html, /t000219\.html">Переход к EDT по частям<\/a>/u);
+});
+
+test("the infrastructure advises a place beside ADP and says that nobody ran it", () => {
+  const html = pageOf("infra.html");
+  const text = textOf(html).replaceAll("\u00A0", " ");
+  assert.match(text, /Стола 1С в ней не нашли: советуем рядом/u);
+  assert.match(text, /По документации на 23\.12\.2026, сами не запускали/u);
+  assert.equal(html.split('<li class="chosen">').length, 2);
+  assert.equal(html.split('<li class="todo">').length, 5);
+});
+
+test("the sources of a team and of the infrastructure stand in one group, each with its links", () => {
+  const group = at(pageOf("sources.html").split('<section class="source" id="team-and-infra">'), 1);
+  const items = [...group.matchAll(/<div id="([\w-]+)"><h3>[\s\S]*?<\/div>/gu)];
+  assert.deepEqual(
+    items.map(([, id]) => id),
+    ["adp", "gitflic", "termidesk", "gigacode", "qwen", "gitsync", "bsl-ls", "onescript"],
+  );
+  for (const [item, id] of items) assert.ok(linksIn(item).length > 0, id);
 });

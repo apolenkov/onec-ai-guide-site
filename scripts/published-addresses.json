@@ -204,7 +204,16 @@
       "std709",
       "backup",
       "checks",
-      "magnit"
+      "magnit",
+      "team-and-infra",
+      "adp",
+      "gitflic",
+      "termidesk",
+      "gigacode",
+      "qwen",
+      "gitsync",
+      "bsl-ls",
+      "onescript"
     ],
     "start.html": [
       "main",
@@ -217,7 +226,9 @@
       "remove",
       "way"
     ],
-    "ai.html": ["main", "speed"]
+    "ai.html": ["main", "speed"],
+    "infra.html": ["main"],
+    "team.html": ["main"]
   },
   "contextLinks": [
     "docs/astra-platform.html?stage=code",

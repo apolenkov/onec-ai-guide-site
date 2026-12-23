@@ -615,6 +615,15 @@
   font-size: 1.25rem;
 }
 
+.source h3 {
+  margin-top: 16px;
+  font-size: 1.0625rem;
+}
+
+.source div {
+  scroll-margin-top: 20px;
+}
+
 .source:target h2 {
   text-decoration: underline;
   text-decoration-color: var(--ai);

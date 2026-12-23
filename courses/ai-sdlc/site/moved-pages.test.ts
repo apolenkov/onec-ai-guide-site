@@ -81,6 +81,12 @@ test("a missing blank opens the page of the same blank, the table of the pilot o
   assert.deepEqual(openedAt("docs/none.md"), []);
 });
 
+test("the former chapter on ADP and the one on a team have their new pages", () => {
+  assert.equal(movedTo("docs/astra-platform.html"), "infra.html");
+  assert.equal(movedTo("docs/astra-platform-02.html"), "infra.html");
+  assert.equal(movedTo("docs/team-patterns.html"), "team.html");
+});
+
 test("a former part of a chapter goes where its chapter goes", () => {
   assert.equal(movedTo("docs/tools-02.html"), movedTo("docs/tools.html"));
 });

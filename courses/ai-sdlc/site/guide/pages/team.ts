@@ -1,0 +1,99 @@
+// The page of a team that writes in 1C already: find your way of work, add the AI, go through the first month.
+
+import { icon } from "../components/icons.ts";
+import type { GuidePage } from "../components/layout.ts";
+import { button, note } from "../components/speech.ts";
+import { timeline, type Way, ways } from "../components/ways.ts";
+import { aiTools } from "../stages.ts";
+
+const HEADING = "Подключить ИИ, не ломая работу";
+
+const rows: readonly Way[] = [
+  {
+    icon: "box",
+    now: "Конфигуратор и хранилище",
+    adds: [
+      { icon: "tree", name: "gitsync", note: "копия хранилища в Git" },
+      {
+        icon: "ai",
+        name: "ИИ в\u00A0VS\u00A0Code",
+        note: "GigaCode читает копию; с\u00A01С не проверяли",
+        ai: true,
+      },
+    ],
+    fresh: "ИИ объясняет код",
+    same: "захваты, выпуск",
+  },
+  {
+    icon: "code",
+    now: "Конфигуратор и\u00A0Git",
+    adds: [
+      { icon: "checks", name: "BSL\u00A0LS", note: "проверяет каждую ветку" },
+      {
+        icon: "ai",
+        name: "ИИ на ревью",
+        note: '<a href="https://habr.com/ru/companies/ru_mts/articles/1115944/">МТС: своя модель Qwen</a>',
+        ai: true,
+      },
+    ],
+    fresh: "ИИ пишет замечания к ветке",
+    same: "слияния проверяют в базе",
+  },
+  {
+    icon: "tree",
+    now: "EDT и\u00A0Git",
+    adds: [
+      {
+        icon: "ai",
+        name: `<a href="sources.html#${aiTools.naparnik.id}">${aiTools.naparnik.name}</a>`,
+        ai: true,
+      },
+    ],
+    fresh: "ИИ пишет черновик в отдельной ветке",
+    same: "код принимает человек",
+  },
+];
+
+const month = timeline([
+  {
+    title: "День 1",
+    actions: [
+      { who: "Руководитель", does: "разрешает передачу кода", decides: true },
+      { who: "Администратор", does: "готовит копию базы без обменов" },
+      { who: "Тимлид", does: "записывает сроки, возвраты; не дает ИИ боевую базу" },
+    ],
+  },
+  {
+    title: "Неделя 1",
+    actions: [
+      { who: "DevOps", does: "включает проверки кода" },
+      { who: "Два добровольца", does: "только спрашивают ИИ" },
+    ],
+  },
+  {
+    title: "Месяц",
+    actions: [
+      { who: "Разработчики", does: "делают с ИИ 5-10 мелких задач" },
+      {
+        who: "Руководитель",
+        does: "сравнивает с записью дня\u00A01, решает: дальше или выключить",
+        decides: true,
+      },
+    ],
+  },
+]);
+
+const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead">Найдите свою строку</p></div>
+${ways(rows)}
+<p class="onec-warning">${icon("warning")}<span>Облачный ИИ получает код, Напарник — и формы. <a href="https://code.1c.ai/user_agreement/">Соглашение</a> разрешает 1С обучать на них ИИ. Сначала согласие владельца кода</span></p>
+${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/news/info.jsp?id=35186">доплаты нет до 01.02.2027</a>. Без EDT платный API, бета. <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html">Переход к EDT по частям</a>')}
+<section class="part"><h2>Как начать</h2>${month}</section>
+${button("infra.html", "Удаленный стол, ADP")}`;
+
+export const team: GuidePage = {
+  output: "team.html",
+  heading: HEADING,
+  description: "Команде 1С: что подключить к своему порядку работы, что изменится и с чего начать.",
+  style: "styles/sections.css",
+  main,
+};

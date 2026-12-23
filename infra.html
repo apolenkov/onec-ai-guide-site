@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru" data-look="light" data-section="ai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Где работает разработчик 1С · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Где работать разработчику 1С: удаленный стол, ADP, сборка и куда уходит код."
+    />
+    <meta property="og:title" content="Где работает разработчик 1С" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/infra.html" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="index.html">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="start.html">Новичку</a></li>
+          <li><a href="team.html">Команде</a></li>
+          <li><a href="infra.html" aria-current="page">Инфраструктура</a></li>
+          <li><a href="sources.html">Источники</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="hero">
+        <h1>Где работает разработчик 1С</h1>
+        <p class="lead">
+          <a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа
+          Астры, хранит код и запускает сборку. Стола 1С в ней не нашли: советуем рядом
+        </p>
+      </div>
+      <div class="net">
+        <h2 class="hidden-text">Схема контура</h2>
+        <p class="net-outside"><b>Снаружи</b></p>
+        <p class="zone"><b>Контур компании</b></p>
+        <div class="node n-pc node-plain">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+          </svg>
+          <h3>Ноутбук</h3>
+          <p>под контролем компании, без кода</p>
+        </div>
+        <span class="wire a-pc"
+          ><small>экран</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-desk node-onec">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />
+          </svg>
+          <h3>Удаленный стол</h3>
+          <p>Termidesk или RDP: Windows, EDT, копия базы</p>
+        </div>
+        <span class="wire a-git"
+          ><small>код</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-adp node-plain">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4v14h6M5 10h6" />
+            <rect x="12" y="7" width="8" height="6" />
+            <rect x="12" y="15" width="8" height="6" />
+          </svg>
+          <h3>ADP</h3>
+          <p>GitFlic, как GitHub. Есть ИИ-агенты, на 1С не пробовали</p>
+        </div>
+        <span class="wire a-ci"
+          ><small>задание</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-run node-onec">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" />
+          </svg>
+          <h3>Сборка 1С</h3>
+          <p>отдельная машина: EDT, тесты</p>
+        </div>
+        <span class="wire a-out wire-down"
+          ><small>обновление</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-out node-person">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+          </svg>
+          <h3>Выпуск</h3>
+          <p>разрешает человек</p>
+        </div>
+        <span class="wire a-ask wire-down"
+          ><b class="net-from"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+            >Удаленный стол</b
+          ><small>вопрос с кодом</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-ib node-person">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+          </svg>
+          <h3>Какой ИИ?</h3>
+          <p>решает безопасность</p>
+        </div>
+        <span class="wire a-own"
+          ><small>внутри</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-own node-ai">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="8" width="16" height="11" rx="3" />
+            <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+          </svg>
+          <h3>Своя модель</h3>
+          <p>GigaChat у себя, с EDT не проверяли</p>
+        </div>
+        <b class="net-or">или</b
+        ><span class="wire a-cloud wire-back"
+          ><small>наружу</small
+          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></span>
+        <div class="node n-cloud node-ai">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="8" width="16" height="11" rx="3" />
+            <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+          </svg>
+          <h3><a href="sources.html#naparnik">1С:Напарник</a></h3>
+          <p>серверы фирмы 1С</p>
+        </div>
+      </div>
+      <section class="part">
+        <h2>Куда поставить рабочее место</h2>
+        <ul class="options">
+          <li>
+            <h2>1. На ноутбуке</h2>
+            <div class="mini">
+              <div class="mini-full"><small>Ноутбук</small><b>EDT</b></div>
+              <div class="mini-full"><small>Рядом</small><b>Сборка</b></div>
+              <div class="mini-full"><small>ADP</small><b>Код</b></div>
+            </div>
+            <p>Для пробы: 1-2 человека. Код лежит на ноутбуке</p>
+          </li>
+          <li class="chosen">
+            <h2>2. Рядом с ADP</h2>
+            <div class="mini">
+              <div><small>Ноутбук</small></div>
+              <div class="mini-full"><small>Рядом</small><b>EDT</b><b>Сборка</b></div>
+              <div class="mini-full"><small>ADP</small><b>Код</b></div>
+            </div>
+            <p>На ноутбуке кода нет. Стол собираете сами</p>
+            <p class="decided">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+              >Советуем команде
+            </p>
+          </li>
+          <li>
+            <h2>3. Внутри ADP</h2>
+            <div class="mini">
+              <div><small>Ноутбук</small></div>
+              <div><small>Рядом</small></div>
+              <div class="mini-full"><small>ADP</small><b>EDT?</b><b>Сборка?</b><b>Код</b></div>
+            </div>
+            <p>Шаблона 1С не нашли</p>
+          </li>
+        </ul>
+      </section>
+      <section class="result pilot">
+        <h2>Проверить пилотом</h2>
+        <ul>
+          <li class="todo"><b class="pilot-num">1</b><span>Сборка 1С из GitFlic</span></li>
+          <li class="todo"><b class="pilot-num">2</b><span>День в EDT на удаленном столе</span></li>
+          <li class="todo">
+            <b class="pilot-num">3</b><span>Лицензия 1С после пересоздания стола</span>
+          </li>
+          <li class="todo"><b class="pilot-num">4</b><span>Вход только с учтенных машин</span></li>
+        </ul>
+      </section>
+      <p class="footnote">По документации на 23.12.2026, сами не запускали</p>
+      <p class="next">
+        <a class="button" href="sources.html"
+          >Источники<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+    </main>
+  </body>
+</html>

@@ -25,7 +25,9 @@ for (const { width, height, large } of VIEWPORTS) {
         );
         expect(wide).toBeLessThanOrEqual(0);
         const outside = await page
-          .locator("h1, h2, .button, .bubble, .stages a, .flow-stages a, .switch a")
+          .locator(
+            "h1, h2, .button, .bubble, .stages a, .flow-stages a, .switch a, .way-now, .chip, .node, .top li a",
+          )
           .evaluateAll((blocks) =>
             blocks
               .filter((block) => {
