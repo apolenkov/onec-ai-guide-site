@@ -136,9 +136,8 @@ const cell = (name: string, html: string, kind = ""): string =>
 
 function checkCell(system: System, stop: Stop): string {
   if (!system.ran) return "";
-  // The dashed way and its legend say it in words; a reader by voice hears it in the cell.
-  if (stop.except === undefined)
-    return cell("Проверка", '—<span class="hidden-text">не запускали</span>');
+  // The dashed way and its legend say it in words; a reader by voice hears it in the name of the step.
+  if (stop.except === undefined) return cell("Проверка", "—");
   const except = stop.except === "" ? "" : `<small>${stop.except}</small>`;
   return cell("Проверка", `${icon("check")}<span>Запускали${except}</span>`, "cell-checked");
 }
@@ -146,7 +145,7 @@ function checkCell(system: System, stop: Stop): string {
 function stopHtml(system: System, stop: Stop, first: boolean): string {
   const { id, title, gives, installs, time, price, ai } = stop;
   const unchecked = !wasRun(system, stop);
-  const silent = unchecked && !system.ran ? '<span class="hidden-text">: не запускали</span>' : "";
+  const silent = unchecked ? '<span class="hidden-text">: не запускали</span>' : "";
   return `<li${unchecked ? ' class="unchecked"' : ""}>
 <h2><a href="#${id}"${first ? ' aria-current="step"' : ""}><span class="dot">${icon(stop.icon)}</span><span class="stage-name">${escapeHtml(title)}</span>${silent}</a></h2>
 <dl>

@@ -250,10 +250,10 @@ test("the removal takes the traces of the course, and the programs only apart fr
         String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
       ],
     ],
-    [MAC, [extension, "rm -rf ~/onec-start"], claude],
+    [MAC, [extension, "cd ~", "rm -rf ~/onec-start"], claude],
     [
       DEBIAN,
-      [extension, "rm -rf ~/onec-start", "rm -rf ~/edt"],
+      [extension, "cd ~", "rm -rf ~/onec-start", "rm -rf ~/edt"],
       ["sudo apt-get remove code", "sudo apt-get remove git", ...claude],
     ],
   ] as const;

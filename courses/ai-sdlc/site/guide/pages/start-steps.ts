@@ -149,7 +149,7 @@ const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> 
   },
   debian: {
     install: (system) => DOWNLOAD + typed(system, system.typed.vscode),
-    lost: "apt не находит файл: откройте терминал в папке загрузки.",
+    lost: "apt не находит файл: сохраните .deb в папку загрузок, повторите.",
   },
 };
 
@@ -234,7 +234,8 @@ function callsStep(system: System): Step {
         copied(bslCode({ title: "test.os", ...TEST_CHANGE, whole: true })),
         copied(bslCode({ title: "form-module.bsl", ...FORM_CHANGE, whole: true })),
         { arrow: false },
-      ),
+      ) +
+      note("Строку с «−» замените строкой с «+»: кнопка копирует новую."),
   };
 }
 

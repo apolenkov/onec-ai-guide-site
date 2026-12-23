@@ -82,6 +82,9 @@ details.part {
 .part > div > p {
   margin-top: 8px;
 }
+.part > div > p + .commands {
+  margin-top: 8px;
+}
 .part > div > .steps,
 .part > div > ol {
   margin-top: 16px;
@@ -226,9 +229,13 @@ details.code > summary {
   .stages dl > div {
     padding: 0;
   }
-  .stages dl > :not(:nth-child(2), :nth-child(3)),
+  .stages dl > :not(:nth-child(-n + 3)),
   .stages dt {
     display: none;
+  }
+  .stages dl > :first-child {
+    display: block;
+    padding: 2px 10px;
   }
   .stages dl > :nth-child(3) dd::before,
   .stages small::before {

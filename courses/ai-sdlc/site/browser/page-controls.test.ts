@@ -117,6 +117,19 @@ interface Visit {
   closed?: boolean;
 }
 
+interface Link {
+  hash: string;
+  pathname: string;
+}
+
+interface Link {
+  hash: string;
+  pathname: string;
+}
+
+/** A pressed place of the page, with the link around it if there is one. Every object stands for an element here. */
+const pressed = (link: Link | null): object => ({ closest: () => link });
+
 /** Runs the script on the switch of one page of the installation. */
 function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
   const kept = new Map(stored === undefined ? [] : [["os", stored]]);
@@ -150,8 +163,10 @@ function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
     document: {
       querySelectorAll: (selector: string) => (selector === ".os-switch" ? [switcher] : []),
       getElementById: (id: string) => (id === "step-3" ? place : null),
+      addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
     },
-    location: { search, hash, replace },
+    Element: Object,
+    location: { search, hash, replace, pathname: "/start.html" },
     localStorage: storeOf(kept),
     sessionStorage: storeOf(visitKept),
     URLSearchParams,
@@ -184,6 +199,22 @@ test("the arrows of the keyboard move to the system beside", () => {
   );
   assert.equal(preventDefault.mock.callCount(), 2);
   assert.equal(visitKept.get("os-arrows"), "on");
+});
+
+test("a link to the place of the address opens its step again, one to another page does not", () => {
+  const { block, listeners } = visit({ own: "mac", hash: "#step-3" });
+  const press = (link: Link | null): boolean => {
+    // Another step was opened by hand, so this one is closed.
+    block.open = false;
+    listeners.get("click")?.({ target: pressed(link) });
+    return block.open;
+  };
+  const same = { hash: "#step-3", pathname: "/start.html" };
+  assert.equal(press(same), true);
+  assert.equal(press(same), true);
+  assert.equal(press({ ...same, pathname: "/start-debian.html" }), false);
+  assert.equal(press({ ...same, hash: "#step-2" }), false);
+  assert.equal(press(null), false);
 });
 
 test("the step of the address opens, also when the store is closed", () => {

@@ -120,3 +120,16 @@ test("on a phone a change keeps its two lines and the copy gives the new one", a
   expect(text).not.toContain("\n");
   await expect(page.locator("#step-3 .code-whole pre").first()).toHaveCSS("overflow-x", "auto");
 });
+
+test("the button to the next step works again after another step was opened by hand", async ({
+  page,
+}) => {
+  await page.goto("start.html");
+  const next = page.getByRole("link", { name: "Дальше: шаг 2" });
+  await next.click();
+  await expect(page.locator("#step-2")).toBeVisible();
+  await page.locator("#step-1").locator("xpath=..").locator("summary").first().click();
+  await expect(page.locator("#step-2")).toBeHidden();
+  await next.click();
+  await expect(page.locator("#step-2")).toBeVisible();
+});

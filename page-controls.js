@@ -28,6 +28,13 @@
     block.open = true;
     place.scrollIntoView();
   }
+  /** A link to the place already in the address changes nothing, so it opens the step by itself. A link to another
+   * page may end the same way: that one is left to the browser. */
+  function openAgain({ target }) {
+    const link = target instanceof Element ? target.closest("a") : null;
+    if (link?.pathname === location.pathname && link.hash === location.hash && link.hash !== "")
+      openPlace();
+  }
   /** The map marks the step that is open; none while every step is closed. */
   function markOpen() {
     const open = document.querySelector("details.part[open] > div")?.id;
@@ -62,6 +69,7 @@
       links[(here + way + links.length) % links.length]?.click();
     });
     addEventListener("hashchange", openPlace);
+    document.addEventListener("click", openAgain);
     openPlace();
   }
   async function copy(text) {

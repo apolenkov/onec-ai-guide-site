@@ -152,7 +152,10 @@ const edtWays: Record<Os, Edt> = {
       typed(system, system.typed.edt) + chain([UNPACK, "1ce-installer.app", INSTALL]),
     lost: "Установщик не открывается: сначала Rosetta.",
   },
-  debian: { install: (system) => typed(system, system.typed.edt), lost: CYRILLIC },
+  debian: {
+    install: (system) => typed(system, system.typed.edt),
+    lost: "Архив не найден: сохраните его в папку загрузок, повторите.",
+  },
 };
 
 function setUpStep(system: System): Step {
@@ -227,7 +230,7 @@ export function removal(system: System): string {
     typed(system, system.typed.removePrograms) +
     byHand +
     text(KEPT[system.os]) +
-    note("Настройки <code>~/.claude</code> остаются. EDT удаляет его «Установщик».") +
+    note("Настройки <code>~/.claude</code> остаются. EDT удалите через его «Установщик».") +
     help(...REMOVAL_ERRORS[system.os])
   );
 }

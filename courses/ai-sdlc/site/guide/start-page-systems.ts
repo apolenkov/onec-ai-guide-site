@@ -135,7 +135,7 @@ const windows: System = {
   },
 };
 
-const REMOVE_SH = [NO_EXTENSION, "rm -rf ~/onec-start"];
+const REMOVE_SH = [NO_EXTENSION, "cd ~", "rm -rf ~/onec-start"];
 const REMOVE_CLAUDE_SH = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
 
 const mac: System = {
