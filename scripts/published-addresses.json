@@ -203,7 +203,8 @@
       "quality",
       "std709",
       "backup",
-      "checks"
+      "checks",
+      "magnit"
     ],
     "start.html": [
       "main",
@@ -215,7 +216,8 @@
       "step-6",
       "remove",
       "way"
-    ]
+    ],
+    "ai.html": ["main", "speed"]
   },
   "contextLinks": [
     "docs/astra-platform.html?stage=code",

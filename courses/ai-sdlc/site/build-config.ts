@@ -6,10 +6,13 @@ import { recorded } from "../../../scripts/recorded-addresses.ts";
 import { stageOutput, stages } from "./guide/stages.ts";
 
 export const HOME = "index.html";
+/** The process with the AI. */
+export const AI = "ai.html";
 
 /** The pages of the guide (guide/guide-pages.ts). */
 export const guideOutputs: readonly string[] = [
   HOME,
+  AI,
   ...stages.map(({ id }) => stageOutput(id)),
   "start.html",
   "sources.html",
@@ -33,6 +36,7 @@ export const copiedFiles: readonly (readonly [source: string, output: string])[]
   ["icon.svg", "icon.svg"],
   ["guide/styles/tokens.css", "styles/tokens.css"],
   ["guide/styles/guide.css", "styles/guide.css"],
+  ["guide/styles/process.css", "styles/process.css"],
   ["guide/styles/pictures.css", "styles/pictures.css"],
   ["browser/moved-page.browser.ts", "moved-page.js"],
   ["browser/page-controls.browser.ts", "page-controls.js"],

@@ -1,6 +1,6 @@
-// The frame of every page: head, menu of three items and the line of seven stages.
+// The frame of every page: head, menu of four items and the line of seven stages.
 
-import { HOME } from "../../build-config.ts";
+import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
 import { headFacts } from "../../page-facts.ts";
 import { stageAfter, stageBefore, type StageId, stageOutput, stages } from "../stages.ts";
@@ -11,8 +11,9 @@ const LOOK = "light";
 const SITE_NAME = "ИИ в разработке 1С";
 
 const menu: readonly (readonly [output: string, title: string])[] = [
-  [HOME, "Процесс"],
-  ["start.html", "Установка на Mac"],
+  [HOME, "Стандарт"],
+  [AI, "Процесс с ИИ"],
+  ["start.html", "Новичку"],
   ["sources.html", "Источники"],
 ];
 
@@ -33,9 +34,9 @@ export interface GuidePage {
   movedTo?: string;
 }
 
-/** The menu item a page belongs to: the stages are parts of the process. */
+/** The menu item a page belongs to: the stages are parts of the process with the AI. */
 function menuItemOf(output: string): string {
-  return output.startsWith("process/") ? HOME : output;
+  return output.startsWith("process/") ? AI : output;
 }
 
 function menuHtml(output: string): string {
@@ -70,18 +71,21 @@ export function rail(current: StageId): string {
     const mark = id === current ? ' aria-current="page"' : "";
     return `<li><a href="${relativeTo(output, stageOutput(id))}"${mark}><span class="dot">${icon(name)}</span><span class="rail-name">${title}</span></a></li>`;
   });
-  return `<nav class="rail" aria-label="Этапы"><a class="back" href="${relativeTo(output, HOME)}">${icon("left")}Весь процесс</a>
+  return `<nav class="rail" aria-label="Этапы"><a class="back" href="${relativeTo(output, AI)}">${icon("left")}Весь процесс</a>
 <ol>${items.join("")}</ol>
 <p class="neighbors">${neighborsHtml(current)}</p></nav>`;
 }
 
 export function pageHtml({ output, heading, description, main, movedTo }: GuidePage): string {
-  const styles = ["styles/tokens.css", "styles/guide.css", "styles/pictures.css"].map(
-    (name) => `<link rel="stylesheet" href="${relativeTo(output, name)}">`,
-  );
+  const styles = [
+    "styles/tokens.css",
+    "styles/guide.css",
+    "styles/process.css",
+    "styles/pictures.css",
+  ].map((name) => `<link rel="stylesheet" href="${relativeTo(output, name)}">`);
   const title = output === HOME ? SITE_NAME : `${heading} · ${SITE_NAME}`;
   return `<!doctype html>
-<html lang="ru" data-look="${LOOK}">
+<html lang="ru" data-look="${LOOK}" data-section="${output === HOME ? "standard" : "ai"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

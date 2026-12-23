@@ -36,7 +36,7 @@ function blocksOf(html: string): string[] {
     .replace(/(<div class="commands"[^>]*>)<p>[^<]*<\/p>/gu, "$1")
     .replace(/<(\w+) class="hidden-text">[^<]*<\/\1>/gu, "")
     .replace(/<pre[\s\S]*?<\/pre>/gu, "")
-    .replace(/<div class="rows"[\s\S]*?<\/div>/gu, "")
+    .replace(/<div class="(?:flow-)?rows"[\s\S]*?<\/div>/gu, "")
     .replace(/<dt class="row-name">[^<]*<\/dt>/gu, "")
     .split(/<\/?(?:h1|h2|h3|p|li|dt|dd|div|small|span|b|br|a|tr|th|td)\b[^>]*>/u)
     .map(textOf)
@@ -47,23 +47,23 @@ function wordsOf(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+(?:[.,:-][\p{L}\p{N}]+)*/gu) ?? [];
 }
 
-test("the guide has the process, seven stages, the installation and the sources", () => {
+test("the guide has the standard, the process with the AI, seven stages, the installation and the sources", () => {
   assert.deepEqual(
     [...pages.keys()],
-    ["index.html", ...stageOutputs, "start.html", "sources.html"],
+    ["index.html", "ai.html", ...stageOutputs, "start.html", "sources.html"],
   );
 });
 
-test("the menu has three items and marks the one a page belongs to", () => {
+test("the menu has four items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
     const items = linksIn(at(inside(html, "header").split("<nav"), 1));
     assert.deepEqual(
       items.map(({ text }) => text),
-      ["Процесс", "Установка на Mac", "Источники"],
+      ["Стандарт", "Процесс с ИИ", "Новичку", "Источники"],
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));
-    const expected = output.startsWith("process/") ? "index.html" : output;
+    const expected = output.startsWith("process/") ? "ai.html" : output;
     assert.deepEqual(
       current.map(({ href }) => targetOf(output, href)?.output),
       [expected],
@@ -100,8 +100,11 @@ test("a stage names the stages beside it for a phone", () => {
 });
 
 test("the home page says before the picture that the seven stages are ours", () => {
-  const [before = "", after = ""] = pageOf("index.html").split('<ol class="stages">');
-  assert.match(before, /<p class="lead"><a href="sources\.html#std709">[^<]*не нашли<\/a>/u);
+  const [before = "", after = ""] = pageOf("index.html").split('<ol class="flow-stages">');
+  assert.match(
+    before,
+    /<p class="lead">Этапы собрали мы: <a href="sources\.html#std709">[^<]*не нашли<\/a>/u,
+  );
   assert.doesNotMatch(after, /#std709|стандарт/u);
 });
 
@@ -112,16 +115,16 @@ test("the home page shows the three ways back, each as long as the number of sta
     ),
   ].map(([, id, far, text = ""]) => [id, Number(far), textOf(text)]);
   assert.deepEqual(shown, [
-    ["review", 1, "Ошибка, снова этап: Код"],
-    ["tests", 2, "Ошибка, снова этап: Код"],
-    ["support", 6, "Заявка, снова этап: Требования"],
+    ["review", 1, "Правка: снова код"],
+    ["tests", 2, "Правка: снова код"],
+    ["support", 6, "Заявка: снова требования"],
   ]);
   for (const { id, back } of stages.filter((stage) => stage.back !== undefined))
     assert.ok(back && stages.indexOf(stageAt(back.to)) < stages.indexOf(stageAt(id)), id);
 });
 
 test("every way back has its arrow in the styles", () => {
-  const css = readFileSync(new URL("styles/guide.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("styles/process.css", import.meta.url), "utf8");
   for (const [, far = ""] of pageOf("index.html").matchAll(/class="stage-back back-(\d)"/gu))
     assert.match(css, new RegExp(`\\.back-${far} \\{\\s*--far: ${far};`, "u"));
 });
@@ -134,9 +137,8 @@ test("the delivery says where 1C keeps its changes: in the storage or in Git", (
 test("the estimate of the speed says that it is one company, and how many of its tasks were code", () => {
   assert.match(
     textOf(pageOf("sources.html")),
-    /×6,8: одна компания, 12 задач внедрения, с кодом из них две\. Часы с ИИ замерены, ручные оценили/u,
+    /×6,8: одна компания, .*23\u00A0ч замер, 156\u00A0ч оценка, 12 задач, с кодом, по нашему подсчету, две/u,
   );
-  assert.match(textOf(pageOf("index.html")), /ИИ: 23\u00A0ч вместо 156 \(оценка\)/u);
 });
 
 test("the review shows only the lines around the mistake", () => {
@@ -153,18 +155,54 @@ test("the review shows only the lines around the mistake", () => {
   );
 });
 
-test("the home page leads to every stage and starts with the first one", () => {
-  const links = linksIn(pageOf("index.html"));
-  for (const output of stageOutputs)
-    assert.ok(
-      links.some(({ href }) => href === output),
-      output,
-    );
-  const button = links.filter(({ tag }) => tag.includes('class="button"'));
-  assert.deepEqual(
-    button.map(({ href, text }) => [href, text]),
-    [[stageOutputs[0], "Начать с требований"]],
+const PICTURES = ["index.html", "ai.html"] as const;
+
+/** The stages of a picture in their order: the link of each heading. */
+function stagesOf(output: string): string[] {
+  const picture = at(pageOf(output).split('<ol class="flow-stages">'), 1);
+  return [...picture.matchAll(/<h2><a href="([^"]+)">/gu)].map(([, href = ""]) => href);
+}
+
+test("both pictures have the same seven stages in the same order", () => {
+  for (const output of PICTURES) assert.deepEqual(stagesOf(output), stageOutputs, output);
+});
+
+test("the standard leads on to the process with the AI, which starts with the first stage", () => {
+  const buttons = PICTURES.map((output) =>
+    linksIn(pageOf(output))
+      .filter(({ tag }) => tag.includes('class="button"'))
+      .map(({ href, text }) => [href, text]),
   );
+  assert.deepEqual(buttons, [
+    [["ai.html", "Добавить ИИ"]],
+    [[stageOutputs[0], "Начать с требований"]],
+  ]);
+});
+
+test("the standard has no AI in its picture and its words", () => {
+  // The switch and the button only lead to the other page.
+  const own = inside(pageOf("index.html"), "main")
+    .replace(/<nav[\s\S]*?<\/nav>/u, "")
+    .replace(/<p class="next">[\s\S]*?<\/p>/u, "");
+  assert.doesNotMatch(own, /cell-mated|class="mate"|ИИ|Напарник|GigaChat/u);
+});
+
+test("the chart fills as many figures as its text says", () => {
+  const html = pageOf("ai.html");
+  const figures = at(html.split('class="people"'), 1).split("</div>")[0] ?? "";
+  const all = figures.split("<span").length - 1;
+  const filled = figures.split('<span class="saved">').length - 1;
+  assert.match(
+    figures,
+    new RegExp(`aria-label="Закрашен ${String(filled)} человек из ${String(all)}"`, "u"),
+  );
+  const text = textOf(html).replaceAll("\u00A0", " ");
+  assert.match(
+    text,
+    new RegExp(`${String(all)} разработчиков сэкономят около ${String(all * 2)} часов`, "u"),
+  );
+  // Two hours of each of them are so many weeks of 40 hours.
+  assert.equal(filled, (all * 2) / 40);
 });
 
 interface Opened {
@@ -192,7 +230,8 @@ test("a link inside the guide opens a page and a place that exist", () => {
 
 test("a page keeps to its number of words", () => {
   const limits = new Map([
-    ["index.html", 170],
+    ["index.html", 135],
+    ["ai.html", 190],
     ["start.html", 450],
     ["sources.html", 350],
   ]);
@@ -210,8 +249,8 @@ test("a page keeps to its number of words", () => {
   }
 });
 
-test("a word fits its box on the home page and on a phone with large text", () => {
-  // A cell of the home page is 128 px wide from 75rem on, a bubble on a phone of 320 px with text of 160 % holds 15 letters.
+test("a word fits its box in the pictures and on a phone with large text", () => {
+  // A cell of a picture is about 128 px wide from 75rem on, a bubble on a phone of 320 px with text of 160 % holds 15 letters.
   const LONGEST = 15;
   for (const [output, html] of pages) {
     // A long name of the configuration may end where the page allows it.
@@ -233,8 +272,12 @@ function phrasesOf(html: string): Set<string> {
 }
 
 test("a phrase stands on one page only", () => {
+  // The standard and the process with the AI are one picture seen twice.
+  const standard = phrasesOf(pageOf("index.html"));
   const found = [...pages].flatMap(([output, html]) =>
-    [...phrasesOf(html)].map((phrase) => ({ output, phrase })),
+    [...phrasesOf(html)]
+      .filter((phrase) => output !== "ai.html" || !standard.has(phrase))
+      .map((phrase) => ({ output, phrase })),
   );
   const repeated = [...Map.groupBy(found, ({ phrase }) => phrase)]
     .filter(([, places]) => places.length > 1)

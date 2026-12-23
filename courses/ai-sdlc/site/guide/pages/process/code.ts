@@ -49,7 +49,7 @@ export const code: StagePage = {
       bslCode({ title: "Модуль формы, перед записью", code: call, ai: true }),
     decision: {
       who: "Разработчик",
-      picture: bubble("Прочитал: заказ не блокируется") + decided("Код принят, отдаю на ревью"),
+      picture: bubble("Прочитал: заказ не блокируется") + decided("Отдаю на ревью"),
     },
     result: {
       title: "Что проверено",

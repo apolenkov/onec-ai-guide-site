@@ -17,101 +17,126 @@ export const aiTools = {
 export type StageId =
   "requirements" | "design" | "code" | "review" | "tests" | "delivery" | "support";
 
+/** One record of a stage feeds the standard (no AI) and the process with the AI. */
 export interface Stage {
   id: StageId;
   title: string;
   icon: IconName;
-  /** What 1C teams already do at this stage. */
-  onec: string;
-  /** The same thing in the words of a TypeScript developer. */
-  typescript: string;
-  /** What the AI does and with which tool; `toolLabel` replaces the name of the tool when a mode matters. */
-  ai: { does: string; tool: AiTool; toolLabel?: string };
-  /** The person who decides. */
+  /** The tools without the AI; the note is the same thing in the words of a TypeScript developer. */
+  tools: { name: string; note?: string };
+  /** The tools once the AI works; `need` is what the AI asks for. */
+  toolsWithAi: { name: string; need?: string };
+  /** The person of the stage. */
+  person: string;
+  /** What the person does without the AI. */
+  alone: string;
+  /** What the person still decides when the AI works. */
   decides: string;
+  /** What the AI does and with which tool; `toolLabel` replaces the name of the tool when a mode matters,
+   * `notPromised` marks a work the maker of the tool does not promise. */
+  ai: { does: string; tool: AiTool; toolLabel?: string; notPromised?: boolean };
+  /** What the stage leaves; the note stands on the standard only. */
+  result: { name: string; note?: string };
   /** The earlier stage the work goes back to, and what sends it there. */
   back?: { to: StageId; why: string };
 }
 
 const DEVELOPER = "Разработчик";
+const TRACKER = "Трекер задач";
 
 export const stages: readonly Stage[] = [
   {
     id: "requirements",
     title: "Требования",
     icon: "mail",
-    onec: "Технический проект",
-    typescript: "issue с acceptance criteria",
-    ai: { does: "Выделяет требования из ТЗ", tool: aiTools.naparnik },
-    decides: "Заказчик",
+    tools: { name: TRACKER, note: "= Jira" },
+    toolsWithAi: { name: TRACKER },
+    person: "Аналитик",
+    alone: "собирает требования",
+    decides: "согласует с заказчиком",
+    ai: { does: "выделяет требования", tool: aiTools.naparnik },
+    result: { name: "Технический проект" },
   },
   {
     id: "design",
     title: "Проектирование",
     icon: "tree",
-    onec: "Новые объекты, обмены",
-    typescript: "схема базы, типы, API",
-    ai: {
-      does: "Находит объекты, пишет план",
-      tool: aiTools.naparnik,
-      toolLabel: "1С:Напарник в EDT",
-    },
-    decides: DEVELOPER,
+    tools: { name: "Дерево конфигурации", note: "= схема базы, типы, API" },
+    toolsWithAi: { name: "Дерево конфигурации" },
+    person: DEVELOPER,
+    alone: "ищет, что менять",
+    decides: "выбирает решение",
+    ai: { does: "пишет план изменений", tool: aiTools.naparnik, toolLabel: "1С:Напарник в EDT" },
+    result: { name: "План изменений" },
   },
   {
     id: "code",
     title: "Код",
     icon: "code",
-    onec: "EDT или Конфигуратор, хранилище",
-    typescript: "IDE и SVN с блокировкой",
-    ai: {
-      does: "Пишет код и объекты",
-      tool: aiTools.naparnik,
-      toolLabel: "Агент 1С:Напарника",
+    tools: {
+      name: "Конфигуратор и хранилище или EDT и Git",
+      note: "хранилище = SVN с блокировкой",
     },
-    decides: DEVELOPER,
+    toolsWithAi: { name: "EDT и Git", need: "Напарник работает в\u00A0EDT" },
+    person: DEVELOPER,
+    alone: "пишет код",
+    decides: "проверяет код",
+    ai: { does: "пишет код", tool: aiTools.naparnik, toolLabel: "Агент 1С:Напарника" },
+    result: { name: "Доработка", note: "= feature branch" },
   },
   {
     id: "review",
     title: "Ревью",
     icon: "search",
-    onec: "Проверка конфигурации, BSL\u00A0LS",
-    typescript: "ESLint",
-    ai: { does: "Ищет ошибки, предлагает правки", tool: aiTools.naparnik },
-    decides: "Ревьюер",
-    back: { to: "code", why: "Ошибка" },
+    tools: { name: "Проверка конфигурации, BSL\u00A0LS", note: "= ESLint" },
+    toolsWithAi: { name: "Проверка конфигурации, BSL\u00A0LS" },
+    person: "Ревьюер",
+    alone: "ищет ошибки",
+    decides: "выбирает правки",
+    ai: { does: "ищет ошибки", tool: aiTools.naparnik },
+    result: { name: "Проверенный код" },
+    back: { to: "code", why: "Правка" },
   },
   {
     id: "tests",
     title: "Тесты",
     icon: "checks",
-    onec: "YAxUnit, Vanessa",
-    typescript: "Jest, Cucumber, Playwright",
-    ai: { does: "Пишет черновик теста", tool: aiTools.naparnik },
-    decides: "Тестировщик",
-    back: { to: "code", why: "Ошибка" },
+    tools: { name: "YAxUnit, Vanessa", note: "= Jest, Cucumber" },
+    toolsWithAi: { name: "YAxUnit, Vanessa" },
+    person: "Тестировщик",
+    alone: "пишет и запускает тесты",
+    decides: "запускает тесты",
+    ai: { does: "черновик теста", tool: aiTools.naparnik, notPromised: true },
+    result: { name: "Тесты прошли, код принят", note: "= merge" },
+    back: { to: "code", why: "Правка" },
   },
   {
     id: "delivery",
     title: "Выпуск",
     icon: "box",
-    onec: "Копия базы, файл обновления",
-    typescript: "деплой, rollback",
-    ai: { does: "Собирает описание версии", tool: aiTools.naparnik },
-    decides: "Ответственный",
+    tools: { name: "Копия базы, обновление", note: "= rollback, деплой" },
+    toolsWithAi: { name: "Копия базы, обновление" },
+    person: "Ответственный",
+    alone: "описывает и ставит версию",
+    decides: "описывает и разрешает выпуск",
+    ai: { does: "описывает коммиты", tool: aiTools.naparnik },
+    result: { name: "Новая версия", note: "= release" },
   },
   {
     id: "support",
     title: "Поддержка",
     icon: "talk",
-    onec: "Обращение, ошибка в\u00A0трекере СППР",
-    typescript: "issue",
+    tools: { name: TRACKER },
+    toolsWithAi: { name: TRACKER },
+    person: "Поддержка",
+    alone: "разбирает обращения",
+    decides: "отвечает людям",
     ai: {
-      does: "Раскладывает обращения по темам",
+      does: "сортирует обращения",
       tool: aiTools.gigachat,
       toolLabel: "GigaChat в\u00A0cloud.ru",
     },
-    decides: "Поддержка",
+    result: { name: "Новая заявка", note: "= issue" },
     back: { to: "requirements", why: "Заявка" },
   },
 ];

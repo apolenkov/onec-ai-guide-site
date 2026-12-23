@@ -1,4 +1,5 @@
-/* The frame of the pages, the process on the home page and the scene of a stage. Drawn windows are in pictures.css. */
+/* The frame of the pages, the steps of the installation and the scene of a stage. The pictures of the seven stages are
+   in process.css, drawn windows in pictures.css. */
 *,
 ::before,
 ::after {
@@ -112,10 +113,29 @@ h1 {
   text-decoration: none;
 }
 
-/* One row on every screen: a long name goes on to its second line, the mark stays on the edge of the header */
+/* The mark of the page a reader is on stays under its name */
 .top ul {
   display: flex;
   gap: 14px;
+}
+
+/* The two pictures of the process lead the menu */
+.top li:nth-child(-n + 2) a {
+  font-weight: 800;
+}
+
+/* Four items of the menu on a phone: two rows of two */
+@media (width < 48rem) {
+  .top nav {
+    width: 100%;
+  }
+
+  .top ul {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0 24px;
+    justify-content: start;
+  }
 }
 
 .top li a {
@@ -132,6 +152,15 @@ h1 {
 
 .top [aria-current] {
   box-shadow: inset 0 -3px var(--ai);
+}
+
+/* The standard has no color of the AI */
+:root[data-section="standard"] .top [aria-current] {
+  box-shadow: inset 0 -3px var(--current);
+}
+
+:root[data-section="standard"] :focus-visible {
+  outline-color: var(--ink);
 }
 
 main {
@@ -173,14 +202,10 @@ main {
   padding: 6px 0;
 }
 
-/* Home: the head with two numbers */
-.hero,
-.numbers {
+/* The head of the installation and of the two pictures */
+.hero {
   display: grid;
   gap: 14px;
-}
-
-.hero {
   margin-bottom: 22px;
 }
 
@@ -204,17 +229,13 @@ main {
   white-space: nowrap;
 }
 
-.number-ai b {
-  color: var(--ai-ink);
-}
-
 .footnote {
   margin-top: 18px;
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
-/* A stage or a step on a vertical line: the process on a phone and the steps of the installation */
+/* A step on a vertical line: the stages of the process and the steps of the installation */
 .dot {
   position: relative;
   display: grid;
@@ -322,43 +343,20 @@ main {
   color: var(--onec-ink);
 }
 
-.cell-ai,
 .cell-made-by-ai {
   background: var(--ai-soft);
   color: var(--ai-ink);
 }
 
-.cell-ai dt a {
-  display: inline-block;
-  padding: 3px 0;
-}
-
-.cell-person dd,
 .cell-checked dd {
   display: flex;
   gap: 5px;
   align-items: center;
 }
 
-.cell-person dd {
-  color: var(--person);
-}
-
 /* A step that was run is a fact, not a decision: no green */
 .cell-checked {
   border: 1px solid var(--line);
-}
-
-/* The way back to an earlier stage: a line of text here, an arrow over the circles on a wide screen */
-.stage-back {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 6px;
-  padding-left: 12px;
-  color: var(--muted);
-  font-size: min(0.9375rem, 6.8vw);
-  font-weight: 600;
 }
 
 .rows {
@@ -762,11 +760,6 @@ main > .onec-warning {
     flex: 1 1 14em;
   }
 
-  .numbers {
-    display: flex;
-    gap: 36px;
-  }
-
   .lead {
     flex-basis: 100%;
     order: 1;
@@ -878,59 +871,6 @@ main > .onec-warning {
     height: 4px;
   }
 
-  /* Three arrows, one over another: the longer the way back, the higher it goes */
-  .process:has(.stage-back) {
-    padding-top: 44px;
-  }
-
-  .stages .stage-back {
-    position: absolute;
-    right: 50%;
-    bottom: 100%;
-    width: calc(var(--far) * (100% + 8px));
-    height: var(--high);
-    margin: 0;
-    border: 2px solid var(--muted);
-    border-bottom: 0;
-    border-radius: 12px 12px 0 0;
-  }
-
-  .stages .back-1 {
-    --far: 1;
-    --high: 18px;
-
-    /* It joins the longer arrow to the same stage */
-    border-top-left-radius: 0;
-  }
-
-  .stages .back-2 {
-    --far: 2;
-    --high: 32px;
-  }
-
-  .stages .back-6 {
-    --far: 6;
-    --high: 46px;
-  }
-
-  .stage-back::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: -7px;
-    border: 6px solid transparent;
-    border-top: 9px solid var(--muted);
-    border-bottom: 0;
-  }
-
-  .stage-back > * {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   .stages h2 {
     justify-content: center;
     margin-bottom: 8px;
@@ -966,7 +906,6 @@ main > .onec-warning {
   }
 
   .stages .cell-onec dt,
-  .stages .cell-person dt,
   .stages .row-name {
     position: absolute;
     width: 1px;
@@ -983,38 +922,8 @@ main > .onec-warning {
     border-left: 0;
   }
 
-  /* The tool stands in its own row, under what it does */
-  .stages dl > .cell-ai {
-    display: grid;
-    grid-row: 2 / 4;
-    grid-template-rows: subgrid;
-    place-content: stretch;
-    padding: 0;
-    background: none;
-  }
-
-  .stages .cell-ai > * {
-    display: grid;
-    place-content: center;
-    min-height: 66px;
-    padding: 10px 8px;
-    border-radius: 10px;
-    background: var(--ai-soft);
-    font-size: 0.9375rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  .stages .cell-ai dt {
-    grid-row: 2;
-  }
-
-  .stages .cell-ai dd {
-    grid-row: 1;
-  }
-
   /* A cell without a color needs no height of its own */
-  .stages dl > :is(.cell-person, .cell-checked, .cell-time, .cell-price, :not([class])) {
+  .stages dl > :is(.cell-checked, .cell-time, .cell-price, :not([class])) {
     min-height: 44px;
   }
 

@@ -1,7 +1,8 @@
-// Every page of the guide: the process, its seven stages, the installation and the sources.
+// Every page of the guide: the standard, the process with the AI, its seven stages, the installation and the sources.
 // No files, no network.
 
 import { type GuidePage, type Page, pageHtml } from "./components/layout.ts";
+import { ai } from "./pages/ai.ts";
 import { home } from "./pages/home.ts";
 import { code } from "./pages/process/code.ts";
 import { delivery } from "./pages/process/delivery.ts";
@@ -16,7 +17,7 @@ import { stagePage } from "./stage-page.ts";
 
 const stagePages = [requirements, design, code, review, tests, delivery, support];
 
-export const guide: readonly GuidePage[] = [home, ...stagePages.map(stagePage), start, sources];
+export const guide: readonly GuidePage[] = [home, ai, ...stagePages.map(stagePage), start, sources];
 
 export function guidePages(): Page[] {
   return guide.map((page) => ({ output: page.output, html: pageHtml(page) }));

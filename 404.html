@@ -153,11 +153,11 @@
     <script>
       const file = location.pathname.replace("/onec-ai-guide-site/", "");
       const link = document.querySelector(`a[data-path="${CSS.escape(file)}"]`);
-      // A former blank in Markdown goes where its page goes, the table of the pilot goes to the process.
+      // A former blank in Markdown goes where its page goes, the table of the pilot goes to the process with the AI.
       const isBlank = /^templates\/[a-z-]+\.md$/.test(file);
       if (link) location.replace(link.href);
       else if (isBlank) location.replace(`/onec-ai-guide-site/${file.replace(/md$/, "html")}`);
-      else if (file === "templates/pilot.csv") location.replace("/onec-ai-guide-site/");
+      else if (file === "templates/pilot.csv") location.replace("/onec-ai-guide-site/ai.html");
     </script>
   </body>
 </html>

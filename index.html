@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-look="light">
+<html lang="ru" data-look="light" data-section="standard">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,13 +7,14 @@
     <meta
       name="description"
       property="og:description"
-      content="Семь этапов доработки 1С: как принято, что берет на себя ИИ, каким инструментом и кто решает."
+      content="Семь этапов доработки 1С: инструменты, кто делает и какой результат."
     />
-    <meta property="og:title" content="Как делают доработки 1С вместе с ИИ" />
+    <meta property="og:title" content="Стандарт разработки 1С" />
     <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/" />
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="styles/tokens.css" />
     <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
     <link rel="stylesheet" href="styles/pictures.css" />
   </head>
   <body>
@@ -22,8 +23,9 @@
       <a class="logo" href="index.html">ИИ в разработке 1С</a>
       <nav aria-label="Разделы">
         <ul>
-          <li><a href="index.html" aria-current="page">Процесс</a></li>
-          <li><a href="start.html">Установка на Mac</a></li>
+          <li><a href="index.html" aria-current="page">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="start.html">Новичку</a></li>
           <li><a href="sources.html">Источники</a></li>
         </ul>
       </nav>
@@ -68,26 +70,30 @@
         ><span id="chapter-training-briefing"></span>
       </div>
       <div class="hero">
-        <h1>Как делают доработки 1С вместе с ИИ</h1>
+        <h1>Стандарт разработки 1С</h1>
+        <nav class="switch" aria-label="Одна схема">
+          <a href="index.html" aria-current="page"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+            >Без ИИ</a
+          ><a href="ai.html"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="8" width="16" height="11" rx="3" />
+              <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+            >С ИИ</a
+          >
+        </nav>
         <p class="lead">
-          <a href="sources.html#std709">Единого стандарта на весь путь у 1С не нашли</a>. Есть
-          рекомендация и стандарты кода, семь этапов собрали мы
+          Этапы собрали мы:
+          <a href="sources.html#std709">единого стандарта на весь путь у 1С не нашли</a>
         </p>
-        <div class="numbers">
-          <p class="number number-ai">
-            <b>×6,8</b><span>быстрее, оценка<br />12 задач внедрения</span>
-          </p>
-          <p class="number">
-            <b>до&nbsp;×2</b><span>короче срок<br />проекта, оценка</span>
-          </p>
-        </div>
       </div>
-      <div class="process">
-        <div class="rows" aria-hidden="true">
-          <span>Как принято в 1С</span><span>Что делает ИИ</span><span>Каким ИИ</span
-          ><span>Кто решает</span>
+      <div class="flow">
+        <div class="flow-rows" aria-hidden="true">
+          <span>Инструменты</span><span>Кто делает</span><span>Результат</span>
         </div>
-        <ol class="stages">
+        <ol class="flow-stages">
           <li id="stage-requirements">
             <h2>
               <a href="process/requirements.html"
@@ -98,25 +104,28 @@
                 ><span class="stage-name">Требования</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>Технический проект <small>= issue с acceptance criteria</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Трекер задач <small>= Jira</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Аналитик</span
+                  >
+                  <span class="flow-act">собирает требования</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#naparnik">1С:Напарник</a></dt>
-                <dd>Выделяет требования из ТЗ</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Заказчик
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Технический проект</span>
+              </p>
+            </div>
           </li>
           <li id="stage-design">
             <h2>
@@ -129,25 +138,29 @@
                 ><span class="stage-name">Проектирование</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>Новые объекты, обмены <small>= схема базы, типы, API</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Дерево конфигурации
+                <small>= схема базы, типы, API</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Разработчик</span
+                  >
+                  <span class="flow-act">ищет, что менять</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#naparnik">1С:Напарник в EDT</a></dt>
-                <dd>Находит объекты, пишет план</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Разработчик
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>План изменений</span>
+              </p>
+            </div>
           </li>
           <li id="stage-code">
             <h2>
@@ -158,25 +171,29 @@
                 ><span class="stage-name">Код</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>EDT или Конфигуратор, хранилище <small>= IDE и SVN с блокировкой</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Конфигуратор и хранилище или EDT и Git
+                <small>хранилище = SVN с блокировкой</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Разработчик</span
+                  >
+                  <span class="flow-act">пишет код</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#naparnik">Агент 1С:Напарника</a></dt>
-                <dd>Пишет код и объекты</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Разработчик
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Доработка <small>= feature branch</small></span>
+              </p>
+            </div>
           </li>
           <li id="stage-review">
             <h2>
@@ -188,30 +205,34 @@
                 ><span class="stage-name">Ревью</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>Проверка конфигурации, BSL LS <small>= ESLint</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Проверка конфигурации, BSL LS
+                <small>= ESLint</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Ревьюер</span
+                  >
+                  <span class="flow-act">ищет ошибки</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#naparnik">1С:Напарник</a></dt>
-                <dd>Ищет ошибки, предлагает правки</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Ревьюер
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Проверенный код</span>
+              </p>
+            </div>
             <p class="stage-back back-1">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 15 4 10l5-5" />
                 <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
-              ><span><span class="hidden-text">Ошибка, снова этап: </span>Код</span>
+              ><span><b>Правка</b><span class="back-rest">: снова код</span></span>
             </p>
           </li>
           <li id="stage-tests">
@@ -223,30 +244,34 @@
                 ><span class="stage-name">Тесты</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>YAxUnit, Vanessa <small>= Jest, Cucumber, Playwright</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>YAxUnit, Vanessa
+                <small>= Jest, Cucumber</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Тестировщик</span
+                  >
+                  <span class="flow-act">пишет и запускает тесты</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#naparnik">1С:Напарник</a></dt>
-                <dd>Пишет черновик теста</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Тестировщик
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Тесты прошли, код принят <small>= merge</small></span>
+              </p>
+            </div>
             <p class="stage-back back-2">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 15 4 10l5-5" />
                 <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
-              ><span><span class="hidden-text">Ошибка, снова этап: </span>Код</span>
+              ><span><b>Правка</b><span class="back-rest">: снова код</span></span>
             </p>
           </li>
           <li id="stage-delivery">
@@ -259,25 +284,29 @@
                 ><span class="stage-name">Выпуск</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>Копия базы, файл обновления <small>= деплой, rollback</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Копия базы, обновление
+                <small>= rollback, деплой</small>
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Ответственный</span
+                  >
+                  <span class="flow-act">описывает и ставит версию</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#naparnik">1С:Напарник</a></dt>
-                <dd>Собирает описание версии</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Ответственный
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Новая версия <small>= release</small></span>
+              </p>
+            </div>
           </li>
           <li id="stage-support">
             <h2>
@@ -288,41 +317,40 @@
                 ><span class="stage-name">Поддержка</span></a
               >
             </h2>
-            <dl>
-              <div class="cell-onec">
-                <dt>В 1С</dt>
-                <dd>Обращение, ошибка в трекере СППР <small>= issue</small></dd>
+            <div class="flow-cells">
+              <p class="cell cell-tool">
+                <span class="hidden-text">Инструменты: </span>Трекер задач
+              </p>
+              <div class="flow-work">
+                <p class="cell cell-solo">
+                  <span class="flow-who"
+                    ><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Делает человек">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                    >Поддержка</span
+                  >
+                  <span class="flow-act">разбирает обращения</span>
+                </p>
               </div>
-              <div class="cell-ai">
-                <dt><a href="sources.html#gigachat">GigaChat в cloud.ru</a></dt>
-                <dd>Раскладывает обращения по темам</dd>
-              </div>
-              <div class="cell-person">
-                <dt>Решает</dt>
-                <dd>
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                  >Поддержка
-                </dd>
-              </div>
-            </dl>
+              <p class="cell cell-out">
+                <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Результат">
+                  <path d="M4 12h15" />
+                  <path d="m13 6 6 6-6 6" /></svg
+                ><span>Новая заявка <small>= issue</small></span>
+              </p>
+            </div>
             <p class="stage-back back-6">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 15 4 10l5-5" />
                 <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
-              ><span><span class="hidden-text">Заявка, снова этап: </span>Требования</span>
+              ><span><b>Заявка</b><span class="back-rest">: снова требования</span></span>
             </p>
           </li>
         </ol>
       </div>
-      <p class="footnote">
-        <a href="sources.html#speed">ИИ: 23&nbsp;ч вместо 156</a> (оценка). Без постановки и
-        проверки.
-      </p>
       <p class="next">
-        <a class="button" href="process/requirements.html"
-          >Начать с требований<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <a class="button" href="ai.html"
+          >Добавить ИИ<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 12h15" />
             <path d="m13 6 6 6-6 6" /></svg
         ></a>

@@ -3,7 +3,7 @@
 // A recorded address without a new place stops the build. No files, no network.
 
 import { PART_SUFFIX } from "../../../scripts/lib/site.ts";
-import { type FormerPage, formerPages, HOME } from "./build-config.ts";
+import { AI, type FormerPage, formerPages } from "./build-config.ts";
 import { icon } from "./guide/components/icons.ts";
 import { type GuidePage, type Page, pageHtml } from "./guide/components/layout.ts";
 import { guide } from "./guide/guide-pages.ts";
@@ -18,15 +18,15 @@ const REQUIREMENTS = stageOutput("requirements");
 
 /** The new place of every former page. A later part of a chapter (-02.html) goes where its chapter goes. */
 const moves: ReadonlyMap<string, string> = new Map([
-  ["journey.html", HOME],
+  ["journey.html", AI],
   ["practice.html", REQUIREMENTS],
-  ["docs/sdlc-research.html", HOME],
-  ["docs/pilot.html", HOME],
-  ["docs/ai-dlc.html", HOME],
-  ["docs/ai-dlc/01-method.html", HOME],
-  ["docs/ai-dlc/02-onec.html", HOME],
-  ["docs/ai-dlc/03-transition.html", HOME],
-  ["docs/ai-dlc/04-background.html", HOME],
+  ["docs/sdlc-research.html", AI],
+  ["docs/pilot.html", AI],
+  ["docs/ai-dlc.html", AI],
+  ["docs/ai-dlc/01-method.html", AI],
+  ["docs/ai-dlc/02-onec.html", AI],
+  ["docs/ai-dlc/03-transition.html", AI],
+  ["docs/ai-dlc/04-background.html", AI],
   ["docs/ai-dlc/05-sources.html", SOURCES],
   ["docs/astra-platform.html", `${START}#step-4`],
   ["docs/business-cases.html", SOURCES],
@@ -35,18 +35,18 @@ const moves: ReadonlyMap<string, string> = new Map([
   ["docs/evidence.html", NUMBERS],
   ["docs/measurement.html", NUMBERS],
   ["docs/learning.html", START],
-  ["docs/operating-model.html", HOME],
+  ["docs/operating-model.html", AI],
   ["docs/team-patterns.html", stageOutput("review")],
   ["templates/task.html", REQUIREMENTS],
-  ["templates/stage-map.html", HOME],
-  ["templates/stage-map-example.html", HOME],
+  ["templates/stage-map.html", AI],
+  ["templates/stage-map-example.html", AI],
   ["templates/choice-sheet.html", TOOLS],
   ["templates/choice-sheet-example.html", TOOLS],
   ["templates/case-card.html", NUMBERS],
   ["templates/case-card-example.html", NUMBERS],
   ["templates/training-plan.html", START],
   ["templates/training-plan-example.html", START],
-  ["training/briefing.html", HOME],
+  ["training/briefing.html", AI],
 ]);
 
 /** Places of a former page, of its later parts too, that have a page of their own now. */
@@ -54,7 +54,7 @@ const places: Readonly<Record<string, ReadonlyMap<string, string>>> = {
   "journey.html": new Map(stages.map(({ id }): [string, string] => [id, stageOutput(id)])),
   "practice.html": new Map([
     ["choice", TOOLS],
-    ["workflow", HOME],
+    ["workflow", AI],
   ]),
   "docs/operating-model.html": new Map([["допуск-выпуск-и-откат", stageOutput("delivery")]]),
 };

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-look="light">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,6 +14,7 @@
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="styles/tokens.css" />
     <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
     <link rel="stylesheet" href="styles/pictures.css" />
   </head>
   <body>
@@ -22,17 +23,16 @@
       <a class="logo" href="index.html">ИИ в разработке 1С</a>
       <nav aria-label="Разделы">
         <ul>
-          <li><a href="index.html">Процесс</a></li>
-          <li><a href="start.html">Установка на Mac</a></li>
+          <li><a href="index.html">Стандарт</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="start.html">Новичку</a></li>
           <li><a href="sources.html" aria-current="page">Источники</a></li>
         </ul>
       </nav>
     </header>
     <main id="main">
       <h1>Источники</h1>
-      <p class="footnote">
-        Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы по учебному примеру.
-      </p>
+      <p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы.</p>
       <table class="tools" aria-label="Инструменты ИИ">
         <thead>
           <tr>
@@ -126,20 +126,32 @@
         </tbody>
       </table>
       <p class="footnote">
-        Claude Code в России недоступен, поэтому на этапах 1С:Напарник и GigaChat. Установка с ним
-        для тех, у кого он есть.
+        Claude Code в России недоступен: на этапах 1С:Напарник и GigaChat. Установка для тех, у кого
+        он есть.
       </p>
       <section class="source" id="speed">
         <h2>×6,8 и до ×2: оценки</h2>
         <p>
-          ×6,8: одна компания, 12 задач внедрения, с кодом из них две. Часы с ИИ замерены, ручные
-          оценили эксперты. До ×2: ее же оценка срока всего проекта, не замер. По этапам ускорение
-          не измеряли.
+          ×6,8: одна компания, ассистент не назван. 23 ч замер, 156 ч оценка, 12 задач, с кодом, по
+          нашему подсчету, две. До ×2: ее оценка срока проекта. По этапам не измеряли.
         </p>
         <p class="source-links">
           <a
             href="https://cifp.ru/2026/10/13/ii-v-proektah-1s-uskorenie-v-6-8-raza-na-realnyh-zadachah/"
             >Таблица и методика, 13.10.2026</a
+          >
+        </p>
+      </section>
+      <section class="source" id="magnit">
+        <h2>Опрос о Напарнике</h2>
+        <p>
+          Оценка участников: экономия в среднем 2 ч на разработчика за неделю. «0»: 13 из 44, наш
+          подсчет, слайд 16. Замер 10 команд нестабилен, слайд 15.
+        </p>
+        <p class="source-links">
+          <a
+            href="https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4"
+            >Слайды доклада, Магнит, 2025</a
           >
         </p>
       </section>
@@ -159,7 +171,7 @@
       </section>
       <section class="source" id="std709">
         <h2>Есть ли стандарт в 1С</h2>
-        <p>На код есть стандарты фирмы. Порядок работы: рекомендация, не обязательный стандарт.</p>
+        <p>На код есть стандарты фирмы. Порядок работы: только рекомендация.</p>
         <p class="source-links">
           <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
             >Разветвленная разработка, #std709</a
@@ -171,8 +183,7 @@
       <section class="source" id="backup">
         <h2>Копия перед обновлением</h2>
         <p>
-          Копировать базу велит руководство. Документы, введенные после копии, при возврате
-          пропадут: это наш вывод.
+          Копировать базу велит руководство. Документы после копии при возврате пропадут: наш вывод.
         </p>
         <p class="source-links">
           <a
@@ -188,8 +199,8 @@
       <section class="source" id="checks">
         <h2>Проверки без ИИ</h2>
         <p>
-          Бесплатные проекты сообщества, работают локально. Фирма 1С не обещает, что Напарник пишет
-          тесты: так его применяют сторонние разработчики.
+          Бесплатные проекты сообщества. Фирма 1С не обещает, что Напарник пишет тесты: это опыт
+          сторонних разработчиков.
         </p>
         <p class="source-links">
           <a href="https://github.com/1c-syntax/bsl-language-server/releases"

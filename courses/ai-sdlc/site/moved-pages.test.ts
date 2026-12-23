@@ -47,16 +47,16 @@ test("the stages of the former stage page lead to their own pages", () => {
   );
 });
 
-test("the roles of the former chapter are on the home page, its release has a page of its own", () => {
+test("the roles of the former chapter are on the page of the AI, its release has a page of its own", () => {
   for (const output of ["docs/operating-model.html", "docs/operating-model-02.html"]) {
     const [main, release, ...others] = linksOf(output).map(({ href }) => targetOf(output, href));
-    assert.equal(main?.output, "index.html", output);
+    assert.equal(main?.output, "ai.html", output);
     assert.equal(release?.output, stageOutput("delivery"), output);
     assert.deepEqual(others, [], output);
   }
 });
 
-test("a missing blank opens the page of the same blank, the table of the pilot opens the process", async () => {
+test("a missing blank opens the page of the same blank, the table of the pilot opens the process with the AI", async () => {
   const html = await readFile(path.join(ROOT, "404.html"), "utf8");
   const script = partOf(html, /<script>([\s\S]*?)<\/script>/u);
   const openedAt = (file: string): string[] => {
@@ -77,7 +77,7 @@ test("a missing blank opens the page of the same blank, the table of the pilot o
       `/onec-ai-guide-site/templates/${name}.html`,
     ]);
   }
-  assert.deepEqual(openedAt("templates/pilot.csv"), ["/onec-ai-guide-site/"]);
+  assert.deepEqual(openedAt("templates/pilot.csv"), ["/onec-ai-guide-site/ai.html"]);
   assert.deepEqual(openedAt("docs/none.md"), []);
 });
 
