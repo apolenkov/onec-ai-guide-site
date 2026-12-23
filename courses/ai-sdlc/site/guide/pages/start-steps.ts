@@ -110,7 +110,12 @@ export function firstStep(system: System): string {
     {
       icon: "checks",
       title: "Возьмите пример, запустите тест",
-      content: run(system, "example") + help(EXAMPLE_ERROR[system.os]),
+      content:
+        run(system, "example") +
+        help(
+          "Папка уже есть: удалите <code>onec-start</code> и повторите шаг.",
+          EXAMPLE_ERROR[system.os],
+        ),
     },
   ]);
 }
@@ -229,7 +234,7 @@ function callsStep(system: System): Step {
     icon: "search",
     title: `Поправьте два вызова, ${saveKey(system)} в каждом`,
     content:
-      typed(system, ["code test.os", "code form-module.bsl"]) +
+      typed(system, [`cd ${system.folder}`, "code test.os", "code form-module.bsl"]) +
       pair(
         copied(bslCode({ title: "test.os", ...TEST_CHANGE, whole: true })),
         copied(bslCode({ title: "form-module.bsl", ...FORM_CHANGE, whole: true })),
@@ -251,7 +256,7 @@ function checkStep(system: System): Step {
     icon: "checks",
     title: "Запустите тест",
     content:
-      pair(typed(system, [system.test]), terminal(answer, from(system))) +
+      pair(typed(system, [`cd ${system.folder}`, system.test]), terminal(answer, from(system))) +
       checked +
       help("Тест падает на модуле: уберите лишний текст из чата."),
   };
