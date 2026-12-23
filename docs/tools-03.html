@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Каталог инструментов, часть 3 · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Каталог инструментов, часть 3: MCP-инструменты для 1С"
+    />
+    <meta property="og:title" content="Каталог инструментов, часть 3" />
+    <link
+      rel="canonical"
+      href="https://apolenkov.github.io/onec-ai-guide-site/docs/tools-03.html"
+    />
+    <link rel="icon" href="../icon.svg" />
+    <link rel="stylesheet" href="../course-look.css" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../course-menu.css" />
+  </head>
+  <body class="chapter">
+    <a class="skip-link" href="#main">К содержанию</a>
+    <nav class="course-topbar" aria-label="Навигация курса">
+      <a class="course-back" href="../index.html#chapter-docs-tools" data-course-map
+        >← Оглавление</a
+      >
+      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
+      <span class="course-step">Справочник · 10 из 11</span>
+    </nav>
+    <aside class="course-panel" aria-label="Курс">
+      <details>
+        <summary>Меню и содер­жа­ние</summary>
+        <nav class="course-menu" aria-label="Меню курса">
+          <p><a href="../index.html#library-map">Курс</a></p>
+          <p><a href="../index.html#library-workflow">Как сделать</a></p>
+          <p><a href="../index.html#library-reference">Справочник</a></p>
+          <ul>
+            <li><a href="../templates/task.html">Карточка задачи</a></li>
+            <li><a href="../templates/stage-map.html">Карта семи этапов</a></li>
+            <li>
+              <a href="../templates/stage-map-example.html"
+                >Карта семи этапов: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="../templates/choice-sheet.html">Лист выбора</a></li>
+            <li>
+              <a href="../templates/choice-sheet-example.html"
+                >Лист выбора: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="../templates/training-plan.html">План первого прохода</a></li>
+            <li>
+              <a href="../templates/training-plan-example.html"
+                >План первого прохода: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="../templates/case-card.html">Карточка кейса</a></li>
+            <li>
+              <a href="../templates/case-card-example.html"
+                >Карточка кейса: запол­нен­ный образец</a
+              >
+            </li>
+            <li><a href="tools.html" aria-current="true">Каталог инс­тру­мен­тов</a></li>
+            <li><a href="astra-platform.html">Astra Developer Platform и 1С</a></li>
+          </ul>
+          <p><a href="../index.html#library-experience">Почему так</a></p>
+        </nav>
+        <nav class="page-toc" aria-label="Содержание главы">
+          <a href="tools.html">Часть 1 из 3</a>
+          <a href="tools.html#как-выбирать">Как выбирать</a>
+          <a href="tools.html#ide-и-статические-проверки">IDE и ста­ти­чес­кие проверки</a>
+          <a href="tools-02.html">Часть 2 из 3</a>
+          <a href="tools-02.html#официальный-продукт-1с">Офи­циаль­ный продукт 1С</a>
+          <a href="tools-02.html#тестирование">Тес­ти­ро­ва­ние</a>
+          <a href="tools-02.html#бенчмарк-моделей">Бенчмарк моделей</a>
+          <a href="tools-02.html#как-применять-инструменты-в-работе-команды"
+            >Как применять инс­тру­менты в работе команды</a
+          >
+          <a href="tools-02.html#напарник-110-что-проверить">Напарник 1.1.0: что проверить</a>
+          <a href="tools-03.html" aria-current="page">Часть 3 из 3, вы здесь</a>
+          <a href="#mcp-инструменты-для-1с">MCP-инс­тру­менты для 1С</a>
+          <a href="#версии-edt-и-инструментов">Версии EDT и инс­тру­мен­тов</a>
+        </nav>
+      </details>
+    </aside>
+    <main class="reader course-shell main-article" id="main">
+      <header class="chapter-hero course-hero">
+        <p class="chapter-context">Справочник</p>
+        <h1>Каталог инс­тру­мен­тов <span>· про­дол­же­ние</span></h1>
+      </header>
+
+      <h2 id="mcp-инструменты-для-1с">MCP-инс­тру­менты для 1С</h2>
+      <p>
+        MCP (Model Context Protocol) позволяет агенту вызывать внешние инс­тру­менты. Начните с
+        инс­тру­мента, который не меняет базу. Права на запись и выполнение кода давайте только на
+        тестовой базе. Инс­тру­менты не уста­на­вли­вали и не проверяли, данные — из описаний
+        авторов на 23 декабря 2026 года.
+      </p>
+      <div class="table-wrap" role="region" aria-labelledby="mcp-инструменты-для-1с" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Инструмент, версия, дата</th>
+              <th>Что видит</th>
+              <th>Что меняет в базе</th>
+              <th>Что ставит в конфигурацию</th>
+              <th>Лицензия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://github.com/feenlace/mcp-1c">mcp-1c</a> 1.30.1, 22.12.2026</td>
+              <td>Метаданные, данные по запросу ВЫБРАТЬ, журнал, выгрузку</td>
+              <td>Ничего: только чтение</td>
+              <td>Расширение и HTTP-сервис, либо внешняя обработка; для выгрузки ничего</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/ROCTUP/1c-mcp-toolkit">1C MCP Toolkit</a> 1.10.0,
+                01.11.2026
+              </td>
+              <td>Метаданные, данные, журнал</td>
+              <td>Все, что может код 1С: есть выполнение произвольного кода</td>
+              <td>Ничего: внешняя обработка</td>
+              <td>GPL-3.0</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/DitriXNew/EDT-MCP">EDT-MCP</a> 2.33.0, 22.12.2026</td>
+              <td>Проект EDT: код, метаданные, ошибки, отладку</td>
+              <td>Правит проект, может обновлять базу и выполнять выражения отладки</td>
+              <td>Плагин EDT 2026.2.2 или 2027.1</td>
+              <td>AGPL-3.0</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/Dach-Coin/rlm-tools-bsl">rlm-tools-bsl</a> 1.53.0,
+                26.11.2026
+              </td>
+              <td>Выгрузку конфигурации</td>
+              <td>Ничего: база не нужна</td>
+              <td>Ничего</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/1c-syntax/bsl-language-server">BSL Language Server</a>
+                1.0.7, 08.08.2026, MCP экспериментально
+              </td>
+              <td>Файлы исходников</td>
+              <td>Ничего: база не нужна</td>
+              <td>Ничего</td>
+              <td>LGPL-3.0-or-later</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>
+                1.2.043.54, 06.12.2026, MCP с 1.2.043.12
+              </td>
+              <td>Окна и формы тестового клиента, снимки экрана</td>
+              <td>Выполняет шаги сценариев и меняет данные тестовой базы</td>
+              <td>Обработка; расширение для части шагов</td>
+              <td>BSD-3-Clause</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        У 1C MCP Toolkit опасные операции огра­ни­чи­вает черный список, есть режим
+        подт­верж­де­ния. EDT-MCP спрашивает согласие перед опасными действиями, но не в режиме без
+        окна (headless).
+      </p>
+      <h2 id="версии-edt-и-инструментов">Версии EDT и инс­тру­мен­тов</h2>
+      <p>
+        EDT 2026.2 можно пла­ни­ро­вать к обновлению. Версию 2027.1 пока пробуйте только на копии
+        проекта: это релиз-кандидат (пред­ва­ри­тель­ный выпуск).
+      </p>
+      <div
+        class="table-wrap"
+        role="region"
+        aria-labelledby="версии-edt-и-инструментов"
+        tabindex="0"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>EDT</th>
+              <th>Статус</th>
+              <th>Платформа 1С</th>
+              <th>Что учесть</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://edt.1c.ru/docs/new/versiya-2026-2/">2026.2</a>, 23.10.2026</td>
+              <td>Выпущена</td>
+              <td>Для 8.3.27 — сборка 2202 и новее</td>
+              <td>Нет Windows 7, 8, Server 2008 и 2012; поддержка Java 25</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://v8.1c.ru/platforma/news/novoe-v-1c-edt-2027-1/">2027.1</a>,
+                21.12.2026
+              </td>
+              <td>Релиз-кандидат</td>
+              <td>8.3.27.2315 или 8.5.1.1579 и новее в этих ветках</td>
+              <td>Java 17 входит в дистрибутив</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="стабильные-версии-инструментов">Ста­биль­ные версии инс­тру­мен­тов</h3>
+      <p>
+        Версии на 23 декабря 2026 года. Релиз-кандидаты (с пометкой rc) на рабочие проекты не
+        ставьте.
+      </p>
+      <div
+        class="table-wrap"
+        role="region"
+        aria-labelledby="стабильные-версии-инструментов"
+        tabindex="0"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>Инструмент</th>
+              <th>Версия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <a href="https://github.com/1c-syntax/bsl-language-server/releases"
+                  >BSL Language Server</a
+                >
+              </td>
+              <td>1.0.7</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/Pr-Mex/vanessa-automation/releases"
+                  >Vanessa Automation</a
+                >
+              </td>
+              <td>1.2.043.54</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/vanessa-opensource/vanessa-runner/releases"
+                  >vanessa-runner</a
+                >
+              </td>
+              <td>3.1.1; с версиями 2.x несовместим по командам и настройкам</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/bia-technologies/yaxunit/releases">YAxUnit</a></td>
+              <td>25.12</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://github.com/1c-syntax/sonar-bsl-plugin-community/releases"
+                  >Плагин BSL для SonarQube</a
+                >
+              </td>
+              <td>1.20.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="course-footer" aria-label="Навигация по главе">
+        <a rel="prev" href="tools-02.html"
+          ><span>Назад · Каталог инс­тру­мен­тов, часть 2</span> Офи­циаль­ный продукт 1С</a
+        ><a href="astra-platform.html"
+          ><span>Далее · Справочник</span> Astra Developer Platform и 1С →</a
+        >
+      </nav>
+      <footer class="page-facts">
+        <span>Ссылки проверены 22.12.2026</span>
+        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
+          >Лицензия CC BY 4.0</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/tools/tools.md"
+          >Исходник</a
+        >
+        <a
+          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=docs/tools-03.html"
+          >Сообщить об ошибке</a
+        >
+      </footer>
+    </main>
+    <script src="../code-scroll.js" defer></script>
+    <script src="../chapter-return.js" defer></script>
+  </body>
+</html>

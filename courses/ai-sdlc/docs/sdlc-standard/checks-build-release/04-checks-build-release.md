@@ -24,7 +24,7 @@
 
 **Порог.** Команда записывает до начала, какие замечания анализа блокируют помещение или слияние. Например, новые ошибки уровня "блокирующая" и "критическая". Плагин SonarQube зависит от версий: для SonarQube 25.4 и новее нужен плагин 1.18.0 и Java 21 ([матрица версий](https://1c-syntax.github.io/sonar-bsl-plugin-community/)).
 
-**Версии инструментов.** В стандарте фиксируют версию каждого инструмента. Vanessa-runner 3.x несовместим с 2.x по именам команд и файлу настроек ([vanessa-runner](https://autumn-library.github.io/vanessa-runner/)). Проверено 06.12.2026: BSL Language Server 1.0.7, плагин SonarQube 1.20.0, YAxUnit 25.12, Vanessa Automation 1.2.043.52, vanessa-runner 3.1.0.
+**Версии инструментов.** В стандарте фиксируют версию каждого инструмента. Vanessa-runner 3.x несовместим с 2.x по именам команд и файлу настроек ([vanessa-runner](https://autumn-library.github.io/vanessa-runner/)). Стабильные версии, проверено 23.12.2026: BSL Language Server 1.0.7, плагин SonarQube 1.20.0, YAxUnit 25.12, Vanessa Automation 1.2.043.54, vanessa-runner 3.1.1. Релиз-кандидаты (rc) на рабочие проекты не ставьте.
 
 ## Сборка и поставка
 

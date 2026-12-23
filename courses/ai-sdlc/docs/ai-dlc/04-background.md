@@ -4,6 +4,8 @@
 
 При повторном исследовании изменились состав участников, выбор задач и способы параллельной работы. Эти результаты помогают спланировать местный замер. В них не испытывали AWS AI-DLC на 1С. [Отчет DORA](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report), [Исходный эксперимент METR](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), [Продолжение METR](https://metr.org/blog/2026-02-24-uplift-update/).
 
+**Ежегодный опрос DORA прекращен.** Команда объявила об этом в сентябре 2026 года, по сообщению [LeadDev](https://leaddev.com/reporting/whats-next-for-dora). Нового отчета по опросу не ждите. Отчет DORA об окупаемости ИИ — это расчетная модель, а не замер эффекта. [Разбор InfoQ](https://www.infoq.com/news/2026/05/dora-roi-ai-assisted-dev-report/), [публикации DORA](https://dora.dev/publications/).
+
 **SDD, безопасность и право.** Разработка по спецификации (SDD) помогает согласовать текст требования и план реализации. Она может пригодиться внутри Inception. У AWS дополнительно определены совместные встречи, единицы работы и порядок принятия решений.
 
 Для агента, которому доступны инструменты, OWASP рекомендует ограничивать права и отдавать значимые действия на одобрение человеку. [Разбор инструментов SDD](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html), [Риск избыточных полномочий](https://genai.owasp.org/llm2026/llm032026-excessive-agency/).
