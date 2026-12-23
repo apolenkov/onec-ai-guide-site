@@ -268,7 +268,7 @@ test("a page keeps to its number of words", () => {
     ["team.html", 260],
     ["infra.html", 185],
     ["adp.html", 575],
-    ["price.html", 682],
+    ["price.html", 740],
     ["sources.html", 680],
   ]);
   const STAGE_LIMIT = 110;

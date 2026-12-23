@@ -88,6 +88,7 @@ const need = resources(
   [
     {
       name: "Серверы, всего",
+      total: true,
       cells: [
         ["1 сервер: 32 ядра, 192\u00A0ГБ, 2\u00A0ТБ", ESTIMATE],
         ["4 сервера по 64 ядра, 384\u00A0ГБ. Диски 14\u00A0ТБ, 3\u00A0GPU", ESTIMATE],
@@ -236,7 +237,7 @@ ${part(
       "Ядра столов, сборки и серверов виртуальные: два на одно физическое. У ADP взят минимум, число людей документ не называет",
     ) +
     note(
-      'Не посчитаны Windows, гипервизор, ИТС. <a href="sources.html#infra-count">Как считали</a>. <a href="price.html">Окупится ли ИИ</a>',
+      'Не посчитаны Windows, гипервизор, ИТС. <a href="sources.html#infra-count">Как считали</a>. <a href="price.html#price-server">Цены серверов</a>. <a href="price.html">Окупится ли ИИ</a>',
     ) +
     note("Дорого? GitFlic ставят без ADP бесплатно, но без правил одобрения слияний"),
 )}

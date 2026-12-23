@@ -55,7 +55,7 @@ test("a model of the company costs a server, a card and the work around them", (
     [4.06, 5.79],
   );
   assert.deepEqual(
-    each(ownModel, (cost) => round(yearsToReturn(cost, TEAM))),
+    each(ownModel, (cost) => round(yearsToReturn(cost))),
     [2.28, 3.37],
   );
 });

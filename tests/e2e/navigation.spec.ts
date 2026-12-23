@@ -147,13 +147,16 @@ test("a reader puts in their team and the hours that return the price follow", a
   // A wrong number shows what to put in instead of the last answer.
   const ask = page.locator(".counter .ask");
   await expect(ask).toBeHidden();
-  for (const wrong of ["", "2", "7.5", "60"]) {
+  for (const wrong of ["", "2", "12.5", "60"]) {
     await page.getByLabel("Человек").fill(wrong);
+    await expect(answers.first(), wrong).toBeHidden();
+    await page.keyboard.press("Tab");
     await expect(ask, wrong).toBeVisible();
     await expect(answers.first(), wrong).toBeHidden();
   }
   await page.getByLabel("Человек").fill("20");
   await page.getByLabel("Час работы").fill("500");
+  await page.keyboard.press("Tab");
   await expect(ask).toBeVisible();
   await page.getByLabel("Час работы").fill("2000");
   await expect(ask).toBeHidden();

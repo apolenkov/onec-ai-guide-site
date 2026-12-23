@@ -13,7 +13,7 @@ const text = textOf(html).replaceAll("\u00A0", " ");
 
 /** The rows of the table: the name, then what each column says. */
 const rows = new Map(
-  [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/gu)].map(
+  [...html.matchAll(/<tr(?: class="total")?><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/gu)].map(
     ([, name = "", cells = ""]) => [
       name,
       [...cells.matchAll(/<p>([^<]*)<\/p>/gu)].map(([, cell = ""]) =>

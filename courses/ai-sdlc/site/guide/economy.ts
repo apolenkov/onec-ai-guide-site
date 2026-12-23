@@ -98,10 +98,10 @@ export function saved(people: number, hours = SURVEY_HOURS, hour = HOUR): number
   return people * WEEKS * hours * hour;
 }
 
-/** Years until the model returns its price when only the watching over it goes on. */
-export function yearsToReturn(cost: Cost, people: number): number {
+/** Years until the model of the team returns its price when only the watching over it goes on. */
+export function yearsToReturn(cost: Cost): number {
   const watching = WATCHING.team * WEEKS * HOUR;
-  return (yearCost(cost, people) - watching) / (saved(people) - watching);
+  return (yearCost(cost, TEAM) - watching) / (saved(TEAM) - watching);
 }
 
 /** From here on a number has no fraction. */

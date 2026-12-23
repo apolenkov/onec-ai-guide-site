@@ -157,5 +157,5 @@ export function toolTable(
     );
     return `<tr id="${id}"><th scope="row">${escapeHtml(name)}${what}</th>${shown.join("")}</tr>`;
   });
-  return `<table class="tools" aria-label="${label}"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+  return `<table class="tools" aria-label="${escapeHtml(label)}"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }

@@ -32,7 +32,9 @@ const NAME = "Цены и окупаемость";
 const NAPARNIK = "1С:Напарник";
 const OWN = "Своя модель";
 const ADP = "Серверы и ADP";
-const COUNTED = "наш расчет";
+const COUNTED = "наш расчет, без поддержки";
+const LEARNING = "наш расчет, с часами учебы";
+const WORK = "наш расчет, с часами настройки и учебы";
 
 const both = <T>([low, high]: Range<T>, count: (value: T) => number): Range<number> => [
   count(low),
@@ -43,36 +45,39 @@ const costOf = (costs: Range<Cost>, people: number): Range<number> =>
 const hoursOf = (sums: Range<number>, people: number): Range<number> =>
   both(sums, (sum) => hoursToReturn(sum, people));
 
-function cell(sums: Range<number>, people: number, more = ""): readonly [string, string] {
-  return [`${money(sums)}. Вернутся при ${span(hoursOf(sums, people))}\u00A0ч${more}`, COUNTED];
+/** The cost of a year, the hours that return it and what is in the sum. */
+function cell(costs: Range<Cost>, people: number, from: string): readonly [string, string] {
+  const sums = costOf(costs, people);
+  return [`${money(sums)}. Вернутся при ${span(hoursOf(sums, people))}\u00A0ч`, from];
 }
 
-const years = span(both(ownModel, (cost) => yearsToReturn(cost, TEAM)));
+const years = span(both(ownModel, (cost) => yearsToReturn(cost)));
 const worth = (people: number): string => sumOf(saved(people));
+
+const [ownTeam] = cell(ownModel, TEAM, WORK);
 
 const year = resources(
   ["Путь", "Проба, 2 человека", "Команда, 20 человек"],
   [
     {
       name: NAPARNIK,
-      cells: [cell(costOf(naparnik, TRIAL), TRIAL), cell(costOf(naparnik, TEAM), TEAM)],
+      cells: [cell(naparnik, TRIAL, LEARNING), cell(naparnik, TEAM, LEARNING)],
     },
     {
       name: OWN,
       cells: [
-        cell(costOf(ownModelTrial, TRIAL), TRIAL),
-        cell(
-          costOf(ownModel, TEAM),
-          TEAM,
-          `. При ${String(SURVEY_HOURS)}\u00A0ч нужно ${years} года`,
-        ),
+        cell(ownModelTrial, TRIAL, WORK),
+        [`${ownTeam}. При ${String(SURVEY_HOURS)}\u00A0ч нужно ${years} года`, WORK],
       ],
     },
     {
       name: ADP,
       cells: [
         [`${money(adpTrial)} без ADP`, COUNTED],
-        [`${money(adpTeam)}. Берут ради закрытого контура, не ради ИИ`, COUNTED],
+        [
+          `${money(adpTeam)}. Поддержка еще около 20\u00A0млн\u00A0₽. Берут ради закрытого контура, не ради ИИ`,
+          COUNTED,
+        ],
       ],
     },
     {
@@ -108,7 +113,7 @@ const prices = toolTable(
           "2\u00A0000, 4\u00A0500 или 10\u00A0000\u00A0₽ с человека в месяц",
           ["Портал 1С:ИТС", "https://portal.1c.ru/applications/1C-Second-Pilot"],
         ],
-        ["Бета. После нее цены объявят заново"],
+        ["Бета. После нее цены объявят заново. Десять человек сразу: дешевле на 10%"],
       ],
     },
     {
@@ -156,7 +161,7 @@ const prices = toolTable(
       cells: [
         ["По запросу", ["ГигаЧат Бизнес", "https://gigaenterprise.ai/"]],
         [
-          "Открытую GigaChat 4 37B нельзя брать ради дохода",
+          "Открытую GigaChat-4-37B нельзя брать ради дохода",
           ["Лицензия", "https://huggingface.co/ai-sage/GigaChat4-37B-A4B/blob/main/LICENSE.txt"],
         ],
       ],
@@ -184,7 +189,7 @@ const prices = toolTable(
           ],
           ["L40S", "https://serverflow.ru/catalog/komplektuyushchie/videokarty/nvidia-l40s/"],
         ],
-        ["Подойдет ли карта к серверу, спросите продавца"],
+        ["Под заказ, 40-60 рабочих дней. Подойдет ли карта к серверу, спросите продавца"],
       ],
     },
     {
@@ -192,7 +197,7 @@ const prices = toolTable(
       name: "Сервер",
       cells: [
         [
-          "Новый, 192\u00A0ГБ и 32 ядра: 2\u00A0963\u00A0629\u00A0₽. В напольном корпусе с тремя картами по 96\u00A0ГБ: 9\u00A0200\u00A0000\u00A0₽",
+          "Новый, 192\u00A0ГБ и 32 ядра: 2\u00A0963\u00A0629\u00A0₽. В напольном корпусе с тремя картами по 96\u00A0ГБ: 9\u00A0200\u00A0000\u00A0₽. Подержанный, 128 ядер, 512\u00A0ГБ: 1\u00A0388\u00A0000\u00A0₽",
           [
             "XCOM",
             "https://www.xcom-shop.ru/xcomplx_amd_epyc_9354soc192gb_ddr5lsi_9361cv2x480gb_ssd__4x192tb_ssd__4x10tb_hdd2x1g__2x10g_sfp2x1200w_1387271.html",
@@ -201,11 +206,12 @@ const prices = toolTable(
             "С картами",
             "https://serverflow.ru/catalog/ai-servers/phanteks-enthoo-pro-2-rtx-pro-6000-blackwell-max-q-96gb-epyc-9354/",
           ],
+          [
+            "Подержанный",
+            "https://serverflow.ru/catalog/servery/supermicro-as-2023us-tr4-12lff-2/",
+          ],
         ],
-        [
-          "Подержанный Supermicro AS-2023US, 128 ядер, 512\u00A0ГБ: 1\u00A0388\u00A0000\u00A0₽, под заказ",
-          ["ServerFlow", "https://serverflow.ru/catalog/servery/supermicro-as-2023us-tr4-12lff-2/"],
-        ],
+        ["Подержанный под заказ"],
       ],
     },
     {
@@ -267,8 +273,8 @@ const part = (heading: string, html: string): string =>
 const how = `<details class="how"><summary>Как считали</summary><ul>${[
   "<b>Факт:</b> цены из таблицы ниже",
   "<b>Допущение:</b> в году 46 рабочих недель. Учеба: Напарник 10&nbsp;ч, своя модель 8&nbsp;ч на человека. Настройка своей модели 200&nbsp;ч, присмотр 8&nbsp;ч в неделю; для пробы 60 и 2&nbsp;ч",
-  "<b>Напарник:</b> меньшее число без доплаты, как до 01.02.2027. Большее с самым дорогим API и новым договором ИТС. Что будет после этой даты, фирма не объявила",
-  "<b>Своя модель:</b> меньшее число с одной картой на 96&nbsp;ГБ, большее с тремя. Для пробы меньшее, если сервер уже есть. Хватит ли карт на 20 человек, не проверяли. Опроса о ней нет: берем те же 2 часа",
+  "<b>Напарник:</b> меньшее число без доплаты, как до 01.02.2027. Большее с самым дорогим API без скидки за десять человек и новым договором ИТС. Что будет после этой даты, фирма не объявила",
+  "<b>Своя модель:</b> сама модель бесплатная, Qwen4. Меньшее число с одной картой на 96&nbsp;ГБ, большее с тремя. Для пробы меньшее, если сервер уже есть. Хватит ли карт на 20 человек, не проверяли. Опроса о ней нет: берем те же 2 часа. Со второго года считаем только присмотр, без продления гарантии",
   "<b>ADP:</b> меньшее число с подержанными серверами, большее с новыми, для команды еще три карты и лицензии. Новый сервер на 64 ядра считаем как два по 32. Termidesk: 20 подключений",
   "<b>Не вошли:</b> электричество, Windows, гипервизор и поддержка ADP. Одна поддержка, 5,5 ставки, стоит около 20&nbsp;млн&nbsp;₽ в год при том же часе",
 ]
@@ -276,7 +282,7 @@ const how = `<details class="how"><summary>Как считали</summary><ul>${
   .join("")}</ul></details>`;
 
 const main = `<p><a class="back" href="${AI}">${icon("left")}Процесс с ИИ</a></p>
-<div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>Напарник окупится за год даже при самом дорогом нынешнем тарифе, если сэкономит каждому из 20 человек 1,6 часа в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">В <a href="sources.html#magnit">опросе 2025 года</a> о Напарнике назвали около 2 часов, но почти треть экономии не увидела. Замера нет, ускорение всей команды не доказано</p></div>
+<div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>При часе 2&nbsp;000&nbsp;₽ Напарник окупится за год даже на самом дорогом нынешнем тарифе, если сэкономит каждому из 20 человек 1,6 часа в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">В <a href="sources.html#magnit">опросе 2025 года</a> о Напарнике назвали около 2 часов, но почти треть экономии не увидела. Замера нет, ускорение всей команды не доказано</p></div>
 ${part(
   "Сколько часов в неделю вернут деньги за год",
   payback(

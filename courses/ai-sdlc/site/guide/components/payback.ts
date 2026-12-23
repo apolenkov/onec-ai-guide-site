@@ -63,7 +63,7 @@ export function counter(
       `<span>${escapeHtml(name)}: <b>${answerHtml(low)}-${answerHtml(high)}&nbsp;ч</b></span>`,
   );
   return `<section class="part counter" data-weeks="${String(WEEKS)}" hidden><h2>${escapeHtml(heading)}</h2>
-<div class="fields"><label>Человек, от 5 до 50<input id="people" type="number" inputmode="numeric" min="5" max="50" required value="${String(TEAM)}"></label>
-<label>Час работы, от 1&nbsp;000&nbsp;₽<input id="hour" type="number" inputmode="numeric" min="1000" max="20000" required value="${String(HOUR)}"></label></div>
-<output for="people hour"><span class="ask" hidden>Введите целые числа: от 5 до 50 человек и от 1&nbsp;000 до 20&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже</span>${answers.join("")}</output></section>`;
+<div class="fields"><label>Человек, от 10 до 50<input id="people" type="number" inputmode="numeric" min="10" max="50" required value="${String(TEAM)}"></label>
+<label>Час работы, от 1&nbsp;000 до 10&nbsp;000&nbsp;₽<input id="hour" type="number" inputmode="numeric" min="1000" max="10000" required value="${String(HOUR)}"></label></div>
+<output for="people hour"><span class="ask" hidden>Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже</span>${answers.join("")}</output></section>`;
 }

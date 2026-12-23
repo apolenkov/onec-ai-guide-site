@@ -410,7 +410,7 @@
   background: var(--surface);
   color: var(--ink);
 }
-.resources tbody tr:first-child {
+.resources .total {
   font-weight: 800;
 }
 .resources .from {
@@ -524,12 +524,11 @@
   background: var(--muted);
 }
 .scale-plain .maybe {
-  border: 2px solid var(--muted);
-  background: var(--surface);
+  background: var(--muted);
+  opacity: 0.4;
 }
 /* The hours go on past the end of the scale */
 .scale .more {
-  background: var(--muted);
   clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%);
 }
 .scale .mark::after {
