@@ -1,441 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AI-DLC в команде 1С · ИИ в разработке 1С</title>
-    <meta name="description" property="og:description" content="Стадии для Конфигуратора и EDT" />
-    <meta property="og:title" content="AI-DLC в команде 1С" />
-    <link
-      rel="canonical"
-      href="https://apolenkov.github.io/onec-ai-guide-site/docs/ai-dlc/02-onec.html"
+    <title>Страница переехала · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Теперь об этом страница «Как делают доработки 1С вместе с ИИ»."
     />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/" />
     <link rel="icon" href="../../icon.svg" />
-    <link rel="stylesheet" href="../../course-look.css" />
-    <link rel="stylesheet" href="../../site.css" />
-    <link rel="stylesheet" href="../../course-menu.css" />
+    <link rel="stylesheet" href="../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../styles/guide.css" />
+    <link rel="stylesheet" href="../../styles/pictures.css" />
   </head>
-  <body class="chapter">
-    <a class="skip-link" href="#main">К содержанию</a>
-    <nav class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back" href="../../index.html#chapter-docs-ai-dlc-02-onec" data-course-map
-        >← Оглавление</a
-      >
-      <a class="course-name" href="../../index.html">ИИ в разработке 1С</a>
-      <span class="course-step">AI-⁠DLC · 3 из 6</span>
-    </nav>
-    <aside class="course-panel" aria-label="Курс">
-      <details>
-        <summary>Меню и содер­жа­ние</summary>
-        <nav class="course-menu" aria-label="Меню курса">
-          <p><a href="../../index.html#library-map">Курс</a></p>
-          <p><a href="../../index.html#library-workflow">Как сделать</a></p>
-          <p><a href="../../index.html#library-reference">Справочник</a></p>
-          <p><a href="../../index.html#library-experience">Почему так</a></p>
-          <p><a href="../../index.html#library-ai-dlc">AI-⁠DLC по желанию</a></p>
-          <ul>
-            <li><a href="../ai-dlc.html">AI-⁠DLC: итог и пять шагов</a></li>
-            <li><a href="01-method.html">AI-⁠DLC по пер­воис­точ­ни­кам</a></li>
-            <li><a href="02-onec.html" aria-current="page">AI-⁠DLC в команде 1С</a></li>
-            <li><a href="03-transition.html">AI-⁠DLC: этапы перехода</a></li>
-            <li><a href="04-background.html">AI-⁠DLC: фон и нерешенное</a></li>
-            <li><a href="05-sources.html">AI-⁠DLC: источники</a></li>
-          </ul>
-        </nav>
-        <nav class="page-toc" aria-label="Содержание главы">
-          <a href="#подготовка-и-ideation-0x-1x">Подготовка и Ideation (0.x-1.x)</a>
-          <a href="#inception-2x">Inception (2.x)</a>
-          <a href="#construction-3x">Con­struc­tion (3.x)</a>
-          <a href="#operation-4x">Operation (4.x)</a>
-          <a href="#где-оборвется-автоматическая-проверка"
-            >Где оборвется авто­ма­ти­чес­кая проверка</a
-          >
-          <a href="#что-считать-проверкой">Что считать проверкой</a>
-          <a href="#закрытый-код-и-mcp">Закрытый код и MCP</a>
-          <a href="#1снапарник">1С:Напар­ник</a>
-          <a href="#публичный-опыт-команд-1с">Публичный опыт команд 1С</a>
-        </nav>
-      </details>
-    </aside>
-    <main class="reader course-shell main-article" id="main">
-      <header class="chapter-hero course-hero">
-        <p class="chapter-context">Объяснение</p>
-        <h1 id="4-ai-dlc-в-команде-1с-a2">AI-⁠DLC в команде 1С</h1>
-      </header>
-
-      <p>
-        Ниже — <strong>пре­дло­же­ние автора отчета</strong> для дейст­вую­щей кон­фи­гу­ра­ции.
-        Номера отсылают к таблицам стадий AWS. Обе среды позволяют вместе уточнять цель, принимать
-        решения и вести журнал. Различия начинаются там, где агенту нужны исходники конкретной
-        версии и ответ на вопрос «собралась ли моя правка и прошел ли тест?».
-        <a
-          href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/inception.md"
-          >Inception</a
-        >,
-        <a href="https://1c-dn.com/1c_enterprise/dumping_and_restoring_configuration_files/"
-          >Формат выгрузки 1С</a
-        >, <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000608.html">Команды EDT</a>.
-      </p>
-      <h2 id="подготовка-и-ideation-0x-1x">Под­го­товка и Ideation (0.x-1.x)</h2>
-      <div
-        class="table-wrap"
-        role="region"
-        aria-labelledby="подготовка-и-ideation-0x-1x"
-        tabindex="0"
-      >
-        <table aria-label="Подготовка и Ideation (0.x-1.x)">
-          <thead>
-            <tr>
-              <th>Стадия AI-⁠DLC</th>
-              <th>Конфигуратор с хранилищем</th>
-              <th>EDT с Git</th>
-              <th>Что адаптировать</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>0.1-0.3. Подготовка</td>
-              <td>
-                Отметить версию хранилища. Выгрузить из рабочей копии конфигурацию в XML и тексты
-                модулей.
-              </td>
-              <td>Подготовить рабочую ветку и чистую тестовую базу. Записать ревизию проекта.</td>
-              <td>
-                Указать версию платформы, расширения и куда разрешено передавать данные.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/initialization.md"
-                  >Стадии</a
-                >,
-                <a href="https://1c-dn.com/1c_enterprise/dumping_and_restoring_configuration_files/"
-                  >Выгрузка</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>1.1-1.4. Цель, исследование, ограничения и границы</td>
-              <td>Обсудить заявку и показать оператору пример на стенде.</td>
-              <td>Тот же разбор. Привязать решение к заявке.</td>
-              <td>
-                Исследование рынка уместно для новой продуктовой идеи. Профиль Bugfix для известного
-                дефекта пропускает стадии 1.1-1.7.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/ideation.md"
-                  >Ideation</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>1.5-1.7. Команда, эскиз и одобрение</td>
-              <td>Владелец показывает форму и утверждает ожидаемое действие.</td>
-              <td>Хранить согласованный пример рядом с планом.</td>
-              <td>
-                Для изменения проведения эскиз формы обычно избыточен. Нужен пример движений.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/ideation.md"
-                  >Состав и условия стадий</a
-                >.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h2 id="inception-2x">Inception (2.x)</h2>
-      <div class="table-wrap" role="region" aria-labelledby="inception-2x" tabindex="0">
-        <table aria-label="Inception (2.x)">
-          <thead>
-            <tr>
-              <th>Стадия AI-⁠DLC</th>
-              <th>Конфигуратор с хранилищем</th>
-              <th>EDT с Git</th>
-              <th>Что адаптировать</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>2.1-2.2. Код и практики команды</td>
-              <td>
-                Дать агенту разрешенную выгрузку нужной версии. Аналитик указывает расширения и
-                доработанные объекты.
-              </td>
-              <td>
-                Читать BSL и метаданные из целевой ветки. Уточнить порядок сборки у сопровождающего.
-              </td>
-              <td>
-                До выводов агента сверить, какую конфигурацию он разбирал.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/inception.md"
-                  >Inception</a
-                >,
-                <a
-                  href="https://infostart.ru/journal/news/mir-1s/kak-infostart-mcp-pomog-podgotovit-tz-po-ut-10-3_2839242/"
-                  >Случай с чужой конфигурацией</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>2.3-2.6. Требования, истории, эскизы и предметная модель</td>
-              <td>Сверить документ, права, регистр и ожидаемое движение на примере.</td>
-              <td>Сохранить тот же пример как критерий приемки в задаче.</td>
-              <td>
-                Владелец правила подтверждает ожидаемый результат. Макет нужен при изменении
-                интерфейса. Для известного дефекта профиль Bugfix фиксирует бизнес-правило и пределы
-                исправления здесь, в требованиях.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/inception.md"
-                  >Стадии требований и модели</a
-                >,
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/guide/workflow-profiles.md"
-                  >Профиль Bugfix</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>2.7-2.9. Части работы, контракты и план</td>
-              <td>
-                Согласовать с коллегами порядок захвата зависимых объектов и применения изменений.
-              </td>
-              <td>Очертить отдельное проверяемое изменение и контракт с соседней подсистемой.</td>
-              <td>
-                Указать зависимости, владельца решения и способ проверки каждой части.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/inception.md"
-                  >Планирование AWS</a
-                >, <a href="../team-patterns.html">практики 1С</a>.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h2 id="construction-3x">Con­struc­tion (3.x)</h2>
-      <div class="table-wrap" role="region" aria-labelledby="construction-3x" tabindex="0">
-        <table aria-label="Con­struc­tion (3.x)">
-          <thead>
-            <tr>
-              <th>Стадия AI-⁠DLC</th>
-              <th>Конфигуратор с хранилищем</th>
-              <th>EDT с Git</th>
-              <th>Что адаптировать</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>3.1-3.4. Функциональная и техническая конструкция</td>
-              <td>Проверить обработчик проведения, права, блокировки и объем данных на копии.</td>
-              <td>Сопоставить проектное решение с BSL, метаданными и параметрами стенда.</td>
-              <td>
-                Выбрать нужные проверки надежности и производительности. Для локального кластера
-                инженер описывает среду 1С.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/construction.md"
-                  >Условия проектных стадий</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>3.5. Правка кода</td>
-              <td>
-                Агент предлагает правку по тексту. Разработчик загружает и сравнивает ее в рабочей
-                копии, затем помещает принятые объекты в хранилище.
-              </td>
-              <td>
-                Агент меняет разрешенные файлы ветки. Разработчик смотрит разницу по BSL и
-                метаданным, запускает проверку EDT.
-              </td>
-              <td>
-                До помещения или слияния проверить изменения формы, роли и реквизиты. Код проверяет
-                ревьюер, как в <a href="../pilot.html">обычном порядке</a>.
-                <a href="https://1c-dn.com/1c_enterprise/dumping_and_restoring_configuration_files/"
-                  >Загрузка из файлов</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>3.6-3.7. Общая сборка, тесты и CI</td>
-              <td>
-                Запускать Конфигуратор в пакетном режиме на выделенной базе. При ручном прогоне
-                приложить результат к записи цели.
-              </td>
-              <td>
-                Проверить проект через <code>validate</code>, выгрузить через <code>export</code>,
-                собрать и испытать поставку на базе.
-              </td>
-              <td>
-                Различать успешный анализ проекта, успешный тест и испытание именно передаваемого
-                файла.
-                <a href="https://1c-dn.com/1c_enterprise/designer_batch_mode/">Пакетный режим</a>,
-                <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000608.html">EDT CLI</a>,
-                <a
-                  href="https://raw.githubusercontent.com/vanessa-opensource/vanessa-runner/develop/README.md"
-                  >Сборка и прогоны</a
-                >.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h2 id="operation-4x">Operation (4.x)</h2>
-      <div class="table-wrap" role="region" aria-labelledby="operation-4x" tabindex="0">
-        <table aria-label="Operation (4.x)">
-          <thead>
-            <tr>
-              <th>Стадия AI-⁠DLC</th>
-              <th>Конфигуратор с хранилищем</th>
-              <th>EDT с Git</th>
-              <th>Что адаптировать</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>4.1-4.3. Подготовка и выполнение выпуска</td>
-              <td>
-                Зафиксировать версию хранилища, комплект поставки, копию базы и порядок возврата.
-              </td>
-              <td>Привязать тот же комплект к ревизии и заданию сборки.</td>
-              <td>
-                Назначить ответственного за выпуск и возврат версии. Облачные инструкции AWS по
-                созданию среды заменить местным порядком выпуска.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/operation.md"
-                  >Условия Operation</a
-                >, <a href="../pilot.html">выпуск в 1С</a>.
-              </td>
-            </tr>
-            <tr>
-              <td>4.4-4.7. Наблюдение и обратная связь</td>
-              <td>Сопровождение сверяет движения, журнал и обращения после обновления.</td>
-              <td>Добавить ссылку на журналы и поставку в ту же заявку.</td>
-              <td>
-                Заранее назвать владельца инцидента, признак возврата и проверку под нагрузкой, если
-                она нужна.
-                <a
-                  href="https://raw.githubusercontent.com/awslabs/aidlc-workflows/v2.12.0/docs/reference/04-stages/operation.md"
-                  >Operation</a
-                >.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <h2 id="где-оборвется-автоматическая-проверка">Где обор­вется авто­ма­ти­чес­кая проверка</h2>
-      <p>
-        Если есть лишь двоичный файл <code>.cf</code> и ручная проверка в рабочей базе, агент не
-        получит ни сравнимого текста BSL, ни вос­произ­во­ди­мого результата прогона. Начать можно с
-        сов­мест­ного разбора требований. Для правки нужны как минимум рабочая копия, текстовый
-        снимок и человек, который вернет результат теста.
-      </p>
-      <p>
-        Замкнуть этот цикл можно пакетным запуском даже с Кон­фи­гу­ра­то­ром. Перенос всей команды
-        в EDT для начала не требуется. GitConverter умеет переносить историю хранилища в Git в
-        формате EDT. При таком переходе команда должна выбрать, где принимает изменения, чтобы не
-        получить две рас­хо­дя­щиеся версии.
-        <a href="https://1c-dn.com/1c_enterprise/designer_batch_mode/">Пакетный режим</a>,
-        <a href="https://1c-dn.com/1c_enterprise/dumping_and_restoring_configuration_files/"
-          >Файлы кон­фи­гу­ра­ции</a
-        >,
-        <a href="https://raw.githubusercontent.com/1C-Company/GitConverter/master/docs/Home.md"
-          >Напра­вле­ние прео­бра­зо­ва­ния GitConverter</a
-        >.
-      </p>
-      <h2 id="что-считать-проверкой">Что считать про­вер­кой</h2>
-      <p>
-        Для примера с резервом агент может предложить тест YAxUnit на движение регистра.
-        Тес­ти­ров­щик заранее задает остаток, выполняет проведение дважды и проверяет ожидаемое
-        количество. Сценарий Vanessa Automation проходит этот путь из формы под обычной ролью. BSL
-        Language Server ищет диаг­нос­ти­руе­мые ошибки в тексте.
-      </p>
-      <p>
-        Только прогон на подходящей тестовой базе показывает, как ведет себя собранное изменение. В
-        журнал цели стоит положить результаты всех выбранных проверок, иден­ти­фи­ка­тор сборки и
-        версию стенда. <a href="https://bia-technologies.github.io/yaxunit/">YAxUnit</a>,
-        <a href="https://github.com/Pr-Mex/vanessa-automation">Vanessa Automation</a>,
-        <a href="https://1c-syntax.github.io/bsl-language-server/diagnostics/">Диаг­нос­тики BSL</a
-        >,
-        <a href="https://infostart.ru/1c/articles/2825274/"
-          >Про­пу­щен­ная ошибка в клиентском сценарии</a
-        >.
-      </p>
-      <h2 id="закрытый-код-и-mcp">Закрытый код и MCP</h2>
-      <p>
-        У сервера MCP для метаданных можно запросить структуры объектов и связи BSL. В начале
-        разбора полезно показать аналитику имя кон­фи­гу­ра­ции, версию, расширения и источник
-        снимка. В опу­бли­ко­ван­ном опыте Инфостарта первую постановку составили по другой
-        кон­фи­гу­ра­ции. Ее пришлось готовить заново.
-      </p>
-      <p>
-        Если код и метаданные запрещено передавать наружу, модель, поиск, индекс и журналы должны
-        обра­ба­ты­ваться внутри раз­ре­шен­ного контура. Локальная установка одного MCP-сервера
-        этого сама по себе не обес­пе­чи­вает. При отсутствии раз­ре­шен­ной модели обсуждать с
-        внешним сервисом можно лишь материал, явно раз­ре­шен­ный к передаче.
-        <a href="https://github.com/axel-avb/mcp-1c-metadata">Устройство сервера метаданных</a>,
-        <a
-          href="https://infostart.ru/journal/news/mir-1s/kak-infostart-mcp-pomog-podgotovit-tz-po-ut-10-3_2839242/"
-          >Первый и повторный анализ</a
-        >,
-        <a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/"
-          >Огра­ни­че­ние полномочий инс­тру­мен­тов</a
-        >.
-      </p>
-      <h2 id="1снапарник">1С:Напар­ник</h2>
-      <p>
-        Пункт 9 соглашения прямо пре­дус­ма­три­вает передачу текстов запросов, структуры
-        метаданных, форм и про­грамм­ных модулей на серверы под контролем пра­воо­бла­да­теля. Это
-        сущест­венно даже при работе из EDT. Для запрета внешней передачи такая схема не подходит.
-        Российский поставщик и размещение внутри контура заказчика - разные условия.
-        <a href="https://code.1c.ai/user_agreement/">Условия исполь­зо­ва­ния</a>.
-      </p>
-      <p>
-        Условия и тарифы платной беты публичного API - в
-        <a href="../decision.html#доступ-и-цены">выборе решения</a>. Описанный API дает
-        воз­мож­ность вызвать агента из своего процесса по HTTPS.
-      </p>
-      <p>
-        В потоковом ответе ошибка может прийти после первого успешного пакета. Поэтому будущую
-        интеграцию стоит проверять по завершению ответа, измененным файлам и тестам.
-        Сов­мес­ти­мость Напарника с протоколом AWS потребует отдельной проверки.
-        <a href="https://1c.ru/news/info.jsp?id=35186">Анонс 1С</a>,
-        <a href="https://code.1c.ai/public-api/">Контракт API</a>.
-      </p>
-      <h2 id="публичный-опыт-команд-1с">Публич­ный опыт команд 1С</h2>
-      <p>
-        В про­ве­рен­ных публичных материалах не удалось подт­вер­дить применение AWS AI-⁠DLC
-        командой 1С. Есть близкие процессы. В октябрьс­ком описании Рубцова задача проходит от
-        трекера через изо­ли­ро­ван­ную работу агента до запроса на слияние. Человек разбирает
-        случаи, в которых агент оста­но­вился.
-      </p>
-      <p>
-        У Ильи Елагина агент исправил исходники, но упаковал прежнюю сборку, а серверный тест
-        пропустил ошибку при нажатии ссылки. Эти случаи обос­но­вы­вают передачу неза­вер­шен­ной
-        работы человеку и проверку пос­та­вляе­мого файла. Ни один из них не измеряет эффект AWS
-        AI-⁠DLC. Российские кейсы, уже внесенные владельцем, собраны в главе
-        <a href="../evidence.html">«Кейсы и бенчмарки»</a>.
-        <a href="https://infostart.ru/1c/articles/2824507/">Процесс от заявки до ревью</a>,
-        <a href="https://infostart.ru/1c/articles/2825274/">Разбор пилота с обработкой</a>.
-      </p>
-
-      <nav class="course-footer" aria-label="Навигация по главе">
-        <a rel="prev" href="01-method.html"
-          ><span>Назад · AI-⁠DLC по желанию</span> AI-⁠DLC по пер­воис­точ­ни­кам</a
-        ><a href="03-transition.html"
-          ><span>Далее · AI-⁠DLC по желанию</span> AI-⁠DLC: этапы перехода →</a
-        >
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../../index.html">Процесс</a></li>
+          <li><a href="../../start.html">Установка на Mac</a></li>
+          <li><a href="../../sources.html">Источники</a></li>
+        </ul>
       </nav>
-      <footer class="page-facts">
-        <span>Ссылки проверены 22.12.2026</span>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-          >Лицензия CC BY 4.0</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/ai-dlc/02-onec.md"
-          >Исходник</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=docs/ai-dlc/02-onec.html"
-          >Сообщить об ошибке</a
-        >
-      </footer>
+    </header>
+    <main id="main">
+      <h1>Страница перее­хала</h1>
+      <p class="moved">
+        <a class="button" href="../../index.html" data-moved
+          ><span id="4-ai-dlc-в-команде-1с-a2"></span><span id="подготовка-и-ideation-0x-1x"></span
+          ><span id="inception-2x"></span><span id="construction-3x"></span
+          ><span id="operation-4x"></span><span id="где-оборвется-автоматическая-проверка"></span
+          ><span id="что-считать-проверкой"></span><span id="закрытый-код-и-mcp"></span
+          ><span id="1снапарник"></span><span id="публичный-опыт-команд-1с"></span>Как делают
+          доработки 1С вместе с ИИ<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+
+      <script src="../../moved-page.js" defer></script>
     </main>
-    <script src="../../code-scroll.js" defer></script>
-    <script src="../../chapter-return.js" defer></script>
   </body>
 </html>

@@ -1,12 +1,9 @@
-// A former address of a chapter part leads into the chapter and keeps the section and the reading context.
+// A former address leads to the new page: to the one its saved place has, or to the main one.
 (() => {
-  const link = document.querySelector("a[data-moved]");
-  if (!link) return;
-  const target = new URL(link.href);
-  target.search = location.search;
-  if (location.hash) target.hash = location.hash;
-  link.href = target.href;
+  const places = Array.from(document.querySelectorAll("li[id] > a"));
+  const link =
+    places.find(({ parentElement }) => `#${parentElement?.id ?? ""}` === location.hash) ??
+    document.querySelector("a[data-moved]");
   // From a disk the reader keeps the page and follows the link.
-  if (location.protocol === "http:" || location.protocol === "https:")
-    location.replace(target.href);
+  if (link && /^https?:$/.test(location.protocol)) location.replace(link.href);
 })();

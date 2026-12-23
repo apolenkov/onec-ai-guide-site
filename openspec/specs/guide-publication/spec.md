@@ -2,201 +2,92 @@
 
 ## Purpose
 
-Keep the texts of the guide accurate and usable: open access, dated evidence, one rule of choice, actionable practice, safe release recovery, downloads that agree with the pages, and stated licenses. How the pages look and lead is in `guide-pages`; what the chapters must teach is in `research-library`.
+Keep the texts of the guide accurate: facts with sources and dates, marked gaps, stated licenses. How the pages look and lead is in `guide-pages`.
 
 ## Requirements
 
 ### Requirement: Open access to the guide
 
-The guide SHALL have one public address, open without an account on a phone and on a computer. The home page SHALL list every page, the briefing, the printed editions and the measurement sheet.
+The guide SHALL have one public address, open without an account on a phone and on a computer.
 
 #### Scenario: A reader gets the link
 
 - **WHEN** a reader opens the public address in a fresh browser
-- **THEN** the reader can read the pages, follow the original sources and download the briefing and the measurement sheet.
+- **THEN** the reader can read every page and follow the sources.
 
-### Requirement: Safe release recovery guidance
+### Requirement: A fact has a source and a date
 
-The guide SHALL distinguish code rollback from restoring an information base. The page about roles and its PDF SHALL explain how the team accounts for documents created after a backup before restoring that backup.
+Every number, price and statement about a tool SHALL have a link to its source on the page of sources, and that page SHALL carry the date of the last check. A measurement SHALL be kept apart from an estimate. What nobody checked and what the authors concluded themselves SHALL be named so.
 
-#### Scenario: A new order was entered before a failed release was detected
+#### Scenario: A reader doubts a number
 
-- **WHEN** the release operator reads the recovery section on the page or in the PDF
-- **THEN** the instructions call for stopping affected operations, preserving the current state, coordinating new documents with the administrator and process owner, and checking affected documents and registers after recovery.
+- **WHEN** the reader follows the link next to the number on the home page
+- **THEN** the source, the size of the sample and what was only estimated are shown.
 
-### Requirement: Current evidence and access comparison
+#### Scenario: A fact was not checked
 
-The published guide SHALL distinguish 1C:EDT access, paid API access, actual measurements, and provider estimates. Key comparisons SHALL carry a date and a direct link to the primary evidence.
+- **WHEN** the guide states something without a check
+- **THEN** the page says that it was not checked.
 
-#### Scenario: A director compares the ways to use 1C:Workmate
+### Requirement: The tools are compared by access, price and data
 
-- **WHEN** the director reads the comparison or its download
-- **THEN** they can see the date and 1C:ITS condition for EDT access, the announced API beta date, the three API levels with dated VAT-inclusive prices, term, and usage limits.
+The page of sources SHALL say for each AI tool whether it is available from Russia, what it costs and where the data goes, with a link for each statement that was checked. It SHALL say why the stages show a different tool from the installation.
 
-#### Scenario: A page or a slide states a number
+#### Scenario: A lead chooses a tool
 
-- **WHEN** the home page or a slide states a number, a date or a product capability
-- **THEN** a link to an open primary source is one click away, and the value matches the source.
+- **WHEN** the lead reads a line of the table
+- **THEN** the access, the price and the place of the data are in this line.
 
-#### Scenario: A reader follows the evidence for time and quality
+### Requirement: Answers of AI are named as examples
 
-- **WHEN** the reader sees the integrator case or the benchmark results
-- **THEN** each occurrence distinguishes recorded time from expert estimates, identifies the integrator's project estimate as such, and identifies the EDT and API results as separate runs.
+The guide SHALL say that the answers of AI on the stages were written by the authors for the teaching example. It SHALL NOT present them as recorded answers of a product.
 
-### Requirement: Actionable practice and measurement
+#### Scenario: A reader compares an answer with a real tool
 
-The guide SHALL link to the exact acceptance checks for the warning-only teaching example. It SHALL state that an empty address triggers an informational warning and does not require an additional user answer or override other validation. The baseline platform cases SHALL use a previously saved, unposted order and distinguish expected results from executed checks. Metrics SHALL define a consistent selection of tasks and distinguish an unresolved failed release from recovery.
+- **WHEN** the reader opens the page of sources
+- **THEN** the page says who wrote the answers.
 
-#### Scenario: A developer follows the reference for the empty address
+### Requirement: The example promises only what was checked
 
-- **WHEN** they open the full test card or try the example
-- **THEN** T2 requires a warning and posting without an additional answer, the expected saved state is explicit, and platform execution is not inferred from the browser or OneScript model.
+The pages SHALL say that the rule was tested with OneScript, that the form was only analysed and that nothing was run on the 1C platform. An empty address SHALL lead to a warning without an additional answer.
 
-#### Scenario: Some released tasks are still under observation
+#### Scenario: A developer reads the stage of code
 
-- **WHEN** the team calculates the 14-day task defect rate
-- **THEN** the numerator and denominator use the same completed observation cohort and an empty cohort has no percentage.
+- **WHEN** the developer looks at the result of the stage
+- **THEN** the page names what was tested and says that it was not run in 1C yet.
 
-### Requirement: The option choice always has a result
+### Requirement: Return of a copy names its cost
 
-The decision chapter, the option sheet and its filled sample SHALL use one rule with three results: the allowed options, the allowed options with a possible gain, and the chosen option with its reason. Only the answers about the release method and the permitted data SHALL forbid options. Keeping the current way of work without AI SHALL be always allowed and SHALL be chosen when no allowed option offers a gain.
+The stage of delivery SHALL show a copy of the base before the update and SHALL say that documents entered after the copy are lost when it is returned.
 
-#### Scenario: The former rule left no option
+#### Scenario: An update fails
 
-- **WHEN** a team loses time searching the code, releases by hand from the Configurator and may send materials to an agreed service, without an HTTPS integration or an internal model
-- **THEN** options А, Г and Д are allowed, no gain is expected and Д is chosen.
-
-#### Scenario: The teaching order
-
-- **WHEN** a team loses time on clarifications, releases by hand from the Configurator and may send only the anonymised text of a request
-- **THEN** options А, Г and Д are allowed, a gain is possible for А and Г, and А is chosen because the text assistant is already agreed and there is no internal model.
-
-#### Scenario: Neither code nor text may leave the company
-
-- **WHEN** a team loses time on clarifications, may send neither code nor the text of a request and has no internal model
-- **THEN** options Г and Д are allowed, no gain is expected and Д is chosen.
-
-#### Scenario: Several options offer a gain
-
-- **WHEN** more than one allowed option offers a gain
-- **THEN** the rule prefers the option whose conditions are already confirmed and which changes the work least, and the chapter names the order of comparison.
-
-### Requirement: The answer matrix is published and checked
-
-The decision chapter SHALL show a matrix of every answer and option, including the answer about the queue for the test base. A test SHALL compare every combination of answers and conditions with expected results that are written separately from the rule.
-
-#### Scenario: An editor changes one cell of the matrix
-
-- **WHEN** a cell of the matrix no longer agrees with the expected results
-- **THEN** the test fails and names the combination of answers.
-
-### Requirement: Teaching results are expected results of their own task
-
-The order figure on the landing page SHALL name its result as expected. A training task about another object SHALL state the expected results for the action of that object.
-
-#### Scenario: A reader looks at the order figure
-
-- **WHEN** a reader or a screen reader reaches the last block of the figure
-- **THEN** it describes what should happen on the test base and does not claim that a check was run.
-
-#### Scenario: A reader takes the phone task
-
-- **WHEN** a reader plans the first session for a warning about an empty phone of a counterparty
-- **THEN** the expected results describe saving the counterparty, not posting a document.
-
-### Requirement: Plain-language briefing
-
-The briefing slides SHALL open with the conclusion and use plain Russian a non-programmer can follow. They SHALL cover the seven stages with AI and human roles, tools that work today, the order of work, the evidence and its limits, the public Astra Developer Platform material with its date and the decisions the director makes next. They SHALL start from the ordinary backlog, not from a separate pilot project.
-
-#### Scenario: Director reads the slides without a presenter
-
-- **WHEN** the director opens the briefing as a page, a PDF or a PowerPoint file
-- **THEN** every slide has a one-sentence takeaway as its title, abbreviations are explained and each number cites its source.
-
-### Requirement: Downloads tell what the pages tell
-
-The guide SHALL have PDF editions of the choice chapter, of the chapter about roles and of the briefing, and a PowerPoint copy of the briefing. There SHALL be no Word edition. A download SHALL carry the same conclusions, numbers and sources as its pages, and a PDF of a chapter SHALL contain every section of the chapter in order.
-
-#### Scenario: A director downloads a chapter
-
-- **WHEN** a director opens the PDF of the choice chapter or of the chapter about roles
-- **THEN** the document contains every section of the chapter in order.
-
-#### Scenario: A reader compares API tariffs
-
-- **WHEN** a reader consults the tariff terms on the page or in the PDF
-- **THEN** the text applies the limit of 1–100 users to a single tariff and explains that one 1C:ITS account may have multiple tariffs.
-
-### Requirement: Reproducible guide revision
-
-A build from the sources SHALL give the published guide again: the release recovery instructions, the dated access terms of EDT and the API, the distinction between measurements and estimates, the lesson checks and the reader navigation. The downloads SHALL come from the built pages.
-
-#### Scenario: Rebuild the guide from source
-
-- **WHEN** the maintainer builds the pages and prints the downloads from the sources
-- **THEN** the pages equal the published ones, and the downloads keep the recovery of documents created after a backup, the separate EDT and API terms, and T2 with a warning and posting without an additional answer.
-
-#### Scenario: A reader follows the link from the measurement formulas
-
-- **WHEN** a reader who came from the team guide follows a continuation, a return link or the link from the formulas to the opening of the chapter
-- **THEN** the reader arrives at the named content, and the route back to the team guide stays.
+- **WHEN** the reader looks at the choice to return the copy
+- **THEN** the loss of later orders is stated next to it.
 
 ### Requirement: Every page names itself
 
-Every page SHALL have a title and a description that no other page has, an icon, a title and a description for a link in a chat, and its canonical address. The build SHALL stop at a page without one of them.
+Every page of the guide SHALL have a title and a description that no other page has, an icon, a title and a description for a link in a chat, and its canonical address. The build SHALL stop at a page without one of them.
 
-#### Scenario: A chapter gets no description
+#### Scenario: A page gets no description
 
-- **WHEN** the line about a page in the list of pages is empty
+- **WHEN** the description of a page is empty
 - **THEN** the build stops and names the page.
 
-#### Scenario: A reader finds the second part of a chapter
+### Requirement: Former downloads stay as they were
 
-- **WHEN** a search shows a continuation of a chapter
-- **THEN** its title has the number of the part, and its description has the theme of the part.
+The PDF and PowerPoint files of the former guide SHALL stay in the GitHub releases unchanged. The site SHALL NOT offer them as current.
 
-### Requirement: Every page states its facts
+#### Scenario: A reader has a direct link to a PDF
 
-The last line of every page SHALL have the date when all links of the site were last checked, the license, a link to the source and a link to report a mistake. The name of the course in the course bar SHALL lead to the home page.
-
-#### Scenario: A reader sees a mistake
-
-- **WHEN** the reader opens the link to report a mistake
-- **THEN** a new issue opens with the address of the page in its title.
-
-### Requirement: Chapters split under the file size limit keep their publication
-
-A chapter whose source approaches the 20 000-byte repository limit SHALL continue in a separate source file cut at a level-2 heading, without changes to its text. The first file SHALL link to every level-2 section of the continuation, and the continuation SHALL link back. The site build SHALL join the files into one chapter and publish it as one page, so the published page, its address and section anchors do not depend on the split.
-
-#### Scenario: A reader follows a saved link
-
-- **WHEN** a reader opens a saved address such as `docs/operating-model-02.html#публичные-кейсы-и-стандарты-как-читать-цифры`
-- **THEN** the page of the chapter opens at that section.
-
-#### Scenario: An editor reads the sources
-
-- **WHEN** an editor opens the first file of a split chapter on GitHub
-- **THEN** its closing section links to each section of the continuation, and the continuation links back.
-
-### Requirement: The first file of a split chapter resolves its reference links alone
-
-The site build SHALL stop when the first file of a split chapter, read without its continuation, renders its reference links differently than the same text in the joined chapter.
-
-#### Scenario: A definition stays only in the continuation
-
-- **WHEN** the first file uses a reference link whose definition is only in the continuation file
-- **THEN** the build stops and names the first file.
-
-#### Scenario: Reference-like text inside code
-
-- **WHEN** the first file shows `[x][y]` inside a code block or inline code
-- **THEN** the build passes.
+- **WHEN** the reader opens the link
+- **THEN** the file of the release opens.
 
 ### Requirement: Stated license scope
 
-`LICENSE` and the README SHALL state which license applies to which files: CC BY 4.0 to the texts, the downloads, images, CSV templates and the data files they name, the font licenses to the fonts, and the MIT License to every other file except the two license texts. `LICENSE` SHALL hold this scope and the MIT text; `LICENSE-CONTENT` SHALL hold the text of CC BY 4.0.
+`LICENSE` and the README SHALL state which license applies to which files: CC BY 4.0 to the texts, images, the files of the releases and the rows of the order example, and the MIT License to every other file except the two license texts. `LICENSE` SHALL hold this scope and the MIT text; `LICENSE-CONTENT` SHALL hold the text of CC BY 4.0.
 
 #### Scenario: A reader wants to reuse a script or a passage
 
 - **WHEN** the reader opens the README license section or `LICENSE`
-- **THEN** they can tell from the file type and the named data files which license applies, and find both license texts.
+- **THEN** they can tell which license applies and find both license texts.

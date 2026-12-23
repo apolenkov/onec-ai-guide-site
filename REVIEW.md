@@ -16,4 +16,4 @@ For each finding, give its severity (`blocker`, `major`, `minor`, or `nit`), `fi
 
 ## Project checks
 
-Run `npm run check`; it runs every CI check except the 1C job. When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. Open the changed page with `npm run serve` and follow its navigation to the next chapter and back. When a dated fact changes, check that the HTML, the downloads and `scripts/download-facts.json` change together.
+Run `npm run check`; it runs every CI check except the 1C job. When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. Open the changed page with `npm run serve` at 1440 and 360 px, look at it and follow its button to the next page. When a fact changes, check its source and the date on `sources.html`. When a page goes away, open its old address.

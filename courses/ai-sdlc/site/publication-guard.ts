@@ -1,48 +1,35 @@
-// What the site may publish. The lists are data in build-config.ts; this module fails on a file
-// outside them, on an unknown kind of file, on a link to an unpublished file and on text that must
-// never be published: paths of a local machine, internal numbers and repository-only sources.
+// What the site may publish. The lists are data in build-config.ts; this module fails on a file outside them, on an
+// unknown kind of file, on a link to an unpublished file and on text that must never be published: paths of a local
+// machine and internal numbers.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { linksIn } from "../../../scripts/check-links.ts";
 import { REPOSITORY_URL, SITE_URL, toPosix } from "../../../scripts/lib/site.ts";
 import {
-  chapters,
   copiedFiles,
-  formerParts,
+  formerPages,
+  guideOutputs,
   keptFiles,
-  keptFolders,
-  landingPages,
-  linkedDocuments,
-  outputForSource,
+  linkedFolders,
   publishedExtensions,
-  repositoryOnly,
-  templatePages,
 } from "./build-config.ts";
 import { headProblems } from "./page-facts.ts";
 
-const chapterOutputs = new Set(chapters.map(([, output]) => output));
 const listed = new Set([
-  ...landingPages,
+  ...guideOutputs,
   ...keptFiles,
-  ...templatePages.map(({ output }) => output),
   ...copiedFiles.map(([, output]) => output),
-  ...formerParts.map(({ output }) => output),
+  ...formerPages.map(({ output }) => output),
 ]);
-const BINARY = new Set([".png", ".woff2"]);
-const LINKED = new Set([".html", ".md", ".css"]);
+const LINKED = new Set([".html", ".css"]);
 const CSS_LINK = /(?:url\(\s*|@import\s+(?!url\())["']?([^"')\s;]+)/gu;
-const SUBJECT = "courses/ai-sdlc/";
 const BASE = "https://site.invalid/";
 const INDEX_FILE = "index.html";
 const REPOSITORY = new URL(REPOSITORY_URL).pathname;
 const SITE_PATH = new URL(SITE_URL).pathname;
 const FILE_VIEW = /^(?:blob|tree|raw|blame|edit)\/[^/]+(?:\/|$)/u;
 
-// The names without their order number, so a shortened mention is found too.
-const privateNames = repositoryOnly.map((source) =>
-  path.posix.basename(source, ".md").replace(/^\d+-/u, ""),
-);
 const FORBIDDEN: readonly (readonly [string, RegExp])[] = [
   [
     "a path of a local machine",
@@ -50,10 +37,9 @@ const FORBIDDEN: readonly (readonly [string, RegExp])[] = [
   ],
   // Former page parts are numbered with two digits (decision-02.html), internal decisions with three.
   ["an internal number", /(?<![\p{L}\p{N}_/-])(?:(?:task|draft|doc)-\d+|decision-\d{3,})/iu],
-  ["a source that stays in the repository", new RegExp(privateNames.join("|"), "iu")],
 ];
 
-/** The forbidden strings of one published text: a page, a copied file, a download or a search index. */
+/** The forbidden strings of one published text: a page or a copied file. */
 export function forbiddenIn(file: string, text: string): string[] {
   return FORBIDDEN.flatMap(([label, pattern]) => {
     const found = pattern.exec(text)?.[0];
@@ -61,18 +47,11 @@ export function forbiddenIn(file: string, text: string): string[] {
   });
 }
 
-function isPublished(file: string): boolean {
-  return (
-    listed.has(file) ||
-    chapterOutputs.has(file) ||
-    keptFolders.some((folder) => `${file}/`.startsWith(folder))
-  );
-}
+const isPublished = (file: string): boolean => listed.has(file);
 
-// On GitHub a page may also show the sources of its pages and the listed course documents.
+/** On GitHub a page may show itself and the folders with the example and the requirements. */
 function isShownInRepository(file: string): boolean {
-  const source = file.startsWith(SUBJECT) ? file.slice(SUBJECT.length) : "";
-  return isPublished(file) || outputForSource.has(source) || linkedDocuments.includes(source);
+  return isPublished(file) || linkedFolders.some((folder) => `${file}/`.startsWith(folder));
 }
 
 /** The file of this repository a GitHub address shows, or null for any other address. */
@@ -128,7 +107,6 @@ function fileProblems(file: string): string[] {
 }
 
 async function contentProblems(directory: string, file: string): Promise<string[]> {
-  if (BINARY.has(path.extname(file))) return [];
   return pageProblems(file, await readFile(path.join(directory, file), "utf8"));
 }
 

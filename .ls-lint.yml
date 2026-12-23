@@ -5,9 +5,3 @@ ignore:
   # Local test output is generated.
   - test-results
   - playwright-report
-  # npm run restore:pdf puts these release files on the disk; .gitignore keeps them out of Git.
-  - docs/decision.pdf
-  - docs/operating-model.pdf
-  - training/briefing.pdf
-  - training/briefing.pptx
-  - downloads/knowledge-map.pdf

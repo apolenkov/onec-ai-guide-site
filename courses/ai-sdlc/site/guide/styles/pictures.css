@@ -288,7 +288,8 @@
   position: relative;
 }
 
-[data-copy] .code p {
+[data-copy] .code p,
+.commands p {
   padding-top: 3.25rem;
 }
 
@@ -482,6 +483,10 @@
 }
 
 @media (width >= 48rem) {
+  .commands p {
+    padding-top: 0.95rem;
+  }
+
   .options {
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;

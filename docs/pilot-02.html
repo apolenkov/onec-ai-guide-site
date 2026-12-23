@@ -1,34 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Доработка по шагам · ИИ в разработке 1С</title>
+    <title>Страница переехала · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Раздел теперь на странице главы «Доработка по шагам»."
+      content="Теперь об этом страница «Как делают доработки 1С вместе с ИИ»."
     />
-    <meta property="og:title" content="Доработка по шагам" />
-    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/docs/pilot.html" />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/" />
     <link rel="icon" href="../icon.svg" />
-    <link rel="stylesheet" href="../course-look.css" />
-    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/guide.css" />
+    <link rel="stylesheet" href="../styles/pictures.css" />
   </head>
-  <body class="chapter">
-    <main class="reader course-shell main-article" id="main">
-      <h1>Раздел переехал</h1>
-      <p>Глава «Доработка по шагам» теперь читается одной страницей.</p>
-      <p><a href="pilot.html#учебный-пример" data-moved>Открыть этот раздел в главе</a></p>
-      <ul>
-        <li id="учебный-пример"><a href="pilot.html#учебный-пример">Учебный пример</a></li>
-        <li id="если-тестового-стенда-нет">
-          <a href="pilot.html#если-тестового-стенда-нет">Если тестового стенда нет</a>
-        </li>
-        <li id="выпуск-и-откат"><a href="pilot.html#выпуск-и-откат">Выпуск и откат</a></li>
-      </ul>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../index.html">Процесс</a></li>
+          <li><a href="../start.html">Установка на Mac</a></li>
+          <li><a href="../sources.html">Источники</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <h1>Страница перее­хала</h1>
+      <p class="moved">
+        <a class="button" href="../index.html" data-moved
+          ><span id="учебный-пример"></span><span id="если-тестового-стенда-нет"></span
+          ><span id="выпуск-и-откат"></span>Как делают доработки 1С вместе с ИИ<svg
+            class="icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+
+      <script src="../moved-page.js" defer></script>
     </main>
-    <script src="../moved-page.js" defer></script>
   </body>
 </html>

@@ -19,14 +19,6 @@ export default defineConfig(
       ".build/**",
     ],
   },
-  {
-    // npm run restore:pdf puts these release files on the disk; .gitignore keeps them out of Git.
-    ignores: [
-      "docs/{decision,operating-model}.pdf",
-      "training/briefing.{pdf,pptx}",
-      "downloads/knowledge-map.pdf",
-    ],
-  },
   ...layoutConfig({ rootDir: import.meta.dirname }),
   ...standardEslintConfig({ rootDir: import.meta.dirname, browserGlobals: globals.browser }),
   {

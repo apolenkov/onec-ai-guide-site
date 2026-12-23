@@ -1,21 +1,4 @@
-// The published pages as the tests read them: built from the real texts, with the copied briefing.
-import path from "node:path";
-
-import { buildPages, readCopied } from "./build.ts";
-
-export const subjectRoot = path.resolve(import.meta.dirname, "..");
-
-const BRIEFING = "slides/training/briefing.html";
-
-/** Every page of the course by its address. */
-export async function builtPages(): Promise<ReadonlyMap<string, string>> {
-  const pages = await buildPages(subjectRoot);
-  const briefing = String(await readCopied(subjectRoot, BRIEFING));
-  return new Map([
-    ...pages.map(({ output, html }): [string, string] => [output, html]),
-    ["training/briefing.html", briefing],
-  ]);
-}
+// Reads a built page the way the tests need it: its links, its places and the text a reader sees.
 
 /** The part of a page a pattern captures; a page without it fails the test. */
 export function partOf(html: string, pattern: RegExp): string {

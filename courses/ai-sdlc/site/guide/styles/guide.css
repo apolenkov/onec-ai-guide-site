@@ -150,6 +150,21 @@ main {
   text-decoration: none;
 }
 
+/* A former address: the button to the new page and the places with pages of their own */
+.moved {
+  display: flex;
+  margin-top: 20px;
+}
+
+.moved-places {
+  margin-top: 14px;
+}
+
+.moved-places a {
+  display: inline-block;
+  padding: 6px 0;
+}
+
 /* Home: the head with two numbers */
 .hero {
   display: grid;

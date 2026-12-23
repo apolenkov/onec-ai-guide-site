@@ -1,8 +1,7 @@
 // Every page of the guide: the process, its seven stages, the installation and the sources.
 // No files, no network.
 
-import type { Page } from "../chapters/chapter-pages.ts";
-import { type GuidePage, pageHtml } from "./components/layout.ts";
+import { type GuidePage, type Page, pageHtml } from "./components/layout.ts";
 import { home } from "./pages/home.ts";
 import { code } from "./pages/process/code.ts";
 import { delivery } from "./pages/process/delivery.ts";
@@ -17,8 +16,8 @@ import { stagePage } from "./stage-page.ts";
 
 const stagePages = [requirements, design, code, review, tests, delivery, support];
 
-const pages: readonly GuidePage[] = [home, ...stagePages.map(stagePage), start, sources];
+export const guide: readonly GuidePage[] = [home, ...stagePages.map(stagePage), start, sources];
 
 export function guidePages(): Page[] {
-  return pages.map((page) => ({ output: page.output, html: pageHtml(page) }));
+  return guide.map((page) => ({ output: page.output, html: pageHtml(page) }));
 }

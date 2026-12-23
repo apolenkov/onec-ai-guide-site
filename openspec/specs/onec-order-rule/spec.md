@@ -47,18 +47,18 @@ The three rows of the README table SHALL also be kept in `examples/order-address
 - **WHEN** a row of the README table changes and `cases.json` does not
 - **THEN** the unit test fails and shows both tables.
 
-### Requirement: Every row is checked by the 1C test and in the browser
+### Requirement: Every row is checked by the 1C test
 
-The OneScript test SHALL check every row, including filled, empty and ordinary-space addresses where applicable, and SHALL report the checked rows and input combinations without claiming that a document was posted. The browser test SHALL fail when a row has no scenario or when posting an order with an empty address requires another answer.
+The OneScript test SHALL check every row, including filled, empty and ordinary-space addresses where applicable, and SHALL report the checked rows and input combinations without claiming that a document was posted.
 
-#### Scenario: A new row has no browser scenario
+#### Scenario: A new row is added
 
-- **WHEN** a row is added to `cases.json` and to the README table only
-- **THEN** the browser test fails and names the row.
+- **WHEN** a row is added to `cases.json` and to the README table
+- **THEN** the OneScript test runs it and counts it in its report.
 
 ### Requirement: The example states its platform scope and evidence limits
 
-The documentation SHALL identify the scenario as posting from the form of a previously saved, unposted order with other validation conditions met. It SHALL distinguish the OneScript test, the static analysis, the browser model and tests on a real 1C configuration, and SHALL NOT claim platform execution from the first three.
+The documentation SHALL identify the scenario as posting from the form of a previously saved, unposted order with other validation conditions met. It SHALL distinguish the OneScript test, the static analysis and tests on a real 1C configuration, and SHALL NOT claim platform execution from the first two.
 
 #### Scenario: A reviewer sees a successful OneScript run
 

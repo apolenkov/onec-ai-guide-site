@@ -6,8 +6,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
+import { ROOT } from "../../../../scripts/lib/site.ts";
 import { type OrderCase, parseOrderCases } from "../../../../tests/helpers/order-cases.ts";
-import { subjectRoot } from "../built-pages.ts";
 import type { TerminalLine } from "./components/code.ts";
 import { start } from "./pages/start.ts";
 import {
@@ -23,9 +23,8 @@ import {
   runs,
 } from "./start-page-run.ts";
 
-const repository = path.resolve(subjectRoot, "../..");
 const example = (file: string): Promise<string> =>
-  readFile(path.join(repository, "examples/order-address", file), "utf8");
+  readFile(path.join(ROOT, "examples/order-address", file), "utf8");
 
 /** The text of a piece of code as a reader copies it. */
 const codeText = (html: string): string =>
@@ -75,8 +74,8 @@ test("the example is the one the blocks were run with", async () => {
   }
 });
 
-test("the page and the checks of the repository use one version of OneScript", async () => {
-  const workflow = await readFile(path.join(repository, ".github/workflows/ci.yml"), "utf8");
+test("the page and the checks of the ROOT use one version of OneScript", async () => {
+  const workflow = await readFile(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
   const version = /SCRIPT_VERSION: (\S+)/u.exec(workflow)?.[1] ?? "";
   assert.equal(ARCHIVE, `OneScript-${version}-osx-arm64.zip`);
 });

@@ -1,71 +1,102 @@
-// The pages at the former addresses of chapter parts: each section they held, linked into the chapter.
-// Without JavaScript and from a disk a reader follows a link; moved-page.js takes a reader of the site there at once.
-// No files, no network.
+// The pages at the former addresses: each says where its subject is now and links there.
+// moved-page.js takes a reader of the site there at once; without JavaScript and from a disk a reader follows the link.
+// A recorded address without a new place stops the build. No files, no network.
 
-import { type FormerPart, formerParts } from "./build-config.ts";
-import type { Page } from "./chapters/chapter-pages.ts";
-import { pageAt, tabTitle } from "./course-pages.ts";
+import { PART_SUFFIX } from "../../../scripts/lib/site.ts";
+import { type FormerPage, formerPages, HOME } from "./build-config.ts";
+import { icon } from "./guide/components/icons.ts";
+import { type GuidePage, type Page, pageHtml } from "./guide/components/layout.ts";
+import { guide } from "./guide/guide-pages.ts";
+import { stageOutput, stages } from "./guide/stages.ts";
 import { escapeHtml, relativeTo } from "./html-text.ts";
-import { headFacts } from "./page-facts.ts";
 
-/** The inner HTML of the heading with this id on the chapter page; a lost section stops the build. */
-function headingIn(chapter: Page, id: string): string {
-  const start = chapter.html.indexOf(` id="${id}"`);
-  const heading = /^[^>]*>([\s\S]*?)<\/h[1-6]>/u.exec(
-    start < 0 ? "" : chapter.html.slice(start),
-  )?.[1];
-  if (heading === undefined) throw new Error(`${chapter.output} has no section #${id}`);
-  return heading.replace(/<[^>]+>/gu, "");
+const START = "start.html";
+const SOURCES = "sources.html";
+const TOOLS = `${SOURCES}#naparnik`;
+const NUMBERS = `${SOURCES}#speed`;
+const REQUIREMENTS = stageOutput("requirements");
+
+/** The new place of every former page. A later part of a chapter (-02.html) goes where its chapter goes. */
+const moves: ReadonlyMap<string, string> = new Map([
+  ["journey.html", HOME],
+  ["practice.html", REQUIREMENTS],
+  ["docs/sdlc-research.html", HOME],
+  ["docs/pilot.html", HOME],
+  ["docs/ai-dlc.html", HOME],
+  ["docs/ai-dlc/01-method.html", HOME],
+  ["docs/ai-dlc/02-onec.html", HOME],
+  ["docs/ai-dlc/03-transition.html", HOME],
+  ["docs/ai-dlc/04-background.html", HOME],
+  ["docs/ai-dlc/05-sources.html", SOURCES],
+  ["docs/astra-platform.html", SOURCES],
+  ["docs/business-cases.html", SOURCES],
+  ["docs/decision.html", TOOLS],
+  ["docs/tools.html", TOOLS],
+  ["docs/evidence.html", NUMBERS],
+  ["docs/measurement.html", NUMBERS],
+  ["docs/learning.html", START],
+  ["docs/operating-model.html", stageOutput("delivery")],
+  ["docs/team-patterns.html", stageOutput("review")],
+  ["templates/task.html", REQUIREMENTS],
+  ["templates/stage-map.html", HOME],
+  ["templates/stage-map-example.html", HOME],
+  ["templates/choice-sheet.html", TOOLS],
+  ["templates/choice-sheet-example.html", TOOLS],
+  ["templates/case-card.html", NUMBERS],
+  ["templates/case-card-example.html", NUMBERS],
+  ["templates/training-plan.html", START],
+  ["templates/training-plan-example.html", START],
+  ["training/briefing.html", HOME],
+]);
+
+/** Places of a former page that have a page of their own now. */
+const places: Readonly<Record<string, ReadonlyMap<string, string>>> = {
+  "journey.html": new Map(stages.map(({ id }): [string, string] => [id, stageOutput(id)])),
+  "practice.html": new Map([
+    ["choice", TOOLS],
+    ["workflow", HOME],
+  ]),
+};
+
+/** Where a former address leads: the page and, after #, the place on it. */
+export function movedTo(output: string): string {
+  const target = moves.get(output.replace(PART_SUFFIX, ""));
+  if (target === undefined) throw new Error(`No new place for the former address ${output}`);
+  return target;
 }
 
-function movedHead({ output, chapter }: FormerPart, title: string): string {
-  const description = `Раздел теперь на странице главы «${title}».`;
-  const styles = ["course-look.css", "site.css"].map(
-    (name) => `  <link rel="stylesheet" href="${relativeTo(output, name)}">`,
-  );
-  return `<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>${escapeHtml(tabTitle(title))}</title>
-  ${headFacts({ output: chapter, title, description })}
-${styles.join("\n")}
-</head>`;
+function headingOf(target: string): string {
+  const output = target.replace(/#.*$/u, "");
+  const page = guide.find((candidate) => candidate.output === output);
+  if (!page) throw new Error(`No page ${output} for a former address`);
+  return escapeHtml(page.heading);
 }
 
-function movedBody(part: FormerPart, chapter: Page, title: string): string {
-  const href = relativeTo(part.output, part.chapter);
-  const [first] = part.ids;
-  const start = first === undefined ? href : `${href}#${first}`;
-  const sections = part.ids.map(
-    (id) => `<li id="${id}"><a href="${href}#${id}">${headingIn(chapter, id)}</a></li>`,
-  );
-  return `<body class="chapter">
-  <main class="reader course-shell main-article" id="main">
-    <h1>Раздел переехал</h1>
-    <p>Глава «${escapeHtml(title)}» теперь читается одной страницей.</p>
-    <p><a href="${start}" data-moved>Открыть этот раздел в главе</a></p>
-    <ul>
-${sections.join("\n")}
-    </ul>
-  </main>
-  <script src="${relativeTo(part.output, "moved-page.js")}" defer></script>
-</body>`;
-}
-
-function movedPage(part: FormerPart, pages: readonly Page[]): Page {
-  const chapter = pages.find(({ output }) => output === part.chapter);
-  if (!chapter) throw new Error(`No chapter for the former address ${part.output}`);
-  const { title } = pageAt(part.chapter);
-  const head = movedHead(part, title);
-  const body = movedBody(part, chapter, title);
+/** The former page: its main link holds the places that went nowhere else, so a saved place shows the link. */
+function formerPage({ output, ids }: FormerPage): GuidePage {
+  const target = movedTo(output);
+  const own = places[output] ?? new Map<string, string>();
+  const marks = ids.filter((id) => !own.has(id)).map((id) => `<span id="${id}"></span>`);
+  const list = ids.flatMap((id) => {
+    const place = own.get(id);
+    if (place === undefined) return [];
+    return `<li id="${id}"><a href="${relativeTo(output, place)}">${headingOf(place)}</a></li>`;
+  });
   return {
-    output: part.output,
-    html: `<!doctype html>\n<html lang="ru">\n${head}\n${body}\n</html>\n`,
+    output,
+    heading: "Страница переехала",
+    description: `Теперь об этом страница «${headingOf(target)}».`,
+    movedTo: target.replace(/#.*$/u, ""),
+    main: [
+      "<h1>Страница переехала</h1>",
+      `<p class="moved"><a class="button" href="${relativeTo(output, target)}" data-moved>${marks.join("")}${headingOf(target)}${icon("right")}</a></p>`,
+      list.length === 0 ? "" : `<ul class="moved-places">${list.join("\n")}</ul>`,
+      `<script src="${relativeTo(output, "moved-page.js")}" defer></script>`,
+    ].join("\n"),
   };
 }
 
-/** The pages for the former addresses, built from the chapter pages. They are in no menu and no contents. */
-export function movedPages(pages: readonly Page[], parts = formerParts): Page[] {
-  return parts.map((part) => movedPage(part, pages));
+/** The pages for the former addresses. No menu and no link of the site leads to them. */
+export function movedPages(former = formerPages): Page[] {
+  return former.map((page) => ({ output: page.output, html: pageHtml(formerPage(page)) }));
 }

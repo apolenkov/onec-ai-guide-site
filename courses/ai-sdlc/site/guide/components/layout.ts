@@ -1,5 +1,6 @@
 // The frame of every page: head, menu of three items and the line of seven stages.
 
+import { HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
 import { headFacts } from "../../page-facts.ts";
 import { type StageId, stageOutput, stages } from "../stages.ts";
@@ -7,7 +8,6 @@ import { icon } from "./icons.ts";
 
 /** The look of the site: "light" or "blue". Both are sets of variables in styles/tokens.css. */
 const LOOK = "light";
-const HOME = "index.html";
 const SITE_NAME = "ИИ в разработке 1С";
 
 const menu: readonly (readonly [output: string, title: string])[] = [
@@ -16,6 +16,12 @@ const menu: readonly (readonly [output: string, title: string])[] = [
   ["sources.html", "Источники"],
 ];
 
+/** A built page: its path from the root of the site and its text. */
+export interface Page {
+  output: string;
+  html: string;
+}
+
 export interface GuidePage {
   output: string;
   /** The heading of the page and the name of its tab. */
@@ -23,6 +29,8 @@ export interface GuidePage {
   description: string;
   /** Everything in <main>, the heading too. */
   main: string;
+  /** Only a former address has it: the page that has the subject now. */
+  movedTo?: string;
 }
 
 /** The menu item a page belongs to: the stages are parts of the process. */
@@ -51,7 +59,7 @@ export function rail(current: StageId): string {
 <ol>${items.join("")}</ol></nav>`;
 }
 
-export function pageHtml({ output, heading, description, main }: GuidePage): string {
+export function pageHtml({ output, heading, description, main, movedTo }: GuidePage): string {
   const styles = ["styles/tokens.css", "styles/guide.css", "styles/pictures.css"].map(
     (name) => `<link rel="stylesheet" href="${relativeTo(output, name)}">`,
   );
@@ -62,7 +70,7 @@ export function pageHtml({ output, heading, description, main }: GuidePage): str
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-${headFacts({ output, title: heading, description })}
+${headFacts({ output, title: heading, description, movedTo })}
 ${styles.join("\n")}
 </head>
 <body>

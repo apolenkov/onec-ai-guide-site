@@ -72,7 +72,8 @@
       "chapter-templates-training-plan-example",
       "chapter-templates-case-card",
       "chapter-templates-case-card-example",
-      "chapter-training-briefing"
+      "chapter-training-briefing",
+      "main"
     ],
     "journey.html": [
       "map",
@@ -101,7 +102,8 @@
       "library-files",
       "library-files-title",
       "library-reference",
-      "library-reference-title"
+      "library-reference-title",
+      "main"
     ],
     "practice.html": [
       "map",
@@ -114,7 +116,8 @@
       "workflow",
       "workflow-title",
       "downloads",
-      "files"
+      "files",
+      "main"
     ],
     "templates/case-card-example.html": [
       "main",
@@ -181,8 +184,28 @@
       "slide-5",
       "slide-6",
       "slide-7",
-      "slide-8"
-    ]
+      "slide-8",
+      "main"
+    ],
+    "process/code.html": ["main"],
+    "process/delivery.html": ["main"],
+    "process/design.html": ["main"],
+    "process/requirements.html": ["main"],
+    "process/review.html": ["main"],
+    "process/support.html": ["main"],
+    "process/tests.html": ["main"],
+    "sources.html": [
+      "main",
+      "naparnik",
+      "gigachat",
+      "claude",
+      "speed",
+      "quality",
+      "std709",
+      "backup",
+      "checks"
+    ],
+    "start.html": ["main", "step-1", "step-2", "step-3", "step-4", "step-5", "step-6", "remove"]
   },
   "contextLinks": [
     "docs/astra-platform.html?stage=code",

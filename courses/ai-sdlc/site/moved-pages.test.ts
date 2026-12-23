@@ -1,43 +1,61 @@
-// The former addresses of chapter parts: each one still opens and leads into the chapter.
+// The former addresses: each one still opens, keeps its places and leads to a page and a place that exist.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { formerParts } from "./build-config.ts";
-import { builtPages, idsOf, linksIn, partOf, targetOf } from "./built-pages.ts";
-import { movedPages } from "./moved-pages.ts";
+import { formerPages } from "./build-config.ts";
+import { idsOf, linksIn, partOf, targetOf } from "./built-pages.ts";
+import { guidePages } from "./guide/guide-pages.ts";
+import { stageOutput, stages } from "./guide/stages.ts";
+import { movedPages, movedTo } from "./moved-pages.ts";
 
-async function chapterPages(): Promise<{ output: string; html: string }[]> {
-  return [...(await builtPages())].map(([output, html]) => ({ output, html }));
+const places = new Map(guidePages().map(({ output, html }) => [output, new Set(idsOf(html))]));
+const moved = new Map(movedPages().map(({ output, html }) => [output, html]));
+
+/** The links of a former page below its menu. */
+function linksOf(output: string): ReturnType<typeof linksIn> {
+  return linksIn(partOf(moved.get(output) ?? "", /<main[^>]*>([\s\S]*)<\/main>/u));
 }
 
-test("every former part address leads into its chapter, section by section", async () => {
-  const pages = await chapterPages();
-  const places = new Map(pages.map(({ output, html }) => [output, new Set(idsOf(html))]));
-  const moved = movedPages(pages);
-  assert.equal(moved.length, 20);
-  for (const { output, html } of moved) {
-    const part = formerParts.find((candidate) => candidate.output === output);
-    assert.ok(part, output);
+test("every former page keeps its places and leads to a page and a place that exist", () => {
+  assert.ok(formerPages.length >= 49);
+  for (const { output, ids } of formerPages) {
+    const html = moved.get(output) ?? "";
+    assert.deepEqual(idsOf(html).toSorted(), ["main", ...ids].toSorted(), output);
     assert.match(html, /<meta name="robots" content="noindex">/u, output);
-    assert.ok(partOf(html, /rel="canonical" href="([^"]+)"/u).endsWith(part.chapter), output);
-    assert.ok(!places.has(output), `${output} is also a page of the course`);
-    const targets = linksIn(html).map(({ href }) => targetOf(output, href));
-    assert.deepEqual(
-      targets.map((target) => target?.id),
-      [part.ids[0], ...part.ids],
-      output,
-    );
+    const targets = linksOf(output).map(({ href }) => targetOf(output, href));
+    assert.ok(targets.length > 0, output);
     for (const target of targets) {
-      assert.equal(target?.output, part.chapter, output);
-      assert.ok(places.get(part.chapter)?.has(target.id), `${output}: #${target.id}`);
+      const found = places.get(target?.output ?? "");
+      assert.ok(found, output);
+      assert.ok(target?.id === "" || found.has(target?.id ?? ""), `${output}: ${target?.id ?? ""}`);
     }
-    assert.deepEqual(idsOf(html), ["main", ...part.ids], output);
+    const canonical = partOf(html, /rel="canonical" href="([^"]+)"/u);
+    const main = targets[0]?.output ?? "";
+    assert.ok(canonical.endsWith(main === "index.html" ? "/onec-ai-guide-site/" : main), output);
   }
 });
 
-test("a lost section or chapter of a former address stops the build", async () => {
-  const pages = await chapterPages();
-  const part = { output: "docs/pilot-02.html", chapter: "docs/pilot.html", ids: ["нет"] };
-  assert.throws(() => movedPages(pages, [part]), /docs\/pilot\.html has no section #нет/u);
-  assert.throws(() => movedPages([], [part]), /No chapter for the former address/u);
+test("the stages of the former stage page lead to their own pages", () => {
+  const [, ...links] = linksOf("journey.html");
+  assert.deepEqual(
+    links.map(({ href }) => href),
+    stages.map(({ id }) => stageOutput(id)),
+  );
+});
+
+test("a former part of a chapter goes where its chapter goes", () => {
+  assert.equal(movedTo("docs/tools-02.html"), movedTo("docs/tools.html"));
+});
+
+test("a former address without a new place stops the build", () => {
+  assert.throws(
+    () => movedPages([{ output: "docs/none.html", ids: [] }]),
+    /No new place for the former address docs\/none\.html/u,
+  );
+});
+
+test("no page of the guide links a former address", () => {
+  for (const { output, html } of guidePages())
+    for (const { href } of linksIn(html))
+      assert.ok(!moved.has(targetOf(output, href)?.output ?? ""), `${output}: ${href}`);
 });

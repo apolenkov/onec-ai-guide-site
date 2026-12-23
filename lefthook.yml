@@ -26,6 +26,9 @@ pre-commit:
       run: npm run ls-lint
     standards:
       run: npm run standards:verify
+    # Needs gitleaks on the machine; it reads .gitleaks.toml in the root.
+    secrets:
+      run: gitleaks git --pre-commit --staged --no-banner --redact
 # Before a push: every script of standards/checks.json by name and the tests of the site; together they are npm test.
 # Lefthook skips a command when the push has no changed files (an empty commit, a branch that is not
 # checked out). The constant file keeps every check running; the command ignores it.

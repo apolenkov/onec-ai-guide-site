@@ -96,7 +96,7 @@ export function source({ id, title, text, links }: Source): string {
 }
 
 /** What a cell of the table says and where it is written. */
-export type ToolCell = readonly [text: string, ...links: Link[]];
+type ToolCell = readonly [text: string, ...links: Link[]];
 
 export interface ToolRow {
   /** The place the names of the tool lead to: sources.html#<id>. */
@@ -117,5 +117,5 @@ export function toolTable(columns: readonly string[], rows: readonly ToolRow[]):
     );
     return `<tr id="${id}"><th scope="row">${escapeHtml(name)}</th>${shown.join("")}</tr>`;
   });
-  return `<table class="tools"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+  return `<table class="tools" aria-label="Инструменты ИИ"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }

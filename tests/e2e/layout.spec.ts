@@ -1,57 +1,60 @@
-// Browser scenarios for page layout, tables and script errors.
+// Browser scenarios of the layout: no page scrolls sideways and a wide line of code scrolls inside its own box.
 import { expect, test } from "@playwright/test";
 
-import { listFiles, staysOpen } from "../../scripts/lib/site.ts";
+import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
+import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
-const pages: string[] = (await listFiles([".html"])).filter(staysOpen);
+const files = [
+  ...guideOutputs,
+  ...keptFiles,
+  ...formerPages.slice(0, 1).map(({ output }) => output),
+];
 
-test.describe("every page", () => {
-  test.use({ viewport: { width: 320, height: 640 } });
+for (const { width, height, large } of VIEWPORTS) {
+  test.describe(`at ${String(width)} px`, () => {
+    test.use({ viewport: { width, height } });
 
-  for (const pagePath of pages) {
-    test(`${pagePath} fits 320 px, has accessible tables and no script errors`, async ({
-      page,
-    }) => {
-      const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
+    for (const file of files) {
+      test(`${file} fits the width of the screen`, async ({ page }) => {
+        await page.route("**/moved-page.js", (route) => route.abort());
+        await page.goto(file);
+        if (large) await page.addStyleTag({ content: LARGE_TEXT });
+        const wide = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(wide).toBeLessThanOrEqual(0);
+        const outside = await page
+          .locator("h1, h2, .button, .bubble, .stages a")
+          .evaluateAll((blocks) =>
+            blocks
+              .filter((block) => {
+                const { left, right } = block.getBoundingClientRect();
+                return left < 0 || right > document.documentElement.clientWidth + 1;
+              })
+              .map(({ textContent }) => textContent),
+          );
+        expect(outside).toEqual([]);
       });
-
-      await page.goto(pagePath);
-      await page.waitForLoadState("load");
-
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow, "horizontal page scroll in CSS pixels").toBeLessThanOrEqual(0);
-
-      for (const wrapper of await page.locator(".table-wrap").all()) {
-        await expect(wrapper).toHaveAttribute("tabindex", "0");
-        await expect(wrapper).toHaveRole("region");
-        await expect(wrapper).toHaveAccessibleName(/\S/);
-      }
-      expect(errors).toEqual([]);
-    });
-  }
-});
-
-const VIEWPORTS = [
-  { width: 1440, height: 900 },
-  { width: 390, height: 844 },
-] as const;
-
-for (const viewport of VIEWPORTS) {
-  test(`the course start routes are on the first screen at ${String(viewport.width)}×${String(viewport.height)}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize(viewport);
-    await page.goto("index.html");
-    await expect(page.getByRole("link", { name: "Начать с требований" })).toBeInViewport({
-      ratio: 1,
-    });
-    await expect(
-      page.getByRole("heading", { name: "От заявки до сопровождения" }),
-    ).toBeInViewport();
+    }
   });
 }
+
+test("the first screen of the home page on a computer shows all seven stages", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("index.html");
+  const stages = page.locator(".stages > li h2");
+  await expect(stages).toHaveCount(7);
+  for (const stage of await stages.all()) await expect(stage).toBeInViewport({ ratio: 1 });
+});
+
+test("a line of code wider than a phone scrolls inside its box with the keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("process/code.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  const code = page.locator("pre.bsl").first();
+  await code.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => code.evaluate(({ scrollLeft }) => scrollLeft)).toBeGreaterThan(0);
+});

@@ -1,4 +1,0 @@
-# Параметры пилота этапа А. Их читает slides/data-tokens.ts: метки {{pilot.<ключ>}} в слайдах колод.
-weeks: "4–6"
-taskClasses: "2–3"
-observationDays: 14
