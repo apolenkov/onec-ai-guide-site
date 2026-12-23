@@ -1,5 +1,6 @@
 // The stage "delivery". Only this file holds its text and pictures.
 
+import { iconRow } from "../../components/icons.ts";
 import { checkList, options, papers, steps } from "../../components/lists.ts";
 import { onecWindow } from "../../components/onec-window.ts";
 import { aiBubble } from "../../components/speech.ts";
@@ -41,10 +42,13 @@ export const delivery: StagePage = {
           },
           {
             title: "Вернуть копию",
-            picture: papers(["Заказы после копии пропадут"]),
+            picture: iconRow(["left", "box"]) + papers(["Заказы после копии пропадут"]),
           },
         ]),
     },
-    result: { title: "Выпуск", items: ["Новая версия в работе", "Объявление у менеджеров"] },
+    result: {
+      title: "После выпуска",
+      items: ["Новая версия в работе", { text: "Объявление у менеджеров", team: true }],
+    },
   },
 };

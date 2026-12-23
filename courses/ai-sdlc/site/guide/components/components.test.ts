@@ -99,6 +99,15 @@ test("a check that was not made says so in the result of a stage", () => {
   assert.match(html, /class="done"[\s\S]*: сделано[\s\S]*class="todo"[\s\S]*: не сделано/u);
 });
 
+test("the work of the team has no color of 1C, and the words of a scene stand after its three parts", () => {
+  const scene = sceneOf(["a", { text: "b", team: true }]);
+  assert.match(sceneHtml(stageAt("code"), scene), /<li>a<\/li><li class="team">b<\/li>/u);
+  assert.match(
+    sceneHtml(stageAt("code"), { ...scene, words: "w" }),
+    /<\/li><li class="scene-words">w<\/li><\/ol>/u,
+  );
+});
+
 test("lists keep their order and name the outcome in words", () => {
   const checks = checkList([
     ["ok", "Адрес есть"],

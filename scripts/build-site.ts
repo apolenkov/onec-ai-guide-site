@@ -15,7 +15,6 @@ import { format, resolveConfig } from "prettier";
 import { keptFiles, publishedExtensions } from "../courses/ai-sdlc/site/build-config.ts";
 import { pageProblems } from "../courses/ai-sdlc/site/publication-guard.ts";
 import { listFiles, ROOT } from "./lib/site.ts";
-import { withSoftHyphens } from "./lib/soft-hyphens.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const FORMATTED = new Set([".html", ".css", ".js"]);
@@ -30,11 +29,7 @@ async function formatted(folder: string, files: readonly string[]): Promise<Map<
   const result = new Map<string, Buffer>();
   for (const file of files) {
     const target = path.join(ROOT, file);
-    const source = await readFile(path.join(folder, file));
-    const bytes =
-      path.extname(file) === ".html"
-        ? Buffer.from(withSoftHyphens(source.toString("utf8")))
-        : source;
+    const bytes = await readFile(path.join(folder, file));
     const options = { ...(await resolveConfig(target)), filepath: target };
     result.set(
       file,

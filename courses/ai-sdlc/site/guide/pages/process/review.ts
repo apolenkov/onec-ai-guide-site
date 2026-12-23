@@ -1,14 +1,14 @@
 // The stage "review". Only this file holds its text and pictures.
-// The code is the call shown at the stage "code" with one line added by us: the rule of the example warns
-// and never stops the order.
+// The code is the end of the call shown at the stage "code" with one line added by us: the rule of the example
+// warns and never stops the order.
 
 import { bslCode } from "../../components/code.ts";
 import { aiBubble, bubble, decided } from "../../components/speech.ts";
-import { formCall } from "../../example-code.ts";
+import { messageCall } from "../../example-code.ts";
 import type { StagePage } from "../../stage-page.ts";
 
 const WRONG_LINE = "Отказ = Истина;";
-const WRONG_CALL = [...formCall, `\t${WRONG_LINE}`].join("\n");
+const WRONG_CALL = [...messageCall, `\t${WRONG_LINE}`].join("\n");
 
 export const review: StagePage = {
   id: "review",
@@ -30,7 +30,10 @@ export const review: StagePage = {
     },
     result: {
       title: "После ревью",
-      items: ["Строка с отказом убрана", "Правка идет в тесты"],
+      items: [
+        { text: "Правка идет в тесты", team: true },
+        { text: "Проведение заказа: проверить", done: false },
+      ],
     },
     wide: "even",
   },

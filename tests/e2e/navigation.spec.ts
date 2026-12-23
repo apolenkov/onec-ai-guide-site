@@ -2,6 +2,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
+import { LARGE_TEXT } from "../helpers/screens.ts";
 
 const FIRST_STAGE = /\/process\/requirements\.html$/u;
 
@@ -49,12 +50,34 @@ test("a step of the installation inside a closed block opens by its address", as
   await expect(page.locator("#step-5")).toBeVisible();
 });
 
+test("the name of a closed step stays on the screen of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("start.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  for (const id of ["step-4", "step-5", "step-6"]) {
+    await page.locator(`.stages a[href="#${id}"]`).click();
+    await expect(page.locator(`details:has(#${id}) > summary`)).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("a stage on a phone leads to the stages beside it by their names", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(stageOutput("review"));
+  await page.locator(".neighbors").getByRole("link", { name: "Тесты" }).click();
+  await expect(page).toHaveURL(/\/process\/tests\.html$/u);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".neighbors")).toBeHidden();
+});
+
 test("the skip link leads past the menu", async ({ page }) => {
   await page.goto("index.html");
   await page.keyboard.press("Tab");
   expect(await focused(page)).toEqual({ text: "К содержанию", drawn: true });
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/u);
+  // The line about the standard stands before the picture, so its link is the first stop.
+  await page.keyboard.press("Tab");
+  expect((await focused(page)).text).toMatch(/стандарт/u);
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toBe(stages[0]?.title);
   await page.keyboard.press("Enter");
@@ -64,7 +87,7 @@ test("the skip link leads past the menu", async ({ page }) => {
 for (const file of ["index.html", stageOutput("code")]) {
   test(`every link of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
-    const count = await page.locator("a[href], pre[tabindex]").count();
+    const count = await page.locator("a[href]:visible, pre[tabindex]").count();
     for (let index = 0; index < count; index += 1) {
       await page.keyboard.press("Tab");
       const { text, drawn } = await focused(page);

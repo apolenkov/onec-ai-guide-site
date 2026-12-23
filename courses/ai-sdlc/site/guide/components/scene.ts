@@ -5,8 +5,9 @@ import { type Stage, stageAt, type StageId, stageOutput, toolLabel } from "../st
 import { icon } from "./icons.ts";
 import { aiName, person } from "./speech.ts";
 
-/** A line of the result; a check also says whether it was done. */
-type ResultItem = string | { text: string; done: boolean };
+/** A line of the result: a string is a change in 1C and has its color, `team` is for the work around it, a check says
+ * whether it was done. */
+type ResultItem = string | { text: string; team: true } | { text: string; done: boolean };
 
 export interface Scene {
   /** How it was: who starts and with what. */
@@ -17,10 +18,13 @@ export interface Scene {
   decision: { who?: string; picture: string };
   /** How it is now: the result of the stage in one to four short lines. */
   result: { title: string; items: readonly ResultItem[] };
+  /** Words of 1C the scene needs; on a large screen they stand under the first two parts. */
+  words?: string;
   /** The stage the result goes back to; an arrow under the result leads there. */
   returnsTo?: StageId;
-  /** The widest part of the scene on a large screen; "even" makes all three equal. */
-  wide?: "before" | "ai" | "decision" | "even";
+  /** The widest part of the scene on a large screen; "even" makes all three equal,
+   * "last-two" takes the room of the first one. */
+  wide?: "before" | "ai" | "decision" | "even" | "last-two";
 }
 
 const ARROW = `<li class="arrow" aria-hidden="true">${icon("right")}</li>`;
@@ -35,6 +39,7 @@ function drawingNote(html: string): string {
 
 function resultItemHtml(item: ResultItem): string {
   if (typeof item === "string") return `<li>${escapeHtml(item)}</li>`;
+  if ("team" in item) return `<li class="team">${escapeHtml(item.text)}</li>`;
   const [kind, mark, word] = item.done
     ? (["done", "check", "сделано"] as const)
     : (["todo", "todo", "не сделано"] as const);
@@ -53,14 +58,15 @@ function returnHtml(from: StageId, to: StageId): string {
 }
 
 export function sceneHtml(stage: Stage, scene: Scene): string {
-  const { before, ai, decision, result, returnsTo, wide = "decision" } = scene;
+  const { before, ai, decision, result, words, returnsTo, wide = "decision" } = scene;
   const sources = relativeTo(stageOutput(stage.id), "sources.html");
   const parts = [
     person(before.who) + before.picture,
     aiName(toolLabel(stage), `${sources}#${stage.ai.tool.id}`) + ai,
     (decision.who === undefined ? "" : person(decision.who, { decides: true })) + decision.picture,
   ].map((part) => `<li>${part}</li>`);
-  const drawn = parts.join(ARROW);
+  const drawn =
+    parts.join(ARROW) + (words === undefined ? "" : `<li class="scene-words">${words}</li>`);
   return `<ol class="scene" data-wide="${wide}">${drawn}</ol>
 ${drawingNote(drawn)}
 ${resultHtml(result)}${returnsTo === undefined ? "" : returnHtml(stage.id, returnsTo)}`;

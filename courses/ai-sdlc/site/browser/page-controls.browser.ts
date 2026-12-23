@@ -1,8 +1,5 @@
 // The copy buttons: they only work with a script, so a script adds them to commands, code and texts to paste.
 (() => {
-  /** The build marks where words may be divided; a copied text must not carry these marks. */
-  const LINE_MARKS = /[\u00ad\u2060]/g;
-
   async function copy(text: string): Promise<string> {
     try {
       await navigator.clipboard.writeText(text);
@@ -33,7 +30,7 @@
     status.setAttribute("role", "status");
     button.addEventListener("click", () => {
       status.replaceChildren("");
-      void copy(textIn(block).replace(LINE_MARKS, "").trim()).then((message) => {
+      void copy(textIn(block).trim()).then((message) => {
         status.replaceChildren(message);
       });
     });

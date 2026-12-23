@@ -15,8 +15,11 @@ const KEYWORDS = new Set(
 /** A string, a comment or a word; a preprocessor line stays plain. */
 const TOKEN = /("(?:[^"\n]|"")*"?)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{N}_]*)/gu;
 
-/** A line may end only after a dot, an opening bracket, a comma or an equals sign, never inside a string. */
-const LINE_END = /[.(,=][ \t]*(?=[^\s)]|$)/gu;
+/** A line may end after a dot, an opening bracket, a comma or an equals sign and between words after a closing
+ * bracket or a semicolon, never inside a string or a name. */
+const LINE_END = /[.(,=][ \t]*(?=[^\s)]|$)|(?:\)|(?<!&(?:amp|lt|gt|quot));)[ \t]+(?=\S|$)/gu;
+/** It may also end after a keyword, so that a name after it gets a whole line of a phone. */
+const AFTER_KEYWORD = /(<span class="k">[^<]+<\/span>[ \t]+)(?=\S)/gu;
 
 function codeHtml(text: string): string {
   return escapeHtml(text).replace(LINE_END, "$&<wbr>");
@@ -41,5 +44,6 @@ export function highlightBsl(code: string): string {
     done = match.index + match[0].length;
     return before + tokenHtml(match);
   });
-  return parts.join("") + codeHtml(code.slice(done));
+  const html = parts.join("") + codeHtml(code.slice(done));
+  return html.replace(AFTER_KEYWORD, "$1<wbr>");
 }

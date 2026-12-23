@@ -6,7 +6,7 @@ import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { routes, type Step, steps } from "../components/lists.ts";
 import { pair } from "../components/pair.ts";
-import { button } from "../components/speech.ts";
+import { button, note } from "../components/speech.ts";
 import {
   BREAK,
   CLAUDE_START,
@@ -31,8 +31,8 @@ interface Stop {
   time: string;
   /** HTML: the name of a tool leads to the page of sources. */
   price: string;
-  /** What of the step was run; a step without it was not. */
-  checked?: string;
+  /** What of the step was not run though its commands were; a step without it was not run at all. */
+  except?: string;
   /** The step where the AI works. */
   ai?: true;
 }
@@ -45,27 +45,27 @@ const way: readonly Stop[] = [
     title: "1. Код 1С",
     icon: "terminal",
     gives: "Код 1С работает",
-    time: "15 минут",
+    time: "15\u00A0минут",
     price: FREE,
-    checked: "Кроме VS Code",
+    except: "VS Code не проверен",
   },
   {
     id: "step-2",
     title: "2. Язык",
     icon: "code",
     gives: "Своя программа",
-    time: "15 минут",
+    time: "15\u00A0минут",
     price: FREE,
-    checked: "Кроме VS Code",
+    except: "VS Code не проверен",
   },
   {
     id: "step-3",
     title: "3. Задача ИИ",
     icon: "ai",
     gives: "ИИ дописал правило",
-    time: "20-30 минут",
+    time: "20-30\u00A0минут",
     price: '<a href="sources.html#claude">Claude</a>, 20&nbsp;$ в месяц',
-    checked: "Кроме чата",
+    except: "диалог с Claude не проверен",
     ai: true,
   },
   {
@@ -100,12 +100,16 @@ const cell = (name: string, html: string, kind = ""): string =>
   `<div${kind === "" ? "" : ` class="${kind}"`}><dt class="row-name">${name}</dt><dd>${html}</dd></div>`;
 
 function stopHtml(stop: Stop): string {
-  const { id, title, gives, time, price, checked, ai } = stop;
+  const { id, title, gives, time, price, except, ai } = stop;
   const state =
-    checked === undefined
+    except === undefined
       ? cell("Проверка", "Не проверено")
-      : cell("Проверили мы", icon("check") + escapeHtml(checked), "cell-checked");
-  return `<li${checked === undefined ? ' class="unchecked"' : ""}>
+      : cell(
+          "Проверили мы",
+          `${icon("check")}<span>Команды<small>${escapeHtml(except)}</small></span>`,
+          "cell-checked",
+        );
+  return `<li${except === undefined ? ' class="unchecked"' : ""}>
 <h2><a href="#${id}"><span class="dot">${icon(stop.icon)}</span><span class="stage-name">${escapeHtml(title)}</span></a></h2>
 <dl>
 ${cell("Получится", escapeHtml(gives), ai === true ? "cell-made-by-ai" : "cell-onec")}
@@ -119,9 +123,6 @@ ${state}
 /** What to do when a step fails; closed until a reader needs it. Texts are HTML. */
 const help = (...answers: readonly string[]): string =>
   `<div class="footnote"><details><summary>Ошибка?</summary><ul>${answers.map((answer) => `<li>${answer}</li>`).join("")}</ul></details></div>`;
-
-/** One line under a picture. */
-const note = (text: string): string => `<p class="footnote">${text}</p>`;
 
 const FOLDER = "~/onec-start/order-address";
 const NOT_SAVED = "Все <code>ok</code>: файл не сохранен, нажмите Cmd+S.";
@@ -268,22 +269,51 @@ function partHtml({ id, title, icon: name, idea, list }: Part): string {
   return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list, { inPart: true })}<p class="return"><a class="back" href="#way">${icon("up")}К шагам</a></p></section>`;
 }
 
-/** Steps nobody has run yet: one line each, closed. */
+/** Steps nobody has run yet, closed. The browser opens the block when a link leads to the id inside it. */
 const later = (id: string, title: string, html: string): string =>
   `<li><details><summary>${title}</summary><div id="${id}">${html}</div></details></li>`;
 
 const text = (html: string): string => `<p>${html}</p>`;
 const name = (word: string): string => `<code>${nameHtml(word)}</code>`;
 
-const formSteps: readonly Step[] = [
+const MODULE = name("ЗаказыПокупателейКлиентСервер");
+
+const platformSteps: readonly Step[] = [
   {
-    icon: "tree",
-    title: "Создайте в Конфигураторе",
+    icon: "person",
+    title: "Заполните анкету",
     content: text(
-      `Документ ${name("ЗаказПокупателя")} с реквизитами ${name("АдресДоставки")} и ${name("Самовывоз")}, общий модуль ${name("ЗаказыПокупателейКлиентСервер")}`,
+      '<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>: ФИО, e-mail',
     ),
   },
-  { icon: "code", title: "Вставьте код шагов 1 и 3 в модуль и форму", content: "" },
+  { icon: "mail", title: "Скачайте архив из письма: ссылка живет сутки", content: "" },
+  { icon: "box", title: "Распакуйте, откройте .dmg, поставьте .pkg", content: "" },
+  {
+    icon: "tree",
+    title: "Создайте базу без конфигурации, запустите Конфигуратор",
+    content: text(
+      '<a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000454.html">Порядок кнопок</a>',
+    ),
+  },
+];
+
+const formSteps: readonly Step[] = [
+  { icon: "box", title: "Откройте конфигурацию", content: "" },
+  {
+    icon: "code",
+    title: "Создайте общий модуль: клиент, сервер",
+    content: text(
+      `${MODULE}, вставьте <code>${FOLDER.replaceAll("/", "/<wbr>")}/<wbr>common-module.bsl</code>`,
+    ),
+  },
+  {
+    icon: "tree",
+    title: "Создайте документ с формой",
+    content: text(
+      `${name("ЗаказПокупателя")}, реквизиты ${name("АдресДоставки")} (строка) и ${name("Самовывоз")} (булево)`,
+    ),
+  },
+  { icon: "code", title: "Вставьте form-module.bsl в модуль формы", content: "" },
   { icon: "terminal", title: "Fn+F7 обновит базу, Fn+F5 запустит", content: "" },
 ];
 
@@ -292,17 +322,28 @@ const edtSteps: readonly Step[] = [
     icon: "download",
     title: "Поставьте Rosetta\u00A02, затем EDT",
     content: text(
-      '<a href="https://edt.1c.ru/docs/new/download.php">EDT</a> собрана для Intel, о процессорах Apple 1С не пишет. Скачивание по учетной записи.',
+      '<a href="https://edt.1c.ru/docs/new/download.php">Сборка для Intel</a>, скачивание по учетной записи',
+    ),
+  },
+  {
+    icon: "tree",
+    title: "Создайте проект",
+    content: text(
+      '<a href="https://its.1c.ru/db/content/edtdoc/src/topics/i032.html">Файл, Новый, Проект конфигурации</a>',
     ),
   },
   {
     icon: "ai",
     title: "Включите Напарника",
     content: text(
-      'EDT 2025.1+: Окно, Параметры, 1С:Напарник, ключ из 1С:ИТС. <a href="https://code.1c.ai/support/">Руководство</a>',
+      'EDT 2025.1+: Окно, Параметры, 1С:Напарник, ключ из 1С:ИТС, Проверить, Применить. <a href="https://code.1c.ai/support/">Руководство</a>',
     ),
   },
-  { icon: "code", title: "Создайте общий модуль, вставьте код шага 1", content: "" },
+  {
+    icon: "code",
+    title: "Создайте общий модуль",
+    content: text(`${MODULE}, вставьте <code>common-module.bsl</code>`),
+  },
   {
     icon: "talk",
     title: "Отдайте задание, сверьте ответ",
@@ -350,7 +391,7 @@ const ways = routes([
 ]);
 
 const main = `<div class="hero"><h1>${HEADING}</h1>
-<p class="need">Нужны: процессор Apple, VS Code, Git</p>
+<p class="lead">Нужны: процессор Apple, VS Code, Git</p>
 <p class="number"><b>≈1&nbsp;час</b><span>шаги 1-3,<br>оценка</span></p></div>
 ${ways}
 <div class="process" id="way">
@@ -359,12 +400,12 @@ ${ways}
 ${way.map(stopHtml).join("\n")}
 </ol>
 </div>
+<p class="onec-warning">${icon("warning")}<span>Шаги 4-6: 1С заявлена <a href="https://dl04.1c.ru/content/Platform/8_5_4_2072/1cv8upd_8_5_4_2072.htm">до macOS&nbsp;26</a>. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a></span></p>
 <p class="footnote">Проверено на macOS 27, 23.12.2026</p>
 ${parts.map(partHtml).join("\n")}
 <section class="part"><h2>Дальше не проверено</h2>
-<p class="onec-warning">${icon("warning")}<span>1С заявлена до macOS 26. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a> от 2&nbsp;vCPU и 4&nbsp;ГБ, цена на сайте.</span></p>
 <ul class="papers">
-${later("step-4", "4. Поставьте настоящую 1С", text('<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>: ссылка из письма живет сутки.'))}
+${later("step-4", "4. Поставьте настоящую 1С", steps(platformSteps, { inPart: true }))}
 ${later("step-5", "5. Повторите правило в форме", steps(formSteps, { inPart: true }))}
 ${later("step-6", "6. Напарник в EDT", steps(edtSteps, { inPart: true }))}
 ${later("remove", "Как удалить", text("Удалите папку <code>~/onec-start</code>."))}

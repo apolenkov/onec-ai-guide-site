@@ -153,10 +153,11 @@
     <script>
       const file = location.pathname.replace("/onec-ai-guide-site/", "");
       const link = document.querySelector(`a[data-path="${CSS.escape(file)}"]`);
-      // The former blanks for downloading have no copy: their subject is the process on the home page.
-      const isBlank = /^templates\/[a-z-]+\.(?:md|csv)$/.test(file);
+      // A former blank in Markdown goes where its page goes, the table of the pilot goes to the process.
+      const isBlank = /^templates\/[a-z-]+\.md$/.test(file);
       if (link) location.replace(link.href);
-      else if (isBlank) location.replace("/onec-ai-guide-site/");
+      else if (isBlank) location.replace(`/onec-ai-guide-site/${file.replace(/md$/, "html")}`);
+      else if (file === "templates/pilot.csv") location.replace("/onec-ai-guide-site/");
     </script>
   </body>
 </html>

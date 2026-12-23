@@ -22,6 +22,10 @@ function inside(html: string, tag: "main" | "header"): string {
   return at(html.split(new RegExp(`</?${tag}[^>]*>`, "u")), 1);
 }
 
+/** The closed steps 4 to 6 of the installation: nobody has run them, so they have a limit of their own. */
+const CLOSED_STEP =
+  /<li><details><summary>[^<]*<\/summary><div id="step-[\s\S]*?<\/details><\/li>/gu;
+
 /** Texts of the blocks of <main> a reader sees: no line of stages, names of rows, note of a drawing, code or
  * name of a terminal. */
 function blocksOf(html: string): string[] {
@@ -81,6 +85,39 @@ test("a stage has one scene of three parts, one result and one way on", () => {
   }
 });
 
+test("a stage names the stages beside it for a phone", () => {
+  for (const [index, output] of stageOutputs.entries()) {
+    const line = at(pageOf(output).split('<p class="neighbors">'), 1).split("</p>");
+    assert.deepEqual(
+      linksIn(at(line, 0)).map(({ href, text }) => [targetOf(output, href)?.output, text]),
+      [index - 1, index + 1]
+        .filter((beside) => beside in stages)
+        .map((beside) => [stageOutputs[beside], stages[beside]?.title]),
+      output,
+    );
+  }
+});
+
+test("the home page says before the picture that the seven stages are ours", () => {
+  const [before = "", after = ""] = pageOf("index.html").split('<ol class="stages">');
+  assert.match(before, /<p class="lead"><a href="sources\.html#std709">[^<]*не нашли<\/a>/u);
+  assert.doesNotMatch(after, /#std709|стандарт/u);
+});
+
+test("the review shows only the lines around the mistake", () => {
+  const codes = [...pageOf(stageOutput("review")).matchAll(/<pre class="bsl"[\s\S]*?<\/pre>/gu)];
+  assert.deepEqual(
+    codes.map(([html]) => textOf(html)),
+    Array.from({ length: 2 }, (_value, index) =>
+      [
+        "// …",
+        "Сообщение.Сообщить();",
+        `Отказ = Истина;${index === 0 ? ": строка с ошибкой" : ""}`,
+      ].join(" "),
+    ),
+  );
+});
+
 test("the home page leads to every stage and starts with the first one", () => {
   const links = linksIn(pageOf("index.html"));
   for (const output of stageOutputs)
@@ -125,8 +162,14 @@ test("a page keeps to its number of words", () => {
     ["sources.html", 350],
   ]);
   const STAGE_LIMIT = 110;
+  const CLOSED_LIMIT = 120;
+  const count = (html: string): number => wordsOf(blocksOf(html).join(" ")).length;
+  const closed = pageOf("start.html").match(CLOSED_STEP) ?? [];
+  assert.equal(closed.length, 3);
+  const closedWords = count(`<main>${closed.join("")}</main>`);
+  assert.ok(closedWords <= CLOSED_LIMIT, `closed steps: ${String(closedWords)} words`);
   for (const [output, html] of pages) {
-    const words = wordsOf(blocksOf(html).join(" ")).length;
+    const words = count(html.replace(CLOSED_STEP, ""));
     const limit = limits.get(output) ?? STAGE_LIMIT;
     assert.ok(words <= limit, `${output}: ${String(words)} words of ${String(limit)}`);
   }

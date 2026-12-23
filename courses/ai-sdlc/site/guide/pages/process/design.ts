@@ -6,7 +6,7 @@ import type { StagePage } from "../../stage-page.ts";
 
 export const design: StagePage = {
   id: "design",
-  heading: "Проект: где менять",
+  heading: "Проектирование: где менять",
   description: "Как найти место правки в конфигурации 1С с помощью ИИ.",
   scene: {
     before: { who: "Разработчик", picture: bubble("Где проверять адрес?") },

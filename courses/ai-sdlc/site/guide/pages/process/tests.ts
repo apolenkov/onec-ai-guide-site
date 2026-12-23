@@ -62,5 +62,6 @@ export const tests: StagePage = {
         { text: "Vanessa: записать черновик", done: false },
       ],
     },
+    wide: "last-two",
   },
 };

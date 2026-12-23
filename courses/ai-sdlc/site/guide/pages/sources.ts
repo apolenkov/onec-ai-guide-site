@@ -143,7 +143,7 @@ export const sources: GuidePage = {
     `<h1>${HEADING}</h1>`,
     '<p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы по учебному примеру.</p>',
     toolTable(COLUMNS, tools),
-    '<p class="footnote">России нет в списке стран Anthropic, поэтому на этапах 1С:Напарник и GigaChat. Установка показана с Claude Code для тех, кому он доступен.</p>',
+    '<p class="footnote">Поэтому на этапах 1С:Напарник и GigaChat, а установка с Claude Code для тех, кому он доступен.</p>',
     ...list.map(source),
   ].join("\n"),
 };

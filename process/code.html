@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Код: правило на BSL · ИИ в разработке 1С</title>
+    <title>Код: правило на языке 1С (BSL) · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
       content="Учебный код 1С для заказа без адреса с пояснениями для разработчика на TypeScript."
     />
-    <meta property="og:title" content="Код: правило на BSL" />
+    <meta property="og:title" content="Код: правило на языке 1С (BSL)" />
     <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/process/code.html" />
     <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../styles/tokens.css" />
@@ -53,7 +53,7 @@
                   <path d="M5 4v14h6M5 10h6" />
                   <rect x="12" y="7" width="8" height="6" />
                   <rect x="12" y="15" width="8" height="6" /></svg></span
-              ><span class="rail-name">Проект</span></a
+              ><span class="rail-name">Проектирование</span></a
             >
           </li>
           <li>
@@ -99,17 +99,29 @@
             >
           </li>
         </ol>
+        <p class="neighbors">
+          <a class="back" rel="prev" href="design.html"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5" />
+              <path d="m11 6-6 6 6 6" /></svg
+            >Проектирование</a
+          ><a class="back" rel="next" href="review.html"
+            >Ревью<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h15" />
+              <path d="m13 6 6 6-6 6" /></svg
+          ></a>
+        </p>
       </nav>
-      <h1>Код: правило на BSL</h1>
+      <h1>Код: правило на языке 1С (BSL)</h1>
       <ol class="scene" data-wide="ai">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Раз­ра­бот­чик
+            >Разработчик
           </p>
-          <p class="bubble">Заказ без адреса проводи, но покажи пре­ду­преж­де­ние</p>
+          <p class="bubble">Заказ без адреса проводи, но покажи предупреждение</p>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -122,7 +134,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="4" y="8" width="16" height="11" rx="3" />
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
-            ><a href="../sources.html#naparnik">Агент 1С:Напар­ника</a>
+            ><a href="../sources.html#naparnik">Агент 1С:Напарника</a>
           </p>
           <div class="code code-ai">
             <p>Учебный пример: общий модуль</p>
@@ -132,10 +144,10 @@
               role="group"
               aria-label="Учебный пример: общий модуль"
             ><code><span class="ln d0"><span class="c">// TS: export function</span>
-</span><span class="ln d0"><span class="k">Функция</span> НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Экспорт</span>
+</span><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
 </span><span class="ln d1">  <span class="c">// TS: posting &amp;&amp; !address.<wbr>trim()</span>
-</span><span class="ln d1">  <span class="k">Возврат</span> Проведение
-</span><span class="ln d2">    <span class="k">И</span> ПустаяСтрока(<wbr>АдресДоставки);
+</span><span class="ln d1">  <span class="k">Возврат</span> <wbr>Проведение
+</span><span class="ln d2">    <span class="k">И</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);
 </span><span class="ln d0"><span class="k">КонецФункции</span></span></code></pre>
           </div>
           <div class="code code-ai">
@@ -148,7 +160,7 @@
             ><code><span class="ln d0"><span class="c">// TS: posting = <wbr>mode =<wbr>=<wbr>= <wbr>Posting</span>
 </span><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
 </span><span class="ln d0"><span class="c">// TS: модуль.<wbr>функция, <wbr>без import</span>
-</span><span class="ln d0"><span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
+</span><span class="ln d0"><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span>
 </span><span class="ln d1">  <span class="k">Возврат</span>;
 </span><span class="ln d0"><span class="k">КонецЕсли</span>;
 </span><span class="ln d0"><span class="c">// …</span>
@@ -167,9 +179,9 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Раз­ра­бот­чик
+            >Разработчик
           </p>
-          <p class="bubble">Прочитал: заказ не бло­ки­руется</p>
+          <p class="bubble">Прочитал: заказ не блокируется</p>
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
@@ -179,12 +191,12 @@
       </ol>
 
       <section class="result">
-        <h2>Что про­ве­рено</h2>
+        <h2>Что проверено</h2>
         <ul>
           <li class="done">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            ><span>Модуль и форма: BSL LS<span class="hidden-text">: сделано</span></span>
+            ><span>Модуль и форма: BSL LS = ESLint<span class="hidden-text">: сделано</span></span>
           </li>
           <li class="todo">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">

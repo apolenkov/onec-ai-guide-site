@@ -213,7 +213,8 @@
   white-space: pre-wrap;
 }
 
-.bsl:has(ins, del) {
+/* Room for a sign or a frame, so the same code starts at the same place in both blocks of a review */
+.code .bsl:has(ins, del, mark) {
   padding-left: 1.8em;
 }
 
@@ -284,9 +285,10 @@
 }
 
 .bsl .ln:has(mark) {
-  margin-block: 5px;
+  margin-block: 8px;
   outline: 2px solid var(--ai);
-  outline-offset: 1px;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--code-removed);
 }
 
 .code del {
@@ -504,13 +506,23 @@
   font-weight: 600;
 }
 
-/* Steps inside a closed paper are plain text with smaller names, so they fit a narrow phone */
+/* Steps inside a closed paper are plain text with smaller names, so they fit a narrow phone. A link to them leaves
+   the name of the paper on the screen. */
 .papers details > div {
   font-weight: 400;
+  scroll-margin-top: 4.5rem;
 }
 
 .papers .steps h3 {
   font-size: 1rem;
+}
+
+.icon-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 10px;
+  font-size: 2.25rem;
 }
 
 .papers-ai > li {

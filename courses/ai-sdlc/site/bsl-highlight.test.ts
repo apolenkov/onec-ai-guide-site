@@ -10,13 +10,18 @@ test("keywords, strings and comments get their classes, the rest is escaped text
   const html = highlightBsl('&НаКлиенте\nЕсли А < "если ""то""" Тогда // и <b>\nКонецЕсли;');
   assert.equal(
     html,
-    '&amp;НаКлиенте\n<span class="k">Если</span> А &lt; <span class="s">&quot;если &quot;&quot;то&quot;&quot;&quot;</span> ' +
-      '<span class="k">Тогда</span> <span class="c">// и &lt;b&gt;</span>\n<span class="k">КонецЕсли</span>;',
+    '&amp;НаКлиенте\n<span class="k">Если</span> <wbr>А &lt; <span class="s">&quot;если &quot;&quot;то&quot;&quot;&quot;</span> ' +
+      '<span class="k">Тогда</span> <wbr><span class="c">// и &lt;b&gt;</span>\n<span class="k">КонецЕсли</span>;',
   );
 });
 
-test("a long line may end only after a dot, a bracket, a comma or an equals sign", () => {
+test("a long line may end after a sign or a keyword, never inside a name or a string", () => {
   assert.equal(highlightBsl("А = Б.В(Г, Д());").replaceAll("<wbr>", "|"), "А = |Б.|В(|Г, |Д());");
+  const shown = highlightBsl("Если Не А(Б) Тогда Возврат В; КонецЕсли;");
+  assert.equal(
+    shown.replaceAll("<wbr>", "|").replace(/<[^>]+>/gu, ""),
+    "Если |Не |А(|Б) |Тогда |Возврат |В; |КонецЕсли;",
+  );
   assert.equal(highlightBsl('"ул. Б, 1"'), '<span class="s">&quot;ул. Б, 1&quot;</span>');
 });
 

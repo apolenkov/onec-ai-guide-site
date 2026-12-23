@@ -35,7 +35,7 @@ const moves: ReadonlyMap<string, string> = new Map([
   ["docs/evidence.html", NUMBERS],
   ["docs/measurement.html", NUMBERS],
   ["docs/learning.html", START],
-  ["docs/operating-model.html", stageOutput("delivery")],
+  ["docs/operating-model.html", HOME],
   ["docs/team-patterns.html", stageOutput("review")],
   ["templates/task.html", REQUIREMENTS],
   ["templates/stage-map.html", HOME],
@@ -49,18 +49,22 @@ const moves: ReadonlyMap<string, string> = new Map([
   ["training/briefing.html", HOME],
 ]);
 
-/** Places of a former page that have a page of their own now. */
+/** Places of a former page, of its later parts too, that have a page of their own now. */
 const places: Readonly<Record<string, ReadonlyMap<string, string>>> = {
   "journey.html": new Map(stages.map(({ id }): [string, string] => [id, stageOutput(id)])),
   "practice.html": new Map([
     ["choice", TOOLS],
     ["workflow", HOME],
   ]),
+  "docs/operating-model.html": new Map([["допуск-выпуск-и-откат", stageOutput("delivery")]]),
 };
+
+/** The address of the chapter a page was a part of. */
+const chapterOf = (output: string): string => output.replace(PART_SUFFIX, "");
 
 /** Where a former address leads: the page and, after #, the place on it. */
 export function movedTo(output: string): string {
-  const target = moves.get(output.replace(PART_SUFFIX, ""));
+  const target = moves.get(chapterOf(output));
   if (target === undefined) throw new Error(`No new place for the former address ${output}`);
   return target;
 }
@@ -75,7 +79,7 @@ function headingOf(target: string): string {
 /** The former page: its main link holds the places that went nowhere else, so a saved place shows the link. */
 function formerPage({ output, ids }: FormerPage): GuidePage {
   const target = movedTo(output);
-  const own = places[output] ?? new Map<string, string>();
+  const own = places[chapterOf(output)] ?? new Map<string, string>();
   const marks = ids.filter((id) => !own.has(id)).map((id) => `<span id="${id}"></span>`);
   const list = ids.flatMap((id) => {
     const place = own.get(id);

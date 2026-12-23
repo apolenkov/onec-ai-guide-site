@@ -37,7 +37,7 @@ const call = explain(formCall, [
 
 export const code: StagePage = {
   id: "code",
-  heading: "Код: правило на BSL",
+  heading: "Код: правило на языке 1С (BSL)",
   description: "Учебный код 1С для заказа без адреса с пояснениями для разработчика на TypeScript.",
   scene: {
     before: {
@@ -54,7 +54,7 @@ export const code: StagePage = {
     result: {
       title: "Что проверено",
       items: [
-        { text: "Модуль и форма: BSL\u00A0LS", done: true },
+        { text: "Модуль и форма: BSL\u00A0LS = ESLint", done: true },
         { text: "Тесты: после ревью", done: false },
         { text: "Запуск в 1С: еще нет", done: false },
       ],

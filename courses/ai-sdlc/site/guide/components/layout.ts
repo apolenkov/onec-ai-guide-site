@@ -3,7 +3,7 @@
 import { HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
 import { headFacts } from "../../page-facts.ts";
-import { type StageId, stageOutput, stages } from "../stages.ts";
+import { stageAfter, stageBefore, type StageId, stageOutput, stages } from "../stages.ts";
 import { icon } from "./icons.ts";
 
 /** The look of the site: "light" or "blue". Both are sets of variables in styles/tokens.css. */
@@ -48,6 +48,21 @@ function menuHtml(output: string): string {
 <nav aria-label="Разделы"><ul>${items.join("")}</ul></nav></header>`;
 }
 
+/** The names of the stages beside this one, for a screen where the line of stages has only icons. */
+function neighborsHtml(current: StageId): string {
+  const before = stageBefore(current);
+  const after = stageAfter(current);
+  const linkTo = (id: StageId): string => relativeTo(stageOutput(current), stageOutput(id));
+  return [
+    before &&
+      `<a class="back" rel="prev" href="${linkTo(before.id)}">${icon("left")}${before.title}</a>`,
+    after &&
+      `<a class="back" rel="next" href="${linkTo(after.id)}">${after.title}${icon("right")}</a>`,
+  ]
+    .filter(Boolean)
+    .join("");
+}
+
 /** The seven stages on one line; on a phone the names are read aloud and the icons stay. */
 export function rail(current: StageId): string {
   const output = stageOutput(current);
@@ -56,7 +71,8 @@ export function rail(current: StageId): string {
     return `<li><a href="${relativeTo(output, stageOutput(id))}"${mark}><span class="dot">${icon(name)}</span><span class="rail-name">${title}</span></a></li>`;
   });
   return `<nav class="rail" aria-label="Этапы"><a class="back" href="${relativeTo(output, HOME)}">${icon("left")}Весь процесс</a>
-<ol>${items.join("")}</ol></nav>`;
+<ol>${items.join("")}</ol>
+<p class="neighbors">${neighborsHtml(current)}</p></nav>`;
 }
 
 export function pageHtml({ output, heading, description, main, movedTo }: GuidePage): string {

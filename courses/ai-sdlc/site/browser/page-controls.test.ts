@@ -67,12 +67,11 @@ async function click({ button }: Copy): Promise<void> {
 const said = ({ status }: Copy): string =>
   status.replaceChildren.mock.calls.at(-1)?.arguments[0] ?? "";
 
-test("commands are copied line by line, code keeps its lines and loses the marks of the build", async () => {
+test("commands are copied line by line, code keeps its lines", async () => {
   const writeText = mock.fn<(text: string) => Promise<void>>(() => Promise.resolve());
   const copies = run(writeText, [
     { ".command": ["cd a", "ls  b"], code: ["cd a\nls  b"] },
     { code: ["Если А Тогда\n\tБ();"] },
-    { code: ["Найди объ\u00ADект и место\u2060."] },
   ]);
   for (const copy of copies) {
     assert.equal(copy.button.textContent, "Скопировать");
@@ -82,7 +81,7 @@ test("commands are copied line by line, code keeps its lines and loses the marks
   }
   assert.deepEqual(
     writeText.mock.calls.map((call) => call.arguments[0]),
-    ["cd a\nls  b", "Если А Тогда\n\tБ();", "Найди объект и место."],
+    ["cd a\nls  b", "Если А Тогда\n\tБ();"],
   );
 });
 

@@ -1,7 +1,11 @@
 // The former addresses: each one still opens, keeps its places and leads to a page and a place that exist.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { test } from "node:test";
+import vm from "node:vm";
 
+import { ROOT } from "../../../scripts/lib/site.ts";
 import { formerPages } from "./build-config.ts";
 import { idsOf, linksIn, partOf, targetOf } from "./built-pages.ts";
 import { guidePages } from "./guide/guide-pages.ts";
@@ -41,6 +45,40 @@ test("the stages of the former stage page lead to their own pages", () => {
     links.map(({ href }) => href),
     stages.map(({ id }) => stageOutput(id)),
   );
+});
+
+test("the roles of the former chapter are on the home page, its release has a page of its own", () => {
+  for (const output of ["docs/operating-model.html", "docs/operating-model-02.html"]) {
+    const [main, release, ...others] = linksOf(output).map(({ href }) => targetOf(output, href));
+    assert.equal(main?.output, "index.html", output);
+    assert.equal(release?.output, stageOutput("delivery"), output);
+    assert.deepEqual(others, [], output);
+  }
+});
+
+test("a missing blank opens the page of the same blank, the table of the pilot opens the process", async () => {
+  const html = await readFile(path.join(ROOT, "404.html"), "utf8");
+  const script = partOf(html, /<script>([\s\S]*?)<\/script>/u);
+  const openedAt = (file: string): string[] => {
+    const opened: string[] = [];
+    vm.runInNewContext(script, {
+      location: {
+        pathname: `/onec-ai-guide-site/${file}`,
+        replace: (address: string) => opened.push(address),
+      },
+      document: { querySelector: () => null },
+      CSS: { escape: String },
+    });
+    return opened;
+  };
+  for (const name of ["case-card", "choice-sheet", "stage-map", "training-plan"]) {
+    assert.ok(moved.has(`templates/${name}.html`), name);
+    assert.deepEqual(openedAt(`templates/${name}.md`), [
+      `/onec-ai-guide-site/templates/${name}.html`,
+    ]);
+  }
+  assert.deepEqual(openedAt("templates/pilot.csv"), ["/onec-ai-guide-site/"]);
+  assert.deepEqual(openedAt("docs/none.md"), []);
 });
 
 test("a former part of a chapter goes where its chapter goes", () => {

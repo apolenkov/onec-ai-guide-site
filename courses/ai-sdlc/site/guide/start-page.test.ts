@@ -144,6 +144,23 @@ test("the lines a reader or the AI changes are in the example", async () => {
   for (const line of FORM_CHANGE.removed) assert.ok(form.includes(line));
 });
 
+test("the limit of 1C on macOS stands before the first step and once", () => {
+  const [before = "", after = ""] = start.main.split('id="step-1"');
+  assert.match(
+    before,
+    /Шаги 4-6: 1С заявлена <a href="https:\/\/dl04\.1c\.ru\/[^"]+">до macOS&nbsp;26<\/a>/u,
+  );
+  assert.doesNotMatch(after, /macOS&nbsp;26|аренда Windows/u);
+});
+
+test("the closed steps name the files and the module of the example", () => {
+  const closed = codeText(start.main.split('id="step-4"')[1] ?? "");
+  for (const name of ["common-module.bsl", "form-module.bsl"])
+    assert.ok(closed.includes(name), name);
+  // Both the Designer and EDT need the module under the name the form calls.
+  assert.equal(closed.split("ЗаказыПокупателейКлиентСервер").length - 1, 2);
+});
+
 test("a step that was not run says so on the way and stands closed under its own heading", () => {
   const [way = "", later = ""] = start.main.split("<h2>Дальше не проверено</h2>");
   const states = way

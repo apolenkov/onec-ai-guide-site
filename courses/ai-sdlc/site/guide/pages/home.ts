@@ -32,6 +32,7 @@ function stageHtml(stage: Stage): string {
 
 const main = `<div>${formerPlaces.join("")}</div>
 <div class="hero"><h1>${HEADING}</h1>
+<p class="lead"><a href="sources.html#std709">Единого стандарта на весь путь у 1С не нашли</a>. Есть рекомендация и стандарты кода, семь этапов собрали мы</p>
 <div class="numbers"><p class="number number-ai"><b>×6,8</b><span>быстрее, оценка<br>12 задач внедрения</span></p>
 <p class="number"><b>до&nbsp;×2</b><span>короче срок<br>проекта, оценка</span></p></div></div>
 <div class="process">
@@ -40,8 +41,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${stages.map(stageHtml).join("\n")}
 </ol>
 </div>
-<p class="footnote">Единого стандарта на весь путь у 1С нет, есть <a href="sources.html#std709">рекомендация и стандарты кода</a>. Этапы собрали мы.<br>
-23 ч с ИИ, 156 ч вручную по оценке экспертов. Без постановки и проверки. <a href="sources.html#speed">Источник</a></p>
+<p class="footnote"><a href="sources.html#speed">23&nbsp;ч с ИИ, 156&nbsp;ч вручную</a> (оценили эксперты). Без постановки и проверки.</p>
 ${button(stageOutput("requirements"), "Начать с требований")}`;
 
 export const home: GuidePage = {

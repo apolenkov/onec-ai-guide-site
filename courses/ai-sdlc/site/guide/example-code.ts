@@ -13,9 +13,14 @@ export function cut(file: string, first: string, last: string): string[] {
   return lines.slice(start, end + 1);
 }
 
-/** The call of the rule from the form: the lines the stages "code" and "review" show. */
-export const formCall: readonly string[] = [
-  ...cut("form-module.bsl", "Проведение =", "КонецЕсли"),
+/** The end of the call: the message to the manager. The stage "review" shows only these lines. */
+export const messageCall: readonly string[] = [
   "\t// …",
   ...cut("form-module.bsl", "Сообщение.Сообщить", "Сообщение.Сообщить"),
+];
+
+/** The call of the rule from the form, as the stage "code" shows it. */
+export const formCall: readonly string[] = [
+  ...cut("form-module.bsl", "Проведение =", "КонецЕсли"),
+  ...messageCall,
 ];

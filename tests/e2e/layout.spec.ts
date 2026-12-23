@@ -75,6 +75,22 @@ test("the first screen of the home page on a computer shows all seven stages", a
   for (const stage of await stages.all()) await expect(stage).toBeInViewport({ ratio: 1 });
 });
 
+test("the longest name of a stage keeps to its column on a small computer", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto("index.html");
+  const wide = await page.locator(".stages > li").evaluateAll((columns) =>
+    columns
+      .filter((column) => {
+        const { right } = column.getBoundingClientRect();
+        return [...column.querySelectorAll("h2, h2 a, dl > div")].some(
+          (block) => block.getBoundingClientRect().right > right + 1,
+        );
+      })
+      .map(({ id }) => id),
+  );
+  expect(wide).toEqual([]);
+});
+
 test("a line of code wider than a phone scrolls inside its box with the keyboard", async ({
   page,
 }) => {

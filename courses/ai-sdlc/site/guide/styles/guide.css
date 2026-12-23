@@ -16,9 +16,6 @@ body {
   font-family: var(--font);
   line-height: 1.35;
   overflow-wrap: break-word;
-
-  /* The texts are short: the marks of the build for long words would only cut them */
-  hyphens: none;
 }
 
 h1,
@@ -54,8 +51,9 @@ code {
   outline-offset: 3px;
 }
 
+/* The longest name of a stage fits a phone of 320 px with large text */
 h1 {
-  font-size: 1.625rem;
+  font-size: min(1.625rem, 10.5vw);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.028em;
@@ -114,16 +112,20 @@ h1 {
   text-decoration: none;
 }
 
+/* One row on every screen: a long name goes on to its second line, the mark stays on the edge of the header */
 .top ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
+  gap: 14px;
 }
 
 .top li a {
-  display: block;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
   padding: 10px 0;
-  font-size: 0.9375rem;
+  font-size: min(0.9375rem, 5.2vw);
+  line-height: 1.2;
+  text-wrap: balance;
   font-weight: 600;
   text-decoration: none;
 }
@@ -257,7 +259,7 @@ main {
   align-items: center;
   min-height: 44px;
   margin-bottom: 6px;
-  font-size: 1.125rem;
+  font-size: min(1.125rem, 8.4vw);
   font-weight: 800;
 }
 
@@ -299,7 +301,7 @@ main {
 }
 
 .stages dd {
-  font-size: 0.9375rem;
+  font-size: min(0.9375rem, 6.8vw);
   font-weight: 700;
   line-height: 1.25;
 }
@@ -355,10 +357,26 @@ main {
   font-weight: 700;
 }
 
+.rail {
+  margin-bottom: 18px;
+}
+
 .rail ol {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: 8px 0 22px;
+  margin-top: 8px;
+}
+
+.neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 6px;
+  font-size: min(0.9375rem, 5.5vw);
+}
+
+.neighbors [rel="next"] {
+  margin-left: auto;
 }
 
 .rail li {
@@ -414,8 +432,8 @@ main {
   clip-path: inset(50%);
 }
 
-.part > .onec-warning {
-  margin-bottom: 12px;
+main > .onec-warning {
+  margin-top: 18px;
   border: 1px solid var(--window-line);
   border-radius: 10px;
 }
@@ -427,7 +445,8 @@ main {
   color: var(--ink);
 }
 
-.need {
+/* What a reader has to know before the picture */
+.lead {
   color: var(--muted);
   font-size: 1.0625rem;
   font-weight: 600;
@@ -622,6 +641,13 @@ main {
   text-align: left;
 }
 
+/* Yellow is a change in 1C: a check and the work of the team are not */
+.result :is(.done, .team) {
+  border: 1px solid var(--window-line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 /* A check that was not made looks like a step that was not run: white with a broken edge */
 .result .todo {
   border: 2px dashed var(--muted);
@@ -637,6 +663,10 @@ main {
   .top {
     flex-wrap: nowrap;
     padding: 6px 40px 0;
+  }
+
+  .top ul {
+    gap: 20px;
   }
 
   .top li a {
@@ -668,7 +698,7 @@ main {
     gap: 36px;
   }
 
-  .need {
+  .lead {
     flex-basis: 100%;
     order: 1;
   }
@@ -700,14 +730,6 @@ main {
     top: 19px;
   }
 
-  .rail-name {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-
   .result {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -728,6 +750,20 @@ main {
   .next {
     display: flex;
     justify-content: flex-end;
+  }
+}
+
+@media (width >= 64rem) {
+  .rail-name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .neighbors {
+    display: none;
   }
 }
 
@@ -762,6 +798,8 @@ main {
     display: grid;
     grid-row: 1 / -1;
     grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     padding: 0;
   }
 
@@ -774,6 +812,7 @@ main {
   .stages h2 {
     justify-content: center;
     margin-bottom: 8px;
+    font-size: min(1.125rem, 1.3vw);
   }
 
   .stages h2 a {
@@ -852,7 +891,8 @@ main {
     grid-row: 1;
   }
 
-  .stages dl > .cell-person {
+  /* A cell without a color needs no height of its own */
+  .stages dl > :is(.cell-person, .cell-checked, :not([class])) {
     min-height: 44px;
   }
 
@@ -872,6 +912,23 @@ main {
 
   .scene[data-wide="ai"] {
     grid-template-columns: minmax(0, 0.7fr) 34px minmax(0, 2.1fr) 34px minmax(0, 0.7fr);
+  }
+
+  .scene[data-wide="last-two"] {
+    grid-template-columns: minmax(0, 0.55fr) 34px minmax(0, 1.15fr) 34px minmax(0, 1.75fr);
+  }
+
+  /* The words fill the room under the first two parts, the third one is as tall as both rows */
+  .scene:has(.scene-words) {
+    grid-template-rows: auto 1fr;
+  }
+
+  .scene > .scene-words {
+    grid-area: 2 / 1 / 3 / 4;
+  }
+
+  .scene:has(.scene-words) > li:nth-child(5) {
+    grid-area: 1 / 5 / 3 / 6;
   }
 
   /* The names of all three stand on one line, the arrows at the first picture under them */

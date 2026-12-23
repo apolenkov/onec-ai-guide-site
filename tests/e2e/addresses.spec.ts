@@ -65,11 +65,14 @@ test("every other saved place of the home page is on its first screen", async ({
   for (const id of saved) await expectPlace(page, id);
 });
 
-test("a former blank for downloading leads to the home page", async ({ page }) => {
-  for (const file of ["templates/stage-map.md", "templates/pilot.csv"]) {
+test("a former blank for downloading leads where its page leads", async ({ page }) => {
+  for (const [file, target] of [
+    ["templates/case-card.md", SITE_PATH + movedTo("templates/case-card.html")],
+    ["templates/pilot.csv", SITE_PATH],
+  ] as const) {
     const response = await page.goto(SITE_PATH + file, { waitUntil: "commit" });
     expect(response?.status()).toBe(HTTP_NOT_FOUND);
-    await expect(page).toHaveURL(SITE_PATH);
+    await expect(page).toHaveURL(target);
   }
 });
 

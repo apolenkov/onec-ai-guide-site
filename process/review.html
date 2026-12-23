@@ -56,7 +56,7 @@
                   <path d="M5 4v14h6M5 10h6" />
                   <rect x="12" y="7" width="8" height="6" />
                   <rect x="12" y="15" width="8" height="6" /></svg></span
-              ><span class="rail-name">Проект</span></a
+              ><span class="rail-name">Проектирование</span></a
             >
           </li>
           <li>
@@ -102,17 +102,29 @@
             >
           </li>
         </ol>
+        <p class="neighbors">
+          <a class="back" rel="prev" href="code.html"
+            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H5" />
+              <path d="m11 6-6 6 6 6" /></svg
+            >Код</a
+          ><a class="back" rel="next" href="tests.html"
+            >Тесты<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12h15" />
+              <path d="m13 6 6 6-6 6" /></svg
+          ></a>
+        </p>
       </nav>
-      <h1>Ревью: что про­пус­тили</h1>
+      <h1>Ревью: что пропустили</h1>
       <ol class="scene" data-wide="even">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Раз­ра­бот­чик
+            >Разработчик
           </p>
-          <p class="bubble">Добавил пре­ду­преж­де­ние. Посмотрите</p>
+          <p class="bubble">Добавил предупреждение. Посмотрите</p>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -125,7 +137,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="4" y="8" width="16" height="11" rx="3" />
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
-            ><a href="../sources.html#naparnik">1С:Напар­ник</a>
+            ><a href="../sources.html#naparnik">1С:Напарник</a>
           </p>
           <div class="code">
             <p>Тот же модуль, ошибку добавили мы</p>
@@ -134,11 +146,7 @@
               tabindex="0"
               role="group"
               aria-label="Тот же модуль, ошибку добавили мы"
-            ><code><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
-</span><span class="ln d0"><span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
-</span><span class="ln d1">	<span class="k">Возврат</span>;
-</span><span class="ln d0"><span class="k">КонецЕсли</span>;
-</span><span class="ln d0"><span class="c">// …</span>
+            ><code><span class="ln d0"><span class="c">// …</span>
 </span><span class="ln d0">Сообщение.<wbr>Сообщить();
 </span><span class="ln d0"><mark>Отказ = <wbr><span class="k">Истина</span>;<span class="hidden-text">: строка с ошибкой</span></mark></span></code></pre>
           </div>
@@ -169,11 +177,7 @@
               tabindex="0"
               role="group"
               aria-label="Исправлено"
-            ><code><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
-</span><span class="ln d0"><span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
-</span><span class="ln d1">	<span class="k">Возврат</span>;
-</span><span class="ln d0"><span class="k">КонецЕсли</span>;
-</span><span class="ln d0"><span class="c">// …</span>
+            ><code><span class="ln d0"><span class="c">// …</span>
 </span><span class="ln d0">Сообщение.<wbr>Сообщить();
 </span><span class="ln d0"><del>Отказ = <wbr><span class="k">Истина</span>;</del></span></code></pre>
           </div>
@@ -183,8 +187,12 @@
       <section class="result">
         <h2>После ревью</h2>
         <ul>
-          <li>Строка с отказом убрана</li>
-          <li>Правка идет в тесты</li>
+          <li class="team">Правка идет в тесты</li>
+          <li class="todo">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" /></svg
+            ><span>Проведение заказа: проверить<span class="hidden-text">: не сделано</span></span>
+          </li>
         </ul>
       </section>
       <p class="next">

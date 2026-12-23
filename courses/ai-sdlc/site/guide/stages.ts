@@ -45,7 +45,7 @@ export const stages: readonly Stage[] = [
   },
   {
     id: "design",
-    title: "Проект",
+    title: "Проектирование",
     icon: "tree",
     onec: "Новые объекты, обмены",
     typescript: "схема базы, типы, API",
@@ -115,6 +115,11 @@ export function stageAt(id: StageId): Stage {
   const stage = stages.find((candidate) => candidate.id === id);
   if (!stage) throw new Error(`No stage ${id}`);
   return stage;
+}
+
+/** The stage before this one; the first stage has none. */
+export function stageBefore(id: StageId): Stage | undefined {
+  return stages.find((_stage, index) => stages[index + 1]?.id === id);
 }
 
 /** The stage after this one; the last stage has none. */

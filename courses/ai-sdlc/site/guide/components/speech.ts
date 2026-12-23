@@ -24,6 +24,11 @@ export function aiBubble(text: string): string {
   return `<p class="bubble bubble-ai">${escapeHtml(text)}</p>`;
 }
 
+/** One quiet line under a picture, HTML. */
+export function note(html: string): string {
+  return `<p class="footnote">${html}</p>`;
+}
+
 /** The decision of a person, the only green thing on a page. */
 export function decided(text: string): string {
   return `<p class="decided">${icon("check")}${escapeHtml(text)}</p>`;
