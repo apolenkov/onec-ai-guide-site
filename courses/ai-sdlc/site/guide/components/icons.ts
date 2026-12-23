@@ -9,6 +9,8 @@ const paths = {
   box: '<path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v9"/>',
   talk: '<path d="M4 12a8 8 0 1 1 3 6.2L4 20z"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+  // A figure of the chart: its lower line is closed, so a filled one has an edge all around.
+  figure: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z"/>',
   ai: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5"/>',
   right: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
   left: '<path d="M20 12H5"/><path d="m11 6-6 6 6 6"/>',

@@ -102,15 +102,11 @@ export function commandRun(lines: readonly TerminalLine[]): string {
   return pair(typed, terminal(answer));
 }
 
-function pastedHtml(title: string, html: string, kind: "code-ai" | "code-plain"): string {
-  return copied(
-    `<div class="code ${kind}"><p>${escapeHtml(title)}</p><pre><code>${html}</code></pre></div>`,
-  );
-}
-
 /** A text to paste that is not 1C code: a path or data; `ai` is for a task to the AI. */
 export function pasted(title: string, text: string, { ai = false } = {}): string {
-  return pastedHtml(title, lineText("command", text), ai ? "code-ai" : "code-plain");
+  return copied(
+    `<div class="code ${ai ? "code-ai" : "code-plain"}"><p>${escapeHtml(title)}</p><pre><code>${lineText("command", text)}</code></pre></div>`,
+  );
 }
 
 /** Lets the script put a copy button on a block; the button takes the whole text. */

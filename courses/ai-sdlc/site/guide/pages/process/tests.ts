@@ -55,7 +55,7 @@ export const tests: StagePage = {
         decided("Тесту можно верить"),
     },
     result: {
-      title: "Осталось проверить в тестовой базе",
+      title: "Код примут после проверки в тестовой базе",
       items: [
         { text: "YAxUnit: правило в модуле", done: false },
         { text: "Vanessa: провести без адреса", done: false },
