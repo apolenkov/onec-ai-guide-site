@@ -14,6 +14,7 @@ const paths = {
   left: '<path d="M20 12H5"/><path d="m11 6-6 6 6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cross: '<path d="m6 6 12 12M18 6 6 18"/>',
+  todo: '<circle cx="12" cy="12" r="7.5"/>',
   warning: '<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v5M12 17.4v.1"/>',
   terminal: '<path d="M3 5h18v14H3z"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
   download: '<path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/>',

@@ -28,7 +28,7 @@ const moves: ReadonlyMap<string, string> = new Map([
   ["docs/ai-dlc/03-transition.html", HOME],
   ["docs/ai-dlc/04-background.html", HOME],
   ["docs/ai-dlc/05-sources.html", SOURCES],
-  ["docs/astra-platform.html", SOURCES],
+  ["docs/astra-platform.html", `${START}#step-4`],
   ["docs/business-cases.html", SOURCES],
   ["docs/decision.html", TOOLS],
   ["docs/tools.html", TOOLS],

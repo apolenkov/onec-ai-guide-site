@@ -43,6 +43,11 @@ a {
   text-underline-offset: 0.2em;
 }
 
+code {
+  font-family: var(--font-code);
+  font-size: 0.9375em;
+}
+
 :focus-visible {
   outline: 3px solid var(--ai);
   outline-offset: 3px;
@@ -234,7 +239,7 @@ main {
 }
 
 .stages h2,
-.steps h2 {
+.steps :is(h2, h3) {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -266,6 +271,7 @@ main {
 
 .stages dl {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
 }
 
@@ -307,11 +313,20 @@ main {
   padding: 3px 0;
 }
 
-.cell-person dd {
+.cell-person dd,
+.cell-checked dd {
   display: flex;
   gap: 5px;
   align-items: center;
+}
+
+.cell-person dd {
   color: var(--person);
+}
+
+/* A step that was run is a fact, not a decision: no green */
+.cell-checked {
+  border: 1px solid var(--line);
 }
 
 .rows {
@@ -456,12 +471,16 @@ main {
   color: var(--ai-ink);
 }
 
+.who-person {
+  color: var(--person);
+}
+
 .bubble {
-  padding: 16px 18px;
+  padding: 16px 14px;
   border: 2px solid var(--ink);
   border-radius: 12px;
   background: var(--surface);
-  font-size: 1.125rem;
+  font-size: clamp(1rem, 5.5vw, 1.125rem);
   font-weight: 600;
 }
 
@@ -507,8 +526,10 @@ main {
 }
 
 .result li {
-  display: grid;
-  place-content: center;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
   min-height: 58px;
   padding: 10px 14px;
   border-radius: 10px;
@@ -518,7 +539,18 @@ main {
   text-align: center;
 }
 
+/* A check that was not made looks like a step that was not run: white with a broken edge */
+.result .todo {
+  border: 2px dashed var(--muted);
+  background: var(--surface);
+  color: var(--ink);
+}
+
 @media (width >= 48rem) {
+  .bubble {
+    padding: 16px 18px;
+  }
+
   .top {
     flex-wrap: nowrap;
     padding: 6px 40px 0;
@@ -681,7 +713,8 @@ main {
   }
 
   .stages .cell-onec dt,
-  .stages .cell-person dt {
+  .stages .cell-person dt,
+  .stages .row-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -739,12 +772,25 @@ main {
     grid-template-columns: minmax(0, 1.75fr) 34px minmax(0, 0.85fr) 34px minmax(0, 0.85fr);
   }
 
-  .scene[data-wide="ai"] {
-    grid-template-columns: minmax(0, 0.85fr) 34px minmax(0, 1.75fr) 34px minmax(0, 0.85fr);
-  }
-
   .scene[data-wide="even"] {
     grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr);
+  }
+
+  /* Next to tall code the story starts at the top */
+  .scene[data-wide="ai"] {
+    grid-template-columns: minmax(0, 0.7fr) 34px minmax(0, 2.1fr) 34px minmax(0, 0.7fr);
+    align-items: start;
+  }
+
+  .scene[data-wide="ai"] > .arrow {
+    margin-top: 3rem;
+  }
+
+  /* Tall code and the result stay on one screen */
+  .scene[data-wide="ai"] .code pre {
+    padding-block: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
 
   .arrow {
@@ -768,7 +814,7 @@ main {
     height: 4px;
   }
 
-  .scene .steps h2 {
+  .scene .steps :is(h2, h3) {
     min-height: 0;
     margin: 0;
     font-size: 1rem;

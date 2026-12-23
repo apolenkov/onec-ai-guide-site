@@ -2,23 +2,10 @@
 // The BSL is cut from examples/order-address, so the page cannot drift from the tested example.
 // The lines "// TS:" are the only addition: they explain the code to a TypeScript developer.
 
-import { readFileSync } from "node:fs";
-
 import { bslCode } from "../../components/code.ts";
-import { onecWindow } from "../../components/onec-window.ts";
 import { bubble, decided } from "../../components/speech.ts";
+import { cut, formCall } from "../../example-code.ts";
 import type { StagePage } from "../../stage-page.ts";
-
-const EXAMPLE = new URL("../../../../../../examples/order-address/", import.meta.url);
-
-/** The lines of a module from the line that starts with `first` to the one that starts with `last`. */
-function cut(file: string, first: string, last: string): string[] {
-  const lines = readFileSync(new URL(file, EXAMPLE), "utf8").split("\n");
-  const start = lines.findIndex((line) => line.trim().startsWith(first));
-  const end = lines.findIndex((line, index) => index >= start && line.trim().startsWith(last));
-  if (start === -1 || end === -1) throw new Error(`${file} has no lines "${first}" to "${last}"`);
-  return lines.slice(start, end + 1);
-}
 
 /** Puts a note over the line that starts with `start`, with the indentation of that line. */
 function explain(lines: readonly string[], notes: readonly (readonly [string, string])[]): string {
@@ -30,8 +17,11 @@ function explain(lines: readonly string[], notes: readonly (readonly [string, st
     const indent = line.slice(0, line.length - line.trimStart().length);
     shown.splice(index, 0, `${indent}// TS: ${note}`);
   }
-  // A tab of 8 columns leaves no room for the code on a phone.
-  return shown.join("\n").replaceAll("\t", "  ");
+  // Empty lines and tabs of 8 columns leave no room for the code.
+  return shown
+    .filter((line) => line.trim() !== "")
+    .join("\n")
+    .replaceAll("\t", "  ");
 }
 
 const rule = explain(cut("common-module.bsl", "Функция", "КонецФункции"), [
@@ -39,7 +29,8 @@ const rule = explain(cut("common-module.bsl", "Функция", "КонецФу�
   ["Возврат", "posting && !address.trim()"],
 ]);
 
-const call = explain(cut("form-module.bsl", "Проведение =", "Сообщение.Сообщить"), [
+const call = explain(formCall, [
+  ["Проведение =", "posting = mode === Posting"],
   ["Если Не", "модуль.функция, без import"],
   ["Сообщение.Сообщить", "как toast, ответа не ждет"],
 ]);
@@ -54,25 +45,19 @@ export const code: StagePage = {
       picture: bubble("Заказ без адреса проводи, но покажи предупреждение"),
     },
     ai:
-      bslCode({ title: "Учебный пример: общий модуль", code: rule }) +
-      bslCode({ title: "Модуль формы, перед записью", code: call }),
+      bslCode({ title: "Учебный пример: общий модуль", code: rule, ai: true }) +
+      bslCode({ title: "Модуль формы, перед записью", code: call, ai: true }),
     decision: {
       who: "Разработчик",
-      picture:
-        onecWindow({
-          title: "Заказ покупателя",
-          commands: ["Провести", "Записать"],
-          done: "Проведен",
-          fields: [
-            ["Клиент", "ООО «Ромашка»"],
-            ["Адрес", ""],
-          ],
-          warning: "Адрес доставки не заполнен. Уточните его перед доставкой.",
-        }) + decided("Код принят"),
+      picture: bubble("Прочитал: заказ не блокируется") + decided("Код принят, отдаю на ревью"),
     },
     result: {
       title: "Что проверено",
-      items: ["Правило: тест OneScript", "Форма: только BSL\u00A0LS", "Запуск в 1С: еще нет"],
+      items: [
+        { text: "Правило: тест OneScript", done: true },
+        { text: "Форма: только BSL\u00A0LS", done: true },
+        { text: "Запуск в 1С: еще нет", done: false },
+      ],
     },
     wide: "ai",
   },

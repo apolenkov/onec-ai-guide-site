@@ -1,11 +1,14 @@
 // The stage "review". Only this file holds its text and pictures.
-// The error in the code is made up for teaching: the rule of the example warns and never stops the order.
+// The code is the call shown at the stage "code" with one line added by us: the rule of the example warns
+// and never stops the order.
 
 import { bslCode } from "../../components/code.ts";
 import { aiBubble, bubble, decided } from "../../components/speech.ts";
+import { formCall } from "../../example-code.ts";
 import type { StagePage } from "../../stage-page.ts";
 
 const WRONG_LINE = "Отказ = Истина;";
+const WRONG_CALL = [...formCall, `\t${WRONG_LINE}`].join("\n");
 
 export const review: StagePage = {
   id: "review",
@@ -15,27 +18,20 @@ export const review: StagePage = {
     before: { who: "Разработчик", picture: bubble("Добавил предупреждение. Посмотрите") },
     ai:
       bslCode({
-        title: "Учебная ошибка в модуле формы",
-        code: `Если ПустаяСтрока(Адрес) Тогда
-  Сообщить("Адрес пуст");
-  ${WRONG_LINE}`,
+        title: "Тот же модуль, ошибку добавили мы",
+        code: WRONG_CALL,
         marked: [WRONG_LINE],
       }) + aiBubble("Эта строка отменит запись, и заказ не проведется"),
     decision: {
       who: "Ревьюер",
       picture:
         decided("Убрать строку") +
-        bslCode({
-          title: "Исправлено",
-          code: `Сообщить("Адрес пуст");
-${WRONG_LINE}`,
-          removed: [WRONG_LINE],
-        }),
+        bslCode({ title: "Исправлено", code: WRONG_CALL, removed: [WRONG_LINE] }),
     },
     result: {
       title: "После ревью",
       items: ["Заказ без адреса проводится", "Правка идет в тесты"],
     },
-    wide: "ai",
+    wide: "even",
   },
 };

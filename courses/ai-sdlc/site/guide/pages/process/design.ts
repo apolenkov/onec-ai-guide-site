@@ -10,21 +10,24 @@ export const design: StagePage = {
   description: "Как найти место правки в конфигурации 1С с помощью ИИ.",
   scene: {
     before: { who: "Разработчик", picture: bubble("Где проверять адрес?") },
-    ai: objectTree([
-      {
-        name: "Общие модули",
-        children: [{ name: "Заказы покупателей", found: true }],
-      },
-      {
-        name: "Документы",
-        children: [
-          {
-            name: "Заказ покупателя",
-            children: [{ name: "Модуль формы", found: true }, { name: "Модуль объекта" }],
-          },
-        ],
-      },
-    ]),
+    ai: objectTree(
+      [
+        {
+          name: "Общие модули",
+          children: [{ name: "Заказы покупателей", found: true }],
+        },
+        {
+          name: "Документы",
+          children: [
+            {
+              name: "Заказ покупателя",
+              children: [{ name: "Модуль формы", found: true }, { name: "Модуль объекта" }],
+            },
+          ],
+        },
+      ],
+      { ai: true },
+    ),
     decision: {
       who: "Разработчик",
       picture:
@@ -33,7 +36,11 @@ export const design: StagePage = {
     },
     result: {
       title: "План правки",
-      items: ["Одна новая функция", "Права и движения прежние", "Обмен и список: отдельно"],
+      items: [
+        "Одна новая функция",
+        "Права и записи учета не трогаем",
+        "Заказы с сайта: отдельной задачей",
+      ],
     },
     wide: "even",
   },

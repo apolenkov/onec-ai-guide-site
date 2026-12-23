@@ -2,12 +2,11 @@
 // The lines of the terminal come from the run shown on the page of installation; "…" stands for the lines left out.
 
 import { bslCode, terminal, type TerminalLine } from "../../components/code.ts";
-import { decided } from "../../components/speech.ts";
+import { papers } from "../../components/lists.ts";
+import { bubble, decided } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 import { runs } from "../../start-page-run.ts";
 
-const RIGHT_LINE = "И ПустаяСтрока(";
-const BROKEN_LINE = "Или ПустаяСтрока(";
 const CUT: TerminalLine = ["output", "…"];
 
 /** The line of a run that starts with `start`; a new run without it stops the build. */
@@ -21,31 +20,23 @@ const TEST = lineOf(runs.broken, "../onescript");
 
 export const tests: StagePage = {
   id: "tests",
-  heading: "Тесты: все ли случаи",
+  heading: "Тесты: ловят ли ошибку",
   description: "Как ИИ пишет черновик теста для 1С, а тестировщик его запускает.",
   scene: {
-    before: {
-      who: "Тестировщик",
-      picture: bslCode({
-        title: "Правило нарочно сломано",
-        code: `Возврат Проведение
-  ${RIGHT_LINE}
-  ${BROKEN_LINE}
-    АдресДоставки);`,
-        removed: [RIGHT_LINE],
-        added: [BROKEN_LINE],
-      }),
-    },
+    before: { who: "Тестировщик", picture: papers(["Адрес есть", "Адреса нет", "Черновик"]) },
     ai: bslCode({
       title: "Черновик теста, пример",
       code: `// Адрес есть: молчать
 Проверить("Заполнен",
   "ул. Учебная, 1",
+  // проведение: да, предупреждать: нет
   Истина, Ложь);`,
+      ai: true,
     }),
     decision: {
-      who: "Тестировщик запускает сам",
+      who: "Тестировщик",
       picture:
+        bubble("Нарочно сломал: И на Или") +
         terminal([
           TEST,
           lineOf(runs.broken, "FAIL"),
@@ -57,11 +48,16 @@ export const tests: StagePage = {
           CUT,
           lineOf(runs.restored, "Проверено"),
           lineOf(runs.restored, "Форма"),
-        ]) + decided("Тесту можно верить"),
+        ]) +
+        decided("Тесту можно верить"),
     },
     result: {
       title: "Осталось проверить в тестовой базе",
-      items: ["Предупреждение видно в форме", "Заказ проводится", "Черновик сохраняется"],
+      items: [
+        { text: "Предупреждение видно в форме", done: false },
+        { text: "Заказ проводится", done: false },
+        { text: "Черновик сохраняется", done: false },
+      ],
     },
   },
 };

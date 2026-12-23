@@ -6,6 +6,7 @@ import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { type Step, steps } from "../components/lists.ts";
 import { pair } from "../components/pair.ts";
+import { button } from "../components/speech.ts";
 import {
   BREAK,
   CLAUDE_START,
@@ -42,7 +43,7 @@ const way: readonly Stop[] = [
     id: "step-1",
     title: "1. Код 1С",
     icon: "terminal",
-    gives: "Код 1С работает на Mac",
+    gives: "Код 1С на Mac",
     time: "15 минут",
     price: FREE,
     checked: "Кроме VS Code",
@@ -70,8 +71,8 @@ const way: readonly Stop[] = [
     id: "step-4",
     title: "4. Настоящая 1С",
     icon: "box",
-    gives: "Учебная 1С с базой",
-    time: "около часа",
+    gives: "1С с базой",
+    time: "около часа, оценка",
     price: "Бесплатно, нужна анкета",
   },
   {
@@ -79,7 +80,7 @@ const way: readonly Stop[] = [
     title: "5. Форма",
     icon: "checks",
     gives: "Правило в форме заказа",
-    time: "около часа",
+    time: "около часа, оценка",
     price: FREE,
   },
   {
@@ -88,19 +89,20 @@ const way: readonly Stop[] = [
     icon: "tree",
     gives: "Среда 1С и Напарник",
     time: "не оценивали",
-    price: "Подписка 1С:ИТС",
+    price: '<a href="sources.html#naparnik">1С:ИТС</a>; цену EDT не проверяли',
   },
 ];
 
+/** The name of a row is read on a phone; on a wide screen it stands once, left of the way. */
 const cell = (name: string, html: string, kind = ""): string =>
-  `<div${kind === "" ? "" : ` class="${kind}"`}><dt class="hidden-text">${name}</dt><dd>${html}</dd></div>`;
+  `<div${kind === "" ? "" : ` class="${kind}"`}><dt class="row-name">${name}</dt><dd>${html}</dd></div>`;
 
 function stopHtml(stop: Stop): string {
   const { id, title, gives, time, price, checked, ai } = stop;
   const state =
     checked === undefined
       ? cell("Проверка", "Не проверено")
-      : cell("Проверили мы", icon("check") + escapeHtml(checked), "cell-person");
+      : cell("Проверили мы", icon("check") + escapeHtml(checked), "cell-checked");
   return `<li${checked === undefined ? ' class="unchecked"' : ""}>
 <h2><a href="#${id}"><span class="dot">${icon(stop.icon)}</span><span class="stage-name">${escapeHtml(title)}</span></a></h2>
 <dl>
@@ -130,20 +132,17 @@ const firstStep: readonly Step[] = [
   },
   {
     icon: "box",
-    title: "Распакуйте и подпишите, иначе macOS не запустит",
+    title: "Распакуйте и подпишите",
     content:
       commandRun(runs.unpack) +
       help("<code>killed</code>: повторите строку с <code>codesign</code>."),
   },
   {
     icon: "checks",
-    title: "Возьмите пример и запустите тест",
+    title: "Возьмите пример, запустите тест",
     content:
       commandRun(runs.example) +
-      help(
-        "<code>Please tell me who you are</code>: выполните две команды из ответа Git, повторите <code>git commit</code>.",
-        "Начать заново: удалите <code>~/onec-start</code>.",
-      ),
+      help("<code>Please tell me who you are</code>: выполните команды из ответа Git."),
   },
   {
     icon: "code",
@@ -161,7 +160,9 @@ const firstStep: readonly Step[] = [
     title: "Сохраните файл, запустите тест",
     content:
       commandRun(runs.broken) +
-      note("На русском Mac: <code>Нет</code>, <code>Да</code>.") +
+      note(
+        "На русском Mac вместо <code>False</code> и <code>True</code> будет <code>Нет</code> и <code>Да</code>.",
+      ) +
       help(NOT_SAVED),
   },
   { icon: "check", title: "Верните файл", content: commandRun(runs.restored) },
@@ -203,8 +204,8 @@ const secondStep: readonly Step[] = [
     content:
       commandRun(runs.demo) +
       help(
-        "<code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите здесь или выше.",
-        "Нет цвета: поставьте расширение <code>Language 1C (BSL)</code>.",
+        "<code>Ошибка в строке: N</code> или <code>Error in line N</code>: ищите выше.",
+        "Нет цвета: расширение <code>Language 1C (BSL)</code>.",
       ),
   },
 ];
@@ -212,7 +213,7 @@ const secondStep: readonly Step[] = [
 const thirdStep: readonly Step[] = [
   {
     icon: "person",
-    title: "Добавьте случай последним, перед ним запятая",
+    title: "Добавьте случай последним, после запятой",
     content: pair(
       pasted("VS Code: откройте файл", `${FOLDER}/cases.json`),
       pasted("cases.json", PICKUP_CASE),
@@ -224,24 +225,22 @@ const thirdStep: readonly Step[] = [
     content:
       commandRun(runs.pickupMissing) +
       help(
-        NOT_SAVED,
         "<code>Недопустимое состояние потока чтения JSON</code> или <code>Invalid JSON reader state</code>: нет запятой.",
       ),
   },
   {
     icon: "ai",
-    title: "Откройте Claude Code, стрелкой выберите Yes",
+    title: "Откройте Claude Code, выберите Yes",
     content:
       commandRun(CLAUDE_START) +
-      note("Рисунок: порядок ответов не подтвержден.") +
+      note("Рисунок: порядок не проверен.") +
       help(
         '<code>command not found: claude</code>: <a href="https://code.claude.com/docs/en/setup">установите</a>.',
-        "Просит войти: войдите сами.",
       ),
   },
   {
     icon: "talk",
-    title: "Отдайте задание, прочитайте и разрешите правки",
+    title: "Отдайте задание, разрешите правки",
     content: pair(
       pasted("Claude Code", PROMPT),
       bslCode({ title: "common-module.bsl", ...RULE_CHANGE }),
@@ -256,7 +255,7 @@ const thirdStep: readonly Step[] = [
   },
   {
     icon: "search",
-    title: "Форму тест не видит, прочитайте глазами",
+    title: "Тест не видит форму: прочитайте",
     content: bslCode({ title: "form-module.bsl", ...FORM_CHANGE }),
   },
   { icon: "check", title: "Сохраните работу", content: commandRun(runs.commit) },
@@ -272,7 +271,7 @@ interface Part {
 }
 
 function partHtml({ id, title, icon: name, idea, list }: Part): string {
-  return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list)}</section>`;
+  return `<section class="part" id="${id}"><h2><span class="dot">${icon(name)}</span>${title}</h2><p>${idea}</p>${steps(list, { inPart: true })}<p class="return"><a class="back" href="#way">К шагам</a></p></section>`;
 }
 
 /** Steps nobody has run yet: one line each, closed. */
@@ -284,7 +283,7 @@ const parts: readonly Part[] = [
     id: "step-1",
     title: "1. Запустите код 1С без 1С",
     icon: "terminal",
-    idea: "OneScript для 1С как Node.js для JavaScript. Пример: нет адреса, 1С предупреждает.",
+    idea: "OneScript для 1С как Node.js для JavaScript.",
     list: firstStep,
   },
   {
@@ -298,30 +297,31 @@ const parts: readonly Part[] = [
     id: "step-3",
     title: "3. Поручите задачу Claude Code",
     icon: "ai",
-    idea: 'Новое правило: при самовывозе адрес не нужен. России нет в <a href="sources.html#claude">списке стран Claude</a>.',
+    idea: 'Новое правило: при самовывозе адрес не нужен. <a href="sources.html#claude">Кому доступен Claude</a>.',
     list: thirdStep,
   },
 ];
 
 const main = `<div class="hero"><h1>${HEADING}</h1>
-<p class="need">Нужны: процессор Apple, VS Code, Git, Claude Code</p>
+<p class="need">Нужны: процессор Apple, VS Code, Git. Шаг 3: Claude Code; из России: 1С:Напарник, <a href="#step-6">шаг 6</a></p>
 <p class="number"><b>≈1&nbsp;час</b><span>шаги 1-3,<br>оценка</span></p></div>
-<div class="process">
+<div class="process" id="way">
 <div class="rows" aria-hidden="true">${ROWS.map((row) => `<span>${row}</span>`).join("")}</div>
 <ol class="stages">
 ${way.map(stopHtml).join("\n")}
 </ol>
 </div>
-<p class="footnote">macOS 27, 23.12.2026</p>
-<p class="onec-warning">${icon("warning")}<span>1С заявлена до macOS 26. На 27 работают шаги 1-3, запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a> от 2&nbsp;400&nbsp;₽ в месяц.</span></p>
+<p class="footnote">Проверено на macOS 27, 23.12.2026</p>
+<p class="onec-warning">${icon("warning")}<span>1С заявлена до macOS 26. Запасной путь: <a href="https://vdsina.ru/landing/windows">аренда Windows</a>, серверы от 2&nbsp;400&nbsp;₽ за месяц, тариф от 2 vCPU, 4&nbsp;ГБ.</span></p>
 ${parts.map(partHtml).join("\n")}
 <section class="part"><h2>Дальше не проверено</h2>
 <ul class="papers">
 ${later("step-4", "4. Поставьте настоящую 1С", '<a href="https://online.1c.ru/catalog/free/36179925/">Учебная 1С для macOS</a>: ссылка из письма живет сутки. Анкету и лицензию заполняйте сами.')}
-${later("step-5", "5. Повторите правило в форме", "Создайте документ, вставьте код из шагов 1 и 3.")}
-${later("step-6", "6. Решите, нужна ли EDT", '<a href="https://edt.1c.ru/docs/new/download.php">EDT</a> собрана для Intel, первой задаче не нужна. В ней <a href="sources.html#naparnik">1С:Напарник</a>.')}
-${later("remove", "Как удалить", "Удалите папку <code>~/onec-start</code> и расширение VS Code.")}
+${later("step-5", "5. Повторите правило в форме", "Документ <code>Заказ<wbr>Покупателя</code> с реквизитами <code>Адрес<wbr>Доставки</code> и <code>Самовывоз</code>, общий модуль <code>Заказы<wbr>Покупателей<wbr>Клиент<wbr>Сервер</code>, код из шагов 1 и 3.")}
+${later("step-6", "6. Напарник в EDT", `<a href="https://edt.1c.ru/docs/new/download.php">EDT</a> 2025.1+ для Intel, Напарник внутри. Ключ из 1С:ИТС вставьте в меню Окно, Параметры, 1С:Напарник. <a href="https://code.1c.ai/support/">Руководство</a>.`)}
+${later("remove", "Как удалить", "Удалите папку <code>~/onec-start</code> и расширение VS Code, если ставили.")}
 </ul></section>
+${button("index.html", "К процессу")}
 <script src="page-controls.js" defer></script>`;
 
 export const start: GuidePage = {

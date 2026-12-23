@@ -44,21 +44,26 @@
         </thead>
         <tbody>
           <tr id="naparnik">
-            <th scope="row">1С:Напарник</th>
+            <th scope="row">1С:Напарник<small>помощник фирмы 1С в EDT, как Copilot</small></th>
             <td data-label="Из России">
-              <p>Да, с аккаунтом 1С:ИТС</p>
-              <p class="source-links"><a href="https://code.1c.ai/support/">Руководство</a></p>
+              <p>Да, с аккаунтом 1С:ИТС (подписка на поддержку)</p>
+              <p class="source-links">
+                <a href="https://1c.ru/news/info.jsp?id=35186">Письмо №35186</a>
+              </p>
             </td>
             <td data-label="Цена">
-              <p>Без доплаты до 01.02.2027, дальше не объявлено. API от 2 000 ₽ в месяц, бета</p>
+              <p>
+                Без доплаты до 01.02.2027, дальше не объявлено. API от 2 000 ₽ в месяц за
+                пользователя, бета
+              </p>
               <p class="source-links">
                 <a href="https://1c.ru/news/info.jsp?id=35186">Письмо фирмы, 25.11.2026</a>
               </p>
             </td>
             <td data-label="Куда уходят данные">
               <p>
-                На серверы «1С» в России. Сайт обещает не учить модели на коде без согласия,
-                соглашение это разрешает
+                На серверы 1С в России. Сайт обещает не учить модели на вашем коде без согласия, а
+                соглашение дает фирме право учить на нем модели
               </p>
               <p class="source-links">
                 <a href="https://v8.1c.ru/its/services/1s-naparnik/">Серверы</a>
@@ -68,7 +73,7 @@
             </td>
           </tr>
           <tr id="gigachat">
-            <th scope="row">GigaChat</th>
+            <th scope="row">GigaChat<small>модель Сбера</small></th>
             <td data-label="Из России">
               <p>Да, через облако cloud.ru. Чат Сбера только для некоммерческих целей</p>
               <p class="source-links">
@@ -78,7 +83,10 @@
               </p>
             </td>
             <td data-label="Цена">
-              <p>По расходу. GigaChat-4-708B бесплатно, пробная версия</p>
+              <p>
+                По расходу или подписка от 2 400 ₽ в месяц (входит ли GigaChat, не проверяли).
+                GigaChat-4-708B бесплатно, пробная версия
+              </p>
               <p class="source-links">
                 <a href="https://cloud.ru/docs/foundation-models/ug/topics/pricing">Цены</a>
                 <a
@@ -88,10 +96,12 @@
               </p>
             </td>
             <td data-label="Куда уходят данные">
-              <p>
-                В cloud.ru. Запросы к своим моделям там не хранят; своя ли GigaChat, не проверяли
-              </p>
+              <p>В cloud.ru. GigaChat там внутренняя модель, запросы не хранят</p>
               <p class="source-links">
+                <a
+                  href="https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models"
+                  >Модели</a
+                >
                 <a
                   href="https://cloud.ru/documents/contracts/terms-of-service/evolution/foundation-models/description-foundation-models"
                   >Условия</a
@@ -100,7 +110,7 @@
             </td>
           </tr>
           <tr id="claude">
-            <th scope="row">Claude Code</th>
+            <th scope="row">Claude Code<small>помощник Anthropic в терминале</small></th>
             <td data-label="Из России">
               <p>Нет в списке стран</p>
               <p class="source-links">
@@ -115,16 +125,12 @@
           </tr>
         </tbody>
       </table>
-      <p class="footnote">
-        России нет в списке стран Anthropic, поэтому на этапах стоит 1С:Напар­ник. Установка на Mac
-        показана с Claude Code: она для тех, кому он доступен.
-      </p>
+      <p class="footnote">Поэтому на этапах стоит 1С:Напар­ник.</p>
       <section class="source" id="speed">
         <h2>×6,8 и до ×2: оценки</h2>
         <p>
           12 задач внедрения одной компании: 22,85 ч с ИИ по замеру, 155,75 ч вручную по мнению
-          экспертов. Постановку и проверку не считали. Срок до двух раз короче: тоже оценка. По
-          этапам ускорение не измеряли.
+          экспертов. По этапам ускорение не измеряли.
         </p>
         <p class="source-links">
           <a
@@ -134,14 +140,17 @@
         </p>
       </section>
       <section class="source" id="quality">
-        <h2>31 из 35: качество</h2>
+        <h2>Что умеет ИИ</h2>
         <p>
-          Учебные задачи, Напарник 1.0.7 в EDT, один прогон в сентябре. Через API в декабре 26 из
-          35: каналы разные, сравнивать нельзя.
+          ТЗ Напарник читает только из TXT, MD или картинки. Описание версии по истории Git фирма 1С
+          прямо не обещает. Раскладку обращений по темам показывает пример Сбера.
         </p>
         <p class="source-links">
-          <a href="https://infostart.ru/1c/articles/2794367/">Прогон в EDT, 21.09.2026</a>
-          <a href="https://infostart.ru/1c/articles/2862553/">Прогон через API, 02.12.2026</a>
+          <a href="https://code.1c.ai/support/">Руко­водство, п. 14</a>
+          <a href="https://code.1c.ai/">Воз­мож­ности</a>
+          <a href="https://developers.sber.ru/docs/ru/gigachat/prompts-hub/nlp/classification"
+            >Пример Сбера</a
+          >
         </p>
       </section>
       <section class="source" id="std709">
@@ -159,8 +168,8 @@
       <section class="source" id="backup">
         <h2>Копия перед обно­вле­нием</h2>
         <p>
-          Копировать базу велит руко­водство. Что после возврата копии новые документы исчезнут,
-          вывели мы.
+          Копировать базу велит руко­водство. Документы, введенные после копии, при возврате
+          пропадут: это наш вывод.
         </p>
         <p class="source-links">
           <a
@@ -176,8 +185,8 @@
       <section class="source" id="checks">
         <h2>Проверки без ИИ</h2>
         <p>
-          Бесплатные проекты сообщества, работают на своем компьютере. Писать тесты фирма «1С» для
-          Напарника не обещает: это чужой опыт.
+          Бесплатные проекты сообщества, работают локально. Фирма 1С не обещает, что Напарник пишет
+          тесты: так его применяют сторонние раз­ра­бот­чики.
         </p>
         <p class="source-links">
           <a href="https://github.com/1c-syntax/bsl-language-server/releases"

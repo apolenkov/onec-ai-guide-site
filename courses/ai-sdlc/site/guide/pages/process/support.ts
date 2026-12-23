@@ -1,7 +1,7 @@
 // The stage "support". Only this file holds its text and pictures.
 // The order comes from the site: the exchange was left out of the plan at the stage "design".
 
-import { checkList, papers } from "../../components/lists.ts";
+import { papers } from "../../components/lists.ts";
 import { onecWindow } from "../../components/onec-window.ts";
 import { decided } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
@@ -20,7 +20,7 @@ export const support: StagePage = {
         "Где накладная?",
       ]),
     },
-    ai: papers(["Тема «Адрес»: два обращения", "Тема «Печать»: одно"], "ai"),
+    ai: papers(["Тема: адрес, два обращения", "Тема: печать, одно"], "ai"),
     decision: {
       who: "Поддержка повторяет на копии базы",
       picture:
@@ -30,8 +30,8 @@ export const support: StagePage = {
           done: "Загружен",
           fields: [["Адрес", ""]],
         }) +
-        checkList([["fail", "Предупреждение"]]) +
-        decided("Обмен в план не входил"),
+        papers(["Предупреждения нет", "Заказы с сайта в план не входили"]) +
+        decided("Заводим новую заявку"),
     },
     result: { title: "Новая заявка", items: ["Проверять адрес и в заказах с сайта"] },
     returnsTo: "requirements",

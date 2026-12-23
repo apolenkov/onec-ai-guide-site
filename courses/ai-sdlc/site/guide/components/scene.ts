@@ -5,6 +5,9 @@ import { type Stage, stageAt, type StageId, stageOutput, toolLabel } from "../st
 import { icon } from "./icons.ts";
 import { aiName, person } from "./speech.ts";
 
+/** A line of the result; a check also says whether it was done. */
+type ResultItem = string | { text: string; done: boolean };
+
 export interface Scene {
   /** How it was: who starts and with what. */
   before: { who: string; picture: string };
@@ -13,7 +16,7 @@ export interface Scene {
   /** What the person decides; without `who` the picture itself names the person. */
   decision: { who?: string; picture: string };
   /** How it is now: the result of the stage in one to four short lines. */
-  result: { title: string; items: readonly string[] };
+  result: { title: string; items: readonly ResultItem[] };
   /** The stage the result goes back to; an arrow under the result leads there. */
   returnsTo?: StageId;
   /** The widest part of the scene on a large screen; "even" makes all three equal. */
@@ -30,15 +33,23 @@ function drawingNote(html: string): string {
     : "";
 }
 
+function resultItemHtml(item: ResultItem): string {
+  if (typeof item === "string") return `<li>${escapeHtml(item)}</li>`;
+  const [kind, mark, word] = item.done
+    ? (["done", "check", "сделано"] as const)
+    : (["todo", "todo", "не сделано"] as const);
+  return `<li class="${kind}">${icon(mark)}<span>${escapeHtml(item.text)}<span class="hidden-text">: ${word}</span></span></li>`;
+}
+
 function resultHtml({ title, items }: Scene["result"]): string {
-  const shown = items.map((item) => `<li>${escapeHtml(item)}</li>`);
+  const shown = items.map(resultItemHtml);
   return `<section class="result"><h2>${escapeHtml(title)}</h2><ul>${shown.join("")}</ul></section>`;
 }
 
 /** The way back from the last stage to an earlier one. */
 function returnHtml(from: StageId, to: StageId): string {
   const href = relativeTo(stageOutput(from), stageOutput(to));
-  return `\n<p class="return"><a class="back" href="${href}">${icon("left")}Снова этап «${stageAt(to).title}»</a></p>`;
+  return `\n<p class="return"><a class="back" href="${href}">${icon("left")}Снова этап: ${stageAt(to).title.toLowerCase()}</a></p>`;
 }
 
 export function sceneHtml(stage: Stage, scene: Scene): string {
@@ -47,7 +58,7 @@ export function sceneHtml(stage: Stage, scene: Scene): string {
   const parts = [
     person(before.who) + before.picture,
     aiName(toolLabel(stage), `${sources}#${stage.ai.tool.id}`) + ai,
-    (decision.who === undefined ? "" : person(decision.who)) + decision.picture,
+    (decision.who === undefined ? "" : person(decision.who, { decides: true })) + decision.picture,
   ].map((part) => `<li>${part}</li>`);
   const drawn = parts.join(ARROW);
   return `<ol class="scene" data-wide="${wide}">${drawn}</ol>

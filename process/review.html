@@ -104,7 +104,7 @@
         </ol>
       </nav>
       <h1>Ревью: что про­пус­тили</h1>
-      <ol class="scene" data-wide="ai">
+      <ol class="scene" data-wide="even">
         <li>
           <p class="who">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -128,13 +128,19 @@
             ><a href="../sources.html#naparnik">1С:Напар­ник</a>
           </p>
           <div class="code">
-            <p>Учебная ошибка в модуле формы</p>
+            <p>Тот же модуль, ошибку добавили мы</p>
             <pre
               class="bsl"
               tabindex="0"
-            ><code><span class="k">Если</span> ПустаяСтрока(<wbr>Адрес) <span class="k">Тогда</span>
-  Сообщить(<wbr><span class="s">&quot;Адрес пуст&quot;</span>);
-  <mark>Отказ = <wbr><span class="k">Истина</span>;</mark></code></pre>
+              role="group"
+              aria-label="Тот же модуль, ошибку добавили мы"
+            ><code><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
+</span><span class="ln d0"><span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
+</span><span class="ln d1">	<span class="k">Возврат</span>;
+</span><span class="ln d0"><span class="k">КонецЕсли</span>;
+</span><span class="ln d0"><span class="c">// …</span>
+</span><span class="ln d0">Сообщение.<wbr>Сообщить();
+</span><span class="ln d0"><mark>Отказ = <wbr><span class="k">Истина</span>;</mark></span></code></pre>
           </div>
           <p class="bubble bubble-ai">Эта строка отменит запись, и заказ не проведется</p>
         </li>
@@ -145,7 +151,7 @@
           </svg>
         </li>
         <li>
-          <p class="who">
+          <p class="who who-person">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
@@ -161,8 +167,15 @@
             <pre
               class="bsl"
               tabindex="0"
-            ><code>Сообщить(<wbr><span class="s">&quot;Адрес пуст&quot;</span>);
-<del>Отказ = <wbr><span class="k">Истина</span>;</del></code></pre>
+              role="group"
+              aria-label="Исправлено"
+            ><code><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
+</span><span class="ln d0"><span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
+</span><span class="ln d1">	<span class="k">Возврат</span>;
+</span><span class="ln d0"><span class="k">КонецЕсли</span>;
+</span><span class="ln d0"><span class="c">// …</span>
+</span><span class="ln d0">Сообщение.<wbr>Сообщить();
+</span><span class="ln d0"><del>Отказ = <wbr><span class="k">Истина</span>;</del></span></code></pre>
           </div>
         </li>
       </ol>

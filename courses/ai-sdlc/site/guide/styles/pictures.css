@@ -42,7 +42,6 @@
   gap: 3px;
   align-items: center;
   margin-left: auto;
-  color: var(--person);
   font-weight: 600;
 }
 
@@ -52,18 +51,21 @@
   padding: 10px 12px 12px;
 }
 
+/* A field without room for its value beside the name takes the value under the name */
 .onec dl > div {
-  display: grid;
-  grid-template-columns: minmax(4.2em, auto) minmax(0, 1fr);
-  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   align-items: center;
 }
 
 .onec dt {
+  min-width: 4.2em;
   color: var(--window-label);
 }
 
 .onec dd {
+  flex: 1 1 7em;
   min-height: 2.1em;
   padding: 4px 8px;
   border: 1px solid var(--window-line);
@@ -148,7 +150,7 @@
 .terminal {
   padding: 12px;
   font-family: var(--font-code);
-  font-size: 0.8125rem;
+  font-size: clamp(0.6875rem, 4.6vw, 0.8125rem);
   line-height: 1.5;
   tab-size: 2;
   white-space: pre-wrap;
@@ -178,8 +180,46 @@
   white-space: pre-wrap;
 }
 
-.bsl:has(> code > ins, > code > del) {
+.bsl:has(ins, del) {
   padding-left: 1.8em;
+}
+
+/* A line that wraps goes on to the right of its own start: two columns past its indentation */
+.bsl .ln {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.bsl .d1 {
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+
+.bsl .d2 {
+  padding-left: 6ch;
+  text-indent: -6ch;
+}
+
+.bsl .d3 {
+  padding-left: 8ch;
+  text-indent: -8ch;
+}
+
+/* The box clips an outline around it, so the focus is drawn inside */
+.code pre:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Code the AI wrote and what it found in the tree */
+.code-ai,
+.tree-ai {
+  border: 2px solid var(--ai);
+}
+
+.code-ai p {
+  background: var(--ai-soft);
+  color: var(--ai-ink);
 }
 
 .code ins,
@@ -224,6 +264,7 @@
 
 .code .c {
   color: var(--code-comment);
+  white-space: pre-wrap;
 }
 
 .terminal {
@@ -236,10 +277,22 @@
   color: var(--terminal-ink);
 }
 
-.terminal .command::before {
-  content: "$ ";
-  color: var(--terminal-muted);
+/* A command and its sign stay together; what does not fit goes on under the command, not under the sign */
+.command {
+  display: inline-block;
+  width: 100%;
+  padding-left: 2ch;
+  text-indent: -2ch;
+  vertical-align: top;
+}
+
+.command::before {
+  content: "$\a0";
   user-select: none;
+}
+
+.terminal .command::before {
+  color: var(--terminal-muted);
 }
 
 .terminal .ok {
@@ -260,7 +313,7 @@
 
 .commands p {
   min-height: 3.25rem;
-  padding: 0.95rem 12px;
+  padding: 0.6rem 12px 3rem;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.875rem;
@@ -268,9 +321,7 @@
 }
 
 .commands .command::before {
-  content: "$ ";
   color: var(--muted);
-  user-select: none;
 }
 
 /* Two pictures: the action and what comes of it */
@@ -288,9 +339,15 @@
   position: relative;
 }
 
-[data-copy] .code p,
-.commands p {
+[data-copy] .code p {
   padding-top: 3.25rem;
+}
+
+/* On a phone the name of the block stands over its button, so neither covers the other */
+.commands[data-copy] button {
+  top: 2.3rem;
+  right: auto;
+  left: 12px;
 }
 
 [data-copy] button {
@@ -364,10 +421,6 @@
   border-radius: 8px;
   background: var(--surface);
   font-weight: 600;
-}
-
-.checks .ok .icon {
-  color: var(--person);
 }
 
 .checks .fail .icon {
@@ -446,6 +499,12 @@
   font-size: 1.125rem;
 }
 
+.tools small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 .tools tbody tr {
   overflow: hidden;
 }
@@ -483,10 +542,6 @@
 }
 
 @media (width >= 48rem) {
-  .commands p {
-    padding-top: 0.95rem;
-  }
-
   .options {
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
@@ -545,6 +600,16 @@
 }
 
 @media (width >= 48rem) {
+  .commands p {
+    padding-block: 0.95rem;
+  }
+
+  .commands[data-copy] button {
+    top: 0.5rem;
+    right: 0.5rem;
+    left: auto;
+  }
+
   [data-copy] .code p {
     min-height: 3.25rem;
     padding: 0.9rem 9.5rem 0.9rem 12px;

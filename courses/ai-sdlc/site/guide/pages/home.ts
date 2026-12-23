@@ -33,15 +33,15 @@ function stageHtml(stage: Stage): string {
 const main = `<div>${formerPlaces.join("")}</div>
 <div class="hero"><h1>${HEADING}</h1>
 <p class="number number-ai"><b>×6,8</b><span>быстрее, оценка<br>12 задач внедрения</span></p>
-<p class="number"><b>до&nbsp;×2</b><span>короче срок,<br>тоже оценка</span></p></div>
+<p class="number"><b>до&nbsp;×2</b><span>короче срок,<br>оценка</span></p></div>
 <div class="process">
 <div class="rows" aria-hidden="true">${ROWS.map((row) => `<span>${row}</span>`).join("")}</div>
 <ol class="stages">
 ${stages.map(stageHtml).join("\n")}
 </ol>
 </div>
-<p class="footnote">23 ч с ИИ, вручную эксперты оценили в 156 ч. <a href="sources.html#speed">Откуда цифры</a><br>
-Семь этапов собрали мы: код, проверка и выпуск по <a href="sources.html#std709">рекомендации 1С</a>, остальное обычная практика.</p>
+<p class="footnote">23 ч с ИИ, вручную 156 ч по оценке экспертов. Постановку и проверку не считали. <a href="sources.html#speed">Источник</a><br>
+Этапы собрали мы: техпроект, хранилище, проверка по <a href="sources.html#std709">рекомендации 1С</a>, копия базы по <a href="sources.html#backup">руководству</a>, остальное обычная практика.</p>
 ${button(stageOutput("requirements"), "Начать с требований")}`;
 
 export const home: GuidePage = {

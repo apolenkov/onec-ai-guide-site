@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Тесты: все ли случаи · ИИ в разработке 1С</title>
+    <title>Тесты: ловят ли ошибку · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
       content="Как ИИ пишет черновик теста для 1С, а тестировщик его запускает."
     />
-    <meta property="og:title" content="Тесты: все ли случаи" />
+    <meta property="og:title" content="Тесты: ловят ли ошибку" />
     <link
       rel="canonical"
       href="https://apolenkov.github.io/onec-ai-guide-site/process/tests.html"
@@ -103,7 +103,7 @@
           </li>
         </ol>
       </nav>
-      <h1>Тесты: все ли случаи</h1>
+      <h1>Тесты: ловят ли ошибку</h1>
       <ol class="scene" data-wide="decision">
         <li>
           <p class="who">
@@ -112,13 +112,11 @@
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Тес­ти­ров­щик
           </p>
-          <div class="code">
-            <p>Правило нарочно сломано</p>
-            <pre class="bsl" tabindex="0"><code><span class="k">Возврат</span> Проведение
-  <del><span class="k">И</span> ПустаяСтрока(<wbr></del>
-  <ins><span class="k">Или</span> ПустаяСтрока(<wbr></ins>
-    АдресДоставки);</code></pre>
-          </div>
+          <ul class="papers">
+            <li>Адрес есть</li>
+            <li>Адреса нет</li>
+            <li>Черновик</li>
+          </ul>
         </li>
         <li class="arrow" aria-hidden="true">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -133,12 +131,18 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#naparnik">1С:Напар­ник</a>
           </p>
-          <div class="code">
+          <div class="code code-ai">
             <p>Черновик теста, пример</p>
-            <pre class="bsl" tabindex="0"><code><span class="c">// Адрес есть: молчать</span>
-Проверить(<wbr><span class="s">&quot;Заполнен&quot;</span>,<wbr>
-  <span class="s">&quot;ул. <wbr>Учебная, <wbr>1&quot;</span>,<wbr>
-  <span class="k">Истина</span>, <wbr><span class="k">Ложь</span>);</code></pre>
+            <pre
+              class="bsl"
+              tabindex="0"
+              role="group"
+              aria-label="Черновик теста, пример"
+            ><code><span class="ln d0"><span class="c">// Адрес есть: молчать</span>
+</span><span class="ln d0">Проверить(<wbr><span class="s">&quot;Заполнен&quot;</span>,<wbr>
+</span><span class="ln d1">  <span class="s">&quot;ул. <wbr>Учебная, <wbr>1&quot;</span>,<wbr>
+</span><span class="ln d1">  <span class="c">// проведение: да, <wbr>предупреждать: нет</span>
+</span><span class="ln d1">  <span class="k">Истина</span>, <wbr><span class="k">Ложь</span>);</span></code></pre>
           </div>
         </li>
         <li class="arrow" aria-hidden="true">
@@ -148,18 +152,21 @@
           </svg>
         </li>
         <li>
-          <p class="who">
+          <p class="who who-person">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Тес­ти­ров­щик запускает сам
+            >Тес­ти­ров­щик
           </p>
-          <pre class="terminal"><code><span class="command">../onescript/bin/oscript test.os</span>
+          <p class="bubble">Нарочно сломал: И на Или</p>
+          <pre
+            class="terminal"
+          ><code><span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
 <span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
 <span class="output">…</span>
 <span class="fail">Не совпало проверок: 3</span>
 <span class="command">git restore common-module.bsl</span>
-<span class="command">../onescript/bin/oscript test.os</span>
+<span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
 <span class="ok">ok    Заполнен, провести [адрес «ул. Учебная, 1»]</span>
 <span class="output">…</span>
 <span class="ok">Проверено строк: 3; наборов входных данных функции: 6; пропусков: 0.</span>
@@ -175,9 +182,23 @@
       <section class="result">
         <h2>Осталось про­ве­рить в тестовой базе</h2>
         <ul>
-          <li>Пре­ду­преж­де­ние видно в форме</li>
-          <li>Заказ проводится</li>
-          <li>Черновик сох­ра­няется</li>
+          <li class="todo">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" /></svg
+            ><span
+              >Пре­ду­преж­де­ние видно в форме<span class="hidden-text">: не сделано</span></span
+            >
+          </li>
+          <li class="todo">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" /></svg
+            ><span>Заказ проводится<span class="hidden-text">: не сделано</span></span>
+          </li>
+          <li class="todo">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" /></svg
+            ><span>Черновик сох­ра­няется<span class="hidden-text">: не сделано</span></span>
+          </li>
         </ul>
       </section>
       <p class="next">

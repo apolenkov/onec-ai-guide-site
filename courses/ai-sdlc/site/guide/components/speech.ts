@@ -3,9 +3,10 @@
 import { escapeHtml } from "../../html-text.ts";
 import { icon } from "./icons.ts";
 
-/** A person at the start of a step. */
-export function person(name: string): string {
-  return `<p class="who">${icon("person")}${escapeHtml(name)}</p>`;
+/** A person at the start of a step; the one who decides is green. */
+export function person(name: string, { decides = false } = {}): string {
+  const kind = decides ? "who who-person" : "who";
+  return `<p class="${kind}">${icon("person")}${escapeHtml(name)}</p>`;
 }
 
 /** The AI tool at the start of a step; its name opens the page of sources. */

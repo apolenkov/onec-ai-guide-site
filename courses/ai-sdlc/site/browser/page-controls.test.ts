@@ -15,6 +15,8 @@ function fakeNode() {
 
 type FakeNode = ReturnType<typeof fakeNode>;
 
+const named = ([textContent = ""]: string[]): { textContent: string } => ({ textContent });
+
 interface Copy {
   button: FakeNode;
   status: FakeNode;
@@ -26,6 +28,10 @@ function run(
   texts: readonly Record<string, string[]>[],
 ): Copy[] {
   const blocks = texts.map((found) => ({
+    closest: () => ({
+      querySelector: () => (found.h3 === undefined ? null : named(found.h3)),
+    }),
+    querySelector: () => (found.p === undefined ? null : named(found.p)),
     querySelectorAll: (selector: string) =>
       (found[selector] ?? []).map((textContent) => ({ textContent })),
     append: mock.fn<(button: FakeNode, status: FakeNode) => void>(),
@@ -71,6 +77,18 @@ test("commands are copied line by line, code keeps its lines and loses the marks
     writeText.mock.calls.map((call) => call.arguments[0]),
     ["cd a\nls  b", "Если А Тогда\n\tБ();", "Найди объект и место."],
   );
+});
+
+test("a button says which step and block it copies", () => {
+  const label = ({ button }: Copy): string | undefined =>
+    button.setAttribute.mock.calls.find((call) => call.arguments[0] === "aria-label")?.arguments[1];
+  const [full, bare] = run(
+    () => Promise.resolve(),
+    [{ h3: ["Запустите"], p: ["Терминал"] }, { code: ["a"] }],
+  );
+  assert.ok(full && bare);
+  assert.equal(label(full), "Скопировать: Запустите, Терминал");
+  assert.equal(label(bare), undefined);
 });
 
 test("a clipboard that refuses is told to the reader", async () => {

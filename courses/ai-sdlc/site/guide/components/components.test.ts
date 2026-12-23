@@ -10,6 +10,16 @@ import { onecWindow } from "./onec-window.ts";
 import { type Scene, sceneHtml } from "./scene.ts";
 import { bubble } from "./speech.ts";
 
+/** A scene with nothing but the lines of its result. */
+function sceneOf(items: Scene["result"]["items"]): Scene {
+  return {
+    before: { who: "A", picture: "" },
+    ai: "",
+    decision: { picture: "" },
+    result: { title: "R", items },
+  };
+}
+
 test("a component escapes the text it is given", () => {
   for (const html of [
     bubble("a < b"),
@@ -47,13 +57,36 @@ test("code marks the changed lines and refuses a mark for a line it does not hav
   const title = "Модуль объекта";
   const code = "Если Пусто Тогда\n  Отказ = Истина;\n  Сообщить(1);\nКонецЕсли;";
   const html = bslCode({ title, code, removed: ["Отказ = Истина;"], added: ["Сообщить(1);"] });
-  assert.match(html, / {2}<del>Отказ = <wbr><span class="k">Истина<\/span>;<\/del>/u);
+  assert.match(html, /class="ln d1"> {2}<del>Отказ = <wbr><span class="k">Истина<\/span>;<\/del>/u);
   assert.match(html, / {2}<ins>Сообщить\(<wbr>1\);<\/ins>/u);
   assert.match(
     bslCode({ title, code, marked: ["КонецЕсли;"] }),
     /<mark><span class="k">КонецЕсли/u,
   );
   assert.throws(() => bslCode({ title, code, added: ["Нет такой"] }), /has no line "Нет такой"/u);
+});
+
+test("code loses the indentation all its lines share, and keeps the one between them", () => {
+  const html = bslCode({ title: "t", code: "\n\tА();\n\tЕсли Б Тогда\n\t\tВ();\n\tКонецЕсли;\n" });
+  const lines = [...html.matchAll(/class="ln d(\d)">(\t*)/gu)].map(([, depth, tabs]) => [
+    depth,
+    tabs,
+  ]);
+  assert.deepEqual(lines, [
+    ["0", ""],
+    ["0", ""],
+    ["1", "\t"],
+    ["0", ""],
+  ]);
+});
+
+test("a check that was not made says so in the result of a stage", () => {
+  const scene = sceneOf([
+    { text: "a", done: true },
+    { text: "b", done: false },
+  ]);
+  const html = sceneHtml(stageAt("code"), scene);
+  assert.match(html, /class="done"[\s\S]*: сделано[\s\S]*class="todo"[\s\S]*: не сделано/u);
 });
 
 test("lists keep their order and name the outcome in words", () => {
@@ -71,6 +104,10 @@ test("lists keep their order and name the outcome in words", () => {
   assert.match(tree, /<li>Документы<ul><li><mark>Заказ<\/mark>/u);
   assert.match(papers(["Заявка"], "ai"), /class="papers papers-ai"/u);
   assert.match(steps([{ icon: "check", title: "Готово", content: "<p>1</p>" }]), /<h2>Готово/u);
+  assert.match(
+    steps([{ icon: "check", title: "Готово", content: "" }], { inPart: true }),
+    /<h3>Готово/u,
+  );
 });
 
 test("a source has its place and its links", () => {
@@ -105,16 +142,11 @@ test("commands to copy stand apart from the answer of the terminal", () => {
 });
 
 test("a result that goes back to an earlier stage has an arrow to it", () => {
-  const scene: Scene = {
-    before: { who: "A", picture: "" },
-    ai: "",
-    decision: { picture: "" },
-    result: { title: "R", items: ["r"] },
-  };
+  const scene = sceneOf(["r"]);
   const support = stageAt("support");
   assert.doesNotMatch(sceneHtml(support, scene), /class="return"/u);
   assert.match(
     sceneHtml(support, { ...scene, returnsTo: "requirements" }),
-    /class="result"[\s\S]*class="return"><a class="back" href="requirements\.html">[\s\S]*Требования/u,
+    /class="result"[\s\S]*class="return"><a class="back" href="requirements\.html">[\s\S]*требования/u,
   );
 });

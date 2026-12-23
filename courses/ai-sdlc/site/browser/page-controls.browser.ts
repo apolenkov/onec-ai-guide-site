@@ -23,6 +23,12 @@
     const button = document.createElement("button");
     button.setAttribute("type", "button");
     button.textContent = "Скопировать";
+    // A screen reader lists the buttons together, so each one names its step and its block.
+    const name = [
+      block.closest("li")?.querySelector("h3")?.textContent,
+      block.querySelector("p")?.textContent,
+    ].filter(Boolean);
+    if (name.length > 0) button.setAttribute("aria-label", `Скопировать: ${name.join(", ")}`);
     const status = document.createElement("span");
     status.setAttribute("role", "status");
     button.addEventListener("click", () => {

@@ -13,6 +13,8 @@ export interface BslCode {
   removed?: readonly string[];
   /** Texts of the lines to look at, such as a mistake a reviewer points to. */
   marked?: readonly string[];
+  /** The AI wrote it: the block takes the frame and the color of the AI. */
+  ai?: boolean;
 }
 
 function lineHtml(line: string, { added = [], removed = [], marked = [] }: BslCode): string {
@@ -32,20 +34,52 @@ function checkMarks({ code, title, added = [], removed = [], marked = [] }: BslC
   if (lost !== undefined) throw new Error(`${title} has no line "${lost}"`);
 }
 
+/** The lines of a fragment: no empty lines at its ends and no indentation that all its lines share. */
+function linesOf(code: string): string[] {
+  const lines = code.split("\n");
+  const full = lines.map((line) => line.trim() !== "");
+  const kept = lines.slice(full.indexOf(true), full.lastIndexOf(true) + 1);
+  const depths = kept
+    .filter((line) => line.trim() !== "")
+    .map((line) => line.length - line.trimStart().length);
+  const shared = Math.min(...depths);
+  return kept.map((line) => line.slice(shared));
+}
+
+const DEEPEST = 3;
+
+/** A line in its own box: when it wraps, the rest stands to the right of its start. */
+function lineBox(line: string, end: string, fragment: BslCode): string {
+  const indent = line.slice(0, line.length - line.trimStart().length).replaceAll("\t", "  ");
+  const depth = Math.min(Math.floor(indent.length / 2), DEEPEST);
+  return `<span class="ln d${String(depth)}">${lineHtml(line, fragment)}${end}</span>`;
+}
+
 /** The code scrolls inside its box when a line has no place to end, so the box takes the keyboard too. */
 export function bslCode(fragment: BslCode): string {
   checkMarks(fragment);
-  const lines = fragment.code.trim().split("\n");
-  return `<div class="code"><p>${escapeHtml(fragment.title)}</p><pre class="bsl" tabindex="0"><code>${lines
-    .map((line) => lineHtml(line, fragment))
-    .join("\n")}</code></pre></div>`;
+  const lines = linesOf(fragment.code);
+  const shown = lines.map((line, index) =>
+    lineBox(line, index === lines.length - 1 ? "" : "\n", fragment),
+  );
+  const title = escapeHtml(fragment.title);
+  const kind = fragment.ai === true ? "code code-ai" : "code";
+  return `<div class="${kind}"><p>${title}</p><pre class="bsl" tabindex="0" role="group" aria-label="${title}"><code>${shown.join("")}</code></pre></div>`;
 }
 
 /** A line of the terminal: a command to type, plain output, a passed or a failed check. */
 export type TerminalLine = readonly [kind: "command" | "output" | "ok" | "fail", text: string];
 
+/** A command too long for its box may go on after a slash; the copied text has no marks. */
+function lineText(kind: TerminalLine[0], text: string): string {
+  const safe = escapeHtml(text);
+  return kind === "command" ? safe.replaceAll("/", "/<wbr>") : safe;
+}
+
 function linesHtml(lines: readonly TerminalLine[]): string {
-  return lines.map(([kind, text]) => `<span class="${kind}">${escapeHtml(text)}</span>`).join("\n");
+  return lines
+    .map(([kind, text]) => `<span class="${kind}">${lineText(kind, text)}</span>`)
+    .join("\n");
 }
 
 export function terminal(lines: readonly TerminalLine[]): string {
@@ -63,7 +97,7 @@ export function commandRun(lines: readonly TerminalLine[]): string {
 /** A text to paste that is not 1C code: a path, data or a task for the AI. */
 export function pasted(title: string, text: string): string {
   return copied(
-    `<div class="code"><p>${escapeHtml(title)}</p><pre><code>${escapeHtml(text)}</code></pre></div>`,
+    `<div class="code"><p>${escapeHtml(title)}</p><pre><code>${lineText("command", text)}</code></pre></div>`,
   );
 }
 

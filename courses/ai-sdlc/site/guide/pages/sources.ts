@@ -8,17 +8,21 @@ const HEADING = "Источники";
 
 const COLUMNS = ["Инструмент", "Из России", "Цена", "Куда уходят данные"];
 
+const LETTER = "https://1c.ru/news/info.jsp?id=35186";
+const MODELS = "https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models";
+
 const tools: readonly ToolRow[] = [
   {
     ...aiTools.naparnik,
+    about: "помощник фирмы 1С в EDT, как Copilot",
     cells: [
-      ["Да, с аккаунтом 1С:ИТС", ["Руководство", "https://code.1c.ai/support/"]],
+      ["Да, с аккаунтом 1С:ИТС (подписка на поддержку)", ["Письмо №35186", LETTER]],
       [
-        "Без доплаты до 01.02.2027, дальше не объявлено. API от 2 000 ₽ в месяц, бета",
-        ["Письмо фирмы, 25.11.2026", "https://1c.ru/news/info.jsp?id=35186"],
+        "Без доплаты до 01.02.2027, дальше не объявлено. API от 2 000 ₽ в месяц за пользователя, бета",
+        ["Письмо фирмы, 25.11.2026", LETTER],
       ],
       [
-        "На серверы «1С» в России. Сайт обещает не учить модели на коде без согласия, соглашение это разрешает",
+        "На серверы 1С в России. Сайт обещает не учить модели на вашем коде без согласия, а соглашение дает фирме право учить на нем модели",
         ["Серверы", "https://v8.1c.ru/its/services/1s-naparnik/"],
         ["Обещание", "https://code.1c.ai/"],
         ["Соглашение", "https://code.1c.ai/user_agreement/"],
@@ -27,18 +31,20 @@ const tools: readonly ToolRow[] = [
   },
   {
     ...aiTools.gigachat,
+    about: "модель Сбера",
     cells: [
       [
         "Да, через облако cloud.ru. Чат Сбера только для некоммерческих целей",
         ["Соглашение чата", "https://developers.sber.ru/docs/ru/policies/gigachat/agreement"],
       ],
       [
-        "По расходу. GigaChat-4-708B бесплатно, пробная версия",
+        "По расходу или подписка от 2 400 ₽ в месяц (входит ли GigaChat, не проверяли). GigaChat-4-708B бесплатно, пробная версия",
         ["Цены", "https://cloud.ru/docs/foundation-models/ug/topics/pricing"],
-        ["Модели", "https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models"],
+        ["Модели", MODELS],
       ],
       [
-        "В cloud.ru. Запросы к своим моделям там не хранят; своя ли GigaChat, не проверяли",
+        "В cloud.ru. GigaChat там внутренняя модель, запросы не хранят",
+        ["Модели", MODELS],
         [
           "Условия",
           "https://cloud.ru/documents/contracts/terms-of-service/evolution/foundation-models/description-foundation-models",
@@ -49,6 +55,7 @@ const tools: readonly ToolRow[] = [
   {
     id: "claude",
     name: "Claude Code",
+    about: "помощник Anthropic в терминале",
     cells: [
       [
         "Нет в списке стран",
@@ -64,7 +71,7 @@ const list: readonly Source[] = [
   {
     id: "speed",
     title: "×6,8 и до ×2: оценки",
-    text: "12 задач внедрения одной компании: 22,85 ч с ИИ по замеру, 155,75 ч вручную по мнению экспертов. Постановку и проверку не считали. Срок до двух раз короче: тоже оценка. По этапам ускорение не измеряли.",
+    text: "12 задач внедрения одной компании: 22,85 ч с ИИ по замеру, 155,75 ч вручную по мнению экспертов. По этапам ускорение не измеряли.",
     links: [
       [
         "Таблица и методика, 13.10.2026",
@@ -74,11 +81,15 @@ const list: readonly Source[] = [
   },
   {
     id: "quality",
-    title: "31 из 35: качество",
-    text: "Учебные задачи, Напарник 1.0.7 в EDT, один прогон в сентябре. Через API в декабре 26 из 35: каналы разные, сравнивать нельзя.",
+    title: "Что умеет ИИ",
+    text: "ТЗ Напарник читает только из TXT, MD или картинки. Описание версии по истории Git фирма 1С прямо не обещает. Раскладку обращений по темам показывает пример Сбера.",
     links: [
-      ["Прогон в EDT, 21.09.2026", "https://infostart.ru/1c/articles/2794367/"],
-      ["Прогон через API, 02.12.2026", "https://infostart.ru/1c/articles/2862553/"],
+      ["Руководство, п. 14", "https://code.1c.ai/support/"],
+      ["Возможности", "https://code.1c.ai/"],
+      [
+        "Пример Сбера",
+        "https://developers.sber.ru/docs/ru/gigachat/prompts-hub/nlp/classification",
+      ],
     ],
   },
   {
@@ -95,7 +106,7 @@ const list: readonly Source[] = [
   {
     id: "backup",
     title: "Копия перед обновлением",
-    text: "Копировать базу велит руководство. Что после возврата копии новые документы исчезнут, вывели мы.",
+    text: "Копировать базу велит руководство. Документы, введенные после копии, при возврате пропадут: это наш вывод.",
     links: [
       [
         "Руководство администратора, 6.9",
@@ -110,7 +121,7 @@ const list: readonly Source[] = [
   {
     id: "checks",
     title: "Проверки без ИИ",
-    text: "Бесплатные проекты сообщества, работают на своем компьютере. Писать тесты фирма «1С» для Напарника не обещает: это чужой опыт.",
+    text: "Бесплатные проекты сообщества, работают локально. Фирма 1С не обещает, что Напарник пишет тесты: так его применяют сторонние разработчики.",
     links: [
       ["BSL Language Server", "https://github.com/1c-syntax/bsl-language-server/releases"],
       ["YAxUnit", "https://github.com/bia-technologies/yaxunit/releases"],
@@ -128,7 +139,7 @@ export const sources: GuidePage = {
     `<h1>${HEADING}</h1>`,
     '<p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы по учебному примеру.</p>',
     toolTable(COLUMNS, tools),
-    '<p class="footnote">России нет в списке стран Anthropic, поэтому на этапах стоит 1С:Напарник. Установка на Mac показана с Claude Code: она для тех, кому он доступен.</p>',
+    '<p class="footnote">Поэтому на этапах стоит 1С:Напарник.</p>',
     ...list.map(source),
   ].join("\n"),
 };

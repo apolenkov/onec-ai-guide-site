@@ -147,7 +147,7 @@ test("a step that was not run says so on the way and stands closed under its own
   const states = way
     .split('<h2><a href="#step-')
     .slice(1)
-    .map((stop) => stop.includes('class="cell-person"'));
+    .map((stop) => stop.includes('class="cell-checked"'));
   assert.deepEqual(states, [true, true, true, false, false, false]);
   assert.equal(way.split("<dd>Не проверено</dd>").length, 4);
   // An id inside a closed block opens it when the way links to it.

@@ -22,7 +22,8 @@ function inside(html: string, tag: "main" | "header"): string {
   return at(html.split(new RegExp(`</?${tag}[^>]*>`, "u")), 1);
 }
 
-/** Texts of the blocks of <main> a reader sees: no line of stages, note of a drawing, code or name of a terminal. */
+/** Texts of the blocks of <main> a reader sees: no line of stages, names of rows, note of a drawing, code or
+ * name of a terminal. */
 function blocksOf(html: string): string[] {
   return inside(html, "main")
     .replace(/<nav[\s\S]*?<\/nav>/gu, "")
@@ -31,7 +32,8 @@ function blocksOf(html: string): string[] {
     .replace(/<(\w+) class="hidden-text">[^<]*<\/\1>/gu, "")
     .replace(/<pre[\s\S]*?<\/pre>/gu, "")
     .replace(/<div class="rows"[\s\S]*?<\/div>/gu, "")
-    .split(/<\/?(?:h1|h2|p|li|dt|dd|div|small|span|b|br|a|tr|th|td)\b[^>]*>/u)
+    .replace(/<dt class="row-name">[^<]*<\/dt>/gu, "")
+    .split(/<\/?(?:h1|h2|h3|p|li|dt|dd|div|small|span|b|br|a|tr|th|td)\b[^>]*>/u)
     .map(textOf)
     .filter((text) => text !== "");
 }
@@ -134,7 +136,8 @@ test("a word fits its box on the home page and on a phone with large text", () =
   // A cell of the home page is 128 px wide from 75rem on, a bubble on a phone of 320 px with text of 160 % holds 15 letters.
   const LONGEST = 15;
   for (const [output, html] of pages) {
-    const long = blocksOf(html)
+    // A long name of the configuration may end where the page allows it.
+    const long = blocksOf(html.replaceAll("<wbr>", " "))
       .flatMap((text) => text.split(/[\s/-]+/u))
       .filter((word) => word.length > LONGEST);
     assert.deepEqual(long, [], output);

@@ -124,32 +124,36 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
             ><a href="../sources.html#naparnik">Агент 1С:Напар­ника</a>
           </p>
-          <div class="code">
+          <div class="code code-ai">
             <p>Учебный пример: общий модуль</p>
-            <pre class="bsl" tabindex="0"><code><span class="c">// TS: export function</span>
-<span class="k">Функция</span> НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Экспорт</span>
-
-  <span class="c">// TS: posting &amp;&amp; !address.<wbr>trim()</span>
-  <span class="k">Возврат</span> Проведение
-    <span class="k">И</span> ПустаяСтрока(<wbr>АдресДоставки);
-
-<span class="k">КонецФункции</span></code></pre>
+            <pre
+              class="bsl"
+              tabindex="0"
+              role="group"
+              aria-label="Учебный пример: общий модуль"
+            ><code><span class="ln d0"><span class="c">// TS: export function</span>
+</span><span class="ln d0"><span class="k">Функция</span> НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Экспорт</span>
+</span><span class="ln d1">  <span class="c">// TS: posting &amp;&amp; !address.<wbr>trim()</span>
+</span><span class="ln d1">  <span class="k">Возврат</span> Проведение
+</span><span class="ln d2">    <span class="k">И</span> ПустаяСтрока(<wbr>АдресДоставки);
+</span><span class="ln d0"><span class="k">КонецФункции</span></span></code></pre>
           </div>
-          <div class="code">
+          <div class="code code-ai">
             <p>Модуль формы, перед записью</p>
             <pre
               class="bsl"
               tabindex="0"
-            ><code>Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
-  <span class="c">// TS: модуль.<wbr>функция, <wbr>без import</span>
-  <span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
-    <span class="k">Возврат</span>;
-  <span class="k">КонецЕсли</span>;
-
-  Сообщение = <wbr><span class="k">Новый</span> СообщениеПользователю;
-  Сообщение.<wbr>Текст = <wbr>НСтр(<wbr><span class="s">&quot;ru = <wbr>'Адрес доставки не заполнен. <wbr>Уточните его перед доставкой.<wbr>'&quot;</span>);
-  <span class="c">// TS: как toast, <wbr>ответа не ждет</span>
-  Сообщение.<wbr>Сообщить();</code></pre>
+              role="group"
+              aria-label="Модуль формы, перед записью"
+            ><code><span class="ln d0"><span class="c">// TS: posting = <wbr>mode =<wbr>=<wbr>= <wbr>Posting</span>
+</span><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
+</span><span class="ln d0"><span class="c">// TS: модуль.<wbr>функция, <wbr>без import</span>
+</span><span class="ln d0"><span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <span class="k">Тогда</span>
+</span><span class="ln d1">  <span class="k">Возврат</span>;
+</span><span class="ln d0"><span class="k">КонецЕсли</span>;
+</span><span class="ln d0"><span class="c">// …</span>
+</span><span class="ln d0"><span class="c">// TS: как toast, <wbr>ответа не ждет</span>
+</span><span class="ln d0">Сообщение.<wbr>Сообщить();</span></code></pre>
           </div>
         </li>
         <li class="arrow" aria-hidden="true">
@@ -159,53 +163,39 @@
           </svg>
         </li>
         <li>
-          <p class="who">
+          <p class="who who-person">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
             >Раз­ра­бот­чик
           </p>
-          <div class="onec">
-            <p class="onec-title">Заказ покупателя</p>
-            <div class="onec-commands">
-              <span class="main">Провести</span><span>Записать</span
-              ><b
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-                >Проведен</b
-              >
-            </div>
-            <dl>
-              <div>
-                <dt>Клиент</dt>
-                <dd>ООО «Ромашка»</dd>
-              </div>
-              <div>
-                <dt>Адрес</dt>
-                <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
-              </div>
-            </dl>
-            <p class="onec-warning">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 4 2.8 20h18.4z" />
-                <path d="M12 10v5M12 17.4v.1" /></svg
-              >Адрес доставки не заполнен. Уточните его перед доставкой.
-            </p>
-          </div>
+          <p class="bubble">Прочитал: заказ не бло­ки­руется</p>
           <p class="decided">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            >Код принят
+            >Код принят, отдаю на ревью
           </p>
         </li>
       </ol>
-      <p class="drawing-note">Окно 1С: рисунок, не снимок программы</p>
+
       <section class="result">
         <h2>Что про­ве­рено</h2>
         <ul>
-          <li>Правило: тест OneScript</li>
-          <li>Форма: только BSL LS</li>
-          <li>Запуск в 1С: еще нет</li>
+          <li class="done">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+            ><span>Правило: тест OneScript<span class="hidden-text">: сделано</span></span>
+          </li>
+          <li class="done">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+            ><span>Форма: только BSL LS<span class="hidden-text">: сделано</span></span>
+          </li>
+          <li class="todo">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" /></svg
+            ><span>Запуск в 1С: еще нет<span class="hidden-text">: не сделано</span></span>
+          </li>
         </ul>
       </section>
       <p class="next">

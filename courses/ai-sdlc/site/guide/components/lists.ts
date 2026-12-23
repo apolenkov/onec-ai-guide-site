@@ -37,9 +37,9 @@ function nodesHtml(nodes: readonly TreeNode[]): string {
   return `<ul>${nodes.map(nodeHtml).join("")}</ul>`;
 }
 
-/** The tree of a configuration as the Designer and EDT show it. */
-export function objectTree(nodes: readonly TreeNode[]): string {
-  return `<div class="tree">${nodesHtml(nodes)}</div>`;
+/** The tree of a configuration as the Designer and EDT show it; `ai` frames what the AI found. */
+export function objectTree(nodes: readonly TreeNode[], { ai = false } = {}): string {
+  return `<div class="${ai ? "tree tree-ai" : "tree"}">${nodesHtml(nodes)}</div>`;
 }
 
 /** Checks with their outcome; a screen reader hears "yes" or "no" after each. */
@@ -66,11 +66,12 @@ export interface Step {
   content: string;
 }
 
-/** Steps one under another on a line, for the page of installation. */
-export function steps(list: readonly Step[]): string {
+/** Steps one under another on a line; under a heading of a part they are subheadings. */
+export function steps(list: readonly Step[], { inPart = false } = {}): string {
+  const tag = inPart ? "h3" : "h2";
   const shown = list.map(
     (step) =>
-      `<li><span class="dot">${icon(step.icon)}</span><h2>${escapeHtml(step.title)}</h2><div>${step.content}</div></li>`,
+      `<li><span class="dot">${icon(step.icon)}</span><${tag}>${escapeHtml(step.title)}</${tag}><div>${step.content}</div></li>`,
   );
   return `<ol class="steps">${shown.join("")}</ol>`;
 }
@@ -102,6 +103,8 @@ export interface ToolRow {
   /** The place the names of the tool lead to: sources.html#<id>. */
   id: string;
   name: string;
+  /** What the tool is, in a few words. */
+  about?: string;
   /** One cell for each column after the name. */
   cells: readonly ToolCell[];
 }
@@ -110,12 +113,13 @@ export interface ToolRow {
 export function toolTable(columns: readonly string[], rows: readonly ToolRow[]): string {
   const [first = "", ...others] = columns;
   const head = [first, ...others].map((name) => `<th scope="col">${escapeHtml(name)}</th>`);
-  const body = rows.map(({ id, name, cells }) => {
+  const body = rows.map(({ id, name, about, cells }) => {
+    const what = about === undefined ? "" : `<small>${escapeHtml(about)}</small>`;
     const shown = cells.map(
       ([text, ...links], index) =>
         `<td data-label="${escapeHtml(others[index] ?? "")}"><p>${escapeHtml(text)}</p>${linksHtml(links)}</td>`,
     );
-    return `<tr id="${id}"><th scope="row">${escapeHtml(name)}</th>${shown.join("")}</tr>`;
+    return `<tr id="${id}"><th scope="row">${escapeHtml(name)}${what}</th>${shown.join("")}</tr>`;
   });
   return `<table class="tools" aria-label="Инструменты ИИ"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }
