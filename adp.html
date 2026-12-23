@@ -292,42 +292,42 @@
         <h2>День разработчика</h2>
         <ol class="hours">
           <li class="node node-onec">
-            <time>9:00</time>
+            <time datetime="09:00">9:00</time>
             <h3>Вход</h3>
             <p>открывает свой стол</p>
           </li>
           <li class="node node-plain">
-            <time>9:15</time>
+            <time datetime="09:15">9:15</time>
             <h3>Ветка</h3>
             <p>берет задачу</p>
           </li>
           <li class="node node-onec">
-            <time>9:30</time>
+            <time datetime="09:30">9:30</time>
             <h3>Код</h3>
             <p>пишет, отлаживает в EDT</p>
           </li>
           <li class="node node-plain">
-            <time>14:00</time>
+            <time datetime="14:00">14:00</time>
             <h3>Отправка</h3>
             <p>просит слить ветку</p>
           </li>
           <li class="node node-onec">
-            <time>14:05</time>
+            <time datetime="14:05">14:05</time>
             <h3>Сборка</h3>
             <p>полчаса, человек свободен</p>
           </li>
           <li class="node node-plain">
-            <time>15:00</time>
+            <time datetime="15:00">15:00</time>
             <h3>Ревью</h3>
             <p>исправляет замечания</p>
           </li>
           <li class="node node-person">
-            <time>16:30</time>
+            <time datetime="16:30">16:30</time>
             <h3>Слияние</h3>
             <p>разрешает коллега</p>
           </li>
           <li class="node node-onec">
-            <time>ночь</time>
+            <span>ночь</span>
             <h3>Тест</h3>
             <p>база обновляется сама</p>
           </li>
@@ -380,7 +380,7 @@
               <path d="M12 4v4M9 13v1.5M15 13v1.5" />
             </svg>
             <h3>ИИ-агенты</h3>
-            <p>правят код и просят слить</p>
+            <p>правят код и просят слить; работают в отдельной среде на подчиненном кластере</p>
             <b class="answer">модель и 1С не названы</b>
           </li>
           <li>
@@ -397,7 +397,7 @@
         <h2>Как разработчик подключается</h2>
         <ul class="options">
           <li class="chosen">
-            <h2>Клиент Termidesk</h2>
+            <h3>Клиент Termidesk</h3>
             <div class="mini">
               <div class="mini-full"><small>Ноутбук</small><b>экран</b></div>
               <div class="mini-full"><small>Стол</small><b>EDT</b></div>
@@ -410,7 +410,7 @@
             </p>
           </li>
           <li>
-            <h2>Браузер</h2>
+            <h3>Браузер</h3>
             <div class="mini">
               <div class="mini-full"><small>Ноутбук</small><b>HTML5</b></div>
               <div class="mini-full"><small>Стол</small><b>EDT</b></div>
@@ -418,7 +418,7 @@
             <p>Тот же стол, ничего не ставить. Сами не проверяли</p>
           </li>
           <li>
-            <h2>Своя IDE по SSH</h2>
+            <h3>Своя IDE по SSH</h3>
             <div class="mini">
               <div class="mini-full"><small>Ноутбук</small><b>OpenIDE</b></div>
               <div class="mini-full"><small>Сервер</small><b>код</b></div>
@@ -434,9 +434,13 @@
             <b class="pilot-num">1</b><span>Ответы Астры, показ ADP, своя безопасность</span>
           </li>
           <li class="todo"><b class="pilot-num">2</b><span>Полный день в EDT без помех</span></li>
-          <li class="todo"><b class="pilot-num">3</b><span>Двое правят форму через Git</span></li>
+          <li class="todo">
+            <b class="pilot-num">3</b><span>Двое правят форму через Git: слияние без потерь</span>
+          </li>
           <li class="todo"><b class="pilot-num">4</b><span>Пять сборок подряд без ошибок</span></li>
-          <li class="todo"><b class="pilot-num">5</b><span>Две недели настоящих задач</span></li>
+          <li class="todo">
+            <b class="pilot-num">5</b><span>Две недели: задачи дошли до тестовой базы</span>
+          </li>
         </ul>
       </section>
       <p class="footnote">Шаг не прошел: дальше не покупаем</p>

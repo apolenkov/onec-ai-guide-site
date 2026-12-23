@@ -91,6 +91,35 @@ test("the page shows the day, the parts of ADP, three ways in and five steps of 
   assert.equal(html.split('<li class="todo">').length, 6);
 });
 
+test("the cards of the ways in stand under the heading of their part", () => {
+  const ways = /<ul class="options">[\s\S]*?<\/ul>/u.exec(html)?.[0] ?? "";
+  assert.equal(ways.split("<h3>").length - 1, 3);
+  assert.doesNotMatch(ways, /<h2>/u);
+});
+
+test("an hour of the day is a time a machine reads and the night is a word", () => {
+  const hours = [...html.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/gu)];
+  assert.deepEqual(
+    hours.map(([, machine, seen]) => [machine, seen]),
+    [
+      ["09:00", "9:00"],
+      ["09:15", "9:15"],
+      ["09:30", "9:30"],
+      ["14:00", "14:00"],
+      ["14:05", "14:05"],
+      ["15:00", "15:00"],
+      ["16:30", "16:30"],
+    ],
+  );
+  assert.doesNotMatch(html, /<time>/u);
+  assert.match(html, /<span>ночь<\/span>/u);
+});
+
+test("the merge and the two weeks of the pilot say what counts as success", () => {
+  assert.match(text, /Двое правят форму через Git: слияние без потерь/u);
+  assert.match(text, /Две недели: задачи дошли до тестовой базы/u);
+});
+
 test("the page says that nobody ran it and promises nothing the documents do not", () => {
   assert.match(text, /Документы на 23\.12\.2026, ничего не запускали/u);
   assert.doesNotMatch(text, /ADP поддерживает|GPU нужны|цена Астры|хватит на 20|7 675 300|ё/iu);

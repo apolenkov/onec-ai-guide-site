@@ -422,7 +422,7 @@
   grid-template-columns: 4.2rem minmax(0, 1fr);
   align-content: start;
 }
-.hours time {
+.hours :is(time, span) {
   grid-row: span 2;
   align-self: start;
   font-weight: 800;
@@ -547,7 +547,7 @@
     gap: 0 18px;
     align-items: center;
   }
-  .options > li:has(.mini) :is(h2, .mini) {
+  .options > li:has(.mini) :is(h2, h3, .mini) {
     grid-column: 1;
   }
   .options > li:has(.mini) .mini {
@@ -802,7 +802,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 10px 8px;
   }
-  .hours time {
+  .hours :is(time, span) {
     grid-row: auto;
   }
   .hours > .node p {

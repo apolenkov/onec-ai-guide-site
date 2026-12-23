@@ -271,7 +271,7 @@ export const sources: GuidePage = {
     `<h1>${HEADING}</h1>`,
     '<p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
     toolTable(COLUMNS, tools),
-    '<p class="footnote">Claude Code в России недоступен: на этапах 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
+    '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     ...list.map(source),
     sourceGroup("team-and-infra", "Инфраструктура и команда", teamAndInfra),
   ].join("\n"),

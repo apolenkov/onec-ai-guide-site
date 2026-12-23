@@ -82,11 +82,18 @@ export interface Hour {
   kind: Node["kind"];
 }
 
+/** An hour of the clock is a time a machine reads; a word as "night" is not. */
+function timeHtml(time: string): string {
+  return /^\d{1,2}:\d{2}$/u.test(time)
+    ? `<time datetime="${time.replace(/^(?=\d:)/u, "0")}">${escapeHtml(time)}</time>`
+    : `<span>${escapeHtml(time)}</span>`;
+}
+
 /** One day on a line, in the colors of the picture of the company. */
 export function day(list: readonly Hour[]): string {
   const shown = list.map(
     ({ time, title, text, kind }) =>
-      `<li class="node node-${kind}"><time>${escapeHtml(time)}</time><h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`,
+      `<li class="node node-${kind}">${timeHtml(time)}<h3>${escapeHtml(title)}</h3><p>${escapeHtml(text)}</p></li>`,
   );
   return `<ol class="hours">${shown.join("")}</ol>`;
 }
