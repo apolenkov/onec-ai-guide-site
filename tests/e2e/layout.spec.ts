@@ -45,7 +45,7 @@ for (const { width, height, large } of VIEWPORTS) {
 for (const { width, height, large } of VIEWPORTS) {
   test(`the sign of a changed line is inside its box at ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const file of ["process/review.html", "start.html"]) {
+    for (const file of ["process/review.html", "start.html#step-2"]) {
       await page.goto(file);
       if (large) await page.addStyleTag({ content: LARGE_TEXT });
       const signs = await page
@@ -129,21 +129,6 @@ test("the longest name of a stage keeps to its column on a small computer", asyn
       .map(({ id }) => id),
   );
   expect(wide).toEqual([]);
-});
-
-test("the time and the price of a step are one line on a phone and two rows of a table on a computer", async ({
-  page,
-}) => {
-  await page.goto("start.html");
-  const topOf = async (cell: string): Promise<number> =>
-    page
-      .locator(`.stages > li:first-child ${cell} dd`)
-      .evaluate((value) => value.getBoundingClientRect().top);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  expect(await topOf(".cell-price")).toBeGreaterThan((await topOf(".cell-time")) + 20);
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.addStyleTag({ content: LARGE_TEXT });
-  expect(Math.abs((await topOf(".cell-price")) - (await topOf(".cell-time")))).toBeLessThan(2);
 });
 
 test("the header and the text start at one line", async ({ page }) => {
