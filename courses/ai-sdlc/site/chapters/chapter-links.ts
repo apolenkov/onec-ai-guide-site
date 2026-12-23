@@ -1,4 +1,4 @@
-// Heading ids, the pages that hold the headings and the links between chapters, on markdown-it tokens.
+// Heading ids, the page that holds each heading and the links between chapters, on markdown-it tokens.
 // No files, no network.
 
 import path from "node:path";
@@ -88,6 +88,11 @@ export function addHeadingIds(tokens: Token[]): Token[] {
   });
 }
 
+/** The text of a heading, without its markup, from the inline token between its tags. */
+export function headingText(inline: Token): string {
+  return inline.children?.map((child) => child.content).join("") ?? inline.content;
+}
+
 interface PageHeading {
   id: string;
   sourceId: string;
@@ -103,11 +108,11 @@ function pageHeadings(tokens: Token[], output: string): PageHeading[] {
 }
 
 /**
- * The page and id of every heading, by its id and by its slug in the source. An id wins over a slug:
+ * The anchor of every heading of a page, by its id and by its slug in the source. An id wins over a slug:
  * of equal ids the last one stays, of equal slugs the first one.
  */
-export function chapterPageAnchors(pages: Token[][], pageOutputs: string[]): Map<string, Anchor> {
-  const headings = pages.flatMap((tokens, index) => pageHeadings(tokens, at(pageOutputs, index)));
+export function chapterPageAnchors(tokens: Token[], output: string): Map<string, Anchor> {
+  const headings = pageHeadings(tokens, output);
   const bySourceId = headings.map(({ sourceId, target }): [string, Anchor] => [sourceId, target]);
   const byId = headings.map(({ id, target }): [string, Anchor] => [id, target]);
   return new Map([...bySourceId.toReversed(), ...byId]);
@@ -147,12 +152,10 @@ function linkHref(
   return `${relative}${url.search}${anchor ? `#${anchor.id}` : url.hash}`;
 }
 
-function rememberExercisePart(link: ResolvedLink, output: string): void {
-  // Link the exercise back to the precise continuation from which it was opened.
-  const part = /-(\d+)\.html$/u.exec(output)?.[1];
-  if (part && !link.anchors && /^templates\/.+\.html$/u.test(link.target)) {
-    link.url.searchParams.set("part", part);
-  }
+/** A section of the open page is reached by its fragment alone, also when the source links another file of the chapter. */
+function staysOnPage({ anchor, target, url }: ResolvedLink, context: LinkContext, href: string) {
+  const toSection = href.startsWith("#") || (anchor !== undefined && url.search === "");
+  return toSection && target === context.output;
 }
 
 function rewriteLink(token: Token, context: LinkContext): Token {
@@ -163,8 +166,7 @@ function rewriteLink(token: Token, context: LinkContext): Token {
   }
 
   const link = resolveLink(href, context);
-  rememberExercisePart(link, context.output);
-  const samePage = href.startsWith("#") && link.target === context.output;
+  const samePage = staysOnPage(link, context, href);
   return withAttrs(token, [["href", linkHref(link, context.output, samePage)]]);
 }
 

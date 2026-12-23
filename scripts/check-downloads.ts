@@ -79,8 +79,7 @@ const UTF8 = "utf8";
 const NEWLINE = "\n";
 const NAVIGATION = new Set(NAVIGATION_CLASSES);
 const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "header", "footer"]);
-// h1 is left out: in a continuation part it repeats the chapter title with a part marker. The h1 of
-// the first page is checked on its own, as the start of the download.
+// h1 is left out: the h1 of the first page is checked on its own, as the start of the download.
 const BLOCKS = new Set([
   "p",
   "li",

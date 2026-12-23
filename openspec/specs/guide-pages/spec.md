@@ -68,7 +68,7 @@ Published addresses and bookmarks SHALL keep working. A page opened by a direct 
 
 #### Scenario: A reader arrives by a direct link
 
-- **WHEN** the reader opens a chapter or its continuation by its address
+- **WHEN** the reader opens a chapter by its address
 - **THEN** the page names its group and its number in it, and one link leads to the contents.
 
 ### Requirement: The team guide opens with its conclusion
@@ -105,7 +105,7 @@ Every page SHALL have one name, one type and one explanation, kept in one data f
 
 ### Requirement: Course menu and page contents
 
-Every chapter, template and sample SHALL show the course menu and the contents of the page; the stage page and the practice page SHALL show the menu. The contents SHALL list every second-level section of the chapter, on all its pages, and each link SHALL lead to its section. The menu SHALL mark the current page. The menu MAY show the pages of the current group only and one link for each other group. Menu, contents and header SHALL be navigation landmarks with names.
+Every chapter, template and sample SHALL show the course menu and the contents of the page; the stage page and the practice page SHALL show the menu. The contents SHALL list every second-level section of the chapter, and each link SHALL lead to its section. The menu SHALL mark the current page. The menu MAY show the pages of the current group only and one link for each other group. Menu, contents and header SHALL be navigation landmarks with names.
 
 #### Scenario: A reader has a wide window
 
@@ -117,9 +117,37 @@ Every chapter, template and sample SHALL show the course menu and the contents o
 - **WHEN** the window is 390 or 320 CSS pixels wide
 - **THEN** one button opens the menu and the contents, with the keyboard as well and without JavaScript, and the page does not scroll sideways.
 
+### Requirement: One page for every chapter
+
+A chapter SHALL be one page: it SHALL NOT be cut by size, and no page SHALL be a continuation of another. A part with a theme of its own MAY be a page of its own under a name that says the theme. A page SHALL weigh at most 120 KB. A built page SHALL be marked as generated in `.gitattributes`; a source and a page written by hand SHALL NOT.
+
+#### Scenario: A reader does the exercise of a long chapter
+
+- **WHEN** the reader opens a chapter with an exercise and a self-check
+- **THEN** both are on one page, and the contents lead to each of its sections.
+
+#### Scenario: A chapter grows past the limit
+
+- **WHEN** the page of a chapter would weigh more than 120 KB
+- **THEN** the build stops and names the page.
+
+### Requirement: Former addresses of chapter parts lead into the chapter
+
+Every former address of a chapter part SHALL open a small page that links each section it held to its place on the page of the chapter. Over HTTP with JavaScript it SHALL move there at once and keep the fragment and the query. Without JavaScript and from a disk it SHALL show the links. It SHALL ask robots not to index it, SHALL name the chapter as canonical, and SHALL NOT be in the menu, the contents or any link of the site.
+
+#### Scenario: A reader opens a saved address of a part
+
+- **WHEN** the reader opens `docs/decision-02.html?from=choice#доступ-и-цены` on the site
+- **THEN** the page of the chapter opens at that section and keeps `?from=choice`.
+
+#### Scenario: A reader opens the saved address without JavaScript
+
+- **WHEN** the reader opens it with JavaScript off or from a disk
+- **THEN** a link to the section in the chapter is shown.
+
 ### Requirement: Any page is two links away
 
-Without JavaScript every page of the list SHALL be at most two links away from any page of the course, and a later part of a chapter at most three.
+Without JavaScript every page of the list SHALL be at most two links away from any page of the course.
 
 #### Scenario: A reader needs a page of another group
 
@@ -128,9 +156,9 @@ Without JavaScript every page of the list SHALL be at most two links away from a
 
 ### Requirement: Transitions that name their target
 
-A link to the next or the previous page SHALL show what the target belongs to (a menu group, or a chapter with the number of its part) and, set apart from it, the name of the target. A link from a template or a sample back to its exercise SHALL name the exercise or its chapter. A link SHALL NOT be named by a Markdown file, except a download.
+A link to the next or the previous page SHALL show the menu group of the target and, set apart from it, the name of the target. A link from a template or a sample back to its exercise SHALL name the exercise or its chapter. A link SHALL NOT be named by a Markdown file, except a download.
 
-#### Scenario: A reader ends a part of a chapter
+#### Scenario: A reader ends a chapter
 
 - **WHEN** the reader reaches the end of a page at 390 CSS pixels
 - **THEN** both links take the whole width, and the arrow stays on the line with the last word.
@@ -160,7 +188,7 @@ Every page of the guide SHALL take its sizes and weights of text from one scale:
 
 ### Requirement: Tables on a phone
 
-Below 760 CSS pixels a table that is wider than the screen SHALL show every row as a block, with the name of the column above each cell. Without JavaScript it SHALL scroll inside its own box.
+Below 760 CSS pixels a table that is wider than the screen SHALL show every row as a block, with the name of the column above each cell; that name SHALL be at least 14 CSS pixels. Without JavaScript the table of a chapter SHALL scroll inside its own box, and the tables of the briefing SHALL still show blocks. Every table SHALL have a caption or an accessible name.
 
 #### Scenario: A reader compares variants on a phone
 

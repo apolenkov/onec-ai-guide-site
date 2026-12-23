@@ -63,7 +63,7 @@ test("a chapter opened from a map stage returns to that stage", async ({ page })
   await expect(page.locator("details.stage#tests")).not.toHaveAttribute("open", "");
 });
 
-test("chapter parts keep the stage the reader came from", async ({ page }) => {
+test("the links of a chapter keep the stage the reader came from", async ({ page }) => {
   await page.goto("docs/tools.html?stage=tests");
   const hrefs = await chapterLinks(page);
   expect(hrefs.length).toBeGreaterThan(0);

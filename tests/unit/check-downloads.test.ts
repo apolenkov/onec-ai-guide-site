@@ -146,7 +146,7 @@ test("a new price only in the HTML fails", async () => {
   assert.ok(monthlyPrice, "docs/decision.html edition lists no monthly price");
   const errors = await publishedCopy(
     rewriteChange({
-      file: "docs/decision-02.html",
+      file: "docs/decision.html",
       pattern: new RegExp(`(?<![\\d;])${escapePattern(inHtml(monthlyPrice))}`),
       replacement: `1${inHtml(monthlyPrice)}`,
     }),
@@ -188,7 +188,7 @@ const SUBSCRIPTION_CASES = [
 test("a new subscription term or limit only in the HTML fails", async () => {
   for (const [pattern, replacement, fact] of SUBSCRIPTION_CASES) {
     const errors = await publishedCopy(
-      rewriteChange({ file: "docs/decision-02.html", pattern, replacement }),
+      rewriteChange({ file: "docs/decision.html", pattern, replacement }),
     );
     assert.ok(
       errors.some((error) => error.includes(`no longer contains "${fact}"`)),
@@ -248,7 +248,7 @@ test("a paragraph deleted only from the HTML of a printed edition fails", async 
 
 async function deleteTariff(root: string): Promise<void> {
   await rewrite(root, {
-    file: "docs/decision-02.html",
+    file: "docs/decision.html",
     pattern: /<tr>(?:(?!<\/tr>)[\s\S])*?>Корп<[\s\S]*?<\/tr>\s*/,
     replacement: "",
   });

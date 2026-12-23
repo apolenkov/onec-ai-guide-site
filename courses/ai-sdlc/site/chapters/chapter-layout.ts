@@ -11,7 +11,7 @@ export interface ChapterPageNavigation {
 }
 
 export interface ChapterPageParts {
-  /** The name of the page in the tab: a part of a chapter adds its number. */
+  /** The name of the page in the tab. */
   title: string;
   /** One line for search and for a link in a chat. */
   description: string;

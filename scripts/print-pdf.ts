@@ -2,7 +2,7 @@
 // Reprints the PDF editions from the maintained HTML:
 //   npm run print:pdf                         all of them
 //   npm run print:pdf -- docs/decision.pdf    only the named ones
-// The briefing uses its page styles; the guides combine their chapter parts with guide-print.css.
+// The briefing uses its page styles; a guide takes the article of its chapter page with guide-print.css.
 // The PowerPoint copy of the briefing is built by build:briefing.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -19,7 +19,7 @@ interface GuideHeading {
   readonly title: string;
 }
 
-interface PartArguments {
+interface ArticleArguments {
   readonly publicUrl: string;
   readonly excluded: string;
 }
@@ -27,18 +27,10 @@ interface PartArguments {
 const PRINTED: Readonly<Record<string, string>> = {
   "training/briefing.pdf": "training/briefing.html",
 };
-const GUIDES: Readonly<Record<string, readonly string[]>> = {
-  "docs/decision.pdf": [
-    "docs/decision.html",
-    "docs/decision-02.html",
-    "docs/decision-03.html",
-    "docs/decision-04.html",
-  ],
-  "docs/operating-model.pdf": [
-    "docs/operating-model.html",
-    "docs/operating-model-02.html",
-    "docs/operating-model-03.html",
-  ],
+/** A guide is printed from the one page of its chapter. */
+const GUIDES: Readonly<Record<string, string>> = {
+  "docs/decision.pdf": "docs/decision.html",
+  "docs/operating-model.pdf": "docs/operating-model.html",
 };
 // A port of its own, so the script never prints another site that happens to be running.
 const PORT = 8733;
@@ -117,11 +109,11 @@ function extractHeading(page: Page): Promise<GuideHeading> {
   }));
 }
 
-function extractPart(page: Page, html: string): Promise<string> {
+function extractArticle(page: Page, html: string): Promise<string> {
   const publicUrl = new URL(html, SITE_URL).href;
   const excluded = PRINT_EXCLUDED_SELECTOR;
   return page.locator(".main-article").evaluate(
-    (original, args: PartArguments) => {
+    (original, args: ArticleArguments) => {
       if (!(original instanceof HTMLElement)) throw new Error("the article is not HTML");
       const article = original.cloneNode(true);
       if (!(article instanceof HTMLElement)) throw new Error("the article copy is not HTML");
@@ -143,12 +135,12 @@ function extractPart(page: Page, html: string): Promise<string> {
 
 async function setGuideDocument(
   page: Page,
-  articles: readonly string[],
+  contents: readonly string[],
   title: string,
 ): Promise<void> {
   const guideStyles = await readFile(GUIDE_STYLES, UTF8);
   await page.setContent(
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>${guideStyles}</style></head><body><main>${articles.join("\n")}</main></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>${guideStyles}</style></head><body><main>${contents.join("\n")}</main></body></html>`,
     { waitUntil: "networkidle" },
   );
   await page.locator("head").evaluate((head, documentTitle) => {
@@ -157,25 +149,17 @@ async function setGuideDocument(
   }, title);
 }
 
-async function printGuide(page: Page, pdf: string, parts: readonly string[]): Promise<void> {
-  const articles: string[] = [];
-  let title = "";
-  for (const [index, html] of parts.entries()) {
-    await page.goto(`http://127.0.0.1:${String(PORT)}/${html}`, { waitUntil: "networkidle" });
-    if (index === 0) {
-      const heading = await extractHeading(page);
-      title = heading.title;
-      articles.push(heading.content);
-    }
-    articles.push(await extractPart(page, html));
-  }
-  await setGuideDocument(page, articles, title);
-  await savePdf(page, pdf, parts.join(" + "));
+async function printGuide(page: Page, pdf: string, html: string): Promise<void> {
+  await page.goto(`http://127.0.0.1:${String(PORT)}/${html}`, { waitUntil: "networkidle" });
+  const heading = await extractHeading(page);
+  const article = await extractArticle(page, html);
+  await setGuideDocument(page, [heading.content, article], heading.title);
+  await savePdf(page, pdf, html);
 }
 
 async function printGuides(page: Page, requested: readonly string[]): Promise<void> {
-  for (const [pdf, parts] of Object.entries(GUIDES).filter(([name]) => requested.includes(name))) {
-    await printGuide(page, pdf, parts);
+  for (const [pdf, html] of Object.entries(GUIDES).filter(([name]) => requested.includes(name))) {
+    await printGuide(page, pdf, html);
   }
 }
 

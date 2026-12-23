@@ -51,6 +51,14 @@ test("the reader walks from the landing page to a chapter and back on the disk",
   await expect(page).toHaveURL(`${urlOf("journey.html")}#code`);
 });
 
+test("a former address of a chapter part opened from the disk links its section", async ({
+  page,
+}) => {
+  await page.goto(`${urlOf("docs/decision-02.html")}#main`);
+  await page.getByRole("link", { name: "Открыть этот раздел в главе" }).click();
+  await expect(page).toHaveURL(`${urlOf("docs/decision.html")}#main`);
+});
+
 for (const file of ["index.html", "404.html", "training/briefing.html"]) {
   test(`${file} opened from the disk leads to the PDF releases`, async ({ page }) => {
     await page.route(`${base}*`, (route) =>

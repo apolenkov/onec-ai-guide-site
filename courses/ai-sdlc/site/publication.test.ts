@@ -11,6 +11,7 @@ import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
 import { builtPages, idsOf } from "./built-pages.ts";
+import { PAGE_WEIGHT_LIMIT } from "./page-weight.ts";
 import { routes } from "./routes.ts";
 
 type PageOf = (output: string) => string;
@@ -30,14 +31,14 @@ async function builtSite(): Promise<PageOf> {
 }
 
 function checkTariffTable(page: PageOf): void {
-  const decisionMore = page("docs/decision-02.html");
-  assert.match(decisionMore, /На один тариф можно подключить от 1 до 100 пользователей/u);
-  assert.match(decisionMore, /href="#доступ-и-цены"/u);
-  assert.match(decisionMore, /role="region" aria-labelledby="доступ-и-цены" tabindex="0"/u);
-  const tariffTable = /aria-labelledby="доступ-и-цены"[^>]*><table>([\s\S]*?)<\/table>/u.exec(
-    decisionMore,
+  const decision = page("docs/decision.html");
+  assert.match(decision, /На один тариф можно подключить от 1 до 100 пользователей/u);
+  assert.match(decision, /href="#доступ-и-цены"/u);
+  assert.match(decision, /role="region" aria-labelledby="доступ-и-цены" tabindex="0"/u);
+  const tariffTable = /aria-labelledby="доступ-и-цены"[^>]*><table[^>]*>([\s\S]*?)<\/table>/u.exec(
+    decision,
   )?.[1];
-  assert.ok(tariffTable, "the tariff table is on the second page of the decision");
+  assert.ok(tariffTable, "the tariff table is on the page of the decision");
   assert.deepEqual(
     [...tariffTable.matchAll(/<th scope="col">([^<]+)<\/th>/gu)].map((match) => match[1]),
     ["Тариф", "1 ключ", "10 ключей"],
@@ -49,17 +50,17 @@ function checkTariffTable(page: PageOf): void {
 }
 
 function checkChapterLinks(page: PageOf): void {
-  const decisionLast = page("docs/decision-03.html");
-  assert.match(decisionLast, /href="pilot-02\.html#учебный-пример"/u);
-  assert.match(decisionLast, /href="evidence-04\.html#magnit"/u);
-  assert.match(page("docs/evidence-04.html"), /id="magnit"/u);
-  const pilotMore = page("docs/pilot-02.html");
-  assert.match(pilotMore, /id="учебный-пример"/u);
-  assert.match(pilotMore, /href="operating-model-02\.html#допуск-выпуск-и-откат"/u);
-  assert.match(page("docs/operating-model-02.html"), /id="допуск-выпуск-и-откат"/u);
+  const decision = page("docs/decision.html");
+  assert.match(decision, /href="pilot\.html#учебный-пример"/u);
+  assert.match(decision, /href="evidence\.html#magnit"/u);
+  assert.match(page("docs/evidence.html"), /id="magnit"/u);
+  const pilot = page("docs/pilot.html");
+  assert.match(pilot, /id="учебный-пример"/u);
+  assert.match(pilot, /href="operating-model\.html#допуск-выпуск-и-откат"/u);
+  assert.match(page("docs/operating-model.html"), /id="допуск-выпуск-и-откат"/u);
   assert.match(
-    page("docs/measurement-02.html"),
-    /href="measurement\.html#с-чего-начать-учет"[^>]*>Как начать вести учет/u,
+    page("docs/measurement.html"),
+    /href="#с-чего-начать-учет"[^>]*>Как начать вести учет/u,
   );
 }
 
@@ -70,7 +71,7 @@ test("data/site.yaml counts the pages the build makes", async () => {
   assert.equal(data.pages, (await buildPages(root)).length);
 });
 
-test("every page fits the limit of a file after formatting", async () => {
+test("every page stays light enough to read after formatting", async () => {
   const repository = path.resolve(import.meta.dirname, "../../..");
   for (const [output, html] of await builtPages()) {
     const filepath = path.join(repository, output);
@@ -79,7 +80,29 @@ test("every page fits the limit of a file after formatting", async () => {
     });
     const options = { ...(await resolveConfig(filepath)), filepath };
     const bytes = Buffer.byteLength(ignored ? html : await format(html, options));
-    assert.ok(bytes <= 20_000, `${output}: ${String(bytes)} bytes`);
+    assert.ok(bytes <= PAGE_WEIGHT_LIMIT, `${output}: ${String(bytes)} bytes`);
+  }
+});
+
+test("no page is a continuation and no link leads to a former part", async () => {
+  for (const [output, html] of await builtPages()) {
+    assert.doesNotMatch(html, /· продолжение|Продолжение главы|Часть \d+ из \d+/u, output);
+    assert.doesNotMatch(html, /href="[^":]*-\d{2}\.html/u, output);
+  }
+});
+
+test("the size guard skips every built page and no source", async () => {
+  const repository = path.resolve(import.meta.dirname, "../../..");
+  const rules = await fs.readFile(path.join(repository, ".gitattributes"), "utf8");
+  const patterns = rules
+    .split("\n")
+    .filter((line) => line.endsWith(" linguist-generated"))
+    .map((line) => line.split(" ")[0]?.slice(1) ?? "");
+  const marked = (file: string) =>
+    patterns.some((pattern) => path.posix.matchesGlob(file, pattern));
+  for (const output of (await builtPages()).keys()) assert.ok(marked(output), output);
+  for (const source of ["404.html", "courses/ai-sdlc/site/pages/atlas.html"]) {
+    assert.equal(marked(source), false, source);
   }
 });
 
@@ -94,7 +117,7 @@ test("the built guide keeps published anchors and carries context across chapter
   checkChapterLinks(page);
 });
 
-test("every page and nested continuation has one default link to a real place in the contents", async () => {
+test("every page has one default link to a real place in the contents", async () => {
   const pages = await buildPages(path.resolve(import.meta.dirname, ".."));
   const home = pages.find(({ output }) => output === "index.html");
   assert.ok(home);
@@ -223,7 +246,7 @@ test("chapter pages keep the hero and card layout, their type and their place in
   assert.match(chapter, /<main class="reader course-shell main-article" id="main">/u);
   const badges = [
     ["docs/evidence.html", "Почему так · 1 из 3"],
-    ["docs/measurement-02.html", "Как сделать · 4 из 4"],
+    ["docs/measurement.html", "Как сделать · 4 из 4"],
     ["docs/ai-dlc/05-sources.html", "AI-DLC · 6 из 6"],
     ["templates/case-card.html", "Шаблон"],
   ] as const;
@@ -261,6 +284,40 @@ test("the briefing narrow tables keep whole words and scroll inside the table bo
   const narrow = css.slice(css.indexOf("@media screen and (width < 760px)"));
   assert.match(narrow, /table\s*\{[^}]*display:\s*block/u);
   assert.match(narrow, /table\s*\{[^}]*overflow-x:\s*auto/u);
+});
+
+test("the name of a column in a card is at least 14 px", async () => {
+  const css = await fs.readFile(path.join(import.meta.dirname, "styles", "site.css"), "utf8");
+  const label = /\.table-rows td::before\s*\{([^}]*)\}/u.exec(css)?.[1] ?? "";
+  // The small size of the scale is 15 px; the caption size, 13 px, is too small here.
+  assert.match(label, /font-size:\s*var\(--course-text-small\)/u);
+});
+
+test("on a phone a table of the briefing stands as rows whose cells name their column", async () => {
+  const read = async (name: string) =>
+    fs.readFile(path.join(import.meta.dirname, "../slides/training", name), "utf8");
+  const css = await read("briefing.css");
+  const narrow = css.slice(css.indexOf("@media screen and (width < 760px)"));
+  assert.match(narrow, /tbody,\s*tr,\s*th,\s*td\s*\{[^}]*display:\s*block/u);
+  assert.match(narrow, /td::before\s*\{[^}]*content:\s*attr\(data-label\)/u);
+  const tables = (await read("briefing.html")).match(/<table[\s\S]*?<\/table>/gu) ?? [];
+  assert.equal(tables.length, 2);
+  for (const table of tables) {
+    const columns = [...table.matchAll(/<th scope="col">([^<]+)<\/th>/gu)].map(([, name]) => name);
+    const rows = table.match(/<tr>[\s\S]*?<\/tr>/gu)?.slice(1) ?? [];
+    for (const row of rows) {
+      const labels = [...row.matchAll(/<td data-label="([^"]+)">/gu)].map(([, name]) => name);
+      assert.deepEqual(labels, columns.slice(1), row);
+    }
+  }
+});
+
+test("every table of a page has a name", async () => {
+  for (const [output, html] of await builtPages()) {
+    for (const [table] of html.matchAll(/<table\b[^>]*>(?:\s*<caption)?/gu)) {
+      assert.match(table, /aria-label="[^"]+"|<caption/u, output);
+    }
+  }
 });
 
 test("practice tabs have no underline and keep the filled active state", async () => {

@@ -9,9 +9,9 @@ import {
   lostAddresses,
   type PublishedAddresses,
 } from "../../../scripts/lib/addresses.ts";
-import recorded from "../../../scripts/published-addresses.json" with { type: "json" };
+import { recorded } from "../../../scripts/recorded-addresses.ts";
 import { temporaryFolder } from "../../../tests/helpers/temporary-folder.ts";
-import { builtPages, chapterPage, idsOf, linksIn, partOf, textOf } from "./built-pages.ts";
+import { builtPages, idsOf, linksIn, partOf, textOf } from "./built-pages.ts";
 import { checkTitle, markdown } from "./chapters/chapter-pages.ts";
 import {
   courseGroups,
@@ -25,6 +25,7 @@ import {
   tabTitle,
   typeNames,
 } from "./course-pages.ts";
+import { movedPages } from "./moved-pages.ts";
 
 // The approved list, written here a second time on purpose: a change of a name, a type, an explanation or
 // the order has to be made in both places. A line: address | type | name | explanation.
@@ -111,9 +112,7 @@ test("the names, types, groups, order and explanations are the approved ones", (
 
 test("every built page is in the list once, and every listed page is built", async () => {
   const pages = await builtPages();
-  const built = [...new Set([...pages.keys()].map(chapterPage))].filter(
-    (output) => output !== homePage.output,
-  );
+  const built = [...pages.keys()].filter((output) => output !== homePage.output);
   const listed = coursePages.map(({ output }) => output);
   assert.deepEqual(built.toSorted(), listed.toSorted());
   assert.equal(new Set(listed).size, listed.length);
@@ -127,9 +126,8 @@ test("the heading, the tab, the menu and the list on the home page show the same
   const pages = await builtPages();
   const list = linksIn(partOf(pages.get("index.html") ?? "", LIBRARY));
   for (const [output, html] of pages) {
-    const { title } = pageAt(chapterPage(output));
-    const more = output === chapterPage(output) ? "" : "\u00A0· продолжение";
-    assert.equal(textOf(partOf(html, HEADING)), title + more, output);
+    const { title } = pageAt(output);
+    assert.equal(textOf(partOf(html, HEADING)), title, output);
     assert.ok(textOf(partOf(html, TITLE)).startsWith(title), output);
     assert.ok(textOf(partOf(html, TITLE)).endsWith(homePage.title), output);
   }
@@ -185,7 +183,12 @@ async function builtAddresses(root: string): Promise<PublishedAddresses> {
   const pages = await builtPages();
   const repository = path.resolve(import.meta.dirname, "../../..");
   const kept = await readFile(path.join(repository, notFoundPage.output), "utf8");
-  const files = [...pages, [notFoundPage.output, kept] as const];
+  const moved = movedPages([...pages].map(([output, html]) => ({ output, html })));
+  const files = [
+    ...pages,
+    ...moved.map(({ output, html }) => [output, html] as const),
+    [notFoundPage.output, kept] as const,
+  ];
   for (const [output, html] of files) {
     await mkdir(path.dirname(path.join(root, output)), { recursive: true });
     await writeFile(path.join(root, output), html);

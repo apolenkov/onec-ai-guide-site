@@ -5,14 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { readingLines } from "../build-config.ts";
-import {
-  builtPages,
-  chapterPage,
-  linksIn,
-  type PageLink,
-  partOf,
-  targetOf,
-} from "../built-pages.ts";
+import { builtPages, linksIn, type PageLink, partOf, targetOf } from "../built-pages.ts";
 import { coursePages, pageAt, sectionOf } from "../course-pages.ts";
 import { linkAfter, transitionLink } from "./transitions.ts";
 
@@ -41,18 +34,13 @@ test("the label and the name are apart, and the arrow stays with the last word",
 
 /** What a link of the footer has to say about the page it opens. */
 function expectedName(output: string, target: string): RegExp {
-  const { title } = pageAt(chapterPage(target));
   if (target === HOME) return /Оглавление/u;
+  const { title } = pageAt(target);
   if (output.startsWith("templates/")) return new RegExp(title, "u");
-  // Inside a chapter the label names the chapter and its part, the name is the theme of that part.
-  if (chapterPage(output) === chapterPage(target)) {
-    const part = /-(\d{2})\.html$/u.exec(target)?.[1] ?? "1";
-    return new RegExp(`· ${title}, часть ${String(Number(part))} \\S`, "u");
-  }
-  return new RegExp(`· ${sectionOf(chapterPage(target)).title} ${title}`, "u");
+  return new RegExp(`· ${sectionOf(target).title} ${title}`, "u");
 }
 
-test("every page leads back and on, and both links name the theme and the chapter", async () => {
+test("every page leads back and on, and both links name the group and the page", async () => {
   const pages = await builtPages();
   for (const [output, links] of await pagesWithFooter()) {
     assert.deepEqual(
@@ -89,7 +77,7 @@ test("each line of reading goes through all its pages to the contents, and back 
   for (const line of readingLines) {
     const [first] = line;
     assert.ok(first);
-    assert.deepEqual([...new Set(walk(footers, first).map(chapterPage))], line);
+    assert.deepEqual(walk(footers, first), line);
   }
 });
 
@@ -118,7 +106,7 @@ test("a form and its sample name the chapter and the section they return to", as
     assert.ok(top && bottom, output);
     assert.equal(top.href, bottom.href, output);
     const target = targetOf(output, top.href);
-    const title = pageAt(chapterPage(target?.output ?? "")).title;
+    const title = pageAt(target?.output ?? "").title;
     assert.match(target?.id ?? "", /^задание-/u, output);
     assert.equal(top.text, `← К заданию в главе «${title}»`, output);
     assert.equal(bottom.text, `Назад · задание в главе ${title}`, output);

@@ -13,9 +13,9 @@ npm run build:site   # sources → root pages
 npm run serve        # http://127.0.0.1:4173/
 ```
 
-- **Keep URLs and ids stable.** Readers bookmark chapters and fragments. When a fragment moves to another page, keep the old id on a hidden `<span id="old" data-bookmark="page.html#new">` inside the link to the new place. Without JavaScript the old address still scrolls to that link. `scripts/published-addresses.json` lists every published page, id, link with a reading context (`?stage`, `?from`, `?part`) and old PDF path, and the tests open each of them. After adding a page, an id, a link with a reading context or a release file, run `npm run record:addresses`: it only adds addresses, and stops when a recorded one is gone. The unit tests fail until the new address is in the list. Do not edit the list by hand.
-- **Long chapters are split into parts.** `docs/tools.html` and `tools-02.html` are one chapter. Links between parts carry `data-stage-link`, so `chapter-return.js` keeps the reader's way back to the map stage or landing-page section they came from.
-- **Scrollable tables** use `<div class="table-wrap" role="region" aria-labelledby="…" tabindex="0">` so keyboard users can scroll them.
+- **Keep URLs and ids stable.** Readers bookmark chapters and fragments. When a fragment moves to another page, keep the old id on a hidden `<span id="old" data-bookmark="page.html#new">` inside the link to the new place. Without JavaScript the old address still scrolls to that link. `scripts/published-addresses.json` and, for the pages under `docs/`, `scripts/published-chapter-addresses.json` list every published page, id, link with a reading context (`?stage`, `?from`, `?part`) and old PDF path, and the tests open each of them. After adding a page, an id, a link with a reading context or a release file, run `npm run record:addresses`: it only adds addresses, and stops when a recorded one is gone. The unit tests fail until the new address is in the list. Do not edit the list by hand.
+- **A chapter is one page.** Do not cut it by size; a page may weigh up to 120 KB and is marked as generated in `.gitattributes`. The former addresses of chapter parts such as `docs/tools-02.html` are built from the recorded lists (`moved-pages.ts`) and lead into the chapter; keep every section they held.
+- **Scrollable tables** use `<div class="table-wrap" role="region" aria-labelledby="…" tabindex="0">` so keyboard users can scroll them. The build also names every table after the heading above it (`aria-label`).
 
 ## Downloads
 
@@ -23,7 +23,7 @@ The guide has three current PDFs and a PowerPoint copy of the briefing. They are
 
 | File                                            | Made by                                                                                                              |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `docs/decision.pdf`, `docs/operating-model.pdf` | `npm run print:pdf`, from the HTML parts of the chapter with `scripts/guide-print.css`                               |
+| `docs/decision.pdf`, `docs/operating-model.pdf` | `npm run print:pdf`, from the HTML page of the chapter with `scripts/guide-print.css`                                |
 | `training/briefing.pdf`                         | `npm run print:pdf`, from `training/briefing.html` with its own print styles                                         |
 | `training/briefing.pptx`                        | `npm run build:briefing`, from the briefing source; the site does not link it, only `404.html` lists its old address |
 | `downloads/knowledge-map.pdf`                   | An archived map. It is never reprinted and goes into every release unchanged                                         |
@@ -63,7 +63,7 @@ A branch that changes printed text prepares its own files. It does not publish a
    ```
 
 7. Run `npm run check`. It passes before the release exists, because all the files are local and match the digests. CI has no local files. Until the release is published, its job `Lint, unit tests, links and downloads` stops at `restore:pdf`, the first step of `test:site`: the static checks before it pass, and `lint:css`, the unit tests, `test:builds`, `check:site`, `check:links` and the download checks do not run there. Only your local run covers them, so hand its result over with the commit.
-8. Commit the sources, the built pages, `README.md`, `404.html` and the reading map (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
+8. Commit the sources, the built pages, `README.md`, `404.html` and the reading map (step 6 moves their links too), `scripts/pdf-release.json`, `scripts/published-addresses.json`, `scripts/published-chapter-addresses.json` and `scripts/download-facts.json`. Give the coordinator the commit, the tag and all the files named in `scripts/pdf-release.json`, the unchanged ones too: every link uses one tag.
 
 ### Publish a release
 

@@ -1,12 +1,11 @@
 // Links to the previous and the next page: what the target belongs to, then the name of the target.
 import { readingLines } from "../build-config.ts";
-import { at } from "../checked.ts";
 import { pageAt, sectionOf } from "../course-pages.ts";
 import { escapeHtml, relativeTo } from "../html-text.ts";
 
 export interface Transition {
   direction: "Назад" | "Далее";
-  /** The group or the chapter of the target; nothing for the contents of the course. */
+  /** The group of the target; nothing for the contents of the course. */
   place: string;
   title: string;
   href: string;
@@ -36,17 +35,17 @@ function contentsLink(output: string, direction: Transition["direction"]): Trans
   };
 }
 
-/** A link from the page `output` to a page of the course; `landing` is the part of the target it opens. */
+/** A link from the page `output` to a page of the course. */
 export function pageLink(
   output: string,
   target: string,
-  { direction, landing = target }: { direction: Transition["direction"]; landing?: string },
+  { direction }: { direction: Transition["direction"] },
 ): Transition {
   return {
     direction,
     place: sectionOf(target).title,
     title: pageAt(target).title,
-    href: relativeTo(output, landing),
+    href: relativeTo(output, target),
   };
 }
 
@@ -65,48 +64,15 @@ export function linkAfter(output: string, target = output): Transition {
     : pageLink(output, next, { direction: "Далее" });
 }
 
-/** The page before `target`; a chapter of several pages opens at its last one. */
-export function linkBefore(
-  output: string,
-  target: string,
-  lastPages: ReadonlyMap<string, string>,
-): Transition {
-  const line = lineOf(target);
-  const previous = line[line.indexOf(target) - 1];
+/** The page before `output` in its line of reading. */
+function linkBefore(output: string): Transition {
+  const line = lineOf(output);
+  const previous = line[line.indexOf(output) - 1];
   if (previous === undefined) return contentsLink(output, "Назад");
-  const landing = lastPages.get(previous) ?? previous;
-  return pageLink(output, previous, { direction: "Назад", landing });
+  return pageLink(output, previous, { direction: "Назад" });
 }
 
-/** The pages of one chapter: their addresses and the theme each of them starts with. */
-export interface ChapterParts {
-  title: string;
-  pageOutputs: readonly string[];
-  themes: readonly string[];
-}
-
-function partLink(parts: ChapterParts, index: number, direction: Transition["direction"]) {
-  const { title, pageOutputs, themes } = parts;
-  const from = at(pageOutputs, direction === "Назад" ? index + 1 : index - 1);
-  return {
-    direction,
-    place: `${title}, часть ${String(index + 1)}`,
-    title: at(themes, index),
-    href: relativeTo(from, at(pageOutputs, index)),
-  };
-}
-
-/** The footer of page `index` of a chapter: its neighbors in the chapter, then in the line of reading. */
-export function chapterFooter(
-  parts: ChapterParts,
-  index: number,
-  lastPages: ReadonlyMap<string, string>,
-): string {
-  const { pageOutputs } = parts;
-  const first = at(pageOutputs, 0);
-  const output = at(pageOutputs, index);
-  return footerNav("Навигация по главе", [
-    index > 0 ? partLink(parts, index - 1, "Назад") : linkBefore(output, first, lastPages),
-    index + 1 < pageOutputs.length ? partLink(parts, index + 1, "Далее") : linkAfter(output, first),
-  ]);
+/** The footer of a page that stands in a line of reading: its neighbors there. */
+export function readingFooter(label: string, output: string): string {
+  return footerNav(label, [linkBefore(output), linkAfter(output)]);
 }

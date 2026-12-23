@@ -13,13 +13,14 @@ import {
   type Edition,
   markdown,
   type Page,
-  paginateChapter,
+  parseChapter,
   renderChapter,
 } from "./chapters/chapter-pages.ts";
 import { chapterParts, readChapter } from "./chapters/chapter-source.ts";
 import { markCheckLists } from "./chapters/check-lists.ts";
 import { fillTitles } from "./course-pages.ts";
 import { composeLanding, type LandingSources } from "./landing.ts";
+import { movedPages } from "./moved-pages.ts";
 import { fillFacts } from "./page-facts.ts";
 import { publicationProblems } from "./publication-guard.ts";
 import { renderTemplatePages } from "./template-pages.ts";
@@ -56,41 +57,39 @@ async function readLandingSources(root: string): Promise<LandingSources> {
   };
 }
 
-/** A chapter cut into pages, with the files its continuation is written in. */
-interface CutChapter {
+/** A parsed chapter, with the files its continuation is written in. */
+interface ReadChapter {
   edition: Edition;
   parts: string[];
 }
 
-async function cutChapter(root: string, [source, output, title]: Chapter): Promise<CutChapter> {
+async function loadChapter(root: string, [source, output, title]: Chapter): Promise<ReadChapter> {
   const text = await readChapter(root, source);
   checkTitle(source, markdown.parse(text, { source, output }), title);
-  const edition = paginateChapter({ source, output, title, text });
+  const edition = parseChapter({ source, output, title, text });
   return {
-    edition: { ...edition, chunks: edition.chunks.map(markCheckLists) },
+    edition: { ...edition, bodyTokens: markCheckLists(edition.bodyTokens) },
     parts: await chapterParts(root, source),
   };
 }
 
-/** Every page of the site made from the texts of the subject; copied files are not among them. */
+/**
+ * Every page of the course made from the texts of the subject; copied files and the pages at former addresses
+ * are not among them.
+ */
 export async function buildPages(root: string): Promise<Page[]> {
-  const cut = await Promise.all(chapters.map((chapter) => cutChapter(root, chapter)));
+  const loaded = await Promise.all(chapters.map((chapter) => loadChapter(root, chapter)));
   // A link to a chapter or to a file of its continuation lands in the anchors of the chapter.
   const chapterAnchors = new Map(
-    cut.flatMap(({ edition, parts }) =>
+    loaded.flatMap(({ edition, parts }) =>
       [edition.source, ...parts].map((source): [string, Map<string, Anchor>] => [
         source,
         edition.anchors,
       ]),
     ),
   );
-  const lastPages = new Map(
-    cut.map(({ edition }) => [edition.output, edition.pageOutputs.at(-1) ?? edition.output]),
-  );
   return [
-    ...cut.flatMap(({ edition }) =>
-      renderChapter(edition, { chapterAnchors, outputForSource, lastPages }),
-    ),
+    ...loaded.map(({ edition }) => renderChapter(edition, { chapterAnchors, outputForSource })),
     ...(await renderTemplatePages(root, { chapterAnchors, outputForSource })),
     ...composeLanding(await readLandingSources(root)),
   ];
@@ -124,7 +123,11 @@ async function copyFiles(root: string, directory: string): Promise<void> {
 export async function buildSite(root: string, directory: string): Promise<void> {
   await ensureEmptyOutput(directory);
   const pages = await buildPages(root);
-  await Promise.all(pages.map(({ output, html }) => writeFileIn(directory, output, html)));
+  await Promise.all(
+    [...pages, ...movedPages(pages)].map(({ output, html }) =>
+      writeFileIn(directory, output, html),
+    ),
+  );
   await copyFiles(root, directory);
   const problems = await publicationProblems(directory);
   if (problems.length > 0) {

@@ -61,7 +61,7 @@ Every page, style and script in the root SHALL equal its build from `courses/ai-
 
 ### Requirement: The current PDFs can be reprinted
 
-The repository SHALL contain a command that prints `training/briefing.pdf` from `training/briefing.html` with the page's own print styles and prints `docs/decision.pdf` and `docs/operating-model.pdf` from their combined HTML chapter parts with a versioned guide print layout. The printed guides SHALL exclude chapter navigation and preserve the content blocks checked against the HTML.
+The repository SHALL contain a command that prints `training/briefing.pdf` from `training/briefing.html` with the page's own print styles and prints `docs/decision.pdf` and `docs/operating-model.pdf` from the pages of their chapters with a versioned guide print layout. The printed guides SHALL exclude chapter navigation and preserve the content blocks checked against the HTML.
 
 #### Scenario: A current printed edition changes
 
@@ -214,7 +214,7 @@ The checks SHALL reject a size or a weight of text written as a value in the sty
 
 ### Requirement: Published addresses are recorded
 
-The repository SHALL record the published addresses in `scripts/published-addresses.json`: every page with its ids, the links with a reading context (`stage`, `from` or `part`) and the old PDF paths. The recording command SHALL only add addresses.
+The repository SHALL record the published addresses in `scripts/published-addresses.json` and, for the pages under `docs/`, in `scripts/published-chapter-addresses.json`: every page with its ids, the links with a reading context (`stage`, `from` or `part`) and the old PDF paths. The recording command SHALL only add addresses.
 
 #### Scenario: A page gets a new address
 

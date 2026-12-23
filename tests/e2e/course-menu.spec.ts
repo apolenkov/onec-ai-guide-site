@@ -1,7 +1,7 @@
 // Browser scenarios for the course menu, the contents of a chapter and the links to the next pages.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { listFiles } from "../../scripts/lib/site.ts";
+import { listFiles, staysOpen } from "../../scripts/lib/site.ts";
 
 const WIDE = { width: 1120, height: 800 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -16,8 +16,8 @@ const MODES = [
 /** The lowest place of a heading after a jump to it. */
 const HEADING_LIMIT = 140;
 
-const CHAPTER = "docs/decision-02.html";
-/** A chapter, its last part, a page two folders deep and a form: every kind of page with both blocks. */
+const CHAPTER = "docs/decision.html";
+/** Two chapters, a page two folders deep and a form: every kind of page with both blocks. */
 const PAGES_WITH_CONTENTS = [
   "docs/sdlc-research.html",
   CHAPTER,
@@ -25,7 +25,7 @@ const PAGES_WITH_CONTENTS = [
   "templates/stage-map.html",
 ];
 
-const files = await listFiles([".html"]);
+const files = (await listFiles([".html"])).filter(staysOpen);
 const pagesWithMenu = files.filter(
   (file) => !["index.html", "404.html", "training/briefing.html"].includes(file),
 );
@@ -89,7 +89,7 @@ async function opensFromTheKeyboard(page: Page): Promise<void> {
 async function opensPages(page: Page): Promise<void> {
   await buttonOf(page).click();
   await contentsOf(page).getByRole("link", { name: "Результат ученика" }).click();
-  await expect(page).toHaveURL(/docs\/decision-0\d\.html#/);
+  await expect(page).toHaveURL(/docs\/decision\.html#/);
   await expect(page.locator("h2").filter({ hasText: "Результат ученика" })).toBeInViewport();
 
   await buttonOf(page).click();

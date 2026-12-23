@@ -3,163 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Как измерить результат, часть 3 · ИИ в разработке 1С</title>
+    <meta name="robots" content="noindex" />
+    <title>Как измерить результат · ИИ в разработке 1С</title>
     <meta
       name="description"
       property="og:description"
-      content="Как измерить результат, часть 3: Стоимость без двойного учета"
+      content="Раздел теперь на странице главы «Как измерить результат»."
     />
-    <meta property="og:title" content="Как измерить результат, часть 3" />
+    <meta property="og:title" content="Как измерить результат" />
     <link
       rel="canonical"
-      href="https://apolenkov.github.io/onec-ai-guide-site/docs/measurement-03.html"
+      href="https://apolenkov.github.io/onec-ai-guide-site/docs/measurement.html"
     />
     <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../course-look.css" />
     <link rel="stylesheet" href="../site.css" />
-    <link rel="stylesheet" href="../course-menu.css" />
   </head>
   <body class="chapter">
-    <a class="skip-link" href="#main">К содержанию</a>
-    <nav class="course-topbar" aria-label="Навигация курса">
-      <a class="course-back" href="../index.html#chapter-docs-measurement" data-course-map
-        >← Оглавление</a
-      >
-      <a class="course-name" href="../index.html">ИИ в разработке 1С</a>
-      <span class="course-step">Как сделать · 4 из 4</span>
-    </nav>
-    <aside class="course-panel" aria-label="Курс">
-      <details>
-        <summary>Меню и содер­жа­ние</summary>
-        <nav class="course-menu" aria-label="Меню курса">
-          <p><a href="../index.html#library-map">Курс</a></p>
-          <p><a href="../index.html#library-workflow">Как сделать</a></p>
-          <ul>
-            <li><a href="pilot.html">Доработка по шагам</a></li>
-            <li><a href="team-patterns.html">Задания для ИИ и глубина проверок</a></li>
-            <li><a href="operating-model.html">Кто за что отвечает</a></li>
-            <li><a href="measurement.html" aria-current="true">Как измерить результат</a></li>
-          </ul>
-          <p><a href="../index.html#library-reference">Справочник</a></p>
-          <p><a href="../index.html#library-experience">Почему так</a></p>
-        </nav>
-        <nav class="page-toc" aria-label="Содержание главы">
-          <a href="measurement.html">Часть 1 из 3</a>
-          <a href="measurement.html#рабочий-ритм">Рабочий ритм</a>
-          <a href="measurement.html#как-отделить-эффект-процесса-от-эффекта-ии"
-            >Как отделить эффект процесса от эффекта ИИ</a
-          >
-          <a href="measurement-02.html">Часть 2 из 3</a>
-          <a href="measurement-02.html#единица-учета-и-формулы">Единица учета и формулы</a>
-          <a href="measurement-03.html" aria-current="page">Часть 3 из 3, вы здесь</a>
-          <a href="#пример-чтения">Пример чтения</a>
-        </nav>
-      </details>
-    </aside>
     <main class="reader course-shell main-article" id="main">
-      <header class="chapter-hero course-hero">
-        <p class="chapter-context">Инструкция</p>
-        <h1>Как измерить резуль­тат <span>· про­дол­же­ние</span></h1>
-      </header>
-
-      <h2>Единица учета и формулы <span>· про­дол­же­ние</span></h2>
-      <h3 id="стоимость-без-двойного-учета">Стои­мость без двойного учета</h3>
+      <h1>Раздел переехал</h1>
+      <p>Глава «Как измерить результат» теперь читается одной страницей.</p>
       <p>
-        <code>total_person_hours</code> включает всю работу команды, включая ревью и переделку
-        ответа ИИ. Для полной стоимости задачи умножьте эти часы на согла­со­ван­ную часовую ставку
-        и добавьте прямые расходы на ИИ.
+        <a href="measurement.html#стоимость-без-двойного-учета" data-moved
+          >Открыть этот раздел в главе</a
+        >
       </p>
-      <p>
-        <code>ai_recorded_task_cost_rub</code> показывает записанные расходы по задаче. Это прямые
-        расходы плюс <code>ai_review_rework_hours × ai_labor_rate_rub</code>. Зафик­си­руйте способ
-        рас­пре­де­ле­ния лицензии и API-расходов между задачами.
-      </p>
-      <p>
-        В этом поле нет общих затрат на подготовку, интеграцию, обучение, сопро­вож­де­ние и
-        управление. Это не полная стоимость исполь­зо­ва­ния ИИ, поэтому по этой сумме нельзя
-        оценить оку­пае­мость. Для расчета ROI нужны все прямые и общие расходы, а также измеримая
-        выгода в согла­со­ван­ной денежной единице. <code>ai_review_rework_hours</code> уже входит в
-        <code>total_person_hours</code>, не при­ба­вляйте эти часы повторно.
-      </p>
-      <h2 id="пример-чтения">Пример чтения</h2>
-      <p>
-        В строке <code>SYNTHETIC_DEMO</code> запла­ни­ро­вано пять обя­за­тель­ных проверок. Четыре
-        пройдены, одна пропущена. Несмотря на успешные тесты, выпуск забло­ки­ро­ван,
-        <code>quality_guardrail_pass=no</code>. Пла­ни­руе­мый <code>release_id</code> не входит в
-        показатели про­дук­тив­ных раз­вер­ты­ва­ний. Указанная сумма отражает только записанные
-        расходы по задаче. Пример вымыш­лен­ный и не описывает фак­ти­чес­кую работу команды.
-      </p>
-      <p>
-        Для учета исполь­зуйте <a href="../templates/pilot.csv">журнал задач (CSV)</a>. Строка с
-        типом <code>SYNTHETIC_DEMO</code> приведена только для демонс­тра­ции формата.
-      </p>
-      <h3 id="короткий-словарь-csv">Короткий словарь CSV</h3>
       <ul>
-        <li>
-          <code>date</code>, <code>period</code>, <code>team_group</code>, <code>system_id</code>,
-          <code>process_version</code> задают дату задачи, период сводки, группу команды, ИС и
-          при­ме­няв­шийся порядок работы.
+        <li id="стоимость-без-двойного-учета">
+          <a href="measurement.html#стоимость-без-двойного-учета">Стоимость без двойного учета</a>
         </li>
-        <li>
-          <code>task_id</code>, <code>task_class</code>, <code>complexity</code> описывают единицу
-          учета. <code>platform_version</code> и <code>configuration_version</code> фиксируют
-          окружение.
-        </li>
-        <li>
-          <code>ai_tool</code>, <code>ai_tool_version</code>, <code>model_id</code>,
-          <code>ai_used</code>, <code>ai_request_count</code>,
-          <code>ai_request_minutes</code> фиксируют фак­ти­чес­кое применение ИИ. Часы проверки и
-          переделки ответа лежат в <code>ai_review_rework_hours</code>.
-        </li>
-        <li>
-          <code>task_to_ready_hours</code> и <code>ready_to_release_hours</code> измеряют
-          кален­дар­ное время на уровне задачи. Остальные поля с <code>_hours</code> измеряют
-          человеко-часы. <code>ai_request_minutes</code> измеряются минутами. Поля с
-          <code>_rub</code> измеряются рублями.
-        </li>
-        <li>
-          <code>release_id</code>, <code>release_status</code>, <code>deployed_at</code>,
-          <code>release_failed_immediate</code>, <code>release_rework_unplanned</code>,
-          <code>recovery_minutes</code> относятся к про­дук­тив­ному раз­вер­ты­ва­нию.
-          Агре­ги­руйте их один раз на пару <code>system_id</code> и <code>release_id</code>. Статус
-          <code>deployed</code> означает, что про­дук­тив­ная выкладка состоялась, даже если ее
-          потом откатили. <code>blocked</code> означает, что про­дук­тив­ного раз­вер­ты­ва­ния не
-          было.
-        </li>
-        <li>
-          <code>required_checks_*</code> и <code>tests_*</code> содержат число запла­ни­ро­ван­ных,
-          пройденных, про­ва­лен­ных и про­пу­щен­ных проверок. <code>task_has_defect_14d</code> и
-          <code>defect_observation_matured</code> отс­ле­жи­вают дефект задачи после выпуска.
-        </li>
-        <li>
-          <code>quality_guardrail_pass</code> равно <code>yes</code> только если выпуск разрешен по
-          всем обя­за­тель­ным условиям. <code>notes</code> хранит короткую оговорку о данных.
+        <li id="пример-чтения"><a href="measurement.html#пример-чтения">Пример чтения</a></li>
+        <li id="короткий-словарь-csv">
+          <a href="measurement.html#короткий-словарь-csv">Короткий словарь CSV</a>
         </li>
       </ul>
-
-      <nav class="course-footer" aria-label="Навигация по главе">
-        <a rel="prev" href="measurement-02.html"
-          ><span>Назад · Как измерить результат, часть 2</span> Единица учета и формулы</a
-        ><a href="../index.html#library" data-next-step
-          ><span>Далее · весь курс</span> Оглавление →</a
-        >
-      </nav>
-      <footer class="page-facts">
-        <span>Ссылки проверены 22.12.2026</span>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.ru"
-          >Лицензия CC BY 4.0</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/courses/ai-sdlc/docs/metrics/metrics.md"
-          >Исходник</a
-        >
-        <a
-          href="https://github.com/apolenkov/onec-ai-guide-site/issues/new?title=docs/measurement-03.html"
-          >Сообщить об ошибке</a
-        >
-      </footer>
     </main>
-    <script src="../code-scroll.js" defer></script>
-    <script src="../chapter-return.js" defer></script>
+    <script src="../moved-page.js" defer></script>
   </body>
 </html>

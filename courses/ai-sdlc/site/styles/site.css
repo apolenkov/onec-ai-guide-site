@@ -178,7 +178,7 @@
     display: block;
     color: var(--course-muted);
     content: attr(data-label);
-    font-size: var(--course-text-caption);
+    font-size: var(--course-text-small);
     font-weight: var(--course-weight-regular);
   }
 }

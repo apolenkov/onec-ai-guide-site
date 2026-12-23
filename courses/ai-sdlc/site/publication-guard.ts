@@ -9,6 +9,7 @@ import { REPOSITORY_URL, SITE_URL, toPosix } from "../../../scripts/lib/site.ts"
 import {
   chapters,
   copiedFiles,
+  formerParts,
   keptFiles,
   keptFolders,
   landingPages,
@@ -26,9 +27,8 @@ const listed = new Set([
   ...keptFiles,
   ...templatePages.map(({ output }) => output),
   ...copiedFiles.map(([, output]) => output),
+  ...formerParts.map(({ output }) => output),
 ]);
-// A long chapter continues in name-02.html, name-03.html and so on.
-const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
 const BINARY = new Set([".png", ".woff2"]);
 const LINKED = new Set([".html", ".md", ".css"]);
 const CSS_LINK = /(?:url\(\s*|@import\s+(?!url\())["']?([^"')\s;]+)/gu;
@@ -48,7 +48,7 @@ const FORBIDDEN: readonly (readonly [string, RegExp])[] = [
     "a path of a local machine",
     /(?<![\p{L}\p{N}._-])\/(?:Users|home|Volumes|private\/var)\/[\p{L}\p{N}._-]+|[a-z]:\\Users\\|file:\/\/\/|~\/(?:work|\.local\/state)\//iu,
   ],
-  // Page parts are numbered with two digits (decision-02.html), internal decisions with three.
+  // Former page parts are numbered with two digits (decision-02.html), internal decisions with three.
   ["an internal number", /(?<![\p{L}\p{N}_/-])(?:(?:task|draft|doc)-\d+|decision-\d{3,})/iu],
   ["a source that stays in the repository", new RegExp(privateNames.join("|"), "iu")],
 ];
@@ -64,7 +64,7 @@ export function forbiddenIn(file: string, text: string): string[] {
 function isPublished(file: string): boolean {
   return (
     listed.has(file) ||
-    chapterOutputs.has(file.replace(PART_SUFFIX, "")) ||
+    chapterOutputs.has(file) ||
     keptFolders.some((folder) => `${file}/`.startsWith(folder))
   );
 }

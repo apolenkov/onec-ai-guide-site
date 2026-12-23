@@ -42,7 +42,7 @@ test("no page shows the raw brackets of a check list", async () => {
 });
 
 test("the stage map and the ADP chapter show four check items each", async () => {
-  const adp = (await built).filter(({ output }) => output.startsWith("docs/astra-platform"));
+  const adp = (await built).filter(({ output }) => output === "docs/astra-platform.html");
   const pages = [await pageHtml("templates/stage-map.html"), adp.map(({ html }) => html).join("")];
   for (const html of pages) assert.equal(html.match(/<li class="check-item">/gu)?.length, 4);
 });
@@ -63,7 +63,7 @@ test("the note about 12 tasks gives both numbers, says which is an estimate and 
 });
 
 test("variant A sends fragments of BSL only with a separate permission", async () => {
-  const pages = (await built).filter(({ output }) => output.startsWith("docs/decision"));
+  const pages = (await built).filter(({ output }) => output === "docs/decision.html");
   const blocks = pages
     .flatMap(({ html }) => html.match(/<(tr|p|li)\b[\s\S]*?<\/\1>/gu) ?? [])
     .map(textOf)
@@ -81,11 +81,11 @@ test("the row about 1C:Naparnik in EDT has no remark about a server", async () =
 });
 
 test("the link about starting the records opens the numbered steps", async () => {
-  const link = linksOf(await pageHtml("docs/measurement-02.html")).find(
+  const link = linksOf(await pageHtml("docs/measurement.html")).find(
     ({ label }) => label === "Как начать вести учет",
   );
-  const [output = "", id = ""] = (link?.href ?? "").split("#");
-  const html = await pageHtml(`docs/${output}`);
+  const id = (link?.href ?? "").replace(/^#/u, "");
+  const html = await pageHtml("docs/measurement.html");
   const start = html.indexOf(`id="${decodeURIComponent(id)}"`);
   assert.ok(id && start >= 0, `no section: ${link?.href ?? "no link"}`);
   assert.match(html.slice(start), /^[^>]*>[^<]*<\/h3>\s*<ol>/u);
@@ -95,7 +95,7 @@ test("the comparison rule links its standard and the returns have a definition",
   const labels = linksOf(await pageHtml("docs/measurement.html"));
   const rule = labels.find(({ label }) => label.includes("стандарте разработки 1С и ИИ"));
   assert.match(rule?.href ?? "", /\/transition\/07-transition\.md#/u);
-  const row = /<td>Возвраты<\/td>[\s\S]*?<\/tr>/u.exec(await pageHtml("docs/measurement-02.html"));
+  const row = /<td>Возвраты<\/td>[\s\S]*?<\/tr>/u.exec(await pageHtml("docs/measurement.html"));
   assert.match(textOf(row?.[0] ?? ""), /возвратом из ревью или с приемки.*из истории статусов/u);
 });
 
@@ -116,12 +116,12 @@ test("five places say the same about EDT for the API", async () => {
 
 test("a link named like a chapter opens that chapter", async () => {
   const outputs = new Map(chapters.map(([, output, title]) => [title, output]));
-  const firstPage = (output: string, href: string) =>
-    new URL(href, `file:///${output}`).pathname.slice(1).replace(/-\d{2}\.html$/u, ".html");
+  const opened = (output: string, href: string) =>
+    new URL(href, `file:///${output}`).pathname.slice(1);
   const wrong = (await built).flatMap(({ output, html }) =>
     linksOf(html)
       .filter(({ label }) => outputs.has(label))
-      .filter(({ href, label }) => firstPage(output, href) !== outputs.get(label))
+      .filter(({ href, label }) => opened(output, href) !== outputs.get(label))
       .map(({ href, label }) => `${output}: «${label}» opens ${href}`),
   );
   assert.deepEqual(wrong, []);

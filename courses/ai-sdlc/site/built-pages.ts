@@ -61,8 +61,3 @@ export function targetOf(output: string, href: string): { output: string; id: st
 export function idsOf(html: string): string[] {
   return [...html.matchAll(/\sid="([^"]+)"/gu)].map(([, id = ""]) => id);
 }
-
-/** The address of the first page of a chapter: docs/pilot-02.html is a part of docs/pilot.html. */
-export function chapterPage(output: string): string {
-  return output.replace(/-\d{2}\.html$/u, ".html");
-}

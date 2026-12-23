@@ -166,12 +166,12 @@ The last line of every page SHALL have the date when all links of the site were 
 
 ### Requirement: Chapters split under the file size limit keep their publication
 
-A chapter whose source approaches the 20 000-byte repository limit SHALL continue in a separate source file cut at a level-2 heading, without changes to its text. The first file SHALL link to every level-2 section of the continuation, and the continuation SHALL link back. The site build SHALL join the files into one chapter, so the published pages, their addresses and section anchors do not depend on the split.
+A chapter whose source approaches the 20 000-byte repository limit SHALL continue in a separate source file cut at a level-2 heading, without changes to its text. The first file SHALL link to every level-2 section of the continuation, and the continuation SHALL link back. The site build SHALL join the files into one chapter and publish it as one page, so the published page, its address and section anchors do not depend on the split.
 
 #### Scenario: A reader follows a saved link
 
 - **WHEN** a reader opens a saved address such as `docs/operating-model-02.html#публичные-кейсы-и-стандарты-как-читать-цифры`
-- **THEN** the page shows that section with the navigation to the chapter's other pages and its topic.
+- **THEN** the page of the chapter opens at that section.
 
 #### Scenario: An editor reads the sources
 
