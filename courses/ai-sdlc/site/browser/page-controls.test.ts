@@ -113,6 +113,8 @@ interface Visit {
   search?: string;
   hash?: string;
   stored?: string;
+  /** The reader came here by an arrow of the switch. */
+  byArrows?: boolean;
   /** The store is closed, as in a private window. */
   closed?: boolean;
 }
@@ -126,9 +128,9 @@ interface Link {
 const pressed = (link: Link | null): object => ({ closest: () => link });
 
 /** Runs the script on the switch of one page of the installation. */
-function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
+function visit({ own, search = "", hash = "", stored, byArrows = false, closed = false }: Visit) {
   const kept = new Map(stored === undefined ? [] : [["os", stored]]);
-  const visitKept = new Map<string, string>();
+  const visitKept = new Map<string, string>(byArrows ? [["os-arrows", "on"]] : []);
   const storeOf = (values: Map<string, string>) => ({
     getItem: (key: string): string | null => {
       if (closed) throw new Error("closed");
@@ -139,11 +141,14 @@ function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
       values.set(key, value);
     },
   });
+  let last = "";
   const links = SYSTEMS.map((os) => ({
     getAttribute: () => os,
     href: `https://example.org/${os}`,
     hasAttribute: () => os === own,
-    focus: mock.fn(),
+    focus: mock.fn(() => {
+      last = os;
+    }),
     click: mock.fn(),
   }));
   const listeners = new Map<string, Handler>();
@@ -151,7 +156,11 @@ function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
     querySelectorAll: () => links,
     addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
   };
-  const summary = { focus: mock.fn() };
+  const summary = {
+    focus: mock.fn(() => {
+      last = "step";
+    }),
+  };
   const block = { open: false, querySelector: () => summary };
   const place = { closest: () => block, scrollIntoView: mock.fn() };
   const replace = mock.fn<(address: string) => void>();
@@ -169,7 +178,7 @@ function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
     addEventListener: () => undefined,
   });
   const gone = replace.mock.calls.map((call) => call.arguments[0]);
-  return { gone, kept, visitKept, links, listeners, block, summary };
+  return { focused: () => last, gone, kept, visitKept, links, listeners, block, place, summary };
 }
 
 test("the address or the remembered choice leads to the page of the system", () => {
@@ -218,6 +227,22 @@ test("the step of the address opens and takes the focus, also when the store is 
   assert.equal(block.open, true);
   assert.equal(summary.focus.mock.callCount(), 1);
   assert.deepEqual(gone, []);
+});
+
+test("after an arrow the switch takes the focus last, not the step of the address", () => {
+  const { focused, summary, visitKept } = visit({ own: "mac", hash: "#step-3", byArrows: true });
+  assert.equal(summary.focus.mock.callCount(), 1);
+  assert.equal(focused(), "mac");
+  assert.equal(visitKept.get("os-arrows"), "");
+});
+
+test("a step that is open already takes the focus without a jump of the page", () => {
+  const { block, listeners, place, summary } = visit({ own: "mac", hash: "#step-3" });
+  assert.equal(place.scrollIntoView.mock.callCount(), 1);
+  listeners.get("click")?.({ target: pressed({ hash: "#step-3", pathname: "/start.html" }) });
+  assert.equal(block.open, true);
+  assert.equal(summary.focus.mock.callCount(), 2);
+  assert.equal(place.scrollIntoView.mock.callCount(), 1);
 });
 
 test("the map marks the open step and nothing while every step is closed", () => {

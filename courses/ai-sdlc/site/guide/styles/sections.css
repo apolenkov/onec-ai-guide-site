@@ -2,7 +2,7 @@
    the company, places for a workplace, what to buy, a day of a developer, the checks of a pilot). */
 .ways {
   display: grid;
-  gap: var(--space-26);
+  gap: var(--space-24);
 }
 .ways-head,
 .net-outside {
@@ -105,7 +105,7 @@
 }
 .days {
   display: grid;
-  gap: var(--space-22);
+  gap: var(--space-24);
   margin-top: var(--space-16);
 }
 .days > li {
@@ -231,7 +231,7 @@
   gap: var(--space-4);
   align-content: start;
   min-height: 116px;
-  padding: var(--space-7) var(--space-5);
+  padding: var(--space-8) var(--space-6);
   border: 2px dashed var(--line);
   border-radius: 9px;
   text-align: center;
@@ -245,7 +245,7 @@
   font-weight: 700;
 }
 .mini b {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-4);
   border-radius: 6px;
   background: var(--onec);
   color: var(--onec-ink);
@@ -306,7 +306,7 @@
   .net > .a-ask {
     grid-row: 11;
     gap: var(--space-6);
-    margin-top: var(--space-34);
+    margin-top: var(--space-32);
   }
   .net-from {
     display: flex;
@@ -351,7 +351,7 @@
     grid-row: 17;
   }
   .net > :is(.a-own, .n-own, .net-or, .a-cloud, .n-cloud) {
-    margin-left: var(--space-34);
+    margin-left: var(--space-32);
   }
   .net > :is(.a-own, .a-cloud) {
     place-items: center start;
@@ -372,7 +372,7 @@
     grid-column: 1 / -1;
     width: 3px;
     height: calc(100% + 39px);
-    margin: calc(-1 * var(--space-6)) 0 0 var(--space-13);
+    margin: calc(-1 * var(--space-6)) 0 0 var(--space-14);
     background: var(--ink);
   }
   .net > .n-own::before,
@@ -422,13 +422,14 @@
   margin-top: var(--space-14);
 }
 .hours > .node {
-  grid-template-columns: min(4.2rem, 18.7vw) minmax(0, 1fr);
+  grid-template-columns: min(4.2rem, max(3.6rem, 18.7vw)) minmax(0, 1fr);
   align-content: start;
 }
 .hours :is(time, span) {
   grid-row: span 2;
   align-self: start;
   font-weight: 800;
+  white-space: nowrap;
 }
 .hours > .node p {
   grid-column: 2;
@@ -475,7 +476,7 @@
 .answer {
   grid-column: 1 / -1;
   justify-self: start;
-  padding: var(--space-3) var(--space-8);
+  padding: var(--space-4) var(--space-8);
   border: 2px dashed var(--muted);
   border-radius: 8px;
 }
@@ -547,7 +548,7 @@
   .options > li:has(.mini) {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr);
-    gap: 0 var(--space-18);
+    gap: 0 var(--space-16);
     align-items: center;
   }
   .options > li:has(.mini) :is(h2, h3, .mini) {
@@ -618,7 +619,7 @@
   .net > .net-outside {
     display: block;
     grid-area: 1 / 1;
-    padding-top: var(--space-15);
+    padding-top: var(--space-16);
   }
   .net > .zone {
     grid-area: 1 / 2 / -1 / -1;

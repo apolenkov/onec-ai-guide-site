@@ -99,7 +99,7 @@ h1 {
 .top {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4) var(--space-30);
+  gap: var(--space-4) var(--space-32);
   align-items: center;
   padding: var(--space-10) var(--space-16) 0;
   border-bottom: 1px solid var(--line);
@@ -178,7 +178,7 @@ main {
   gap: var(--space-10);
   align-items: center;
   justify-content: center;
-  padding: var(--space-13) var(--space-20);
+  padding: var(--space-14) var(--space-20);
   border-radius: 10px;
   background: var(--action);
   color: var(--action-ink);
@@ -206,11 +206,11 @@ main {
 .hero {
   display: grid;
   gap: var(--space-14);
-  margin-bottom: var(--space-22);
+  margin-bottom: var(--space-24);
 }
 
 .footnote {
-  margin-top: var(--space-18);
+  margin-top: var(--space-16);
   color: var(--muted);
   font-size: var(--size-15);
 }
@@ -236,7 +236,7 @@ main {
 .stages > li,
 .steps > li {
   position: relative;
-  padding: 0 0 var(--space-28) var(--space-56);
+  padding: 0 0 var(--space-24) var(--space-56);
 }
 
 /* The last step of a scene has nothing under it to keep away from */
@@ -297,7 +297,7 @@ main {
 .stages dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .stages dl > div {
@@ -334,7 +334,7 @@ main {
 
 .cell-checked dd {
   display: flex;
-  gap: var(--space-5);
+  gap: var(--space-6);
   align-items: center;
 }
 
@@ -357,7 +357,7 @@ main {
 }
 
 .rail {
-  margin-bottom: var(--space-18);
+  margin-bottom: var(--space-16);
 }
 
 .rail ol {
@@ -396,7 +396,7 @@ main {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: var(--space-7);
+  gap: var(--space-8);
   justify-items: center;
   color: var(--muted);
   font-weight: 600;
@@ -436,7 +436,7 @@ main {
 }
 
 main > .onec-warning {
-  margin-top: var(--space-18);
+  margin-top: var(--space-16);
   border: 1px solid var(--window-line);
   border-radius: 10px;
 }
@@ -453,6 +453,12 @@ main > .onec-warning {
   color: var(--muted);
   font-size: var(--size-16);
   font-weight: 600;
+}
+
+/* A line holds at most 80 letters; the box keeps its width for the grid of the title */
+.lead,
+.verdict {
+  padding-right: max(0px, 100% - 62ch);
 }
 
 /* A part of a page: its icon, name and idea, then the steps */
@@ -500,7 +506,7 @@ main > .onec-warning {
 
 .who {
   display: flex;
-  gap: var(--space-7);
+  gap: var(--space-8);
   align-items: flex-start;
   font-weight: 700;
 }
@@ -544,7 +550,7 @@ main > .onec-warning {
 }
 
 .result {
-  margin-top: var(--space-22);
+  margin-top: var(--space-24);
 }
 
 .return {
@@ -602,7 +608,7 @@ main > .onec-warning {
 
 @media (width >= 48rem) {
   .bubble {
-    padding: var(--space-16) var(--space-18);
+    padding: var(--space-16) var(--space-16);
   }
 
   .top {
@@ -619,7 +625,7 @@ main > .onec-warning {
   }
 
   main {
-    padding: var(--space-28) var(--space-40) var(--space-48);
+    padding: var(--space-24) var(--space-40) var(--space-48);
   }
 
   h1 {
@@ -751,7 +757,7 @@ main > .onec-warning {
 
   .stages h2 a {
     flex-direction: column;
-    gap: var(--space-9);
+    gap: var(--space-8);
     margin: 0;
   }
 
@@ -913,7 +919,11 @@ main > .onec-warning {
   }
 
   main pre,
-  main .code .bsl {
+  main .commands pre,
+  main .code .bsl,
+  main .code-whole .bsl .ln,
+  main .code-whole .bsl .c {
+    background: var(--surface);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
