@@ -83,7 +83,7 @@ test("every cell of the table has the kind of its source", () => {
   for (const cell of cells)
     assert.match(
       cell,
-      /<small class="from">(?:оценка(?: по ценам магазинов)?|документация|цены [^<]+)<\/small>/u,
+      /<small class="from">(?:оценка(?: по ценам магазинов, 24\.12\.2026)?|документация|цены [^<]+)<\/small>/u,
     );
 });
 

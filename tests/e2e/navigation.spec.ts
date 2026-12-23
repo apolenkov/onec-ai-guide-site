@@ -153,6 +153,8 @@ test("a reader puts in their team and the hours that return the price follow", a
     await expect(answers.first(), wrong).toBeHidden();
   }
   await page.getByLabel("Человек").fill("20");
+  await page.getByLabel("Час работы").fill("500");
+  await expect(ask).toBeVisible();
   await page.getByLabel("Час работы").fill("2000");
   await expect(ask).toBeHidden();
   await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
