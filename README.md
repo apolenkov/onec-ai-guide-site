@@ -2,7 +2,7 @@
 
 _A public guide in Russian on AI in 1C:Enterprise development. Its links and examples are checked before every merge, and its business rule is written and tested in the 1C language. [English summary](#in-english)._
 
-Как делают доработку 1С и что на каждом этапе берет на себя ИИ: в картинках, на одном заказе покупателя. Инструменты: 1С:Напарник и GigaChat, для установки на Mac Claude Code.
+Как делают доработку 1С и что на каждом этапе берет на себя ИИ: в картинках, на одном заказе покупателя. Инструменты: 1С:Напарник и GigaChat, для установки с нуля на Mac, Windows и Debian еще Claude Code.
 
 **Сайт:** [https://apolenkov.github.io/onec-ai-guide-site/](https://apolenkov.github.io/onec-ai-guide-site/)
 
@@ -35,11 +35,13 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its links and exa
 - [Процесс с ИИ](https://apolenkov.github.io/onec-ai-guide-site/ai.html): та же схема. Что делает ИИ, что решает человек и сколько времени это экономит.
 - Семь этапов, от [требований](https://apolenkov.github.io/onec-ai-guide-site/process/requirements.html) до [поддержки](https://apolenkov.github.io/onec-ai-guide-site/process/support.html): что было, что ответил ИИ, что решил человек.
 - С нуля на [Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows и Debian не запускали.
+- [Команде](https://apolenkov.github.io/onec-ai-guide-site/team.html): что подключить к хранилищу, Конфигуратору с Git или EDT с Git и с чего начать.
+- [Инфраструктура](https://apolenkov.github.io/onec-ai-guide-site/infra.html): где работает разработчик 1С и что проверить пилотом.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. Two pictures show the seven stages of a change (requirements, design, code, review, tests, delivery, support): the team standard without AI, and the same stages with what AI does and what a person decides. Each stage has a page with one worked scene, and one page leads through the installation on a Mac. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
+A public guide, in Russian, for teams that build on 1C:Enterprise. Two pictures show the seven stages of a change (requirements, design, code, review, tests, delivery, support): the team standard without AI, and the same stages with what AI does and what a person decides. Each stage has a page with one worked scene. One page is for a team that adds AI to its way of work, one for its infrastructure, and the installation from nothing has a page for each of Mac, Windows and Debian; the commands of Windows and Debian have not been run. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
 
 Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. The maintainer runs the full set of checks on the last commit before a merge and starts CI by hand when it is needed, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
 

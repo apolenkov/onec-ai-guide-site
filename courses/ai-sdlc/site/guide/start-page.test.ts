@@ -21,7 +21,7 @@ import {
   GIGACHAT_PROMPT,
   NOT_IN_1C,
   PICKUP_CASE,
-  PROMPT,
+  promptOf,
   RULE_CHANGE,
   RUN_FILES,
   runs,
@@ -47,6 +47,7 @@ const mainOf = (output: string): string => {
 };
 
 const WINDOWS = "start-windows.html";
+const WINDOWS_TEST = String.raw`..\onescript\bin\oscript.exe test.os`;
 const MAC = "start.html";
 const DEBIAN = "start-debian.html";
 const PAGES = [WINDOWS, MAC, DEBIAN] as const;
@@ -295,9 +296,35 @@ test("a step before the last leads on to the next one", () => {
 });
 
 test("each page gives the file, the case and the prompts in full", () => {
-  for (const output of PAGES)
-    for (const text of [DEMO, PICKUP_CASE, PROMPT, GIGACHAT_PROMPT, EDT_PROMPT])
+  for (const output of PAGES) {
+    const test = output === WINDOWS ? WINDOWS_TEST : "../onescript/bin/oscript test.os";
+    for (const text of [DEMO, PICKUP_CASE, promptOf(test), GIGACHAT_PROMPT, EDT_PROMPT])
       assert.ok(blocksOf(output).includes(text), `${output}: ${text}`);
+  }
+});
+
+/** The texts a reader pastes somewhere: a case, a prompt. */
+const pastedOf = (output: string): string[] =>
+  [
+    ...mainOf(output).matchAll(
+      /<div data-copy><div class="code code-(?:ai|plain)"><p>[^<]*<\/p><pre><code>([\s\S]*?)<\/code>/gu,
+    ),
+  ].map(([, html = ""]) => codeText(html));
+
+test("a text to paste writes paths as its system does", () => {
+  for (const [output, foreign] of [
+    [WINDOWS, ["../", "~/"]],
+    [MAC, ["\\", ".exe"]],
+    [DEBIAN, ["\\", ".exe"]],
+  ] as const) {
+    const texts = pastedOf(output);
+    assert.ok(texts.length > 1, output);
+    assert.deepEqual(
+      texts.filter((text) => foreign.some((part) => text.includes(part))),
+      [],
+      output,
+    );
+  }
 });
 
 test("the example is the one the blocks were run with", async () => {

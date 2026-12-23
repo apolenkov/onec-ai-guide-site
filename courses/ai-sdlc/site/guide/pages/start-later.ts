@@ -31,7 +31,9 @@ const CATALOG = "https://online.1c.ru/catalog/free/";
 interface Platform {
   catalog: string;
   unpack: (system: System) => string;
-  lost: string;
+  /** When the letter or its link fails, and when the installation does. */
+  lost?: string;
+  broken?: string;
 }
 
 const platforms: Record<Os, Platform> = {
@@ -56,7 +58,8 @@ const platforms: Record<Os, Platform> = {
         "chmod +x setup-training-8.5.4.2072-x86_64.run",
         "sudo ./setup-training-8.5.4.2072-x86_64.run",
       ]),
-    lost: "Нет <code>libwebkit2gtk</code>: <code>sudo apt install libwebkit2gtk-4.0-37</code> (сторонний совет).",
+    broken:
+      "Нет <code>libwebkit2gtk</code>: <code>sudo apt install libwebkit2gtk-4.0-37</code> (сторонний совет).",
   },
 };
 
@@ -75,7 +78,7 @@ const DATABASE = [
 ];
 
 export function platformStep(system: System): string {
-  const { catalog, unpack, lost } = platforms[system.os];
+  const { catalog, unpack, lost, broken } = platforms[system.os];
   const database =
     chain(DATABASE) +
     chain(["Конфигуратор", "Конфигурация", "Открыть конфигурацию"]) +
@@ -84,9 +87,13 @@ export function platformStep(system: System): string {
     {
       icon: "mail",
       title: "Анкета, архив из письма за сутки",
-      content: text(link(catalog, "Учебная 1С")) + help(lost),
+      content: text(link(catalog, "Учебная 1С")) + (lost === undefined ? "" : help(lost)),
     },
-    { icon: "box", title: "Поставьте", content: unpack(system) },
+    {
+      icon: "box",
+      title: "Поставьте",
+      content: unpack(system) + (broken === undefined ? "" : help(broken)),
+    },
     { icon: "tree", title: "Создайте базу Учеба", content: database },
   ]);
 }
@@ -213,6 +220,13 @@ const KEPT: Record<Os, string> = {
   debian: "Деинсталлятор учебной 1С не нашли.",
 };
 
+/** Where Claude Code keeps its settings. */
+const SETTINGS: Record<Os, string> = {
+  windows: String.raw`$env:USERPROFILE<wbr>\.claude`,
+  mac: "~/.claude",
+  debian: "~/.claude",
+};
+
 const GONE = "этой программы уже нет, пропустите строку.";
 
 const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
@@ -230,7 +244,9 @@ export function removal(system: System): string {
     typed(system, system.typed.removePrograms) +
     byHand +
     text(KEPT[system.os]) +
-    note("Настройки <code>~/.claude</code> остаются. EDT удалите через его «Установщик».") +
+    note(
+      `Настройки <code>${SETTINGS[system.os]}</code> остаются. EDT удалите через его «Установщик».`,
+    ) +
     help(...REMOVAL_ERRORS[system.os])
   );
 }

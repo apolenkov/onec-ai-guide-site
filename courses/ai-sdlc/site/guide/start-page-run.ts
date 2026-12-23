@@ -162,8 +162,8 @@ export const PICKUP_CASE = `{
   "warns": false
 }`;
 
-/** The prompt of step 3. */
-export const PROMPT =
+/** The prompt of step 3; `test` is the command of the test as the system of the reader types it. */
+export const promptOf = (test: string): string =>
   "Ты в папке с учебным примером на языке 1С. Сейчас при проведении заказа без адреса форма " +
   "предупреждает менеджера. Новое правило: при самовывозе адрес не нужен, предупреждения нет. " +
   "Я уже добавил в cases.json случай с полем delivery, этот файл не меняй. " +
@@ -171,7 +171,7 @@ export const PROMPT =
   "Самовывоз (Булево) и опиши его в комментарии. " +
   "В test.os передавай его из случая: Истина, если delivery равно «Самовывоз», и Ложь, если поля " +
   "delivery нет. В form-module.bsl передавай Объект.Самовывоз. Больше ничего не меняй. " +
-  "Потом выполни ../onescript/bin/oscript test.os и покажи вывод. " +
+  `Потом выполни ${test} и покажи вывод. ` +
   "Если что-то неясно, сначала спроси.";
 
 /** The task for GigaChat in the chat of a browser: it gets the module and gives it back. GigaChat was not asked. */

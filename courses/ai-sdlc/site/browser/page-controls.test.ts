@@ -122,11 +122,6 @@ interface Link {
   pathname: string;
 }
 
-interface Link {
-  hash: string;
-  pathname: string;
-}
-
 /** A pressed place of the page, with the link around it if there is one. Every object stands for an element here. */
 const pressed = (link: Link | null): object => ({ closest: () => link });
 

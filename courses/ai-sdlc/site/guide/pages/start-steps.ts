@@ -21,7 +21,7 @@ import {
   GIGACHAT_PROMPT,
   NOT_IN_1C,
   PICKUP_CASE,
-  PROMPT,
+  promptOf,
   RULE_CHANGE,
   TEST_CHANGE,
 } from "../start-page-run.ts";
@@ -240,7 +240,10 @@ function callsStep(system: System): Step {
 }
 
 function checkStep(system: System): Step {
-  const answer = shown(system, "pickupDone").filter(([kind]) => kind !== "command");
+  // The mark at the end stands for the diff, which this block does not run.
+  const answer = shown(system, "pickupDone")
+    .filter(([kind]) => kind !== "command")
+    .slice(0, -1);
   const checked = system.ran
     ? note("Замены строк прогнали на Mac 23.12, модуль поправили руками: GigaChat не спрашивали.")
     : "";
@@ -324,7 +327,7 @@ function claudePath(system: System): string {
     icon: "talk",
     title: "Отдайте задание, разрешите правки",
     content: pair(
-      pasted("Claude Code", PROMPT, { ai: true }),
+      pasted("Claude Code", promptOf(system.test), { ai: true }),
       bslCode({ title: "common-module.bsl", ...RULE_CHANGE }),
     ),
   };
