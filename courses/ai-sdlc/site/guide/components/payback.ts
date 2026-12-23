@@ -30,7 +30,11 @@ function rowHtml({ name, hours, kind }: PaybackRow, mark: number): string {
     return index < (most ?? 0) ? "maybe" : "";
   };
   const cells = Array.from({ length: CELLS }, (_value, index) => {
-    const classes = [fill(index), index === mark * PER_HOUR - 1 ? "mark" : ""].filter(Boolean);
+    const classes = [
+      fill(index),
+      index === mark * PER_HOUR - 1 ? "mark" : "",
+      index === CELLS - 1 && (most ?? 0) > CELLS ? "more" : "",
+    ].filter(Boolean);
     return classes.length === 0 ? "<i></i>" : `<i class="${classes.join(" ")}"></i>`;
   });
   return `<li class="scale-${kind}"><h3>${escapeHtml(name)}</h3><b>${span(hours)}&nbsp;ч</b><div class="scale" aria-hidden="true">${cells.join("")}</div></li>`;
@@ -59,7 +63,7 @@ export function counter(
       `<span>${escapeHtml(name)}: <b>${answerHtml(low)}-${answerHtml(high)}&nbsp;ч</b></span>`,
   );
   return `<section class="part counter" data-weeks="${String(WEEKS)}" hidden><h2>${escapeHtml(heading)}</h2>
-<div class="fields"><label>Человек<input id="people" type="number" inputmode="numeric" min="1" max="50" value="${String(TEAM)}"></label>
-<label>Час работы, ₽<input id="hour" type="number" inputmode="numeric" min="100" max="20000" value="${String(HOUR)}"></label></div>
-<output for="people hour">${answers.join("")}</output></section>`;
+<div class="fields"><label>Человек, от 5 до 50<input id="people" type="number" inputmode="numeric" min="5" max="50" required value="${String(TEAM)}"></label>
+<label>Час работы, от 1&nbsp;000&nbsp;₽<input id="hour" type="number" inputmode="numeric" min="1000" max="20000" required value="${String(HOUR)}"></label></div>
+<output for="people hour"><span class="ask" hidden>Введите целые числа: от 5 до 50 человек и от 1&nbsp;000 до 20&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже</span>${answers.join("")}</output></section>`;
 }

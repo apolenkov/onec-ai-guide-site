@@ -81,7 +81,10 @@ test("every cell of the table has the kind of its source", () => {
   const cells = [...html.matchAll(/<td[^>]*>[\s\S]*?<\/td>/gu)].map(([cell]) => cell);
   assert.equal(cells.length, 16);
   for (const cell of cells)
-    assert.match(cell, /<small class="from">(?:оценка|документация|цены [^<]+)<\/small>/u);
+    assert.match(
+      cell,
+      /<small class="from">(?:оценка(?: по ценам магазинов)?|документация|цены [^<]+)<\/small>/u,
+    );
 });
 
 test("the page shows the day, the parts of ADP, three ways in and five steps of a pilot", () => {

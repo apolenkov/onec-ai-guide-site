@@ -29,15 +29,15 @@ const round = (value: number): number => Math.round(value * 100) / 100;
 test("the assistant costs only the hours of learning or the API and a new contract too", () => {
   assert.deepEqual(
     each(naparnik, (cost) => yearCost(cost, TRIAL)),
-    [40_000, 223_924],
+    [40_000, 355_924],
   );
   assert.deepEqual(
     each(naparnik, (cost) => yearCost(cost, TEAM)),
-    [400_000, 1_555_924],
+    [400_000, 2_875_924],
   );
   assert.deepEqual(
     each(naparnik, (cost) => round(hoursToReturn(yearCost(cost, TEAM), TEAM))),
-    [0.22, 0.85],
+    [0.22, 1.56],
   );
 });
 

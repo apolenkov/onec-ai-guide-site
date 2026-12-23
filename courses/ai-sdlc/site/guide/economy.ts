@@ -23,7 +23,8 @@ export interface Cost {
 export type Range<T> = readonly [low: T, high: T];
 
 const ITS = 75_924;
-const API_PROF = 54_000;
+/** The dearest level of the API for a year. */
+const API_CORP = 120_000;
 const CARD_96 = 3_043_200;
 const CARD_48 = 1_255_200;
 /** 32 cores and 192 GB, new. */
@@ -35,7 +36,7 @@ const SERVER_3_CARDS = 9_200_000;
 const learning = 10;
 export const naparnik: Range<Cost> = [
   { money: 0, moneyEach: 0, hours: 0, hoursEach: learning },
-  { money: ITS, moneyEach: API_PROF, hours: 0, hoursEach: learning },
+  { money: ITS, moneyEach: API_CORP, hours: 0, hoursEach: learning },
 ];
 
 /** Hours of work around a model of the company: setting up once, watching over it each week, learning for each person. */

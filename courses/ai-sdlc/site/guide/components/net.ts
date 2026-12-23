@@ -62,7 +62,11 @@ export interface Resource {
 }
 
 /** What to buy and whom to call; on a phone each cell stands under the name of its column. */
-export function resources(columns: readonly string[], rows: readonly Resource[]): string {
+export function resources(
+  columns: readonly string[],
+  rows: readonly Resource[],
+  label = "Ресурсы",
+): string {
   const [, ...others] = columns;
   const head = columns.map((name) => `<th scope="col">${escapeHtml(name)}</th>`);
   const body = rows.map(({ name, cells }) => {
@@ -72,7 +76,7 @@ export function resources(columns: readonly string[], rows: readonly Resource[])
     );
     return `<tr><th scope="row">${escapeHtml(name)}</th>${shown.join("")}</tr>`;
   });
-  return `<table class="tools resources" aria-label="Ресурсы"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
+  return `<table class="tools resources" aria-label="${label}"><thead><tr>${head.join("")}</tr></thead><tbody>${body.join("")}</tbody></table>`;
 }
 
 export interface Hour {

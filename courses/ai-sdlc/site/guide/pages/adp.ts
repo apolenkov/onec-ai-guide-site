@@ -81,7 +81,7 @@ const net = [
 
 const ESTIMATE = "оценка";
 const DOCUMENTED = "документация";
-const SHOPS = "цены магазинов, 24.12.2026";
+const SHOPS = "оценка по ценам магазинов";
 
 const need = resources(
   ["Нужно", "Проба, 1-2 человека", "Команда, 20 человек"],

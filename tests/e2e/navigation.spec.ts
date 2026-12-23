@@ -140,13 +140,22 @@ test("the menu leads a team to its page, then to the infrastructure and the sour
 test("a reader puts in their team and the hours that return the price follow", async ({ page }) => {
   await page.goto("price.html");
   const answers = page.locator(".counter output b");
-  await expect(answers).toHaveText(["0,2-0,8\u00A0ч", "4,1-5,8\u00A0ч"]);
+  await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
   await page.getByLabel("Человек").fill("10");
   await page.getByLabel("Час работы").fill("4000");
-  await expect(answers).toHaveText(["0,2-0,6\u00A0ч", "4,7-6,4\u00A0ч"]);
-  // A wrong number leaves the last answer.
-  await page.getByLabel("Человек").fill("0");
-  await expect(answers).toHaveText(["0,2-0,6\u00A0ч", "4,7-6,4\u00A0ч"]);
+  await expect(answers).toHaveText(["0,2-0,9\u00A0ч", "4,7-6,4\u00A0ч"]);
+  // A wrong number shows what to put in instead of the last answer.
+  const ask = page.locator(".counter .ask");
+  await expect(ask).toBeHidden();
+  for (const wrong of ["", "2", "7.5", "60"]) {
+    await page.getByLabel("Человек").fill(wrong);
+    await expect(ask, wrong).toBeVisible();
+    await expect(answers.first(), wrong).toBeHidden();
+  }
+  await page.getByLabel("Человек").fill("20");
+  await page.getByLabel("Час работы").fill("2000");
+  await expect(ask).toBeHidden();
+  await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
 });
 
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {

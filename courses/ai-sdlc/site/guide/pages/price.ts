@@ -78,11 +78,12 @@ const year = resources(
     {
       name: "Экономия по опросу",
       cells: [
-        [worth(TRIAL), "оценка участников опроса"],
-        [worth(TEAM), "оценка участников опроса"],
+        [worth(TRIAL), "наш расчет: 2 часа из опроса"],
+        [worth(TEAM), "наш расчет: 2 часа из опроса"],
       ],
     },
   ],
+  "Расходы за первый год",
 );
 
 const prices = toolTable(
@@ -132,10 +133,10 @@ const prices = toolTable(
       name: "GigaCode",
       cells: [
         [
-          "Себе 0\u00A0₽. Компании 1\u00A0699\u00A0₽ с человека в месяц, на своих серверах 3\u00A0500\u00A0₽",
+          "Себе 0\u00A0₽. Компании 1\u00A0699\u00A0₽ в месяц, на своих серверах 3\u00A0500\u00A0₽",
           ["Тарифы", "https://gitverse.ru/features/gigacode/pricing/"],
         ],
-        ["Языка 1С в списке нет"],
+        ["Языка 1С в списке нет. Цена за всех или за каждого, уточните"],
       ],
     },
     {
@@ -162,11 +163,11 @@ const prices = toolTable(
     },
     {
       id: "price-qwen",
-      name: "Qwen4-35B",
+      name: "Qwen4-35B, сжатая FP8",
       cells: [
         [
           "0\u00A0₽, лицензия Apache 2.0",
-          ["Карточка модели", "https://huggingface.co/Qwen/Qwen4-35B-A3B"],
+          ["Карточка модели", "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8"],
         ],
         ["Весит 60\u00A0ГБ, нужна карта на 96\u00A0ГБ. На коде 1С не проверяли"],
       ],
@@ -192,11 +193,17 @@ const prices = toolTable(
       cells: [
         [
           "Новый, 192\u00A0ГБ и 32 ядра: 2\u00A0963\u00A0629\u00A0₽. С тремя картами по 96\u00A0ГБ: 9\u00A0200\u00A0000\u00A0₽",
-          ["XCOM", "https://www.xcom-shop.ru/catalog/servery_i_shd/servery/"],
-          ["С картами", "https://serverflow.ru/catalog/ai-servers/gpu-servery/"],
+          [
+            "XCOM",
+            "https://www.xcom-shop.ru/xcomplx_amd_epyc_9354soc192gb_ddr5lsi_9361cv2x480gb_ssd__4x192tb_ssd__4x10tb_hdd2x1g__2x10g_sfp2x1200w_1387271.html",
+          ],
+          [
+            "С картами",
+            "https://serverflow.ru/catalog/ai-servers/phanteks-enthoo-pro-2-rtx-pro-6000-blackwell-max-q-96gb-epyc-9354/",
+          ],
         ],
         [
-          "Подержанный, 128 ядер, 512\u00A0ГБ: 1\u00A0388\u00A0000\u00A0₽",
+          "Подержанный Supermicro AS-2023US, 128 ядер, 512\u00A0ГБ: 1\u00A0388\u00A0000\u00A0₽, под заказ",
           [
             "ServerFlow",
             "https://serverflow.ru/catalog/servery/dvukhprotsessornye-2-cpu/?PAGEN_1=5",
@@ -205,9 +212,53 @@ const prices = toolTable(
       ],
     },
     {
+      id: "price-onec",
+      name: "Платформа 1С",
+      cells: [
+        [
+          "Для пробы 53\u00A0100\u00A0₽, на 20 человек 272\u00A0900\u00A0₽, один раз",
+          ["Письмо №33865", "https://1c.ru/news/info.jsp?id=33865"],
+        ],
+        ["Набор лицензий наш", ["Что вошло", "sources.html#infra-count"]],
+      ],
+    },
+    {
+      id: "price-adp",
+      name: "ADP",
+      cells: [
+        [
+          "От 360\u00A0000\u00A0₽ в год с человека",
+          ["Migsoft", "https://migsoft.ru/astra-linux/astra-dev-platform"],
+          ["Softmagazin", "https://www.softmagazin.ru/pao-gruppa-astra/"],
+        ],
+        ["Цены продавцов, у Астры по запросу", ["Состав контура", "adp.html"]],
+      ],
+    },
+    {
+      id: "price-termidesk",
+      name: "Termidesk",
+      cells: [
+        [
+          "10\u00A0120\u00A0₽ за подключение на год",
+          ["Продавец", "https://infars.ru/software/product/termidesk/"],
+        ],
+        ["Старая редакция, новую уточните"],
+      ],
+    },
+    {
       id: "price-free",
-      name: "EDT, OneScript, BSL LS, YAxUnit, Vanessa, gitsync",
-      cells: [["0\u00A0₽"], ["Платформа 1С платная", ["Цены 1С", "sources.html#onec-needs"]]],
+      name: "OneScript, BSL LS, YAxUnit, Vanessa, gitsync",
+      cells: [
+        [
+          "0\u00A0₽, код открыт",
+          ["OneScript", "https://github.com/EvilBeaver/OneScript"],
+          ["BSL LS", "https://github.com/1c-syntax/bsl-language-server"],
+          ["YAxUnit", "https://github.com/bia-technologies/yaxunit"],
+          ["Vanessa", "https://github.com/Pr-Mex/vanessa-automation"],
+          ["gitsync", "https://github.com/oscript-library/gitsync"],
+        ],
+        ["Лицензии в самих проектах"],
+      ],
     },
   ],
   "Цены",
@@ -219,16 +270,16 @@ const part = (heading: string, html: string): string =>
 const how = `<details class="how"><summary>Как считали</summary><ul>${[
   "<b>Факт:</b> цены из таблицы ниже",
   "<b>Допущение:</b> в году 46 рабочих недель. Учеба: Напарник 10&nbsp;ч, своя модель 8&nbsp;ч на человека. Настройка своей модели 200&nbsp;ч, присмотр 8&nbsp;ч в неделю; для пробы 60 и 2&nbsp;ч",
-  "<b>Напарник:</b> меньшее число без доплаты, большее с уровнем ПРОФ по API и новым договором ИТС. Это не цена фирмы, а наш потолок на время после 01.02.2027",
-  "<b>Своя модель:</b> меньшее число с одной картой на 96&nbsp;ГБ, большее с тремя. Для пробы меньшее, если сервер уже есть. Хватит ли карт на 20 человек, не проверяли",
-  "<b>ADP:</b> меньшее число с подержанными серверами, большее с новыми, для команды еще три карты и лицензии",
-  "<b>Не вошли:</b> электричество, Windows, гипервизор, ставки администраторов",
+  "<b>Напарник:</b> меньшее число без доплаты, как до 01.02.2027. Большее с самым дорогим API и новым договором ИТС. Что будет после этой даты, фирма не объявила",
+  "<b>Своя модель:</b> меньшее число с одной картой на 96&nbsp;ГБ, большее с тремя. Для пробы меньшее, если сервер уже есть. Хватит ли карт на 20 человек, не проверяли. Опроса о ней нет: берем те же 2 часа",
+  "<b>ADP:</b> меньшее число с подержанными серверами, большее с новыми, для команды еще три карты и лицензии. Новый сервер на 64 ядра считаем как два по 32. Termidesk: 20 подключений",
+  "<b>Не вошли:</b> электричество, Windows, гипервизор и поддержка ADP. Одна поддержка, 5,5 ставки, стоит около 20&nbsp;млн&nbsp;₽ в год при том же часе",
 ]
   .map((line) => `<li>${line}</li>`)
   .join("")}</ul></details>`;
 
 const main = `<p><a class="back" href="${AI}">${icon("left")}Процесс с ИИ</a></p>
-<div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>Напарник окупится за год, если сэкономит каждому из 20 человек час в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">Участники <a href="sources.html#magnit">опроса</a> называют 2 часа. Это их оценка, замера нет</p></div>
+<div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>Напарник окупится за год даже при самом дорогом тарифе, если сэкономит каждому из 20 человек 1,6 часа в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">В <a href="sources.html#magnit">опросе 2025 года</a> о Напарнике назвали около 2 часов, но почти треть пользы не увидела. Замера нет, ускорение всей команды не доказано</p></div>
 ${part(
   "Сколько часов в неделю вернут деньги за год",
   payback(

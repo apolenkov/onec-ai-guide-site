@@ -267,7 +267,10 @@
       "price-qwen",
       "price-card",
       "price-server",
-      "price-free"
+      "price-free",
+      "price-onec",
+      "price-adp",
+      "price-termidesk"
     ]
   },
   "contextLinks": [

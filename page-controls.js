@@ -117,15 +117,18 @@
     (title ?? block).append(button);
     block.append(status);
   }
-  /** The hours a week that return the price for the team in the fields; a wrong number leaves the last answer. */
+  /** The hours a week that return the price for the team in the fields; a wrong number shows what to put in instead. */
   function setUpCounter(section) {
     const [people, hour] = section.querySelectorAll("input");
     if (!people || !hour) return;
     const weeks = Number(section.dataset.weeks);
     const count = () => {
-      if (!people.checkValidity() || !hour.checkValidity()) return;
+      const right = people.checkValidity() && hour.checkValidity();
+      for (const line of section.querySelectorAll("output > span")) {
+        line.toggleAttribute("hidden", line.classList.contains("ask") === right);
+      }
+      if (!right) return;
       const [team, price] = [people.valueAsNumber, hour.valueAsNumber];
-      if (Number.isNaN(team) || Number.isNaN(price)) return;
       for (const answer of section.querySelectorAll("[data-money]")) {
         const { money, moneyEach, hours, hoursEach } = answer.dataset;
         const work = Number(hours) + Number(hoursEach) * team;
