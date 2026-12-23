@@ -18,7 +18,7 @@ const toolLink = ({ id, name }: { id: string; name: string }): string =>
 
 const figures = Array.from(
   { length: TEAM },
-  (_value, index) => `<span${index === TEAM - 1 ? ' class="saved"' : ""}>${icon("person")}</span>`,
+  (_value, index) => `<span${index === TEAM - 1 ? ' class="saved"' : ""}>${icon("figure")}</span>`,
 ).join("");
 
 const main = `<div class="hero"><h1>${HEADING}</h1>
@@ -29,7 +29,7 @@ ${processHtml(true)}
 <section class="speed" aria-labelledby="speed"><h2 id="speed">По оценке участников, ${String(TEAM)}&nbsp;разработчиков сэкономят <b>около 40&nbsp;часов в&nbsp;неделю</b>: это неделя одного человека</h2>
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>
 <div class="people" role="img" aria-label="Закрашен 1 человек из ${String(TEAM)}">${figures}</div>
-<div class="facts"><p>Расчет: ${String(TEAM)}&nbsp;×&nbsp;2&nbsp;ч</p>
+<div class="facts"><p>Наш расчет: ${String(TEAM)}&nbsp;×&nbsp;2&nbsp;ч, неделя 40&nbsp;ч</p>
 <p class="open">Быстрее ли команда сдает работу, не доказано</p></div></section>
 ${button(stageOutput("requirements"), "Начать с требований")}`;
 

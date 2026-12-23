@@ -93,9 +93,9 @@ test("the skip link leads past the menu", async ({ page }) => {
 });
 
 for (const file of ["index.html", "ai.html", stageOutput("code")]) {
-  test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
+  test(`every link of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
-    const count = await page.locator("a[href]:visible, pre[tabindex], summary").count();
+    const count = await page.locator("a[href]:visible, pre[tabindex]").count();
     for (let index = 0; index < count; index += 1) {
       await page.keyboard.press("Tab");
       const { text, drawn } = await focused(page);

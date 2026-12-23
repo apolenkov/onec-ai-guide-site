@@ -543,7 +543,7 @@
 /* A narrow computer: the sign stands over the name, or the longest role does not fit its cell */
 @media (75rem <= width < 88rem) {
   .flow {
-    grid-template-rows: auto 112px 208px 74px;
+    grid-template-rows: auto 112px 228px 74px;
   }
 
   .flow-who {
