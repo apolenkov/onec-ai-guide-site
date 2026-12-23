@@ -2,27 +2,34 @@
 
 ## Purpose
 
-Show how a 1C change is made and what AI takes on at each stage, in pictures a reader takes in at a glance: one process, seven stages, one installation and one page of sources.
+Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation and one page of sources.
 
 ## Requirements
 
-### Requirement: Three items in the menu
+### Requirement: Four items in the menu
 
-The menu of every page SHALL have three items: the process, the installation on a Mac and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process. The site SHALL have no other sections.
+The menu of every page SHALL have four items: the standard, the process with AI, the page for a newcomer (the installation on a Mac) and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on a stage
 
 - **WHEN** the reader opens the page of a stage
-- **THEN** the item of the process is marked, and one link leads back to the whole process.
+- **THEN** the item of the process with AI is marked, and one link leads back to the whole process.
 
-### Requirement: The process is one picture
+### Requirement: One process in two pictures
 
-The home page SHALL show the seven stages in order: requirements, design, code, review, tests, delivery and support. For each stage it SHALL show the usual practice of 1C with its counterpart for a TypeScript developer, what AI does, with which tool, and who decides. An estimate SHALL carry the word "оценка" next to its number and a link to its source. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen. The picture SHALL show where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer and one short line at the stage on a phone. The sources SHALL say that the hours behind the estimate are those of one company, and how many of its tasks were code.
+The home page (the standard) and the page of the process with AI SHALL show the seven stages in the same order: requirements, design, code, review, tests, delivery and support, from one record of each stage. A switch in the same place SHALL lead from one picture to the other. Each picture SHALL show the tools, who does the work, the result and where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer and one short line at the stage on a phone. The names of the stages SHALL lead to their pages. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
+
+The standard SHALL show the work without AI, with the counterparts for a TypeScript developer. The process with AI SHALL show at each stage what AI does, with which tool, and what the person decides. A work the maker of the tool does not promise SHALL be marked, and the note about it SHALL stand under the picture on a computer and at the stage of tests on a phone.
 
 #### Scenario: A reader arrives without context
 
 - **WHEN** the reader opens the home page on a computer
-- **THEN** the whole process is visible without scrolling, and one button opens the first stage.
+- **THEN** the whole process without AI is visible without scrolling, and one button adds AI.
+
+#### Scenario: A reader adds AI
+
+- **WHEN** the reader presses the button or the switch of the standard
+- **THEN** the same stages stand on the same places, and one button opens the first stage.
 
 #### Scenario: A reader looks for the tool
 
@@ -31,8 +38,17 @@ The home page SHALL show the seven stages in order: requirements, design, code, 
 
 #### Scenario: A check finds a mistake
 
-- **WHEN** the reader looks at the review, the tests or the support in the process
+- **WHEN** the reader looks at the review, the tests or the support in a picture
 - **THEN** an arrow leads from it to the stage where the work starts again.
+
+### Requirement: The speed is shown for a team, and as an estimate
+
+The process with AI SHALL show what a team of 20 developers saves in a week as 20 figures with one of them filled, so the filled figures agree with the numbers of the text. It SHALL name the source and the year, say that it is an estimate of the participants of a survey and how many of them saw no saving, and say that it is not proven that a team delivers faster. The sources SHALL link the slides of the survey, say which counts are ours and that the measured speed of the teams was not stable. They SHALL say that the hours of the other estimate are those of one company, and how many of its tasks were code.
+
+#### Scenario: A reader doubts the saving
+
+- **WHEN** the reader follows the link of the survey
+- **THEN** the slides of the report open.
 
 ### Requirement: A stage is one scene
 
@@ -50,7 +66,7 @@ The page of a stage SHALL show the line of seven stages with the current one mar
 
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the home page 170, the sources 350 and the installation 450 without commands. No phrase of four words SHALL stand on two pages. A drawn window of 1C SHALL be called a drawing once on its page.
+A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the sources 350 and the installation 450 without commands. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 

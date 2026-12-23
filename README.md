@@ -31,14 +31,15 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its links and exa
 
 ## Что на сайте
 
-- [Процесс](https://apolenkov.github.io/onec-ai-guide-site/): семь этапов одной схемой. Как принято в 1С, что делает ИИ, каким инструментом и кто решает.
+- [Стандарт разработки 1С](https://apolenkov.github.io/onec-ai-guide-site/): семь этапов одной схемой. Инструменты, кто делает и результат.
+- [Процесс с ИИ](https://apolenkov.github.io/onec-ai-guide-site/ai.html): та же схема. Что делает ИИ, что решает человек и сколько времени это экономит.
 - Семь этапов, от [требований](https://apolenkov.github.io/onec-ai-guide-site/process/requirements.html) до [поддержки](https://apolenkov.github.io/onec-ai-guide-site/process/support.html): что было, что ответил ИИ, что решил человек.
 - [Установка на Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. One picture shows the seven stages of a change (requirements, design, code, review, tests, delivery, support): the usual practice, what AI does, with which tool, and who decides. Each stage has a page with one worked scene, and one page leads through the installation on a Mac. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
+A public guide, in Russian, for teams that build on 1C:Enterprise. Two pictures show the seven stages of a change (requirements, design, code, review, tests, delivery, support): the team standard without AI, and the same stages with what AI does and what a person decides. Each stage has a page with one worked scene, and one page leads through the installation on a Mac. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
 
 Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. The maintainer runs the full set of checks on the last commit before a merge and starts CI by hand when it is needed, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
 
@@ -61,7 +62,7 @@ npm run check       # линтер, сборка, ссылки, тесты, сц
 ## Устройство репозитория
 
 ```text
-index.html, process/, start.html, sources.html   страницы сайта, собираются из courses/ai-sdlc/site
+index.html, ai.html, process/, start.html, sources.html   страницы сайта, собираются из courses/ai-sdlc/site
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
 journey.html, practice.html, docs/, templates/,
 training/                                        прежние адреса: каждый ведет на новую страницу

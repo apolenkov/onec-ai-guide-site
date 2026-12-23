@@ -21,7 +21,7 @@ Every number, price and statement about a tool SHALL have a link to its source o
 
 #### Scenario: A reader doubts a number
 
-- **WHEN** the reader follows the link next to the number on the home page
+- **WHEN** the reader follows the link next to the number on the page of the process with AI
 - **THEN** the source and what was only estimated are shown; the size of the sample stands next to the number itself.
 
 #### Scenario: A fact was not checked
