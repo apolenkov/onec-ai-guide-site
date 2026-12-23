@@ -2,16 +2,16 @@
 .os-switch {
   display: flex;
   min-width: 0;
-  gap: 4px;
-  padding: 5px;
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 2px solid var(--ink);
   border-radius: 12px;
 }
 .os-switch a {
   flex: 1;
-  padding: 8px min(18px, 2.5vw);
+  padding: var(--space-8) min(var(--space-18), 2.5vw);
   border-radius: 8px;
-  font-size: min(1rem, 4.6vw);
+  font-size: min(var(--size-16), 4.6vw);
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -21,15 +21,15 @@
   color: var(--action-ink);
 }
 .start-first {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-18);
 }
 .dash {
   display: flex;
-  gap: 10px;
+  gap: var(--space-10);
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-12);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--size-15);
   font-weight: 700;
 }
 .dash span {
@@ -46,21 +46,21 @@
 
 /* One step is open, the others are one line each */
 details.part {
-  margin-top: 14px;
-  padding-top: 10px;
+  margin-top: var(--space-14);
+  padding-top: var(--space-10);
   border-top: 2px solid var(--line);
 }
 .part > summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: var(--space-8) var(--space-14);
   align-items: center;
   cursor: pointer;
 }
 .part > summary::after {
   content: "+" / "";
   margin-left: auto;
-  font-size: 1.5rem;
+  font-size: var(--size-26);
   font-weight: 800;
 }
 .part[open] > summary::after {
@@ -69,50 +69,50 @@ details.part {
 .part summary h2 {
   display: flex;
   flex: 0 1 auto;
-  gap: 14px;
+  gap: var(--space-14);
   align-items: center;
   max-width: calc(100% - 2.5rem);
-  font-size: min(1.3125rem, 7.4vw);
+  font-size: min(var(--size-22), 7.4vw);
   line-height: 1.15;
 }
 .part > div {
-  padding-top: 10px;
+  padding-top: var(--space-10);
   scroll-margin-top: 9rem;
 }
 .part > div > p {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .part > div > p + .commands {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .part > div > .steps,
 .part > div > ol {
-  margin-top: 16px;
+  margin-top: var(--space-16);
 }
 .not-run {
-  padding: 2px 8px;
+  padding: var(--space-2) var(--space-8);
   border: 2px dashed var(--muted);
   border-radius: 8px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-15);
   font-weight: 700;
 }
 
 /* One of two ways of a step */
 .choice {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-14);
   border: 2px solid var(--ai-soft);
   border-radius: 12px;
 }
 .choice > summary {
-  padding: 12px 14px;
+  padding: var(--space-12) var(--space-14);
   background: var(--ai-soft);
   color: var(--ai-ink);
   font-weight: 800;
   cursor: pointer;
 }
 .choice > ol {
-  padding: 14px 10px 0;
+  padding: var(--space-14) var(--space-10) 0;
 }
 
 /* A long command scrolls inside its box, a shadow marks the hidden part; the window of PowerShell has its own sign */
@@ -140,35 +140,35 @@ details.part {
   outline-offset: -3px;
 }
 .steps > li > div > * + * {
-  margin-top: 10px;
+  margin-top: var(--space-10);
 }
 
 /* The button to copy stands in the row of the name of the window */
 [data-copy] p {
   flex-flow: row nowrap;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
   justify-content: space-between;
   min-height: 3.25rem;
   padding-right: 0.5rem;
-  font-size: min(0.875rem, 4vw);
+  font-size: min(var(--size-13), 4vw);
   overflow-wrap: anywhere;
 }
 [data-copy] p button {
   padding: 0 0.6rem;
-  font-size: min(0.875rem, 4vw);
+  font-size: min(var(--size-13), 4vw);
 }
 
 /* Buttons to press, one after another */
 .chain {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 6px;
+  gap: var(--space-10) var(--space-6);
   align-items: center;
 }
 .chain li {
   display: flex;
-  gap: 6px;
+  gap: var(--space-6);
   align-items: center;
   min-width: 0;
 }
@@ -177,11 +177,11 @@ details.part {
   font-weight: 800;
 }
 .chain span {
-  padding: 5px 11px;
+  padding: var(--space-5) var(--space-11);
   border: 2px solid var(--ink);
   border-radius: 8px;
   box-shadow: 0 2px 0 var(--ink);
-  font-size: 0.9375rem;
+  font-size: var(--size-15);
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -189,7 +189,7 @@ details.part {
 
 /* The way on at the end of a step */
 .part .return {
-  gap: 10px 24px;
+  gap: var(--space-10) var(--space-24);
   align-items: center;
   justify-content: space-between;
 }
@@ -199,10 +199,10 @@ details.part {
 
 /* A table of another language stays closed under its title */
 details.code > summary {
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
   background: var(--window-title);
   color: var(--window-ink);
-  font-size: 0.875rem;
+  font-size: var(--size-13);
   font-weight: 600;
   cursor: pointer;
 }
@@ -235,7 +235,7 @@ details.code > summary {
   }
   .stages dl > :first-child {
     display: block;
-    padding: 2px 10px;
+    padding: var(--space-2) var(--space-10);
   }
   .stages dl > :nth-child(3) dd::before,
   .stages small::before {

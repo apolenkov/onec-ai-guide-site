@@ -45,7 +45,7 @@ const rows: readonly Way[] = [
   },
   {
     icon: "tree",
-    now: "EDT и\u00A0Git",
+    now: "Среда разработки 1С EDT и\u00A0Git",
     adds: [
       {
         icon: "ai",

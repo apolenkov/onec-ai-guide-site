@@ -151,7 +151,8 @@ function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
     querySelectorAll: () => links,
     addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
   };
-  const block = { open: false };
+  const summary = { focus: mock.fn() };
+  const block = { open: false, querySelector: () => summary };
   const place = { closest: () => block, scrollIntoView: mock.fn() };
   const replace = mock.fn<(address: string) => void>();
   runBrowser("page-controls.browser.ts", {
@@ -168,7 +169,7 @@ function visit({ own, search = "", hash = "", stored, closed = false }: Visit) {
     addEventListener: () => undefined,
   });
   const gone = replace.mock.calls.map((call) => call.arguments[0]);
-  return { gone, kept, visitKept, links, listeners, block };
+  return { gone, kept, visitKept, links, listeners, block, summary };
 }
 
 test("the address or the remembered choice leads to the page of the system", () => {
@@ -212,9 +213,10 @@ test("a link to the place of the address opens its step again, one to another pa
   assert.equal(press(null), false);
 });
 
-test("the step of the address opens, also when the store is closed", () => {
-  const { block, gone } = visit({ own: "mac", hash: "#step-3", closed: true });
+test("the step of the address opens and takes the focus, also when the store is closed", () => {
+  const { block, gone, summary } = visit({ own: "mac", hash: "#step-3", closed: true });
   assert.equal(block.open, true);
+  assert.equal(summary.focus.mock.callCount(), 1);
   assert.deepEqual(gone, []);
 });
 

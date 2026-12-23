@@ -3,20 +3,20 @@
 .switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 4px;
+  padding: var(--space-4);
   border: 2px solid var(--ink);
   border-radius: 14px;
-  font-size: min(1.0625rem, 6vw);
+  font-size: min(var(--size-16), 6vw);
   font-weight: 800;
 }
 
 .switch a {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: var(--space-8) var(--space-14);
   border-radius: 9px;
   text-decoration: none;
   white-space: nowrap;
@@ -41,15 +41,21 @@
 }
 
 .gain {
-  font-size: 1.0625rem;
+  font-size: var(--size-16);
   font-weight: 600;
 }
 
 .gain b {
   color: var(--ai-ink);
-  font-size: 1.375rem;
+  font-size: var(--size-22);
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+/* What the reader who decides for a team takes from the picture with the AI */
+.verdict {
+  grid-column: 1 / -1;
+  font-weight: 600;
 }
 
 .flow-rows {
@@ -58,7 +64,7 @@
 
 .flow-stages > li {
   position: relative;
-  padding: 0 0 28px 60px;
+  padding: 0 0 var(--space-28) var(--space-60);
 }
 
 .flow-stages > li:not(:last-child)::before {
@@ -75,16 +81,16 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  margin-bottom: 6px;
-  font-size: min(1.125rem, 8.4vw);
+  margin-bottom: var(--space-6);
+  font-size: min(var(--size-19), 8.4vw);
   font-weight: 800;
 }
 
 .flow-stages h2 a {
   display: flex;
-  gap: 16px;
+  gap: var(--space-16);
   align-items: center;
-  margin-left: -60px;
+  margin-left: calc(-1 * var(--space-60));
   text-decoration: none;
 }
 
@@ -105,27 +111,31 @@
   border-radius: 50%;
   background: var(--ai);
   color: var(--surface);
-  font-size: 12px;
+}
+
+.mate .icon {
+  width: 15px;
+  height: 15px;
 }
 
 .flow-cells,
 .flow-work {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: var(--space-5);
 }
 
 .cell {
-  padding: 9px 12px;
+  padding: var(--space-9) var(--space-12);
   border-radius: 10px;
-  font-size: min(0.9375rem, 6.8vw);
+  font-size: min(var(--size-15), 6.8vw);
   font-weight: 700;
   line-height: 1.25;
 }
 
 .cell small {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--size-13);
   font-weight: 500;
 }
 
@@ -135,9 +145,9 @@
 }
 
 .cell .need {
-  margin-top: 3px;
+  margin-top: var(--space-3);
   color: var(--ai-ink);
-  font-size: min(0.9375rem, 6.8vw);
+  font-size: min(var(--size-15), 6.8vw);
   font-weight: 800;
 }
 
@@ -147,7 +157,7 @@
 
 .flow-who {
   display: flex;
-  gap: 6px;
+  gap: var(--space-6);
   align-items: center;
 }
 
@@ -174,9 +184,9 @@
 
 .cell-out {
   display: flex;
-  gap: 7px;
+  gap: var(--space-7);
   align-items: flex-start;
-  padding: 5px 12px;
+  padding: var(--space-5) var(--space-12);
 }
 
 .cell-out .icon {
@@ -184,21 +194,21 @@
 }
 
 .promise {
-  margin-top: 6px;
+  margin-top: var(--space-6);
   color: var(--muted);
-  font-size: min(0.9375rem, 6.8vw);
+  font-size: min(var(--size-15), 6.8vw);
   font-weight: 600;
 }
 
 /* The way back to an earlier stage: a line of text here, an arrow over the circles on a wide screen */
 .stage-back {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
-  margin-top: 4px;
-  padding-left: 12px;
+  margin-top: var(--space-4);
+  padding-left: var(--space-12);
   color: var(--muted);
-  font-size: min(0.9375rem, 6.8vw);
+  font-size: min(var(--size-15), 6.8vw);
   font-weight: 600;
 }
 
@@ -208,13 +218,13 @@
 
 /* The team of 20: one figure is filled */
 .speed {
-  margin-top: 36px;
-  padding-top: 26px;
+  margin-top: var(--space-36);
+  padding-top: var(--space-26);
   border-top: 1px solid var(--line);
 }
 
 .speed h2 {
-  font-size: min(1.375rem, 9vw);
+  font-size: min(var(--size-22), 9vw);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -227,7 +237,7 @@
 
 .speed p {
   max-width: 62ch;
-  margin-top: 8px;
+  margin-top: var(--space-8);
   color: var(--muted);
   font-weight: 500;
 }
@@ -240,8 +250,8 @@
 .people {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 10px 4px;
-  margin: 18px 0 16px;
+  gap: var(--space-10) var(--space-4);
+  margin: var(--space-18) 0 var(--space-16);
   color: var(--muted);
 }
 
@@ -263,7 +273,7 @@
   .hero:has(.switch) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 36px;
+    gap: var(--space-10) var(--space-36);
   }
 
   .hero .switch {
@@ -291,7 +301,7 @@
   }
 
   .cell-out {
-    padding: 9px 12px;
+    padding: var(--space-9) var(--space-12);
   }
 
   [data-section="ai"] .flow-work {
@@ -304,21 +314,21 @@
 
   .people {
     grid-template-columns: repeat(20, minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .speed h2 {
-    font-size: 1.75rem;
+    font-size: var(--size-28);
   }
 
   .facts {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 14px 40px;
+    gap: var(--space-14) var(--space-40);
   }
 }
 
-@media (width >= 60rem) {
+@media (width >= 64rem) {
   [data-section="ai"] .hero .lead {
     grid-column: 1;
   }
@@ -334,14 +344,17 @@
 @media (width >= 75rem) {
   .flow {
     display: grid;
-    grid-template-rows: auto 104px 158px 74px;
+    /* A cell of a narrower computer takes the height its words need; the floors follow the width down to 75rem */
+    grid-template-rows:
+      auto minmax(clamp(104px, 104px + (88rem - 100vw) * 0.04, 112px), auto)
+      minmax(clamp(158px, 158px + (88rem - 100vw) * 0.34, 228px), auto) minmax(74px, auto);
     grid-template-columns: 112px repeat(7, minmax(0, 1fr));
-    gap: 8px;
-    padding-top: 44px;
+    gap: var(--space-8);
+    padding-top: var(--space-44);
   }
 
   .flow:has(.promise) {
-    padding-bottom: 36px;
+    padding-bottom: var(--space-36);
   }
 
   .flow-rows {
@@ -350,7 +363,7 @@
     grid-template-rows: subgrid;
     align-items: center;
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-size: var(--size-15);
     font-weight: 700;
     line-height: 1.2;
   }
@@ -358,7 +371,7 @@
   .row-who {
     display: grid;
     grid-template-rows: 1fr 1fr;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     height: 100%;
   }
@@ -396,20 +409,24 @@
 
   .flow-stages h2 {
     justify-content: center;
-    margin-bottom: 8px;
-    font-size: min(1.125rem, 1.3vw);
+    margin-bottom: var(--space-8);
+    font-size: min(var(--size-19), 1.3vw);
   }
 
   .flow-stages h2 a {
     flex-direction: column;
-    gap: 9px;
+    gap: var(--space-9);
     margin: 0;
   }
 
   .flow-stages .dot {
     width: 66px;
     height: 66px;
-    font-size: 25px;
+  }
+
+  .flow-stages .dot > .icon {
+    width: 31.25px;
+    height: 31.25px;
   }
 
   .mate {
@@ -417,14 +434,18 @@
     bottom: -9px;
     width: 42px;
     height: 42px;
-    font-size: 19px;
+  }
+
+  .mate .icon {
+    width: 23.75px;
+    height: 23.75px;
   }
 
   .flow-cells {
     grid-row: 2 / -1;
     grid-template-rows: subgrid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   [data-section="ai"] .flow-work {
@@ -433,7 +454,7 @@
 
   .flow-work {
     grid-template-rows: 1fr 1fr;
-    gap: 6px;
+    gap: var(--space-6);
     min-width: 0;
   }
 
@@ -444,12 +465,15 @@
   .cell {
     display: grid;
     place-content: center;
-    padding: 8px;
+    padding: var(--space-8);
     text-align: center;
   }
 
+  /* The sign stands over a name that does not fit beside it */
   .flow-who {
+    flex-wrap: wrap;
     justify-content: center;
+    row-gap: var(--space-1);
   }
 
   [data-section="ai"] .cell-out {
@@ -458,7 +482,7 @@
 
   .flow .cell-out {
     display: grid;
-    padding: 8px;
+    padding: var(--space-8);
     border: 1px solid var(--line);
   }
 
@@ -472,7 +496,7 @@
     top: calc(100% + 14px);
     left: calc(-4 * (100% + 8px) - 120px);
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--size-16);
     white-space: nowrap;
   }
 
@@ -533,21 +557,9 @@
     position: absolute;
     right: calc(100% + 12px);
     bottom: 5px;
-    font-size: 0.9375rem;
+    font-size: var(--size-15);
     line-height: 1.2;
     text-transform: lowercase;
     white-space: nowrap;
-  }
-}
-
-/* A narrow computer: the sign stands over the name, or the longest role does not fit its cell */
-@media (75rem <= width < 88rem) {
-  .flow {
-    grid-template-rows: auto 112px 228px 74px;
-  }
-
-  .flow-who {
-    flex-direction: column;
-    gap: 1px;
   }
 }

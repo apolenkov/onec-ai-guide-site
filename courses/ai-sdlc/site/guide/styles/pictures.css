@@ -5,11 +5,11 @@
   border-radius: 10px;
   background: var(--window);
   color: var(--window-ink);
-  font-size: 0.875rem;
+  font-size: var(--size-13);
 }
 
 .onec-title {
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
   background: var(--window-title);
   font-weight: 600;
 }
@@ -18,20 +18,20 @@
 .onec-question div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-6);
   align-items: center;
 }
 
 .onec-commands {
-  padding: 10px 12px 2px;
+  padding: var(--space-10) var(--space-12) var(--space-2);
 }
 
 .onec-commands:not(:has(+ dl)) {
-  padding-bottom: 10px;
+  padding-bottom: var(--space-10);
 }
 
 .onec span:not(.hidden-text) {
-  padding: 4px 11px;
+  padding: var(--space-4) var(--space-11);
   border: 1px solid var(--window-line);
   border-radius: 5px;
 }
@@ -43,7 +43,7 @@
 
 .onec-commands b {
   display: inline-flex;
-  gap: 3px;
+  gap: var(--space-3);
   align-items: center;
   margin-left: auto;
   font-weight: 600;
@@ -51,15 +51,15 @@
 
 .onec dl {
   display: grid;
-  gap: 7px;
-  padding: 10px 12px 12px;
+  gap: var(--space-7);
+  padding: var(--space-10) var(--space-12) var(--space-12);
 }
 
 /* A field without room for its value beside the name takes the value under the name */
 .onec dl > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: var(--space-4) var(--space-10);
   align-items: center;
 }
 
@@ -71,7 +71,7 @@
 .onec dd {
   flex: 1 1 7em;
   min-height: 2.1em;
-  padding: 4px 8px;
+  padding: var(--space-4) var(--space-8);
   border: 1px solid var(--window-line);
   border-radius: 4px;
 }
@@ -82,23 +82,23 @@
 }
 
 .onec-question {
-  margin: 0 12px 12px;
-  padding: 11px 12px;
+  margin: 0 var(--space-12) var(--space-12);
+  padding: var(--space-11) var(--space-12);
   border: 1px solid var(--window-line);
   border-radius: 8px;
   box-shadow: 0 3px 10px rgb(30 28 10 / 16%);
 }
 
 .onec-question p {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-8);
   font-weight: 600;
 }
 
 .onec-warning {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
-  padding: 9px 12px;
+  padding: var(--space-9) var(--space-12);
   border-top: 1px solid var(--window-line);
   background: var(--window-warning);
   font-weight: 600;
@@ -110,12 +110,12 @@
 
 .options {
   display: grid;
-  gap: 14px;
+  gap: var(--space-14);
 }
 
 .options > li {
   min-width: 0;
-  padding: 13px;
+  padding: var(--space-13);
   border: 3px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
@@ -126,41 +126,41 @@
 }
 
 .options :is(h2, h3) {
-  margin-bottom: 10px;
-  font-size: 1.0625rem;
+  margin-bottom: var(--space-10);
+  font-size: var(--size-16);
 }
 
 .options .decided {
-  margin-top: 11px;
+  margin-top: var(--space-11);
 }
 
 /* Words of 1C under the window that shows them */
 .terms {
   display: grid;
-  gap: 10px;
+  gap: var(--space-10);
 }
 
 .terms > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 10px;
+  gap: var(--space-2) var(--space-10);
   align-items: center;
 }
 
 .terms dt {
-  padding: 3px 10px;
+  padding: var(--space-3) var(--space-10);
   border: 1px solid var(--window-line);
   border-radius: 5px;
   background: var(--onec);
   color: var(--onec-ink);
-  font-size: 0.875rem;
+  font-size: var(--size-15);
   font-weight: 600;
 }
 
 .terms small,
 .tree small {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-15);
 }
 
 .code {
@@ -171,19 +171,19 @@
 }
 
 .code p {
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
   background: var(--window-title);
   color: var(--window-ink);
-  font-size: 0.875rem;
+  font-size: var(--size-13);
   font-weight: 600;
 }
 
 .code pre,
 .commands pre,
 .terminal {
-  padding: 12px;
+  padding: var(--space-12);
   font-family: var(--font-code);
-  font-size: clamp(0.6875rem, 4.6vw, 0.8125rem);
+  font-size: min(var(--size-13), 4.6vw);
   line-height: 1.5;
   tab-size: 2;
   white-space: pre-wrap;
@@ -285,7 +285,7 @@
 }
 
 .bsl .ln:has(mark) {
-  margin-block: 8px;
+  margin-block: var(--space-8);
   outline: 2px solid var(--ai);
   outline-offset: 4px;
   box-shadow: 0 0 0 4px var(--code-removed);
@@ -334,9 +334,9 @@
 }
 
 .terminal-window p {
-  padding: 9px 12px;
+  padding: var(--space-9) var(--space-12);
   border-bottom: 1px solid var(--terminal-muted);
-  font-size: 0.875rem;
+  font-size: var(--size-13);
   font-weight: 600;
 }
 
@@ -385,7 +385,7 @@
 .commands p {
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-13);
   font-weight: 600;
 }
 
@@ -396,7 +396,7 @@
 /* Two pictures: the action and what comes of it */
 .pair {
   display: grid;
-  gap: 10px;
+  gap: var(--space-10);
 }
 
 .pair > div {
@@ -408,10 +408,10 @@
 [data-copy] p {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-6);
   align-items: flex-start;
   min-height: calc(3.45rem + 22px);
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
 }
 
 [data-copy] button {
@@ -423,23 +423,23 @@
   background: var(--action);
   color: var(--action-ink);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--size-13);
   font-weight: 700;
   cursor: pointer;
 }
 
 [data-copy] [role="status"] {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-13);
 }
 
 [data-copy] [role="status"]:not(:empty) {
   display: block;
-  padding: 6px 12px 10px;
+  padding: var(--space-6) var(--space-12) var(--space-10);
 }
 
 .steps .footnote {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 
 .steps > li > div > .code {
@@ -447,12 +447,12 @@
 }
 
 .tree {
-  padding: 14px 16px;
+  padding: var(--space-14) var(--space-16);
   border: 1px solid var(--window-line);
   border-radius: 10px;
   background: var(--window);
   color: var(--window-ink);
-  font-size: 0.9375rem;
+  font-size: var(--size-15);
 }
 
 .tree-ai {
@@ -460,17 +460,17 @@
 }
 
 .tree li li {
-  margin-left: 7px;
-  padding-left: 16px;
+  margin-left: var(--space-7);
+  padding-left: var(--space-16);
   border-left: 1px solid var(--window-line);
 }
 
 .tree li {
-  padding-top: 5px;
+  padding-top: var(--space-5);
 }
 
 .tree mark {
-  padding: 2px 8px;
+  padding: var(--space-2) var(--space-8);
   border-radius: 5px;
   background: var(--ai-soft);
   color: var(--ai-ink);
@@ -480,14 +480,14 @@
 .checks,
 .papers {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 .checks li {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   align-items: center;
-  padding: 9px 12px;
+  padding: var(--space-9) var(--space-12);
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -499,7 +499,7 @@
 }
 
 .papers > li {
-  padding: 10px 14px;
+  padding: var(--space-10) var(--space-14);
   border: 1px solid var(--window-line);
   border-radius: 6px;
   background: var(--surface);
@@ -514,15 +514,19 @@
 }
 
 .papers .steps h3 {
-  font-size: 1rem;
+  font-size: var(--size-16);
 }
 
 .icon-row {
   display: flex;
-  gap: 6px;
+  gap: var(--space-6);
   justify-content: center;
-  margin-bottom: 10px;
-  font-size: 2.25rem;
+  margin-bottom: var(--space-10);
+}
+
+.icon-row .icon {
+  width: 2.8125rem;
+  height: 2.8125rem;
 }
 
 .papers-ai > li {
@@ -534,7 +538,7 @@
 
 .steps,
 .source {
-  margin-top: 24px;
+  margin-top: var(--space-24);
 }
 
 .source {
@@ -545,7 +549,7 @@
 /* The AI tools: rows of cells on a phone, a table on a wide screen */
 .tools {
   width: 100%;
-  margin-top: 20px;
+  margin-top: var(--space-20);
   border-collapse: collapse;
 }
 
@@ -566,7 +570,7 @@
 }
 
 .tools tr {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-14);
   border: 2px solid var(--ai);
   border-radius: 12px;
   scroll-margin-top: 20px;
@@ -578,7 +582,7 @@
 
 .tools th,
 .tools td {
-  padding: 10px 14px;
+  padding: var(--space-10) var(--space-14);
   text-align: left;
   vertical-align: top;
 }
@@ -586,12 +590,12 @@
 .tools tbody th {
   background: var(--ai-soft);
   color: var(--ai-ink);
-  font-size: 1.125rem;
+  font-size: var(--size-19);
 }
 
 .tools small {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--size-15);
   font-weight: 500;
 }
 
@@ -606,18 +610,24 @@
 .tools td::before {
   content: attr(data-label);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--size-15);
   font-weight: 600;
 }
 
 .source h2 {
-  margin-bottom: 4px;
-  font-size: 1.25rem;
+  margin-bottom: var(--space-4);
+  font-size: var(--size-19);
 }
 
 .source h3 {
-  margin-top: 16px;
-  font-size: 1.0625rem;
+  margin-top: var(--space-16);
+  font-size: var(--size-16);
+}
+
+/* A line of the sources holds at most 80 letters */
+.source p,
+.footnote {
+  max-width: 62ch;
 }
 
 .source div {
@@ -635,10 +645,10 @@
 .source-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
-  margin-top: 6px;
+  gap: var(--space-4) var(--space-18);
+  margin-top: var(--space-6);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--size-15);
 }
 
 @media (width >= 48rem) {
@@ -650,7 +660,7 @@
   .code pre,
   .commands pre,
   .terminal {
-    font-size: 0.875rem;
+    font-size: var(--size-13);
   }
 
   .tools {
@@ -680,7 +690,7 @@
 
   .tools thead th {
     color: var(--muted);
-    font-size: 0.9375rem;
+    font-size: var(--size-15);
   }
 
   .tools td {
@@ -702,7 +712,7 @@
 @media (width >= 48rem) {
   [data-copy] p {
     flex-direction: row;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     justify-content: space-between;
     min-height: 3.25rem;
@@ -718,7 +728,7 @@
 
   .pair-equal {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: var(--space-20);
     align-items: start;
   }
 }

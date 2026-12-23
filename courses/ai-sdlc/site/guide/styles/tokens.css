@@ -5,6 +5,53 @@
 
   --font: system-ui, -apple-system, sans-serif;
   --font-code: ui-monospace, menlo, monospace;
+
+  /* The only sizes of text */
+  --size-13: 0.8125rem;
+  --size-15: 0.9375rem;
+  --size-16: 1rem;
+  --size-19: 1.1875rem;
+  --size-22: 1.375rem;
+  --size-26: 1.625rem;
+  --size-28: 1.75rem;
+  --size-40: 2.5rem;
+
+  /* The margins, paddings and gaps, in px */
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-7: 7px;
+  --space-8: 8px;
+  --space-9: 9px;
+  --space-10: 10px;
+  --space-11: 11px;
+  --space-12: 12px;
+  --space-13: 13px;
+  --space-14: 14px;
+  --space-15: 15px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-26: 26px;
+  --space-28: 28px;
+  --space-30: 30px;
+  --space-32: 32px;
+  --space-34: 34px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-44: 44px;
+  --space-48: 48px;
+  --space-52: 52px;
+  --space-56: 56px;
+  --space-60: 60px;
+  --space-62: 62px;
+  --space-98: 98px;
+
   --page: #fff;
   --surface: #fff;
   --ink: #1b1b1a;
