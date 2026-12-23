@@ -92,7 +92,8 @@ async function opensPages(page: Page): Promise<void> {
   await expect(page).toHaveURL(/docs\/decision\.html#/);
   await expect(page.locator("h2").filter({ hasText: "Результат ученика" })).toBeInViewport();
 
-  await buttonOf(page).click();
+  // The contents lead inside the same page, so the panel stays open and the menu is at hand.
+  await expect(menuOf(page)).toBeVisible();
   await menuOf(page).getByRole("link", { name: "Своя заявка по семи этапам" }).click();
   await expect(page).toHaveURL(/docs\/sdlc-research\.html$/);
 }
