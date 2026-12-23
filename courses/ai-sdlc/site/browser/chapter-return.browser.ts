@@ -18,7 +18,7 @@
   const practiceSteps = new Map([
     ["experience", "Пример заказа"],
     ["choice", "Выбор инструмента"],
-    ["workflow", "Структура проекта"],
+    ["workflow", "Путь задачи"],
   ]);
 
   interface Return {

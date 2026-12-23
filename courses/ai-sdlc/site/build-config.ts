@@ -138,6 +138,7 @@ export const copiedFiles: [source: string, output: string][] = [
   ["site/browser/order-example.browser.ts", "order-example.js"],
   ["site/browser/chapter-return.browser.ts", "chapter-return.js"],
   ["site/browser/moved-page.browser.ts", "moved-page.js"],
+  ["site/browser/page-controls.browser.ts", "page-controls.js"],
 ];
 
 /** A published address of a former later part of a chapter, with the ids it held. */

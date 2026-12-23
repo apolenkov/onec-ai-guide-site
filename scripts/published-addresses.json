@@ -212,7 +212,8 @@
     "templates/training-plan.html?part=02",
     "docs/decision.html?from=choice#что-передает-1снапарник",
     "docs/evidence.html?from=experience#разработка-с-агентами-dns",
-    "docs/pilot.html?from=workflow#учебный-пример"
+    "docs/pilot.html?from=workflow#учебный-пример",
+    "docs/sdlc-research.html?from=workflow"
   ],
   "pdfs": [
     "docs/decision.pdf",

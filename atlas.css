@@ -100,8 +100,10 @@
   overflow-wrap: anywhere;
 }
 
-.stage-next {
-  justify-self: start;
+.stage-body > :is(.stage-code, .prompt) {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-block: 0;
 }
 
 .stage-references {

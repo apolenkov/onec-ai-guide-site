@@ -23,6 +23,7 @@ import { composeLanding, type LandingSources } from "./landing.ts";
 import { movedPages } from "./moved-pages.ts";
 import { fillFacts } from "./page-facts.ts";
 import { publicationProblems } from "./publication-guard.ts";
+import { fillSnippets, readSnippets, type Snippets } from "./snippets.ts";
 import { renderTemplatePages } from "./template-pages.ts";
 
 // Documents (docs/), decks (slides/) and the site (site/) live in one subject folder.
@@ -43,9 +44,11 @@ function fillPage(html: string): string {
   return fillFacts(fillTitles(fillData(html)));
 }
 
-async function readLandingSources(root: string): Promise<LandingSources> {
-  const read = async (name: string) =>
-    fillPage(await fs.readFile(path.join(root, "site", "pages", name), "utf8"));
+async function readLandingSources(root: string, snippets: Snippets): Promise<LandingSources> {
+  const read = async (name: string) => {
+    const html = await fs.readFile(path.join(root, "site", "pages", name), "utf8");
+    return fillSnippets(fillPage(html), snippets);
+  };
   return {
     overview: await read("overview.html"),
     overviewFigure: await read("overview-figure.html"),
@@ -63,8 +66,12 @@ interface ReadChapter {
   parts: string[];
 }
 
-async function loadChapter(root: string, [source, output, title]: Chapter): Promise<ReadChapter> {
-  const text = await readChapter(root, source);
+async function loadChapter(
+  root: string,
+  [source, output, title]: Chapter,
+  snippets: Snippets,
+): Promise<ReadChapter> {
+  const text = fillSnippets(await readChapter(root, source), snippets);
   checkTitle(source, markdown.parse(text, { source, output }), title);
   const edition = parseChapter({ source, output, title, text });
   return {
@@ -78,7 +85,8 @@ async function loadChapter(root: string, [source, output, title]: Chapter): Prom
  * are not among them.
  */
 export async function buildPages(root: string): Promise<Page[]> {
-  const loaded = await Promise.all(chapters.map((chapter) => loadChapter(root, chapter)));
+  const snippets = await readSnippets(root);
+  const loaded = await Promise.all(chapters.map((chapter) => loadChapter(root, chapter, snippets)));
   // A link to a chapter or to a file of its continuation lands in the anchors of the chapter.
   const chapterAnchors = new Map(
     loaded.flatMap(({ edition, parts }) =>
@@ -91,7 +99,7 @@ export async function buildPages(root: string): Promise<Page[]> {
   return [
     ...loaded.map(({ edition }) => renderChapter(edition, { chapterAnchors, outputForSource })),
     ...(await renderTemplatePages(root, { chapterAnchors, outputForSource })),
-    ...composeLanding(await readLandingSources(root)),
+    ...composeLanding(await readLandingSources(root, snippets)),
   ];
 }
 

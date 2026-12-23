@@ -18,7 +18,7 @@
   const practiceSteps = new Map([
     ["experience", "Пример заказа"],
     ["choice", "Выбор инструмента"],
-    ["workflow", "Структура проекта"],
+    ["workflow", "Путь задачи"],
   ]);
   function readOrigin(context) {
     const stage = context.get("stage") ?? "";

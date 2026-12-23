@@ -101,6 +101,10 @@ const STEP_SELECTOR = "[data-step]";
     const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (anchor) showStep(hashTarget(anchor.hash));
   });
+  // The buttons of the steps lead on; the next link of the footer would pass over the later steps.
+  document
+    .querySelector<HTMLElement>(".course-footer a:not([rel])")
+    ?.toggleAttribute("hidden", true);
   window.addEventListener("hashchange", followLocation);
   window.addEventListener("pageshow", () => {
     showStep(hashTarget(location.hash));

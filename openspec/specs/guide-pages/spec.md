@@ -38,6 +38,11 @@ The stage page SHALL cover seven stages of 1C delivery on one order. Each stage 
 - **WHEN** the reader opens a stage such as testing
 - **THEN** the reader sees what to give the assistant, what the team runs with 1C, who decides and which stage is next.
 
+#### Scenario: A reader compares stages
+
+- **WHEN** the reader presses the button that opens all stages
+- **THEN** all seven stages are open, and the other button closes them all.
+
 #### Scenario: A reader follows evidence
 
 - **WHEN** the reader opens a chapter from a stage and follows its return link
@@ -47,15 +52,51 @@ The stage page SHALL cover seven stages of 1C delivery on one order. Each stage 
 
 The practice page SHALL lead through three steps: the behavior of the order, the choice of a tool in four team situations, and the path of a task from request to release. It SHALL name the example as a teaching model. Without JavaScript all three steps SHALL be readable.
 
+A step SHALL have one name on its tab, in its heading and in the link of the home page. Each step SHALL end with a button that names the next step; only the button of the third step SHALL lead to a chapter, and no other button of the step SHALL pass over a later step. The help of AI SHALL be visible without opening a block. The readers SHALL be able to see all four team situations at once.
+
 #### Scenario: A reader changes the order
 
 - **WHEN** the reader changes the address or the action of the manager
-- **THEN** the page shows the expected behavior of 1C and the test to ask AI for.
+- **THEN** the page asks what 1C will do, with three answers, and shows no expected behavior yet.
+
+#### Scenario: A reader answers
+
+- **WHEN** the reader chooses an answer
+- **THEN** the page says whether it is right, shows the expected behavior of 1C, why, and the test to ask AI for.
+
+#### Scenario: A reader looks for the mistake of the assistant
+
+- **WHEN** the reader picks a line of the answer of the assistant
+- **THEN** the page says whether this line asks for a confirmation against the rule.
+
+#### Scenario: A reader has no JavaScript
+
+- **WHEN** the practice page is read without JavaScript
+- **THEN** the questions read one after another, and each answer is in a closed block.
 
 #### Scenario: A reader opens a saved link without JavaScript
 
 - **WHEN** the reader opens a saved address of a practice step and JavaScript is off
 - **THEN** the step and its links are readable, and the browser goes back as usual.
+
+### Requirement: The code and the prompts come from their sources
+
+The stage of code, the practice page and the chapter about the order of development SHALL show the function `НужноПредупреждение` and its call from the form as they are written in `examples/order-address`, highlighted while the site is built. Next to the code one sentence SHALL say what was checked and what was not. Every color of the code SHALL have a contrast of at least 4.5 to 1 with its background. The stages of requirements, code, review and tests and the practice page SHALL give a ready prompt, taken from the chapter about the tasks for AI. A prompt SHALL wrap to the width of the page.
+
+#### Scenario: An example file changes
+
+- **WHEN** the function in the example changes and the site is built
+- **THEN** all three pages show the new text.
+
+#### Scenario: A reader copies a prompt
+
+- **WHEN** the reader presses the copy button of a prompt
+- **THEN** the prompt is in the clipboard without the marks of the build, and a screen reader hears that it was copied.
+
+#### Scenario: A reader has no JavaScript and wants a prompt
+
+- **WHEN** the page is read without JavaScript
+- **THEN** the prompt is readable and there is no copy button.
 
 ### Requirement: Addresses and keyboard access stay
 

@@ -129,6 +129,17 @@ function arrowKeepsItsWord(link: Element): boolean {
   return Math.abs(topOf(arrow) - topOf(arrow - 2)) < 2;
 }
 
+/** The practice page leads on with the buttons of its steps, so its foot only leads back. */
+function footLinks(file: string): number {
+  return file === "practice.html" ? 1 : 2;
+}
+
+async function expectArrows(footer: Locator, file: string): Promise<void> {
+  for (const next of await footer.locator("a:not([rel]):visible").all()) {
+    expect(await next.evaluate(arrowKeepsItsWord), `${file}: the arrow`).toBe(true);
+  }
+}
+
 for (const viewport of PHONES) {
   test(`both links at the foot take the whole width at ${String(viewport.width)} px`, async ({
     page,
@@ -138,13 +149,13 @@ for (const viewport of PHONES) {
       await page.goto(file);
       const footer = page.locator("nav.course-footer");
       const links = footer.getByRole("link");
-      await expect(links, file).toHaveCount(2);
+      await expect(links, file).toHaveCount(footLinks(file));
       const whole = await edges(footer);
       for (const link of await links.all()) {
         const { left, right } = await edges(link);
         expect(right - left, file).toBeGreaterThanOrEqual(whole.right - whole.left - 1);
       }
-      expect(await links.last().evaluate(arrowKeepsItsWord), `${file}: the arrow`).toBe(true);
+      await expectArrows(footer, file);
     }
   });
 }

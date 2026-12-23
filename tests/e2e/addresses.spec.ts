@@ -39,7 +39,7 @@ const STAGES: Readonly<Record<string, string>> = {
 const PRACTICE_STEPS: Readonly<Record<string, string>> = {
   experience: "Пример заказа",
   choice: "Выбор инструмента",
-  workflow: "Структура проекта",
+  workflow: "Путь задачи",
 };
 const LANDING_SECTIONS: Readonly<Record<string, string>> = {
   overview: "sources",
