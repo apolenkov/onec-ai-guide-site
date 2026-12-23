@@ -67,7 +67,7 @@ const net = [
     place: "n-own",
     kind: "ai",
     icon: "ai",
-    title: "Своя модель",
+    title: '<a href="sources.html#gigachat-own">Своя модель</a>',
     text: "GigaChat у себя, с EDT не проверяли",
   }),
   '<b class="net-or">или</b>',
@@ -105,7 +105,7 @@ const variants = options([
       ["Ноутбук", []],
       ["Рядом", []],
       ["ADP", ["EDT?", "Сборка?", "Код"]],
-    ])}<p>Шаблона 1С не нашли</p>`,
+    ])}<p>Стола, шаблона 1С не нашли</p>`,
   },
 ]);
 
@@ -116,12 +116,12 @@ const checks = pilot("Проверить пилотом", [
   "Вход только с учтенных машин",
 ]);
 
-const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и запускает сборку. Стола 1С в\u00A0ней не нашли: советуем рядом</p></div>
+const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и запускает сборку. Стола 1С в\u00A0ней не нашли: ставьте его рядом</p></div>
 <div class="net">${net}</div>
 <section class="part"><h2>Куда поставить рабочее место</h2>${variants}</section>
 ${checks}
 ${note("По документации на 23.12.2026, сами не запускали")}
-${button("sources.html", "Источники")}`;
+${button("sources.html#team-and-infra", "Источники")}`;
 
 export const infra: GuidePage = {
   output: "infra.html",

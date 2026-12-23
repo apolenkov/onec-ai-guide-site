@@ -13,11 +13,15 @@ const rows: readonly Way[] = [
     icon: "box",
     now: "Конфигуратор и хранилище",
     adds: [
-      { icon: "tree", name: "gitsync", note: "копия хранилища в Git" },
+      {
+        icon: "tree",
+        name: '<a href="sources.html#gitsync">gitsync</a>',
+        note: "копия хранилища в Git",
+      },
       {
         icon: "ai",
         name: "ИИ в\u00A0VS\u00A0Code",
-        note: "GigaCode читает копию; с\u00A01С не проверяли",
+        note: '<a href="sources.html#gigacode">GigaCode</a> читает копию; с\u00A01С не проверяли',
         ai: true,
       },
     ],

@@ -143,6 +143,7 @@ const list: readonly Source[] = [
       ["YAxUnit", "https://github.com/bia-technologies/yaxunit/releases"],
       ["Vanessa Automation", "https://github.com/Pr-Mex/vanessa-automation/releases"],
       ["Опыт с Напарником", "https://github.com/AntonChausov/WorkmateMethodologies"],
+      ["Описание", "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md"],
     ],
   },
 ];
@@ -152,7 +153,7 @@ const teamAndInfra: readonly Source[] = [
   {
     id: "adp",
     title: "ADP, платформа Астры",
-    text: "Портал, GitFlic и задания ИИ-агентам. В списке шаблонов 1С нет, рабочее место 1С в описании не нашли.",
+    text: "Портал, GitFlic, задания ИИ-агентам. Обещана среда для кода по кнопке, но 1С не названа ни в ней, ни в шаблонах.",
     links: [
       ["Страница продукта", "https://astra.ru/software-services/pk/astra-dev-platform/"],
       [
@@ -164,16 +165,13 @@ const teamAndInfra: readonly Source[] = [
   {
     id: "gitflic",
     title: "GitFlic",
-    text: "Конвейер выполняет агент там, где его поставили. Есть реестр пакетов OneScript.",
-    links: [
-      ["Типы агентов", "https://docs.gitflic.ru/latest/setup/runner/agent_types/"],
-      ["Реестр пакетов", "https://docs.gitflic.ru/latest/registry/onescript/"],
-    ],
+    text: "Раннер ставится и на машину с Windows.",
+    links: [["Типы агентов", "https://docs.gitflic.ru/latest/setup/runner/agent_types/"]],
   },
   {
     id: "termidesk",
     title: "Termidesk",
-    text: "Удаленный рабочий стол, приложение или физический компьютер. С EDT мы его не проверяли.",
+    text: "Удаленный рабочий стол, приложение или физический компьютер.",
     links: [
       [
         "Termidesk VDI",
@@ -188,37 +186,27 @@ const teamAndInfra: readonly Source[] = [
     links: [["Установка", "https://gitverse.ru/features/gigacode/install/"]],
   },
   {
+    id: "gigachat-own",
+    title: "GigaChat у себя",
+    text: "ГигаЧат Бизнес ставят и на серверы заказчика: данные остаются в контуре.",
+    links: [["Варианты поставки, ПАК", "https://gigaenterprise.ai/"]],
+  },
+  {
     id: "qwen",
     title: "Qwen в МТС",
-    text: "Ревью веток задачей GitLab CI, модель внутри контура. Слияние замечания пока не останавливают. Опыт одной команды, не Напарник.",
+    text: "Ревью веток задачей GitLab CI, модель внутри контура. Код попадает в Git через gitsync. Замечания слияние пока не останавливают.",
     links: [["Статья МТС, 07.12.2026", "https://habr.com/ru/companies/ru_mts/articles/1115944/"]],
   },
   {
     id: "gitsync",
     title: "gitsync",
-    text: "Переносит версии хранилища в Git. Выпуску 3.9.2 нужен OneScript 2.2.1.",
+    text: "Переносит хранилище в Git. Выпуску 3.9.2 нужен OneScript 2.2.1, новичок ставит 2.2.0.",
     links: [
       ["Выпуск 3.9.2", "https://github.com/oscript-library/gitsync/releases/tag/v3.9.2"],
       [
         "Требование в коде",
         "https://github.com/oscript-library/gitsync/blob/v3.9.2/src/core/%D0%9C%D0%BE%D0%B4%D1%83%D0%BB%D0%B8/%D0%9F%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B.os",
       ],
-    ],
-  },
-  {
-    id: "bsl-ls",
-    title: "BSL Language Server",
-    text: "Режим анализатора проверяет исходники из командной строки.",
-    links: [
-      ["Описание", "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md"],
-    ],
-  },
-  {
-    id: "onescript",
-    title: "OneScript",
-    text: "Запускает gitsync. Выпуск 2.2.1 лежит на oscript.io, новичку мы даем 2.2.0.",
-    links: [
-      ["Выпуск 2.2.0", "https://github.com/EvilBeaver/OneScript/releases/tag/v2.2.0"],
       ["Список файлов", "https://oscript.io/api/archive/latest"],
     ],
   },

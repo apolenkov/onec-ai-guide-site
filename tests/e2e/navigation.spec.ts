@@ -117,7 +117,7 @@ test("the menu leads a team to its page, then to the infrastructure and the sour
   await expect(page).toHaveURL(/\/infra\.html$/u);
   await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
   await page.locator("main .button").click();
-  await expect(page).toHaveURL(/\/sources\.html$/u);
+  await expect(page).toHaveURL(/\/sources\.html#team-and-infra$/u);
 });
 
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {

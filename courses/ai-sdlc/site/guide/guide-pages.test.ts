@@ -258,7 +258,7 @@ test("a page keeps to its number of words", () => {
     ["ai.html", 190],
     ["team.html", 175],
     ["infra.html", 175],
-    ["sources.html", 489],
+    ["sources.html", 476],
   ]);
   const STAGE_LIMIT = 110;
   // What a reader of the installation sees at once: no commands and no closed blocks.
@@ -331,7 +331,7 @@ test("a team finds its way of work, what to add to it and what stays", () => {
 test("the infrastructure advises a place beside ADP and says that nobody ran it", () => {
   const html = pageOf("infra.html");
   const text = textOf(html).replaceAll("\u00A0", " ");
-  assert.match(text, /Стола 1С в ней не нашли: советуем рядом/u);
+  assert.match(text, /Стола 1С в ней не нашли: ставьте его рядом/u);
   assert.match(text, /По документации на 23\.12\.2026, сами не запускали/u);
   assert.equal(html.split('<li class="chosen">').length, 2);
   assert.equal(html.split('<li class="todo">').length, 5);
@@ -342,7 +342,7 @@ test("the sources of a team and of the infrastructure stand in one group, each w
   const items = [...group.matchAll(/<div id="([\w-]+)"><h3>[\s\S]*?<\/div>/gu)];
   assert.deepEqual(
     items.map(([, id]) => id),
-    ["adp", "gitflic", "termidesk", "gigacode", "qwen", "gitsync", "bsl-ls", "onescript"],
+    ["adp", "gitflic", "termidesk", "gigacode", "gigachat-own", "qwen", "gitsync"],
   );
   for (const [item, id] of items) assert.ok(linksIn(item).length > 0, id);
 });

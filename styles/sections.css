@@ -317,6 +317,10 @@
   .net > .n-ib {
     grid-row: 12;
   }
+  .net > .a-own small::after {
+    content: " контура";
+  }
+
   .net > .a-own {
     grid-row: 13;
     margin-top: 8px;

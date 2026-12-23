@@ -624,7 +624,8 @@
   scroll-margin-top: 20px;
 }
 
-.source:target h2 {
+.source:target h2,
+.source div:target h3 {
   text-decoration: underline;
   text-decoration-color: var(--ai);
   text-decoration-thickness: 3px;
