@@ -137,8 +137,9 @@ test("a block of commands is copied without the sign before a command", async ({
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("start.html");
-  await page.getByRole("button", { name: "Скопировать" }).first().click();
-  await expect(page.getByRole("status").first()).toHaveText("Скопировано");
+  const block = page.locator("#step-1 [data-copy]", { hasText: "mkdir" });
+  await block.getByRole("button").click();
+  await expect(block.getByRole("status")).toHaveText("Скопировано");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^mkdir -p ~\/onec-start/u);
   expect(text).not.toContain("$ ");
