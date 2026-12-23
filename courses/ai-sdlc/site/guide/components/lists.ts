@@ -12,11 +12,12 @@ export interface Option {
   chosen?: string;
 }
 
-/** Variants side by side; the chosen one has a green frame. */
-export function options(variants: readonly Option[]): string {
+/** Variants side by side; the chosen one has a green frame. Under a heading of a part they are subheadings. */
+export function options(variants: readonly Option[], { inPart = false } = {}): string {
+  const tag = inPart ? "h3" : "h2";
   const shown = variants.map(({ title, picture, chosen }) => {
     const mark = chosen === undefined ? "" : decided(chosen);
-    return `<li${chosen === undefined ? "" : ' class="chosen"'}><h2>${escapeHtml(title)}</h2>${picture}${mark}</li>`;
+    return `<li${chosen === undefined ? "" : ' class="chosen"'}><${tag}>${escapeHtml(title)}</${tag}>${picture}${mark}</li>`;
   });
   return `<ul class="options">${shown.join("")}</ul>`;
 }

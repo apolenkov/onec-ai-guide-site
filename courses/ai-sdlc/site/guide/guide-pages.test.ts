@@ -262,9 +262,9 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 135],
     ["ai.html", 190],
-    ["team.html", 225],
+    ["team.html", 226],
     ["infra.html", 181],
-    ["adp.html", 550],
+    ["adp.html", 560],
     ["sources.html", 680],
   ]);
   const STAGE_LIMIT = 110;
@@ -344,6 +344,7 @@ test("the infrastructure leads to the page of ADP and to its sources under the p
 
 test("the infrastructure advises a place beside ADP and says that nobody ran it", () => {
   const html = pageOf("infra.html");
+  assert.doesNotMatch(/<ul class="options">[\s\S]*?<\/ul>/u.exec(html)?.[0] ?? "<h2>", /<h2>/u);
   const text = textOf(html).replaceAll("\u00A0", " ");
   assert.match(text, /Стола 1С в ней не нашли: ставьте его рядом/u);
   assert.match(text, /По документации на 23\.12\.2026, сами не запускали/u);

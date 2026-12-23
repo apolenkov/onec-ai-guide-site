@@ -125,7 +125,7 @@
   border-color: var(--person);
 }
 
-.options h2 {
+.options :is(h2, h3) {
   margin-bottom: 10px;
   font-size: 1.0625rem;
 }
