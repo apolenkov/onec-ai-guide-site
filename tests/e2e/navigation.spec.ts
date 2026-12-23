@@ -85,9 +85,9 @@ test("the skip link leads past the menu", async ({ page }) => {
 });
 
 for (const file of ["index.html", stageOutput("code")]) {
-  test(`every link of ${file} takes the focus and shows it`, async ({ page }) => {
+  test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
     await page.goto(file);
-    const count = await page.locator("a[href]:visible, pre[tabindex]").count();
+    const count = await page.locator("a[href]:visible, pre[tabindex], summary").count();
     for (let index = 0; index < count; index += 1) {
       await page.keyboard.press("Tab");
       const { text, drawn } = await focused(page);
@@ -110,4 +110,17 @@ test("a block of commands is copied without the sign before a command", async ({
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toMatch(/^mkdir -p ~\/onec-start/u);
   expect(text).not.toContain("$ ");
+});
+
+test("the task for the AI opens under the scene and is copied whole", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(stageOutput("tests"));
+  const copy = page.getByRole("button", { name: "Скопировать" });
+  await expect(copy).toBeHidden();
+  await page.getByText("Задание для ИИ", { exact: true }).click();
+  await copy.click();
+  await expect(page.getByRole("status")).toHaveText("Скопировано");
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^Напиши черновик теста/u);
+  expect(text).toContain("ЗаказыПокупателейКлиентСервер");
 });

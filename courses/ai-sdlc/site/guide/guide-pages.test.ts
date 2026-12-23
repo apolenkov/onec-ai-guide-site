@@ -1,12 +1,13 @@
 // Tests the pages of the guide as they are published: the menu, one scene on a stage, the amount and the width of words.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { linksIn, targetOf, textOf } from "../built-pages.ts";
 import { at } from "../checked.ts";
 import { guidePages } from "./guide-pages.ts";
-import { stageOutput, stages } from "./stages.ts";
+import { stageAt, type StageId, stageOutput, stages } from "./stages.ts";
 
 const pages = new Map(guidePages().map(({ output, html }) => [output, html]));
 const stageOutputs = stages.map(({ id }) => stageOutput(id));
@@ -26,11 +27,15 @@ function inside(html: string, tag: "main" | "header"): string {
 const CLOSED_STEP =
   /<li><details><summary>[^<]*<\/summary><div id="step-[\s\S]*?<\/details><\/li>/gu;
 
+/** The closed task for the AI under a scene: it has a limit of its own. */
+const TASK = /<details class="ai-task">[\s\S]*?<\/details>/gu;
+
 /** Texts of the blocks of <main> a reader sees: no line of stages, names of rows, note of a drawing, code or
  * name of a terminal. */
 function blocksOf(html: string): string[] {
   return inside(html, "main")
     .replace(/<nav[\s\S]*?<\/nav>/gu, "")
+    .replace(TASK, "")
     .replace(/<p class="drawing-note">[\s\S]*?<\/p>/gu, "")
     .replace(/(<div class="commands"[^>]*>)<p>[^<]*<\/p>/gu, "$1")
     .replace(/<(\w+) class="hidden-text">[^<]*<\/\1>/gu, "")
@@ -102,6 +107,100 @@ test("the home page says before the picture that the seven stages are ours", () 
   const [before = "", after = ""] = pageOf("index.html").split('<ol class="stages">');
   assert.match(before, /<p class="lead"><a href="sources\.html#std709">[^<]*не нашли<\/a>/u);
   assert.doesNotMatch(after, /#std709|стандарт/u);
+});
+
+test("four stages have one closed task for the AI under the scene, with a script for its copy button", () => {
+  const withTask: readonly StageId[] = ["requirements", "code", "review", "tests"];
+  for (const { id } of stages) {
+    const html = pageOf(stageOutput(id));
+    const expected = withTask.includes(id) ? 1 : 0;
+    assert.equal((html.match(TASK) ?? []).length, expected, id);
+    assert.equal(html.split('<script src="../page-controls.js" defer>').length - 1, expected, id);
+    if (expected === 1)
+      assert.match(
+        html,
+        /<section class="result">[\s\S]*<details class="ai-task"><summary>Задание для ИИ<\/summary><div id="ai-task"><div data-copy>[\s\S]*<p class="next">/u,
+      );
+  }
+});
+
+/** The tasks for the AI by the page they stand on. */
+function tasks(): Map<string, string> {
+  return new Map(
+    [...pages].flatMap(([output, html]) =>
+      [...html.matchAll(TASK)].map(([task]) => [
+        output,
+        textOf(task.replace(/<wbr>|<\/?span[^>]*>/gu, "").replaceAll("<", " <")),
+      ]),
+    ),
+  );
+}
+
+test("a task for the AI keeps to 80 words and says what is given, what to return and what not to do", () => {
+  const TASK_LIMIT = 80;
+  for (const [output, text] of tasks()) {
+    const words = wordsOf(text).length;
+    assert.ok(words <= TASK_LIMIT, `${output}: ${String(words)} words`);
+    assert.match(text, /не прогоняли в Напарнике.*Дано: .*Верни: .*Нельзя: /u, output);
+  }
+});
+
+test("a task for the AI asks only for what the tool can do", () => {
+  const taskOf = (id: StageId): string => tasks().get(stageOutput(id)) ?? "";
+  assert.match(taskOf("requirements"), /файл \(TXT, MD или картинка\)/u);
+  assert.match(taskOf("tests"), /Нельзя: .*запускать тест.*Запустит человек/u);
+  for (const text of tasks().values()) assert.doesNotMatch(text, /DOCX|PDF|XLSX/iu);
+});
+
+test("a task for the AI uses the names of the example", () => {
+  const example = ["common-module.bsl", "form-module.bsl"]
+    .map((file) =>
+      readFileSync(new URL(`../../../../examples/order-address/${file}`, import.meta.url), "utf8"),
+    )
+    .join("\n");
+  const names = [...tasks().values()].flatMap(
+    (text) => text.match(/\p{Lu}\p{Ll}+(?:\p{Lu}\p{Ll}+)+/gu) ?? [],
+  );
+  const own = names.filter((name) => /^\p{Script=Cyrillic}+$/u.test(name));
+  assert.ok(own.length > 0);
+  assert.deepEqual(
+    own.filter((name) => !example.includes(name)),
+    [],
+  );
+});
+
+test("the home page shows the three ways back, each as long as the number of stages it passes", () => {
+  const shown = [
+    ...pageOf("index.html").matchAll(
+      /<li id="stage-(\w+)">(?:(?!<\/li>)[\s\S])*<p class="stage-back back-(\d)">([\s\S]*?)<\/p>/gu,
+    ),
+  ].map(([, id, far, text = ""]) => [id, Number(far), textOf(text)]);
+  assert.deepEqual(shown, [
+    ["review", 1, "Ошибка, снова этап: Код"],
+    ["tests", 2, "Ошибка, снова этап: Код"],
+    ["support", 6, "Заявка, снова этап: Требования"],
+  ]);
+  for (const { id, back } of stages.filter((stage) => stage.back !== undefined))
+    assert.ok(back && stages.indexOf(stageAt(back.to)) < stages.indexOf(stageAt(id)), id);
+});
+
+test("every way back has its arrow in the styles", () => {
+  const css = readFileSync(new URL("styles/guide.css", import.meta.url), "utf8");
+  for (const [, far = ""] of pageOf("index.html").matchAll(/class="stage-back back-(\d)"/gu))
+    assert.match(css, new RegExp(`\\.back-${far} \\{\\s*--far: ${far};`, "u"));
+});
+
+test("the delivery says where 1C keeps its changes: in the storage or in Git", () => {
+  const text = textOf(pageOf(stageOutput("delivery")));
+  assert.match(text, /Правка в Git.*хранилище \(Конфигуратор\) или в Git \(EDT\)/u);
+});
+
+test("the estimate of the speed says that it is one company, and how many of its tasks were code", () => {
+  assert.match(
+    textOf(pageOf("sources.html")),
+    /×6,8: одна компания, 12 задач внедрения, с кодом из них две\. Часы с ИИ замерены, ручные оценили/u,
+  );
+  assert.match(textOf(pageOf("index.html")), /ИИ: 23\u00A0ч вместо 156 \(оценка\)/u);
 });
 
 test("the review shows only the lines around the mistake", () => {

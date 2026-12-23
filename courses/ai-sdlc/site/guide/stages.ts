@@ -29,6 +29,8 @@ export interface Stage {
   ai: { does: string; tool: AiTool; toolLabel?: string };
   /** The person who decides. */
   decides: string;
+  /** The earlier stage the work goes back to, and what sends it there. */
+  back?: { to: StageId; why: string };
 }
 
 const DEVELOPER = "Разработчик";
@@ -77,6 +79,7 @@ export const stages: readonly Stage[] = [
     typescript: "ESLint",
     ai: { does: "Ищет ошибки, предлагает правки", tool: aiTools.naparnik },
     decides: "Ревьюер",
+    back: { to: "code", why: "Ошибка" },
   },
   {
     id: "tests",
@@ -86,6 +89,7 @@ export const stages: readonly Stage[] = [
     typescript: "Jest, Cucumber, Playwright",
     ai: { does: "Пишет черновик теста", tool: aiTools.naparnik },
     decides: "Тестировщик",
+    back: { to: "code", why: "Ошибка" },
   },
   {
     id: "delivery",
@@ -108,6 +112,7 @@ export const stages: readonly Stage[] = [
       toolLabel: "GigaChat в\u00A0cloud.ru",
     },
     decides: "Поддержка",
+    back: { to: "requirements", why: "Заявка" },
   },
 ];
 

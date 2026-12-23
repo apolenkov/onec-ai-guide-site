@@ -349,6 +349,18 @@ main {
   border: 1px solid var(--line);
 }
 
+/* The way back to an earlier stage: a line of text here, an arrow over the circles on a wide screen */
+.stage-back {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+  padding-left: 12px;
+  color: var(--muted);
+  font-size: min(0.9375rem, 6.8vw);
+  font-weight: 600;
+}
+
 .rows {
   display: none;
 }
@@ -864,6 +876,59 @@ main > .onec-warning {
     inset: 31px calc(-50% - 8px) auto 50%;
     width: auto;
     height: 4px;
+  }
+
+  /* Three arrows, one over another: the longer the way back, the higher it goes */
+  .process:has(.stage-back) {
+    padding-top: 44px;
+  }
+
+  .stages .stage-back {
+    position: absolute;
+    right: 50%;
+    bottom: 100%;
+    width: calc(var(--far) * (100% + 8px));
+    height: var(--high);
+    margin: 0;
+    border: 2px solid var(--muted);
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .stages .back-1 {
+    --far: 1;
+    --high: 18px;
+
+    /* It joins the longer arrow to the same stage */
+    border-top-left-radius: 0;
+  }
+
+  .stages .back-2 {
+    --far: 2;
+    --high: 32px;
+  }
+
+  .stages .back-6 {
+    --far: 6;
+    --high: 46px;
+  }
+
+  .stage-back::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -7px;
+    border: 6px solid transparent;
+    border-top: 9px solid var(--muted);
+    border-bottom: 0;
+  }
+
+  .stage-back > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .stages h2 {

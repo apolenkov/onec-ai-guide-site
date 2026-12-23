@@ -1,7 +1,7 @@
 // Code and commands: a fragment of 1C code with changed lines, a terminal window, commands to copy with their answer.
 
 import { highlightBsl } from "../../bsl-highlight.ts";
-import { escapeHtml } from "../../html-text.ts";
+import { escapeHtml, nameHtml } from "../../html-text.ts";
 import { pair } from "./pair.ts";
 
 export interface BslCode {
@@ -102,11 +102,28 @@ export function commandRun(lines: readonly TerminalLine[]): string {
   return pair(typed, terminal(answer));
 }
 
+function pastedHtml(title: string, html: string, kind: "code-ai" | "code-plain"): string {
+  return copied(
+    `<div class="code ${kind}"><p>${escapeHtml(title)}</p><pre><code>${html}</code></pre></div>`,
+  );
+}
+
 /** A text to paste that is not 1C code: a path or data; `ai` is for a task to the AI. */
 export function pasted(title: string, text: string, { ai = false } = {}): string {
-  return copied(
-    `<div class="code ${ai ? "code-ai" : "code-plain"}"><p>${escapeHtml(title)}</p><pre><code>${lineText("command", text)}</code></pre></div>`,
+  return pastedHtml(title, lineText("command", text), ai ? "code-ai" : "code-plain");
+}
+
+/** A name of the configuration with the sign after it: two words or more, each with a capital letter. */
+const LONG_NAME = /(?<!\p{L})\p{Lu}\p{Ll}+(?:\p{Lu}\p{Ll}+)+[.,:(]*/gu;
+
+/** A task to give to the AI, closed until a reader needs it. Its id is inside, so a link to it opens the block. A name
+ * goes to the next line whole and is broken between its words only when it is wider than the box. */
+export function aiTask(text: string): string {
+  const shown = escapeHtml(text).replace(
+    LONG_NAME,
+    (name) => `<span class="whole-name">${nameHtml(name)}</span>`,
   );
+  return `<details class="ai-task"><summary>Задание для ИИ</summary><div id="ai-task">${pastedHtml("Задание не прогоняли в Напарнике", shown, "code-ai")}</div></details>`;
 }
 
 /** Lets the script put a copy button on a block; the button takes the whole text. */

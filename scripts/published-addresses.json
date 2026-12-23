@@ -187,13 +187,13 @@
       "slide-8",
       "main"
     ],
-    "process/code.html": ["main"],
+    "process/code.html": ["main", "ai-task"],
     "process/delivery.html": ["main"],
     "process/design.html": ["main"],
-    "process/requirements.html": ["main"],
-    "process/review.html": ["main"],
+    "process/requirements.html": ["main", "ai-task"],
+    "process/review.html": ["main", "ai-task"],
     "process/support.html": ["main"],
-    "process/tests.html": ["main"],
+    "process/tests.html": ["main", "ai-task"],
     "sources.html": [
       "main",
       "naparnik",

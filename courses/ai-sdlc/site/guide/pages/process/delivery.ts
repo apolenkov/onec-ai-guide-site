@@ -3,7 +3,7 @@
 import { iconRow } from "../../components/icons.ts";
 import { checkList, options, papers, steps } from "../../components/lists.ts";
 import { onecWindow } from "../../components/onec-window.ts";
-import { aiBubble } from "../../components/speech.ts";
+import { aiBubble, note } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 
 const rollout = steps([
@@ -19,11 +19,12 @@ export const delivery: StagePage = {
   scene: {
     before: {
       who: "Разработчик",
-      picture: checkList([
-        ["ok", "Правка в Git"],
-        ["ok", "Ревью пройдено"],
-        ["ok", "Проверено в тестовой базе"],
-      ]),
+      picture:
+        checkList([
+          ["ok", "Правка в Git"],
+          ["ok", "Ревью пройдено"],
+          ["ok", "Проверено в тестовой базе"],
+        ]) + note("Правки 1С лежат в хранилище (Конфигуратор) или в Git (EDT)"),
     },
     ai: aiBubble("Менеджерам: если адрес пуст, 1С предупредит и проведет заказ"),
     decision: {

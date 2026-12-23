@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { stageAt } from "../stages.ts";
-import { bslCode, commandRun, terminal } from "./code.ts";
+import { aiTask, bslCode, commandRun, terminal } from "./code.ts";
 import {
   checkList,
   objectTree,
@@ -170,6 +170,15 @@ test("commands to copy stand apart from the answer of the terminal", () => {
   assert.match(typed, /data-copy><p>Терминал<\/p>[\s\S]*>ls</u);
   assert.doesNotMatch(typed, /file/u);
   assert.match(answer, /class="terminal"[\s\S]*>file</u);
+});
+
+test("a task for the AI is closed, can be copied and breaks a long name between its words", () => {
+  const html = aiTask("a < b\nЗаказПокупателя. YAxUnit");
+  assert.match(html, /^<details class="ai-task"><summary>/u);
+  assert.match(
+    html,
+    /<div data-copy>[\s\S]*<pre><code>a &lt; b\n<span class="whole-name">Заказ<wbr>Покупателя\.<\/span> YAxUnit<\/code>/u,
+  );
 });
 
 test("a result that goes back to an earlier stage has an arrow to it", () => {

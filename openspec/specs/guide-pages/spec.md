@@ -17,7 +17,7 @@ The menu of every page SHALL have three items: the process, the installation on 
 
 ### Requirement: The process is one picture
 
-The home page SHALL show the seven stages in order: requirements, design, code, review, tests, delivery and support. For each stage it SHALL show the usual practice of 1C with its counterpart for a TypeScript developer, what AI does, with which tool, and who decides. An estimate SHALL carry the word "оценка" next to its number and a link to its source. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
+The home page SHALL show the seven stages in order: requirements, design, code, review, tests, delivery and support. For each stage it SHALL show the usual practice of 1C with its counterpart for a TypeScript developer, what AI does, with which tool, and who decides. An estimate SHALL carry the word "оценка" next to its number and a link to its source. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen. The picture SHALL show where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer and one short line at the stage on a phone. The sources SHALL say that the hours behind the estimate are those of one company, and how many of its tasks were code.
 
 #### Scenario: A reader arrives without context
 
@@ -29,9 +29,14 @@ The home page SHALL show the seven stages in order: requirements, design, code, 
 - **WHEN** the reader follows the name of an AI tool
 - **THEN** the line of this tool in the sources opens.
 
+#### Scenario: A check finds a mistake
+
+- **WHEN** the reader looks at the review, the tests or the support in the process
+- **THEN** an arrow leads from it to the stage where the work starts again.
+
 ### Requirement: A stage is one scene
 
-The page of a stage SHALL show the line of seven stages with the current one marked, one scene in three parts (what there was, what AI gave, what the person decided), the result that is handed on and one button to the next stage. All stages SHALL use the same order of a customer without a delivery address. The last stage SHALL lead back to the requirements as well.
+The page of a stage SHALL show the line of seven stages with the current one marked, one scene in three parts (what there was, what AI gave, what the person decided), the result that is handed on and one button to the next stage. All stages SHALL use the same order of a customer without a delivery address. The last stage SHALL lead back to the requirements as well. The stage of delivery SHALL say that 1C keeps its changes in the configuration storage or, with EDT, in Git.
 
 #### Scenario: A reader walks through the process
 
@@ -42,6 +47,20 @@ The page of a stage SHALL show the line of seven stages with the current one mar
 
 - **WHEN** the reader finishes the stage of support
 - **THEN** the new request is shown, and a link leads to the stage of requirements.
+
+### Requirement: A stage gives a task for the AI
+
+The stages of requirements, code, review and tests SHALL have one closed block under the scene with a task for the AI and a button that copies it. The task SHALL be about the order without an address, SHALL say what is given, what to return and what not to do, and SHALL have at most 80 words with its names. It SHALL use the names of `examples/order-address` and SHALL NOT ask for what the documentation of the tool does not offer: the AI writes a test and does not run it, a specification is a TXT file, an MD file or a picture. A task nobody has run SHALL say so.
+
+#### Scenario: A reader takes the task
+
+- **WHEN** the reader opens the block and presses the copy button
+- **THEN** the clipboard has the whole task without the names around it.
+
+#### Scenario: A reader only looks at the scene
+
+- **WHEN** the reader does not open the block
+- **THEN** the page shows its name in one line, and its words do not count in the limit of the stage.
 
 ### Requirement: Pictures carry the meaning
 

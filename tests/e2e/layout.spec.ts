@@ -75,6 +75,31 @@ test("the first screen of the home page on a computer shows all seven stages", a
   for (const stage of await stages.all()) await expect(stage).toBeInViewport({ ratio: 1 });
 });
 
+test("a way back goes from its stage to the earlier one over the circles, and is a line of text on a phone", async ({
+  page,
+}) => {
+  const middleOf = async (id: string): Promise<number> =>
+    page.locator(`#stage-${id} .dot`).evaluate((dot) => {
+      const { left, right } = dot.getBoundingClientRect();
+      return (left + right) / 2;
+    });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("index.html");
+  for (const [from, to] of [
+    ["review", "code"],
+    ["tests", "code"],
+    ["support", "requirements"],
+  ] as const) {
+    const { left, right } = await page
+      .locator(`#stage-${from} .stage-back`)
+      .evaluate((arrow) => arrow.getBoundingClientRect().toJSON() as DOMRect);
+    expect(Math.abs(left - (await middleOf(to))), from).toBeLessThan(3);
+    expect(Math.abs(right - (await middleOf(from))), from).toBeLessThan(3);
+  }
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.locator("#stage-tests .stage-back span")).toHaveCSS("position", "static");
+});
+
 test("the longest name of a stage keeps to its column on a small computer", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("index.html");
