@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation and one page of sources.
+Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation, the pages of a team and of the infrastructure, and one page of sources.
 
 ## Requirements
 
-### Requirement: Four items in the menu
+### Requirement: Six items in the menu
 
-The menu of every page SHALL have four items: the standard, the process with AI, the page for a newcomer (the installation on a Mac) and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have six items: the standard, the process with AI, the page for a newcomer (the installation on a Mac), the page of a team, the infrastructure and the sources. It SHALL mark the item a page belongs to. A stage belongs to the process with AI. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on a stage
 
@@ -64,9 +64,27 @@ The page of a stage SHALL show the line of seven stages with the current one mar
 - **WHEN** the reader finishes the stage of support
 - **THEN** the new request is shown, and a link leads to the stage of requirements.
 
+### Requirement: A team finds its way of work
+
+The page of a team SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. It SHALL warn that a cloud AI receives the code and SHALL link the agreement of the tool. It SHALL say who does what on the first day, in the first week and in the month, and who decides.
+
+#### Scenario: A team writes in the Designer
+
+- **WHEN** the reader finds the row of the team
+- **THEN** the row says what to add, what changes and what stays as it was.
+
+### Requirement: The infrastructure is one picture, read in documents
+
+The page of the infrastructure SHALL show in one picture where the screen, the code, the job of the build and the update go, which of it is inside the company, and that the security chooses between a model of the company and a cloud tool. It SHALL compare three places for a workplace and advise one. It SHALL number the checks a pilot has to make. It SHALL say the date of the documents and that nobody ran it, and SHALL NOT say that ADP supports 1C or gives a developer a remote workplace. On a computer the picture SHALL be a scheme with arrows, on a phone one column.
+
+#### Scenario: A manager chooses where to put the workplace
+
+- **WHEN** the reader looks at the three variants
+- **THEN** the advised one is marked, and the checks of the pilot stand under them as not made.
+
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the sources 350 and the installation 450 without commands. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture. A drawn window of 1C SHALL be called a drawing once on its page.
+A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 175, the infrastructure 175, the sources 489 and the installation 450 without commands. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 
@@ -121,7 +139,7 @@ At 360 CSS pixels with text of 160 percent and at 1440 CSS pixels no page SHALL 
 
 ### Requirement: A former address leads to its new page
 
-Every former address SHALL open a small page with one button to the page that has the subject now. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own page. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
+Every former address SHALL open a small page with one button to the page that has the subject now. The former chapter on ADP SHALL lead to the infrastructure, the former chapter on the work of a team to the page of a team. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own page. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
 
 #### Scenario: A reader opens an old bookmark
 

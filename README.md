@@ -62,7 +62,7 @@ npm run check       # линтер, сборка, ссылки, тесты, сц
 ## Устройство репозитория
 
 ```text
-index.html, ai.html, process/, start.html, sources.html   страницы сайта, собираются из courses/ai-sdlc/site
+index.html, ai.html, process/, start.html, team.html, infra.html, sources.html   страницы сайта, собираются из courses/ai-sdlc/site
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
 journey.html, practice.html, docs/, templates/,
 training/                                        прежние адреса: каждый ведет на новую страницу
