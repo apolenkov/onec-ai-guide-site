@@ -193,7 +193,6 @@ const debian: System = {
     prepare: [
       "sudo apt update",
       "sudo apt install git curl unzip ca-certificates libicu72 libssl3",
-      "git --version",
     ],
     vscode: ["sudo apt install ./code_*.deb"],
     claude: [CLAUDE_SH],

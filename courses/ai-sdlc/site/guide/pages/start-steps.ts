@@ -37,16 +37,23 @@ const run = (system: System, block: Block): string =>
 
 const saveKey = ({ key }: System): string => `${key}+S`;
 
+/** The Mac has Git with its developer tools; the other two install it and look at its version. */
 function gitSteps(system: System): Step[] {
   const { os, typed: more } = system;
   if (os === "mac") return [];
-  const check =
-    os === "windows"
-      ? typed(system, ["git --version"]) +
-        help("<code>git</code> не распознано: откройте новое окно.")
-      : "";
-  const title = os === "windows" ? "Поставьте Git" : "Поставьте Git и библиотеки";
-  return [{ icon: "download", title, content: typed(system, more.prepare) + check }];
+  const windows = os === "windows";
+  const version = commandRun(
+    [
+      ["command", "git --version"],
+      ["ok", windows ? "git version 2.…" : "git version 2.39.…"],
+    ],
+    { ...shellOf(system), answer: from(system) },
+  );
+  const again = windows
+    ? note("Новое окно:") + version + help("<code>git</code> не распознано: откройте еще одно.")
+    : version;
+  const title = windows ? "Поставьте Git" : "Поставьте Git и библиотеки";
+  return [{ icon: "download", title, content: typed(system, more.prepare) + again }];
 }
 
 const UNPACK_ERROR: Record<Os, string> = {
@@ -131,6 +138,7 @@ function editorStep(system: System): Step {
     content:
       install(system) +
       typed(system, [EXTENSION_COMMAND]) +
+      note("Увидите цветные .bsl и .os.") +
       notRunOnMac(system, "VS Code не запускали.") +
       help(lost),
   };

@@ -76,6 +76,7 @@ details.part {
   line-height: 1.15;
 }
 .part > div {
+  padding-top: 10px;
   scroll-margin-top: 9rem;
 }
 .part > div > p {
