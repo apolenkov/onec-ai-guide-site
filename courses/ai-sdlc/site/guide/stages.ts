@@ -75,7 +75,7 @@ export const stages: readonly Stage[] = [
     icon: "code",
     tools: {
       name: "Конфигуратор и хранилище или EDT и Git",
-      note: "хранилище = SVN; EDT = среда разработки 1С",
+      note: "хранилище = SVN с блокировкой; EDT = среда разработки 1С",
     },
     toolsWithAi: { name: "EDT и Git", need: "Напарник работает в\u00A0EDT" },
     person: DEVELOPER,
