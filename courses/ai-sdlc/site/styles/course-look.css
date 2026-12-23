@@ -172,7 +172,7 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-:where(a, summary, input, [tabindex]):focus-visible {
+:where(a, summary, input, button, [tabindex]):focus-visible {
   outline: 3px solid var(--course-focus);
   outline-offset: 2px;
 }
@@ -238,6 +238,86 @@ pre {
   font-family: var(--course-font-mono);
   font-size: var(--course-text-caption);
   line-height: 1.45;
+}
+
+/* The 1C code of the example, highlighted while the site is built. */
+.bsl {
+  margin-block: var(--course-space-1) var(--course-space-3);
+  tab-size: 4;
+}
+
+.bsl code {
+  font-size: inherit;
+}
+
+.bsl .k {
+  color: var(--course-link);
+  font-weight: var(--course-weight-bold);
+}
+
+.bsl .s {
+  color: var(--course-amber-text);
+}
+
+.bsl .c {
+  color: var(--course-muted);
+}
+
+.bsl-name {
+  margin-top: var(--course-space-3);
+  font-weight: var(--course-weight-medium);
+}
+
+.bsl-note {
+  color: var(--course-muted);
+  font-size: var(--course-text-small);
+}
+
+/* A ready prompt wraps to the width of the page; a script adds the button that copies it. */
+.prompt {
+  margin-block: var(--course-space-4);
+  padding: var(--course-space-3);
+  border: 1px solid var(--course-line);
+  border-radius: var(--course-radius);
+  background: var(--course-surface-subtle);
+}
+
+.prompt figcaption {
+  font-size: var(--course-text-small);
+  font-weight: var(--course-weight-medium);
+}
+
+.prompt blockquote {
+  margin-block: var(--course-space-2);
+}
+
+.expand-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--course-space-2);
+  margin-block: var(--course-space-3);
+}
+
+:is(.prompt, .expand-all) button {
+  min-height: var(--course-control-height);
+  padding: var(--course-space-2) var(--course-space-4);
+  border: 1px solid var(--course-control-line);
+  border-radius: var(--course-radius);
+  background: var(--course-surface);
+  color: var(--course-ink);
+  font: inherit;
+  font-weight: var(--course-weight-medium);
+  cursor: pointer;
+}
+
+:is(.prompt, .expand-all) button:hover {
+  border-color: var(--course-link);
+  color: var(--course-link);
+}
+
+.prompt [role="status"] {
+  margin-left: var(--course-space-3);
+  font-size: var(--course-text-small);
 }
 
 .code-scroll-hint {

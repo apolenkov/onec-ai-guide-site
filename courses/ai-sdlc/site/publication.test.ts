@@ -11,6 +11,7 @@ import { parse } from "yaml";
 
 import { buildPages } from "./build.ts";
 import { builtPages, idsOf } from "./built-pages.ts";
+import { pageLimit } from "./landing.ts";
 import { routes } from "./routes.ts";
 
 type PageOf = (output: string) => string;
@@ -79,7 +80,7 @@ test("every page fits the limit of a file after formatting", async () => {
     });
     const options = { ...(await resolveConfig(filepath)), filepath };
     const bytes = Buffer.byteLength(ignored ? html : await format(html, options));
-    assert.ok(bytes <= 20_000, `${output}: ${String(bytes)} bytes`);
+    assert.ok(bytes <= pageLimit(output), `${output}: ${String(bytes)} bytes`);
   }
 });
 

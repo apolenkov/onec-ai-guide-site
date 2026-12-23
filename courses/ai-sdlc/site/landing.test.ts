@@ -44,7 +44,7 @@ test("the landing page, the journey map and the practice page are made from thei
   assert.match(practice, /<span>Далее · Курс<\/span> Своя заявка по семи этапам\u00A0→/u);
 });
 
-test("a missing mark or a page above 20 000 bytes stops the build", () => {
+test("a missing mark or a page above its limit stops the build", () => {
   assert.throws(
     () => composeLanding({ ...sources, practice: "<!-- lesson:example -->" }),
     /Missing landing placeholder: <!-- lesson:choice -->/u,
@@ -58,7 +58,12 @@ test("a missing mark or a page above 20 000 bytes stops the build", () => {
     /Missing landing placeholder: <!-- atlas:chapters -->/u,
   );
   assert.throws(
-    () => composeLanding({ ...sources, lessonExample: "x".repeat(20_001) }),
-    /Page exceeds 20,000 bytes: practice\.html/u,
+    () => composeLanding({ ...sources, lessonExample: "x".repeat(120_001) }),
+    /Page exceeds 120,000 bytes: practice\.html/u,
+  );
+  assert.doesNotThrow(() => composeLanding({ ...sources, lessonExample: "x".repeat(20_001) }));
+  assert.throws(
+    () => composeLanding({ ...sources, overview: `${sources.overview}${"x".repeat(20_000)}` }),
+    /Page exceeds 20,000 bytes: index\.html/u,
   );
 });

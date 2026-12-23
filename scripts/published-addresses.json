@@ -193,7 +193,13 @@
       "один-возможный-порядок-после-выбора",
       "версии-конфигуратор-сейчас-edt-по-готовности"
     ],
-    "docs/pilot-02.html": ["main", "учебный-пример", "если-тестового-стенда-нет", "выпуск-и-откат"],
+    "docs/pilot-02.html": [
+      "main",
+      "учебный-пример",
+      "если-тестового-стенда-нет",
+      "выпуск-и-откат",
+      "код-правила-на-1с"
+    ],
     "docs/pilot.html": [
       "main",
       "порядок-разработки-доработок-1с",
@@ -461,7 +467,8 @@
     "templates/stage-map.html?part=02",
     "templates/task.html?from=workflow",
     "templates/training-plan-example.html?part=02",
-    "templates/training-plan.html?part=02"
+    "templates/training-plan.html?part=02",
+    "docs/sdlc-research.html?from=workflow"
   ],
   "pdfs": [
     "docs/decision.pdf",

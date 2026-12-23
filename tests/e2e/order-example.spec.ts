@@ -18,6 +18,13 @@ const PAGE_ACTIONS: Readonly<Record<string, string>> = {
   "Записать черновик": "Записать черновик",
 };
 
+const SILENT = "Выполнит без предупреждения";
+const WARNS = "Предупредит и проведет без подтверждения";
+
+async function answer(demo: Locator, label: string): Promise<void> {
+  await demo.getByRole("group", { name: "Что сделает 1С?" }).getByLabel(label).check();
+}
+
 function pageAction(action: string): string {
   const mapped = PAGE_ACTIONS[action];
   if (mapped === undefined) throw new Error(`unknown action: ${action}`);
@@ -44,6 +51,10 @@ async function selectDemo(page: Page, address: string, action: string): Promise<
 }
 
 async function expectDemoOutcome(demo: Locator, row: OrderCase): Promise<void> {
+  // The expected behavior stays hidden until the reader has answered.
+  await expect(demo.locator(".demo-result")).toBeHidden();
+  await answer(demo, row.warns ? WARNS : SILENT);
+  await expect(demo.locator("[data-demo-verdict]")).toHaveText("Верно.");
   // No confirmation or cancel action may be needed to reach the outcome.
   await expect(demo.locator(RESULT)).toHaveText(`${row.outcome}.`);
   await expect(demo.locator(".demo-result")).toHaveAttribute(
@@ -59,7 +70,7 @@ async function expectDemoOutcome(demo: Locator, row: OrderCase): Promise<void> {
       "без дополнительного ответа пользователя",
     );
   }
-  await expect(demo.getByRole("button")).toHaveCount(0);
+  await expect(demo.locator(".demo-controls").getByRole("button")).toHaveCount(0);
 }
 
 function orderCaseAddresses(row: OrderCase): string[] {
@@ -84,16 +95,20 @@ function registerActionChangeTest(): void {
   }) => {
     const demo = page.locator(".order-demo");
     const action = demo.getByRole("group", { name: "Действие менеджера" });
+    await answer(demo, WARNS);
     await expect(demo.locator(WARNING)).toBeVisible();
     await action.getByLabel("Записать черновик").check();
+    await expect(demo.locator(".demo-result")).toBeHidden();
+    await answer(demo, SILENT);
     await expect(demo.locator(WARNING)).toBeHidden();
     await expect(demo.locator(RESULT)).toHaveText("Сохраняет черновик без предупреждения.");
     await action.getByLabel("Провести заказ").check();
+    await answer(demo, WARNS);
     await expect(demo.locator(WARNING)).toBeVisible();
     await expect(demo.locator(RESULT)).toHaveText(
       "Предупреждает и проводит заказ без подтверждения.",
     );
-    await expect(demo.getByRole("button")).toHaveCount(0);
+    await expect(demo.locator(".demo-controls").getByRole("button")).toHaveCount(0);
   });
 }
 

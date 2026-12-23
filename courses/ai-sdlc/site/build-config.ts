@@ -135,6 +135,7 @@ export const copiedFiles: [source: string, output: string][] = [
   ["site/browser/learning-path.browser.ts", "learning-path.js"],
   ["site/browser/order-example.browser.ts", "order-example.js"],
   ["site/browser/chapter-return.browser.ts", "chapter-return.js"],
+  ["site/browser/page-controls.browser.ts", "page-controls.js"],
 ];
 
 // Where each source ends up in the published site; links between chapters resolve through it.

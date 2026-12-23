@@ -27,6 +27,16 @@ export interface LandingSources {
 }
 
 const pageBytes = 20_000;
+/** The stage and practice pages carry code and prompts; .gitattributes marks them as built files. */
+const builtPageBytes = 120_000;
+const STAGE_PAGE = "journey.html";
+const PRACTICE_PAGE = "practice.html";
+const generatedPages: ReadonlySet<string> = new Set([STAGE_PAGE, PRACTICE_PAGE]);
+
+/** The most bytes a page composed here may take. */
+export function pageLimit(output: string): number {
+  return generatedPages.has(output) ? builtPageBytes : pageBytes;
+}
 
 /** Published ids of a former group: its links open the group that has most of its pages now. */
 const formerGroups: ReadonlyMap<string, string> = new Map([["map", "library-choice"]]);
@@ -115,7 +125,7 @@ function composePractice(sources: LandingSources): string {
       ["example", sources.lessonExample],
       ["choice", sources.lessonChoice],
       ["project", sources.lessonProject],
-      ...navigationParts("practice.html"),
+      ...navigationParts(PRACTICE_PAGE),
     ],
   });
 }
@@ -130,10 +140,7 @@ function composeAtlas(sources: LandingSources): string {
   return fillMarks({
     template: sources.atlas,
     prefix: "atlas",
-    parts: [
-      ["chapters", courseGroups.map(groupLink).join("\n")],
-      ...navigationParts("journey.html"),
-    ],
+    parts: [["chapters", courseGroups.map(groupLink).join("\n")], ...navigationParts(STAGE_PAGE)],
   });
 }
 
@@ -153,10 +160,13 @@ function composeOverview(sources: LandingSources): string {
 export function composeLanding(sources: LandingSources): Page[] {
   const pages: Page[] = [
     { output: "index.html", html: withoutIndent(composeOverview(sources)) },
-    { output: "journey.html", html: withoutIndent(composeAtlas(sources)) },
-    { output: "practice.html", html: withoutIndent(composePractice(sources)) },
+    { output: STAGE_PAGE, html: withoutIndent(composeAtlas(sources)) },
+    { output: PRACTICE_PAGE, html: withoutIndent(composePractice(sources)) },
   ];
-  const oversized = pages.find(({ html }) => Buffer.byteLength(html) > pageBytes);
-  if (oversized) throw new Error(`Page exceeds 20,000 bytes: ${oversized.output}`);
+  const oversized = pages.find(({ output, html }) => Buffer.byteLength(html) > pageLimit(output));
+  if (oversized) {
+    const limit = pageLimit(oversized.output).toLocaleString("en-US");
+    throw new Error(`Page exceeds ${limit} bytes: ${oversized.output}`);
+  }
   return pages;
 }

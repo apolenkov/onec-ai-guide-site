@@ -232,12 +232,29 @@ export function tabTitle(title: string): string {
   return title === homePage.title ? title : `${title} · ${homePage.title}`;
 }
 
-const TITLE_MARK = /\[\[(name|tab):([^\]]+)\]\]/gu;
+/** The steps of the practice page: its tabs, headings, buttons and the links of the home page show these names. */
+export const practiceSteps = {
+  experience: "Пример заказа",
+  choice: "Выбор инструмента",
+  workflow: "Путь задачи",
+} as const;
 
-/** Replaces `[[name:journey.html]]` with the name of the page and `[[tab:journey.html]]` with its tab title. */
+function stepName(id: string): string {
+  const found = Object.entries(practiceSteps).find(([step]) => step === id);
+  if (!found) throw new Error(`The practice page has no step ${id}`);
+  return found[1];
+}
+
+const TITLE_MARK = /\[\[(name|tab|step):([^\]]+)\]\]/gu;
+
+/**
+ * Replaces `[[name:journey.html]]` with the name of the page, `[[tab:journey.html]]` with its tab title and
+ * `[[step:choice]]` with the name of a practice step.
+ */
 export function fillTitles(html: string): string {
-  return html.replace(TITLE_MARK, (_mark, kind: string, output: string) => {
-    const { title } = pageAt(output);
+  return html.replace(TITLE_MARK, (_mark, kind: string, target: string) => {
+    if (kind === "step") return escapeHtml(stepName(target));
+    const { title } = pageAt(target);
     return escapeHtml(kind === "tab" ? tabTitle(title) : title);
   });
 }

@@ -132,9 +132,10 @@ async function courseWith(paragraph: string): Promise<string> {
   const folder = await folderWith({});
   const root = path.join(folder, "courses", "ai-sdlc");
   await cp(subjectRoot, root, { recursive: true });
-  await cp(path.join(ROOT, "tools", "course"), path.join(folder, "tools", "course"), {
-    recursive: true,
-  });
+  // The build also reads the browser code of the courses and the 1C example.
+  for (const shared of [path.join("tools", "course"), "examples"]) {
+    await cp(path.join(ROOT, shared), path.join(folder, shared), { recursive: true });
+  }
   const chapter = path.join(root, "docs", "learning", "learning.md");
   // Right before the first section: the end of a split chapter may hold only its continuation.
   const text = await readFile(chapter, "utf8");

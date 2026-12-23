@@ -190,12 +190,12 @@ for (const viewport of VIEWPORTS) {
     }
   });
 
-  test(`the answer of the example is on the first screen at ${String(viewport.width)} px`, async ({
+  test(`the question of the example is on the first screen at ${String(viewport.width)} px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("practice.html");
-    await expect(page.locator("[data-demo-result]")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('input[name="lesson-answer"]').first()).toBeInViewport({ ratio: 1 });
   });
 }
 

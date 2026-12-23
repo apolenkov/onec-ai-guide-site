@@ -15,6 +15,7 @@
 <script defer src="code-scroll.js"></script>
 <script defer src="learning-path.js"></script>
 <script defer src="order-example.js"></script>
+<script defer src="page-controls.js"></script>
 </head>
 <body class="map-page">
 <a class="skip-link" href="#guide-steps">К шагам разбора</a>
@@ -40,17 +41,17 @@
 <p>Разберите один заказ: от вопроса к ИИ до проверки перед выпуском.</p>
 </div>
 <nav class="guide-steps" id="guide-steps" aria-label="Шаги разбора">
-<a href="#experience"><span class="step-num">1</span><span class="step-name">Пример</span></a>
+<a href="#experience"><span class="step-num">1</span><span class="step-name">Пример заказа</span></a>
 <a href="#choice"><span class="step-num">2</span><span class="step-name">Выбор инс­тру­мента</span></a>
-<a href="#workflow"><span class="step-num">3</span><span class="step-name">Структура проекта</span></a>
+<a href="#workflow"><span class="step-num">3</span><span class="step-name">Путь задачи</span></a>
 </nav>
 <section class="guide-panel" data-step id="experience" aria-labelledby="order-demo-title">
 <div class="order-demo">
-<h2 id="order-demo-title">Заказ без адреса. Что сделает 1С?</h2>
-<p class="demo-lead">Учебная модель без под­клю­че­ния к базе 1С: пре­ду­преж­де­ние без подт­верж­де­ния.<span
+<h2 id="order-demo-title">Пример заказа</h2>
+<p class="demo-lead">Заказ без адреса доставки. Учебная модель без под­клю­че­ния к базе 1С.<span
 data-demo-instruction
 hidden>
-Измените адрес или действие менеджера и посмотрите, какой тест стоит попросить у ИИ.</span></p>
+Выберите адрес и действие менеджера, затем сами ответьте, что сделает 1С.</span></p>
 <div class="demo-controls" hidden>
 <fieldset class="demo-field">
 <legend>Адрес доставки</legend>
@@ -62,54 +63,134 @@ hidden>
 <label><input type="radio" name="lesson-action" value="post" checked /> Провести заказ</label>
 <label><input type="radio" name="lesson-action" value="draft" /> Записать черновик</label>
 </fieldset>
-<div class="demo-result" aria-live="polite">
-<p class="demo-result-label">Ожидаемое поведение</p>
-<p class="demo-result-text" data-demo-result tabindex="-1">Пре­ду­преж­дает и проводит заказ без подт­верж­де­ния.</p>
+<fieldset class="demo-field">
+<legend>Что сделает 1С?</legend>
+<label><input type="radio" name="lesson-answer" value="silent" /> Выполнит без
+пре­ду­преж­де­ния</label>
+<label><input type="radio" name="lesson-answer" value="warning" /> Пре­ду­пре­дит и проведет без
+подт­верж­де­ния</label>
+<label><input type="radio" name="lesson-answer" value="confirm" /> Потребует подт­верж­де­ния</label>
+</fieldset>
+<div class="demo-answer" aria-live="polite">
+<p data-demo-prompt>Выберите ответ, чтобы увидеть, что сделает 1С и почему.</p>
+<div class="demo-result" hidden>
+<p class="demo-result-label" data-demo-verdict></p>
+<p class="demo-result-text" data-demo-result tabindex="-1"></p>
+<p data-demo-why></p>
 <p data-demo-warning hidden>Адрес доставки не заполнен. Уточните его перед доставкой.</p>
 <p class="demo-check"><strong>Какой тест попросить у ИИ</strong>
-<span data-demo-check>Показать пре­ду­преж­де­ние и провести заказ без допол­ни­тель­ного ответа поль­зо­ва­теля.</span></p>
+<span data-demo-check></span></p>
+</div>
 </div>
 </div>
 <div class="demo-fallback">
-<ul>
-<li>Запол­нен­ный адрес: Проводит заказ без пре­ду­преж­де­ния.</li>
-<li>Пустой адрес: Пре­ду­преж­дает и проводит заказ без подт­верж­де­ния.</li>
-<li>Любой адрес: Сохраняет черновик без пре­ду­преж­де­ния.</li>
-</ul>
+<p>Что сделает 1С? Варианты: выполнит без пре­ду­преж­де­ния; пре­ду­пре­дит и проведет без
+подт­верж­де­ния; потребует подт­верж­де­ния. Сначала ответьте сами, потом откройте ответ.</p>
+<ol>
+<li>Менеджер проводит заказ с запол­нен­ным адресом.
+<details>
+<summary>Ответ</summary>
+<p>Проводит заказ без пре­ду­преж­де­ния. Адрес заполнен, пре­ду­преж­дать не о чем.</p>
+</details></li>
+<li>Менеджер проводит заказ с пустым адресом.
+<details>
+<summary>Ответ</summary>
+<p>Пре­ду­преж­дает и проводит заказ без подт­верж­де­ния. Заказчик выбрал сообщение без
+остановки.</p>
+</details></li>
+<li>Менеджер записывает черновик, адрес любой.
+<details>
+<summary>Ответ</summary>
+<p>Сохраняет черновик без пре­ду­преж­де­ния. Правило действует только при проведении.</p>
+</details></li>
+</ol>
 <p>Остальные проверки действуют как прежде.</p>
 </div>
-<details class="demo-disclosure" data-demo-disclosure>
-<summary>Как здесь помогает ИИ?</summary>
-<div class="demo-disclosure-body">
-<p><strong>Заказчик выбирает правило.</strong> При пустом адресе форма показывает сообщение и
-продолжает проведение без допол­ни­тель­ного ответа. С адресом сообщения нет; черновик
-запи­сы­вается без пре­ду­преж­де­ния. Пустая строка и обычные пробелы считаются пустым адресом.</p>
+<fieldset class="ai-check">
+<legend>Найдите ошибку в ответе ИИ</legend>
+<p>Помощника попросили пре­ду­пре­дить о пустом адресе без подт­верж­де­ния. Одна строка учебного
+ответа нарушает это правило. Выберите ее.</p>
+<label><input type="radio" name="lesson-error" value="ok-1" />
+<code>Проведение = ПараметрыЗаписи.РежимЗаписи = РежимЗаписиДокумента.Проведение;</code></label>
+<label><input type="radio" name="lesson-error" value="ok-2" />
+<code>Если Проведение И ПустаяСтрока(Объект.АдресДоставки) Тогда</code></label>
+<label><input type="radio" name="lesson-error" value="wrong" />
+<code>ПоказатьВопрос(Оповещение, "Адрес пуст. Провести заказ?", РежимДиалогаВопрос.ДаНет);</code></label>
+<label><input type="radio" name="lesson-error" value="ok-4" /> <code>КонецЕсли;</code></label>
+<p class="ai-verdict" aria-live="polite" data-error-verdict></p>
+<details>
+<summary>Ответ</summary>
+<p>Неверна третья строка: <code>ПоказатьВопрос</code> ждет ответа «Да» или «Нет», то есть
+требует подт­верж­де­ния. Нужно сообщение без вопроса:
+<code>СообщениеПользователю.Сообщить()</code>.</p>
+</details>
+</fieldset>
+<figure class="prompt"><figcaption>Готовый промпт, то есть задание для ИИ</figcaption>
+<blockquote>Сопоставь изменение с примерами приемки. Для каждого замечания укажи строку, условия и способ проверки.</blockquote></figure>
+<h3>Это правило на языке 1С</h3>
+<p class="bsl-name">Общий модуль: правило</p>
+<pre class="bsl" tabindex="0"><code><span class="k">Функция</span> НужноПредупреждение(АдресДоставки, Проведение) <span class="k">Экспорт</span>
+
+	<span class="k">Возврат</span> Проведение
+		<span class="k">И</span> ПустаяСтрока(АдресДоставки);
+
+<span class="k">КонецФункции</span></code></pre>
+<p class="bsl-name">Модуль формы: вызов правила</p>
+<pre class="bsl" tabindex="0"><code>&amp;НаКлиенте
+<span class="k">Процедура</span> ПередЗаписью(Отказ, ПараметрыЗаписи)
+
+	<span class="k">Если</span> Отказ <span class="k">Тогда</span>
+		<span class="k">Возврат</span>;
+	<span class="k">КонецЕсли</span>;
+
+	Проведение = ПараметрыЗаписи.РежимЗаписи = РежимЗаписиДокумента.Проведение;
+	<span class="k">Если</span> <span class="k">Не</span> ЗаказыПокупателейКлиентСервер.НужноПредупреждение(Объект.АдресДоставки, Проведение) <span class="k">Тогда</span>
+		<span class="k">Возврат</span>;
+	<span class="k">КонецЕсли</span>;
+
+	Сообщение = <span class="k">Новый</span> СообщениеПользователю;
+	Сообщение.Текст = НСтр(<span class="s">&quot;ru = 'Адрес доставки не заполнен. Уточните его перед доставкой.'&quot;</span>);
+	Сообщение.Сообщить();
+	<span class="c">// Штатная запись продолжается. Другие проверки по-прежнему могут установить отказ.</span>
+
+<span class="k">КонецПроцедуры</span></code></pre>
+<p class="bsl-note">Функцию проверяет тест OneScript (выполняет код 1С без платформы), оба модуля проверяет анализатор кода BSL Language Server; на платформе 1С:Пред­прия­тие форму не запускали.</p>
+<div class="demo-help">
+<h3>Как здесь помогает ИИ</h3>
+<p><strong>Решение заказчика.</strong> При пустом адресе форма показывает сообщение и продолжает
+проведение без допол­ни­тель­ного ответа. С адресом сообщения нет; черновик запи­сы­вается без
+пре­ду­преж­де­ния. Пустая строка и обычные пробелы считаются пустым адресом.</p>
 <p><strong>Как заметить ошибку ИИ?</strong> Выберите пустой адрес и проведение. Если помощник
 требует подт­верж­де­ния или запрещает проведение только из-за адреса, его решение нарушает
 правило. В базовом сценарии заказ заранее записан и не проведен, действие запус­кается из
 формы, остальные условия проведения выполнены.</p>
 <p><strong>Раз­ра­бот­чик</strong> поручает ИИ предложить изменение кода и тесты, проверяет, где
 вызывается пре­ду­преж­де­ние, и запускает тесты на копии базы. Ревьюер проверяет изменения в
-коде. На тестовой базе сверяют права поль­зо­ва­те­лей и записи в регистрах до и после
-доработки.</p>
+коде. На тестовой базе сверяют права поль­зо­ва­те­лей и записи в регистрах до и после доработки.</p>
+<figure class="prompt"><figcaption>Готовый промпт, то есть задание для ИИ</figcaption>
+<blockquote>Подготовь входные данные и ожидаемые результаты. Отдельно опиши повторное проведение.</blockquote></figure>
 <p><strong>Граница проверки.</strong> Эта страница показывает ожидаемые результаты. OneScript
-проверяет выделенную функцию, анализатор проверяет код статически. Реальное сообщение,
-запись и проведение требуют отдельной проверки на платформе 1С.</p>
+проверяет выделенную функцию, анализатор проверяет код статически. Реальное сообщение, запись
+и проведение требуют отдельной проверки на платформе 1С.</p>
 </div>
-</details>
 <nav class="demo-followups" aria-label="Примеры из опыта 1С">
 <a href="docs/evidence-02.html?from=experience#разработка-с-агентами-dns">Открыть опу­бли­ко­ван­ный кейс DNS</a>
 <a href="docs/business-cases.html?from=experience">Посмотреть применение ИИ в бизнес-процессах</a>
 <a href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-address">Открыть это правило на языке 1С с тестом</a>
 </nav>
+<p class="step-next"><a class="course-button" href="#choice">Дальше: Выбор инс­тру­мента</a></p>
 </div>
 </section>
 <section class="guide-panel" data-step id="choice" aria-labelledby="choice-title">
-<h2 id="choice-title">В каких условиях работает команда?</h2>
-<p>На примере заказа без адреса сравните четыре ситуации. Сначала определите, какие данные можно
-передавать.</p>
+<h2 id="choice-title">Выбор инс­тру­мента</h2>
+<p>В каких условиях работает команда? На примере заказа без адреса сравните четыре ситуации. Сначала
+определите, какие данные можно передавать.</p>
+<div class="expand-all" data-expand-all=".choice-card" hidden>
+<button type="button" data-expand="open">Раскрыть все</button>
+<button type="button" data-expand="close">Свернуть все</button>
+</div>
 <div class="choice-list">
-<details class="choice-card" name="team-situation" open>
+<details class="choice-card" open>
 <summary>Кон­фи­гу­ра­тор и раз­ре­шен­ный помощник</summary>
 <div class="choice-detail">
 <p>Передайте обез­ли­чен­ную заявку и попросите предложить вопросы заказчику и сценарии приемки.
@@ -118,7 +199,7 @@ hidden>
 имена объектов и проверяет код на своей кон­фи­гу­ра­ции.</p>
 </div>
 </details>
-<details class="choice-card" name="team-situation">
+<details class="choice-card">
 <summary>EDT и 1С:Напар­ник</summary>
 <div class="choice-detail">
 <p>В среде разработки 1С:EDT помощник видит контекст проекта. С разрешения владельца данных
@@ -129,7 +210,7 @@ hidden>
 <p>Есть ли у вашей команды полномочия пре­дос­та­вить такие права на код заказчика?</p>
 </div>
 </details>
-<details class="choice-card" name="team-situation">
+<details class="choice-card">
 <summary>Код нельзя пере­да­вать</summary>
 <div class="choice-detail">
 <p>Исполь­зуйте вымыш­лен­ную заявку, чтобы получить варианты вопросов и приемки. Исходники,
@@ -138,7 +219,7 @@ hidden>
 инфрас­трук­тура и ответст­вен­ный. Воз­мож­ности проверьте на своей версии 1С.</p>
 </div>
 </details>
-<details class="choice-card" name="team-situation">
+<details class="choice-card">
 <summary>Польза пока неясна</summary>
 <div class="choice-detail">
 <p>Сохраните текущий способ как основу для сравнения. По похожим задачам запишите время
@@ -152,10 +233,12 @@ hidden>
 <a href="docs/decision.html?from=choice">Как выбрать вариант работы с ИИ</a>
 <a href="docs/tools.html?from=choice">Каталог инс­тру­мен­тов</a>
 </nav>
+<p class="step-next"><a class="course-button" href="#workflow">Дальше: Путь задачи</a></p>
 </section>
 <section class="guide-panel" data-step id="workflow" aria-labelledby="workflow-title">
-<h2 id="workflow-title">Как идет задача от заявки до выпуска?</h2>
-<p>Откройте этап, чтобы узнать, кто берет задачу, что готовит с помощью ИИ и кому передает результат.</p>
+<h2 id="workflow-title">Путь задачи</h2>
+<p>Как идет задача от заявки до выпуска? Откройте этап, чтобы узнать, кто берет задачу, что готовит с
+помощью ИИ и кому передает результат.</p>
 <div class="project-steps">
 <details class="project-card" name="project-stage" open>
 <summary>1. Согла­со­вать пове­де­ние</summary>
@@ -180,9 +263,9 @@ hidden>
 <details class="project-card" name="project-stage">
 <summary>3. Сделать ревью и тесты</summary>
 <div class="project-detail">
-<p><strong>Ревьюер и тес­ти­ров­щик</strong> сверяют изменение с заявкой и выполняют T1-T5 на
-тестовой базе. При пустом адресе проверяют сообщение и проведение без допол­ни­тель­ного ответа
-поль­зо­ва­теля.</p>
+<p><strong>Ревьюер и тес­ти­ров­щик</strong> сверяют изменение с заявкой и выполняют проверки
+T1-T5 на тестовой базе: три случая заказа, T4 (права) и T5 (пробелы в адресе). При пустом
+адресе проверяют сообщение и проведение без допол­ни­тель­ного ответа поль­зо­ва­теля.</p>
 <p><strong>Документ:</strong> замечания и отчет проверок, включая права роли и неиз­мен­ность
 движений. Ревьюер закрывает замечания, тес­ти­ров­щик передает результат ответст­вен­ному за
 выпуск. Провал обя­за­тель­ного теста оста­на­вли­вает выпуск.
@@ -218,6 +301,7 @@ hidden>
 <a href="docs/operating-model.html?from=workflow">Кто за что отвечает</a>
 <a href="docs/learning.html?from=workflow">Первое занятие и упражнения по ролям</a>
 </nav>
+<p class="step-next"><a class="course-button" href="docs/sdlc-research.html?from=workflow">Дальше: Своя заявка по семи этапам</a></p>
 </section>
 <div id="downloads">
 <details class="guide-library" id="files" open>
