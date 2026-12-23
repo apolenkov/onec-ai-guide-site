@@ -27,26 +27,38 @@ pre-commit:
     standards:
       run: npm run standards:verify
 # Before a push: every script of standards/checks.json by name and the tests of the site; together they are npm test.
+# Lefthook skips a command when the push has no changed files (an empty commit, a branch that is not
+# checked out). The constant file keeps every check running; the command ignores it.
 pre-push:
   parallel: true
   commands:
     format:
-      run: npm run format
+      files: echo package.json
+      run: ": {files} && node --run format"
     lint:
-      run: npm run lint
+      files: echo package.json
+      run: ": {files} && node --run lint"
     typecheck:
-      run: npm run typecheck
+      files: echo package.json
+      run: ": {files} && node --run typecheck"
     layers:
-      run: npm run layers
+      files: echo package.json
+      run: ": {files} && node --run layers"
     ls-lint:
-      run: npm run ls-lint
+      files: echo package.json
+      run: ": {files} && node --run ls-lint"
     unused:
-      run: npm run unused
+      files: echo package.json
+      run: ": {files} && node --run unused"
     copies:
-      run: npm run copies
+      files: echo package.json
+      run: ": {files} && node --run copies"
     spell:
-      run: npm run spell
+      files: echo package.json
+      run: ": {files} && node --run spell"
     standards-verify:
-      run: npm run standards:verify
+      files: echo package.json
+      run: ": {files} && node --run standards:verify"
     test-site:
-      run: npm run test:site
+      files: echo package.json
+      run: ": {files} && node --run test:site"
