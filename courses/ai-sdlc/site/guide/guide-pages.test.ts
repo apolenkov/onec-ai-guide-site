@@ -145,7 +145,7 @@ test("the delivery says where 1C keeps its changes: in the storage or in Git", (
 test("the estimate of the speed says that it is one company, and how many of its tasks were code", () => {
   assert.match(
     textOf(pageOf("sources.html")),
-    /23\u00A0ч с ИИ, 156\u00A0ч вручную\s*Замер и оценка одной компании, .*12 задач, с кодом, по нашему подсчету, две/u,
+    /23\u00A0ч с ИИ, 156\u00A0ч вручную\s*23\u00A0ч замер, 156\u00A0ч оценка одной компании, .*12 задач, с кодом, по нашему подсчету, две/u,
   );
 });
 
