@@ -228,7 +228,29 @@
     ],
     "ai.html": ["main", "speed"],
     "infra.html": ["main"],
-    "team.html": ["main"]
+    "team.html": ["main"],
+    "start-debian.html": [
+      "main",
+      "way",
+      "step-1",
+      "step-2",
+      "step-3",
+      "step-4",
+      "step-5",
+      "step-6",
+      "remove"
+    ],
+    "start-windows.html": [
+      "main",
+      "way",
+      "step-1",
+      "step-2",
+      "step-3",
+      "step-4",
+      "step-5",
+      "step-6",
+      "remove"
+    ]
   },
   "contextLinks": [
     "docs/astra-platform.html?stage=code",
