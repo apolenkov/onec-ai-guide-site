@@ -275,7 +275,7 @@ test("the removal takes the traces of the course, and the programs only apart fr
         "sudo apt-get remove git",
         ...claude,
         "sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training",
-        'rm -rf "$(xdg-user-dir DOCUMENTS)/InfoBase" ~/.1cv8t ~/.1C/1cestartt',
+        "rm -rf ~/.1cv8t ~/.1C/1cestartt",
       ],
     ],
   ] as const;
@@ -461,8 +461,8 @@ test("step 5 opens the files, adds the fields before the form, then runs a new o
     );
     const places = [
       "code common-module.bsl form-module.bsl",
-      "(строка, 100)",
-      "Самовывоз (булево)",
+      "тип Строка, длина 100",
+      "Самовывоз, тип Булево",
       "<span>Формы</span>",
       "<span>Форма документа</span>",
       "<span>Готово</span>",
@@ -470,7 +470,7 @@ test("step 5 opens the files, adds the fields before the form, then runs a new o
       "ПередЗаписью",
       `<span>${keys}</span>`,
       "<span>Создать</span>",
-      "<span>Пустой адрес</span>",
+      "<span>Адрес не заполняйте</span>",
       "<span>Провести</span>",
     ].map((part) => form.indexOf(part));
     assert.ok(

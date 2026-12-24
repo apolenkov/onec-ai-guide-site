@@ -159,7 +159,10 @@ const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> 
     lost: "<code>command not found: code</code>: повторите команду в VS\u00A0Code.",
   },
   debian: {
-    install: (system) => DOWNLOAD + typed(system, system.typed.vscode),
+    install: (system) =>
+      DOWNLOAD +
+      typed(system, system.typed.vscode) +
+      note("Спросит про репозиторий Microsoft: Да."),
     lost: "apt не находит файл: сохраните .deb в папку загрузок, повторите.",
   },
 };

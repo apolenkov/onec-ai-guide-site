@@ -278,7 +278,7 @@ export const sources: GuidePage = {
   description: "Откуда каждая цифра и правило, какой ИИ доступен в России и когда это проверено.",
   main: [
     `<h1>${HEADING}</h1>`,
-    '<p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
+    '<p class="footnote">Проверено 23.12.2026, инфраструктура 24.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
     toolTable(COLUMNS, tools),
     '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     `<div class="source-list">${list.map(source).join("")}</div>`,

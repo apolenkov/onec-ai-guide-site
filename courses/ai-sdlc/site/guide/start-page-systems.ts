@@ -250,7 +250,7 @@ const debian: System = {
     path: [pathTo("~/.bashrc")],
     prepare: [
       "sudo apt update",
-      "sudo apt install git curl unzip ca-certificates libicu72 libssl3",
+      "sudo apt install git curl unzip ca-certificates gpg libicu72 libssl3",
     ],
     vscode: [DOWNLOADS, "sudo apt install ./code_*.deb"],
     claude: [CLAUDE_SH],
@@ -263,7 +263,7 @@ const debian: System = {
     removePrograms: ["sudo apt-get remove code", "sudo apt-get remove git", ...REMOVE_CLAUDE_SH],
     removeOnec: [
       "sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training",
-      'rm -rf "$(xdg-user-dir DOCUMENTS)/InfoBase" ~/.1cv8t ~/.1C/1cestartt',
+      "rm -rf ~/.1cv8t ~/.1C/1cestartt",
     ],
   },
 };

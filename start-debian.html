@@ -299,7 +299,7 @@
                     role="group"
                     aria-label="Команды"
                   ><code><span class="command">sudo apt update</span>
-<span class="command">sudo apt install git curl unzip ca-certificates libicu72 libssl3</span></code></pre>
+<span class="command">sudo apt install git curl unzip ca-certificates gpg libicu72 libssl3</span></code></pre>
                 </div>
                 <div class="pair">
                   <div>
@@ -521,6 +521,7 @@
                   ><code><span class="command">cd &quot;$(xdg-user-dir DOWNLOAD)&quot;</span>
 <span class="command">sudo apt install ./code_*.deb</span></code></pre>
                 </div>
+                <p class="footnote">Спросит про репозиторий Microsoft: Да.</p>
                 <div class="commands" data-copy>
                   <p>Терминал</p>
                   <pre
@@ -1349,7 +1350,7 @@
                     <ul>
                       <li>
                         1С нет в меню или не хватает библиотек: запустите установщик снова,
-                        поставьте обе галочки.
+                        поставьте обе галочки. Сами так не чинили.
                       </li>
                     </ul>
                   </details>
@@ -1366,19 +1367,22 @@
               <h3>Создайте базу Учеба</h3>
               <div>
                 <ol class="chain">
-                  <li><span>1С:Предприятие</span></li>
+                  <li><span>Меню: 1С:Предприятие</span></li>
                   <li><span>Да</span></li>
                   <li><span>Создание новой базы</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Без конфигурации</span></li>
                   <li><span>Далее</span></li>
-                  <li><span>Учеба</span></li>
+                  <li><span>Имя: Учеба</span></li>
                   <li><span>На данном компьютере</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Готово</span></li>
                 </ol>
-                <p class="footnote">Список баз не пуст: вместо «Да» нажмите «Добавить…».</p>
+                <p class="footnote">
+                  Список баз не пуст: вместо «Да» нажмите «Добавить…». Запишите каталог базы: он
+                  нужен при удалении.
+                </p>
                 <ol class="chain">
                   <li><span>Конфигуратор</span></li>
                   <li><span>Конфигурация</span></li>
@@ -1469,13 +1473,16 @@
                   <li><span>Документы</span></li>
                   <li><span>Добавить</span></li>
                   <li>
-                    <span>Заказ<wbr />Покупателя</span>
+                    <span>Имя: Заказ<wbr />Покупателя</span>
                   </li>
                   <li><span>Данные</span></li>
                   <li><span>Реквизиты</span></li>
                   <li><span>Добавить</span></li>
                 </ol>
-                <p>Реквизиты: Адрес<wbr />Доставки (строка, 100), Самовывоз (булево)</p>
+                <p>
+                  Два реквизита, свойства справа: Адрес<wbr />Доставки, тип Строка, длина 100;
+                  Самовывоз, тип Булево
+                </p>
                 <ol class="chain">
                   <li><span>Формы</span></li>
                   <li><span>Добавить</span></li>
@@ -1522,7 +1529,7 @@
                 <ol class="chain">
                   <li><span>Заказ покупателя</span></li>
                   <li><span>Создать</span></li>
-                  <li><span>Пустой адрес</span></li>
+                  <li><span>Адрес не заполняйте</span></li>
                   <li><span>Провести</span></li>
                 </ol>
                 <p class="footnote">
@@ -1748,8 +1755,8 @@
 <span class="command">rm -rf ~/.local/share/claude</span></code></pre>
           </div>
           <p>
-            Учебную 1С: в окне ответьте «Да». Вторая строка сотрет базу: если в шаге 4 меняли
-            каталог, впишите свой. Архивы лежат в папке загрузок.
+            Учебную 1С: в окне ответьте «Да». Папку базы удалите сами, каталог записали в шаге 4.
+            Папки ~/.1C и ~/.1cv82 остаются: они общие с другими версиями 1С.
           </p>
           <div class="commands" data-copy>
             <p>Терминал</p>
@@ -1758,7 +1765,7 @@
               role="group"
               aria-label="Команды"
             ><code><span class="command">sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training</span>
-<span class="command">rm -rf &quot;$(xdg-user-dir DOCUMENTS)/InfoBase&quot; ~/.1cv8t ~/.1C/1cestartt</span></code></pre>
+<span class="command">rm -rf ~/.1cv8t ~/.1C/1cestartt</span></code></pre>
           </div>
           <p class="footnote">
             Настройки <code>~/.claude</code> остаются. EDT удалите через его «Установщик».
