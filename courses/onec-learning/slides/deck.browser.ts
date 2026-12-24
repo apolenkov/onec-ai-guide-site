@@ -12,9 +12,6 @@ const THIRD_CHAPTER_START = 11;
 const SLIDE_WIDTH = 1280;
 const SLIDE_HEIGHT = 720;
 const NARROW_SCREEN = "(max-width: 700px)";
-/** On a narrow screen the slide that crosses this line, in pixels under the buttons, is the one being read. */
-const READING_LINE = 120;
-
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
   if (!(element instanceof type)) throw new Error(`#${id} is not a ${type.name}`);
@@ -83,19 +80,27 @@ function isList(): boolean {
   return window.matchMedia(NARROW_SCREEN).matches;
 }
 
-/** The slide the reader has scrolled to; a short last slide never reaches the line, so the end of the page counts. */
+function addressIndex(): number {
+  return slides.findIndex((slide) => "#" + slide.id === location.hash);
+}
+
+/** How much of the slide is on the screen, from 0 to 1. */
+function shareOnScreen(slide: HTMLElement): number {
+  const { top, bottom } = slide.getBoundingClientRect();
+  const seen = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
+  return Math.max(seen, 0) / (bottom - top);
+}
+
+/** The slide the reader sees most of. Of several seen whole it is the one in the address, else the first. */
 function scrolledIndex(): number {
-  const page = document.documentElement;
-  if (window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 1)
-    return slides.length - 1;
-  return slides.findIndex((slide) => slide.getBoundingClientRect().bottom > READING_LINE);
+  const shares = slides.map(shareOnScreen);
+  const most = Math.max(...shares);
+  const named = addressIndex();
+  return shares[named] === most ? named : shares.indexOf(most);
 }
 
 function currentIndex(): number {
-  const index = isList()
-    ? scrolledIndex()
-    : slides.findIndex((slide) => "#" + slide.id === location.hash);
-  return index < 0 ? 0 : index;
+  return Math.max(isList() ? scrolledIndex() : addressIndex(), 0);
 }
 
 const shown = { index: -1 };

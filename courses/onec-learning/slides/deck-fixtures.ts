@@ -50,8 +50,8 @@ interface FakeElement {
   close: Mock<() => void>;
   querySelectorAll: Mock<(selector: string) => FakeElement[]>;
   /** Where the lower edge of the element stands on the screen. */
-  box: { bottom: number };
-  getBoundingClientRect: () => { bottom: number };
+  box: { top: number; bottom: number };
+  getBoundingClientRect: () => { top: number; bottom: number };
   readonly open: boolean;
 }
 
@@ -98,7 +98,7 @@ function resizeObserver(callback: () => void): { observe: (element: unknown) => 
 }
 
 function fakeBox(): Pick<FakeElement, "box" | "getBoundingClientRect"> {
-  const box = { bottom: 0 };
+  const box = { top: 0, bottom: 0 };
   return { box, getBoundingClientRect: () => box };
 }
 
@@ -222,8 +222,6 @@ interface FakePage {
   listen: Listen;
   assigned: Mock<(url: string) => void>;
   narrow?: boolean;
-  /** How far a narrow page is scrolled; its slides are 1000 px high. */
-  scrollY?: number;
   hash: string;
 }
 
@@ -281,13 +279,17 @@ function fakeLocation(
 
 const SLIDES_IN_DECK = 12;
 export const SLIDE = 1000;
-export const SCREEN = 800;
+const SCREEN = 800;
+const LAST = SLIDES_IN_DECK - 1;
+/** The last slide is shorter than the screen, so its top never comes near the top of it. */
+const LAST_SLIDE = 500;
+/** How far the page scrolls. */
+export const END = LAST * SLIDE + LAST_SLIDE - SCREEN;
 
 function pageContext(page: FakePage): Record<string, unknown> {
   const { elements, listen, assigned, hash } = page;
   return {
     document: {
-      documentElement: { scrollHeight: page.slides.length * SLIDE },
       getElementById: (id: string): FakeElement | undefined => elements[id],
       createElement: (tag: string): FakeElement => fakeElement(tag),
     },
@@ -295,9 +297,6 @@ function pageContext(page: FakePage): Record<string, unknown> {
       addEventListener: listen,
       matchMedia: () => ({ matches: page.narrow ?? false }),
       innerHeight: SCREEN,
-      get scrollY(): number {
-        return page.scrollY ?? 0;
-      },
     },
     location: fakeLocation(assigned, listen, hash),
     ResizeObserver: resizeObserver,
@@ -352,8 +351,10 @@ export function openDeck(count: number, hash: string): Deck {
 export function openList(hash = ""): Deck & { scroll: (to: number) => void } {
   const page: FakePage = { ...fakePage(SLIDES_IN_DECK, hash), narrow: true };
   const place = (to: number): void => {
-    page.scrollY = to;
-    for (const [index, slide] of page.slides.entries()) slide.box.bottom = (index + 1) * SLIDE - to;
+    for (const [index, slide] of page.slides.entries()) {
+      slide.box.top = index * SLIDE - to;
+      slide.box.bottom = slide.box.top + (index === LAST ? LAST_SLIDE : SLIDE);
+    }
   };
   place(0);
   loadDeck(page);

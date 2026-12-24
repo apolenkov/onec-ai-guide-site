@@ -218,13 +218,39 @@ test("on a phone the notes of the deck belong to the slide on the screen, and th
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   await expect(page).toHaveURL(/primer\.html$/u);
-  // The buttons lead to the next slide, whatever its height.
-  await page.goto("courses/onec-learning/slides/primer.html#s1");
-  for (let number = 2; number <= 12; number += 1) {
-    await page.locator("#next").click();
-    await expect(page.locator("#counter")).toHaveText(`${String(number)} / 12`);
-  }
 });
+
+// On the tall one slide 11 is seen whole as soon as slide 12 is cut, so only a small scroll back stays on 12.
+for (const [width, height, farthest] of [
+  [360, 780, 100],
+  [390, 844, 100],
+  [700, 1200, 2],
+] as const)
+  test(`the deck names the slide on the screen at ${String(width)} by ${String(height)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("courses/onec-learning/slides/primer.html");
+    const counter = page.locator("#counter");
+    for (let number = 2; number <= 12; number += 1) {
+      await page.locator("#next").click();
+      await expect(counter).toHaveText(`${String(number)} / 12`);
+    }
+    // The last slide is shorter than the screen: a small scroll back must not leave it.
+    for (const above of [2, farthest]) {
+      await page.evaluate((back) => {
+        scrollTo(0, document.documentElement.scrollHeight - innerHeight - back);
+      }, above);
+      await expect(counter).toHaveText("12 / 12");
+      await page.locator("#notesButton").click();
+      await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 12");
+      await page.locator("#closeNotes").click();
+    }
+    for (let number = 11; number >= 1; number -= 1) {
+      await page.locator("#prev").click();
+      await expect(counter).toHaveText(`${String(number)} / 12`);
+    }
+  });
 
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });

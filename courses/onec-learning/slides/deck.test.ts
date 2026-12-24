@@ -10,6 +10,7 @@ import {
   contentOf,
   DECK_JS,
   elementAt,
+  END,
   fakePage,
   HTMLElementStub,
   isDisabled,
@@ -18,7 +19,6 @@ import {
   NOTES_JS,
   openDeck,
   openList,
-  SCREEN,
   SLIDE,
   slidePart,
   textOf,
@@ -241,8 +241,10 @@ test("on a phone the counter and the notes follow the slide the reader has scrol
   click(deck.closeNotes);
   click(deck.next);
   assert.equal(deck.address(), "#s6");
-  deck.scroll(12 * SLIDE - SCREEN);
-  assert.deepEqual([textOf(deck.counter), isDisabled(deck.next)], ["12 / 12", true]);
+  for (const above of [0, 2, 100]) {
+    deck.scroll(END - above);
+    assert.deepEqual([textOf(deck.counter), isDisabled(deck.next)], ["12 / 12", true]);
+  }
 });
 
 test("a scroll inside one slide does not announce the counter again", () => {
