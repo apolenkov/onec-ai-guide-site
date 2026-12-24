@@ -2,24 +2,33 @@
 
 ## Purpose
 
-Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process, seven stages, one installation on three systems, the pages of a team, of the infrastructure and of Astra Dev Platform, and one page of sources.
+Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process with the seven stages walked through under each, one installation on three systems, one page of the infrastructure with what stands beside Astra Dev Platform, a page of prices and one page of sources.
 
 ## Requirements
 
-### Requirement: Six items in the menu
+### Requirement: Five items in the menu
 
-The menu of every page SHALL have six items: the standard, the process with AI, the page of a team, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. A stage belongs to the process with AI, the page of ADP to the infrastructure. On a phone the items SHALL stand in two rows of three. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have five items: the standard, the process with AI, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to; the page of prices belongs to the process with AI. The menu SHALL stay at the top of the screen. On a phone the items SHALL stand in a row of three and a row of two, and the name of the site SHALL scroll away. A section without a page SHALL NOT be in the menu.
 
-#### Scenario: A reader is on a stage
+#### Scenario: A reader is on the prices
 
-- **WHEN** the reader opens the page of a stage
-- **THEN** the item of the process with AI is marked, and one link leads back to the whole process.
+- **WHEN** the reader opens the page of prices
+- **THEN** the item of the process with AI is marked, and the button leads back to its tools.
+
+### Requirement: A place after # stands under the menu
+
+The menu SHALL NOT cover a place that an address names after `#`, on any page, on a computer and at 360 CSS pixels with text of 160 percent. The name of a block that holds the place SHALL stay readable.
+
+#### Scenario: A reader follows a link to a place
+
+- **WHEN** the reader opens an address with a place after `#`
+- **THEN** the place is on the screen under the menu.
 
 ### Requirement: One process in two pictures
 
-The home page (the standard) and the page of the process with AI SHALL show the seven stages in the same order: requirements, design, code, review, tests, delivery and support, from one record of each stage. A switch in the same place SHALL lead from one picture to the other. Each picture SHALL show the tools, who does the work, the result and where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer and one short line at the stage on a phone. The names of the stages SHALL lead to their pages. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
+The home page (the standard) and the page of the process with AI SHALL show the seven stages in the same order: requirements, design, code, review, tests, delivery and support, from one record of each stage. A switch in the same place SHALL lead from one picture to the other. Each picture SHALL show the tools, who does the work, the result and where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer and one short line at the stage on a phone. The circle and the name of a stage SHALL lead to this stage under the picture of the same page. Below 75rem the picture SHALL be the seven circles alone. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
 
-The standard SHALL show the work without AI, with the counterparts for a TypeScript developer. The process with AI SHALL show at each stage what AI does, with which tool, and what the person decides. A work the maker of the tool does not promise SHALL be marked, and the note about it SHALL stand under the picture on a computer and at the stage of tests on a phone.
+The standard SHALL show the work without AI, with the counterparts for a TypeScript developer. The process with AI SHALL show at each stage what AI does, with which tool, and what the person decides. A work the maker of the tool does not promise SHALL be marked, and the note about it SHALL stand under the picture on a computer and at the stage under the picture on a phone.
 
 #### Scenario: A reader arrives without context
 
@@ -29,7 +38,7 @@ The standard SHALL show the work without AI, with the counterparts for a TypeScr
 #### Scenario: A reader adds AI
 
 - **WHEN** the reader presses the button or the switch of the standard
-- **THEN** the same stages stand on the same places, and one button opens the first stage.
+- **THEN** the same stages stand on the same places, and one button opens the infrastructure.
 
 #### Scenario: A reader looks for the tool
 
@@ -50,50 +59,50 @@ The process with AI SHALL show what a team of 20 developers saves in a week as 2
 - **WHEN** the reader follows the link of the survey
 - **THEN** the slides of the report open.
 
-### Requirement: A stage is one scene
+### Requirement: The stages are walked through under each picture
 
-The page of a stage SHALL show the line of seven stages with the current one marked, one scene in three parts (what there was, what AI gave, what the person decided), the result that is handed on and one button to the next stage. All stages SHALL use the same order of a customer without a delivery address. The last stage SHALL lead back to the requirements as well. The stage of delivery SHALL say that 1C keeps its changes in the configuration storage or, with EDT, in Git.
+Under each picture the seven stages SHALL follow one another, each at the place of its id, with a picture. On the standard a stage SHALL say what came, who does what with which tool, and the result that is handed on; it SHALL NOT name AI except in the link to the same stage with AI. With AI a stage SHALL say what the tool did and what the person decided. Each stage SHALL lead to the same stage of the other picture. All stages SHALL use the same order of a customer without a delivery address. The stage of support SHALL lead back to the requirements. Below 75rem what came at the stages 2 to 6 SHALL be left out, as it is the result of the stage before.
 
 #### Scenario: A reader walks through the process
 
-- **WHEN** the reader presses the button of each stage
-- **THEN** the reader passes the seven stages in order and comes to the installation.
+- **WHEN** the reader scrolls down a picture
+- **THEN** the reader passes the seven stages in order without opening another page.
 
-#### Scenario: A complaint shows a gap
+#### Scenario: A reader compares a stage
 
-- **WHEN** the reader finishes the stage of support
-- **THEN** the new request is shown, and a link leads to the stage of requirements.
+- **WHEN** the reader follows the link of a stage to the other picture
+- **THEN** the same stage of the other picture opens.
 
 ### Requirement: A team finds its way of work
 
-The page of a team SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. It SHALL warn that a cloud AI receives the code and SHALL link the agreement of the tool. It SHALL say who does what on the first day, in the first week and in the month, and who decides. It SHALL show ready skills of 1C for an AI agent with their links, what each needs and that nobody here ran them.
+The standard and the process with AI SHALL each have the tools of a team at `#tools`, and a link under the picture SHALL lead there. Each SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. The standard SHALL show additions without AI and say who does what on the first day, in the first week and in the month, and who decides. The process with AI SHALL warn that a cloud AI receives the code, SHALL link the agreement of the tool and the page of prices, SHALL say how to begin, and SHALL show ready skills of 1C for an AI agent with their links, what each needs and that nobody here ran them.
 
 #### Scenario: A team writes in the Designer
 
 - **WHEN** the reader finds the row of the team
 - **THEN** the row says what to add, what changes and what stays as it was.
 
-### Requirement: The infrastructure is one picture, read in documents
+### Requirement: The infrastructure is one page, read in documents
 
-The page of the infrastructure SHALL show in one picture where the screen, the code, the job of the build and the update go, which of it is inside the company, and that the security chooses between a model of the company and a cloud tool. It SHALL compare three places for a workplace and advise one. It SHALL number the checks a pilot has to make. It SHALL say the date of the documents and that nobody ran it, and SHALL NOT say that ADP supports 1C or gives a developer a remote workplace. On a computer the picture SHALL be a scheme with arrows, on a phone one column.
+The page of the infrastructure SHALL show in one picture where the screen, the code, the job of the build and the update go, which of it is inside the company, and that the security chooses between a model of the company and a cloud tool. A line of jumps SHALL lead to its sections in their order: the place of a workplace (`#place`), the connection (`#connect`), the day of a developer (`#day`), the parts of ADP (`#adp`), what to buy (`#buy`) and the pilot (`#pilot`). It SHALL compare three places for a workplace and three ways to connect and advise one of each. It SHALL number the steps a pilot has to make. It SHALL say the date of the documents and that nobody ran it, and SHALL NOT say that ADP supports 1C or gives a developer a remote workplace. On a computer the picture SHALL be a scheme with arrows, on a phone one column.
 
 #### Scenario: A manager chooses where to put the workplace
 
 - **WHEN** the reader looks at the three variants
-- **THEN** the advised one is marked, and the checks of the pilot stand under them as not made.
+- **THEN** the advised one is marked, and the steps of the pilot are marked as not made.
 
-### Requirement: What stands beside Astra Dev Platform
+### Requirement: What to buy beside Astra Dev Platform
 
-The page of ADP SHALL be opened by a button under the picture of the infrastructure and SHALL lead back to it. It SHALL show in the picture of the company the numbered places beside ADP: the remote desk, ADP, the build of 1C and the server of 1C. It SHALL show what to buy and whom to call for a trial and for a team, and every cell of this table SHALL name the kind of its source: an estimate, a documentation or the price of a seller. The servers of the table SHALL add up to the totals counted in the sources. It SHALL show a day of a developer, the parts of ADP with the answer whether 1C needs each, three ways to connect with one advised, and the steps of a pilot. It SHALL NOT say that ADP supports 1C, that the GPU are needed for AI, that a price is one of Astra, or that the minimum is enough for a number of people.
+The infrastructure SHALL show what to buy and whom to call for a trial and for a team, and every cell of this table SHALL name the kind of its source: an estimate, a documentation or the price of a seller. The servers of the table SHALL add up to the totals counted in the sources. The parts of ADP SHALL each have the answer whether 1C needs it. The page SHALL NOT say that the GPU are needed for AI, that a price is one of Astra, or that the minimum is enough for a number of people.
 
 #### Scenario: A manager asks how many servers are needed
 
-- **WHEN** the reader opens the page of ADP
-- **THEN** the picture numbers the places, and the first row of the table says the servers of a trial and of a team.
+- **WHEN** the reader follows the link of the prices to what to buy
+- **THEN** the picture numbers the places, and the table says the servers of a trial and of a team.
 
 ### Requirement: Pictures carry the meaning
 
-A stage SHALL have at most 110 words, the standard 135, the process with AI 190, the page of a team 225, the infrastructure 181, the page of ADP 550, the sources 680. A page of the installation SHALL show at most 170 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
+The standard SHALL have at most 654 words, the process with AI 636, the infrastructure 663, the prices 777, the sources 673. A page of the installation SHALL show at most 193 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 
@@ -156,8 +165,8 @@ At 360 CSS pixels with text of 160 percent and at 1440 CSS pixels no page SHALL 
 
 #### Scenario: A reader uses only the keyboard
 
-- **WHEN** the reader moves through a stage with the Tab key
-- **THEN** the focus is always visible and ends at the button to the next stage.
+- **WHEN** the reader moves through a picture with the Tab key
+- **THEN** the focus is always visible and ends at the button to the next page.
 
 #### Scenario: A reader has set large text on the phone
 
@@ -166,7 +175,7 @@ At 360 CSS pixels with text of 160 percent and at 1440 CSS pixels no page SHALL 
 
 ### Requirement: A former address leads to its new page
 
-Every former address SHALL open a small page with one button to the page that has the subject now. The former chapter on ADP SHALL lead to the page of ADP, the former chapter on the work of a team to the page of a team. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own page. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
+Every former address SHALL open a small page with one button to the page that has the subject now. The former page and chapter on ADP SHALL lead to `infra.html#adp`, the former page and chapter on the work of a team to `ai.html#tools`, the former page of a stage to its stage on the process with AI, each in one step. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own place. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
 
 #### Scenario: A reader opens an old bookmark
 
