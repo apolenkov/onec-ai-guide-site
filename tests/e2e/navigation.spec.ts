@@ -79,7 +79,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   expect(await focused(page)).toEqual({ text: "К содержанию", drawn: true });
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/u);
-  // The switch, the line about the standard and the line for a manager stand before the picture.
+  // The switch, the line about the standard and the link to the price stand before the picture.
   for (const name of ["Без ИИ", "С ИИ"]) {
     await page.keyboard.press("Tab");
     expect((await focused(page)).text).toBe(name);
@@ -87,7 +87,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toMatch(/стандарт/u);
   await page.keyboard.press("Tab");
-  expect((await focused(page)).text).toBe("Когда окупится");
+  expect((await focused(page)).text).toBe("Сколько стоит и когда окупится");
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toBe(stages[0]?.title);
   await page.keyboard.press("Enter");

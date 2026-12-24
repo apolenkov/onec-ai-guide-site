@@ -451,14 +451,10 @@ main > .onec-warning {
 /* What a reader has to know before the picture */
 .lead {
   color: var(--muted);
+  /* A line holds at most 80 letters; the box keeps its width for the grid of the title */
+  padding-right: max(0px, 100% - 62ch);
   font-size: var(--size-16);
   font-weight: 600;
-}
-
-/* A line holds at most 80 letters; the box keeps its width for the grid of the title */
-.lead,
-.verdict {
-  padding-right: max(0px, 100% - 62ch);
 }
 
 /* A part of a page: its icon, name and idea, then the steps */

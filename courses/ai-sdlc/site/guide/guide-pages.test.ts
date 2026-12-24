@@ -214,9 +214,7 @@ test("the standard has no AI in its picture and its words", () => {
   // The switch and the button only lead to the other page.
   const own = inside(pageOf("index.html"), "main")
     .replace(/<nav[\s\S]*?<\/nav>/u, "")
-    .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
-    // The one line for a manager says what the other page gives and leads there.
-    .replace(/<p class="verdict">[\s\S]*?<\/p>/u, "");
+    .replace(/<p class="next">[\s\S]*?<\/p>/u, "");
   assert.doesNotMatch(own, /cell-mated|class="mate"|ИИ|Напарник|GigaChat/u);
 });
 
