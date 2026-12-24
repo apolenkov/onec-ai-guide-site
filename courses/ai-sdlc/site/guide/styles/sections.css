@@ -387,21 +387,34 @@
   }
 }
 
-/* The page of ADP: the fourth server, what to buy, the day and the parts of the product */
+/* The page of the infrastructure: the line of jumps, the fourth server, what to buy, the day and the parts of ADP */
+.jump {
+  margin-bottom: var(--space-20);
+}
+.jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.jump a {
+  display: block;
+  padding: var(--space-10) var(--space-14);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-size: var(--size-15);
+  font-weight: 700;
+  text-decoration: none;
+}
+#pilot {
+  margin-top: var(--space-40);
+}
+.buy-sum {
+  margin-bottom: var(--space-16);
+}
 .net-key {
   margin-top: var(--space-10);
   font-size: var(--size-15);
   font-weight: 700;
-}
-.next-pair {
-  display: grid;
-  gap: var(--space-10);
-}
-.next-pair .button-quiet,
-.next-pair .button-quiet:hover {
-  border: 2px solid var(--ink);
-  background: var(--surface);
-  color: var(--ink);
 }
 .resources tr {
   border-color: var(--ink);
@@ -590,10 +603,6 @@
 @media (width >= 48rem) {
   .prices .tools td {
     width: 38%;
-  }
-  .next-pair {
-    display: flex;
-    justify-content: flex-end;
   }
   .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -904,6 +913,10 @@
   .resources td {
     width: 41%;
   }
+  #pilot .pilot ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
   .hours {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     padding-top: var(--space-14);
@@ -931,10 +944,6 @@
   }
   .net-adp .node h3 {
     white-space: normal;
-  }
-  .pilot ul:has(> :nth-child(5)) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: row;
   }
   .hours {
     grid-template-columns: repeat(4, minmax(0, 1fr));

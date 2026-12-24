@@ -1,106 +1,66 @@
-// Where a developer of 1C works: the code inside the company, the AI inside or outside, three places for a workplace.
+// The infrastructure on one page: where a developer of 1C works, what stands beside ADP, what to buy and how to try it.
 // Everything here is read in documents; nobody has run it.
 
-import { aiFork, node, pilot, places, sides, wire } from "../components/diagrams/net.ts";
-import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
-import { options } from "../components/lists.ts";
-import { note } from "../components/speech.ts";
-import { aiTools } from "../stages.ts";
+import { button, note } from "../components/speech.ts";
+import { pilotSteps, purchase } from "./infra-buy.ts";
+import { companyNet } from "./infra-net.ts";
+import { connections, workplaces } from "./infra-places.ts";
+import { hours, needed } from "./infra-work.ts";
 
 const HEADING = "Где работает разработчик 1С";
-const DESK = "Удаленный стол";
-const toolLink = `<a href="sources.html#${aiTools.naparnik.id}">${aiTools.naparnik.name}</a>`;
 
-const net = [
-  '<h2 class="hidden-text">Схема контура</h2>',
-  sides,
-  node({
-    place: "n-pc",
-    kind: "plain",
-    icon: "person",
-    title: "Ноутбук",
-    text: "под контролем компании, без кода",
-  }),
-  wire("a-pc", "экран"),
-  node({
-    place: "n-desk",
-    kind: "onec",
-    icon: "code",
-    title: DESK,
-    text: "Termidesk или RDP: Windows, EDT (это среда разработки 1С), копия базы",
-  }),
-  wire("a-git", "код"),
-  node({
-    place: "n-adp",
-    kind: "plain",
-    icon: "tree",
-    title: "ADP",
-    text: "GitFlic, как GitHub. Есть ИИ-агенты, на\u00A01С не пробовали",
-  }),
-  wire("a-ci", "задание"),
-  node({
-    place: "n-run",
-    kind: "onec",
-    icon: "checks",
-    title: "Сборка 1С",
-    text: "отдельная машина: EDT, тесты",
-  }),
-  wire("a-out wire-down", "обновление"),
-  node({
-    place: "n-out",
-    kind: "person",
-    icon: "person",
-    title: "Выпуск",
-    text: "разрешает человек",
-  }),
-  aiFork(DESK, "GigaChat у себя, с EDT не проверяли", toolLink),
-].join("");
+interface Section {
+  /** The place after # that the line of jumps and other pages lead to. */
+  id: string;
+  /** The short name in the line of jumps. */
+  jump: string;
+  heading: string;
+  /** HTML of the components. */
+  content: string;
+}
 
-const variants = options(
-  [
-    {
-      title: "1. На ноутбуке",
-      picture: `${places([
-        ["Ноутбук", ["EDT"]],
-        ["Рядом", ["Сборка"]],
-        ["ADP", ["Код"]],
-      ])}<p>Для пробы: 1-2 человека. Код лежит на ноутбуке</p>`,
-    },
-    {
-      title: "2. Рядом с ADP",
-      picture: `${places([
-        ["Ноутбук", []],
-        ["Рядом", ["EDT", "Сборка"]],
-        ["ADP", ["Код"]],
-      ])}<p>На ноутбуке кода нет. Стол собираете сами</p>`,
-      chosen: "Советуем команде",
-    },
-    {
-      title: "3. Внутри ADP",
-      picture: `${places([
-        ["Ноутбук", []],
-        ["Рядом", []],
-        ["ADP", ["EDT?", "Сборка?", "Код"]],
-      ])}<p>Стола, шаблона 1С не нашли</p>`,
-    },
-  ],
-  { inPart: true },
-);
+const sections: readonly Section[] = [
+  {
+    id: "place",
+    jump: "Рабочее место",
+    heading: "Куда поставить рабочее место",
+    content: workplaces,
+  },
+  {
+    id: "connect",
+    jump: "Подключение",
+    heading: "Как разработчик подключается",
+    content: connections,
+  },
+  {
+    id: "day",
+    jump: "День разработчика",
+    heading: "День разработчика",
+    content: hours + note("Пример дня, время примерное. Ночное обновление настраиваете сами"),
+  },
+  { id: "adp", jump: "Части ADP", heading: "Что из ADP нужно 1С", content: needed },
+  { id: "buy", jump: "Что купить", heading: "Что нужно купить и кого позвать", content: purchase },
+];
 
-const checks = pilot("Проверить пилотом", [
-  "Сборка 1С из GitFlic",
-  "День в EDT на удаленном столе",
-  "Лицензия 1С после пересоздания стола",
-  "Вход только с учтенных машин",
-]);
+const jumps = [...sections, { id: "pilot", jump: "Пилот" }]
+  .map(({ id, jump }) => `<li><a href="#${id}">${jump}</a></li>`)
+  .join("");
 
-const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и запускает сборку. Стола 1С в\u00A0ней не нашли: ставьте его рядом</p></div>
-<div class="net">${net}</div>
-<p class="next next-pair"><a class="button" href="adp.html">ADP подробно: ресурсы и рабочий день${icon("right")}</a><a class="button button-quiet" href="sources.html#team-and-infra">Источники</a></p>
-<section class="part"><h2>Куда поставить рабочее место</h2>${variants}</section>
-${checks}
-${note("По документации на 23.12.2026, сами не запускали")}`;
+const shown = sections
+  .map(
+    ({ id, heading, content }) =>
+      `<section id="${id}" class="part"><h2>${heading}</h2>${content}</section>`,
+  )
+  .join("\n");
+
+const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и дает задание на сборку. Стол, машину сборки и сервер 1С ставите рядом</p></div>
+<nav class="jump" aria-label="На этой странице"><ul>${jumps}</ul></nav>
+${companyNet}
+${shown}
+<div id="pilot">${pilotSteps}</div>
+${note("Шаг не прошел: дальше не покупаем. По документам на 23.12.2026, сами не запускали")}
+${button("sources.html#team-and-infra", "Источники")}`;
 
 export const infra: GuidePage = {
   output: "infra.html",
