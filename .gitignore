@@ -7,3 +7,5 @@ coverage/
 dist/
 .build/
 .cache/
+# The 1C dump index is local: the Configurator rebuilds it on every dump.
+ConfigDumpInfo.xml
