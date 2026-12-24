@@ -3,27 +3,108 @@
 import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
 import { placeOf, processHtml, switcher } from "../components/diagrams/process.ts";
+import { timeline, type Way, ways } from "../components/diagrams/ways.ts";
 import type { GuidePage } from "../components/layout.ts";
-import { button } from "../components/speech.ts";
+import { button, note } from "../components/speech.ts";
+import { standardWalk, toTools } from "../components/walk.ts";
 import { stages } from "../stages.ts";
+import { stageViews } from "./stages/views.ts";
 
 const HEADING = "Стандарт разработки 1С";
 
-/** The saved places of the former home page: a stage keeps its own, the others lead to the top. */
-const ownPlaces = new Set(["main", ...stages.map(({ id }) => placeOf(id))]);
+/** The saved places of the former home page: a stage keeps its own, the team and its tools stand at the tools,
+ * the others lead to the top. */
+const ownPlaces = new Set([
+  "main",
+  "tools",
+  "team",
+  ...stages.flatMap(({ id }) => [id, placeOf(id)]),
+]);
 const formerPlaces = (recorded.pages[HOME] ?? [])
   .filter((id) => !ownPlaces.has(id))
   .map((id) => `<span id="${id}"></span>`);
+
+const source = (id: string, name: string): string => `<a href="sources.html#${id}">${name}</a>`;
+
+const checks = (name: string, work: string): Way["adds"][number] => ({
+  icon: "checks",
+  name: source("checks", name),
+  note: work,
+});
+
+const rows: readonly Way[] = [
+  {
+    icon: "box",
+    now: "Конфигуратор и хранилище",
+    adds: [
+      { icon: "tree", name: source("gitsync", "gitsync"), note: "копия хранилища в Git" },
+      checks("BSL\u00A0LS", "ищет ошибки в этой копии"),
+    ],
+    fresh: "видно, кто что менял и где ошибки",
+    same: "захваты, выпуск",
+  },
+  {
+    icon: "code",
+    now: "Конфигуратор и\u00A0Git",
+    adds: [
+      checks("BSL\u00A0LS", "проверяет каждую ветку"),
+      { icon: "check", name: source("checks", "Vanessa"), note: "повторяет действия в форме" },
+    ],
+    fresh: "ошибки видны до слияния",
+    same: "слияния проверяют в базе",
+  },
+  {
+    icon: "tree",
+    now: "Среда разработки 1С EDT и\u00A0Git",
+    adds: [
+      checks("BSL\u00A0LS", "проверяет каждую ветку"),
+      { icon: "check", name: source("checks", "YAxUnit"), note: "тесты общих модулей" },
+    ],
+    fresh: "правку проверяет тест",
+    same: "код принимает человек",
+  },
+];
+
+const month = timeline([
+  {
+    title: "День 1",
+    actions: [
+      { who: "Тимлид", does: "выбирает один проект для пробы" },
+      { who: "Администратор", does: "готовит копию базы" },
+    ],
+  },
+  {
+    title: "Неделя 1",
+    actions: [
+      { who: "DevOps", does: "включает проверки: показывают ошибки, работу не останавливают" },
+    ],
+  },
+  {
+    title: "Месяц",
+    actions: [
+      { who: "Разработчики", does: "исправляют ошибки только в новом коде" },
+      { who: "Тестировщик", does: "пишет тест на каждую новую правку" },
+      { who: "Руководитель", does: "решает, какие проверки сделать обязательными", decides: true },
+    ],
+  },
+]);
+
+const tools = `<section class="part tools-part" id="tools"><span id="team"></span><h2>Инструменты: дополнить, не ломая работу</h2>${ways(rows, { tag: "h3", sign: "right" })}</section>
+<section class="part"><h2>Как внедрить</h2>${month}${note("Порядок по неделям: наш совет, не правило 1С")}</section>`;
 
 const main = `<div>${formerPlaces.join("")}</div>
 <div class="hero"><h1>${HEADING}</h1>
 ${switcher(false)}</div>
 ${processHtml(false)}
-${button(AI, "Добавить ИИ")}`;
+${toTools}
+${standardWalk(stageViews)}
+${tools}
+${button(AI, "Процесс с ИИ")}`;
 
 export const home: GuidePage = {
   output: HOME,
   heading: HEADING,
   description: "Семь этапов доработки 1С: инструменты, кто делает и какой результат.",
+  style: "styles/sections.css",
   main,
 };

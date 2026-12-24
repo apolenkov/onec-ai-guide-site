@@ -748,3 +748,116 @@
     align-items: start;
   }
 }
+
+/* The pictures of the stages under the picture of the process */
+.walk .options h3 {
+  font-size: var(--size-15);
+}
+
+.walk .bubble {
+  padding: var(--space-12) var(--space-14);
+  font-size: min(var(--size-16), 5.5vw);
+}
+
+.walk-in .bubble {
+  hyphens: auto;
+}
+
+[data-section="standard"] .tree mark {
+  background: var(--onec);
+  color: var(--onec-ink);
+}
+
+.cases {
+  display: grid;
+  gap: var(--space-14);
+}
+
+.cases h4 {
+  margin: 0 0 var(--space-6);
+  color: var(--ink);
+}
+
+.walk-steps {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.walk-steps li {
+  position: relative;
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.walk-fork {
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-10) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: var(--size-15);
+  font-weight: 600;
+}
+
+/* The tools of a team at the end of both pages; a standard without the AI has no color of the AI */
+.part.tools-part {
+  padding-top: var(--space-32);
+  border-top: 6px solid var(--current);
+}
+
+[data-section="ai"] .part.tools-part {
+  border-color: var(--ai);
+}
+
+.part.tools-part > h2 {
+  margin-bottom: var(--space-20);
+}
+
+[data-section="standard"] .way-new {
+  background: var(--onec);
+  color: var(--onec-ink);
+}
+
+[data-section="standard"] .way-new :is(b, .icon) {
+  color: inherit;
+}
+
+.way-now {
+  margin: 0;
+}
+
+main > .onec-warning {
+  margin-top: var(--space-16);
+  border: 1px solid var(--window-line);
+  border-radius: 10px;
+}
+
+@media (width >= 48rem) {
+  .cases,
+  .walk-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .walk-steps li {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .walk-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    right: calc(-50% + 22px);
+    left: calc(50% + 28px);
+    height: 4px;
+    background: var(--action);
+  }
+}
+
+@media (width >= 75rem) {
+  .walk-in .bubble {
+    padding: var(--space-10);
+    font-size: var(--size-15);
+  }
+}

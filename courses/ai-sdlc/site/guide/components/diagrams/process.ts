@@ -2,7 +2,7 @@
 
 import { AI, HOME } from "../../../build-config.ts";
 import { escapeHtml } from "../../../html-text.ts";
-import { type Stage, stageAt, stageOutput, stages } from "../../stages.ts";
+import { type Stage, stageAt, stages } from "../../stages.ts";
 import { icon, type IconName, labelledIcon } from "../icons.ts";
 
 const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещает. Тест проверяет и запускает человек";
@@ -70,7 +70,7 @@ function stageHtml(stage: Stage, withAi: boolean): string {
   const note =
     withAi && stage.ai.notPromised === true ? `\n<p class="promise">${NOT_PROMISED_NOTE}</p>` : "";
   return `<li${withAi ? "" : ` id="${placeOf(id)}"`}>
-<h2><a href="${stageOutput(id)}"><span class="dot">${icon(stage.icon)}${mate}</span><span class="stage-name">${title}</span></a></h2>
+<h2><a href="#${id}"><span class="dot">${icon(stage.icon)}${mate}</span><span class="stage-name">${title}</span></a></h2>
 <div class="flow-cells">
 ${toolsHtml(stage, withAi)}
 <div class="flow-work">${workHtml(stage, withAi)}</div>
