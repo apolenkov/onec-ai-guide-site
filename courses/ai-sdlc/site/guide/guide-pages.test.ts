@@ -1,4 +1,5 @@
-// Tests the pages of the guide as they are published: the menu, one scene on a stage, the amount and the width of words.
+// Tests the pages of the guide as they are published: the menu, the seven stages of both pictures, the amount and the
+// width of words.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,10 +8,9 @@ import { test } from "node:test";
 import { linksIn, targetOf, textOf } from "../built-pages.ts";
 import { at } from "../checked.ts";
 import { guidePages } from "./guide-pages.ts";
-import { stageAt, stageOutput, stages } from "./stages.ts";
+import { stageAt, stages } from "./stages.ts";
 
 const pages = new Map(guidePages().map(({ output, html }) => [output, html]));
-const stageOutputs = stages.map(({ id }) => stageOutput(id));
 
 function pageOf(output: string): string {
   const html = pages.get(output);
@@ -51,7 +51,7 @@ function blocksOf(html: string): string[] {
     .replace(/(<div class="terminal-window">)<p>[^<]*<\/p>/gu, "$1")
     .replace(/<div class="(?:flow-)?rows"[\s\S]*?<\/div>/gu, "")
     .replace(/<dt class="row-name">[^<]*<\/dt>/gu, "")
-    .split(/<\/?(?:h1|h2|h3|p|li|dt|dd|div|small|span|b|br|a|tr|th|td|summary)\b[^>]*>/u)
+    .split(/<\/?(?:h1|h2|h3|h4|p|li|dt|dd|div|small|span|b|br|a|tr|th|td|summary)\b[^>]*>/u)
     .map(textOf)
     .filter((text) => text !== "");
 }
@@ -60,19 +60,18 @@ function wordsOf(text: string): string[] {
   return text.toLowerCase().match(/[\p{L}\p{N}]+(?:[.,:-][\p{L}\p{N}]+)*/gu) ?? [];
 }
 
-test("the guide has the standard, the process, seven stages, three pages for readers and the sources", () => {
+const PICTURES = ["index.html", "ai.html"] as const;
+
+test("the guide has the standard, the process, three pages of installation, the infrastructure, prices and sources", () => {
   assert.deepEqual(
     [...pages.keys()],
     [
       "index.html",
       "ai.html",
-      ...stageOutputs,
       "start-windows.html",
       "start.html",
       "start-debian.html",
-      "team.html",
       "infra.html",
-      "adp.html",
       "price.html",
       "sources.html",
     ],
@@ -82,16 +81,15 @@ test("the guide has the standard, the process, seven stages, three pages for rea
 /** The page the menu marks: the page itself or the one it is a part of. */
 function markedFor(output: string): string {
   if (isStart(output)) return "start.html";
-  if (output === "adp.html") return "infra.html";
-  return output.startsWith("process/") || output === "price.html" ? "ai.html" : output;
+  return output === "price.html" ? "ai.html" : output;
 }
 
-test("the menu has six items and marks the one a page belongs to", () => {
+test("the menu has five items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
     const items = linksIn(at(inside(html, "header").split("<nav"), 1));
     assert.deepEqual(
       items.map(({ text }) => text),
-      ["Стандарт", "Процесс с ИИ", "Команде", "Инфраструктура", "Источники", "Новичку"],
+      ["Стандарт", "Процесс с ИИ", "Инфраструктура", "Источники", "Новичку"],
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));
@@ -103,29 +101,69 @@ test("the menu has six items and marks the one a page belongs to", () => {
   }
 });
 
-test("a stage has one scene of three parts, one result and one way on", () => {
-  const following = [...stageOutputs.slice(1), "start.html"];
-  for (const [index, output] of stageOutputs.entries()) {
-    const html = pageOf(output);
-    assert.equal(html.split('<ol class="scene"').length, 2, output);
-    assert.equal(html.split('<li class="arrow"').length, 3, output);
-    assert.equal(html.split('<section class="result"').length, 2, output);
-    const next = linksIn(html).filter(({ tag }) => tag.includes('class="button"'));
-    assert.equal(next.length, 1, output);
-    assert.match(at(next, 0).text, /^Дальше: /u);
-    assert.equal(targetOf(output, at(next, 0).href)?.output, following[index]);
+/** The stages under a picture, each with its whole text: from its place to the next one. */
+function walkOf(output: string): Map<string, string> {
+  const list = at(pageOf(output).split(/<ol class="walk(?: walk-ai)?">/u), 1);
+  const starts = stages.map(({ id }) => list.indexOf(`<li id="${id}">`));
+  assert.ok(
+    starts.every((start, index) => start > (starts[index - 1] ?? -1)),
+    `${output}: the places of the stages in their order`,
+  );
+  return new Map(stages.map(({ id }, index) => [id, list.slice(starts[index], starts[index + 1])]));
+}
+
+test("each of the seven stages has its place, its picture and its result on the standard", () => {
+  for (const [id, html] of walkOf("index.html")) {
+    assert.match(
+      html,
+      /<div class="walk-work"><p class="walk-does">[\s\S]*?<\/p><(?:ul|ol|div|pre|p)\b/u,
+      id,
+    );
+    assert.match(html, /<div class="walk-out"><h4>[^<]+<\/h4><ul><li>/u, id);
   }
 });
 
-test("a stage names the stages beside it for a phone", () => {
-  for (const [index, output] of stageOutputs.entries()) {
-    const line = at(pageOf(output).split('<p class="neighbors">'), 1).split("</p>");
-    assert.deepEqual(
-      linksIn(at(line, 0)).map(({ href, text }) => [targetOf(output, href)?.output, text]),
-      [index - 1, index + 1]
-        .filter((beside) => beside in stages)
-        .map((beside) => [stageOutputs[beside], stages[beside]?.title]),
-      output,
+test("each of the seven stages has its place, its picture and its decision with the AI", () => {
+  for (const [id, html] of walkOf("ai.html")) {
+    assert.match(html, /<p class="walk-does who-ai">[\s\S]*?<\/p><(?:ul|ol|div|p)\b/u, id);
+    assert.match(html, /<p class="walk-does who-person">[\s\S]*?<\/p><(?:p|div|ul)\b/u, id);
+    assert.match(html, /<p class="decided">/u, id);
+  }
+});
+
+test("a stage leads to the same stage of the other picture", () => {
+  const twins = [
+    ["index.html", "ai.html", "Как с ИИ →"],
+    ["ai.html", "index.html", "Как без ИИ →"],
+  ] as const;
+  for (const [output, other, name] of twins)
+    for (const [id, html] of walkOf(output)) {
+      const found = linksIn(html).filter(({ tag }) => tag.includes('class="twin"'));
+      assert.deepEqual(
+        found.map(({ href, text }) => [href, text]),
+        [[`${other}#${id}`, name]],
+        `${output}#${id}`,
+      );
+    }
+});
+
+test("the standard leads from the support back to the requirements on the same page", () => {
+  const back = linksIn(walkOf("index.html").get("support") ?? "").filter(({ tag }) =>
+    tag.includes('class="back"'),
+  );
+  assert.deepEqual(
+    back.map(({ href }) => href),
+    ["#requirements"],
+  );
+});
+
+test("the tools of a team stand on both pictures, and a link under the picture leads to them", () => {
+  for (const output of PICTURES) {
+    const html = pageOf(output);
+    assert.equal(html.split(' id="tools"').length, 2, output);
+    assert.match(
+      html,
+      /<p class="to-tools"><a class="back" href="#tools">Инструменты для вашей команды/u,
     );
   }
 });
@@ -156,9 +194,14 @@ test("every way back has its arrow in the styles", () => {
     assert.match(css, new RegExp(`\\.back-${far} \\{\\s*--far: ${far};`, "u"));
 });
 
-test("the delivery says where 1C keeps its changes: in the storage or in Git", () => {
-  const text = textOf(pageOf(stageOutput("delivery")));
-  assert.match(text, /Правка в Git.*хранилище \(Конфигуратор\) или в Git \(EDT\)/u);
+test("the delivery says what to do when a version fails and where the copy is described", () => {
+  const html = walkOf("index.html").get("delivery") ?? "";
+  assert.match(textOf(html), /Не работает: вернуть копию/u);
+  assert.match(html, /<a href="sources\.html#backup">Копия перед обновлением<\/a>/u);
+  assert.match(
+    textOf(walkOf("index.html").get("code") ?? ""),
+    /модуль в хранилище или берет ветку Git/u,
+  );
 });
 
 test("the estimate of the speed says that it is one company, and how many of its tasks were code", () => {
@@ -169,20 +212,17 @@ test("the estimate of the speed says that it is one company, and how many of its
 });
 
 test("the review shows only the lines around the mistake", () => {
-  const codes = [...pageOf(stageOutput("review")).matchAll(/<pre class="bsl"[\s\S]*?<\/pre>/gu)];
-  assert.deepEqual(
-    codes.map(([html]) => textOf(html)),
-    Array.from({ length: 2 }, (_value, index) =>
-      [
-        "// …",
-        "Сообщение.Сообщить();",
-        `Отказ = Истина;${index === 0 ? ": строка с ошибкой" : ""}`,
-      ].join(" "),
-    ),
-  );
+  for (const [output, last] of [
+    ["index.html", ""],
+    ["ai.html", ": строка с ошибкой"],
+  ] as const) {
+    const [code, ...others] = [
+      ...(walkOf(output).get("review") ?? "").matchAll(/<pre class="bsl"[\s\S]*?<\/pre>/gu),
+    ].map(([html]) => textOf(html));
+    assert.deepEqual(others, [], output);
+    assert.equal(code, `// … Сообщение.Сообщить(); Отказ = Истина;${last}`, output);
+  }
 });
-
-const PICTURES = ["index.html", "ai.html"] as const;
 
 /** The stages of a picture in their order: the link of each heading. */
 function stagesOf(output: string): string[] {
@@ -190,28 +230,31 @@ function stagesOf(output: string): string[] {
   return [...picture.matchAll(/<h2><a href="([^"]+)">/gu)].map(([, href = ""]) => href);
 }
 
-test("both pictures have the same seven stages in the same order", () => {
-  for (const output of PICTURES) assert.deepEqual(stagesOf(output), stageOutputs, output);
+test("both pictures have the same seven stages in the same order, and a circle leads to its stage", () => {
+  for (const output of PICTURES)
+    assert.deepEqual(
+      stagesOf(output),
+      stages.map(({ id }) => `#${id}`),
+      output,
+    );
 });
 
-test("the standard leads on to the process with the AI, which starts with the first stage", () => {
+test("the standard leads on to the process with the AI, and the process to the infrastructure", () => {
   const buttons = PICTURES.map((output) =>
     linksIn(pageOf(output))
       .filter(({ tag }) => tag.includes('class="button"'))
       .map(({ href, text }) => [href, text]),
   );
-  assert.deepEqual(buttons, [
-    [["ai.html", "Добавить ИИ"]],
-    [[stageOutputs[0], "Начать с требований"]],
-  ]);
+  assert.deepEqual(buttons, [[["ai.html", "Процесс с ИИ"]], [["infra.html", "Инфраструктура"]]]);
 });
 
 test("the standard has no AI in its picture and its words", () => {
-  // The switch and the button only lead to the other page.
+  // The switch, the button and the links to the twin stage only lead to the other page.
   const own = inside(pageOf("index.html"), "main")
     .replace(/<nav[\s\S]*?<\/nav>/u, "")
-    .replace(/<p class="next">[\s\S]*?<\/p>/u, "");
-  assert.doesNotMatch(own, /cell-mated|class="mate"|ИИ|Напарник|GigaChat/u);
+    .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
+    .replace(/<a class="twin"[^>]*>Как с ИИ →<\/a>/gu, "");
+  assert.doesNotMatch(own, /cell-mated|class="mate"|who-ai|chip-ai|ИИ|Напарник|GigaChat/u);
 });
 
 test("the chart fills as many figures as its text says", () => {
@@ -256,22 +299,20 @@ test("a link inside the guide opens a page and a place that exist", () => {
 });
 
 test("a page keeps to its number of words", () => {
+  // What each page had when the limit was set, and five percent more.
   const limits = new Map([
-    ["index.html", 154],
-    ["ai.html", 190],
-    ["team.html", 260],
-    ["infra.html", 185],
-    ["adp.html", 575],
-    ["price.html", 740],
-    ["sources.html", 680],
+    ["index.html", 743],
+    ["ai.html", 676],
+    ["infra.html", 672],
+    ["price.html", 777],
+    ["sources.html", 673],
   ]);
-  const STAGE_LIMIT = 110;
   // What a reader of the installation sees at once: no commands and no closed blocks.
-  const START_LIMIT = 185;
+  const START_LIMIT = 193;
   const count = (html: string): number => wordsOf(blocksOf(html).join(" ")).length;
   for (const [output, html] of pages) {
     const words = isStart(output) ? count(seen(html)) : count(html);
-    const limit = isStart(output) ? START_LIMIT : (limits.get(output) ?? STAGE_LIMIT);
+    const limit = isStart(output) ? START_LIMIT : (limits.get(output) ?? 0);
     assert.ok(words <= limit, `${output}: ${String(words)} words of ${String(limit)}`);
   }
 });
@@ -321,33 +362,55 @@ test("a drawn window of 1C is called a drawing once on its page", () => {
   }
 });
 
-test("a team finds its way of work, what to add to it and what stays", () => {
-  const html = pageOf("team.html");
-  const rows = [...html.matchAll(/<section class="way">[\s\S]*?<\/section>/gu)].map(([row]) => row);
-  assert.equal(rows.length, 3);
-  for (const row of rows) assert.match(textOf(row), /Новое: .+Остается: /u);
+/** The rows of the tools of a team on a picture. */
+function waysOf(output: string): string[] {
+  return [...pageOf(output).matchAll(/<section class="way">[\s\S]*?<\/section>/gu)].map(
+    ([row]) => row,
+  );
+}
+
+test("a team finds its way of work, what to add to it and what stays, without the AI and with it", () => {
+  for (const output of PICTURES) {
+    const rows = waysOf(output);
+    assert.equal(rows.length, 3, output);
+    for (const row of rows) {
+      assert.match(textOf(row), /Новое: .+Остается: /u);
+      assert.match(row, /<h3 class="way-now">/u);
+    }
+  }
+  assert.match(textOf(waysOf("index.html").join("")), /копия хранилища в Git/u);
+  assert.match(textOf(waysOf("ai.html").join("")), /ИИ пишет черновик в отдельной ветке/u);
+  const standard = textOf(pageOf("index.html")).replaceAll("\u00A0", " ");
+  assert.match(standard, /Инструменты: дополнить, не ломая работу[\s\S]*Как внедрить/u);
+});
+
+test("the process with the AI warns about the code in the cloud and says how to begin", () => {
+  const html = pageOf("ai.html");
   const text = textOf(html).replaceAll("\u00A0", " ");
-  assert.match(text, /копия хранилища в Git/u);
-  assert.match(text, /ИИ пишет черновик в отдельной ветке/u);
+  assert.match(
+    text,
+    /Инструменты: подключить ИИ, не ломая работу[\s\S]*Облачный ИИ получает код[\s\S]*Как начать[\s\S]*Готовые навыки/u,
+  );
   assert.match(html, /<a href="https:\/\/code\.1c\.ai\/user_agreement\/">Соглашение<\/a>/u);
   assert.match(html, /t000219\.html">Переход к EDT по частям<\/a>/u);
+  assert.match(html, /<a href="price\.html">Все цены<\/a>/u);
+  assert.doesNotMatch(text, /Напарник экономит|Сколько это стоит/u);
 });
 
-test("the infrastructure leads to the page of ADP and to its sources under the picture", () => {
+test("the prices lead back to the tools of the process", () => {
+  const back = linksIn(pageOf("price.html")).filter(({ tag }) =>
+    /class="(?:back|button)"/u.test(tag),
+  );
+  assert.ok(back.length >= 2);
+  for (const { href } of back) assert.equal(href, "ai.html#tools");
+});
+
+test("the infrastructure leads to its sources, and the prices to what to buy there", () => {
   assert.match(
     pageOf("infra.html"),
-    /<p class="next next-pair"><a class="button" href="adp\.html">ADP подробно: ресурсы и рабочий день[\s\S]*?href="sources\.html#team-and-infra">Источники<\/a><\/p>/u,
+    /<p class="next"><a class="button" href="sources\.html#team-and-infra">Источники/u,
   );
-});
-
-test("the infrastructure advises a place beside ADP and says that nobody ran it", () => {
-  const html = pageOf("infra.html");
-  assert.doesNotMatch(/<ul class="options">[\s\S]*?<\/ul>/u.exec(html)?.[0] ?? "<h2>", /<h2>/u);
-  const text = textOf(html).replaceAll("\u00A0", " ");
-  assert.match(text, /Стола 1С в ней не нашли: ставьте его рядом/u);
-  assert.match(text, /По документации на 23\.12\.2026, сами не запускали/u);
-  assert.equal(html.split('<li class="chosen">').length, 2);
-  assert.equal(html.split('<li class="todo">').length, 5);
+  assert.match(pageOf("price.html"), /<a href="infra\.html#buy">Состав контура<\/a>/u);
 });
 
 test("the sources of a team and of the infrastructure stand in one group, each with its links", () => {

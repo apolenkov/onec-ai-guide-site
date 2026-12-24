@@ -9,7 +9,7 @@ import { ROOT } from "../../../../scripts/lib/site.ts";
 import { formerPages } from "../build-config.ts";
 import { idsOf, linksIn, partOf, targetOf } from "../built-pages.ts";
 import { guidePages } from "../guide/guide-pages.ts";
-import { stageOutput, stages } from "../guide/stages.ts";
+import { stages } from "../guide/stages.ts";
 import { movedPages, movedTo } from "./moved-pages.ts";
 
 const places = new Map(guidePages().map(({ output, html }) => [output, new Set(idsOf(html))]));
@@ -39,19 +39,27 @@ test("every former page keeps its places and leads to a page and a place that ex
   }
 });
 
-test("the stages of the former stage page lead to their own pages", () => {
+test("the stages of the former stage page lead to their places, each named by its stage", () => {
   const [, ...links] = linksOf("journey.html");
   assert.deepEqual(
-    links.map(({ href }) => href),
-    stages.map(({ id }) => stageOutput(id)),
+    links.map(({ href, text }) => [href, text]),
+    stages.map(({ id, title }) => [`ai.html#${id}`, title]),
   );
 });
 
-test("the roles of the former chapter are on the page of the AI, its release has a page of its own", () => {
+test("the former page of a stage leads to its place on the process and names the stage", () => {
+  for (const { id, title } of stages) {
+    const [link, ...others] = linksOf(`process/${id}.html`);
+    assert.deepEqual(others, [], id);
+    assert.deepEqual([link?.href, link?.text], [`../ai.html#${id}`, title]);
+  }
+});
+
+test("the roles of the former chapter are on the page of the AI, its release at its stage", () => {
   for (const output of ["docs/operating-model.html", "docs/operating-model-02.html"]) {
     const [main, release, ...others] = linksOf(output).map(({ href }) => targetOf(output, href));
     assert.equal(main?.output, "ai.html", output);
-    assert.equal(release?.output, stageOutput("delivery"), output);
+    assert.deepEqual(release, { output: "ai.html", id: "delivery" }, output);
     assert.deepEqual(others, [], output);
   }
 });
@@ -81,10 +89,19 @@ test("a missing blank opens the page of the same blank, the table of the pilot o
   assert.deepEqual(openedAt("docs/none.md"), []);
 });
 
-test("the former chapter on ADP and the one on a team have their new pages", () => {
-  assert.equal(movedTo("docs/astra-platform.html"), "adp.html");
-  assert.equal(movedTo("docs/astra-platform-02.html"), "adp.html");
-  assert.equal(movedTo("docs/team-patterns.html"), "team.html");
+test("the former pages of ADP and of a team, and their chapters, lead to their places in one step", () => {
+  for (const output of ["adp.html", "docs/astra-platform.html", "docs/astra-platform-02.html"])
+    assert.equal(movedTo(output), "infra.html#adp", output);
+  for (const output of ["team.html", "docs/team-patterns.html"])
+    assert.equal(movedTo(output), "ai.html#tools", output);
+});
+
+test("no former page leads to another former page", () => {
+  for (const { output } of formerPages)
+    for (const { href } of linksOf(output)) {
+      const target = targetOf(output, href)?.output ?? "";
+      assert.ok(!moved.has(target), `${output}: ${href}`);
+    }
 });
 
 test("a former part of a chapter goes where its chapter goes", () => {

@@ -3,14 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Код: правило на языке 1С (BSL) · ИИ в разработке 1С</title>
-    <meta
-      name="description"
-      property="og:description"
-      content="Учебный код 1С для заказа без адреса с пояснениями для разработчика на TypeScript."
-    />
-    <meta property="og:title" content="Код: правило на языке 1С (BSL)" />
-    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/process/code.html" />
+    <title>Страница переехала · ИИ в разработке 1С</title>
+    <meta name="description" property="og:description" content="Теперь об этом этап «Код»." />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/ai.html" />
     <link rel="icon" href="../icon.svg" />
     <link rel="stylesheet" href="../styles/tokens.css" />
     <link rel="stylesheet" href="../styles/guide.css" />
@@ -24,8 +21,7 @@
       <nav aria-label="Разделы">
         <ul>
           <li><a href="../index.html">Стандарт</a></li>
-          <li><a href="../ai.html" aria-current="true">Процесс с ИИ</a></li>
-          <li><a href="../team.html">Команде</a></li>
+          <li><a href="../ai.html">Процесс с ИИ</a></li>
           <li><a href="../infra.html">Инфраструктура</a></li>
           <li><a href="../sources.html">Источники</a></li>
           <li><a href="../start.html">Новичку</a></li>
@@ -33,194 +29,16 @@
       </nav>
     </header>
     <main id="main">
-      <nav class="rail" aria-label="Этапы">
-        <a class="back" href="../ai.html"
-          ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 12H5" />
-            <path d="m11 6-6 6 6 6" /></svg
-          >Весь процесс</a
-        >
-        <ol>
-          <li>
-            <a href="requirements.html"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 6h18v12H3z" />
-                  <path d="m3 7 9 7 9-7" /></svg></span
-              ><span class="rail-name">Требования</span></a
-            >
-          </li>
-          <li>
-            <a href="design.html"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 4v14h6M5 10h6" />
-                  <rect x="12" y="7" width="8" height="6" />
-                  <rect x="12" y="15" width="8" height="6" /></svg></span
-              ><span class="rail-name">Проектирование</span></a
-            >
-          </li>
-          <li>
-            <a href="code.html" aria-current="page"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span
-              ><span class="rail-name">Код</span></a
-            >
-          </li>
-          <li>
-            <a href="review.html"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="11" cy="11" r="6.5" />
-                  <path d="m16 16 4.5 4.5" /></svg></span
-              ><span class="rail-name">Ревью</span></a
-            >
-          </li>
-          <li>
-            <a href="tests.html"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
-              ><span class="rail-name">Тесты</span></a
-            >
-          </li>
-          <li>
-            <a href="delivery.html"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
-                  <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
-              ><span class="rail-name">Выпуск</span></a
-            >
-          </li>
-          <li>
-            <a href="support.html"
-              ><span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg></span
-              ><span class="rail-name">Поддержка</span></a
-            >
-          </li>
-        </ol>
-        <p class="neighbors">
-          <a class="back" rel="prev" href="design.html"
-            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 12H5" />
-              <path d="m11 6-6 6 6 6" /></svg
-            >Проектирование</a
-          ><a class="back" rel="next" href="review.html"
-            >Ревью<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h15" />
-              <path d="m13 6 6 6-6 6" /></svg
-          ></a>
-        </p>
-      </nav>
-      <h1>Код: правило на языке 1С (BSL)</h1>
-      <ol class="scene" data-wide="ai">
-        <li>
-          <p class="who">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Разработчик
-          </p>
-          <p class="bubble">Заказ без адреса проводи, но покажи предупреждение</p>
-        </li>
-        <li class="arrow" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 12h15" />
-            <path d="m13 6 6 6-6 6" />
-          </svg>
-        </li>
-        <li>
-          <p class="who who-ai">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="4" y="8" width="16" height="11" rx="3" />
-              <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
-            ><a href="../sources.html#naparnik">Агент 1С:Напарника</a>
-          </p>
-          <div class="code code-ai">
-            <p>Учебный пример: общий модуль</p>
-            <pre
-              class="bsl"
-              tabindex="0"
-              role="group"
-              aria-label="Учебный пример: общий модуль"
-            ><code><span class="ln d0"><span class="c">// TS: export function</span>
-</span><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
-</span><span class="ln d1">  <span class="c">// TS: posting &amp;&amp; !address.<wbr>trim()</span>
-</span><span class="ln d1">  <span class="k">Возврат</span> <wbr>Проведение
-</span><span class="ln d2">    <span class="k">И</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);
-</span><span class="ln d0"><span class="k">КонецФункции</span></span></code></pre>
-          </div>
-          <div class="code code-ai">
-            <p>Модуль формы, перед записью</p>
-            <pre
-              class="bsl"
-              tabindex="0"
-              role="group"
-              aria-label="Модуль формы, перед записью"
-            ><code><span class="ln d0"><span class="c">// TS: posting = <wbr>mode =<wbr>=<wbr>= <wbr>Posting</span>
-</span><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
-</span><span class="ln d0"><span class="c">// TS: модуль.<wbr>функция, <wbr>без import</span>
-</span><span class="ln d0"><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span>
-</span><span class="ln d1">  <span class="k">Возврат</span>;
-</span><span class="ln d0"><span class="k">КонецЕсли</span>;
-</span><span class="ln d0"><span class="c">// …</span>
-</span><span class="ln d0"><span class="c">// TS: как toast, <wbr>ответа не ждет</span>
-</span><span class="ln d0">Сообщение.<wbr>Сообщить();</span></code></pre>
-          </div>
-        </li>
-        <li class="arrow" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 12h15" />
-            <path d="m13 6 6 6-6 6" />
-          </svg>
-        </li>
-        <li>
-          <p class="who who-person">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-            >Разработчик
-          </p>
-          <p class="bubble">Прочитал: заказ не блокируется</p>
-          <p class="decided">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            >Отдаю на ревью
-          </p>
-        </li>
-      </ol>
-
-      <section class="result">
-        <h2>Что проверено</h2>
-        <ul>
-          <li class="done">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-            ><span>Модуль и форма: BSL LS = ESLint<span class="hidden-text">: сделано</span></span>
-          </li>
-          <li class="todo">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="7.5" /></svg
-            ><span>Тесты: после ревью<span class="hidden-text">: не сделано</span></span>
-          </li>
-          <li class="todo">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="7.5" /></svg
-            ><span>Запуск в 1С: еще нет<span class="hidden-text">: не сделано</span></span>
-          </li>
-        </ul>
-      </section>
-      <p class="next">
-        <a class="button" href="review.html"
-          >Дальше: ревью<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="../ai.html#code" data-moved
+          >Код<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 12h15" />
             <path d="m13 6 6 6-6 6" /></svg
         ></a>
       </p>
+
+      <script src="../moved-page.js" defer></script>
     </main>
   </body>
 </html>

@@ -3,7 +3,6 @@
 // A copied `<name>.browser.ts` is written as `<name>.js` by `toBrowserJs`.
 
 import { recorded } from "../../../scripts/recorded-addresses.ts";
-import { stageOutput, stages } from "./guide/stages.ts";
 
 export const HOME = "index.html";
 /** The process with the AI. */
@@ -13,13 +12,10 @@ export const AI = "ai.html";
 export const guideOutputs: readonly string[] = [
   HOME,
   AI,
-  ...stages.map(({ id }) => stageOutput(id)),
   "start.html",
   "start-windows.html",
   "start-debian.html",
-  "team.html",
   "infra.html",
-  "adp.html",
   "price.html",
   "sources.html",
 ];

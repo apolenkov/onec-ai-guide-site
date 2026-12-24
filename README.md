@@ -25,25 +25,22 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its internal link
 Если ИИ предложит обязательное подтверждение или запрет только из-за пустого адреса, это нарушит строку «Пустой, провести». Строки таблицы и политика `warning-only` записаны в [`examples/order-address/cases.json`](examples/order-address/cases.json); модульный тест сверяет файл с README. С этими строками работают:
 
 - правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет OneScript-тест всех трех строк (шесть наборов входных данных, без пропусков) и статический анализ трех файлов в BSL Language Server;
-- этап [«Код»](https://apolenkov.github.io/onec-ai-guide-site/process/code.html) и [установка с нуля](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
+- этап [«Код»](https://apolenkov.github.io/onec-ai-guide-site/index.html#code) и [установка с нуля](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
 
-**Что этими проверками не доказано.** OneScript выполняет только функцию `НужноПредупреждение`; окно 1С на сайте нарисовано. Форма, сообщение, запись, проведение и движения на платформе 1С здесь не выполняются. Для них нужен отдельный протокол на конкретной конфигурации. Имена метаданных в BSL иллюстративные; проведение из списка, программный вызов, обмен и команда «Провести и закрыть» требуют отдельной приемки, если включены в задачу.
+**Что этими проверками не доказано.** OneScript выполняет только функцию `НужноПредупреждение`; окно 1С на сайте нарисовано. CI не выполняет форму, сообщение, запись и проведение на платформе 1С: один раз их [проверили на учебной платформе](examples/order-address/README.md#проверено-на-учебной-платформе). Движения, права и своя конфигурация требуют отдельного протокола. Имена метаданных в BSL иллюстративные; проведение из списка и обмен требуют отдельной приемки, если включены в задачу.
 
 ## Что на сайте
 
-- [Стандарт разработки 1С](https://apolenkov.github.io/onec-ai-guide-site/): семь этапов одной схемой. Инструменты, кто делает и результат.
-- [Процесс с ИИ](https://apolenkov.github.io/onec-ai-guide-site/ai.html): та же схема. Что делает ИИ, что решает человек и сколько времени это экономит.
-- Семь этапов, от [требований](https://apolenkov.github.io/onec-ai-guide-site/process/requirements.html) до [поддержки](https://apolenkov.github.io/onec-ai-guide-site/process/support.html): что было, что ответил ИИ, что решил человек.
-- [Команде](https://apolenkov.github.io/onec-ai-guide-site/team.html): что подключить к хранилищу, Конфигуратору с Git или EDT с Git и с чего начать.
-- [Инфраструктура](https://apolenkov.github.io/onec-ai-guide-site/infra.html): где работает разработчик 1С и что проверить пилотом.
-- [Astra Dev Platform для 1С](https://apolenkov.github.io/onec-ai-guide-site/adp.html): что купить и поставить рядом, день разработчика и пилот.
+- [Стандарт разработки 1С](https://apolenkov.github.io/onec-ai-guide-site/): схема из семи этапов и под ней каждый этап без ИИ, потом инструменты команды и как их внедрить.
+- [Процесс с ИИ](https://apolenkov.github.io/onec-ai-guide-site/ai.html): те же этапы. Что делает ИИ, что решает человек, сколько времени это экономит и что подключить к своему порядку работы.
+- [Инфраструктура](https://apolenkov.github.io/onec-ai-guide-site/infra.html): где работает разработчик 1С, что из Astra Dev Platform нужно, что купить и как провести пилот.
 - [Цены и окупаемость](https://apolenkov.github.io/onec-ai-guide-site/price.html): сколько стоит ИИ за первый год и сколько часов в неделю вернут деньги.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
 - С нуля на [Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows и Debian не запускали.
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. Two pictures show the seven stages of a change (requirements, design, code, review, tests, delivery, support): the team standard without AI, and the same stages with what AI does and what a person decides. Each stage has a page with one worked scene. One page is for a team that adds AI to its way of work, one for its infrastructure, one for what stands beside Astra Dev Platform, one lists the sources, and the last in the menu, the installation from nothing, has a page for each of Mac, Windows and Debian; the commands of Windows and Debian have not been run. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
+A public guide, in Russian, for teams that build on 1C:Enterprise. Two pictures show the seven stages of a change (requirements, design, code, review, tests, delivery, support): the team standard without AI, and the same stages with what AI does and what a person decides. Under each picture the seven stages follow one another with worked pictures, then the tools of a team. One page is for the infrastructure with what stands beside Astra Dev Platform, one for prices, one lists the sources, and the last in the menu, the installation from nothing, has a page for each of Mac, Windows and Debian; the commands of Windows and Debian have not been run. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
 
 Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. The maintainer runs the full set of checks on the last commit before a merge and starts CI by hand when it is needed, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
 
@@ -66,10 +63,10 @@ npm run check       # линтер, сборка, ссылки, тесты, сц
 ## Устройство репозитория
 
 ```text
-index.html, ai.html, process/, start*.html, team.html, infra.html, adp.html, price.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
+index.html, ai.html, start*.html, infra.html, price.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
-journey.html, practice.html, docs/, templates/,
-training/                                        прежние адреса: каждый ведет на новую страницу
+journey.html, practice.html, team.html, adp.html,
+process/, docs/, templates/, training/           прежние адреса: каждый ведет на новое место
 404.html                                         страница для неизвестного адреса, правится руками
 examples/order-address/                          правило заказа на языке 1С и его тест
 scripts/                                         команды этого сайта: сборка, локальный сервер, проверка ссылок, список адресов

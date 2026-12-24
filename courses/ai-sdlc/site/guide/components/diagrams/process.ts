@@ -2,10 +2,10 @@
 
 import { AI, HOME } from "../../../build-config.ts";
 import { escapeHtml } from "../../../html-text.ts";
-import { type Stage, stageAt, stageOutput, stages } from "../../stages.ts";
+import { type Stage, stageAt, stages } from "../../stages.ts";
 import { icon, type IconName, labelledIcon } from "../icons.ts";
 
-const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещает. Тест проверяет и запускает человек";
+export const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещает. Тест проверяет и запускает человек";
 
 /** The places of a reader in a picture: only the standard keeps the saved places of the former home page. */
 export const placeOf = (id: Stage["id"]): string => `stage-${id}`;
@@ -33,7 +33,7 @@ function workHtml({ person, alone, decides, ai }: Stage, withAi: boolean): strin
     return cellHtml("cell-solo", labelledIcon("person", "Делает человек"), [person, alone]);
   const [kind, does] =
     ai.notPromised === true ? ["cell-mated cell-maybe", `${ai.does}*`] : ["cell-mated", ai.does];
-  // The picture names the tool alone; its mode stands on the page of the stage.
+  // The picture names the tool alone; its mode stands at the stage under the picture.
   const name = ai.tool.name.replace("1С:", "");
   return (
     cellHtml(kind, labelledIcon("ai", "ИИ"), [name, does]) +
@@ -70,7 +70,7 @@ function stageHtml(stage: Stage, withAi: boolean): string {
   const note =
     withAi && stage.ai.notPromised === true ? `\n<p class="promise">${NOT_PROMISED_NOTE}</p>` : "";
   return `<li${withAi ? "" : ` id="${placeOf(id)}"`}>
-<h2><a href="${stageOutput(id)}"><span class="dot">${icon(stage.icon)}${mate}</span><span class="stage-name">${title}</span></a></h2>
+<h2><a href="#${id}"><span class="dot">${icon(stage.icon)}${mate}</span><span class="stage-name">${title}</span></a></h2>
 <div class="flow-cells">
 ${toolsHtml(stage, withAi)}
 <div class="flow-work">${workHtml(stage, withAi)}</div>

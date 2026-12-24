@@ -35,8 +35,3 @@ export function icon(name: IconName): string {
 export function labelledIcon(name: IconName, label: string): string {
   return `<svg class="icon" viewBox="0 0 24 24" role="img" aria-label="${label}">${paths[name]}</svg>`;
 }
-
-/** Large icons side by side: a picture of one action, explained by the text under it. */
-export function iconRow(names: readonly IconName[]): string {
-  return `<p class="icon-row">${names.map(icon).join("")}</p>`;
-}

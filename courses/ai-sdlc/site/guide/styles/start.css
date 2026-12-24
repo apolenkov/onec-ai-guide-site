@@ -77,7 +77,8 @@ details.part {
 }
 .part > div {
   padding-top: var(--space-10);
-  scroll-margin-top: 9rem;
+  /* The room of the name of the step, which stands above the place; the menu is in scroll-padding-top */
+  scroll-margin-top: 6rem;
 }
 .part > div > p {
   margin-top: var(--space-8);

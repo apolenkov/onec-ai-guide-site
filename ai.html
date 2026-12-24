@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="styles/guide.css" />
     <link rel="stylesheet" href="styles/process.css" />
     <link rel="stylesheet" href="styles/pictures.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
   </head>
   <body>
     <a class="skip" href="#main">К содержанию</a>
@@ -25,7 +26,6 @@
         <ul>
           <li><a href="index.html">Стандарт</a></li>
           <li><a href="ai.html" aria-current="page">Процесс с ИИ</a></li>
-          <li><a href="team.html">Команде</a></li>
           <li><a href="infra.html">Инфраструктура</a></li>
           <li><a href="sources.html">Источники</a></li>
           <li><a href="start.html">Новичку</a></li>
@@ -54,10 +54,6 @@
             <a href="sources.html#gigachat">GigaChat</a> делают</span
           >, <span class="lead-person">человек решает</span>
         </p>
-        <p class="gain">
-          Напарник экономит разработчику <a href="#speed"><b>около 2&nbsp;ч в&nbsp;неделю</b></a
-          >, оценка 2025
-        </p>
       </div>
       <div class="flow">
         <div class="flow-rows" aria-hidden="true">
@@ -70,7 +66,7 @@
         <ol class="flow-stages">
           <li>
             <h2>
-              <a href="process/requirements.html"
+              <a href="#requirements"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M3 6h18v12H3z" />
@@ -116,7 +112,7 @@
           </li>
           <li>
             <h2>
-              <a href="process/design.html"
+              <a href="#design"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5 4v14h6M5 10h6" />
@@ -163,7 +159,7 @@
           </li>
           <li>
             <h2>
-              <a href="process/code.html"
+              <a href="#code"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
@@ -209,7 +205,7 @@
           </li>
           <li>
             <h2>
-              <a href="process/review.html"
+              <a href="#review"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="11" cy="11" r="6.5" />
@@ -261,7 +257,7 @@
           </li>
           <li>
             <h2>
-              <a href="process/tests.html"
+              <a href="#tests"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
@@ -313,7 +309,7 @@
           </li>
           <li>
             <h2>
-              <a href="process/delivery.html"
+              <a href="#delivery"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
@@ -359,7 +355,7 @@
           </li>
           <li>
             <h2>
-              <a href="process/support.html"
+              <a href="#support"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg
@@ -410,6 +406,425 @@
           </li>
         </ol>
       </div>
+      <p class="to-tools">
+        <a class="back" href="#tools"
+          >Инструменты для вашей команды<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
+        ></a>
+      </p>
+      <div class="tried">
+        <p>
+          <b>Проверили:</b> Claude добавил в пример самовывоз, на учебной 1С сошлись 5 случаев из 5,
+          24.12.2026
+        </p>
+        <p><b>Не проверили:</b> 1С:Напарник и GigaChat с 1С. Этапы ниже по документации</p>
+      </div>
+      <ol class="walk walk-ai">
+        <li id="requirements">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18v12H3z" />
+                <path d="m3 7 9 7 9-7" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>1. Требования</h3>
+              <a class="twin" href="index.html#requirements">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#naparnik">1С:Напарник</a></b> выделяет требования</span
+                >
+              </p>
+              <ul class="papers papers-ai">
+                <li>Проверить адрес в заказе</li>
+                <li>Показать предупреждение</li>
+              </ul>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Аналитик</b> согласует с заказчиком</span>
+              </p>
+              <p class="bubble">Забыли черновик: его сохраняем молча</p>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Список согласован
+              </p>
+            </div>
+          </div>
+        </li>
+        <li id="design">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4v14h6M5 10h6" />
+                <rect x="12" y="7" width="8" height="6" />
+                <rect x="12" y="15" width="8" height="6" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>2. Проектирование</h3>
+              <a class="twin" href="index.html#design">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#naparnik">1С:Напарник в EDT</a></b> пишет план
+                  изменений</span
+                >
+              </p>
+              <ul class="papers papers-ai">
+                <li>Правило положить в общий модуль</li>
+                <li>Сообщение показать в форме</li>
+              </ul>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Разработчик</b> выбирает решение</span>
+              </p>
+              <p class="bubble">Права и записи учета не трогаем</p>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Берем оба места
+              </p>
+            </div>
+          </div>
+        </li>
+        <li id="code">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>3. Код</h3>
+              <a class="twin" href="index.html#code">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two walk-wide">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#naparnik">Агент 1С:Напарника</a></b> пишет код</span
+                >
+              </p>
+              <div class="code code-ai">
+                <p>Модуль формы, перед записью</p>
+                <pre
+                  class="bsl"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Модуль формы, перед записью"
+                ><code><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
+</span><span class="ln d0"><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span>
+</span><span class="ln d1">  <span class="k">Возврат</span>;
+</span><span class="ln d0"><span class="k">КонецЕсли</span>;
+</span><span class="ln d0"><span class="c">// …</span>
+</span><span class="ln d0">Сообщение.<wbr>Сообщить();</span></code></pre>
+              </div>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Разработчик</b> проверяет код</span>
+              </p>
+              <p class="bubble">Прочитал: заказ не блокируется</p>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Отдаю на ревью
+              </p>
+            </div>
+          </div>
+        </li>
+        <li id="review">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4.5 4.5" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>4. Ревью</h3>
+              <a class="twin" href="index.html#review">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#naparnik">1С:Напарник</a></b> ищет ошибки</span
+                >
+              </p>
+              <div class="code">
+                <p>Ошибку добавили мы</p>
+                <pre
+                  class="bsl"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Ошибку добавили мы"
+                ><code><span class="ln d0"><span class="c">// …</span>
+</span><span class="ln d0">Сообщение.<wbr>Сообщить();
+</span><span class="ln d0"><mark>Отказ = <wbr><span class="k">Истина</span>;<span class="hidden-text">: строка с ошибкой</span></mark></span></code></pre>
+              </div>
+              <p class="bubble bubble-ai">Эта строка отменит запись, и заказ не проведется</p>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Ревьюер</b> выбирает правки</span>
+              </p>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Убрать строку
+              </p>
+            </div>
+          </div>
+        </li>
+        <li id="tests">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>5. Тесты</h3>
+              <a class="twin" href="index.html#tests">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#naparnik">1С:Напарник</a></b> черновик теста*</span
+                >
+              </p>
+              <div class="code code-ai">
+                <p>Черновик теста, пример</p>
+                <pre
+                  class="bsl"
+                  tabindex="0"
+                  role="group"
+                  aria-label="Черновик теста, пример"
+                ><code><span class="ln d0"><span class="c">// Адрес есть: молчать</span>
+</span><span class="ln d0">Проверить(<wbr><span class="s">&quot;Заполнен&quot;</span>,<wbr>
+</span><span class="ln d1">  <span class="s">&quot;ул. Учебная, 1&quot;</span>,<wbr>
+</span><span class="ln d1">  <span class="c">// проведение: да, <wbr>предупреждать: нет</span>
+</span><span class="ln d1">  <span class="k">Истина</span>, <wbr><span class="k">Ложь</span>);</span></code></pre>
+              </div>
+              <p class="footnote promise-near">
+                * Фирма 1С этого не обещает. Тест проверяет и запускает человек
+              </p>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Тестировщик</b> запускает тесты</span>
+              </p>
+              <p class="bubble">Нарочно сломал: И на Или</p>
+              <div class="terminal-window">
+                <p>OneScript: запуск кода 1С без 1С, как Node.js</p>
+                <pre
+                  class="terminal"
+                ><code><span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
+<span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
+<span class="output">…</span>
+<span class="command">git restore common-module.bsl</span>
+<span class="ok">ok    Заполнен, провести [адрес «ул. Учебная, 1»]</span>
+<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span></code></pre>
+              </div>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Тесту можно верить
+              </p>
+            </div>
+          </div>
+        </li>
+        <li id="delivery">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                <path d="m3 8 9 5 9-5M12 13v9" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>6. Выпуск</h3>
+              <a class="twin" href="index.html#delivery">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#naparnik">1С:Напарник</a></b> описывает коммиты</span
+                >
+              </p>
+              <p class="bubble bubble-ai">
+                Сообщение коммита: предупреждение о пустом адресе при проведении
+              </p>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Ответственный</b> описывает и разрешает выпуск</span>
+              </p>
+              <p class="bubble">Менеджерам: если адрес пуст, 1С предупредит и проведет заказ</p>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Разрешаю выпуск
+              </p>
+            </div>
+          </div>
+        </li>
+        <li id="support">
+          <header class="walk-head">
+            <span class="dot"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 1 3 6.2L4 20z" /></svg
+              ><span class="mate"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
+            ></span>
+            <div>
+              <h3>7. Поддержка</h3>
+              <a class="twin" href="index.html#support">Как без ИИ →</a>
+            </div>
+          </header>
+          <div class="walk-row walk-two">
+            <div>
+              <p class="walk-does who-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span
+                  ><b><a href="sources.html#gigachat">GigaChat в cloud.ru</a></b> сортирует
+                  обращения</span
+                >
+              </p>
+              <ul class="papers papers-ai">
+                <li>Тема: адрес, два обращения</li>
+                <li>Тема: печать, одно</li>
+              </ul>
+              <p class="footnote">Имена и телефоны убрали до отправки в ИИ</p>
+            </div>
+            <span class="arrow" aria-hidden="true"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div>
+              <p class="walk-does who-person">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+                ><span><b>Поддержка</b> отвечает людям</span>
+              </p>
+              <p class="bubble">Курьер и сайт: одна причина</p>
+              <p class="decided">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                >Заводим новую заявку
+              </p>
+            </div>
+          </div>
+        </li>
+      </ol>
       <section class="speed" aria-labelledby="speed">
         <h2 id="speed">
           По оценке участников, 20&nbsp;разработчиков сэкономят
@@ -506,14 +921,315 @@
         </div>
         <div class="facts">
           <p>Наш расчет: 20&nbsp;×&nbsp;2&nbsp;ч, неделя 40&nbsp;ч</p>
-          <p class="open">
-            Быстрее ли команда сдает работу, не доказано. <a href="price.html">Сколько это стоит</a>
-          </p>
+          <p class="open">Быстрее ли команда сдает работу, не доказано.</p>
         </div>
       </section>
+      <section class="part tools-part" id="tools">
+        <h2>Инструменты: подключить ИИ, не ломая работу</h2>
+        <div class="ways">
+          <div class="ways-head" aria-hidden="true">
+            <b>Как работаете</b><i></i><b>Что подключить</b><i></i><b>Что изменится</b>
+          </div>
+          <section class="way">
+            <h3 class="way-now">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                <path d="m3 8 9 5 9-5M12 13v9" /></svg
+              ><span>Конфигуратор и хранилище</span>
+            </h3>
+            <span class="wire"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div class="way-adds">
+              <div class="chip chip-plain">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 4v14h6M5 10h6" />
+                  <rect x="12" y="7" width="8" height="6" />
+                  <rect x="12" y="15" width="8" height="6" />
+                </svg>
+                <p>
+                  <b><a href="index.html#tools">Копия в Git</a></b
+                  ><small>сначала она</small>
+                </p>
+              </div>
+              <b class="way-plus">+</b>
+              <div class="chip chip-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+                </svg>
+                <p>
+                  <b>ИИ в VS Code</b
+                  ><small
+                    ><a href="sources.html#gigacode">GigaCode</a> читает копию; с 1С не
+                    проверяли</small
+                  >
+                </p>
+              </div>
+            </div>
+            <span class="wire"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div class="way-after">
+              <p class="way-new">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span><b>Новое:</b> ИИ объясняет код</span>
+              </p>
+              <p class="way-same">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                ><span><b>Остается:</b> захват модулей, выпуск</span>
+              </p>
+            </div>
+          </section>
+          <section class="way">
+            <h3 class="way-now">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ><span>Конфигуратор и Git</span>
+            </h3>
+            <span class="wire"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div class="way-adds">
+              <div class="chip chip-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+                </svg>
+                <p>
+                  <b>ИИ на ревью</b
+                  ><small
+                    ><a href="https://habr.com/ru/companies/ru_mts/articles/1115944/"
+                      >МТС: своя модель Qwen</a
+                    ></small
+                  >
+                </p>
+              </div>
+            </div>
+            <span class="wire"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div class="way-after">
+              <p class="way-new">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span><b>Новое:</b> ИИ пишет замечания к ветке</span>
+              </p>
+              <p class="way-same">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                ><span><b>Остается:</b> слияния проверяют в тестовой базе</span>
+              </p>
+            </div>
+          </section>
+          <section class="way">
+            <h3 class="way-now">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 4v14h6M5 10h6" />
+                <rect x="12" y="7" width="8" height="6" />
+                <rect x="12" y="15" width="8" height="6" /></svg
+              ><span>Среда разработки 1С EDT и Git</span>
+            </h3>
+            <span class="wire"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div class="way-adds">
+              <div class="chip chip-ai">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+                </svg>
+                <p>
+                  <b><a href="sources.html#naparnik">1С:Напарник</a></b>
+                </p>
+              </div>
+            </div>
+            <span class="wire"
+              ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15" />
+                <path d="m13 6 6 6-6 6" /></svg
+            ></span>
+            <div class="way-after">
+              <p class="way-new">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span><b>Новое:</b> ИИ пишет черновик в отдельной ветке</span>
+              </p>
+              <p class="way-same">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                ><span><b>Остается:</b> код принимает человек</span>
+              </p>
+            </div>
+          </section>
+        </div>
+      </section>
+      <p class="onec-warning">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4 2.8 20h18.4z" />
+          <path d="M12 10v5M12 17.4v.1" /></svg
+        ><span
+          >Облачный ИИ получает код, Напарник — и формы.
+          <a href="https://code.1c.ai/user_agreement/">Соглашение</a> разрешает 1С обучать на них
+          ИИ. Сначала согласие владельца кода</span
+        >
+      </p>
+      <p class="footnote">
+        Напарник в EDT при 1С:ИТС:
+        <a href="https://1c.ru/news/info.jsp?id=35186">доплаты нет до 01.02.2027</a>. Без EDT
+        платный API, бета. <a href="price.html">Все цены</a>.
+        <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html"
+          >Переход к EDT по частям</a
+        >
+      </p>
+      <section class="part">
+        <h2>Как начать</h2>
+        <ol class="days">
+          <li>
+            <h3><span class="dot"></span>День 1</h3>
+            <ul>
+              <li class="decides">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>Руководитель</b> разрешает передачу кода</p>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>Администратор</b> готовит копию базы без обменов</p>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>Тимлид</b> записывает сроки, возвраты; не дает ИИ боевую базу</p>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3><span class="dot"></span>Неделя 1</h3>
+            <ul>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>DevOps</b> включает проверки кода</p>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>Два добровольца</b> только спрашивают ИИ</p>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3><span class="dot"></span>Месяц</h3>
+            <ul>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>Разработчики</b> делают с ИИ 5-10 мелких задач</p>
+              </li>
+              <li class="decides">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+                </svg>
+                <p><b>Руководитель</b> сравнивает с записью дня 1, решает: дальше или выключить</p>
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+      <section class="part">
+        <h2>Готовые навыки 1С для ИИ-агента</h2>
+        <ul class="skills">
+          <li>
+            <h3><a href="https://github.com/Nikolay-Shirokov/cc-1c-skills">cc-1c-skills</a></h3>
+            <ul>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+                ><span>Навыки для форм, метаданных, Конфигуратора</span>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                ><span>Открытая лицензия MIT</span>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                ><span>Без платных серверов</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3><a href="https://github.com/comol/ai_rules_1c">ai_rules_1c</a></h3>
+            <ul>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="8" width="16" height="11" rx="3" />
+                  <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
+                ><span>Правила и роли, режим для DeepSeek, GLM, Qwen</span>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4 2.8 20h18.4z" />
+                  <path d="M12 10v5M12 17.4v.1" /></svg
+                ><span
+                  >Полный текст 14 правил и проверки платные:
+                  <a href="https://vibecoding1c.ru/mcp_server">7000 ₽, компании 8500 ₽</a></span
+                >
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 6 12 12M18 6 6 18" /></svg
+                ><span>Файла лицензии нет</span>
+              </li>
+              <li>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4 2.8 20h18.4z" />
+                  <path d="M12 10v5M12 17.4v.1" /></svg
+                ><span>Плагин сам ставит правила в проект</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="footnote">
+          Проба ai_rules_1c, 23.12.2026: одна задача без серверов и 1С. ИИ прочитал код и поставил с
+          правилами 95 и 96 из 100, без них 91 и 92. cc-1c-skills не запускали. Начните с копии
+          проекта
+        </p>
+      </section>
       <p class="next">
-        <a class="button" href="process/requirements.html"
-          >Начать с требований<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <a class="button" href="infra.html"
+          >Инфраструктура<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 12h15" />
             <path d="m13 6 6 6-6 6" /></svg
         ></a>

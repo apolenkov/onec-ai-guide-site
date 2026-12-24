@@ -12,25 +12,13 @@ export interface Option {
   chosen?: string;
 }
 
-/** Variants side by side; the chosen one has a green frame. Under a heading of a part they are subheadings. */
-export function options(variants: readonly Option[], { inPart = false } = {}): string {
-  const tag = inPart ? "h3" : "h2";
+/** Variants side by side; the chosen one has a green frame. */
+export function options(variants: readonly Option[]): string {
   const shown = variants.map(({ title, picture, chosen }) => {
     const mark = chosen === undefined ? "" : decided(chosen);
-    return `<li${chosen === undefined ? "" : ' class="chosen"'}><${tag}>${escapeHtml(title)}</${tag}>${picture}${mark}</li>`;
+    return `<li${chosen === undefined ? "" : ' class="chosen"'}><h3>${escapeHtml(title)}</h3>${picture}${mark}</li>`;
   });
   return `<ul class="options">${shown.join("")}</ul>`;
-}
-
-/** Words of 1C: what each means and its twin for a TypeScript developer. */
-export function terms(
-  list: readonly (readonly [word: string, meaning: string, typescript: string])[],
-): string {
-  const shown = list.map(
-    ([word, meaning, typescript]) =>
-      `<div><dt>${escapeHtml(word)}</dt><dd>${escapeHtml(meaning)} <small>= ${escapeHtml(typescript)}</small></dd></div>`,
-  );
-  return `<dl class="terms">${shown.join("")}</dl>`;
 }
 
 /** An object of the configuration; `found` marks the place the AI points at. */
@@ -42,21 +30,25 @@ export interface TreeNode {
   children?: readonly TreeNode[];
 }
 
-function nodeHtml({ name, typescript, found = false, children = [] }: TreeNode): string {
+function nodeHtml(
+  { name, typescript, found = false, children = [] }: TreeNode,
+  mark: string,
+): string {
   const title = found
-    ? `<mark>${nameHtml(name)}<span class="hidden-text">: нашел ИИ</span></mark>`
+    ? `<mark>${nameHtml(name)}<span class="hidden-text">: ${mark}</span></mark>`
     : nameHtml(name);
   const twin = typescript === undefined ? "" : ` <small>= ${escapeHtml(typescript)}</small>`;
-  return `<li>${title}${twin}${children.length === 0 ? "" : nodesHtml(children)}</li>`;
+  return `<li>${title}${twin}${children.length === 0 ? "" : nodesHtml(children, mark)}</li>`;
 }
 
-function nodesHtml(nodes: readonly TreeNode[]): string {
-  return `<ul>${nodes.map(nodeHtml).join("")}</ul>`;
+function nodesHtml(nodes: readonly TreeNode[], mark: string): string {
+  return `<ul>${nodes.map((node) => nodeHtml(node, mark)).join("")}</ul>`;
 }
 
-/** The tree of a configuration as the Designer and EDT show it; `ai` frames what the AI found. */
-export function objectTree(nodes: readonly TreeNode[], { ai = false } = {}): string {
-  return `<div class="${ai ? "tree tree-ai" : "tree"}">${nodesHtml(nodes)}</div>`;
+/** The tree of a configuration as the Designer and EDT show it; `found` is what a screen reader hears after
+ * a marked place. */
+export function objectTree(nodes: readonly TreeNode[], found: string): string {
+  return `<div class="tree">${nodesHtml(nodes, found)}</div>`;
 }
 
 /** Checks with their outcome; a screen reader hears "yes" or "no" after each. */
@@ -83,12 +75,11 @@ export interface Step {
   content: string;
 }
 
-/** Steps one under another on a line; under a heading of a part they are subheadings. */
-export function steps(list: readonly Step[], { inPart = false } = {}): string {
-  const tag = inPart ? "h3" : "h2";
+/** Steps one under another on a line. */
+export function steps(list: readonly Step[]): string {
   const shown = list.map(
     (step) =>
-      `<li><span class="dot">${icon(step.icon)}</span><${tag}>${escapeHtml(step.title)}</${tag}><div>${step.content}</div></li>`,
+      `<li><span class="dot">${icon(step.icon)}</span><h3>${escapeHtml(step.title)}</h3><div>${step.content}</div></li>`,
   );
   return `<ol class="steps">${shown.join("")}</ol>`;
 }

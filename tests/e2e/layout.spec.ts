@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
-import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
+import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
 import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
 const files = [
@@ -26,7 +26,7 @@ for (const { width, height, large } of VIEWPORTS) {
         expect(wide).toBeLessThanOrEqual(0);
         const outside = await page
           .locator(
-            "h1, h2, .button, .bubble, .stages a, .flow-stages a, .switch a, .way-now, .chip, .node, .top li a",
+            "h1, h2, .button, .bubble, .stages a, .flow-stages a, .switch a, .way-now, .chip, .node, .top li a, .jump a, .twin, .walk-head h3",
           )
           .evaluateAll((blocks) =>
             blocks
@@ -45,7 +45,7 @@ for (const { width, height, large } of VIEWPORTS) {
 for (const { width, height, large } of VIEWPORTS) {
   test(`the sign of a changed line is inside its box at ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const file of ["process/review.html", "start.html#step-2"]) {
+    for (const file of ["index.html#review", "start.html#step-2"]) {
       await page.goto(file);
       if (large) await page.addStyleTag({ content: LARGE_TEXT });
       const signs = await page
@@ -80,17 +80,53 @@ for (const file of ["index.html", "ai.html"]) {
   });
 }
 
-test("the button to the next page of every stage is on the first screen of a computer", async ({
+test("under 75rem the picture is seven circles, and only the first and the last stage say what came", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const { id } of stages) {
-    await page.goto(stageOutput(id));
-    await expect(page.locator("main .button"), id).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("index.html");
+  await expect(page.locator(".flow-stages h2 a:visible")).toHaveCount(stages.length);
+  await expect(page.locator(".flow-cells:visible")).toHaveCount(0);
+  for (const [index, { id }] of stages.entries()) {
+    const came = page.locator(`.walk #${id} .walk-in`);
+    await expect(came, id).toBeVisible({ visible: index === 0 || index === stages.length - 1 });
   }
 });
 
-test("a way back goes from its stage to the earlier one over the circles, and is a line of text on a phone", async ({
+test("the code of the stages fits its box on a phone with large text", async ({ page }) => {
+  for (const [file, width] of [
+    ["index.html", 320],
+    ["index.html", 360],
+    ["ai.html", 320],
+    ["ai.html", 360],
+  ] as const) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto(file);
+    await page.addStyleTag({ content: LARGE_TEXT });
+    const wide = await page
+      .locator("pre.bsl")
+      .evaluateAll(
+        (blocks) => blocks.filter((block) => block.scrollWidth > block.clientWidth).length,
+      );
+    expect(wide, `${file} at ${String(width)} px`).toBe(0);
+  }
+});
+
+test("the note about a work nobody promises stands under the picture, and on a phone at its stage", async ({
+  page,
+}) => {
+  await page.goto("ai.html");
+  for (const [width, near] of [
+    [1440, false],
+    [360, true],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator(".flow .promise")).toBeVisible({ visible: !near });
+    await expect(page.locator("#tests .promise-near")).toBeVisible({ visible: near });
+  }
+});
+
+test("a way back goes from its stage to the earlier one over the circles, and is left out on a phone", async ({
   page,
 }) => {
   const middleOf = async (id: string): Promise<number> =>
@@ -112,7 +148,7 @@ test("a way back goes from its stage to the earlier one over the circles, and is
     expect(Math.abs(right - (await middleOf(from))), from).toBeLessThan(3);
   }
   await page.setViewportSize({ width: 360, height: 740 });
-  await expect(page.locator("#stage-tests .stage-back > span")).toHaveCSS("position", "static");
+  await expect(page.locator("#stage-tests .stage-back")).toBeHidden();
 });
 
 test("the longest name of a stage keeps to its column on a small computer", async ({ page }) => {
@@ -148,7 +184,7 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("process/code.html");
+  await page.goto("start.html");
   await page.addStyleTag({ content: LARGE_TEXT });
   const wide = await page
     .locator("pre.bsl")
@@ -157,6 +193,11 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
     );
   expect(wide, "a block wider than its box").toBeGreaterThanOrEqual(0);
   const code = page.locator("pre.bsl").nth(wide);
+  // A closed block takes no focus, and an open step closes the others.
+  await code.evaluate((block) => {
+    for (let at = block.closest("details"); at; at = at.parentElement?.closest("details") ?? null)
+      at.open = true;
+  });
   await code.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => code.evaluate(({ scrollLeft }) => scrollLeft)).toBeGreaterThan(0);

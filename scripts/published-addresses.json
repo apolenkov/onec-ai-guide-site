@@ -73,7 +73,14 @@
       "chapter-templates-case-card",
       "chapter-templates-case-card-example",
       "chapter-training-briefing",
-      "main"
+      "main",
+      "requirements",
+      "design",
+      "code",
+      "review",
+      "tests",
+      "delivery",
+      "support"
     ],
     "journey.html": [
       "map",
@@ -228,8 +235,19 @@
       "remove",
       "way"
     ],
-    "ai.html": ["main", "speed"],
-    "infra.html": ["main"],
+    "ai.html": [
+      "main",
+      "speed",
+      "requirements",
+      "design",
+      "code",
+      "review",
+      "tests",
+      "delivery",
+      "support",
+      "tools"
+    ],
+    "infra.html": ["main", "place", "connect", "day", "adp", "buy", "pilot"],
     "team.html": ["main"],
     "start-debian.html": [
       "main",
