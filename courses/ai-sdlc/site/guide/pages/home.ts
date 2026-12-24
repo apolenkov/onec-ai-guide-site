@@ -17,9 +17,7 @@ const formerPlaces = (recorded.pages[HOME] ?? [])
 
 const main = `<div>${formerPlaces.join("")}</div>
 <div class="hero"><h1>${HEADING}</h1>
-${switcher(false)}
-<p class="lead">Этапы собрали мы: <a href="sources.html#std709">единого стандарта на весь путь у 1С не нашли</a><br />
-<a href="price.html">Сколько стоит и когда окупится</a></p></div>
+${switcher(false)}</div>
 ${processHtml(false)}
 ${button(AI, "Добавить ИИ")}`;
 
