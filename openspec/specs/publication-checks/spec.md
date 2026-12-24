@@ -128,16 +128,16 @@ The README SHALL start with the order example as request, agreed rule and expect
 
 ### Requirement: Pinned dependencies are refreshed by reviewable pull requests
 
-The repository SHALL configure Dependabot version updates for GitHub Actions and for npm in `.github/dependabot.yml`, weekly and grouped per ecosystem, so that pinned action commits and exact package versions do not go stale unnoticed. Each update SHALL arrive as a pull request that passes the same checks as any other before the merge.
+The repository SHALL configure Dependabot version updates for GitHub Actions and for npm in `.github/dependabot.yml`, on the 1st and 15th of each month as one grouped branch across ecosystems, so that pinned action commits and exact package versions do not go stale unnoticed. Each update SHALL arrive as a pull request that passes the same checks as any other before the merge.
 
 #### Scenario: A pinned action or package has a new release
 
 - **WHEN** a new release of a pinned GitHub Action or npm package appears
-- **THEN** Dependabot proposes one grouped pull request for its ecosystem within the week, and the maintainer runs the ordinary checks on it.
+- **THEN** Dependabot proposes it in the one grouped pull request of the next scheduled run, and the maintainer runs the ordinary checks on it.
 
 #### Scenario: A new ecosystem is pinned without an updater
 
-- **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry is not weekly and grouped
+- **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry does not follow that schedule and group
 - **THEN** the unit tests fail and name the ecosystem.
 
 ### Requirement: Workflow actions are pinned and tokens are read-only

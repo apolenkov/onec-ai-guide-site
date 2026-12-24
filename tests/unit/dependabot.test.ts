@@ -12,10 +12,24 @@ const PINNED: Readonly<Record<string, string>> = {
   npm: "package-lock.json",
 };
 
+// The one agreed schedule: a single grouped pull request on days 1 and 15, 09:00 UTC.
+const CRONJOB = "0 9 1,15 * *";
+
 const ENTRY_SEPARATOR = /^ {2}- /m;
 const ENTRY_PATTERN = /^\s*(?:- )?package-ecosystem:\s*["']?([^"'\s]+)["']?\s*$/m;
-const WEEKLY_PATTERN = /^\s+interval:\s*["']?weekly["']?\s*$/m;
-const GROUPED_PATTERN = /^( +)groups:\n\1 +\S/m;
+const CRON_INTERVAL_PATTERN = /^[ \t]+interval:[ \t]*["']?cron["']?[ \t]*$/m;
+const CRONJOB_PATTERN = new RegExp(
+  `^[ \\t]+cronjob:[ \\t]*["']?${escapeForRegExp(CRONJOB)}["']?[ \\t]*$`,
+  "m",
+);
+const GROUP_REF_PATTERN = /^[ \t]+multi-ecosystem-group:[ \t]*["']?([A-Za-z0-9_-]+)["']?[ \t]*$/m;
+const PATTERNS_PATTERN = /^[ \t]+patterns:[ \t]*(?:\[[^\]]*\S[^\]]*\]|\n[ \t]+-[ \t]+\S)/m;
+const COOLDOWN_PATTERN = /^[ \t]+cooldown:[ \t]*\n[ \t]+default-days:[ \t]*7[ \t]*$/m;
+const GROUPS_HEADER_PATTERN = /^multi-ecosystem-groups:[ \t]*$/m;
+
+function escapeForRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 function entryFor(config: string, ecosystem: string): string | undefined {
   const entries = config.split(ENTRY_SEPARATOR).slice(1);
@@ -25,18 +39,56 @@ function entryFor(config: string, ecosystem: string): string | undefined {
   });
 }
 
-function entryProblems(config: string, ecosystem: string): string[] {
-  const entry = entryFor(config, ecosystem);
-  if (entry === undefined) return [`${ecosystem}: no entry`];
-  const problems: string[] = [];
-  if (!WEEKLY_PATTERN.test(entry)) problems.push(`${ecosystem}: not weekly`);
-  if (!GROUPED_PATTERN.test(entry)) problems.push(`${ecosystem}: not grouped`);
-  return problems;
+/** The lines of the multi-ecosystem-groups section; empty when the file has no such section. */
+function groupsSection(config: string): string {
+  const header = GROUPS_HEADER_PATTERN.exec(config);
+  if (header === null) return "";
+  const [matched = ""] = header;
+  const rest = config.slice(header.index + matched.length);
+  const end = rest.search(/^updates:/m);
+  return end === -1 ? rest : rest.slice(0, end);
 }
 
-/** What is wrong with the Dependabot file for the given ecosystems: missing, not weekly or not grouped. */
+/** The lines defining one group inside the section; undefined when the section does not name it. */
+function groupBlock(section: string, name: string): string | undefined {
+  const head = new RegExp(`^ {2}${escapeForRegExp(name)}:[ \\t]*$`, "m").exec(section);
+  if (head === null) return undefined;
+  const [matched = ""] = head;
+  const body = section.slice(head.index + matched.length);
+  const end = body.search(/^ {0,3}\S/m);
+  return end === -1 ? body : body.slice(0, end);
+}
+
+/** Whether a block schedules with `interval: cron` on exactly the agreed cronjob. */
+function hasCronSchedule(block: string): boolean {
+  return CRON_INTERVAL_PATTERN.test(block) && CRONJOB_PATTERN.test(block);
+}
+
+function groupProblems(section: string, entry: string, ecosystem: string): string[] {
+  const match = GROUP_REF_PATTERN.exec(entry);
+  if (match === null) return [`${ecosystem}: no multi-ecosystem-group`];
+  const [, name = ""] = match;
+  const block = groupBlock(section, name);
+  if (block === undefined) return [`${ecosystem}: group "${name}" is not declared`];
+  return hasCronSchedule(block) ? [] : [`${ecosystem}: group "${name}" is not cron "${CRONJOB}"`];
+}
+
+function entryProblems(config: string, section: string, ecosystem: string): string[] {
+  const entry = entryFor(config, ecosystem);
+  if (entry === undefined) return [`${ecosystem}: no entry`];
+  return [
+    ...(hasCronSchedule(entry) ? [] : [`${ecosystem}: schedule is not cron "${CRONJOB}"`]),
+    ...groupProblems(section, entry, ecosystem),
+    ...(PATTERNS_PATTERN.test(entry) ? [] : [`${ecosystem}: no patterns`]),
+    ...(COOLDOWN_PATTERN.test(entry) ? [] : [`${ecosystem}: cooldown default-days is not 7`]),
+  ];
+}
+
+/** What is wrong with the Dependabot file for the given ecosystems: missing, off the agreed
+ * schedule, outside a declared and equally scheduled group, without patterns or a seven-day cooldown. */
 function problems(config: string, ecosystems: readonly string[]): string[] {
-  return ecosystems.flatMap((ecosystem) => entryProblems(config, ecosystem));
+  const section = groupsSection(config);
+  return ecosystems.flatMap((ecosystem) => entryProblems(config, section, ecosystem));
 }
 
 async function pinnedEcosystems(): Promise<string[]> {
@@ -54,7 +106,34 @@ async function pinnedEcosystems(): Promise<string[]> {
   return pinned;
 }
 
-test("Dependabot covers every pinned ecosystem, weekly and grouped", async () => {
+// A correct group and entry; every negative test breaks one of them in exactly one place.
+const GROUP_LINES = [
+  "multi-ecosystem-groups:",
+  "  all:",
+  "    schedule:",
+  "      interval: cron",
+  `      cronjob: "${CRONJOB}"`,
+];
+
+const VALID_ENTRY = [
+  '  - package-ecosystem: "npm"',
+  "    multi-ecosystem-group: all",
+  '    patterns: ["*"]',
+  "    schedule:",
+  "      interval: cron",
+  `      cronjob: "${CRONJOB}"`,
+  "    cooldown:",
+  "      default-days: 7",
+];
+
+function configWith(
+  entries: readonly (readonly string[])[],
+  group: readonly string[] = GROUP_LINES,
+): string {
+  return [...group, "updates:", ...entries.flat(), ""].join("\n");
+}
+
+test("Dependabot groups every pinned ecosystem into one pull request on days 1 and 15", async () => {
   const pinned = await pinnedEcosystems();
   assert.deepEqual(
     pinned,
@@ -65,43 +144,75 @@ test("Dependabot covers every pinned ecosystem, weekly and grouped", async () =>
   assert.deepEqual(problems(config, pinned), []);
 });
 
-test("a missing, daily or ungrouped ecosystem is reported", () => {
-  const config = [
-    "version: 2",
-    "updates:",
-    "  - package-ecosystem: github-actions",
-    "    schedule:",
-    "      interval: daily",
-    "    groups:",
-    "      actions:",
-    '        patterns: ["*"]',
-    "  - package-ecosystem: npm",
-    "    schedule:",
-    "      interval: weekly",
-    "",
-  ].join("\n");
-  assert.deepEqual(problems(config, ["github-actions", "npm", "pip"]), [
-    "github-actions: not weekly",
-    "npm: not grouped",
-    "pip: no entry",
+test("an ecosystem scheduled daily instead of on the cron is reported", () => {
+  const entry = VALID_ENTRY.map((line) =>
+    line === "      interval: cron" ? "      interval: daily" : line,
+  );
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), [
+    `npm: schedule is not cron "${CRONJOB}"`,
   ]);
 });
 
-test("quotes and key order do not matter, an empty groups key does", () => {
-  const config = [
-    "updates:",
-    '  - package-ecosystem: "npm"',
-    "    groups:",
-    "      all:",
-    '        patterns: ["*"]',
-    "    schedule:",
-    "      interval: weekly",
+test("an ecosystem with a different cronjob is reported", () => {
+  const entry = VALID_ENTRY.map((line) =>
+    line === `      cronjob: "${CRONJOB}"` ? `      cronjob: "0 9 * * 1"` : line,
+  );
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), [
+    `npm: schedule is not cron "${CRONJOB}"`,
+  ]);
+});
+
+test("an ecosystem without a multi-ecosystem-group is reported", () => {
+  const entry = VALID_ENTRY.filter((line) => !line.includes("multi-ecosystem-group"));
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), ["npm: no multi-ecosystem-group"]);
+});
+
+test("a group that is not declared in multi-ecosystem-groups is reported", () => {
+  const group = GROUP_LINES.map((line) => (line === "  all:" ? "  deps:" : line));
+  assert.deepEqual(problems(configWith([VALID_ENTRY], group), ["npm"]), [
+    `npm: group "all" is not declared`,
+  ]);
+});
+
+test("a group whose schedule differs from the agreed cron is reported", () => {
+  const group = GROUP_LINES.map((line) =>
+    line === `      cronjob: "${CRONJOB}"` ? `      cronjob: "30 3 1 * *"` : line,
+  );
+  assert.deepEqual(problems(configWith([VALID_ENTRY], group), ["npm"]), [
+    `npm: group "all" is not cron "${CRONJOB}"`,
+  ]);
+});
+
+test("an ecosystem without patterns is reported", () => {
+  const entry = VALID_ENTRY.filter((line) => !line.includes("patterns"));
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), ["npm: no patterns"]);
+});
+
+test("a cooldown other than seven default-days is reported", () => {
+  const entry = VALID_ENTRY.map((line) =>
+    line === "      default-days: 7" ? "      default-days: 3" : line,
+  );
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), ["npm: cooldown default-days is not 7"]);
+});
+
+test("an ecosystem with no entry is reported", () => {
+  assert.deepEqual(problems(configWith([VALID_ENTRY]), ["github-actions"]), [
+    "github-actions: no entry",
+  ]);
+});
+
+test("quotes and key order do not matter, and patterns may be a block list", () => {
+  const entry = [
     "  - directory: /",
-    "    package-ecosystem: github-actions",
-    "    groups:",
+    "    package-ecosystem: npm",
+    "    cooldown:",
+    "      default-days: 7",
+    "    patterns:",
+    '      - "*"',
+    "    multi-ecosystem-group: 'all'",
     "    schedule:",
-    "      interval: weekly",
-    "",
-  ].join("\n");
-  assert.deepEqual(problems(config, ["npm", "github-actions"]), ["github-actions: not grouped"]);
+    `      cronjob: '${CRONJOB}'`,
+    "      interval: cron",
+  ];
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), []);
 });
