@@ -7,7 +7,7 @@ import { icon } from "./icons.ts";
 import { note } from "./speech.ts";
 
 /** A stage without the AI. `came`, `picture` and `source` are HTML. */
-export interface StandardHalf {
+interface StandardHalf {
   /** What the stage starts with; without it the result of the stage before. */
   came?: string;
   does: string;
@@ -20,7 +20,7 @@ export interface StandardHalf {
 }
 
 /** A stage with the AI: what the tool made and what the person said to it, both HTML. */
-export interface AiHalf {
+interface AiHalf {
   picture: string;
   decision: string;
   /** The picture of the tool takes the room of the decision on a large screen. */

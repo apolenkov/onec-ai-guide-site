@@ -517,18 +517,6 @@
   font-size: var(--size-16);
 }
 
-.icon-row {
-  display: flex;
-  gap: var(--space-6);
-  justify-content: center;
-  margin-bottom: var(--space-10);
-}
-
-.icon-row .icon {
-  width: 2.8125rem;
-  height: 2.8125rem;
-}
-
 .papers-ai > li {
   border-width: 2px;
   border-color: var(--ai);
