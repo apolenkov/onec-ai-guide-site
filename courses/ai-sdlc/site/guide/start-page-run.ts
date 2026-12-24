@@ -6,7 +6,7 @@
 // run on the same day apart from the rest, in an empty home folder: they print nothing, so the answers did not change.
 // "git --version" of the first step was run apart too.
 
-import type { TerminalLine } from "./components/code.ts";
+import type { TerminalLine } from "./components/screens/code.ts";
 
 /** The digests of the files of examples/order-address the blocks were run with. */
 export const RUN_FILES = {

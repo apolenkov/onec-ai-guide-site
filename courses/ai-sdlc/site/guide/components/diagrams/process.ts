@@ -1,9 +1,9 @@
 // The seven stages in one picture, with the AI or without it, and the switch between the two.
 
-import { AI, HOME } from "../../build-config.ts";
-import { escapeHtml } from "../../html-text.ts";
-import { type Stage, stageAt, stageOutput, stages } from "../stages.ts";
-import { icon, type IconName, labelledIcon } from "./icons.ts";
+import { AI, HOME } from "../../../build-config.ts";
+import { escapeHtml } from "../../../html-text.ts";
+import { type Stage, stageAt, stageOutput, stages } from "../../stages.ts";
+import { icon, type IconName, labelledIcon } from "../icons.ts";
 
 const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещает. Тест проверяет и запускает человек";
 

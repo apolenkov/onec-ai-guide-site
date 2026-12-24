@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { formerPages, HOME } from "../../courses/ai-sdlc/site/build-config.ts";
 import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
-import { movedTo, ownPlaces } from "../../courses/ai-sdlc/site/moved-pages.ts";
+import { movedTo, ownPlaces } from "../../courses/ai-sdlc/site/publication/moved-pages.ts";
 import { SITE_URL } from "../../scripts/lib/site.ts";
 import { recorded } from "../../scripts/recorded-addresses.ts";
 

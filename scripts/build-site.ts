@@ -3,7 +3,7 @@
 //   node scripts/build-site.ts            writes the built pages over the root files
 //   node scripts/build-site.ts --check    fails when a root page differs from the build, or when a root page
 //                                         is neither built nor listed as kept by hand in build-config.ts
-// Both fail on a file or a text that may not be published (courses/ai-sdlc/site/publication-guard.ts).
+// Both fail on a file or a text that may not be published (courses/ai-sdlc/site/publication/publication-guard.ts).
 // The pages are built into a temporary folder and formatted with Prettier like every other file.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -13,7 +13,7 @@ import path from "node:path";
 import { format, resolveConfig } from "prettier";
 
 import { keptFiles, publishedExtensions } from "../courses/ai-sdlc/site/build-config.ts";
-import { pageProblems } from "../courses/ai-sdlc/site/publication-guard.ts";
+import { pageProblems } from "../courses/ai-sdlc/site/publication/publication-guard.ts";
 import { listFiles, ROOT } from "./lib/site.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");

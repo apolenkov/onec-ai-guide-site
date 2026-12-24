@@ -1,8 +1,8 @@
 // The stage "tests". Only this file holds its text and pictures.
 // The lines of the terminal come from the run shown on the page of installation; "…" stands for the lines left out.
 
-import { bslCode, terminal, type TerminalLine } from "../../components/code.ts";
 import { papers } from "../../components/lists.ts";
+import { bslCode, terminal, type TerminalLine } from "../../components/screens/code.ts";
 import { bubble, decided } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 import { runs } from "../../start-page-run.ts";

@@ -2,7 +2,7 @@
 // The order comes from the site: the exchange was left out of the plan at the stage "design".
 
 import { papers } from "../../components/lists.ts";
-import { onecWindow } from "../../components/onec-window.ts";
+import { onecWindow } from "../../components/screens/onec-window.ts";
 import { decided, note } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 

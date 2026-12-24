@@ -2,8 +2,8 @@
 
 import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
+import { placeOf, processHtml, switcher } from "../components/diagrams/process.ts";
 import type { GuidePage } from "../components/layout.ts";
-import { placeOf, processHtml, switcher } from "../components/process.ts";
 import { button } from "../components/speech.ts";
 import { stages } from "../stages.ts";
 

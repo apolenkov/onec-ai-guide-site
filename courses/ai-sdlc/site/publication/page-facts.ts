@@ -1,7 +1,7 @@
 // What a page says about itself: the head for search, bookmarks and links in a chat.
-import { SITE_URL } from "../../../scripts/lib/site.ts";
-import { HOME } from "./build-config.ts";
-import { escapeHtml, relativeTo } from "./html-text.ts";
+import { SITE_URL } from "../../../../scripts/lib/site.ts";
+import { HOME } from "../build-config.ts";
+import { escapeHtml, relativeTo } from "../html-text.ts";
 
 const ICON = "icon.svg";
 

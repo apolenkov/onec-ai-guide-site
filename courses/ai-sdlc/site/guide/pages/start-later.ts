@@ -2,9 +2,9 @@
 // line of pictures, not as a paragraph.
 
 import { nameHtml } from "../../html-text.ts";
-import { bslCode, pasted } from "../components/code.ts";
 import { chain, type Step } from "../components/lists.ts";
-import { pair } from "../components/pair.ts";
+import { bslCode, pasted } from "../components/screens/code.ts";
+import { pair } from "../components/screens/pair.ts";
 import { note } from "../components/speech.ts";
 import { EDT_PROMPT, RULE_CHANGE } from "../start-page-run.ts";
 import type { Os, System } from "../start-page-systems.ts";

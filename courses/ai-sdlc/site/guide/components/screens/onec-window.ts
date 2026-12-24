@@ -1,7 +1,7 @@
 // A drawn window of 1C: title, commands, fields and what the program answers. A drawing, not a screenshot.
 
-import { escapeHtml } from "../../html-text.ts";
-import { icon } from "./icons.ts";
+import { escapeHtml } from "../../../html-text.ts";
+import { icon } from "../icons.ts";
 
 export interface OnecWindow {
   title: string;

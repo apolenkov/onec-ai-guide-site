@@ -1,10 +1,10 @@
 // Where a developer of 1C works: the code inside the company, the AI inside or outside, three places for a workplace.
 // Everything here is read in documents; nobody has run it.
 
+import { aiFork, node, pilot, places, sides, wire } from "../components/diagrams/net.ts";
 import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { options } from "../components/lists.ts";
-import { aiFork, node, pilot, places, sides, wire } from "../components/net.ts";
 import { note } from "../components/speech.ts";
 import { aiTools } from "../stages.ts";
 

@@ -1,9 +1,6 @@
 // Astra Dev Platform for a team of 1C: what stands beside it, what to buy, a day of a developer and the steps of a pilot.
 // The numbers are read in documents and counted by us (sources.html#infra-count); nobody has run it.
 
-import { icon } from "../components/icons.ts";
-import type { GuidePage } from "../components/layout.ts";
-import { options } from "../components/lists.ts";
 import {
   aiFork,
   day,
@@ -14,7 +11,10 @@ import {
   resources,
   sides,
   wire,
-} from "../components/net.ts";
+} from "../components/diagrams/net.ts";
+import { icon } from "../components/icons.ts";
+import type { GuidePage } from "../components/layout.ts";
+import { options } from "../components/lists.ts";
 import { button, note } from "../components/speech.ts";
 import { money, teamServers, trialServer } from "../economy.ts";
 import { aiTools } from "../stages.ts";

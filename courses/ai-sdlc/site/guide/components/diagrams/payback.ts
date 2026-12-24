@@ -1,6 +1,6 @@
 // The picture of the hours that return the price and the fields where a reader puts in their own team.
 
-import { escapeHtml } from "../../html-text.ts";
+import { escapeHtml } from "../../../html-text.ts";
 import {
   type Cost,
   HOUR,
@@ -10,7 +10,7 @@ import {
   TEAM,
   WEEKS,
   yearCost,
-} from "../economy.ts";
+} from "../../economy.ts";
 
 /** A cell of the scale is half an hour; the scale ends at ten hours. */
 const CELLS = 20;

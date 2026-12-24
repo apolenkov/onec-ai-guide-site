@@ -2,11 +2,11 @@
 // The sums are counted in economy.ts; every price here has its page and the day it was read.
 
 import { AI } from "../../build-config.ts";
+import { resources } from "../components/diagrams/net.ts";
+import { counter, payback } from "../components/diagrams/payback.ts";
 import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { toolTable } from "../components/lists.ts";
-import { resources } from "../components/net.ts";
-import { counter, payback } from "../components/payback.ts";
 import { button, note } from "../components/speech.ts";
 import {
   adpTeam,

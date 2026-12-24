@@ -4,8 +4,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { linksIn } from "../../../scripts/check-links.ts";
-import { REPOSITORY_URL, SITE_URL, toPosix } from "../../../scripts/lib/site.ts";
+import { linksIn } from "../../../../scripts/check-links.ts";
+import { REPOSITORY_URL, SITE_URL, toPosix } from "../../../../scripts/lib/site.ts";
 import {
   copiedFiles,
   formerPages,
@@ -13,7 +13,7 @@ import {
   keptFiles,
   linkedFolders,
   publishedExtensions,
-} from "./build-config.ts";
+} from "../build-config.ts";
 import { headProblems } from "./page-facts.ts";
 
 const listed = new Set([

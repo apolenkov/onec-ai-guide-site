@@ -8,8 +8,8 @@ import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/lib/browser.ts";
 import { copiedFiles } from "./build-config.ts";
 import type { Page } from "./guide/components/layout.ts";
 import { guidePages } from "./guide/guide-pages.ts";
-import { movedPages } from "./moved-pages.ts";
-import { publicationProblems } from "./publication-guard.ts";
+import { movedPages } from "./publication/moved-pages.ts";
+import { publicationProblems } from "./publication/publication-guard.ts";
 
 async function ensureEmptyOutput(directory: string): Promise<void> {
   await fs.mkdir(directory, { recursive: true });

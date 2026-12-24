@@ -1,9 +1,9 @@
 // The page of a team that writes in 1C already: find your way of work, add the AI, go through the first month.
 
+import { timeline, type Way, ways } from "../components/diagrams/ways.ts";
 import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
-import { timeline, type Way, ways } from "../components/ways.ts";
 import { aiTools } from "../stages.ts";
 
 const HEADING = "Подключить ИИ, не ломая работу";

@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { stageAt } from "../stages.ts";
-import { bslCode, commandRun, terminal } from "./code.ts";
+import { pilot, places, wire } from "./diagrams/net.ts";
+import { timeline, ways } from "./diagrams/ways.ts";
 import {
   chain,
   checkList,
@@ -16,11 +17,10 @@ import {
   terms,
   toolTable,
 } from "./lists.ts";
-import { pilot, places, wire } from "./net.ts";
-import { onecWindow } from "./onec-window.ts";
 import { type Scene, sceneHtml } from "./scene.ts";
+import { bslCode, commandRun, terminal } from "./screens/code.ts";
+import { onecWindow } from "./screens/onec-window.ts";
 import { bubble } from "./speech.ts";
-import { timeline, ways } from "./ways.ts";
 
 /** A scene with nothing but the lines of its result. */
 function sceneOf(items: Scene["result"]["items"]): Scene {
