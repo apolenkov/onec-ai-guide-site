@@ -6,6 +6,11 @@ import { type Stage, stageBefore, type StageId, stages, toolLabel } from "../sta
 import { icon } from "./icons.ts";
 import { note } from "./speech.ts";
 
+interface Tried {
+  ran: string;
+  not?: string;
+}
+
 /** A stage without the AI. `came`, `picture` and `source` are HTML. */
 interface StandardHalf {
   /** What the stage starts with; without it the result of the stage before. */
@@ -15,6 +20,8 @@ interface StandardHalf {
   picture: string;
   result: readonly string[];
   source?: string;
+  /** What we did on the training version of 1C ourselves, and what we could not and why. */
+  tried?: Tried;
   /** The stage the work goes back to; a link under the result leads there. */
   returnsTo?: StageId;
 }
@@ -60,6 +67,12 @@ function headHtml(stage: Stage, below: string, mate: string): string {
   return `<header class="walk-head"><span class="dot">${icon(stage.icon)}${mate}</span><div><h3>${number}. ${stage.title}</h3>${below}</div></header>`;
 }
 
+function triedHtml({ ran, not }: Tried): string {
+  const missing =
+    not === undefined ? "" : `<li>${icon("cross")}<span>${escapeHtml(not)}</span></li>`;
+  return `<ul class="tried"><li>${icon("check")}<span>${escapeHtml(ran)}</span></li>${missing}</ul>`;
+}
+
 function cameHtml(id: StageId): string {
   return `<p class="walk-came">${icon("right")}${stageBefore(id)?.result.name ?? ""}</p>`;
 }
@@ -78,9 +91,10 @@ function outHtml(
 
 function standardHtml(stage: Stage, half: StandardHalf, drawing: string): string {
   const { id, person } = stage;
-  const { came = cameHtml(id), does, tool, picture } = half;
+  const { came = cameHtml(id), does, tool, picture, tried } = half;
+  const proof = tried === undefined ? "" : triedHtml(tried);
   const below = `<p>${tool}</p><a class="twin" href="${AI}#${id}">Как с ИИ →</a>`;
-  return `<li id="${id}">${headHtml(stage, below, "")}<div class="walk-row"><div class="walk-in"><h4>Пришло</h4>${came}</div>${ARROW}<div class="walk-work"><p class="walk-does">${icon("person")}<span><b>${person}</b> ${does}</span></p>${picture}${drawing}</div>${ARROW}${outHtml(stage, half)}</div></li>`;
+  return `<li id="${id}">${headHtml(stage, below, "")}<div class="walk-row"><div class="walk-in"><h4>Пришло</h4>${came}</div>${ARROW}<div class="walk-work"><p class="walk-does">${icon("person")}<span><b>${person}</b> ${does}</span></p>${picture}${drawing}${proof}</div>${ARROW}${outHtml(stage, half)}</div></li>`;
 }
 
 function toolDoesHtml(stage: Stage): string {

@@ -538,6 +538,36 @@
   margin-top: var(--space-16);
 }
 
+/* What we did on 1C ourselves and what we did not */
+.tried,
+.tried-key {
+  color: var(--muted);
+  font-size: var(--size-13);
+}
+
+.tried {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+}
+
+.tried li,
+.tried-key {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.tried-key {
+  margin-top: var(--space-10);
+}
+
+.tried svg,
+.tried-key svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
 /* The stages under the picture: one after another, each with its picture */
 .walk {
   display: grid;

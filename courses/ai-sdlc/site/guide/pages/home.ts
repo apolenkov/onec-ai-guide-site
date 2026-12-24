@@ -4,6 +4,7 @@ import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
 import { placeOf, processHtml, switcher } from "../components/diagrams/process.ts";
 import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.ts";
+import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { standardWalk, toTools } from "../components/walk.ts";
@@ -91,6 +92,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
+<p class="tried-key">${icon("check")}<span>Сделали сами на учебной 1С 8.5.4, 24.12.2026. Без галочки: по документации</span></p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}`;

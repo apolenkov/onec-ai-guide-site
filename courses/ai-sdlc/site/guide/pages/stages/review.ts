@@ -22,6 +22,7 @@ export const review: StageView = {
         ["ok", "BSL\u00A0LS: код по правилам"],
         ["fail", "Лишняя строка: заказ не проведется"],
       ]) + bslCode({ title: "Модуль формы", code: WRONG_CALL, removed: [WRONG_LINE] }),
+    tried: { ran: "Обе проверки лишнюю строку не заметили: ее видит только человек" },
     result: ["Замечание исправлено, проверки пройдены"],
     source: recommended("проверять с максимальными настройками"),
   },

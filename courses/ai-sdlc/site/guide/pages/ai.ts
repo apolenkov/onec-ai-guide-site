@@ -138,6 +138,8 @@ ${switcher(true)}
 <p class="lead"><span class="lead-ai">${toolLink(aiTools.naparnik)} и ${toolLink(aiTools.gigachat)} делают</span>, <span class="lead-person">человек решает</span></p></div>
 ${processHtml(true)}
 ${toTools}
+<div class="tried-key">${icon("check")}<span>Claude добавил в пример самовывоз: на учебной 1С сошлись 5 случаев из 5, 24.12.2026</span></div>
+<div class="tried-key">${icon("cross")}<span>1С:Напарник и GigaChat с 1С сами не запускали: по документации</span></div>
 ${aiWalk(stageViews)}
 <section class="speed" aria-labelledby="speed"><h2 id="speed">По оценке участников, ${String(TEAM)}&nbsp;разработчиков сэкономят <b>около 40&nbsp;часов в&nbsp;неделю</b>: это неделя одного человека</h2>
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>
