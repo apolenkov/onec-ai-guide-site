@@ -23,6 +23,7 @@ const CRONJOB_PATTERN = new RegExp(
   "m",
 );
 const GROUP_REF_PATTERN = /^[ \t]+multi-ecosystem-group:[ \t]*["']?([A-Za-z0-9_-]+)["']?[ \t]*$/m;
+const OPEN_PR_LIMIT_PATTERN = /^[ \t]+open-pull-requests-limit:/m;
 const PATTERNS_PATTERN = /^[ \t]+patterns:[ \t]*(?:\[[^\]]*\S[^\]]*\]|\n[ \t]+-[ \t]+\S)/m;
 const COOLDOWN_PATTERN = /^[ \t]+cooldown:[ \t]*\n[ \t]+default-days:[ \t]*7[ \t]*$/m;
 const GROUPS_HEADER_PATTERN = /^multi-ecosystem-groups:[ \t]*$/m;
@@ -73,22 +74,51 @@ function groupProblems(section: string, entry: string, ecosystem: string): strin
   return hasCronSchedule(block) ? [] : [`${ecosystem}: group "${name}" is not cron "${CRONJOB}"`];
 }
 
+/** A member of a multi-ecosystem group may not set `open-pull-requests-limit`: GitHub rejects
+ * such a file entirely; only the group itself may carry the limit. */
+function memberLimitProblems(entry: string, ecosystem: string): string[] {
+  if (!GROUP_REF_PATTERN.test(entry) || !OPEN_PR_LIMIT_PATTERN.test(entry)) return [];
+  return [`${ecosystem}: open-pull-requests-limit is not allowed in a multi-ecosystem-group`];
+}
+
 function entryProblems(config: string, section: string, ecosystem: string): string[] {
   const entry = entryFor(config, ecosystem);
   if (entry === undefined) return [`${ecosystem}: no entry`];
   return [
     ...(hasCronSchedule(entry) ? [] : [`${ecosystem}: schedule is not cron "${CRONJOB}"`]),
     ...groupProblems(section, entry, ecosystem),
+    ...memberLimitProblems(entry, ecosystem),
     ...(PATTERNS_PATTERN.test(entry) ? [] : [`${ecosystem}: no patterns`]),
     ...(COOLDOWN_PATTERN.test(entry) ? [] : [`${ecosystem}: cooldown default-days is not 7`]),
   ];
 }
 
+/** One message when the entries do not all name the same group: one grouped pull request needs
+ * one group, while Dependabot would open a separate pull request for every group. */
+function sharedGroupProblems(config: string, ecosystems: readonly string[]): string[] {
+  const names = [
+    ...new Set(
+      ecosystems.flatMap((ecosystem) => {
+        const entry = entryFor(config, ecosystem);
+        const name = entry === undefined ? undefined : GROUP_REF_PATTERN.exec(entry)?.[1];
+        return name === undefined ? [] : [name];
+      }),
+    ),
+  ].sort();
+  return names.length > 1
+    ? [`entries use different multi-ecosystem-groups: ${names.join(", ")}`]
+    : [];
+}
+
 /** What is wrong with the Dependabot file for the given ecosystems: missing, off the agreed
- * schedule, outside a declared and equally scheduled group, without patterns or a seven-day cooldown. */
+ * schedule, outside a declared and equally scheduled group, with a group member setting
+ * open-pull-requests-limit, without patterns or a seven-day cooldown, or split over two groups. */
 function problems(config: string, ecosystems: readonly string[]): string[] {
   const section = groupsSection(config);
-  return ecosystems.flatMap((ecosystem) => entryProblems(config, section, ecosystem));
+  return [
+    ...ecosystems.flatMap((ecosystem) => entryProblems(config, section, ecosystem)),
+    ...sharedGroupProblems(config, ecosystems),
+  ];
 }
 
 async function pinnedEcosystems(): Promise<string[]> {
@@ -210,4 +240,48 @@ test("quotes and key order do not matter, and patterns may be a block list", () 
     "      interval: cron",
   ];
   assert.deepEqual(problems(configWith([entry]), ["npm"]), []);
+});
+
+test("a group member that sets open-pull-requests-limit is reported", () => {
+  const entry = [...VALID_ENTRY, "    open-pull-requests-limit: 5"];
+  assert.deepEqual(problems(configWith([entry]), ["npm"]), [
+    "npm: open-pull-requests-limit is not allowed in a multi-ecosystem-group",
+  ]);
+});
+
+test("open-pull-requests-limit set on the group itself is not reported", () => {
+  const group = [...GROUP_LINES, "    open-pull-requests-limit: 5"];
+  assert.deepEqual(problems(configWith([VALID_ENTRY], group), ["npm"]), []);
+});
+
+test("entries that reference different groups are reported", () => {
+  const group = [
+    ...GROUP_LINES,
+    "  deps:",
+    "    schedule:",
+    "      interval: cron",
+    `      cronjob: "${CRONJOB}"`,
+  ];
+  const other = replaced(
+    VALID_ENTRY,
+    '  - package-ecosystem: "npm"',
+    '  - package-ecosystem: "github-actions"',
+  );
+  const split = replaced(
+    other,
+    "    multi-ecosystem-group: all",
+    "    multi-ecosystem-group: deps",
+  );
+  assert.deepEqual(problems(configWith([VALID_ENTRY, split], group), ["npm", "github-actions"]), [
+    "entries use different multi-ecosystem-groups: all, deps",
+  ]);
+});
+
+test("entries that reference the same group are not reported", () => {
+  const other = replaced(
+    VALID_ENTRY,
+    '  - package-ecosystem: "npm"',
+    '  - package-ecosystem: "github-actions"',
+  );
+  assert.deepEqual(problems(configWith([VALID_ENTRY, other]), ["npm", "github-actions"]), []);
 });
