@@ -4,14 +4,14 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
-import { attribute, elements, parseDocument } from "../../../scripts/lib/html.ts";
-import { REPOSITORY_URL, ROOT, SITE_URL } from "../../../scripts/lib/site.ts";
-import release from "../../../scripts/pdf-release.json" with { type: "json" };
-import { buildPages } from "./build.ts";
-import { HOME } from "./build-config.ts";
-import { partOf, textOf } from "./built-pages.ts";
-import type { Page } from "./guide/components/layout.ts";
-import { guidePages } from "./guide/guide-pages.ts";
+import { attribute, elements, parseDocument } from "../../../../scripts/lib/html.ts";
+import { REPOSITORY_URL, ROOT, SITE_URL } from "../../../../scripts/lib/site.ts";
+import release from "../../../../scripts/pdf-release.json" with { type: "json" };
+import { buildPages } from "../build.ts";
+import { HOME } from "../build-config.ts";
+import { partOf, textOf } from "../built-pages.ts";
+import type { Page } from "../guide/components/layout.ts";
+import { guidePages } from "../guide/guide-pages.ts";
 import { headFacts, headProblems } from "./page-facts.ts";
 
 const NOT_FOUND = "404.html";
@@ -84,7 +84,7 @@ test("a page weighs at most 120 KB and is marked as generated, the page kept by 
 
 test("the page for an unknown address has the look of the site", async () => {
   const tokens = await readFile(
-    path.join(import.meta.dirname, "guide", "styles", "tokens.css"),
+    path.join(import.meta.dirname, "..", "guide", "styles", "tokens.css"),
     "utf8",
   );
   const variables = notFound.match(/--[a-z-]+: [^;]+;/gu) ?? [];

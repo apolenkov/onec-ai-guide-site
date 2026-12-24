@@ -2,7 +2,7 @@
 // The code is the end of the call shown at the stage "code" with one line added by us: the rule of the example
 // warns and never stops the order.
 
-import { bslCode } from "../../components/code.ts";
+import { bslCode } from "../../components/screens/code.ts";
 import { aiBubble, bubble, decided } from "../../components/speech.ts";
 import { messageCall } from "../../example-code.ts";
 import type { StagePage } from "../../stage-page.ts";

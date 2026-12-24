@@ -1,6 +1,6 @@
 // Two pictures side by side: what a reader does and what comes of it. On a phone they stand one under another.
 
-import { icon } from "./icons.ts";
+import { icon } from "../icons.ts";
 
 /** `arrow` false is for two pictures of equal rank, such as a file and a cheat sheet. */
 export function pair(left: string, right: string, { arrow = true } = {}): string {

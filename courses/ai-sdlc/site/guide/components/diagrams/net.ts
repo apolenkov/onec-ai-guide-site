@@ -1,8 +1,8 @@
 // The pages of the infrastructure: where the code goes inside the company, places for a workplace, what to buy, a day
 // of a developer and the checks of a pilot.
 
-import { escapeHtml } from "../../html-text.ts";
-import { icon, type IconName } from "./icons.ts";
+import { escapeHtml } from "../../../html-text.ts";
+import { icon, type IconName } from "../icons.ts";
 
 export interface Node {
   /** The place of the node in the picture: a class of styles/sections.css. */

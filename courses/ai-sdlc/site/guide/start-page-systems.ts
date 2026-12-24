@@ -3,7 +3,7 @@
 // taken from the run of the Mac. The commands of VS Code, Claude Code, EDT and of the removal were run on no system.
 // No files, no network.
 
-import type { TerminalLine } from "./components/code.ts";
+import type { TerminalLine } from "./components/screens/code.ts";
 import { runs } from "./start-page-run.ts";
 
 export type Os = "windows" | "mac" | "debian";

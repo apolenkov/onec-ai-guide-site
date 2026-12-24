@@ -1,7 +1,7 @@
 // The stage "requirements": the sample for the other stages. Only this file holds its text and pictures.
 
 import { options, papers, terms } from "../../components/lists.ts";
-import { type OnecWindow, onecWindow } from "../../components/onec-window.ts";
+import { type OnecWindow, onecWindow } from "../../components/screens/onec-window.ts";
 import { bubble } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 

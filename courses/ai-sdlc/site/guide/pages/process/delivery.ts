@@ -2,7 +2,7 @@
 
 import { iconRow } from "../../components/icons.ts";
 import { checkList, options, papers, steps } from "../../components/lists.ts";
-import { onecWindow } from "../../components/onec-window.ts";
+import { onecWindow } from "../../components/screens/onec-window.ts";
 import { aiBubble, bubble, note } from "../../components/speech.ts";
 import type { StagePage } from "../../stage-page.ts";
 

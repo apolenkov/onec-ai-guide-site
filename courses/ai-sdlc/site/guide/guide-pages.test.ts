@@ -130,13 +130,9 @@ test("a stage names the stages beside it for a phone", () => {
   }
 });
 
-test("the home page says before the picture that the seven stages are ours", () => {
-  const [before = "", after = ""] = pageOf("index.html").split('<ol class="flow-stages">');
-  assert.match(
-    before,
-    /<p class="lead">Этапы собрали мы: <a href="sources\.html#std709">[^<]*не нашли<\/a>/u,
-  );
-  assert.doesNotMatch(after, /#std709|стандарт/u);
+test("only the title and the switch stand before the picture on the home page", () => {
+  const hero = at(pageOf("index.html").split('<div class="hero">'), 1).split('<div class="flow">');
+  assert.doesNotMatch(at(hero, 0), /<p[ >]/u);
 });
 
 test("the home page shows the three ways back, each as long as the number of stages it passes", () => {
@@ -214,9 +210,7 @@ test("the standard has no AI in its picture and its words", () => {
   // The switch and the button only lead to the other page.
   const own = inside(pageOf("index.html"), "main")
     .replace(/<nav[\s\S]*?<\/nav>/u, "")
-    .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
-    // The one line for a manager says what the other page gives and leads there.
-    .replace(/<p class="verdict">[\s\S]*?<\/p>/u, "");
+    .replace(/<p class="next">[\s\S]*?<\/p>/u, "");
   assert.doesNotMatch(own, /cell-mated|class="mate"|ИИ|Напарник|GigaChat/u);
 });
 

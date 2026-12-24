@@ -5,11 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
 
-import { ROOT } from "../../../scripts/lib/site.ts";
-import { formerPages } from "./build-config.ts";
-import { idsOf, linksIn, partOf, targetOf } from "./built-pages.ts";
-import { guidePages } from "./guide/guide-pages.ts";
-import { stageOutput, stages } from "./guide/stages.ts";
+import { ROOT } from "../../../../scripts/lib/site.ts";
+import { formerPages } from "../build-config.ts";
+import { idsOf, linksIn, partOf, targetOf } from "../built-pages.ts";
+import { guidePages } from "../guide/guide-pages.ts";
+import { stageOutput, stages } from "../guide/stages.ts";
 import { movedPages, movedTo } from "./moved-pages.ts";
 
 const places = new Map(guidePages().map(({ output, html }) => [output, new Set(idsOf(html))]));

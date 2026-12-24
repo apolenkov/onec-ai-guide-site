@@ -2,7 +2,7 @@
 // The BSL is cut from examples/order-address, so the page cannot drift from the tested example.
 // The lines "// TS:" are the only addition: they explain the code to a TypeScript developer.
 
-import { bslCode } from "../../components/code.ts";
+import { bslCode } from "../../components/screens/code.ts";
 import { bubble, decided } from "../../components/speech.ts";
 import { cut, formCall } from "../../example-code.ts";
 import type { StagePage } from "../../stage-page.ts";

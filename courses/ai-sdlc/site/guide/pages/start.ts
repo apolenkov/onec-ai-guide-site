@@ -4,7 +4,7 @@
 import { escapeHtml } from "../../html-text.ts";
 import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
-import { osSwitch } from "../components/os-switch.ts";
+import { osSwitch } from "../components/screens/os-switch.ts";
 import { button } from "../components/speech.ts";
 import { type Os, type System, systems } from "../start-page-systems.ts";
 import { edtStep, formStep, platformStep, removal } from "./start-later.ts";

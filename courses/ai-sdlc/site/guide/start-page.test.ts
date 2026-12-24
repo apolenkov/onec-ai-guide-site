@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { ROOT } from "../../../../scripts/lib/site.ts";
 import { type OrderCase, parseOrderCases } from "../../../../tests/helpers/order-cases.ts";
 import { at } from "../checked.ts";
-import type { TerminalLine } from "./components/code.ts";
+import type { TerminalLine } from "./components/screens/code.ts";
 import { startPages } from "./pages/start.ts";
 import {
   ARCHIVE,

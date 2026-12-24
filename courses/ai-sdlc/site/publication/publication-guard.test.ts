@@ -4,10 +4,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
-import { REPOSITORY_URL, ROOT, SITE_URL } from "../../../scripts/lib/site.ts";
-import { temporaryFolder } from "../../../tests/helpers/temporary-folder.ts";
-import { buildPages, buildSite } from "./build.ts";
-import { keptFiles } from "./build-config.ts";
+import { REPOSITORY_URL, ROOT, SITE_URL } from "../../../../scripts/lib/site.ts";
+import { temporaryFolder } from "../../../../tests/helpers/temporary-folder.ts";
+import { buildPages, buildSite } from "../build.ts";
+import { keptFiles } from "../build-config.ts";
 import {
   forbiddenIn,
   pageProblems,

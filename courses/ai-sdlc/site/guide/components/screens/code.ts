@@ -1,7 +1,7 @@
 // Code and commands: a fragment of 1C code with changed lines, a terminal window, commands to copy with their answer.
 
-import { highlightBsl } from "../../bsl-highlight.ts";
-import { escapeHtml } from "../../html-text.ts";
+import { highlightBsl } from "../../../bsl-highlight.ts";
+import { escapeHtml } from "../../../html-text.ts";
 import { pair } from "./pair.ts";
 
 export interface BslCode {

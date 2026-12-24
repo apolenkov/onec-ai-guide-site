@@ -2,7 +2,7 @@
 
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
-import { headFacts } from "../../page-facts.ts";
+import { headFacts } from "../../publication/page-facts.ts";
 import { stageAfter, stageBefore, type StageId, stageOutput, stages } from "../stages.ts";
 import { icon } from "./icons.ts";
 

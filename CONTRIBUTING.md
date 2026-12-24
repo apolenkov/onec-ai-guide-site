@@ -4,7 +4,7 @@
 
 The pages in the repository root are built from `courses/ai-sdlc/site/`: texts in `guide/pages/`, drawings in `guide/components/`, styles in `guide/styles/`. Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `keptFiles` in `courses/ai-sdlc/site/build-config.ts`. `404.html` is the one page kept by hand.
 
-The publication list is the data in `build-config.ts`: the pages of the guide, the former addresses, copied files, kept files, folders that pages may open on GitHub, and the allowed extensions. `publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine or an internal number.
+The publication list is the data in `build-config.ts`: the pages of the guide, the former addresses, copied files, kept files, folders that pages may open on GitHub, and the allowed extensions. `publication/publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine or an internal number.
 
 ```sh
 npm ci
@@ -16,7 +16,7 @@ npm run serve        # http://127.0.0.1:4173/
 - **Pictures first.** A stage shows one scene in three parts and at most 110 words; a test counts them. The limits of the other pages are in `guide-pages.test.ts`.
 - **A fact has a source and a date.** It stands on `sources.html`; what nobody checked is marked on the page.
 - **Terminal output is from a real run.** `guide/start-page-run.ts` changes only after its commands are run again.
-- **Keep URLs and ids stable.** Readers bookmark pages and fragments. `scripts/published-addresses.json` and, for the pages under `docs/`, `scripts/published-chapter-addresses.json` list every published page, id and old PDF path. When a page goes away, name its new place in `moves` of `moved-pages.ts`: the build stops without it, and the old address becomes a small page that leads there. After adding a page or an id, run `npm run record:addresses`: it only adds addresses, and stops when a recorded one is gone. Do not edit the list by hand.
+- **Keep URLs and ids stable.** Readers bookmark pages and fragments. `scripts/published-addresses.json` and, for the pages under `docs/`, `scripts/published-chapter-addresses.json` list every published page, id and old PDF path. When a page goes away, name its new place in `moves` of `publication/moved-pages.ts`: the build stops without it, and the old address becomes a small page that leads there. After adding a page or an id, run `npm run record:addresses`: it only adds addresses, and stops when a recorded one is gone. Do not edit the list by hand.
 
 ## Former downloads
 

@@ -2,13 +2,13 @@
 // moved-page.js takes a reader of the site there at once; without JavaScript and from a disk a reader follows the link.
 // A recorded address without a new place stops the build. No files, no network.
 
-import { PART_SUFFIX } from "../../../scripts/lib/site.ts";
-import { AI, type FormerPage, formerPages } from "./build-config.ts";
-import { icon } from "./guide/components/icons.ts";
-import { type GuidePage, type Page, pageHtml } from "./guide/components/layout.ts";
-import { guide } from "./guide/guide-pages.ts";
-import { stageOutput, stages } from "./guide/stages.ts";
-import { escapeHtml, relativeTo } from "./html-text.ts";
+import { PART_SUFFIX } from "../../../../scripts/lib/site.ts";
+import { AI, type FormerPage, formerPages } from "../build-config.ts";
+import { icon } from "../guide/components/icons.ts";
+import { type GuidePage, type Page, pageHtml } from "../guide/components/layout.ts";
+import { guide } from "../guide/guide-pages.ts";
+import { stageOutput, stages } from "../guide/stages.ts";
+import { escapeHtml, relativeTo } from "../html-text.ts";
 
 const START = "start.html";
 const SOURCES = "sources.html";

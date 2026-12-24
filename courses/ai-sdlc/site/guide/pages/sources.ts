@@ -1,4 +1,4 @@
-// The page of sources. Only this file holds its text. Other pages link to the ids of the tools, std709 and speed.
+// The page of sources. Only this file holds its text. Other pages link to the ids of the tools and speed.
 // The group at the end holds what the pages of a team and of the infrastructure stand on.
 
 import type { GuidePage } from "../components/layout.ts";

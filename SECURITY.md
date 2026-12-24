@@ -15,7 +15,7 @@ Reports that matter here include:
 
 Use [GitHub private vulnerability reporting](https://github.com/apolenkov/onec-ai-guide-site/security/advisories/new). Do not open a public issue.
 
-Include the page or file, the steps to reproduce, the expected impact and a suggested fix if you have one. The maintainer replies in the advisory thread and coordinates the fix and disclosure there.
+Include the page or file, the steps to reproduce, the expected impact and a suggested fix if you have one. The maintainer acknowledges a report within 7 days, replies in the advisory thread and coordinates the fix and disclosure there.
 
 ## Data in examples
 

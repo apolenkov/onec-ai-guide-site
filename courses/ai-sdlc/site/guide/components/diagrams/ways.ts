@@ -1,7 +1,7 @@
 // The page of a team: one row for each way of work (what it uses now, what to add, what changes) and the first month.
 
-import { escapeHtml } from "../../html-text.ts";
-import { icon, type IconName } from "./icons.ts";
+import { escapeHtml } from "../../../html-text.ts";
+import { icon, type IconName } from "../icons.ts";
 
 /** A thing to add. `note` is HTML: it may hold a link to where the example is written. */
 interface Addition {

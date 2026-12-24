@@ -52,12 +52,6 @@
   letter-spacing: -0.02em;
 }
 
-/* What the reader who decides for a team takes from the picture with the AI */
-.verdict {
-  grid-column: 1 / -1;
-  font-weight: 600;
-}
-
 .flow-rows {
   display: none;
 }

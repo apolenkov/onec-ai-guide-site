@@ -1,6 +1,7 @@
 // Steps 1 to 3 of the installation: run 1C code, write a program, give a rule to the AI. They are the same on every
 // system; the commands come from start-page-systems.ts and start-page-run.ts.
 
+import { chain, type Step, steps } from "../components/lists.ts";
 import {
   bslCode,
   commandBlock,
@@ -9,9 +10,8 @@ import {
   pasted,
   terminal,
   type TerminalLine,
-} from "../components/code.ts";
-import { chain, type Step, steps } from "../components/lists.ts";
-import { pair } from "../components/pair.ts";
+} from "../components/screens/code.ts";
+import { pair } from "../components/screens/pair.ts";
 import { note } from "../components/speech.ts";
 import {
   BREAK,

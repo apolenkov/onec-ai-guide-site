@@ -2,9 +2,9 @@
 
 import { AI } from "../../build-config.ts";
 import { escapeHtml } from "../../html-text.ts";
+import { processHtml, switcher } from "../components/diagrams/process.ts";
 import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
-import { processHtml, switcher } from "../components/process.ts";
 import { button } from "../components/speech.ts";
 import { aiTools, stageOutput } from "../stages.ts";
 import { SURVEY_SLIDES } from "./sources.ts";
