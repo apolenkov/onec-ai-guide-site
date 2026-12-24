@@ -6,14 +6,14 @@ Show how a 1C change is made, first as a standard of the team and then with AI, 
 
 ## Requirements
 
-### Requirement: Five items in the menu
+### Requirement: Six items in the menu
 
-The menu of every page SHALL have five items: the standard, the process with AI, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to; the page of prices belongs to the process with AI. The menu SHALL stay at the top of the screen. On a phone the items SHALL stand in a row of three and a row of two, and the name of the site SHALL scroll away. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have six items: the standard, the process with AI, the prices, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. The menu SHALL stay at the top of the screen. On a phone the items SHALL stand in two rows of three, and the name of the site SHALL scroll away. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on the prices
 
 - **WHEN** the reader opens the page of prices
-- **THEN** the item of the process with AI is marked, and the button leads back to its tools.
+- **THEN** the item of the prices is marked, and the button leads back to the tools of the process with AI.
 
 ### Requirement: A place after # stands under the menu
 
@@ -138,7 +138,7 @@ A page of the installation SHALL show a map of six steps and one open step; the 
 
 ### Requirement: The installation is a run that somebody made
 
-A page of the installation SHALL show, for each step, what the reader gets, what to install, the time and the price. Commands SHALL stand apart from the answer of the terminal, and a long command SHALL scroll inside its box. The answers of the Mac SHALL be the ones of a recorded run with its system and date. An answer nobody has seen SHALL be called what should come. Every step nobody has run SHALL say so, on the map and at its name. A drawn answer SHALL be called a drawing. A check of the second way that was made without asking the tool SHALL say so.
+A page of the installation SHALL show, for each step, what the reader gets, what to install, the time and the price. Commands SHALL stand apart from the answer of the terminal, and a long command SHALL scroll inside its box. The answers of the Mac and of Debian SHALL be the ones of a run on that system, and the page SHALL give its system and date. An answer nobody has seen SHALL be called what should come. Every step nobody has run SHALL say so, on the map and at its name. A drawn answer SHALL be called a drawing. A check of the second way that was made without asking the tool SHALL say so.
 
 #### Scenario: A reader copies commands
 
@@ -147,8 +147,8 @@ A page of the installation SHALL show, for each step, what the reader gets, what
 
 #### Scenario: A step was not run
 
-- **WHEN** the reader opens the installation of Windows or Debian
-- **THEN** every step says that it was not run.
+- **WHEN** the reader opens the installation of Windows
+- **THEN** every step says that it was not run, and the steps in 1C lead to the ones of Debian, where the buttons were pressed.
 
 ### Requirement: One look from one set of variables
 

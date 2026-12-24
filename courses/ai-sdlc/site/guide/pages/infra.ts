@@ -54,12 +54,12 @@ const shown = sections
   )
   .join("\n");
 
-const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и дает задание на сборку. Стол, машину сборки и сервер 1С ставите рядом</p></div>
+const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead"><a href="https://astra.ru/software-services/pk/astra-dev-platform/">ADP</a>, платформа Астры, хранит код и дает задание на сборку. Стол, машину сборки и сервер 1С ставите рядом</p>${note("ADP у нас нет, сами не запускали: все по документам на 24.12.2026")}</div>
 <nav class="jump" aria-label="На этой странице"><ul>${jumps}</ul></nav>
 ${companyNet}
 ${shown}
 <div id="pilot">${pilotSteps}</div>
-${note("Шаг не прошел: дальше не покупаем. По документам на 23.12.2026, сами не запускали")}
+${note("Шаг не прошел: дальше не покупаем")}
 ${button("sources.html#team-and-infra", "Источники")}`;
 
 export const infra: GuidePage = {

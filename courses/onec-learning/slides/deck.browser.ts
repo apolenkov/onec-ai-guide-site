@@ -12,7 +12,6 @@ const THIRD_CHAPTER_START = 11;
 const SLIDE_WIDTH = 1280;
 const SLIDE_HEIGHT = 720;
 const NARROW_SCREEN = "(max-width: 700px)";
-
 function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const element = document.getElementById(id);
   if (!(element instanceof type)) throw new Error(`#${id} is not a ${type.name}`);
@@ -76,17 +75,49 @@ slides.forEach((slide, index) => {
   slide.append(slideFooter(index));
 });
 
-function currentIndex(): number {
-  const index = slides.findIndex((slide) => "#" + slide.id === location.hash);
-  return index < 0 ? 0 : index;
+/** On a narrow screen the slides stand one under another and the page scrolls. */
+function isList(): boolean {
+  return window.matchMedia(NARROW_SCREEN).matches;
 }
 
-function syncSlide(): void {
+function addressIndex(): number {
+  return slides.findIndex((slide) => "#" + slide.id === location.hash);
+}
+
+/** How much of the slide is on the screen above the buttons, from 0 to 1. */
+function shareOnScreen(slide: HTMLElement): number {
+  const { top, bottom } = slide.getBoundingClientRect();
+  const seen = Math.min(bottom, prev.getBoundingClientRect().top) - Math.max(top, 0);
+  return Math.max(seen, 0) / (bottom - top);
+}
+
+/** The slide the reader sees most of. Of several seen whole it is the one in the address, else the first. */
+function scrolledIndex(): number {
+  const shares = slides.map(shareOnScreen);
+  const most = Math.max(...shares);
+  const named = addressIndex();
+  return shares[named] === most ? named : shares.indexOf(most);
+}
+
+function currentIndex(): number {
+  return Math.max(isList() ? scrolledIndex() : addressIndex(), 0);
+}
+
+const shown = { index: -1 };
+
+/** Does nothing for the same slide: a scroll fires often, and the counter is read aloud on each change. */
+function showCurrent(): void {
   const current = currentIndex();
+  if (current === shown.index) return;
+  shown.index = current;
   slides.forEach((slide, index) => slide.classList.toggle("active", current === index));
   prev.toggleAttribute("disabled", current === 0);
   next.toggleAttribute("disabled", current === slides.length - 1);
   counter.replaceChildren(String(current + 1) + " / " + String(slides.length));
+}
+
+function syncSlide(): void {
+  showCurrent();
   if (notes.open) notes.close();
 }
 
@@ -119,10 +150,11 @@ function openNotes(): void {
 }
 
 function resize(): void {
-  const scale = window.matchMedia(NARROW_SCREEN).matches
+  const scale = isList()
     ? 1
     : Math.min(stage.clientWidth / SLIDE_WIDTH, stage.clientHeight / SLIDE_HEIGHT);
   stage.style.setProperty("--zoom", String(scale));
+  showCurrent();
 }
 
 byId("notesButton", HTMLButtonElement).addEventListener("click", openNotes);
@@ -136,7 +168,8 @@ next.addEventListener("click", () => {
   go(currentIndex() + 1);
 });
 window.addEventListener("keydown", (event) => {
-  if (notes.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  // The keys of a list scroll the page and the long lines of code in it.
+  if (isList() || notes.open || event.altKey || event.ctrlKey || event.metaKey) return;
   switch (event.key) {
     case "ArrowRight":
     case "PageDown":
@@ -158,6 +191,9 @@ window.addEventListener("keydown", (event) => {
   event.preventDefault();
 });
 window.addEventListener("hashchange", syncSlide);
+window.addEventListener("scroll", () => {
+  if (isList()) showCurrent();
+});
 new ResizeObserver(resize).observe(stage);
 syncSlide();
 resize();

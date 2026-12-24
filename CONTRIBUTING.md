@@ -4,7 +4,7 @@
 
 The pages in the repository root are built from `courses/ai-sdlc/site/`: texts in `guide/pages/`, drawings in `guide/components/`, styles in `guide/styles/`. Do not edit a built page by hand: change its source, run `npm run build:site` and commit both. GitHub Pages serves the repository root of `main`. `npm run check:site` fails when a root page differs from its build or when a page is neither built nor listed in `keptFiles` in `courses/ai-sdlc/site/build-config.ts`. `404.html` is the one page kept by hand.
 
-The publication list is the data in `build-config.ts`: the pages of the guide, the former addresses, copied files, kept files, folders that pages may open on GitHub, and the allowed extensions. `publication/publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine or an internal number.
+The publication list is the data in `build-config.ts`: the pages of the guide, the former addresses, copied files, kept files, the pages the repository publishes next to the site (`servedPages`), folders that pages may open on GitHub, and the allowed extensions. `publication/publication-guard.ts` stops the build on a file outside the list, on an unknown extension, on a link to an unpublished file of the site or of this repository, and on a path of a local machine or an internal number.
 
 ```sh
 npm ci

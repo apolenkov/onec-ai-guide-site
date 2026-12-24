@@ -25,7 +25,8 @@
       <nav aria-label="Разделы">
         <ul>
           <li><a href="index.html">Стандарт</a></li>
-          <li><a href="ai.html" aria-current="true">Процесс с ИИ</a></li>
+          <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="price.html" aria-current="page">Цены</a></li>
           <li><a href="infra.html">Инфраструктура</a></li>
           <li><a href="sources.html">Источники</a></li>
           <li><a href="start.html">Новичку</a></li>
@@ -57,96 +58,98 @@
       </div>
       <section class="part">
         <h2>Сколько часов в неделю вернут деньги за год</h2>
-        <ul class="payback">
-          <li class="scale-ai">
-            <h3>1С:Напарник</h3>
-            <b>0,2-1,6&nbsp;ч</b>
-            <div class="scale" aria-hidden="true">
-              <i class="full"></i><i class="maybe"></i><i class="maybe"></i><i class="mark"></i
-              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-              ><i></i><i></i><i></i><i></i>
+        <div class="counter" data-weeks="46" data-per-hour="2">
+          <div class="team" hidden>
+            <p><b>Подставьте свою команду</b></p>
+            <div class="fields">
+              <label
+                >Человек, от 10 до 50<input
+                  id="people"
+                  type="number"
+                  inputmode="numeric"
+                  min="10"
+                  max="50"
+                  required
+                  value="20"
+              /></label>
+              <label
+                >Час работы, от 1&nbsp;000 до 10&nbsp;000&nbsp;₽<input
+                  id="hour"
+                  type="number"
+                  inputmode="numeric"
+                  min="1000"
+                  max="10000"
+                  required
+                  value="2000"
+              /></label>
             </div>
-          </li>
-          <li class="scale-ai">
-            <h3>Своя модель</h3>
-            <b>4,1-5,8&nbsp;ч</b>
-            <div class="scale" aria-hidden="true">
-              <i class="full"></i><i class="full"></i><i class="full"></i><i class="full mark"></i
-              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
-              ><i class="maybe"></i><i class="maybe"></i><i class="maybe"></i><i class="maybe"></i
-              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            </div>
-          </li>
-          <li class="scale-plain">
-            <h3>Серверы и ADP</h3>
-            <b>9,2-22&nbsp;ч</b>
-            <div class="scale" aria-hidden="true">
-              <i class="full"></i><i class="full"></i><i class="full"></i><i class="full mark"></i
-              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
-              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
-              ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
-              ><i class="full"></i><i class="full"></i><i class="maybe"></i
-              ><i class="maybe more"></i>
-            </div>
-          </li>
-        </ul>
+            <output for="people hour"
+              ><span class="ask" hidden
+                >Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽.
+                Для двоих смотрите пробу в таблице ниже. Полосы пока прежние</span
+              ><span class="now"
+                >На полосах: людей <b data-team>20</b>, час <b data-price>2 000</b>&nbsp;₽</span
+              ></output
+            >
+          </div>
+          <ul class="payback">
+            <li class="scale-ai">
+              <h3>1С:Напарник</h3>
+              <b
+                ><span data-money="0" data-money-each="0" data-hours="0" data-hours-each="10"
+                  >0,2</span
+                >-<span
+                  data-money="75924"
+                  data-money-each="120000"
+                  data-hours="0"
+                  data-hours-each="10"
+                  >1,6</span
+                >&nbsp;ч</b
+              >
+              <div class="scale" aria-hidden="true">
+                <i class="full"></i><i class="maybe"></i><i class="maybe"></i><i class="mark"></i
+                ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                ><i></i><i></i><i></i><i></i>
+              </div>
+            </li>
+            <li class="scale-ai">
+              <h3>Своя модель</h3>
+              <b
+                ><span data-money="6006829" data-money-each="0" data-hours="568" data-hours-each="8"
+                  >4,1</span
+                >-<span
+                  data-money="9200000"
+                  data-money-each="0"
+                  data-hours="568"
+                  data-hours-each="8"
+                  >5,8</span
+                >&nbsp;ч</b
+              >
+              <div class="scale" aria-hidden="true">
+                <i class="full"></i><i class="full"></i><i class="full"></i><i class="full mark"></i
+                ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+                ><i class="maybe"></i><i class="maybe"></i><i class="maybe"></i><i class="maybe"></i
+                ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </li>
+            <li class="scale-plain">
+              <h3>Серверы и ADP</h3>
+              <b>9,2-22&nbsp;ч</b><small>Только для 20 человек и часа 2 000 ₽</small>
+              <div class="scale" aria-hidden="true">
+                <i class="full"></i><i class="full"></i><i class="full"></i><i class="full mark"></i
+                ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+                ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+                ><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i
+                ><i class="full"></i><i class="full"></i><i class="maybe"></i
+                ><i class="maybe more"></i>
+              </div>
+            </li>
+          </ul>
+        </div>
         <p class="footnote">
           Черта: 2 часа из опроса. Светлые клетки: если выйдет дороже. Стрелка: больше 10 часов. Час
           работы 2 000 ₽: наше допущение. Сэкономленный час вернет деньги, только если занят работой
         </p>
-      </section>
-      <section class="part counter" data-weeks="46" hidden>
-        <h2>Подставьте свою команду</h2>
-        <div class="fields">
-          <label
-            >Человек, от 10 до 50<input
-              id="people"
-              type="number"
-              inputmode="numeric"
-              min="10"
-              max="50"
-              required
-              value="20"
-          /></label>
-          <label
-            >Час работы, от 1&nbsp;000 до 10&nbsp;000&nbsp;₽<input
-              id="hour"
-              type="number"
-              inputmode="numeric"
-              min="1000"
-              max="10000"
-              required
-              value="2000"
-          /></label>
-        </div>
-        <output for="people hour"
-          ><span class="ask" hidden
-            >Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽. Для
-            двоих смотрите пробу в таблице ниже</span
-          ><span
-            >1С:Напарник:
-            <b
-              ><span data-money="0" data-money-each="0" data-hours="0" data-hours-each="10"
-                >0,2</span
-              >-<span
-                data-money="75924"
-                data-money-each="120000"
-                data-hours="0"
-                data-hours-each="10"
-                >1,6</span
-              >&nbsp;ч</b
-            ></span
-          ><span
-            >Своя модель:
-            <b
-              ><span data-money="6006829" data-money-each="0" data-hours="568" data-hours-each="8"
-                >4,1</span
-              >-<span data-money="9200000" data-money-each="0" data-hours="568" data-hours-each="8"
-                >5,8</span
-              >&nbsp;ч</b
-            ></span
-          ></output
-        >
       </section>
       <section class="part">
         <h2>Расходы за первый год</h2>

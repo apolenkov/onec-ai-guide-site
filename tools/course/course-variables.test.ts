@@ -35,7 +35,7 @@ test("no other stylesheet gives a shared variable a value of its own", () => {
     readdirSync(path.join(ROOT, folder))
       .filter((name) => name.endsWith(".css"))
       .map((name) => `${folder}/${name}`),
-  ).filter((file) => file !== COPY);
+  ).filter((file) => path.basename(file) !== path.basename(COPY)); // the course publishes the same copy, check:site compares it
   assert.ok(files.length > STYLE_FOLDERS.length);
   const shared = new Set(Object.keys(agreed.variables));
   const redefined = files.flatMap((file) =>

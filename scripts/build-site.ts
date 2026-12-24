@@ -14,29 +14,36 @@ import { format, resolveConfig } from "prettier";
 
 import { keptFiles, publishedExtensions } from "../courses/ai-sdlc/site/build-config.ts";
 import { pageProblems } from "../courses/ai-sdlc/site/publication/publication-guard.ts";
+import { courseResources } from "../courses/onec-learning/slides/build.ts";
 import { listFiles, ROOT } from "./lib/site.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const FORMATTED = new Set([".html", ".css", ".js"]);
 const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training"];
+/** The learning course is published from its sources, so what its pages ask for is written next to them. */
+const COURSE_FOLDER = "courses/onec-learning/slides";
 
 function isSiteFile(file: string): boolean {
   return !file.includes("/") || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
 }
 
-/** The built pages as Prettier would leave them; a map from the path in the root to the text. */
-async function formatted(folder: string, files: readonly string[]): Promise<Map<string, Buffer>> {
+/** A built file as Prettier would leave it at its path from the root. */
+async function formatted(file: string, bytes: Buffer): Promise<Buffer> {
+  if (!FORMATTED.has(path.extname(file))) return bytes;
+  const target = path.join(ROOT, file);
+  const options = { ...(await resolveConfig(target)), filepath: target };
+  return Buffer.from(await format(bytes.toString("utf8"), options));
+}
+
+/** The pages built into the folder and the files of the course, by their paths from the root. */
+async function builtFiles(folder: string): Promise<Map<string, Buffer>> {
   const result = new Map<string, Buffer>();
-  for (const file of files) {
-    const target = path.join(ROOT, file);
-    const bytes = await readFile(path.join(folder, file));
-    const options = { ...(await resolveConfig(target)), filepath: target };
-    result.set(
-      file,
-      FORMATTED.has(path.extname(file))
-        ? Buffer.from(await format(bytes.toString("utf8"), options))
-        : bytes,
-    );
+  for (const file of await listFiles(publishedExtensions, folder)) {
+    result.set(file, await formatted(file, await readFile(path.join(folder, file))));
+  }
+  for (const [name, text] of courseResources()) {
+    const file = `${COURSE_FOLDER}/${name}`;
+    result.set(file, await formatted(file, Buffer.from(text)));
   }
   return result;
 }
@@ -46,7 +53,7 @@ async function build(): Promise<Map<string, Buffer>> {
   try {
     // The builder says on stderr why it refuses to publish.
     execFileSync("node", [BUILDER, folder], { stdio: ["ignore", "ignore", "inherit"] });
-    return await formatted(folder, await listFiles(publishedExtensions, folder));
+    return await builtFiles(folder);
   } finally {
     await rm(folder, { recursive: true, force: true });
   }

@@ -70,6 +70,7 @@ const UNPUBLISHED = [
   `${SITE_URL}docs/unknown.html`,
   `${REPOSITORY_URL}blob/main/scripts/serve.ts`,
   `${REPOSITORY_URL}tree/main/courses/ai-sdlc`,
+  "courses/onec-learning/slides/lab.html",
 ];
 
 for (const link of UNPUBLISHED) {
@@ -84,6 +85,7 @@ test("links to published files, the example on GitHub and other sites pass", () 
   const links = [
     "process/code.html#x",
     "#map",
+    "courses/onec-learning/slides/index.html",
     SITE_URL,
     `${REPOSITORY_URL}tree/main/examples/order-address`,
     `${REPOSITORY_URL}issues/new`,

@@ -1,5 +1,5 @@
 // The page of sources. Only this file holds its text. Other pages link to the ids of the tools and speed.
-// The group at the end holds what the pages of a team and of the infrastructure stand on.
+// The group holds what the pages of a team and of the infrastructure stand on; the course closes the page.
 
 import type { GuidePage } from "../components/layout.ts";
 import { type Source, source, sourceGroup, type ToolRow, toolTable } from "../components/lists.ts";
@@ -220,6 +220,7 @@ const teamAndInfra: readonly Source[] = [
         "https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/apparatnye-trebovaniya/",
       ],
       ["Письмо №33865", "https://1c.ru/news/info.jsp?id=33865"],
+      ["Доступ к EDT", "https://edt.1c.ru/docs/new/versiya-2021-1/"],
     ],
   },
   {
@@ -263,16 +264,25 @@ const teamAndInfra: readonly Source[] = [
   },
 ];
 
+/** What a beginner reads next: a course the repository builds and serves next to the site. */
+const course: Source = {
+  id: "onec-course",
+  title: "Курс «1С от операции до аудита»",
+  text: "Для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчет.",
+  links: [["Карта курса", "courses/onec-learning/slides/index.html"]],
+};
+
 export const sources: GuidePage = {
   output: "sources.html",
   heading: HEADING,
   description: "Откуда каждая цифра и правило, какой ИИ доступен в России и когда это проверено.",
   main: [
     `<h1>${HEADING}</h1>`,
-    '<p class="footnote">Проверено 23.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
+    '<p class="footnote">Проверено 23.12.2026, инфраструктура 24.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
     toolTable(COLUMNS, tools),
     '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     `<div class="source-list">${list.map(source).join("")}</div>`,
     sourceGroup("team-and-infra", "Инфраструктура и команда", teamAndInfra),
+    source(course),
   ].join("\n"),
 };

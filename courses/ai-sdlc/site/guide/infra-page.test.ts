@@ -27,7 +27,7 @@ const rows = new Map(
 type Size = readonly [number, number, number];
 
 function sizeOf(cell: string): Size {
-  const found = /(\d+) (?:ядер|ядра|CPU), (\d+) ГБ, (\d+) (ГБ|ТБ)/u.exec(cell);
+  const found = /(\d+) (?:ядер|ядра|CPU \(считаем ядрами\)), (\d+) ГБ, (\d+) (ГБ|ТБ)/u.exec(cell);
   assert.ok(found, cell);
   const [, cores, memory, disk, unit] = found;
   return [Number(cores), Number(memory), Number(disk) * (unit === "ТБ" ? 1000 : 1)];
@@ -141,6 +141,6 @@ test("the merge and the two weeks of the pilot say what counts as success", () =
 });
 
 test("the page says that nobody ran it and promises nothing the documents do not", () => {
-  assert.match(text, /По документам на 23\.12\.2026, сами не запускали/u);
+  assert.match(text, /ADP у нас нет, сами не запускали: все по документам на 24\.12\.2026/u);
   assert.doesNotMatch(text, /ADP поддерживает|GPU нужны|цена Астры|хватит на 20|7 675 300|ё/iu);
 });

@@ -523,6 +523,22 @@
 .payback b {
   font-size: var(--size-22);
   font-weight: 800;
+  white-space: nowrap;
+}
+.payback small {
+  flex-basis: 100%;
+  order: 1;
+  color: var(--muted);
+  font-size: var(--size-15);
+}
+/* A number that grows with the team takes no new line: on a phone it has its own from the start */
+@media (width < 48rem) {
+  .payback h3 {
+    flex-basis: 100%;
+  }
+}
+.team {
+  margin-top: var(--space-14);
 }
 .scale {
   display: grid;
@@ -600,11 +616,18 @@
 .fields input:invalid {
   border-color: var(--window-empty);
 }
+/* The hint and the answer share one place as high as the higher of them */
 .counter output {
   display: grid;
-  gap: var(--space-6);
   margin-top: var(--space-16);
-  font-size: var(--size-19);
+  font-size: var(--size-16);
+}
+.counter output > span {
+  grid-area: 1 / 1;
+}
+.counter output > [hidden] {
+  display: block;
+  visibility: hidden;
 }
 .counter output b {
   color: var(--ai-ink);

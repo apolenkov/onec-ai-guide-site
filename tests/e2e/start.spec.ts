@@ -100,7 +100,9 @@ test("step 5 opens the two files first and runs a new order last", async ({ page
   await expect(step.getByRole("group", { name: "Команды" })).toContainText(
     "code common-module.bsl form-module.bsl",
   );
-  await expect(step.locator(".chain").last()).toContainText(/ЗаказПокупателя.*Создать.*Провести/su);
+  await expect(step.locator(".chain").last()).toContainText(
+    /Заказ покупателя.*Создать.*Провести/su,
+  );
 });
 
 test("on a phone a change keeps its two lines and the copy gives the new one", async ({

@@ -49,5 +49,8 @@ export const copiedFiles: readonly (readonly [source: string, output: string])[]
 /** Folders of the repository that pages may link to on GitHub. */
 export const linkedFolders: readonly string[] = ["examples/", "openspec/"];
 
+/** Pages the repository publishes next to the site, such as the learning course; a page may link to them. */
+export const servedPages: readonly string[] = ["courses/onec-learning/slides/index.html"];
+
 /** The kinds of files the build may carry to the repository root. */
 export const publishedExtensions: readonly string[] = [".html", ".css", ".js", ".svg"];

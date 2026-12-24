@@ -173,21 +173,36 @@ test("every step nobody ran says so, on each system", () => {
       .filter(({ summary }) => summary.includes("не запускали"))
       .map(({ id }) => id);
   assert.deepEqual(notRun(WINDOWS), STEPS);
-  assert.deepEqual(notRun(DEBIAN), STEPS);
+  assert.deepEqual(notRun(DEBIAN), ["step-6"]);
   assert.deepEqual(notRun(MAC), ["step-4", "step-5", "step-6", "remove"]);
   for (const [output, unchecked] of [
     [WINDOWS, 6],
     [MAC, 3],
-    [DEBIAN, 6],
+    [DEBIAN, 1],
   ] as const)
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
 });
 
-test("only the Mac gives its own answers, the others say what should come", () => {
-  assert.match(mainOf(MAC), /Ответ нашего Mac/u);
-  for (const output of [WINDOWS, DEBIAN]) {
-    assert.match(mainOf(output), /Должно быть/u, output);
-    assert.doesNotMatch(mainOf(output), /Ответ нашего/u, output);
+test("the Mac and Debian give their own answers, Windows says what should come", () => {
+  const own = [
+    [MAC, "Ответ нашего Mac"],
+    [DEBIAN, "Ответ нашей Debian"],
+    [WINDOWS, "Должно быть"],
+  ] as const;
+  for (const [output, words] of own)
+    assert.deepEqual(
+      own.map(([, other]) => other).filter((other) => mainOf(output).includes(other)),
+      [words],
+      output,
+    );
+});
+
+test("the steps in 1C say where their buttons were pressed", () => {
+  for (const id of ["step-4", "step-5"]) {
+    const link = `start-debian.html#${id}`;
+    for (const output of [WINDOWS, MAC])
+      assert.ok(partOf(output, id).includes(link), `${output} ${id}`);
+    assert.ok(!partOf(DEBIAN, id).includes(link), id);
   }
 });
 
@@ -255,7 +270,13 @@ test("the removal takes the traces of the course, and the programs only apart fr
     [
       DEBIAN,
       [extension, "cd ~", "rm -rf ~/onec-start", "rm -rf ~/edt"],
-      ["sudo apt-get remove code", "sudo apt-get remove git", ...claude],
+      [
+        "sudo apt-get remove code",
+        "sudo apt-get remove git",
+        ...claude,
+        "sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training",
+        "rm -rf ~/.1cv8t ~/.1C/1cestartt",
+      ],
     ],
   ] as const;
   for (const [output, own, programs] of wanted) {
@@ -440,8 +461,8 @@ test("step 5 opens the files, adds the fields before the form, then runs a new o
     );
     const places = [
       "code common-module.bsl form-module.bsl",
-      "(строка, 100)",
-      "Самовывоз (булево)",
+      "тип Строка, длина 100",
+      "Самовывоз, тип Булево",
       "<span>Формы</span>",
       "<span>Форма документа</span>",
       "<span>Готово</span>",
@@ -449,7 +470,7 @@ test("step 5 opens the files, adds the fields before the form, then runs a new o
       "ПередЗаписью",
       `<span>${keys}</span>`,
       "<span>Создать</span>",
-      "<span>Пустой адрес</span>",
+      "<span>Адрес не заполняйте</span>",
       "<span>Провести</span>",
     ].map((part) => form.indexOf(part));
     assert.ok(

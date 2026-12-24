@@ -130,7 +130,7 @@ h1 {
   font-weight: 800;
 }
 
-/* Five items of the menu on a phone: a row of three and a row of two. The name of the site scrolls away, the rows stay */
+/* Six items of the menu on a phone: two rows of three. The name of the site scrolls away, the rows stay */
 @media (width < 48rem) {
   html {
     scroll-padding-top: calc(3.9em + var(--space-44));
@@ -147,7 +147,7 @@ h1 {
   .top ul {
     display: grid;
     grid-template-columns: repeat(3, auto);
-    gap: 0 var(--space-14);
+    gap: 0 var(--space-10);
     justify-content: start;
   }
 }

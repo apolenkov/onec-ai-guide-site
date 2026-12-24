@@ -720,7 +720,8 @@ dialog a {
     width: 100%;
     max-width: 100%;
     height: auto;
-    min-height: 0;
+    /* More than half of the screen, so that two whole slides never stand on it at once. */
+    min-height: 60svh;
     padding: 18px 16px 22px;
     transform: none;
     overflow: visible;
@@ -1089,7 +1090,11 @@ dialog a {
     font-size: 16px;
     line-height: 1.4;
   }
+  /* The slides scroll as a page here, so the buttons stay on the screen with the slide being read. */
   nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     height: auto;
     min-height: 60px;
     flex-wrap: wrap;

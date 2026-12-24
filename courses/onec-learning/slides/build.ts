@@ -11,10 +11,13 @@ const SITE_FILES = [
   "setup.html",
   "lab.html",
   "audit.html",
-  "../docs/audit.md",
   "course.css",
   "primer.html",
   "deck.css",
+] as const;
+/** Files the pages ask for that do not lie next to them. */
+const SHARED_FILES = [
+  "../docs/audit.md",
   "../../../tools/course/course-look.css",
   "../../../tools/course/course-variables.css",
 ] as const;
@@ -30,16 +33,28 @@ function writeText(target: string, name: string, content: string): void {
   writeFileSync(join(target, name), content);
 }
 
+function readText(name: string): string {
+  return readFileSync(join(SLIDES_DIR, name), "utf8");
+}
+
+/** The shared files and compiled scripts of the course by the names the pages ask for. The published site keeps
+ * them next to the sources of the pages (scripts/build-site.ts). */
+export function courseResources(): ReadonlyMap<string, string> {
+  return new Map([
+    ...SHARED_FILES.map((name) => [basename(name), readText(name)] as const),
+    ...SCRIPTS.map(([source, output]) => [output, toBrowserJs(readText(source))] as const),
+  ]);
+}
+
 /** Copies the course pages and compiles the primer browser scripts. */
 export function buildLearningDeck(outputDir: string): void {
   const target = resolve(outputDir);
   mkdirSync(target, { recursive: true });
   SITE_FILES.forEach((name) => {
-    writeText(target, basename(name), readFileSync(join(SLIDES_DIR, name), "utf8"));
+    writeText(target, name, readText(name));
   });
-  SCRIPTS.forEach(([source, output]) => {
-    const text = readFileSync(join(SLIDES_DIR, source), "utf8");
-    writeText(target, output, toBrowserJs(text));
+  courseResources().forEach((content, name) => {
+    writeText(target, name, content);
   });
 }
 

@@ -34,7 +34,7 @@ export const help = (...answers: readonly string[]): string =>
 export const list = (items: readonly Step[]): string => steps(items);
 
 /** Where the answer under commands comes from. */
-const from = ({ ran }: System): string => (ran ? "Ответ нашего Mac" : "Должно быть");
+const from = ({ walk }: System): string => walk?.answer ?? "Должно быть";
 
 const shellOf = ({ os }: System): { powershell: boolean } => ({ powershell: os === "windows" });
 
@@ -94,13 +94,19 @@ const EXAMPLE_ERROR: Record<Os, string> = {
   debian: "<code>Permission denied</code>: повторите строку с <code>chmod</code>.",
 };
 
+const SUM_ERROR: Record<Os, string> = {
+  windows: "Сумма не совпала: скачайте заново.",
+  mac: "Сумма не совпала: скачайте заново.",
+  debian: "Ответ не «ЦЕЛ» и не «OK»: скачайте заново.",
+};
+
 export function firstStep(system: System): string {
   return list([
     ...gitSteps(system),
     {
       icon: "download",
       title: "Скачайте и сверьте сумму",
-      content: run(system, "download") + help("Сумма не совпала: скачайте заново."),
+      content: run(system, "download") + help(SUM_ERROR[system.os]),
     },
     {
       icon: "box",
@@ -153,13 +159,19 @@ const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> 
     lost: "<code>command not found: code</code>: повторите команду в VS\u00A0Code.",
   },
   debian: {
-    install: (system) => DOWNLOAD + typed(system, system.typed.vscode),
+    install: (system) =>
+      DOWNLOAD +
+      typed(system, system.typed.vscode) +
+      note("Спросит про репозиторий Microsoft: Да."),
     lost: "apt не находит файл: сохраните .deb в папку загрузок, повторите.",
   },
 };
 
-/** The other systems say it at the step itself; the step of the Mac was run, but not this part of it. */
-const notRunOnMac = ({ ran }: System, what: string): string => (ran ? note(what) : "");
+/** Windows says it at the step itself; the step of the Mac was run, but not this part of it. */
+const notRunOnMac = ({ os }: System, what: string): string => (os === "mac" ? note(what) : "");
+
+/** What VS Code asks when it opens the first file; without the trust the code stays gray. */
+const TRUST = ["Continue without Signing In", "Manage", "Trust", "Trust Folder & Continue"];
 
 function editorStep(system: System): Step {
   const { install, lost } = EDITOR[system.os];
@@ -169,7 +181,9 @@ function editorStep(system: System): Step {
     content:
       install(system) +
       typed(system, [EXTENSION_COMMAND]) +
-      note("Увидите цветные .bsl и .os.") +
+      "<p>Когда откроете первый файл:</p>" +
+      chain(TRUST) +
+      note("Увидите цветные .bsl и .os. До Trust код серый, в желтых рамках.") +
       notRunOnMac(system, "VS Code не запускали.") +
       help(lost),
   };
@@ -249,9 +263,10 @@ function checkStep(system: System): Step {
   const answer = shown(system, "pickupDone")
     .filter(([kind]) => kind !== "command")
     .slice(0, -1);
-  const checked = system.ran
-    ? note("Замены строк прогнали на Mac 23.12, модуль поправили руками: GigaChat не спрашивали.")
-    : "";
+  const checked =
+    system.walk === undefined
+      ? ""
+      : note("Замены строк прогнали, модуль поправили руками: GigaChat не спрашивали.");
   return {
     icon: "checks",
     title: "Запустите тест",
@@ -282,7 +297,7 @@ function installStep(system: System): Step {
           "<code>claude</code> не распознано: выполните команду из «Setup notes» установщика, откройте новое окно.",
         ]
       : [
-          `<code>command not found: claude</code>: выполните и откройте новое окно.${typed(system, system.typed.path)}`,
+          `<code>${system.os === "debian" ? "claude: команда не найдена" : "command not found: claude"}</code>: выполните и откройте новое окно.${typed(system, system.typed.path)}`,
         ];
   return {
     icon: "ai",

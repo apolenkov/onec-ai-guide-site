@@ -13,6 +13,7 @@ import {
   keptFiles,
   linkedFolders,
   publishedExtensions,
+  servedPages,
 } from "../build-config.ts";
 import { headProblems } from "./page-facts.ts";
 
@@ -21,6 +22,7 @@ const listed = new Set([
   ...keptFiles,
   ...copiedFiles.map(([, output]) => output),
   ...formerPages.map(({ output }) => output),
+  ...servedPages,
 ]);
 const LINKED = new Set([".html", ".css"]);
 const CSS_LINK = /(?:url\(\s*|@import\s+(?!url\())["']?([^"')\s;]+)/gu;

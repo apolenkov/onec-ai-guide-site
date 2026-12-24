@@ -3,7 +3,7 @@
 
 import { AI } from "../../build-config.ts";
 import { resources } from "../components/diagrams/net.ts";
-import { counter, payback } from "../components/diagrams/payback.ts";
+import { payback } from "../components/diagrams/payback.ts";
 import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { toolTable } from "../components/lists.ts";
@@ -12,6 +12,7 @@ import {
   adpTeam,
   adpTrial,
   type Cost,
+  HOUR,
   hoursToReturn,
   money,
   naparnik,
@@ -289,9 +290,14 @@ ${part(
   "Сколько часов в неделю вернут деньги за год",
   payback(
     [
-      { name: NAPARNIK, hours: hoursOf(costOf(naparnik, TEAM), TEAM), kind: "ai" },
-      { name: OWN, hours: hoursOf(costOf(ownModel, TEAM), TEAM), kind: "ai" },
-      { name: ADP, hours: hoursOf(adpTeam, TEAM), kind: "plain" },
+      { name: NAPARNIK, costs: naparnik, kind: "ai" },
+      { name: OWN, costs: ownModel, kind: "ai" },
+      {
+        name: ADP,
+        hours: hoursOf(adpTeam, TEAM),
+        only: `Только для ${String(TEAM)} человек и часа ${HOUR.toLocaleString("ru-RU")}\u00A0₽`,
+        kind: "plain",
+      },
     ],
     SURVEY_HOURS,
   ) +
@@ -299,10 +305,6 @@ ${part(
       "Черта: 2 часа из опроса. Светлые клетки: если выйдет дороже. Стрелка: больше 10 часов. Час работы 2\u00A0000\u00A0₽: наше допущение. Сэкономленный час вернет деньги, только если занят работой",
     ),
 )}
-${counter("Подставьте свою команду", [
-  [NAPARNIK, naparnik],
-  [OWN, ownModel],
-])}
 ${part("Расходы за первый год", year)}
 ${how}
 <div class="prices">${part("Цены на 24.12.2026", prices)}</div>

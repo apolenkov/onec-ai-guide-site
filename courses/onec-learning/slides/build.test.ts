@@ -7,7 +7,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 import { toBrowserJs } from "../../../tools/lib/browser.ts";
-import { buildLearningDeck, parseOutput } from "./build.ts";
+import { buildLearningDeck, courseResources, parseOutput } from "./build.ts";
 
 const COURSE_ROOT = join(import.meta.dirname, "..");
 
@@ -323,6 +323,17 @@ test("primer is optional material and does not join the lesson chain", () => {
   assert.match(primer, /href="audit\.html#check"/u);
   assert.doesNotMatch(primer, /Далее:/u);
   assert.match(courseText("slides/index.html"), /<main class="course-map" id="map">/u);
+});
+
+test("every file a course page asks for lies next to it on the published site", () => {
+  const published = courseResources();
+  const lies = (name: string) => published.has(name) || existsSync(join(import.meta.dirname, name));
+  const names = [...COURSE_PAGES, ...published.keys()];
+  for (const page of names.filter((name) => /\.(?:html|css)$/u.test(name))) {
+    const text = published.get(page) ?? courseText(`slides/${page}`);
+    const asked = text.matchAll(/(?:href="|src="|@import url\(")([^"#?:]+)["#?]/gu);
+    for (const [, name = ""] of asked) assert.ok(lies(name), `${page}: ${name}`);
+  }
 });
 
 test("the output directory comes from --result or the first positional argument", () => {
