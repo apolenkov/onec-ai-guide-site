@@ -153,10 +153,6 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("start.html");
   await page.addStyleTag({ content: LARGE_TEXT });
-  // The long lines stand in closed blocks, and a closed block takes no focus.
-  await page.locator("details").evaluateAll((blocks) => {
-    for (const block of blocks) block.setAttribute("open", "");
-  });
   const wide = await page
     .locator("pre.bsl")
     .evaluateAll((blocks) =>
@@ -164,6 +160,11 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
     );
   expect(wide, "a block wider than its box").toBeGreaterThanOrEqual(0);
   const code = page.locator("pre.bsl").nth(wide);
+  // A closed block takes no focus, and an open step closes the others.
+  await code.evaluate((block) => {
+    for (let at = block.closest("details"); at; at = at.parentElement?.closest("details") ?? null)
+      at.open = true;
+  });
   await code.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => code.evaluate(({ scrollLeft }) => scrollLeft)).toBeGreaterThan(0);
