@@ -255,6 +255,20 @@ test("a scroll inside one slide does not announce the counter again", () => {
   assert.equal(deck.counter.replaceChildren.mock.callCount(), before);
 });
 
+test("turning the phone keeps the slide the reader was on and writes it to the address", () => {
+  const deck = openList();
+  deck.scroll(4 * SLIDE);
+  assert.equal(textOf(deck.counter), "5 / 12");
+  assert.deepEqual([deck.address(), deck.assignedUrls(), deck.replacedUrls()], ["", [], []]);
+  deck.turn(false);
+  assert.deepEqual([deck.shown(), deck.address(), textOf(deck.counter)], [[5], "#s5", "5 / 12"]);
+  assert.deepEqual(deck.replacedUrls(), ["#s5"]);
+  deck.turn(true);
+  assert.deepEqual([deck.shown(), deck.address(), textOf(deck.counter)], [[5], "#s5", "5 / 12"]);
+  assert.deepEqual(deck.replacedUrls(), ["#s5", "#s5"]);
+  assert.deepEqual(deck.assignedUrls(), []);
+});
+
 test("on a phone the keys stay with the browser, so they scroll the page and the code", () => {
   const deck = openList("#s3");
   for (const key of ["ArrowRight", "ArrowLeft", "PageDown", "PageUp", "Home", "End"])

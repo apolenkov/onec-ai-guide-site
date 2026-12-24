@@ -220,6 +220,24 @@ test("on a phone the notes of the deck belong to the slide on the screen, and th
   await expect(page).toHaveURL(/primer\.html$/u);
 });
 
+test("a phone turned sideways keeps the slide the reader has scrolled to", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("courses/onec-learning/slides/primer.html");
+  const counter = page.locator("#counter");
+  await expect(counter).toHaveText("1 / 12");
+  await page.locator("#s5").evaluate((slide) => {
+    slide.scrollIntoView();
+  });
+  await expect(counter).toHaveText("5 / 12");
+  await page.setViewportSize({ width: 780, height: 360 });
+  await expect(counter).toHaveText("5 / 12");
+  await expect(page.locator("#s5")).toHaveClass(/active/u);
+  await expect(page.locator("#s5")).toBeInViewport();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(counter).toHaveText("5 / 12");
+  await expect(page).toHaveURL(/primer\.html#s5$/u);
+});
+
 for (const [width, height] of [
   [360, 780],
   [390, 844],

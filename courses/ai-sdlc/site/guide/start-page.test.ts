@@ -289,6 +289,10 @@ test("the removal takes the traces of the course, and the programs only apart fr
   }
 });
 
+test("the removal on each page tells what to do with the folder of the base", () => {
+  for (const output of PAGES) assert.match(partOf(output, "remove"), /Папку базы удалите/u, output);
+});
+
 test("on Debian a downloaded file is taken from the folder of downloads", () => {
   const downloads = 'cd "$(xdg-user-dir DOWNLOAD)"';
   for (const [id, file] of [

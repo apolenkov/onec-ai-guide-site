@@ -164,6 +164,16 @@ window.addEventListener("hashchange", syncSlide);
 window.addEventListener("scroll", () => {
   if (isList()) showCurrent();
 });
+/** The screen turns: the wide view takes the slide from the address, the list from the scroll.
+ * Put the slide the reader last saw into the address and scroll the list to it. */
+function keepShownSlide() {
+  const slide = slides[shown.index];
+  if (slide === undefined) return;
+  history.replaceState(null, "", "#" + slide.id);
+  if (isList()) slide.scrollIntoView();
+  showCurrent();
+}
+window.matchMedia(NARROW_SCREEN).addEventListener("change", keepShownSlide);
 new ResizeObserver(resize).observe(stage);
 syncSlide();
 resize();

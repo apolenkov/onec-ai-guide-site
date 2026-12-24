@@ -23,6 +23,9 @@ interface PlayedEvent extends KeyEvent {
 type Handler = (event: PlayedEvent) => void;
 type ClickHandler = () => void;
 type Listen = Mock<(type: string, handler: Handler) => void>;
+type ScreenHandler = () => void;
+type ListenMedia = (type: string, handler: ScreenHandler) => void;
+type FireMediaChange = (handler: ScreenHandler) => void;
 
 interface ElementOptions {
   id?: string;
@@ -49,6 +52,7 @@ interface FakeElement {
   showModal: Mock<() => void>;
   close: Mock<() => void>;
   querySelectorAll: Mock<(selector: string) => FakeElement[]>;
+  scrollIntoView: Mock<() => void>;
   /** Where the element stands on the screen. */
   box: { top: number; bottom: number };
   getBoundingClientRect: () => { top: number; bottom: number };
@@ -134,6 +138,7 @@ function fakeElement(tag: string, options: ElementOptions = {}): FakeElement {
     showModal,
     close,
     querySelectorAll: mock.fn<(selector: string) => FakeElement[]>(() => slides),
+    scrollIntoView: mock.fn<() => void>(),
     get open(): boolean {
       return showModal.mock.callCount() > close.mock.callCount();
     },
@@ -221,8 +226,69 @@ interface FakePage {
   elements: Record<string, FakeElement>;
   listen: Listen;
   assigned: Mock<(url: string) => void>;
+  replaced: Mock<(url: string) => void>;
+  location: FakeLocation;
+  history: FakeHistory;
+  media: { addEventListener: Mock<ListenMedia> };
+  screen: Mock<(narrow: boolean) => void>;
+  mediaChange: Mock<FireMediaChange>;
+  isNarrow: (fallback: boolean) => boolean;
+  address: () => string;
   narrow?: boolean;
   hash: string;
+}
+
+interface FakeLocation {
+  readonly hash: string;
+  assign: (url: string) => void;
+}
+
+interface FakeHistory {
+  replaceState: (state: unknown, title: string, url: string) => void;
+}
+
+/** The address of the page: `location.assign` also changes the history, `history.replaceState` does not. */
+function fakeAddress(listen: Listen, initialHash: string) {
+  const addressed = mock.fn<(url: string) => void>();
+  const assigned = mock.fn<(url: string) => void>();
+  const replaced = mock.fn<(url: string) => void>();
+  return {
+    assigned,
+    replaced,
+    address: (): string => addressed.mock.calls.at(-1)?.arguments[0] ?? initialHash,
+    location: {
+      get hash(): string {
+        return addressed.mock.calls.at(-1)?.arguments[0] ?? initialHash;
+      },
+      assign: (url: string): void => {
+        addressed(url);
+        assigned(url);
+        playEvent(listen, "hashchange", {});
+      },
+    },
+    history: {
+      replaceState: (_state: unknown, _title: string, url: string): void => {
+        addressed(url);
+        replaced(url);
+      },
+    },
+  };
+}
+
+/** The screen that can turn narrow or wide, and the `change` listeners of its media query. */
+function fakeScreen() {
+  const screen = mock.fn<(narrow: boolean) => void>();
+  const mediaChange = mock.fn<FireMediaChange>();
+  return {
+    screen,
+    mediaChange,
+    isNarrow: (fallback: boolean): boolean => screen.mock.calls.at(-1)?.arguments[0] ?? fallback,
+    media: {
+      addEventListener: mock.fn<ListenMedia>((type, handler) => {
+        if (type === "change") mediaChange(handler);
+      }),
+    },
+  };
 }
 
 function fakeSlides(count: number): FakeElement[] {
@@ -231,49 +297,45 @@ function fakeSlides(count: number): FakeElement[] {
   );
 }
 
+interface FakeControls {
+  prev: FakeElement;
+  next: FakeElement;
+  counter: FakeElement;
+  notes: FakeElement;
+  noteText: FakeElement;
+  notesButton: FakeElement;
+  closeNotes: FakeElement;
+}
+
+/** The buttons, the counter and the notes dialog that stand on every deck page. */
+function fakeControls(): FakeControls {
+  return {
+    prev: fakeElement("button", { id: "prev", role: "button" }),
+    next: fakeElement("button", { id: "next", role: "button" }),
+    counter: fakeElement("output", { id: "counter", role: "output" }),
+    notes: fakeElement("dialog", { id: "notes", role: "dialog" }),
+    noteText: fakeElement("div", { id: "noteText" }),
+    notesButton: fakeElement("button", { id: "notesButton", role: "button" }),
+    closeNotes: fakeElement("button", { id: "closeNotes", role: "button" }),
+  };
+}
+
 export function fakePage(count: number, hash: string): FakePage {
   const slides = fakeSlides(count);
   const stage = fakeElement("main", { id: "stage", width: 1280, height: 360, slides });
   const listen = mock.fn<(type: string, handler: Handler) => void>();
-  const assigned = mock.fn<(url: string) => void>();
-  const prev = fakeElement("button", { id: "prev", role: "button" });
-  const next = fakeElement("button", { id: "next", role: "button" });
-  const counter = fakeElement("output", { id: "counter", role: "output" });
-  const notes = fakeElement("dialog", { id: "notes", role: "dialog" });
-  const noteText = fakeElement("div", { id: "noteText" });
-  const notesButton = fakeElement("button", { id: "notesButton", role: "button" });
-  const closeNotes = fakeElement("button", { id: "closeNotes", role: "button" });
-  const elements = { stage, prev, next, counter, notes, noteText, notesButton, closeNotes };
+  const address = fakeAddress(listen, hash);
+  const turning = fakeScreen();
+  const controls = fakeControls();
   return {
     slides,
     stage,
-    prev,
-    next,
-    counter,
-    notes,
-    noteText,
-    notesButton,
-    closeNotes,
-    elements,
+    ...controls,
+    elements: { stage, ...controls },
     listen,
-    assigned,
+    ...address,
+    ...turning,
     hash,
-  };
-}
-
-function fakeLocation(
-  assigned: Mock<(url: string) => void>,
-  listen: Listen,
-  initialHash: string,
-): { readonly hash: string; assign: (url: string) => void } {
-  return {
-    get hash(): string {
-      return assigned.mock.calls.at(-1)?.arguments[0] ?? initialHash;
-    },
-    assign: (url: string): void => {
-      assigned(url);
-      playEvent(listen, "hashchange", {});
-    },
   };
 }
 
@@ -288,7 +350,7 @@ const LAST_SLIDE = 500;
 export const END = LAST * SLIDE + LAST_SLIDE - SCREEN;
 
 function pageContext(page: FakePage): Record<string, unknown> {
-  const { elements, listen, assigned, hash } = page;
+  const { elements, listen, location, history, media, isNarrow } = page;
   return {
     document: {
       getElementById: (id: string): FakeElement | undefined => elements[id],
@@ -296,9 +358,13 @@ function pageContext(page: FakePage): Record<string, unknown> {
     },
     window: {
       addEventListener: listen,
-      matchMedia: () => ({ matches: page.narrow ?? false }),
+      matchMedia: () => ({
+        matches: isNarrow(page.narrow ?? false),
+        addEventListener: media.addEventListener,
+      }),
     },
-    location: fakeLocation(assigned, listen, hash),
+    location,
+    history,
     ResizeObserver: resizeObserver,
     HTMLElement: HTMLElementStub,
     HTMLButtonElement: HTMLButtonElementStub,
@@ -322,22 +388,30 @@ interface Deck extends FakePage {
   key: (key: string, event?: KeyEvent) => PlayedEvent;
   hashchange: (next: string) => void;
   assignedUrls: () => string[];
+  replacedUrls: () => string[];
+  /** Turn the screen narrow or wide and tell the media query about it. */
+  turn: (narrow: boolean) => void;
 }
 
 function deckView(page: FakePage): Deck {
-  const { slides, listen, assigned, hash } = page;
-  const hashchange = (next: string): void => {
-    assigned(next);
-    playEvent(listen, "hashchange", {});
-  };
+  const { slides, listen, location, address, replaced, screen, mediaChange } = page;
   return {
     ...page,
     shown: (): number[] => slides.flatMap((slide, index) => (isActive(slide) ? [index + 1] : [])),
-    address: (): string => assigned.mock.calls.at(-1)?.arguments[0] ?? hash,
+    address,
     key: (key: string, event: KeyEvent = {}): PlayedEvent =>
       playEvent(listen, "keydown", { ...event, key }),
-    hashchange,
-    assignedUrls: (): string[] => assigned.mock.calls.map((call) => call.arguments[0]),
+    hashchange: (next: string): void => {
+      location.assign(next);
+    },
+    assignedUrls: (): string[] => page.assigned.mock.calls.map((call) => call.arguments[0]),
+    replacedUrls: (): string[] => replaced.mock.calls.map((call) => call.arguments[0]),
+    turn: (narrow: boolean): void => {
+      screen(narrow);
+      mediaChange.mock.calls.forEach((call) => {
+        call.arguments[0]();
+      });
+    },
   };
 }
 
@@ -358,6 +432,11 @@ export function openList(hash = ""): Deck & { scroll: (to: number) => void } {
   };
   page.prev.box.top = SCREEN;
   place(0);
+  page.slides.forEach((slide, index) => {
+    slide.scrollIntoView.mock.mockImplementation(() => {
+      place(index * SLIDE);
+    });
+  });
   loadDeck(page);
   const scroll = (to: number): void => {
     place(to);
