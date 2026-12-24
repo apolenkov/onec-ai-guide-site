@@ -159,7 +159,7 @@
 .terminal {
   padding: var(--space-12);
   font-family: var(--font-code);
-  font-size: min(var(--size-13), 4.6vw);
+  font-size: min(var(--size-13), 4.3vw);
   line-height: 1.5;
   tab-size: 2;
   white-space: pre-wrap;
@@ -777,12 +777,6 @@
 
 .way-now {
   margin: 0;
-}
-
-main > .onec-warning {
-  margin-top: var(--space-16);
-  border: 1px solid var(--window-line);
-  border-radius: 10px;
 }
 
 @media (width >= 48rem) {

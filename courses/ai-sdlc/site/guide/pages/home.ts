@@ -91,7 +91,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
-<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 24.12.2026. Остальное по документации</p>
+<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 24.12.2026. Остальное по документации, пример придуман</p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}`;

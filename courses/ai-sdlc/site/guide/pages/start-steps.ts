@@ -31,7 +31,7 @@ import { type Block, EXTENSION_COMMAND, type Os, type System } from "../start-pa
 export const help = (...answers: readonly string[]): string =>
   `<div class="footnote"><details><summary>Ошибка?</summary><ul>${answers.map((answer) => `<li>${answer}</li>`).join("")}</ul></details></div>`;
 
-export const list = (items: readonly Step[]): string => steps(items, { inPart: true });
+export const list = (items: readonly Step[]): string => steps(items);
 
 /** Where the answer under commands comes from. */
 const from = ({ ran }: System): string => (ran ? "Ответ нашего Mac" : "Должно быть");

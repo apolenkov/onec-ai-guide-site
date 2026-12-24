@@ -12,12 +12,11 @@ export interface Option {
   chosen?: string;
 }
 
-/** Variants side by side; the chosen one has a green frame. Under a heading of a part they are subheadings. */
-export function options(variants: readonly Option[], { inPart = false } = {}): string {
-  const tag = inPart ? "h3" : "h2";
+/** Variants side by side; the chosen one has a green frame. */
+export function options(variants: readonly Option[]): string {
   const shown = variants.map(({ title, picture, chosen }) => {
     const mark = chosen === undefined ? "" : decided(chosen);
-    return `<li${chosen === undefined ? "" : ' class="chosen"'}><${tag}>${escapeHtml(title)}</${tag}>${picture}${mark}</li>`;
+    return `<li${chosen === undefined ? "" : ' class="chosen"'}><h3>${escapeHtml(title)}</h3>${picture}${mark}</li>`;
   });
   return `<ul class="options">${shown.join("")}</ul>`;
 }
@@ -76,12 +75,11 @@ export interface Step {
   content: string;
 }
 
-/** Steps one under another on a line; under a heading of a part they are subheadings. */
-export function steps(list: readonly Step[], { inPart = false } = {}): string {
-  const tag = inPart ? "h3" : "h2";
+/** Steps one under another on a line. */
+export function steps(list: readonly Step[]): string {
   const shown = list.map(
     (step) =>
-      `<li><span class="dot">${icon(step.icon)}</span><${tag}>${escapeHtml(step.title)}</${tag}><div>${step.content}</div></li>`,
+      `<li><span class="dot">${icon(step.icon)}</span><h3>${escapeHtml(step.title)}</h3><div>${step.content}</div></li>`,
   );
   return `<ol class="steps">${shown.join("")}</ol>`;
 }

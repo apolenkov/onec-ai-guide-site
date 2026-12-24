@@ -17,29 +17,26 @@ const order: OnecWindow = {
 export const requirements: StageView = {
   standard: {
     came: person("Заказчик") + bubble("Пусть 1С предупреждает, если адрес пустой"),
-    does: "спрашивает: заказ без адреса остановить или провести, то есть записать в учет?",
+    does: "спрашивает: заказ без адреса остановить или провести, то есть учесть в отчетах?",
     tool: "Трекер задач",
-    picture: options(
-      [
-        {
-          title: "Остановить и спросить",
-          picture: onecWindow({
-            ...order,
-            question: { text: "Адрес пустой. Провести?", answers: ["Да", "Нет"] },
-          }),
-        },
-        {
-          title: "Провести и предупредить",
-          picture: onecWindow({
-            ...order,
-            done: "Проведен",
-            warning: "Адрес доставки не заполнен",
-          }),
-          chosen: "Так решил заказчик",
-        },
-      ],
-      { inPart: true },
-    ),
+    picture: options([
+      {
+        title: "Остановить и спросить",
+        picture: onecWindow({
+          ...order,
+          question: { text: "Адрес пустой. Провести?", answers: ["Да", "Нет"] },
+        }),
+      },
+      {
+        title: "Провести и предупредить",
+        picture: onecWindow({
+          ...order,
+          done: "Проведен",
+          warning: "Адрес доставки не заполнен",
+        }),
+        chosen: "Так решил заказчик",
+      },
+    ]),
     result: [
       "Адрес есть: провести молча",
       "Адреса нет: предупредить и провести",

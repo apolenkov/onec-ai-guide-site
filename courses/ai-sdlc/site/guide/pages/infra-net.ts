@@ -68,4 +68,4 @@ const net = [
   aiFork(DESK, "GigaChat, с EDT не пробовали", toolLink),
 ].join("");
 
-export const companyNet = `<div class="net net-adp">${net}</div>`;
+export const companyNet = `<div class="net">${net}</div>`;

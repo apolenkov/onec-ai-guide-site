@@ -107,11 +107,7 @@ test("lists keep their order and name the outcome in words", () => {
     /class="chain"><li><span>Далее<\/span><\/li><li><span>Готово/u,
   );
   assert.match(papers(["Заявка"], "ai"), /class="papers papers-ai"/u);
-  assert.match(steps([{ icon: "check", title: "Готово", content: "<p>1</p>" }]), /<h2>Готово/u);
-  assert.match(
-    steps([{ icon: "check", title: "Готово", content: "" }], { inPart: true }),
-    /<h3>Готово/u,
-  );
+  assert.match(steps([{ icon: "check", title: "Готово", content: "<p>1</p>" }]), /<h3>Готово/u);
 });
 
 test("a source has its place and its links", () => {

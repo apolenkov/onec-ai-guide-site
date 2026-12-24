@@ -93,6 +93,25 @@ test("under 75rem the picture is seven circles, and only the first and the last 
   }
 });
 
+test("the code of the stages fits its box on a phone with large text", async ({ page }) => {
+  for (const [file, width] of [
+    ["index.html", 320],
+    ["index.html", 360],
+    ["ai.html", 320],
+    ["ai.html", 360],
+  ] as const) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto(file);
+    await page.addStyleTag({ content: LARGE_TEXT });
+    const wide = await page
+      .locator("pre.bsl")
+      .evaluateAll(
+        (blocks) => blocks.filter((block) => block.scrollWidth > block.clientWidth).length,
+      );
+    expect(wide, `${file} at ${String(width)} px`).toBe(0);
+  }
+});
+
 test("the note about a work nobody promises stands under the picture, and on a phone at its stage", async ({
   page,
 }) => {
