@@ -267,7 +267,7 @@ const teamAndInfra: readonly Source[] = [
 const course: Source = {
   id: "onec-course",
   title: "Курс «1С от операции до аудита»",
-  text: "Для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчёт.",
+  text: "Для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчет.",
   links: [["Слайды курса", "courses/onec-learning/slides/index.html"]],
 };
 
