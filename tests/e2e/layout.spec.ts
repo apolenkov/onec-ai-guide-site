@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
 import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
-import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
+import { LARGE_TEXT, overflowX, VIEWPORTS } from "../helpers/screens.ts";
 
 const files = [
   ...guideOutputs,
@@ -67,6 +67,17 @@ for (const { width, height, large } of VIEWPORTS) {
         expect(room).toBeGreaterThanOrEqual(0);
       }
     }
+  });
+}
+
+for (const { width, height, large } of VIEWPORTS) {
+  test(`the phone deck of the course fits the width of the screen at ${String(width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("courses/onec-learning/slides/phone.html");
+    if (large) await page.addStyleTag({ content: LARGE_TEXT });
+    expect(await overflowX(page), `${String(width)} px`).toBeLessThanOrEqual(0);
   });
 }
 

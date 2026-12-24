@@ -274,6 +274,23 @@ for (const [width, height] of [
     }
   });
 
+test("the phone deck pages to the last of its fifteen slides and opens its notes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("courses/onec-learning/slides/phone.html");
+  const counter = page.locator("#counter");
+  await expect(counter).toHaveText("1 / 15");
+  for (let number = 2; number <= 15; number += 1) {
+    await page.locator("#next").click();
+    await expect(counter).toHaveText(`${String(number)} / 15`);
+  }
+  await page.locator("#notesButton").click();
+  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 15");
+  await page.locator("#closeNotes").click();
+  await expect(page).toHaveURL(/phone\.html#s15$/u);
+});
+
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("infra.html");

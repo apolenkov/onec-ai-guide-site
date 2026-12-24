@@ -1,4 +1,5 @@
 // A fake page for the tests of the deck: elements that remember what the script did, a screen and a way to scroll it.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Mock, mock } from "node:test";
 import vm from "node:vm";
@@ -8,6 +9,25 @@ import { readBrowserJs } from "../../../tools/lib/browser.ts";
 const SLIDES = import.meta.dirname;
 export const NOTES_JS = readBrowserJs(join(SLIDES, "notes.browser.ts"));
 export const DECK_JS = readBrowserJs(join(SLIDES, "deck.browser.ts"));
+
+/** What a deck page carries for the scripts: its chapters and its notes with sources. */
+export interface PageData {
+  chapters: string;
+  notes: string;
+}
+
+function pageData(file: string): PageData {
+  const html = readFileSync(join(SLIDES, file), "utf8");
+  const chapters = /data-chapters="([^"]*)"/u.exec(html)?.[1];
+  const notes = /<script type="application\/json" id="deckNotes">([\s\S]*?)<\/script>/u.exec(
+    html,
+  )?.[1];
+  if (chapters === undefined || notes === undefined) throw new Error(`${file}: no deck data`);
+  return { chapters, notes };
+}
+
+export const PRIMER: PageData = pageData("primer.html");
+export const PHONE: PageData = pageData("phone.html");
 
 interface KeyEvent {
   key?: string;
@@ -33,6 +53,8 @@ interface ElementOptions {
   width?: number;
   height?: number;
   slides?: FakeElement[];
+  dataset?: Record<string, string>;
+  text?: string;
 }
 
 interface FakeElement {
@@ -41,6 +63,8 @@ interface FakeElement {
   fakeRole: string;
   clientWidth: number;
   clientHeight: number;
+  dataset: Record<string, string>;
+  textContent: string;
   append: Mock<(...nodes: unknown[]) => void>;
   prepend: Mock<(...nodes: unknown[]) => void>;
   replaceChildren: Mock<(...nodes: unknown[]) => void>;
@@ -106,11 +130,15 @@ function fakeBox(): Pick<FakeElement, "box" | "getBoundingClientRect"> {
   return { box, getBoundingClientRect: () => box };
 }
 
-function contentMocks(): Pick<FakeElement, "append" | "prepend" | "replaceChildren"> {
+function contentMocks(
+  options: ElementOptions,
+): Pick<FakeElement, "append" | "prepend" | "replaceChildren" | "dataset" | "textContent"> {
   return {
     append: mock.fn<(...nodes: unknown[]) => void>(),
     prepend: mock.fn<(...nodes: unknown[]) => void>(),
     replaceChildren: mock.fn<(...nodes: unknown[]) => void>(),
+    dataset: options.dataset ?? {},
+    textContent: options.text ?? "",
   };
 }
 
@@ -129,7 +157,7 @@ function fakeElement(tag: string, options: ElementOptions = {}): FakeElement {
     fakeRole: options.role ?? "html",
     clientWidth: options.width ?? 0,
     clientHeight: options.height ?? 0,
-    ...contentMocks(),
+    ...contentMocks(options),
     setAttribute,
     addEventListener: mock.fn<(type: string, handler: ClickHandler) => void>(),
     toggleAttribute: mock.fn<(name: string, force: boolean) => void>(),
@@ -320,9 +348,16 @@ function fakeControls(): FakeControls {
   };
 }
 
-export function fakePage(count: number, hash: string): FakePage {
+export function fakePage(count: number, hash: string, data: PageData = PRIMER): FakePage {
   const slides = fakeSlides(count);
-  const stage = fakeElement("main", { id: "stage", width: 1280, height: 360, slides });
+  const stage = fakeElement("main", {
+    id: "stage",
+    width: 1280,
+    height: 360,
+    slides,
+    dataset: { chapters: data.chapters },
+  });
+  const deckNotes = fakeElement("script", { id: "deckNotes", text: data.notes });
   const listen = mock.fn<(type: string, handler: Handler) => void>();
   const address = fakeAddress(listen, hash);
   const turning = fakeScreen();
@@ -331,7 +366,7 @@ export function fakePage(count: number, hash: string): FakePage {
     slides,
     stage,
     ...controls,
-    elements: { stage, ...controls },
+    elements: { stage, deckNotes, ...controls },
     listen,
     ...address,
     ...turning,
@@ -415,8 +450,8 @@ function deckView(page: FakePage): Deck {
   };
 }
 
-export function openDeck(count: number, hash: string): Deck {
-  const page = fakePage(count, hash);
+export function openDeck(count: number, hash: string, data: PageData = PRIMER): Deck {
+  const page = fakePage(count, hash, data);
   loadDeck(page);
   return deckView(page);
 }

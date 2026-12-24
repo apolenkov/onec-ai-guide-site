@@ -13,6 +13,7 @@ const SITE_FILES = [
   "audit.html",
   "course.css",
   "primer.html",
+  "phone.html",
   "deck.css",
   "deck-print.css",
 ] as const;

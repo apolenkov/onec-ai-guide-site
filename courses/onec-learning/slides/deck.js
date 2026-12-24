@@ -1,5 +1,3 @@
-const SECOND_CHAPTER_START = 5;
-const THIRD_CHAPTER_START = 11;
 const SLIDE_WIDTH = 1280;
 const SLIDE_HEIGHT = 720;
 const NARROW_SCREEN = "(max-width: 700px)";
@@ -15,7 +13,8 @@ const next = byId("next", HTMLButtonElement);
 const counter = byId("counter", HTMLOutputElement);
 const notes = byId("notes", HTMLDialogElement);
 const noteText = byId("noteText", HTMLElement);
-if (location.search === "?from=audit") byId("auditReturn", HTMLElement).hidden = false;
+const auditReturn = document.getElementById("auditReturn");
+if (auditReturn && location.search === "?from=audit") auditReturn.hidden = false;
 function noteOf(index) {
   const note = slideNotes[index];
   if (!note) throw new Error(`no notes for slide ${String(index + 1)}`);
@@ -32,10 +31,22 @@ function sourceLink(key) {
   link.setAttribute("rel", "noopener noreferrer");
   return link;
 }
+/** The chapters of this page, such as `1|First chapter;5|Second chapter`. */
+function chaptersOf(value) {
+  return (value ?? "")
+    .split(";")
+    .filter((part) => part !== "")
+    .map((part) => {
+      const [from = "", title = ""] = part.split("|");
+      return { from: Number(from), title };
+    });
+}
+const chapters = chaptersOf(stage.dataset.chapters);
 function chapterTitle(index) {
-  if (index < SECOND_CHAPTER_START) return "Как устроена 1С";
-  if (index < THIRD_CHAPTER_START) return "ИИ в разработке 1С";
-  return "1С и ИИ с нуля";
+  return chapters.reduce(
+    (title, chapter) => (chapter.from <= index + 1 ? chapter.title : title),
+    "",
+  );
 }
 function slideHeader(index) {
   const running = document.createElement("header");
