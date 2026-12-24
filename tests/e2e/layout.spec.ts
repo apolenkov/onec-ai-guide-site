@@ -180,6 +180,27 @@ test("the header and the text start at one line", async ({ page }) => {
   }
 });
 
+test("the numbers of the lessons of the course map stand in one line on a phone with large text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("courses/onec-learning/slides/index.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  const wrapped = await page.locator(".course-route li").evaluateAll((items) =>
+    items
+      .filter((item) => {
+        const style = getComputedStyle(item, "::before");
+        return parseFloat(style.height) > 2 * parseFloat(style.fontSize);
+      })
+      .map(({ textContent }) => textContent),
+  );
+  expect(wrapped, "a number of a lesson broke into two lines").toEqual([]);
+  const wide = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(wide).toBeLessThanOrEqual(0);
+});
+
 test("a line of code wider than a phone scrolls inside its box with the keyboard", async ({
   page,
 }) => {

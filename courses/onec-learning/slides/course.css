@@ -67,6 +67,8 @@ figure {
 
 .course-route li::before {
   content: counter(lesson, decimal-leading-zero);
+  flex: none;
+  white-space: nowrap;
   color: var(--course-green);
   font-family: var(--course-font-mono);
   font-size: 0.83rem;
