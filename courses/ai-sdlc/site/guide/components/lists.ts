@@ -22,17 +22,6 @@ export function options(variants: readonly Option[], { inPart = false } = {}): s
   return `<ul class="options">${shown.join("")}</ul>`;
 }
 
-/** Words of 1C: what each means and its twin for a TypeScript developer. */
-export function terms(
-  list: readonly (readonly [word: string, meaning: string, typescript: string])[],
-): string {
-  const shown = list.map(
-    ([word, meaning, typescript]) =>
-      `<div><dt>${escapeHtml(word)}</dt><dd>${escapeHtml(meaning)} <small>= ${escapeHtml(typescript)}</small></dd></div>`,
-  );
-  return `<dl class="terms">${shown.join("")}</dl>`;
-}
-
 /** An object of the configuration; `found` marks the place the AI points at. */
 export interface TreeNode {
   name: string;

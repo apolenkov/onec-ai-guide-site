@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
-import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
+import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
 import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
 const files = [
@@ -26,7 +26,7 @@ for (const { width, height, large } of VIEWPORTS) {
         expect(wide).toBeLessThanOrEqual(0);
         const outside = await page
           .locator(
-            "h1, h2, .button, .bubble, .stages a, .flow-stages a, .switch a, .way-now, .chip, .node, .top li a",
+            "h1, h2, .button, .bubble, .stages a, .flow-stages a, .switch a, .way-now, .chip, .node, .top li a, .jump a, .twin, .walk-head h3",
           )
           .evaluateAll((blocks) =>
             blocks
@@ -45,7 +45,7 @@ for (const { width, height, large } of VIEWPORTS) {
 for (const { width, height, large } of VIEWPORTS) {
   test(`the sign of a changed line is inside its box at ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const file of ["process/review.html", "start.html#step-2"]) {
+    for (const file of ["index.html#review", "start.html#step-2"]) {
       await page.goto(file);
       if (large) await page.addStyleTag({ content: LARGE_TEXT });
       const signs = await page
@@ -80,17 +80,20 @@ for (const file of ["index.html", "ai.html"]) {
   });
 }
 
-test("the button to the next page of every stage is on the first screen of a computer", async ({
+test("under 75rem the picture is seven circles, and only the first and the last stage say what came", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const { id } of stages) {
-    await page.goto(stageOutput(id));
-    await expect(page.locator("main .button"), id).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("index.html");
+  await expect(page.locator(".flow-stages h2 a:visible")).toHaveCount(stages.length);
+  await expect(page.locator(".flow-cells:visible")).toHaveCount(0);
+  for (const [index, { id }] of stages.entries()) {
+    const came = page.locator(`.walk #${id} .walk-in`);
+    await expect(came, id).toBeVisible({ visible: index === 0 || index === stages.length - 1 });
   }
 });
 
-test("a way back goes from its stage to the earlier one over the circles, and is a line of text on a phone", async ({
+test("a way back goes from its stage to the earlier one over the circles, and is left out on a phone", async ({
   page,
 }) => {
   const middleOf = async (id: string): Promise<number> =>
@@ -112,7 +115,7 @@ test("a way back goes from its stage to the earlier one over the circles, and is
     expect(Math.abs(right - (await middleOf(from))), from).toBeLessThan(3);
   }
   await page.setViewportSize({ width: 360, height: 740 });
-  await expect(page.locator("#stage-tests .stage-back > span")).toHaveCSS("position", "static");
+  await expect(page.locator("#stage-tests .stage-back")).toBeHidden();
 });
 
 test("the longest name of a stage keeps to its column on a small computer", async ({ page }) => {
@@ -148,7 +151,7 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("process/code.html");
+  await page.goto("index.html#code");
   await page.addStyleTag({ content: LARGE_TEXT });
   const wide = await page
     .locator("pre.bsl")

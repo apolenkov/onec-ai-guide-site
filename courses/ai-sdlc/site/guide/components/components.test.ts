@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { stageAt } from "../stages.ts";
 import { pilot, places, wire } from "./diagrams/net.ts";
 import { timeline, ways } from "./diagrams/ways.ts";
 import {
@@ -14,23 +13,11 @@ import {
   papers,
   source,
   steps,
-  terms,
   toolTable,
 } from "./lists.ts";
-import { type Scene, sceneHtml } from "./scene.ts";
 import { bslCode, commandRun, terminal } from "./screens/code.ts";
 import { onecWindow } from "./screens/onec-window.ts";
 import { bubble } from "./speech.ts";
-
-/** A scene with nothing but the lines of its result. */
-function sceneOf(items: Scene["result"]["items"]): Scene {
-  return {
-    before: { who: "A", picture: "" },
-    ai: "",
-    decision: { picture: "" },
-    result: { title: "R", items },
-  };
-}
 
 test("a component escapes the text it is given", () => {
   for (const html of [
@@ -92,24 +79,6 @@ test("code loses the indentation all its lines share, and keeps the one between 
   ]);
 });
 
-test("a check that was not made says so in the result of a stage", () => {
-  const scene = sceneOf([
-    { text: "a", done: true },
-    { text: "b", done: false },
-  ]);
-  const html = sceneHtml(stageAt("code"), scene);
-  assert.match(html, /class="done"[\s\S]*: сделано[\s\S]*class="todo"[\s\S]*: не сделано/u);
-});
-
-test("the work of the team has no color of 1C, and the words of a scene stand before the decision", () => {
-  const scene = sceneOf(["a", { text: "b", team: true }]);
-  assert.match(sceneHtml(stageAt("code"), scene), /<li>a<\/li><li class="team">b<\/li>/u);
-  assert.match(
-    sceneHtml(stageAt("code"), { ...scene, words: "w" }),
-    /<li class="scene-words">w<\/li><li class="arrow"(?:(?!<li>).)*<li>(?:(?!<li>).)*<\/li><\/ol>/u,
-  );
-});
-
 test("lists keep their order and name the outcome in words", () => {
   const checks = checkList([
     ["ok", "Адрес есть"],
@@ -130,7 +99,6 @@ test("lists keep their order and name the outcome in words", () => {
     objectTree([{ name: "ОбщиеМодули", typescript: "utils.ts" }]),
     /Общие<wbr>Модули <small>= utils\.ts</u,
   );
-  assert.match(terms([["Записать", "черновик", "draft"]]), /<dd>черновик <small>= draft</u);
   assert.match(
     chain(["Далее", "Готово"]),
     /class="chain"><li><span>Далее<\/span><\/li><li><span>Готово/u,
@@ -172,16 +140,6 @@ test("commands to copy stand apart from the answer of the terminal", () => {
   assert.match(typed, /data-copy><p>Терминал<\/p>[\s\S]*>ls</u);
   assert.doesNotMatch(typed, /file/u);
   assert.match(answer, /class="terminal"[\s\S]*>file</u);
-});
-
-test("a result that goes back to an earlier stage has an arrow to it", () => {
-  const scene = sceneOf(["r"]);
-  const support = stageAt("support");
-  assert.doesNotMatch(sceneHtml(support, scene), /class="return"/u);
-  assert.match(
-    sceneHtml(support, { ...scene, returnsTo: "requirements" }),
-    /class="result"[\s\S]*class="return"><a class="back" href="requirements\.html">[\s\S]*требования/u,
-  );
 });
 
 test("a row of work and the first month keep their order and escape their words", () => {

@@ -1,10 +1,9 @@
 // Browser scenarios of the way through the guide, with a mouse and with the keyboard only.
 import { expect, type Page, test } from "@playwright/test";
 
-import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
-import { LARGE_TEXT } from "../helpers/screens.ts";
-
-const FIRST_STAGE = /\/process\/requirements\.html$/u;
+import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
+import { expectUnderMenu } from "../helpers/place.ts";
+import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
 /** What has the focus: its text and whether the focus is drawn. */
 async function focused(page: Page): Promise<{ text: string; drawn: boolean }> {
@@ -16,30 +15,97 @@ async function focused(page: Page): Promise<{ text: string; drawn: boolean }> {
   });
 }
 
-test("the reader walks from the standard through the process with the AI and the seven stages to the installation", async ({
+test("the reader walks from the standard through the process with the AI to the infrastructure and its sources", async ({
   page,
 }) => {
   await page.goto("index.html");
   await page.locator("main .button").click();
   await expect(page).toHaveURL(/\/ai\.html$/u);
   await page.locator("main .button").click();
-  for (const { id, title } of stages) {
-    await expect(page).toHaveURL(new RegExp(`/${stageOutput(id)}$`, "u"));
-    await expect(page.locator(".rail [aria-current]")).toContainText(title);
-    await page.locator("main .button").click();
-  }
-  await expect(page).toHaveURL(/\/start\.html$/u);
+  await expect(page).toHaveURL(/\/infra\.html$/u);
+  await page.locator("main .button").click();
+  await expect(page).toHaveURL(/\/sources\.html#team-and-infra$/u);
 });
 
-test("a stage opened from the standard leads back to the whole process with the AI", async ({
+test("a circle leads to its stage on the same page, and the stage to its twin and back", async ({
   page,
 }) => {
   await page.goto("index.html");
-  await page.locator("#stage-tests h2 a").click();
-  await expect(page).toHaveURL(/\/process\/tests\.html$/u);
-  await page.getByRole("link", { name: "Весь процесс" }).click();
-  await expect(page).toHaveURL(/\/ai\.html$/u);
+  for (const { id, title } of stages) {
+    await page.locator(".flow-stages h2 a", { hasText: title }).click();
+    await expect(page).toHaveURL(new RegExp(`/index\\.html#${id}$`, "u"));
+    await expectUnderMenu(page, `#${id}`);
+  }
+  await page.locator("#tests .twin").click();
+  await expect(page).toHaveURL(/\/ai\.html#tests$/u);
+  await expectUnderMenu(page, "#tests");
+  await page.locator("#tests .twin").click();
+  await expect(page).toHaveURL(/\/index\.html#tests$/u);
+  await expectUnderMenu(page, "#tests");
 });
+
+test("the link under the picture leads to the tools of a team on the same page", async ({
+  page,
+}) => {
+  for (const file of ["index.html", "ai.html"]) {
+    await page.goto(file);
+    await page.locator(".to-tools a").click();
+    await expectUnderMenu(page, "#tools");
+  }
+});
+
+test("the line of jumps of the infrastructure leads to each section", async ({ page }) => {
+  await page.goto("infra.html");
+  const jumps = page.locator(".jump a");
+  await expect(jumps).toHaveCount(6);
+  for (const link of await jumps.all()) {
+    const place = (await link.getAttribute("href")) ?? "";
+    await link.click();
+    await expectUnderMenu(page, place);
+  }
+});
+
+/** A place of each page that other pages lead to. */
+const PLACES = [
+  ["index.html", "requirements"],
+  ["index.html", "support"],
+  ["index.html", "tools"],
+  ["ai.html", "code"],
+  ["ai.html", "tools"],
+  ["infra.html", "adp"],
+  ["infra.html", "buy"],
+  ["sources.html", "naparnik"],
+  ["sources.html", "backup"],
+  ["sources.html", "team-and-infra"],
+  ["sources.html", "gitsync"],
+  ["price.html", "price-adp"],
+] as const;
+
+for (const { width, height, large } of VIEWPORTS) {
+  test(`a place after # stands right under the menu at ${String(width)} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [file, id] of PLACES) {
+      await page.goto(file);
+      if (large) await page.addStyleTag({ content: LARGE_TEXT });
+      await page.evaluate((place) => {
+        location.hash = place;
+      }, id);
+      await expectUnderMenu(page, `#${id}`);
+    }
+  });
+
+  test(`the name of a step of the installation stays under the menu at ${String(width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("start.html");
+    if (large) await page.addStyleTag({ content: LARGE_TEXT });
+    for (const id of ["step-4", "step-5", "step-6"]) {
+      await page.locator(`.stages a[href="#${id}"]`).click();
+      await expectUnderMenu(page, `details:has(#${id}) > summary`, { near: false });
+    }
+  });
+}
 
 test("the name of a tool opens its line in the sources", async ({ page }) => {
   await page.goto("ai.html");
@@ -52,25 +118,6 @@ test("a step of the installation inside a closed block opens by its address", as
   await page.goto("start.html");
   await page.locator('.stages a[href="#step-5"]').click();
   await expect(page.locator("#step-5")).toBeVisible();
-});
-
-test("the name of a closed step stays on the screen of a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("start.html");
-  await page.addStyleTag({ content: LARGE_TEXT });
-  for (const id of ["step-4", "step-5", "step-6"]) {
-    await page.locator(`.stages a[href="#${id}"]`).click();
-    await expect(page.locator(`details:has(#${id}) > summary`)).toBeInViewport({ ratio: 1 });
-  }
-});
-
-test("a stage on a phone leads to the stages beside it by their names", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto(stageOutput("review"));
-  await page.locator(".neighbors").getByRole("link", { name: "Тесты" }).click();
-  await expect(page).toHaveURL(/\/process\/tests\.html$/u);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.locator(".neighbors")).toBeHidden();
 });
 
 test("the skip link leads past the menu", async ({ page }) => {
@@ -87,19 +134,13 @@ test("the skip link leads past the menu", async ({ page }) => {
   await page.keyboard.press("Tab");
   expect((await focused(page)).text).toBe(stages[0]?.title);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(FIRST_STAGE);
+  await expect(page).toHaveURL(/#requirements$/u);
 });
 
-for (const file of [
-  "index.html",
-  "ai.html",
-  stageOutput("code"),
-  "team.html",
-  "infra.html",
-  "adp.html",
-  "price.html",
-]) {
+for (const file of ["index.html", "ai.html", "infra.html", "price.html"]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
+    // The two pictures hold all seven stages, so their pages have many stops.
+    test.slow();
     await page.goto(file);
     const count = await page
       .locator("a[href]:visible, pre[tabindex], summary, input:visible")
@@ -115,22 +156,19 @@ for (const file of [
   });
 }
 
-test("the menu leads a team to its page, then to the infrastructure and the sources", async ({
+test("the menu leads to the infrastructure, and the prices lead back to the tools of the process", async ({
   page,
 }) => {
   await page.goto("index.html");
-  await page.locator(".top").getByRole("link", { name: "Команде" }).click();
-  await expect(page).toHaveURL(/\/team\.html$/u);
+  await page.locator(".top").getByRole("link", { name: "Инфраструктура" }).click();
+  await expect(page).toHaveURL(/\/infra\.html$/u);
+  await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
+  await page.locator(".top").getByRole("link", { name: "Процесс с ИИ" }).click();
+  await page.locator("main").getByRole("link", { name: "Все цены" }).click();
+  await expect(page).toHaveURL(/\/price\.html$/u);
+  await expect(page.locator(".top [aria-current]")).toHaveText("Процесс с ИИ");
   await page.locator("main .button").click();
-  await expect(page).toHaveURL(/\/infra\.html$/u);
-  await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
-  await page.locator("main .button").first().click();
-  await expect(page).toHaveURL(/\/adp\.html$/u);
-  await expect(page.locator(".top [aria-current]")).toHaveText("Инфраструктура");
-  await page.locator("main .back").click();
-  await expect(page).toHaveURL(/\/infra\.html$/u);
-  await page.locator("main").getByRole("link", { name: "Источники" }).click();
-  await expect(page).toHaveURL(/\/sources\.html#team-and-infra$/u);
+  await expect(page).toHaveURL(/\/ai\.html#tools$/u);
 });
 
 test("a reader puts in their team and the hours that return the price follow", async ({ page }) => {
@@ -159,14 +197,17 @@ test("a reader puts in their team and the hours that return the price follow", a
   await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
 });
 
-test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
+test("on a phone with large text the menu stands in a row of three and a row of two", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("team.html");
+  await page.goto("infra.html");
   await page.addStyleTag({ content: LARGE_TEXT });
   const tops = await page
     .locator(".top li")
     .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
-  expect(tops.length).toBe(6);
+  expect(tops.length).toBe(5);
+  expect(tops.filter((top) => top === tops[0]).length).toBe(3);
   expect(new Set(tops).size).toBe(2);
 });
 

@@ -9,11 +9,6 @@ export function person(name: string, { decides = false } = {}): string {
   return `<p class="${kind}">${icon("person")}${escapeHtml(name)}</p>`;
 }
 
-/** The AI tool at the start of a step; its name opens the page of sources. */
-export function aiName(name: string, href: string): string {
-  return `<p class="who who-ai">${icon("ai")}<a href="${href}">${escapeHtml(name)}</a></p>`;
-}
-
 /** What a person says. */
 export function bubble(text: string): string {
   return `<p class="bubble">${escapeHtml(text)}</p>`;

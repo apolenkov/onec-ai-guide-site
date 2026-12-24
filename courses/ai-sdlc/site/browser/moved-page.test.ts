@@ -17,22 +17,22 @@ function open(address: string): string[] {
     document: {
       querySelector: () => ({ href: `${SITE}index.html` }),
       querySelectorAll: () => [
-        { href: `${SITE}process/code.html`, parentElement: { id: "code" } },
-        { href: `${SITE}process/delivery.html`, parentElement: { id: RELEASE } },
+        { href: `${SITE}ai.html#code`, parentElement: { id: "code" } },
+        { href: `${SITE}ai.html#delivery`, parentElement: { id: RELEASE } },
       ],
     },
   });
   return replace.mock.calls.map((call) => call.arguments[0]);
 }
 
-test("a saved place with a page of its own opens this page", () => {
-  assert.deepEqual(open(`${SITE}journey.html#code`), [`${SITE}process/code.html`]);
+test("a saved place with a new place of its own opens it", () => {
+  assert.deepEqual(open(`${SITE}journey.html#code`), [`${SITE}ai.html#code`]);
 });
 
-test("a saved place with a Russian name opens its page: the address has it encoded", () => {
+test("a saved place with a Russian name opens its place: the address has it encoded", () => {
   const address = `${SITE}docs/operating-model.html#${RELEASE}`;
   assert.match(new URL(address).hash, /^#%D0/u);
-  assert.deepEqual(open(address), [`${SITE}process/delivery.html`]);
+  assert.deepEqual(open(address), [`${SITE}ai.html#delivery`]);
 });
 
 test("a place with a broken encoding opens the main page", () => {

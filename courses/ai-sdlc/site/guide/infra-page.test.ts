@@ -94,10 +94,16 @@ test("the page shows the day, the parts of ADP, two choices and seven steps of a
   assert.equal(html.split('<li class="todo">').length, 8);
 });
 
+test("the infrastructure advises a place beside ADP and says what it did not find inside it", () => {
+  assert.match(text, /Советуем команде/u);
+  assert.match(text, /Стола, шаблона 1С не нашли/u);
+});
+
 test("the cards of the ways in stand under the heading of their part", () => {
   const ways = /<section id="connect"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
   assert.equal(ways.split("<h3>").length - 1, 3);
-  assert.doesNotMatch(ways, /<h2>/u);
+  // The only heading of the second level is the one of the part itself.
+  assert.equal(ways.split("<h2>").length, 2);
 });
 
 test("an hour of the day is a time a machine reads and the night is a word", () => {

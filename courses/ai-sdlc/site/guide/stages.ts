@@ -152,15 +152,6 @@ export function stageBefore(id: StageId): Stage | undefined {
   return stages.find((_stage, index) => stages[index + 1]?.id === id);
 }
 
-/** The stage after this one; the last stage has none. */
-export function stageAfter(id: StageId): Stage | undefined {
-  return stages[stages.indexOf(stageAt(id)) + 1];
-}
-
-export function stageOutput(id: StageId): string {
-  return `process/${id}.html`;
-}
-
 export function toolLabel({ ai }: Stage): string {
   return ai.toolLabel ?? ai.tool.name;
 }

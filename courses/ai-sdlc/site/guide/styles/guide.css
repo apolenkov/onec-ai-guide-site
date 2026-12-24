@@ -1,4 +1,4 @@
-/* The frame of the pages, the steps of the installation and the scene of a stage. The pictures of the seven stages are
+/* The frame of the pages and the steps of the installation. The pictures of the seven stages are
    in process.css, drawn windows in pictures.css. */
 *,
 ::before,
@@ -7,7 +7,8 @@
 }
 
 html {
-  /* A place after # stands under the menu, which stays at the top */
+  /* A place after # stands under the menu, which stays at the top. Only this keeps the menu off a place: a
+     scroll-margin would add to it, so one is used only where a block puts its own name above the place */
   scroll-padding-top: calc(var(--space-56) + var(--space-16));
   text-size-adjust: 100%;
 }
@@ -252,11 +253,6 @@ main {
   padding: 0 0 var(--space-24) var(--space-56);
 }
 
-/* The last step of a scene has nothing under it to keep away from */
-.scene .steps > li:last-child {
-  padding-bottom: 0;
-}
-
 .stages > li:not(:last-child)::before,
 .steps > li:not(:last-child)::before {
   content: "";
@@ -360,92 +356,12 @@ main {
   display: none;
 }
 
-/* The line of seven stages on a page of a stage */
 .back {
   display: inline-flex;
   gap: var(--space-8);
   align-items: center;
   padding: var(--space-6) 0;
   font-weight: 700;
-}
-
-.rail {
-  margin-bottom: var(--space-16);
-}
-
-.rail ol {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: var(--space-8);
-}
-
-.neighbors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-16);
-  margin-top: var(--space-6);
-  font-size: min(var(--size-15), 5.5vw);
-}
-
-.neighbors [rel="next"] {
-  margin-left: auto;
-}
-
-.rail li {
-  position: relative;
-}
-
-.rail li:not(:first-child)::before {
-  content: "";
-  position: absolute;
-  top: 17px;
-  right: 50%;
-  left: -50%;
-  height: 4px;
-  background: var(--line);
-}
-
-.rail li a {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: var(--space-8);
-  justify-items: center;
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.rail .dot {
-  width: 38px;
-  height: 38px;
-  border: 3px solid var(--line);
-  background: var(--surface);
-  color: inherit;
-}
-
-.rail .dot > .icon {
-  width: 18.75px;
-  height: 18.75px;
-}
-
-.rail [aria-current] {
-  color: var(--ink);
-  font-weight: 800;
-}
-
-.rail [aria-current] .dot {
-  border-color: var(--current);
-  background: var(--current);
-  color: var(--current-ink);
-}
-
-.rail-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 main > .onec-warning {
@@ -473,7 +389,6 @@ main > .onec-warning {
 /* A part of a page: its icon, name and idea, then the steps */
 .part {
   margin-top: var(--space-40);
-  scroll-margin-top: 0;
 }
 
 .part > h2 {
@@ -483,23 +398,6 @@ main > .onec-warning {
   margin-bottom: var(--space-8);
   font-size: var(--size-22);
   line-height: 1.15;
-}
-
-/* The scene: before, the AI, the person; then the result */
-.scene {
-  display: grid;
-  gap: var(--space-12);
-  align-items: center;
-  margin-top: var(--space-20);
-}
-
-.scene > li {
-  min-width: 0;
-}
-
-/* One gap between the pictures of a part, whatever they are */
-.scene > li > * + * {
-  margin-top: var(--space-12);
 }
 
 .arrow {
@@ -595,21 +493,11 @@ main > .onec-warning {
   text-align: center;
 }
 
-/* A line with a sign starts where the lines above and below it start */
-.result :is(.done, .todo) {
+/* A check that was not made looks like a step that was not run: white with a broken edge. A line with a sign starts
+   where the lines above and below it start */
+.result .todo {
   justify-content: flex-start;
   text-align: left;
-}
-
-/* Yellow is a change in 1C: a check and the work of the team are not */
-.result :is(.done, .team) {
-  border: 1px solid var(--window-line);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-/* A check that was not made looks like a step that was not run: white with a broken edge */
-.result .todo {
   border: 2px dashed var(--muted);
   background: var(--surface);
   color: var(--ink);
@@ -666,20 +554,6 @@ main > .onec-warning {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .rail .dot {
-    width: 42px;
-    height: 42px;
-  }
-
-  .rail .dot > .icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .rail li:not(:first-child)::before {
-    top: 19px;
-  }
-
   .result {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -700,20 +574,6 @@ main > .onec-warning {
   .next {
     display: flex;
     justify-content: flex-end;
-  }
-}
-
-@media (width >= 64rem) {
-  .rail-name {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-
-  .neighbors {
-    display: none;
   }
 }
 
@@ -819,83 +679,13 @@ main > .onec-warning {
     min-height: 44px;
   }
 
-  .scene {
-    grid-template-columns: minmax(0, 0.85fr) 34px minmax(0, 0.85fr) 34px minmax(0, 1.75fr);
-    gap: var(--space-14);
-    align-items: start;
-  }
-
-  .scene[data-wide="before"] {
-    grid-template-columns: minmax(0, 1.75fr) 34px minmax(0, 0.85fr) 34px minmax(0, 0.85fr);
-  }
-
-  .scene[data-wide="even"] {
-    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1fr);
-  }
-
-  .scene[data-wide="ai"] {
-    grid-template-columns: minmax(0, 0.7fr) 34px minmax(0, 2.1fr) 34px minmax(0, 0.7fr);
-  }
-
-  .scene[data-wide="last-two"] {
-    grid-template-columns: minmax(0, 0.55fr) 34px minmax(0, 1.15fr) 34px minmax(0, 1.75fr);
-  }
-
-  /* The words fill the room under the first two parts, the third one is as tall as both rows */
-  .scene:has(.scene-words) {
-    grid-template-rows: auto 1fr;
-  }
-
-  .scene > .scene-words {
-    grid-area: 2 / 1 / 3 / 4;
-  }
-
-  .scene:has(.scene-words) > li:last-child {
-    grid-area: 1 / 5 / 3 / 6;
-  }
-
-  /* The names of all three stand on one line, the arrows at the first picture under them */
-  .scene > .arrow {
-    margin-top: 3rem;
-  }
-
-  /* Tall code and the result stay on one screen */
-  .scene[data-wide="ai"] .code pre {
-    padding-block: var(--space-8);
-    font-size: var(--size-13);
-    line-height: 1.4;
-  }
-
   .arrow {
     transform: none;
   }
 
-  .result :is(.done, .todo) {
+  .result .todo {
     justify-content: center;
     text-align: center;
-  }
-
-  /* Steps inside a scene go from left to right, as the stages do */
-  .scene .steps {
-    display: grid;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
-  }
-
-  .scene .steps > li {
-    padding: var(--space-52) var(--space-8) 0 0;
-  }
-
-  .scene .steps > li:not(:last-child)::before {
-    inset: 20px 0 auto;
-    width: auto;
-    height: 4px;
-  }
-
-  .scene .steps :is(h2, h3) {
-    min-height: 0;
-    margin: 0;
-    font-size: var(--size-16);
   }
 }
 
@@ -912,8 +702,7 @@ main > .onec-warning {
     background: var(--ai-ink);
   }
 
-  .top li a:hover,
-  .rail a:hover {
+  .top li a:hover {
     text-decoration: underline;
   }
 }

@@ -3,13 +3,20 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { formerPages, HOME } from "../../courses/ai-sdlc/site/build-config.ts";
-import { stageOutput, stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
+import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
 import { movedTo, ownPlaces } from "../../courses/ai-sdlc/site/publication/moved-pages.ts";
 import { SITE_URL } from "../../scripts/lib/site.ts";
 import { recorded } from "../../scripts/recorded-addresses.ts";
+import { expectUnderMenu } from "../helpers/place.ts";
 
 const SITE_PATH = new URL(SITE_URL).pathname;
 const HTTP_NOT_FOUND = 404;
+
+/** A new place after # is where the reader has to arrive: it stands under the menu. */
+async function expectNewPlace(page: Page, target: string): Promise<void> {
+  const [, id] = target.split("#");
+  if (id !== undefined) await expectUnderMenu(page, `[id="${id}"]`, { near: false });
+}
 
 /** Whether the place with this id is on the screen; an empty mark stands for the block around it. */
 async function expectPlace(page: Page, id: string): Promise<void> {
@@ -29,6 +36,7 @@ for (const { output, ids } of formerPages) {
       await page.goto("about:blank");
       await page.goto(SITE_PATH + output + context);
       await expect(page).toHaveURL(target);
+      await expectNewPlace(page, target);
     }
     const place = output === "practice.html" || output === "journey.html" ? "" : `#${last}`;
     await page.goto("about:blank");
@@ -45,6 +53,7 @@ for (const { output, ids } of formerPages) {
       for (const id of ids) await expectPlace(page, id);
       await page.locator("a[data-moved]").click();
       await expect(page).toHaveURL(target);
+      await expectNewPlace(page, target);
     });
   });
 }
@@ -71,9 +80,10 @@ test("a saved place with a broken encoding opens the main page of its address", 
 });
 
 for (const { id } of stages) {
-  test(`the stage #${id} of the former stage page opens its own page`, async ({ page }) => {
+  test(`the stage #${id} of the former stage page opens its place`, async ({ page }) => {
     await page.goto(`${SITE_PATH}journey.html#${id}`);
-    await expect(page).toHaveURL(SITE_PATH + stageOutput(id));
+    await expect(page).toHaveURL(`${SITE_PATH}ai.html#${id}`);
+    await expectUnderMenu(page, `#${id}`);
     await page.goto(`${SITE_PATH}index.html#stage-${id}`);
     await expect(page.locator(`#stage-${id} h2`)).toBeInViewport();
   });
@@ -81,7 +91,11 @@ for (const { id } of stages) {
 
 test("every other saved place of the home page is on its first screen", async ({ page }) => {
   await page.goto(SITE_PATH);
-  const saved = (recorded.pages[HOME] ?? []).filter((id) => !id.startsWith("stage-"));
+  // The stages and the tools of a team have places of their own further down the page.
+  const lower = new Set(["tools", "team", ...stages.map(({ id }) => id)]);
+  const saved = (recorded.pages[HOME] ?? []).filter(
+    (id) => !id.startsWith("stage-") && !lower.has(id),
+  );
   expect(saved.length).toBeGreaterThan(0);
   for (const id of saved) await expectPlace(page, id);
 });

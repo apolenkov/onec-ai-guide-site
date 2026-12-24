@@ -40,18 +40,6 @@
   color: var(--person);
 }
 
-.gain {
-  font-size: var(--size-16);
-  font-weight: 600;
-}
-
-.gain b {
-  color: var(--ai-ink);
-  font-size: var(--size-22);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
 .flow-rows {
   display: none;
 }
@@ -281,15 +269,6 @@
     line-height: 30px;
   }
 
-  .gain {
-    grid-column: 1 / -1;
-    line-height: 30px;
-  }
-
-  .gain b {
-    line-height: 1;
-  }
-
   .flow-cells {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -325,13 +304,6 @@
 @media (width >= 64rem) {
   [data-section="ai"] .hero .lead {
     grid-column: 1;
-  }
-
-  .gain {
-    grid-row: 2;
-    grid-column: 2;
-    justify-self: end;
-    height: 30px;
   }
 }
 
@@ -555,5 +527,272 @@
     line-height: 1.2;
     text-transform: lowercase;
     white-space: nowrap;
+  }
+}
+
+[data-section="ai"] .flow-stages .stage-name {
+  text-decoration-color: var(--ai);
+}
+
+.to-tools {
+  margin-top: var(--space-16);
+}
+
+/* The stages under the picture: one after another, each with its picture */
+.walk {
+  display: grid;
+  gap: var(--space-36);
+  margin-top: var(--space-44);
+}
+
+.walk > li {
+  position: relative;
+  min-width: 0;
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.walk-head {
+  display: flex;
+  gap: var(--space-16);
+  align-items: center;
+  margin-bottom: var(--space-16);
+}
+
+.walk-head .dot {
+  width: 56px;
+  height: 56px;
+  background: var(--current);
+  color: var(--current-ink);
+}
+
+.walk-ai .walk-head .dot {
+  background: var(--action);
+  color: var(--action-ink);
+}
+
+.walk-head .dot > .icon {
+  width: 27px;
+  height: 27px;
+}
+
+.walk-head .mate {
+  right: -12px;
+  bottom: -8px;
+  width: 30px;
+  height: 30px;
+}
+
+.walk h3 {
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.walk-head h3 {
+  font-size: var(--size-22);
+  line-height: 1.15;
+}
+
+.walk-head p {
+  color: var(--muted);
+  font-size: var(--size-15);
+  font-weight: 600;
+}
+
+.twin {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: var(--size-15);
+  font-weight: 700;
+}
+
+.walk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.walk-row > div {
+  display: grid;
+  gap: var(--space-12);
+  align-content: start;
+  min-width: 0;
+}
+
+.walk h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-15);
+  font-weight: 700;
+}
+
+.walk-out h4 {
+  color: var(--ink);
+  font-size: var(--size-16);
+}
+
+.walk-out ul {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.walk-out li {
+  padding: var(--space-10) var(--space-12);
+  border-radius: 10px;
+  background: var(--onec);
+  color: var(--onec-ink);
+  font-size: var(--size-15);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.walk .footnote {
+  margin: 0;
+  font-size: var(--size-13);
+}
+
+.walk-came {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-10) var(--space-12);
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.walk-came .icon {
+  display: none;
+}
+
+.walk-does {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  font-size: var(--size-16);
+  line-height: 1.3;
+}
+
+.walk-does b {
+  font-weight: 800;
+}
+
+@media (width < 75rem) {
+  /* The walk below says the same with pictures: here only the seven circles that lead to it */
+  .flow-cells,
+  .flow .stage-back,
+  .flow .promise {
+    display: none;
+  }
+
+  .flow-stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-10) var(--space-14);
+  }
+
+  .flow-stages > li {
+    padding: 0;
+  }
+
+  .flow-stages > li:not(:last-child)::before {
+    display: none;
+  }
+
+  .flow-stages h2 {
+    margin: 0;
+    font-size: min(var(--size-15), 4vw);
+  }
+
+  .flow-stages h2 a {
+    gap: var(--space-8);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .flow-stages .dot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .flow-stages .mate {
+    right: -8px;
+    bottom: -6px;
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+  }
+
+  .flow-stages .mate .icon {
+    width: 11px;
+    height: 11px;
+  }
+
+  .walk {
+    gap: var(--space-24);
+    margin-top: var(--space-32);
+  }
+
+  .walk .walk-row > .walk-in:has(.walk-came),
+  .walk .walk-row > .walk-in:has(.walk-came) + .arrow {
+    display: none;
+  }
+
+  .walk-head > div {
+    min-width: 0;
+  }
+
+  .walk-head h3 {
+    font-size: min(var(--size-22), 6.4vw);
+  }
+
+  .walk-head p {
+    overflow-wrap: break-word;
+  }
+}
+
+@media (width >= 75rem) {
+  .walk {
+    gap: var(--space-40);
+  }
+
+  .walk > li {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+
+  .walk-head {
+    flex-direction: column;
+    gap: var(--space-10);
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .walk-head .dot {
+    width: 66px;
+    height: 66px;
+  }
+
+  .walk-head h3 {
+    font-size: var(--size-19);
+  }
+
+  .walk-row {
+    grid-template-columns: minmax(0, 0.62fr) 28px minmax(0, 1.9fr) 28px minmax(0, 0.72fr);
+    gap: var(--space-14);
+  }
+
+  .walk-two {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  }
+
+  .walk-wide {
+    grid-template-columns: minmax(0, 1.6fr) 28px minmax(0, 0.6fr);
+  }
+
+  .walk .arrow {
+    margin-top: var(--space-32);
   }
 }

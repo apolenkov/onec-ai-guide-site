@@ -134,30 +134,6 @@
   margin-top: var(--space-12);
 }
 
-/* Words of 1C under the window that shows them */
-.terms {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.terms > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-10);
-  align-items: center;
-}
-
-.terms dt {
-  padding: var(--space-4) var(--space-10);
-  border: 1px solid var(--window-line);
-  border-radius: 5px;
-  background: var(--onec);
-  color: var(--onec-ink);
-  font-size: var(--size-15);
-  font-weight: 600;
-}
-
-.terms small,
 .tree small {
   color: var(--muted);
   font-size: var(--size-15);
@@ -510,6 +486,7 @@
    the name of the paper on the screen. */
 .papers details > div {
   font-weight: 400;
+  /* The room of the name of the paper, which stands above the place; the menu is in scroll-padding-top */
   scroll-margin-top: 4.5rem;
 }
 
@@ -527,10 +504,6 @@
 .steps,
 .source {
   margin-top: var(--space-24);
-}
-
-.source {
-  scroll-margin-top: 20px;
 }
 
 /* Two columns fill a wide page; one source never breaks between them */
@@ -577,7 +550,6 @@
   margin-bottom: var(--space-14);
   border: 2px solid var(--ai);
   border-radius: 12px;
-  scroll-margin-top: 20px;
 }
 
 .tools tr:target {
@@ -632,10 +604,6 @@
 .source p,
 .footnote {
   max-width: 62ch;
-}
-
-.source div {
-  scroll-margin-top: 20px;
 }
 
 .source:target h2,
