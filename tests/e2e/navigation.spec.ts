@@ -200,6 +200,32 @@ test("a reader puts in their team and the bars with their hours follow", async (
   await expect(answers.nth(1)).toHaveText("4,1-5,8\u00A0ч");
 });
 
+test("on a phone the notes of the deck belong to the slide on the screen, and the arrows scroll the code", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("courses/onec-learning/slides/primer.html");
+  await expect(page.locator("#counter")).toHaveText("1 / 12");
+  await page.locator("#s5").evaluate((slide) => {
+    slide.scrollIntoView();
+  });
+  await expect(page.locator("#counter")).toHaveText("5 / 12");
+  await page.locator("#notesButton").click();
+  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 5");
+  await page.locator("#closeNotes").click();
+  const code = page.locator(".terminal").first();
+  await code.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/primer\.html$/u);
+  // The buttons lead to the next slide, whatever its height.
+  await page.goto("courses/onec-learning/slides/primer.html#s1");
+  for (let number = 2; number <= 12; number += 1) {
+    await page.locator("#next").click();
+    await expect(page.locator("#counter")).toHaveText(`${String(number)} / 12`);
+  }
+});
+
 test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("infra.html");

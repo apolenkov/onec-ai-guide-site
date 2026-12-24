@@ -1,325 +1,29 @@
 // Tests of the learning deck scripts notes.browser.ts and deck.browser.ts: the notes and sources
 // load first, then the page script runs in a vm on a fake page.
 import assert from "node:assert/strict";
-import { join } from "node:path";
-import test, { type Mock, mock } from "node:test";
+import test from "node:test";
 import vm from "node:vm";
 
-import { readBrowserJs } from "../../../tools/lib/browser.ts";
-
-const SLIDES = import.meta.dirname;
-const NOTES_JS = readBrowserJs(join(SLIDES, "notes.browser.ts"));
-const DECK_JS = readBrowserJs(join(SLIDES, "deck.browser.ts"));
-
-interface KeyEvent {
-  key?: string;
-  altKey?: boolean;
-  ctrlKey?: boolean;
-  metaKey?: boolean;
-}
-
-interface PlayedEvent extends KeyEvent {
-  preventDefault: Mock<() => void>;
-}
-
-type Handler = (event: PlayedEvent) => void;
-type ClickHandler = () => void;
-type Listen = Mock<(type: string, handler: Handler) => void>;
-
-interface ElementOptions {
-  id?: string;
-  role?: string;
-  width?: number;
-  height?: number;
-  slides?: FakeElement[];
-}
-
-interface FakeElement {
-  tag: string;
-  readonly id: string;
-  fakeRole: string;
-  clientWidth: number;
-  clientHeight: number;
-  append: Mock<(...nodes: unknown[]) => void>;
-  prepend: Mock<(...nodes: unknown[]) => void>;
-  replaceChildren: Mock<(...nodes: unknown[]) => void>;
-  setAttribute: Mock<(name: string, value: string) => void>;
-  addEventListener: Mock<(type: string, handler: ClickHandler) => void>;
-  toggleAttribute: Mock<(name: string, force: boolean) => void>;
-  classList: { toggle: Mock<(name: string, force: boolean) => void> };
-  style: { setProperty: Mock<(name: string, value: string) => void> };
-  showModal: Mock<() => void>;
-  close: Mock<() => void>;
-  querySelectorAll: Mock<(selector: string) => FakeElement[]>;
-  readonly open: boolean;
-}
-
-function fakeRoleOf(value: unknown): string | undefined {
-  if (typeof value !== "object" || value === null || !("fakeRole" in value)) return undefined;
-  return typeof value.fakeRole === "string" ? value.fakeRole : undefined;
-}
-
-function isFakeElement(value: unknown): value is FakeElement {
-  return fakeRoleOf(value) !== undefined;
-}
-
-function hasRole(value: unknown, role?: string): boolean {
-  const actual = fakeRoleOf(value);
-  return actual !== undefined && (role === undefined || actual === role);
-}
-
-const HTMLElementStub = {
-  name: "HTMLElement",
-  [Symbol.hasInstance]: (value: unknown): boolean => hasRole(value),
-};
-
-const HTMLButtonElementStub = {
-  name: "HTMLButtonElement",
-  [Symbol.hasInstance]: (value: unknown): boolean => hasRole(value, "button"),
-};
-
-const HTMLOutputElementStub = {
-  name: "HTMLOutputElement",
-  [Symbol.hasInstance]: (value: unknown): boolean => hasRole(value, "output"),
-};
-
-const HTMLDialogElementStub = {
-  name: "HTMLDialogElement",
-  [Symbol.hasInstance]: (value: unknown): boolean => hasRole(value, "dialog"),
-};
-
-function resizeObserver(callback: () => void): { observe: (element: unknown) => void } {
-  return {
-    observe: (): void => {
-      callback();
-    },
-  };
-}
-
-function fakeElement(tag: string, options: ElementOptions = {}): FakeElement {
-  const showModal = mock.fn<() => void>();
-  const close = mock.fn<() => void>();
-  const setAttribute = mock.fn<(name: string, value: string) => void>();
-  const slides = options.slides ?? [];
-  return {
-    tag,
-    get id(): string {
-      const id = setAttribute.mock.calls.filter((call) => call.arguments[0] === "id").at(-1);
-      return id?.arguments[1] ?? options.id ?? "";
-    },
-    fakeRole: options.role ?? "html",
-    clientWidth: options.width ?? 0,
-    clientHeight: options.height ?? 0,
-    append: mock.fn<(...nodes: unknown[]) => void>(),
-    prepend: mock.fn<(...nodes: unknown[]) => void>(),
-    replaceChildren: mock.fn<(...nodes: unknown[]) => void>(),
-    setAttribute,
-    addEventListener: mock.fn<(type: string, handler: ClickHandler) => void>(),
-    toggleAttribute: mock.fn<(name: string, force: boolean) => void>(),
-    classList: { toggle: mock.fn<(name: string, force: boolean) => void>() },
-    style: { setProperty: mock.fn<(name: string, value: string) => void>() },
-    showModal,
-    close,
-    querySelectorAll: mock.fn<(selector: string) => FakeElement[]>(() => slides),
-    get open(): boolean {
-      return showModal.mock.callCount() > close.mock.callCount();
-    },
-  };
-}
-
-function contentOf(element: FakeElement): unknown[] {
-  const replaced = element.replaceChildren.mock.calls.at(-1)?.arguments;
-  if (replaced) return [...replaced];
-  return element.append.mock.calls.flatMap((call) => call.arguments);
-}
-
-function textOf(node: unknown): string {
-  if (typeof node === "string") return node;
-  if (!isFakeElement(node)) return "";
-  return contentOf(node).map(textOf).join("");
-}
-
-function elementAt(nodes: readonly unknown[], index: number): FakeElement {
-  const node = nodes[index];
-  if (!isFakeElement(node)) throw new Error(`no element at ${String(index)}`);
-  return node;
-}
-
-function partOf(element: FakeElement, method: "append" | "prepend"): unknown[] {
-  return element[method].mock.calls.flatMap((call) => call.arguments);
-}
-
-function slidePart(slide: FakeElement, method: "append" | "prepend"): FakeElement {
-  return elementAt(partOf(slide, method), 0);
-}
-
-function attribute(element: FakeElement, name: string): string | undefined {
-  return element.setAttribute.mock.calls.filter((call) => call.arguments[0] === name).at(-1)
-    ?.arguments[1];
-}
-
-function isActive(slide: FakeElement): boolean {
-  const toggle = slide.classList.toggle.mock.calls
-    .filter((call) => call.arguments[0] === "active")
-    .at(-1);
-  return toggle?.arguments[1] ?? false;
-}
-
-function isDisabled(button: FakeElement): boolean {
-  const toggle = button.toggleAttribute.mock.calls
-    .filter((call) => call.arguments[0] === "disabled")
-    .at(-1);
-  return toggle?.arguments[1] ?? false;
-}
-
-function click(element: FakeElement): void {
-  element.addEventListener.mock.calls
-    .filter((call) => call.arguments[0] === "click")
-    .forEach((call) => {
-      call.arguments[1]();
-    });
-}
-
-function playEvent(listen: Listen, type: string, event: KeyEvent = {}): PlayedEvent {
-  const played: PlayedEvent = { ...event, preventDefault: mock.fn<() => void>() };
-  const handlers = listen.mock.calls
-    .filter((call) => call.arguments[0] === type)
-    .map((call) => call.arguments[1]);
-  handlers.forEach((handler) => {
-    handler(played);
-  });
-  return played;
-}
-
-function wasPrevented(event: PlayedEvent): boolean {
-  return event.preventDefault.mock.callCount() > 0;
-}
-
-interface FakePage {
-  slides: FakeElement[];
-  stage: FakeElement;
-  prev: FakeElement;
-  next: FakeElement;
-  counter: FakeElement;
-  notes: FakeElement;
-  noteText: FakeElement;
-  notesButton: FakeElement;
-  closeNotes: FakeElement;
-  elements: Record<string, FakeElement>;
-  listen: Listen;
-  assigned: Mock<(url: string) => void>;
-  narrow?: boolean;
-  hash: string;
-}
-
-function fakeSlides(count: number): FakeElement[] {
-  return Array.from({ length: count }, (_, index) =>
-    fakeElement("section", { id: `s${String(index + 1)}` }),
-  );
-}
-
-function fakePage(count: number, hash: string): FakePage {
-  const slides = fakeSlides(count);
-  const stage = fakeElement("main", { id: "stage", width: 1280, height: 360, slides });
-  const listen = mock.fn<(type: string, handler: Handler) => void>();
-  const assigned = mock.fn<(url: string) => void>();
-  const prev = fakeElement("button", { id: "prev", role: "button" });
-  const next = fakeElement("button", { id: "next", role: "button" });
-  const counter = fakeElement("output", { id: "counter", role: "output" });
-  const notes = fakeElement("dialog", { id: "notes", role: "dialog" });
-  const noteText = fakeElement("div", { id: "noteText" });
-  const notesButton = fakeElement("button", { id: "notesButton", role: "button" });
-  const closeNotes = fakeElement("button", { id: "closeNotes", role: "button" });
-  const elements = { stage, prev, next, counter, notes, noteText, notesButton, closeNotes };
-  return {
-    slides,
-    stage,
-    prev,
-    next,
-    counter,
-    notes,
-    noteText,
-    notesButton,
-    closeNotes,
-    elements,
-    listen,
-    assigned,
-    hash,
-  };
-}
-
-function fakeLocation(
-  assigned: Mock<(url: string) => void>,
-  listen: Listen,
-  initialHash: string,
-): { readonly hash: string; assign: (url: string) => void } {
-  return {
-    get hash(): string {
-      return assigned.mock.calls.at(-1)?.arguments[0] ?? initialHash;
-    },
-    assign: (url: string): void => {
-      assigned(url);
-      playEvent(listen, "hashchange", {});
-    },
-  };
-}
-
-function pageContext(page: FakePage): Record<string, unknown> {
-  const { elements, listen, assigned, hash } = page;
-  return {
-    document: {
-      getElementById: (id: string): FakeElement | undefined => elements[id],
-      createElement: (tag: string): FakeElement => fakeElement(tag),
-    },
-    window: { addEventListener: listen, matchMedia: () => ({ matches: page.narrow ?? false }) },
-    location: fakeLocation(assigned, listen, hash),
-    ResizeObserver: resizeObserver,
-    HTMLElement: HTMLElementStub,
-    HTMLButtonElement: HTMLButtonElementStub,
-    HTMLOutputElement: HTMLOutputElementStub,
-    HTMLDialogElement: HTMLDialogElementStub,
-    Math,
-    String,
-    Array,
-  };
-}
-
-function loadDeck(page: FakePage, notesJs: string = NOTES_JS): void {
-  const context = vm.createContext(pageContext(page));
-  vm.runInContext(notesJs, context);
-  vm.runInContext(DECK_JS, context);
-}
-
-interface Deck extends FakePage {
-  shown: () => number[];
-  address: () => string;
-  key: (key: string, event?: KeyEvent) => PlayedEvent;
-  hashchange: (next: string) => void;
-  assignedUrls: () => string[];
-}
-
-function deckView(page: FakePage): Deck {
-  const { slides, listen, assigned, hash } = page;
-  const hashchange = (next: string): void => {
-    assigned(next);
-    playEvent(listen, "hashchange", {});
-  };
-  return {
-    ...page,
-    shown: (): number[] => slides.flatMap((slide, index) => (isActive(slide) ? [index + 1] : [])),
-    address: (): string => assigned.mock.calls.at(-1)?.arguments[0] ?? hash,
-    key: (key: string, event: KeyEvent = {}): PlayedEvent =>
-      playEvent(listen, "keydown", { ...event, key }),
-    hashchange,
-    assignedUrls: (): string[] => assigned.mock.calls.map((call) => call.arguments[0]),
-  };
-}
-
-function openDeck(count: number, hash: string): Deck {
-  const page = fakePage(count, hash);
-  loadDeck(page);
-  return deckView(page);
-}
+import {
+  attribute,
+  click,
+  contentOf,
+  DECK_JS,
+  elementAt,
+  fakePage,
+  HTMLElementStub,
+  isDisabled,
+  isFakeElement,
+  loadDeck,
+  NOTES_JS,
+  openDeck,
+  openList,
+  SCREEN,
+  SLIDE,
+  slidePart,
+  textOf,
+  wasPrevented,
+} from "./deck-fixtures.ts";
 
 test("notes.js keeps a source and note for every slide and rejects unknown references", () => {
   const context = vm.createContext({});
@@ -525,6 +229,35 @@ test("a phone screen keeps the slide at its natural size", () => {
   const zoom = page.stage.style.setProperty.mock.calls.at(-1);
   assert.equal(zoom?.arguments[0], "--zoom");
   assert.equal(zoom.arguments[1], "1");
+});
+
+test("on a phone the counter and the notes follow the slide the reader has scrolled to", () => {
+  const deck = openList();
+  assert.equal(textOf(deck.counter), "1 / 12");
+  deck.scroll(4 * SLIDE);
+  assert.equal(textOf(deck.counter), "5 / 12");
+  click(deck.notesButton);
+  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 5");
+  click(deck.closeNotes);
+  click(deck.next);
+  assert.equal(deck.address(), "#s6");
+  deck.scroll(12 * SLIDE - SCREEN);
+  assert.deepEqual([textOf(deck.counter), isDisabled(deck.next)], ["12 / 12", true]);
+});
+
+test("a scroll inside one slide does not announce the counter again", () => {
+  const deck = openList();
+  const before = deck.counter.replaceChildren.mock.callCount();
+  deck.scroll(100);
+  deck.scroll(200);
+  assert.equal(deck.counter.replaceChildren.mock.callCount(), before);
+});
+
+test("on a phone the keys stay with the browser, so they scroll the page and the code", () => {
+  const deck = openList("#s3");
+  for (const key of ["ArrowRight", "ArrowLeft", "PageDown", "PageUp", "Home", "End"])
+    assert.equal(wasPrevented(deck.key(key)), false, key);
+  assert.deepEqual(deck.assignedUrls(), []);
 });
 
 test("the deck stops when a slide has no notes", () => {
