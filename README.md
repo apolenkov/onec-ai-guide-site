@@ -1,6 +1,6 @@
 # ИИ в разработке 1С
 
-_A public guide in Russian on AI in 1C:Enterprise development. Its links and examples are checked before every merge, and its business rule is written and tested in the 1C language. [English summary](#in-english)._
+_A public guide in Russian on AI in 1C:Enterprise development. Its internal links are checked before every merge. Its business rule is written in the 1C language; its test runs apart from `npm run check`, when the example changes. [English summary](#in-english)._
 
 Как делают доработку 1С и что на каждом этапе берет на себя ИИ: в картинках, на одном заказе покупателя. Инструменты: 1С:Напарник и GigaChat, для установки с нуля на Mac, Windows и Debian еще Claude Code.
 
@@ -59,7 +59,7 @@ npm run build:site   # собрать страницы из courses/ai-sdlc в �
 npm run check       # линтер, сборка, ссылки, тесты, сценарии в браузере
 ```
 
-Проверка BSL выполняется отдельно от `npm run check`: `oscript examples/order-address/test.os` (OneScript 2.2.0). В CI отдельный job также запускает BSL Language Server. Успешный `npm run check` не означает выполнения проверок на платформе 1С.
+Проверка BSL выполняется отдельно от `npm run check`: `oscript examples/order-address/test.os` (OneScript 2.2.0). Она нужна при правке `examples/order-address/`. В CI отдельный job также запускает BSL Language Server. Успешный `npm run check` не означает выполнения проверок на платформе 1С.
 
 Секреты ищут хук перед коммитом и отдельный job в CI, с правилами из `.gitleaks.toml`. Все файлы сразу: `gitleaks dir --config .gitleaks.toml --redact .`.
 
@@ -88,7 +88,7 @@ openspec/                                        требования к сай�
 
 Тексты, проверки и тесты готовят в том числе ИИ-агенты. Правку, которую написала модель, до слияния проверяет модель другого семейства в свежем контексте: замечания пишет ревьюер, исправляет автор. Правила ревью: [REVIEW.md](REVIEW.md).
 
-Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка страниц со сборкой, сценарии в браузере. CI и CodeQL запускают вручную: повторять локальный прогон на каждом pull request незачем. CI нужен для проверок, которых нет в `npm run check`: правило заказа в OneScript, BSL Language Server и поиск секретов.
+Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка страниц со сборкой, сценарии в браузере. CI запускают вручную: повторять локальный прогон на каждом pull request незачем. Workflow CodeQL отключён на GitHub и запускается только после включения (`gh workflow enable codeql.yml`, затем `gh workflow run codeql.yml`). CI нужен для проверок, которых нет в `npm run check`: правило заказа в OneScript, BSL Language Server и поиск секретов.
 
 Решения записаны в OpenSpec-спецификациях:
 

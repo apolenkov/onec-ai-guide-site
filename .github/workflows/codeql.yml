@@ -1,5 +1,5 @@
 name: CodeQL
-# Started by hand when it is needed: gh workflow run codeql.yml --ref <branch>. The full run before a merge is local.
+# Disabled on GitHub. After gh workflow enable codeql.yml, start it by hand: gh workflow run codeql.yml --ref <branch>.
 on:
   workflow_dispatch:
 permissions:
