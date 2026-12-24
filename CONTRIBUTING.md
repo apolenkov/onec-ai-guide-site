@@ -38,7 +38,7 @@ The PDF and PowerPoint editions of the former guide stay in the GitHub releases 
 
 If the standard Playwright browser cannot be installed locally, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chromium` selects an existing Chromium for browser tests. Record its version with the local result; CI still installs the browser pinned by Playwright.
 
-Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a week for GitHub Actions and one for npm. It does not update the OneScript and BSL Language Server versions in `.github/workflows/ci.yml` or the Node.js version in `.node-version`: change those, and the two `*_SHA256` values next to them, by hand. `typescript` stays on version 6 because typescript-eslint and `tools/lib/browser.ts` need its JavaScript API; `typescript-compiler` is TypeScript 7, which checks the types, and is also updated by hand.
+Dependabot (`.github/dependabot.yml`) proposes one grouped pull request for GitHub Actions and npm together on the 1st and 15th of each month. It does not update the OneScript and BSL Language Server versions in `.github/workflows/ci.yml` or the Node.js version in `.node-version`: change those, and the two `*_SHA256` values next to them, by hand. `typescript` stays on version 6 because typescript-eslint and `tools/lib/browser.ts` need its JavaScript API; `typescript-compiler` is TypeScript 7, which checks the types, and is also updated by hand.
 
 The pre-commit hook scans the staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and the rules in `.gitleaks.toml`, so gitleaks must be installed. A separate CI job scans all files. To run that scan locally: `gitleaks dir --config .gitleaks.toml --redact .`
 
