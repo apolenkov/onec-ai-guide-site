@@ -42,21 +42,28 @@ export interface TreeNode {
   children?: readonly TreeNode[];
 }
 
-function nodeHtml({ name, typescript, found = false, children = [] }: TreeNode): string {
+function nodeHtml(
+  { name, typescript, found = false, children = [] }: TreeNode,
+  mark: string,
+): string {
   const title = found
-    ? `<mark>${nameHtml(name)}<span class="hidden-text">: нашел ИИ</span></mark>`
+    ? `<mark>${nameHtml(name)}<span class="hidden-text">: ${mark}</span></mark>`
     : nameHtml(name);
   const twin = typescript === undefined ? "" : ` <small>= ${escapeHtml(typescript)}</small>`;
-  return `<li>${title}${twin}${children.length === 0 ? "" : nodesHtml(children)}</li>`;
+  return `<li>${title}${twin}${children.length === 0 ? "" : nodesHtml(children, mark)}</li>`;
 }
 
-function nodesHtml(nodes: readonly TreeNode[]): string {
-  return `<ul>${nodes.map(nodeHtml).join("")}</ul>`;
+function nodesHtml(nodes: readonly TreeNode[], mark: string): string {
+  return `<ul>${nodes.map((node) => nodeHtml(node, mark)).join("")}</ul>`;
 }
 
-/** The tree of a configuration as the Designer and EDT show it; `ai` frames what the AI found. */
-export function objectTree(nodes: readonly TreeNode[], { ai = false } = {}): string {
-  return `<div class="${ai ? "tree tree-ai" : "tree"}">${nodesHtml(nodes)}</div>`;
+/** The tree of a configuration as the Designer and EDT show it; `ai` frames what the AI found, `found` is what
+ * a screen reader hears after a marked place. */
+export function objectTree(
+  nodes: readonly TreeNode[],
+  { ai = false, found = "нашел ИИ" } = {},
+): string {
+  return `<div class="${ai ? "tree tree-ai" : "tree"}">${nodesHtml(nodes, found)}</div>`;
 }
 
 /** Checks with their outcome; a screen reader hears "yes" or "no" after each. */

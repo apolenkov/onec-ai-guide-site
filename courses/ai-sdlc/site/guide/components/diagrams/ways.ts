@@ -28,16 +28,25 @@ function additionHtml({ icon: sign, name, note, ai }: Addition): string {
   return `<div class="chip ${ai ? "chip-ai" : "chip-plain"}">${icon(sign)}<p><b>${name}</b>${small}</p></div>`;
 }
 
-function wayHtml({ icon: sign, now, adds, fresh, same }: Way): string {
-  return `<section class="way"><h2 class="way-now">${icon(sign)}<span>${escapeHtml(now)}</span></h2>${arrow}
+/** The level of the heading of a row and the sign of its line "new". */
+interface WayLook {
+  tag?: "h2" | "h3";
+  sign?: IconName;
+}
+
+function wayHtml(
+  { icon: own, now, adds, fresh, same }: Way,
+  { tag = "h2", sign = "ai" }: WayLook,
+): string {
+  return `<section class="way"><${tag} class="way-now">${icon(own)}<span>${escapeHtml(now)}</span></${tag}>${arrow}
 <div class="way-adds">${adds.map(additionHtml).join('<b class="way-plus">+</b>')}</div>${arrow}
-<div class="way-after"><p class="way-new">${icon("ai")}<span><b>Новое:</b> ${escapeHtml(fresh)}</span></p><p class="way-same">${icon("check")}<span><b>Остается:</b> ${escapeHtml(same)}</span></p></div></section>`;
+<div class="way-after"><p class="way-new">${icon(sign)}<span><b>Новое:</b> ${escapeHtml(fresh)}</span></p><p class="way-same">${icon("check")}<span><b>Остается:</b> ${escapeHtml(same)}</span></p></div></section>`;
 }
 
 /** The names of the columns stand over the rows on a wide screen; each row says "new" and "stays" itself. */
-export function ways(list: readonly Way[]): string {
+export function ways(list: readonly Way[], look: WayLook = {}): string {
   return `<div class="ways"><div class="ways-head" aria-hidden="true"><b>Как работаете</b><i></i><b>Что подключить</b><i></i><b>Что изменится</b></div>
-${list.map(wayHtml).join("\n")}
+${list.map((way) => wayHtml(way, look)).join("\n")}
 </div>`;
 }
 
