@@ -153,6 +153,10 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("start.html");
   await page.addStyleTag({ content: LARGE_TEXT });
+  // The long lines stand in closed blocks, and a closed block takes no focus.
+  await page.locator("details").evaluateAll((blocks) => {
+    for (const block of blocks) block.setAttribute("open", "");
+  });
   const wide = await page
     .locator("pre.bsl")
     .evaluateAll((blocks) =>
