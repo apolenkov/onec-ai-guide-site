@@ -1,5 +1,5 @@
 // The page of sources. Only this file holds its text. Other pages link to the ids of the tools and speed.
-// The group at the end holds what the pages of a team and of the infrastructure stand on.
+// The group holds what the pages of a team and of the infrastructure stand on; the course closes the page.
 
 import type { GuidePage } from "../components/layout.ts";
 import { type Source, source, sourceGroup, type ToolRow, toolTable } from "../components/lists.ts";
@@ -263,6 +263,14 @@ const teamAndInfra: readonly Source[] = [
   },
 ];
 
+/** What a beginner reads next: a course the repository builds and serves next to the site. */
+const course: Source = {
+  id: "onec-course",
+  title: "Курс «1С от операции до аудита»",
+  text: "Для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчёт.",
+  links: [["Слайды курса", "courses/onec-learning/slides/index.html"]],
+};
+
 export const sources: GuidePage = {
   output: "sources.html",
   heading: HEADING,
@@ -274,5 +282,6 @@ export const sources: GuidePage = {
     '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     `<div class="source-list">${list.map(source).join("")}</div>`,
     sourceGroup("team-and-infra", "Инфраструктура и команда", teamAndInfra),
+    source(course),
   ].join("\n"),
 };

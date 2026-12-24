@@ -222,7 +222,8 @@
       "gigachat-own",
       "adp-needs",
       "onec-needs",
-      "infra-count"
+      "infra-count",
+      "onec-course"
     ],
     "start.html": [
       "main",
