@@ -220,11 +220,11 @@ test("on a phone the notes of the deck belong to the slide on the screen, and th
   await expect(page).toHaveURL(/primer\.html$/u);
 });
 
-// On the tall one slide 11 is seen whole as soon as slide 12 is cut, so only a small scroll back stays on 12.
-for (const [width, height, farthest] of [
-  [360, 780, 100],
-  [390, 844, 100],
-  [700, 1200, 2],
+for (const [width, height] of [
+  [360, 780],
+  [390, 844],
+  [700, 1024],
+  [700, 1200],
 ] as const)
   test(`the deck names the slide on the screen at ${String(width)} by ${String(height)} px`, async ({
     page,
@@ -237,7 +237,7 @@ for (const [width, height, farthest] of [
       await expect(counter).toHaveText(`${String(number)} / 12`);
     }
     // The last slide is shorter than the screen: a small scroll back must not leave it.
-    for (const above of [2, farthest]) {
+    for (const above of [0, 2, 20, 100]) {
       await page.evaluate((back) => {
         scrollTo(0, document.documentElement.scrollHeight - innerHeight - back);
       }, above);

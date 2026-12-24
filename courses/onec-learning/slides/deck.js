@@ -64,10 +64,10 @@ function isList() {
 function addressIndex() {
   return slides.findIndex((slide) => "#" + slide.id === location.hash);
 }
-/** How much of the slide is on the screen, from 0 to 1. */
+/** How much of the slide is on the screen above the buttons, from 0 to 1. */
 function shareOnScreen(slide) {
   const { top, bottom } = slide.getBoundingClientRect();
-  const seen = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
+  const seen = Math.min(bottom, prev.getBoundingClientRect().top) - Math.max(top, 0);
   return Math.max(seen, 0) / (bottom - top);
 }
 /** The slide the reader sees most of. Of several seen whole it is the one in the address, else the first. */

@@ -49,7 +49,7 @@ interface FakeElement {
   showModal: Mock<() => void>;
   close: Mock<() => void>;
   querySelectorAll: Mock<(selector: string) => FakeElement[]>;
-  /** Where the lower edge of the element stands on the screen. */
+  /** Where the element stands on the screen. */
   box: { top: number; bottom: number };
   getBoundingClientRect: () => { top: number; bottom: number };
   readonly open: boolean;
@@ -279,6 +279,7 @@ function fakeLocation(
 
 const SLIDES_IN_DECK = 12;
 export const SLIDE = 1000;
+/** The height of the screen above the buttons. */
 const SCREEN = 800;
 const LAST = SLIDES_IN_DECK - 1;
 /** The last slide is shorter than the screen, so its top never comes near the top of it. */
@@ -296,7 +297,6 @@ function pageContext(page: FakePage): Record<string, unknown> {
     window: {
       addEventListener: listen,
       matchMedia: () => ({ matches: page.narrow ?? false }),
-      innerHeight: SCREEN,
     },
     location: fakeLocation(assigned, listen, hash),
     ResizeObserver: resizeObserver,
@@ -356,6 +356,7 @@ export function openList(hash = ""): Deck & { scroll: (to: number) => void } {
       slide.box.bottom = slide.box.top + (index === LAST ? LAST_SLIDE : SLIDE);
     }
   };
+  page.prev.box.top = SCREEN;
   place(0);
   loadDeck(page);
   const scroll = (to: number): void => {
