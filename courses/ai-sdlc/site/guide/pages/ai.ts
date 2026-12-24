@@ -3,7 +3,7 @@
 import { AI } from "../../build-config.ts";
 import { escapeHtml } from "../../html-text.ts";
 import { processHtml, switcher } from "../components/diagrams/process.ts";
-import { timeline, type Way, ways } from "../components/diagrams/ways.ts";
+import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.ts";
 import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
@@ -26,8 +26,7 @@ const figures = Array.from(
 
 const rows: readonly Way[] = [
   {
-    icon: "box",
-    now: "Конфигуратор и хранилище",
+    ...teamWays.storage,
     adds: [
       { icon: "tree", name: '<a href="index.html#tools">Копия в Git</a>', note: "сначала она" },
       {
@@ -38,11 +37,9 @@ const rows: readonly Way[] = [
       },
     ],
     fresh: "ИИ объясняет код",
-    same: "захваты, выпуск",
   },
   {
-    icon: "code",
-    now: "Конфигуратор и\u00A0Git",
+    ...teamWays.designerGit,
     adds: [
       {
         icon: "ai",
@@ -52,11 +49,9 @@ const rows: readonly Way[] = [
       },
     ],
     fresh: "ИИ пишет замечания к ветке",
-    same: "слияния проверяют в базе",
   },
   {
-    icon: "tree",
-    now: "Среда разработки 1С EDT и\u00A0Git",
+    ...teamWays.edtGit,
     adds: [
       {
         icon: "ai",
@@ -65,7 +60,6 @@ const rows: readonly Way[] = [
       },
     ],
     fresh: "ИИ пишет черновик в отдельной ветке",
-    same: "код принимает человек",
   },
 ];
 

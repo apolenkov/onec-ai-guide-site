@@ -21,6 +21,17 @@ export interface Way {
   same: string;
 }
 
+/** The three ways a team of 1C works now, and what stays in each of them; both pictures start from them. */
+export const teamWays = {
+  storage: { icon: "box", now: "Конфигуратор и хранилище", same: "захваты, выпуск" },
+  designerGit: { icon: "code", now: "Конфигуратор и\u00A0Git", same: "слияния проверяют в базе" },
+  edtGit: {
+    icon: "tree",
+    now: "Среда разработки 1С EDT и\u00A0Git",
+    same: "код принимает человек",
+  },
+} as const satisfies Readonly<Record<string, Pick<Way, "icon" | "now" | "same">>>;
+
 const arrow = `<span class="wire">${icon("right")}</span>`;
 
 function additionHtml({ icon: sign, name, note, ai }: Addition): string {

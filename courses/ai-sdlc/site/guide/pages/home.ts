@@ -3,7 +3,7 @@
 import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
 import { placeOf, processHtml, switcher } from "../components/diagrams/process.ts";
-import { timeline, type Way, ways } from "../components/diagrams/ways.ts";
+import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { standardWalk, toTools } from "../components/walk.ts";
@@ -34,34 +34,28 @@ const checks = (name: string, work: string): Way["adds"][number] => ({
 
 const rows: readonly Way[] = [
   {
-    icon: "box",
-    now: "Конфигуратор и хранилище",
+    ...teamWays.storage,
     adds: [
       { icon: "tree", name: source("gitsync", "gitsync"), note: "копия хранилища в Git" },
       checks("BSL\u00A0LS", "ищет ошибки в этой копии"),
     ],
     fresh: "видно, кто что менял и где ошибки",
-    same: "захваты, выпуск",
   },
   {
-    icon: "code",
-    now: "Конфигуратор и\u00A0Git",
+    ...teamWays.designerGit,
     adds: [
       checks("BSL\u00A0LS", "проверяет каждую ветку"),
       { icon: "check", name: source("checks", "Vanessa"), note: "повторяет действия в форме" },
     ],
     fresh: "ошибки видны до слияния",
-    same: "слияния проверяют в базе",
   },
   {
-    icon: "tree",
-    now: "Среда разработки 1С EDT и\u00A0Git",
+    ...teamWays.edtGit,
     adds: [
       checks("BSL\u00A0LS", "проверяет каждую ветку"),
       { icon: "check", name: source("checks", "YAxUnit"), note: "тесты общих модулей" },
     ],
     fresh: "правку проверяет тест",
-    same: "код принимает человек",
   },
 ];
 
