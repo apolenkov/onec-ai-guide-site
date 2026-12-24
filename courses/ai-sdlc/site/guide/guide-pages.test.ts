@@ -81,15 +81,15 @@ test("the guide has the standard, the process, three pages of installation, the 
 /** The page the menu marks: the page itself or the one it is a part of. */
 function markedFor(output: string): string {
   if (isStart(output)) return "start.html";
-  return output === "price.html" ? "ai.html" : output;
+  return output;
 }
 
-test("the menu has five items and marks the one a page belongs to", () => {
+test("the menu has six items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
     const items = linksIn(at(inside(html, "header").split("<nav"), 1));
     assert.deepEqual(
       items.map(({ text }) => text),
-      ["Стандарт", "Процесс с ИИ", "Инфраструктура", "Источники", "Новичку"],
+      ["Стандарт", "Процесс с ИИ", "Цены", "Инфраструктура", "Источники", "Новичку"],
       output,
     );
     const current = items.filter(({ tag }) => tag.includes("aria-current"));

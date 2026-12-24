@@ -1,4 +1,4 @@
-// The frame of every page: head and menu of five items.
+// The frame of every page: head and menu of six items.
 
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
@@ -11,6 +11,7 @@ const SITE_NAME = "ИИ в разработке 1С";
 const menu: readonly (readonly [output: string, title: string])[] = [
   [HOME, "Стандарт"],
   [AI, "Процесс с ИИ"],
+  ["price.html", "Цены"],
   ["infra.html", "Инфраструктура"],
   ["sources.html", "Источники"],
   ["start.html", "Новичку"],
@@ -35,10 +36,9 @@ export interface GuidePage {
   movedTo?: string;
 }
 
-/** The menu item a page belongs to: the prices are opened from the process with the AI. */
+/** The menu item a page belongs to: the systems of a newcomer are parts of one page. */
 function menuItemOf(output: string): string {
-  if (output.startsWith("start-")) return "start.html";
-  return output === "price.html" ? AI : output;
+  return output.startsWith("start-") ? "start.html" : output;
 }
 
 function menuHtml(output: string): string {

@@ -1,5 +1,6 @@
-// Steps 4 to 6 of the installation and the removal. Nobody has run them on any system. Buttons to press stand as a
-// line of pictures, not as a paragraph.
+// Steps 4 to 6 of the installation and the removal. Steps 4, 5 and the removal were walked by hand on Debian on
+// 24 December 2026 with the learning 1C 8.5.4.2072; nobody has run the rest. Buttons to press stand as a line of
+// pictures, not as a paragraph.
 
 import { nameHtml } from "../../html-text.ts";
 import { chain, type Step } from "../components/lists.ts";
@@ -7,7 +8,7 @@ import { bslCode, pasted } from "../components/screens/code.ts";
 import { pair } from "../components/screens/pair.ts";
 import { note } from "../components/speech.ts";
 import { EDT_PROMPT, RULE_CHANGE } from "../start-page-run.ts";
-import type { Os, System } from "../start-page-systems.ts";
+import type { Os, Part, System } from "../start-page-systems.ts";
 import { help, list, typed } from "./start-steps.ts";
 
 const MODULE = "ЗаказыПокупателейКлиентСервер";
@@ -25,6 +26,14 @@ const link = (href: string, name: string): string => `<a href="${href}">${name}<
 /** A long name of a file may end after a sign of it. */
 const fileName = (name: string): string =>
   `<code>${name.replaceAll(/(?<=[._-])/gu, "<wbr>")}</code>`;
+
+/** Another system says where these buttons were pressed: windows of its own may differ. */
+const pressedOn = ({ walk }: System, part: Part): string =>
+  walk?.parts[part] === undefined
+    ? note(
+        `Здесь не запускали. Кнопки прошли на ${link(`start-debian.html#${part}`, "Debian")}, окна могут отличаться.`,
+      )
+    : "";
 
 const CATALOG = "https://online.1c.ru/catalog/free/";
 
@@ -57,21 +66,23 @@ const platforms: Record<Os, Platform> = {
         "tar -xzf training_8_5_4_2072_LinuxRun.tar.gz",
         "chmod +x setup-training-8.5.4.2072-x86_64.run",
         "sudo ./setup-training-8.5.4.2072-x86_64.run",
-      ]),
+      ]) +
+      chain(["Принять", NEXT, "Зависимости", "Установить ярлыки", NEXT, NEXT, "Завершить"]) +
+      note("Две галочки поставьте сами. Установка шла 9 минут, половину времени на 0 %."),
     broken:
-      "Нет <code>libwebkit2gtk</code>: <code>sudo apt install libwebkit2gtk-4.0-37</code> (сторонний совет).",
+      "1С нет в меню или не хватает библиотек: запустите установщик снова, поставьте обе галочки.",
   },
 };
 
 const DATABASE = [
   "1С:Предприятие",
-  `${ADD}…`,
+  "Да",
   "Создание новой базы",
   NEXT,
   "Без конфигурации",
   NEXT,
   "Учеба",
-  "На этом компьютере",
+  "На данном компьютере",
   NEXT,
   NEXT,
   "Готово",
@@ -81,9 +92,10 @@ export function platformStep(system: System): string {
   const { catalog, unpack, lost, broken } = platforms[system.os];
   const database =
     chain(DATABASE) +
+    note("Список баз не пуст: вместо «Да» нажмите «Добавить…».") +
     chain(["Конфигуратор", "Конфигурация", "Открыть конфигурацию"]) +
     note("Увидите дерево: Общие, Справочники, Документы.");
-  return list([
+  const steps = list([
     {
       icon: "mail",
       title: "Анкета, архив из письма за сутки",
@@ -96,6 +108,7 @@ export function platformStep(system: System): string {
     },
     { icon: "tree", title: "Создайте базу Учеба", content: database },
   ]);
+  return pressedOn(system, "step-4") + steps;
 }
 
 const moduleStep: Step = {
@@ -104,14 +117,15 @@ const moduleStep: Step = {
   content:
     chain(["Общие", "Общие модули", ADD]) +
     text(`Имя ${MODULE_NAME}, вставьте common-module.bsl`) +
-    chain(["Клиент (управляемое приложение)", "Сервер"]),
+    chain(["Свойства справа", "Клиент"]) +
+    note("«Сервер» уже отмечен."),
 };
 
 const documentStep: Step = {
   icon: "tree",
   title: "Документ с формой",
   content:
-    chain(["Документы", ADD, "ЗаказПокупателя"]) +
+    chain(["Документы", ADD, "ЗаказПокупателя", "Данные", "Реквизиты", ADD]) +
     text(
       `Реквизиты: ${nameHtml("АдресДоставки")} (строка, 100), ${nameHtml("Самовывоз")} (булево)`,
     ) +
@@ -122,18 +136,22 @@ const eventStep: Step = {
   icon: "checks",
   title: "Модуль и событие формы",
   content:
-    text("Во вкладку «Модуль» вставьте form-module.bsl") +
-    chain(["Свойства формы", "События", "ПередЗаписью"]),
+    text("Внизу окна формы откройте «Модуль», вставьте form-module.bsl") +
+    chain(["Вкладка «Форма»", "Дважды «Форма» в списке", "Поиск справа"]) +
+    text(`Наберите ${nameHtml("ПередЗаписью")}, в первой строке:`) +
+    chain(["Лупа", "Создать на клиенте", "OK"]) +
+    note("Код выделится. Не печатайте, иначе сотрете."),
 };
 
 export function formStep(system: System): string {
-  const keys = system.os === "mac" ? ["Fn+F7", "Fn+F5"] : ["F7", "F5"];
+  const [update, start] = system.os === "mac" ? ["Fn+F7", "Fn+F5"] : ["F7", "F5"];
   const check: Step = {
     icon: "terminal",
     title: "Запустите и проверьте",
     content:
-      chain([...keys, "ЗаказПокупателя", "Создать", "Пустой адрес", "Провести"]) +
-      note("Увидите предупреждение об адресе. С самовывозом его нет.") +
+      chain([update, "Принять", start]) +
+      chain(["Заказ покупателя", "Создать", "Пустой адрес", "Провести"]) +
+      note("Заказ проведется, внизу появится сообщение о пустом адресе. С самовывозом его нет.") +
       help("«Переменная не определена»: проверьте имя модуля и флажок «Клиент»."),
   };
   const files: Step = {
@@ -141,7 +159,7 @@ export function formStep(system: System): string {
     title: "Откройте два файла",
     content: typed(system, [`cd ${system.folder}`, "code common-module.bsl form-module.bsl"]),
   };
-  return list([files, moduleStep, documentStep, eventStep, check]);
+  return pressedOn(system, "step-5") + list([files, moduleStep, documentStep, eventStep, check]);
 }
 
 interface Edt {
@@ -217,7 +235,8 @@ export function edtStep(system: System): string {
 const KEPT: Record<Os, string> = {
   windows: "Учебную 1С: Параметры, Приложения. Папку базы удалите отдельно.",
   mac: "Удаление учебной 1С не нашли.",
-  debian: "Деинсталлятор учебной 1С не нашли.",
+  debian:
+    "Учебную 1С: в окне ответьте «Да». Вторая строка сотрет базу: если в шаге 4 меняли каталог, впишите свой. Архивы лежат в папке загрузок.",
 };
 
 /** Where Claude Code keeps its settings. */
@@ -244,6 +263,7 @@ export function removal(system: System): string {
     typed(system, system.typed.removePrograms) +
     byHand +
     text(KEPT[system.os]) +
+    (system.typed.removeOnec.length === 0 ? "" : typed(system, system.typed.removeOnec)) +
     note(
       `Настройки <code>${SETTINGS[system.os]}</code> остаются. EDT удалите через его «Установщик».`,
     ) +

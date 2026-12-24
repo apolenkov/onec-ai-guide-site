@@ -127,39 +127,74 @@
     block.append(status);
   }
 
-  /** Shows or hides lines of the answer. */
-  function show(section: HTMLElement, lines: string, shown: boolean): void {
-    section.querySelectorAll(`output > ${lines}`).forEach((line) => {
-      line.toggleAttribute("hidden", !shown);
+  /** Draws hours on a scale as the build does: full cells for the least, light ones up to the most, and an arrow
+   * when the most goes past the end. */
+  function draw(scale: Element, hours: readonly number[], perHour: number): void {
+    const [sure = 0, most = 0] = hours.map((value) => Math.max(1, Math.round(value * perHour)));
+    const cells = [...scale.children];
+    cells.forEach((cell, index) => {
+      cell.classList.toggle("full", index < sure);
+      cell.classList.toggle("maybe", index >= sure && index < most);
+      cell.classList.toggle("more", index === cells.length - 1 && most > cells.length);
     });
   }
 
-  /** The hours a week that return the price for the team in the fields; a wrong number shows what to put in instead. */
+  /** The team of the reader: how many people and the price of their hour. */
+  interface Team {
+    size: number;
+    price: number;
+  }
+
+  /** The hours a week that return the price of one answer to the team. */
+  function hoursFor(answer: HTMLElement, { size, price }: Team, weeks: number): number {
+    const { money, moneyEach, hours, hoursEach } = answer.dataset;
+    const work = Number(hours) + Number(hoursEach) * size;
+    const sum = Number(money) + Number(moneyEach) * size + work * price;
+    return sum / (size * weeks * price);
+  }
+
+  /** Counts and draws one row again; a row counted for one team only has nothing to count. */
+  function countRow(row: Element, team: Team, { weeks, perHour }: DOMStringMap): void {
+    const answers = [...row.querySelectorAll<HTMLElement>("[data-money]")];
+    const scale = row.querySelector(".scale");
+    if (answers.length === 0 || !scale) return;
+    const values = answers.map((answer) => hoursFor(answer, team, Number(weeks)));
+    answers.forEach((answer, index) => {
+      const hours = (values[index] ?? 0).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+      answer.replaceChildren(hours);
+    });
+    draw(scale, values, Number(perHour));
+  }
+
+  /** Counts the rows for the team and says whose team they show. */
+  function countRows(section: HTMLElement, now: Element, team: Team): void {
+    for (const row of section.querySelectorAll(".payback li")) countRow(row, team, section.dataset);
+    now.querySelector("[data-team]")?.replaceChildren(String(team.size));
+    now.querySelector("[data-price]")?.replaceChildren(team.price.toLocaleString("ru-RU"));
+  }
+
+  /** The fields of a reader's team; a wrong number leaves the rows as they are and shows what to put in instead. */
   function setUpCounter(section: HTMLElement): void {
     const [people, hour] = section.querySelectorAll("input");
-    if (!people || !hour) return;
-    const weeks = Number(section.dataset.weeks);
+    const team = section.querySelector(".team");
+    const [ask, now] = [section.querySelector(".ask"), section.querySelector(".now")];
+    if (!people || !hour || !team || !ask || !now) return;
     const isRight = (): boolean => people.checkValidity() && hour.checkValidity();
+    const hint = (shown: boolean): void => {
+      ask.toggleAttribute("hidden", !shown);
+      now.toggleAttribute("hidden", shown);
+    };
     const count = (): void => {
-      show(section, "span:not(.ask)", isRight());
       if (!isRight()) return;
-      show(section, ".ask", false);
-      const [team, price] = [people.valueAsNumber, hour.valueAsNumber];
-      for (const answer of section.querySelectorAll<HTMLElement>("[data-money]")) {
-        const { money, moneyEach, hours, hoursEach } = answer.dataset;
-        const work = Number(hours) + Number(hoursEach) * team;
-        const sum = Number(money) + Number(moneyEach) * team + work * price;
-        answer.textContent = (sum / (team * weeks * price)).toLocaleString("ru-RU", {
-          maximumFractionDigits: 1,
-        });
-      }
+      hint(false);
+      countRows(section, now, { size: people.valueAsNumber, price: hour.valueAsNumber });
     };
     section.addEventListener("input", count);
     // Only a finished number is called wrong, not each key on the way to it.
     section.addEventListener("change", () => {
-      show(section, ".ask", !isRight());
+      hint(!isRight());
     });
-    section.removeAttribute("hidden");
+    team.removeAttribute("hidden");
     count();
   }
 

@@ -220,6 +220,7 @@ const teamAndInfra: readonly Source[] = [
         "https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/apparatnye-trebovaniya/",
       ],
       ["Письмо №33865", "https://1c.ru/news/info.jsp?id=33865"],
+      ["Доступ к EDT", "https://edt.1c.ru/docs/new/versiya-2021-1/"],
     ],
   },
   {
@@ -268,7 +269,7 @@ const course: Source = {
   id: "onec-course",
   title: "Курс «1С от операции до аудита»",
   text: "Для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчет.",
-  links: [["Слайды курса", "courses/onec-learning/slides/index.html"]],
+  links: [["Карта курса", "courses/onec-learning/slides/index.html"]],
 };
 
 export const sources: GuidePage = {

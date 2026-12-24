@@ -26,6 +26,7 @@
         <ul>
           <li><a href="index.html">Стандарт</a></li>
           <li><a href="ai.html">Процесс с ИИ</a></li>
+          <li><a href="price.html">Цены</a></li>
           <li><a href="infra.html">Инфраструктура</a></li>
           <li><a href="sources.html">Источники</a></li>
           <li><a href="start.html" aria-current="page">Новичку</a></li>
@@ -528,7 +529,16 @@
                     aria-label="Команды"
                   ><code><span class="command">code --install-extension 1c-syntax.language-1c-bsl</span></code></pre>
                 </div>
-                <p class="footnote">Увидите цветные .bsl и .os.</p>
+                <p>Когда откроете первый файл:</p>
+                <ol class="chain">
+                  <li><span>Continue without Signing In</span></li>
+                  <li><span>Manage</span></li>
+                  <li><span>Trust</span></li>
+                  <li><span>Trust Folder &amp; Continue</span></li>
+                </ol>
+                <p class="footnote">
+                  Увидите цветные .bsl и .os. До Trust код серый, в желтых рамках.
+                </p>
                 <p class="footnote">VS Code не запускали.</p>
                 <div class="footnote">
                   <details>
@@ -1030,8 +1040,7 @@
                     </div>
                   </div>
                   <p class="footnote">
-                    Замены строк прогнали на Mac 23.12, модуль поправили руками: GigaChat не
-                    спрашивали.
+                    Замены строк прогнали, модуль поправили руками: GigaChat не спрашивали.
                   </p>
                   <div class="footnote">
                     <details>
@@ -1294,6 +1303,10 @@
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-4">
+          <p class="footnote">
+            Здесь не запускали. Кнопки прошли на <a href="start-debian.html#step-4">Debian</a>, окна
+            могут отличаться.
+          </p>
           <ol class="steps">
             <li>
               <span class="dot"
@@ -1347,17 +1360,18 @@
               <div>
                 <ol class="chain">
                   <li><span>1С:Предприятие</span></li>
-                  <li><span>Добавить…</span></li>
+                  <li><span>Да</span></li>
                   <li><span>Создание новой базы</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Без конфигурации</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Учеба</span></li>
-                  <li><span>На этом компьютере</span></li>
+                  <li><span>На данном компьютере</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Далее</span></li>
                   <li><span>Готово</span></li>
                 </ol>
+                <p class="footnote">Список баз не пуст: вместо «Да» нажмите «Добавить…».</p>
                 <ol class="chain">
                   <li><span>Конфигуратор</span></li>
                   <li><span>Конфигурация</span></li>
@@ -1393,6 +1407,10 @@
         </summary>
         <div id="step-5">
           <p>Тот же модуль в настоящей 1С.</p>
+          <p class="footnote">
+            Здесь не запускали. Кнопки прошли на <a href="start-debian.html#step-5">Debian</a>, окна
+            могут отличаться.
+          </p>
           <ol class="steps">
             <li>
               <span class="dot"
@@ -1430,9 +1448,10 @@
                   common-module.bsl
                 </p>
                 <ol class="chain">
-                  <li><span>Клиент (управляемое приложение)</span></li>
-                  <li><span>Сервер</span></li>
+                  <li><span>Свойства справа</span></li>
+                  <li><span>Клиент</span></li>
                 </ol>
+                <p class="footnote">«Сервер» уже отмечен.</p>
               </div>
             </li>
             <li>
@@ -1450,6 +1469,9 @@
                   <li>
                     <span>Заказ<wbr />Покупателя</span>
                   </li>
+                  <li><span>Данные</span></li>
+                  <li><span>Реквизиты</span></li>
+                  <li><span>Добавить</span></li>
                 </ol>
                 <p>Реквизиты: Адрес<wbr />Доставки (строка, 100), Самовывоз (булево)</p>
                 <ol class="chain">
@@ -1467,14 +1489,19 @@
               ></span>
               <h3>Модуль и событие формы</h3>
               <div>
-                <p>Во вкладку «Модуль» вставьте form-module.bsl</p>
+                <p>Внизу окна формы откройте «Модуль», вставьте form-module.bsl</p>
                 <ol class="chain">
-                  <li><span>Свойства формы</span></li>
-                  <li><span>События</span></li>
-                  <li>
-                    <span>Перед<wbr />Записью</span>
-                  </li>
+                  <li><span>Вкладка «Форма»</span></li>
+                  <li><span>Дважды «Форма» в списке</span></li>
+                  <li><span>Поиск справа</span></li>
                 </ol>
+                <p>Наберите Перед<wbr />Записью, в первой строке:</p>
+                <ol class="chain">
+                  <li><span>Лупа</span></li>
+                  <li><span>Создать на клиенте</span></li>
+                  <li><span>OK</span></li>
+                </ol>
+                <p class="footnote">Код выделится. Не печатайте, иначе сотрете.</p>
               </div>
             </li>
             <li>
@@ -1487,15 +1514,18 @@
               <div>
                 <ol class="chain">
                   <li><span>Fn+F7</span></li>
+                  <li><span>Принять</span></li>
                   <li><span>Fn+F5</span></li>
-                  <li>
-                    <span>Заказ<wbr />Покупателя</span>
-                  </li>
+                </ol>
+                <ol class="chain">
+                  <li><span>Заказ покупателя</span></li>
                   <li><span>Создать</span></li>
                   <li><span>Пустой адрес</span></li>
                   <li><span>Провести</span></li>
                 </ol>
-                <p class="footnote">Увидите предупреждение об адресе. С самовывозом его нет.</p>
+                <p class="footnote">
+                  Заказ проведется, внизу появится сообщение о пустом адресе. С самовывозом его нет.
+                </p>
                 <div class="footnote">
                   <details>
                     <summary>Ошибка?</summary>
@@ -1541,6 +1571,7 @@
             8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты
             <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.
           </p>
+          <p>Шаг не запускали: нужны вход и подписка 1С:ИТС.</p>
           <ol class="steps">
             <li>
               <span class="dot"

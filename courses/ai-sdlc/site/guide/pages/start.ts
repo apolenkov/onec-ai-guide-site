@@ -6,7 +6,7 @@ import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { osSwitch } from "../components/screens/os-switch.ts";
 import { button } from "../components/speech.ts";
-import { type Os, type System, systems } from "../start-page-systems.ts";
+import { type Os, type Part, type System, systems } from "../start-page-systems.ts";
 import { edtStep, formStep, platformStep, removal } from "./start-later.ts";
 import { firstStep, secondStep, thirdStep } from "./start-steps.ts";
 
@@ -19,7 +19,7 @@ const DESCRIPTION: Record<Os, string> = {
 };
 
 interface Stop {
-  id: string;
+  id: Part;
   title: string;
   /** The heading of the step itself. */
   heading: string;
@@ -29,8 +29,6 @@ interface Stop {
   time: string;
   /** HTML: the name of a tool leads to the page of sources. */
   price: string;
-  /** What of the step was not run on the Mac though its commands were; a step without it was not run at all. */
-  except?: string;
   /** The step where the AI works. */
   ai?: true;
 }
@@ -59,7 +57,6 @@ const FIRST: Row = {
   gives: "Код 1С работает",
   time: QUARTER,
   price: FREE,
-  except: "",
 };
 
 const SECOND: Row = {
@@ -70,7 +67,6 @@ const SECOND: Row = {
   gives: "Своя программа",
   time: QUARTER,
   price: FREE,
-  except: "кроме VS\u00A0Code",
 };
 
 const THIRD: Row = {
@@ -81,7 +77,6 @@ const THIRD: Row = {
   gives: "ИИ дописал правило",
   time: "20-30\u00A0минут",
   price: "GigaChat: учеба бесплатно",
-  except: "кроме диалога",
   ai: true,
 };
 
@@ -128,23 +123,24 @@ function stopsOf(os: Os): readonly Stop[] {
   ];
 }
 
-const wasRun = (system: System, { except }: Stop): boolean => system.ran && except !== undefined;
+const wasRun = ({ walk }: System, part: Part): boolean => walk?.parts[part] !== undefined;
 
 /** The name of a row is read on a phone; on a wide screen it stands once, left of the way. */
 const cell = (name: string, html: string, kind = ""): string =>
   `<div${kind === "" ? "" : ` class="${kind}"`}><dt class="row-name">${name}</dt><dd>${html}</dd></div>`;
 
-function checkCell(system: System, stop: Stop): string {
-  if (!system.ran) return "";
+function checkCell({ walk }: System, { id }: Stop): string {
+  if (walk === undefined) return "";
+  const except = walk.parts[id];
   // The dashed way and its legend say it in words; a reader by voice hears it in the name of the step.
-  if (stop.except === undefined) return cell("Проверка", "—");
-  const except = stop.except === "" ? "" : `<small>${stop.except}</small>`;
-  return cell("Проверка", `${icon("check")}<span>Запускали${except}</span>`, "cell-checked");
+  if (except === undefined) return cell("Проверка", "—");
+  const but = except === "" ? "" : `<small>${except}</small>`;
+  return cell("Проверка", `${icon("check")}<span>Запускали${but}</span>`, "cell-checked");
 }
 
 function stopHtml(system: System, stop: Stop, first: boolean): string {
   const { id, title, gives, installs, time, price, ai } = stop;
-  const unchecked = !wasRun(system, stop);
+  const unchecked = !wasRun(system, id);
   const silent = unchecked ? '<span class="hidden-text">: не запускали</span>' : "";
   return `<li${unchecked ? ' class="unchecked"' : ""}>
 <h2><a href="#${id}"${first ? ' aria-current="step"' : ""}><span class="dot">${icon(stop.icon)}</span><span class="stage-name">${escapeHtml(title)}</span>${silent}</a></h2>
@@ -158,7 +154,12 @@ ${checkCell(system, stop)}
 }
 
 function mapHtml(system: System): string {
-  const rows = ["Получится", "Ставим", "Время, цена", ...(system.ran ? ["Проверка"] : [])];
+  const rows = [
+    "Получится",
+    "Ставим",
+    "Время, цена",
+    ...(system.walk === undefined ? [] : ["Проверка"]),
+  ];
   return `<p class="dash"><span role="img" aria-label="Пунктир"></span>не запускали</p>
 <div class="process" id="way">
 <div class="rows" aria-hidden="true">${rows.map((row) => `<span>${row}</span>`).join("")}</div>
@@ -172,7 +173,7 @@ ${stopsOf(system.os)
 
 /** One step is open; opening another closes it. A link to the id inside a closed step opens that step. */
 function partHtml(
-  { id, heading, name, body }: { id: string; heading: string; name: IconName; body: string },
+  { id, heading, name, body }: { id: Part; heading: string; name: IconName; body: string },
   { ran, open, next }: { ran: boolean; open: boolean; next?: number },
 ): string {
   const on =
@@ -184,7 +185,7 @@ function partHtml(
 }
 
 const EDT_LIMIT =
-  '<p>EDT не называет учебную 1С из шага 4: <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html">нужна</a> 8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.</p>';
+  '<p>EDT не называет учебную 1С из шага 4: <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html">нужна</a> 8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.</p><p>Шаг не запускали: нужны вход и подписка 1С:ИТС.</p>';
 
 function partsHtml(system: System): string {
   const bodies = [
@@ -200,7 +201,7 @@ function partsHtml(system: System): string {
     partHtml(
       { id: stop.id, heading: stop.heading, name: stop.icon, body: bodies[index] ?? "" },
       {
-        ran: wasRun(system, stop),
+        ran: wasRun(system, stop.id),
         open: index === 0,
         ...(index + 1 < stops.length ? { next: index + 2 } : {}),
       },
@@ -208,7 +209,7 @@ function partsHtml(system: System): string {
   );
   const last = partHtml(
     { id: "remove", heading: "Как удалить", name: "cross", body: removal(system) },
-    { ran: false, open: false },
+    { ran: wasRun(system, "remove"), open: false },
   );
   return [...parts, last].join("\n");
 }
@@ -228,9 +229,9 @@ const WARNING: Record<Os, string> = {
 };
 
 function pageOfSystem(system: System): GuidePage {
-  const { os, name, output, ran } = system;
+  const { os, name, output, walk } = system;
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
-  const run = ran ? '<p class="footnote">Проверено: macOS 27, 23.12.2026</p>' : "";
+  const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
   const main = `<div class="hero"><h1>${heading}</h1>${osSwitch(os)}
 <p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около 3&nbsp;часов</p></div>
 <p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>

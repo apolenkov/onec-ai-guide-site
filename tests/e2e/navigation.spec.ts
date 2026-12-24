@@ -166,49 +166,52 @@ test("the menu leads to the infrastructure, and the prices lead back to the tool
   await page.locator(".top").getByRole("link", { name: "Процесс с ИИ" }).click();
   await page.locator("main").getByRole("link", { name: "Все цены" }).click();
   await expect(page).toHaveURL(/\/price\.html$/u);
-  await expect(page.locator(".top [aria-current]")).toHaveText("Процесс с ИИ");
+  await expect(page.locator(".top [aria-current]")).toHaveText("Цены");
   await page.locator("main .button").click();
   await expect(page).toHaveURL(/\/ai\.html#tools$/u);
 });
 
-test("a reader puts in their team and the hours that return the price follow", async ({ page }) => {
+test("a reader puts in their team and the bars with their hours follow", async ({ page }) => {
   await page.goto("price.html");
-  const answers = page.locator(".counter output b");
-  await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
+  const answers = page.locator(".payback b");
+  const full = page.locator(".payback li:nth-child(2) .full");
+  await expect(answers.nth(0)).toHaveText("0,2-1,6\u00A0ч");
+  await expect(answers.nth(1)).toHaveText("4,1-5,8\u00A0ч");
+  await expect(full).toHaveCount(8);
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
   await page.getByLabel("Человек").fill("10");
   await page.getByLabel("Час работы").fill("4000");
-  await expect(answers).toHaveText(["0,2-0,9\u00A0ч", "4,7-6,4\u00A0ч"]);
-  // A wrong number shows what to put in instead of the last answer.
+  await expect(answers.nth(1)).toHaveText("4,7-6,4\u00A0ч");
+  await expect(full).toHaveCount(9);
+  // A wrong number shows what to put in; the bars stay.
   const ask = page.locator(".counter .ask");
   await expect(ask).toBeHidden();
   for (const wrong of ["", "2", "12.5", "60"]) {
     await page.getByLabel("Человек").fill(wrong);
-    await expect(answers.first(), wrong).toBeHidden();
     await page.keyboard.press("Tab");
     await expect(ask, wrong).toBeVisible();
-    await expect(answers.first(), wrong).toBeHidden();
+    await expect(answers.nth(1), wrong).toHaveText("4,7-6,4\u00A0ч");
   }
+  expect(await height()).toBe(before);
   await page.getByLabel("Человек").fill("20");
-  await page.getByLabel("Час работы").fill("500");
-  await page.keyboard.press("Tab");
-  await expect(ask).toBeVisible();
   await page.getByLabel("Час работы").fill("2000");
   await expect(ask).toBeHidden();
-  await expect(answers).toHaveText(["0,2-1,6\u00A0ч", "4,1-5,8\u00A0ч"]);
+  await expect(answers.nth(1)).toHaveText("4,1-5,8\u00A0ч");
 });
 
-test("on a phone with large text the menu stands in a row of three and a row of two", async ({
-  page,
-}) => {
+test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("infra.html");
   await page.addStyleTag({ content: LARGE_TEXT });
   const tops = await page
     .locator(".top li")
     .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
-  expect(tops.length).toBe(5);
+  expect(tops.length).toBe(6);
   expect(tops.filter((top) => top === tops[0]).length).toBe(3);
   expect(new Set(tops).size).toBe(2);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
 });
 
 test("a block of commands is copied without the sign before a command", async ({

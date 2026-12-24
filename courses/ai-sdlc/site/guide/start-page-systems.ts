@@ -1,6 +1,9 @@
 // Data: the three systems of start.html and its two sister pages, and the commands of each. The answers of the Mac are
-// the run of start-page-run.ts. Nobody has run the commands of Windows and Debian: their answers are what should come,
-// taken from the run of the Mac. The commands of VS Code, Claude Code, EDT and of the removal were run on no system.
+// the run of start-page-run.ts. The commands of Debian were run on 24 December 2026 in a new Debian 12 (x64, Russian),
+// steps 1 to 5 and the removal: OneScript 2.2.0, VS Code 1.151.1, the learning 1C 8.5.4.2072, whose buttons were
+// pressed by hand. Its answers were the ones of the Mac but for the version of Git, the word of sha256sum and the words
+// of a failed check, which OneScript prints in the language of the system. Nobody has run the commands of
+// Windows: their answers are what should come. The commands of EDT were run on no system.
 // No files, no network.
 
 import type { TerminalLine } from "./components/screens/code.ts";
@@ -9,6 +12,19 @@ import { runs } from "./start-page-run.ts";
 export type Os = "windows" | "mac" | "debian";
 
 export type Block = keyof typeof runs;
+
+/** The steps of the page and the removal after them. */
+export type Part = "step-1" | "step-2" | "step-3" | "step-4" | "step-5" | "step-6" | "remove";
+
+/** A walk through the page that somebody made on this system. */
+interface Walk {
+  /** Whose answers stand under the commands. */
+  answer: string;
+  /** The system and the date, for the line under the map. */
+  checked: string;
+  /** The parts that were run, each with what of it was not; an empty line says that all of it was. */
+  parts: Partial<Record<Part, string>>;
+}
 
 export interface System {
   os: Os;
@@ -21,10 +37,10 @@ export interface System {
   test: string;
   /** The key that saves, and the one held with it. */
   key: "Cmd" | "Ctrl";
-  /** True only for the blocks of the recorded run. */
-  ran: boolean;
+  /** Without it nobody has run anything of the page. */
+  walk?: Walk;
   runs: Record<Block, readonly TerminalLine[]>;
-  /** Commands nobody has run. */
+  /** Commands whose answers the page does not show. */
   typed: {
     /** When there is no Git. */
     git: readonly string[];
@@ -38,6 +54,8 @@ export interface System {
     remove: readonly string[];
     /** Programs a reader may have had before the course. */
     removePrograms: readonly string[];
+    /** The learning 1C with its base and its settings, when there are commands for it. */
+    removeOnec: readonly string[];
   };
 }
 
@@ -68,6 +86,15 @@ function retyped(
   return [...commands.map((command): TerminalLine => ["command", command]), ...answer];
 }
 
+/** A failed check in a Russian Debian: OneScript prints the two values in Russian where the Mac had True and False. */
+const inRussian = (block: Block): readonly TerminalLine[] =>
+  runs[block]
+    .filter(([kind]) => kind !== "command")
+    .map(([kind, text]): TerminalLine => [
+      kind,
+      text.replace("ожидалось False, получено True", "ожидалось Нет, получено Да"),
+    ]);
+
 const TEST = "../onescript/bin/oscript test.os";
 const WINDOWS_TEST = String.raw`..\onescript\bin\oscript.exe test.os`;
 const WINDOWS_FOLDER = String.raw`$HOME\onec-start\order-address`;
@@ -80,7 +107,6 @@ const windows: System = {
   folder: WINDOWS_FOLDER,
   test: WINDOWS_TEST,
   key: "Ctrl",
-  ran: false,
   runs: {
     git: retyped("git", ["git --version"], [["ok", "git version 2.…"]]),
     download: retyped(
@@ -132,6 +158,7 @@ const windows: System = {
       String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
       String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
     ],
+    removeOnec: [],
   },
 };
 
@@ -145,7 +172,11 @@ const mac: System = {
   folder: "~/onec-start/order-address",
   test: TEST,
   key: "Cmd",
-  ran: true,
+  walk: {
+    answer: "Ответ нашего Mac",
+    checked: "macOS 27, 23.12.2026",
+    parts: { "step-1": "", "step-2": "кроме VS\u00A0Code", "step-3": "кроме диалога" },
+  },
   runs,
   typed: {
     git: ["xcode-select --install"],
@@ -156,6 +187,7 @@ const mac: System = {
     edt: ["softwareupdate --install-rosetta"],
     remove: REMOVE_SH,
     removePrograms: REMOVE_CLAUDE_SH,
+    removeOnec: [],
   },
 };
 
@@ -168,9 +200,20 @@ const debian: System = {
   folder: "~/onec-start/order-address",
   test: TEST,
   key: "Ctrl",
-  ran: false,
+  walk: {
+    answer: "Ответ нашей Debian",
+    checked: "Debian 12, учебная 1С 8.5.4, 24.12.2026",
+    parts: {
+      "step-1": "",
+      "step-2": "",
+      "step-3": "кроме диалога",
+      "step-4": "",
+      "step-5": "",
+      remove: "",
+    },
+  },
   runs: {
-    git: retyped("git", ["git --version"], [["ok", "git version 2.39.…"]]),
+    git: retyped("git", ["git --version"], [["ok", "git version 2.39.5"]]),
     download: retyped(
       "download",
       [
@@ -178,7 +221,7 @@ const debian: System = {
         `curl -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/${DEBIAN_ARCHIVE}`,
         `echo "${DEBIAN_SHA256}  ${DEBIAN_ARCHIVE}" | sha256sum -c`,
       ],
-      [["ok", `${DEBIAN_ARCHIVE}: OK`]],
+      [["ok", `${DEBIAN_ARCHIVE}: ЦЕЛ`]],
     ),
     unpack: retyped("unpack", [
       `unzip -q ${DEBIAN_ARCHIVE} -d onescript`,
@@ -195,10 +238,10 @@ const debian: System = {
       'git add . && git commit -m "start"',
       TEST,
     ]),
-    broken: retyped("broken", [OPEN, TEST]),
+    broken: retyped("broken", [OPEN, TEST], inRussian("broken")),
     restored: retyped("restored", [OPEN, "git restore common-module.bsl", TEST]),
     demo: runs.demo,
-    pickupMissing: retyped("pickupMissing", [OPEN, TEST]),
+    pickupMissing: retyped("pickupMissing", [OPEN, TEST], inRussian("pickupMissing")),
     pickupDone: retyped("pickupDone", [OPEN, TEST, "git --no-pager diff"]),
     commit: retyped("commit", [OPEN, SAVE]),
   },
@@ -218,6 +261,10 @@ const debian: System = {
     ],
     remove: [...REMOVE_SH, "rm -rf ~/edt"],
     removePrograms: ["sudo apt-get remove code", "sudo apt-get remove git", ...REMOVE_CLAUDE_SH],
+    removeOnec: [
+      "sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training",
+      'rm -rf "$(xdg-user-dir DOCUMENTS)/InfoBase" ~/.1cv8t ~/.1C/1cestartt',
+    ],
   },
 };
 

@@ -16,14 +16,44 @@ import {
 const CELLS = 20;
 const PER_HOUR = 2;
 
-export interface PaybackRow {
+interface Named {
   name: string;
-  hours: Range<number>;
   /** The colors: the AI, or gray for what is bought for another reason. */
   kind: "ai" | "plain";
 }
 
-function rowHtml({ name, hours, kind }: PaybackRow, mark: number): string {
+/** A way counted again for the team of the reader, or one counted for one team only, which its row says. */
+export type PaybackRow = Named & ({ costs: Range<Cost> } | { hours: Range<number>; only: string });
+
+function answerHtml(cost: Cost): string {
+  const { money, moneyEach, hours, hoursEach } = cost;
+  const value = hoursToReturn(yearCost(cost, TEAM), TEAM).toLocaleString("ru-RU", {
+    maximumFractionDigits: 1,
+  });
+  return `<span data-money="${String(money)}" data-money-each="${String(moneyEach)}" data-hours="${String(hours)}" data-hours-each="${String(hoursEach)}">${value}</span>`;
+}
+
+/** The hours of a row for the team of the site, and how they are written. */
+function hoursOf(row: PaybackRow): { hours: Range<number>; said: string; under: string } {
+  if ("only" in row) {
+    return {
+      hours: row.hours,
+      said: span(row.hours),
+      under: `<small>${escapeHtml(row.only)}</small>`,
+    };
+  }
+  const [low, high] = row.costs;
+  const count = (cost: Cost): number => hoursToReturn(yearCost(cost, TEAM), TEAM);
+  return {
+    hours: [count(low), count(high)],
+    said: `${answerHtml(low)}-${answerHtml(high)}`,
+    under: "",
+  };
+}
+
+function rowHtml(row: PaybackRow, mark: number): string {
+  const { name, kind } = row;
+  const { hours, said, under } = hoursOf(row);
   const [sure, most] = hours.map((value) => Math.max(1, Math.round(value * PER_HOUR)));
   const fill = (index: number): string => {
     if (index < (sure ?? 0)) return "full";
@@ -37,33 +67,21 @@ function rowHtml({ name, hours, kind }: PaybackRow, mark: number): string {
     ].filter(Boolean);
     return classes.length === 0 ? "<i></i>" : `<i class="${classes.join(" ")}"></i>`;
   });
-  return `<li class="scale-${kind}"><h3>${escapeHtml(name)}</h3><b>${span(hours)}&nbsp;ч</b><div class="scale" aria-hidden="true">${cells.join("")}</div></li>`;
+  return `<li class="scale-${kind}"><h3>${escapeHtml(name)}</h3><b>${said}&nbsp;ч</b>${under}<div class="scale" aria-hidden="true">${cells.join("")}</div></li>`;
 }
 
-/** Hours a week for each way on one scale; the line stands at the hours people name. */
-export function payback(rows: readonly PaybackRow[], mark: number): string {
-  return `<ul class="payback">${rows.map((row) => rowHtml(row, mark)).join("")}</ul>`;
-}
-
-function answerHtml(cost: Cost): string {
-  const { money, moneyEach, hours, hoursEach } = cost;
-  const value = hoursToReturn(yearCost(cost, TEAM), TEAM).toLocaleString("ru-RU", {
-    maximumFractionDigits: 1,
-  });
-  return `<span data-money="${String(money)}" data-money-each="${String(moneyEach)}" data-hours="${String(hours)}" data-hours-each="${String(hoursEach)}">${value}</span>`;
-}
-
-/** Two fields and the hours for each way. It needs a script, so the script shows it. */
-export function counter(
-  heading: string,
-  ways: readonly (readonly [name: string, costs: Range<Cost>])[],
-): string {
-  const answers = ways.map(
-    ([name, [low, high]]) =>
-      `<span>${escapeHtml(name)}: <b>${answerHtml(low)}-${answerHtml(high)}&nbsp;ч</b></span>`,
-  );
-  return `<section class="part counter" data-weeks="${String(WEEKS)}" hidden><h2>${escapeHtml(heading)}</h2>
+/** The fields of a reader's own team. They need a script, so the script shows them. The answer and the hint lie in
+ * one place, so the page keeps its height while a reader types. */
+function fields(): string {
+  return `<div class="team" hidden><p><b>Подставьте свою команду</b></p>
 <div class="fields"><label>Человек, от 10 до 50<input id="people" type="number" inputmode="numeric" min="10" max="50" required value="${String(TEAM)}"></label>
 <label>Час работы, от 1&nbsp;000 до 10&nbsp;000&nbsp;₽<input id="hour" type="number" inputmode="numeric" min="1000" max="10000" required value="${String(HOUR)}"></label></div>
-<output for="people hour"><span class="ask" hidden>Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже</span>${answers.join("")}</output></section>`;
+<output for="people hour"><span class="ask" hidden>Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже. Полосы пока прежние</span><span class="now">На полосах: людей <b data-team>${String(TEAM)}</b>, час <b data-price>${HOUR.toLocaleString("ru-RU")}</b>&nbsp;₽</span></output></div>`;
+}
+
+/** Hours a week for each way on one scale, under the fields that count them again; the line stands at the hours
+ * people name. */
+export function payback(rows: readonly PaybackRow[], mark: number): string {
+  return `<div class="counter" data-weeks="${String(WEEKS)}" data-per-hour="${String(PER_HOUR)}">${fields()}
+<ul class="payback">${rows.map((row) => rowHtml(row, mark)).join("")}</ul></div>`;
 }
