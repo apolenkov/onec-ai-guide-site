@@ -126,6 +126,9 @@ const VALID_ENTRY = [
   "      default-days: 7",
 ];
 
+const replaced = (lines: readonly string[], from: string, to: string): string[] =>
+  lines.map((line) => (line === from ? to : line));
+
 function configWith(
   entries: readonly (readonly string[])[],
   group: readonly string[] = GROUP_LINES,
@@ -145,18 +148,14 @@ test("Dependabot groups every pinned ecosystem into one pull request on days 1 a
 });
 
 test("an ecosystem scheduled daily instead of on the cron is reported", () => {
-  const entry = VALID_ENTRY.map((line) =>
-    line === "      interval: cron" ? "      interval: daily" : line,
-  );
+  const entry = replaced(VALID_ENTRY, "      interval: cron", "      interval: daily");
   assert.deepEqual(problems(configWith([entry]), ["npm"]), [
     `npm: schedule is not cron "${CRONJOB}"`,
   ]);
 });
 
 test("an ecosystem with a different cronjob is reported", () => {
-  const entry = VALID_ENTRY.map((line) =>
-    line === `      cronjob: "${CRONJOB}"` ? `      cronjob: "0 9 * * 1"` : line,
-  );
+  const entry = replaced(VALID_ENTRY, `      cronjob: "${CRONJOB}"`, `      cronjob: "0 9 * * 1"`);
   assert.deepEqual(problems(configWith([entry]), ["npm"]), [
     `npm: schedule is not cron "${CRONJOB}"`,
   ]);
@@ -168,16 +167,14 @@ test("an ecosystem without a multi-ecosystem-group is reported", () => {
 });
 
 test("a group that is not declared in multi-ecosystem-groups is reported", () => {
-  const group = GROUP_LINES.map((line) => (line === "  all:" ? "  deps:" : line));
+  const group = replaced(GROUP_LINES, "  all:", "  deps:");
   assert.deepEqual(problems(configWith([VALID_ENTRY], group), ["npm"]), [
     `npm: group "all" is not declared`,
   ]);
 });
 
 test("a group whose schedule differs from the agreed cron is reported", () => {
-  const group = GROUP_LINES.map((line) =>
-    line === `      cronjob: "${CRONJOB}"` ? `      cronjob: "30 3 1 * *"` : line,
-  );
+  const group = replaced(GROUP_LINES, `      cronjob: "${CRONJOB}"`, `      cronjob: "30 3 1 * *"`);
   assert.deepEqual(problems(configWith([VALID_ENTRY], group), ["npm"]), [
     `npm: group "all" is not cron "${CRONJOB}"`,
   ]);
@@ -189,9 +186,7 @@ test("an ecosystem without patterns is reported", () => {
 });
 
 test("a cooldown other than seven default-days is reported", () => {
-  const entry = VALID_ENTRY.map((line) =>
-    line === "      default-days: 7" ? "      default-days: 3" : line,
-  );
+  const entry = replaced(VALID_ENTRY, "      default-days: 7", "      default-days: 3");
   assert.deepEqual(problems(configWith([entry]), ["npm"]), ["npm: cooldown default-days is not 7"]);
 });
 
