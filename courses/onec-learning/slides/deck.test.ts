@@ -263,6 +263,8 @@ test("turning the phone keeps the slide the reader was on and writes it to the a
   deck.turn(false);
   assert.deepEqual([deck.shown(), deck.address(), textOf(deck.counter)], [[5], "#s5", "5 / 12"]);
   assert.deepEqual(deck.replacedUrls(), ["#s5"]);
+  // The wide view has nothing to scroll, so the list comes back at its top.
+  deck.scroll(0);
   deck.turn(true);
   assert.deepEqual([deck.shown(), deck.address(), textOf(deck.counter)], [[5], "#s5", "5 / 12"]);
   assert.deepEqual(deck.replacedUrls(), ["#s5", "#s5"]);

@@ -234,7 +234,9 @@ test("a phone turned sideways keeps the slide the reader has scrolled to", async
   await expect(page.locator("#s5")).toHaveClass(/active/u);
   await expect(page.locator("#s5")).toBeInViewport();
   await page.setViewportSize({ width: 360, height: 780 });
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await expect(counter).toHaveText("5 / 12");
+  await expect(page.locator("#s5")).toBeInViewport({ ratio: 0.5 });
   await expect(page).toHaveURL(/primer\.html#s5$/u);
 });
 
