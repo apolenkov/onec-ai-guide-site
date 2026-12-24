@@ -231,6 +231,8 @@ test("a phone turned sideways keeps the slide the reader has scrolled to", async
   await expect(counter).toHaveText("5 / 12");
   await page.setViewportSize({ width: 780, height: 360 });
   await expect(counter).toHaveText("5 / 12");
+  // The address changes once the page has seen the turn; until then the counter is the old one.
+  await expect(page).toHaveURL(/primer\.html#s5$/u);
   await expect(page.locator("#s5")).toHaveClass(/active/u);
   await expect(page.locator("#s5")).toBeInViewport();
   await page.setViewportSize({ width: 360, height: 780 });
