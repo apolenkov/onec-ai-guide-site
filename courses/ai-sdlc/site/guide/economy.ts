@@ -72,7 +72,7 @@ export const teamServers: Range<number> = [
   SERVERS * SERVER_USED + CARDS * CARD_48,
   SERVERS * NEW_FOR_ONE * SERVER + CARDS * CARD_96,
 ];
-/** 1C for the trial; ADP, Termidesk and 1C for the team (pages/adp.ts). */
+/** 1C for the trial; ADP, Termidesk and 1C for the team (pages/infra-buy.ts). */
 const ONEC_TRIAL = 53_100;
 const ADP_TEAM = 7_200_000;
 const TERMIDESK_TEAM = 202_400;
