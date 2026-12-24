@@ -1,4 +1,4 @@
-// The frame of every page: head, menu of six items and the line of seven stages.
+// The frame of every page: head, menu of five items and the line of seven stages.
 
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
@@ -13,7 +13,6 @@ const SITE_NAME = "ИИ в разработке 1С";
 const menu: readonly (readonly [output: string, title: string])[] = [
   [HOME, "Стандарт"],
   [AI, "Процесс с ИИ"],
-  ["team.html", "Команде"],
   ["infra.html", "Инфраструктура"],
   ["sources.html", "Источники"],
   ["start.html", "Новичку"],
@@ -41,7 +40,6 @@ export interface GuidePage {
 /** The menu item a page belongs to: the stages are parts of the process with the AI. */
 function menuItemOf(output: string): string {
   if (output.startsWith("start-")) return "start.html";
-  if (output === "adp.html") return "infra.html";
   return output.startsWith("process/") || output === "price.html" ? AI : output;
 }
 

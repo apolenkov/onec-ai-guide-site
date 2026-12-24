@@ -7,6 +7,8 @@
 }
 
 html {
+  /* A place after # stands under the menu, which stays at the top */
+  scroll-padding-top: calc(var(--space-56) + var(--space-16));
   text-size-adjust: 100%;
 }
 
@@ -85,7 +87,7 @@ h1 {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 2;
+  z-index: 6;
   padding: var(--space-12) var(--space-16);
   background: var(--action);
   color: var(--action-ink);
@@ -97,6 +99,9 @@ h1 {
 }
 
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4) var(--space-32);
@@ -124,8 +129,16 @@ h1 {
   font-weight: 800;
 }
 
-/* Six items of the menu on a phone: two rows of three */
+/* Five items of the menu on a phone: a row of three and a row of two. The name of the site scrolls away, the rows stay */
 @media (width < 48rem) {
+  html {
+    scroll-padding-top: calc(3.9em + var(--space-44));
+  }
+
+  .top {
+    top: calc(-1 * (var(--space-10) + 1.5 * var(--size-16)));
+  }
+
   .top nav {
     width: 100%;
   }
@@ -166,7 +179,7 @@ h1 {
 main {
   max-width: 1380px;
   margin: auto;
-  padding: var(--space-20) var(--space-16) var(--space-40);
+  padding: var(--space-24) var(--space-16) var(--space-40);
 }
 
 .next {
@@ -460,7 +473,7 @@ main > .onec-warning {
 /* A part of a page: its icon, name and idea, then the steps */
 .part {
   margin-top: var(--space-40);
-  scroll-margin-top: 16px;
+  scroll-margin-top: 0;
 }
 
 .part > h2 {
@@ -608,6 +621,7 @@ main > .onec-warning {
   }
 
   .top {
+    top: 0;
     padding: var(--space-6) max(var(--space-40), (100% - 1380px) / 2 + var(--space-40)) 0;
   }
 
