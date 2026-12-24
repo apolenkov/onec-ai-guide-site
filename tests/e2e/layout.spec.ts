@@ -151,7 +151,7 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("index.html#code");
+  await page.goto("start.html");
   await page.addStyleTag({ content: LARGE_TEXT });
   const wide = await page
     .locator("pre.bsl")
