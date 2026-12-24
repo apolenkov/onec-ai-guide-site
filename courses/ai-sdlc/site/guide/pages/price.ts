@@ -29,6 +29,8 @@ import {
 } from "../economy.ts";
 
 const NAME = "Цены и окупаемость";
+/** The tools of the process with the AI, where the prices are opened from. */
+const TOOLS = `${AI}#tools`;
 const NAPARNIK = "1С:Напарник";
 const OWN = "Своя модель";
 const ADP = "Серверы и ADP";
@@ -234,7 +236,7 @@ const prices = toolTable(
           ["Migsoft", "https://migsoft.ru/astra-linux/astra-dev-platform"],
           ["Softmagazin", "https://www.softmagazin.ru/pao-gruppa-astra/"],
         ],
-        ["Цены продавцов, у Астры по запросу", ["Состав контура", "adp.html"]],
+        ["Цены продавцов, у Астры по запросу", ["Состав контура", "infra.html#buy"]],
       ],
     },
     {
@@ -281,7 +283,7 @@ const how = `<details class="how"><summary>Как считали</summary><ul>${
   .map((line) => `<li>${line}</li>`)
   .join("")}</ul></details>`;
 
-const main = `<p><a class="back" href="${AI}">${icon("left")}Процесс с ИИ</a></p>
+const main = `<p><a class="back" href="${TOOLS}">${icon("left")}Процесс с ИИ</a></p>
 <div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>При часе 2&nbsp;000&nbsp;₽ Напарник окупится за год даже на самом дорогом нынешнем тарифе, если сэкономит каждому из 20 человек 1,6 часа в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">В <a href="sources.html#magnit">опросе 2025 года</a> о Напарнике назвали около 2 часов, но почти треть экономии не увидела. Замера нет, ускорение всей команды не доказано</p></div>
 ${part(
   "Сколько часов в неделю вернут деньги за год",
@@ -304,7 +306,7 @@ ${counter("Подставьте свою команду", [
 ${part("Расходы за первый год", year)}
 ${how}
 <div class="prices">${part("Цены на 24.12.2026", prices)}</div>
-${button("team.html", "Как подключить команду")}
+${button(TOOLS, "Как подключить команду")}
 <script src="page-controls.js" defer></script>`;
 
 export const price: GuidePage = {
