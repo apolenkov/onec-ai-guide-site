@@ -46,13 +46,10 @@ function nodesHtml(nodes: readonly TreeNode[], mark: string): string {
   return `<ul>${nodes.map((node) => nodeHtml(node, mark)).join("")}</ul>`;
 }
 
-/** The tree of a configuration as the Designer and EDT show it; `ai` frames what the AI found, `found` is what
- * a screen reader hears after a marked place. */
-export function objectTree(
-  nodes: readonly TreeNode[],
-  { ai = false, found = "нашел ИИ" } = {},
-): string {
-  return `<div class="${ai ? "tree tree-ai" : "tree"}">${nodesHtml(nodes, found)}</div>`;
+/** The tree of a configuration as the Designer and EDT show it; `found` is what a screen reader hears after
+ * a marked place. */
+export function objectTree(nodes: readonly TreeNode[], found: string): string {
+  return `<div class="tree">${nodesHtml(nodes, found)}</div>`;
 }
 
 /** Checks with their outcome; a screen reader hears "yes" or "no" after each. */

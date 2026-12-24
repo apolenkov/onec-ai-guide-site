@@ -1,4 +1,4 @@
-// The page of a team: one row for each way of work (what it uses now, what to add, what changes) and the first month.
+// The tools of a team: one row for each way of work (what it uses now, what to add, what changes) and the first month.
 
 import { escapeHtml } from "../../../html-text.ts";
 import { icon, type IconName } from "../icons.ts";
@@ -23,8 +23,12 @@ export interface Way {
 
 /** The three ways a team of 1C works now, and what stays in each of them; both pictures start from them. */
 export const teamWays = {
-  storage: { icon: "box", now: "Конфигуратор и хранилище", same: "захваты, выпуск" },
-  designerGit: { icon: "code", now: "Конфигуратор и\u00A0Git", same: "слияния проверяют в базе" },
+  storage: { icon: "box", now: "Конфигуратор и хранилище", same: "захват модулей, выпуск" },
+  designerGit: {
+    icon: "code",
+    now: "Конфигуратор и\u00A0Git",
+    same: "слияния проверяют в тестовой базе",
+  },
   edtGit: {
     icon: "tree",
     now: "Среда разработки 1С EDT и\u00A0Git",
@@ -39,25 +43,17 @@ function additionHtml({ icon: sign, name, note, ai }: Addition): string {
   return `<div class="chip ${ai ? "chip-ai" : "chip-plain"}">${icon(sign)}<p><b>${name}</b>${small}</p></div>`;
 }
 
-/** The level of the heading of a row and the sign of its line "new". */
-interface WayLook {
-  tag?: "h2" | "h3";
-  sign?: IconName;
-}
-
-function wayHtml(
-  { icon: own, now, adds, fresh, same }: Way,
-  { tag = "h2", sign = "ai" }: WayLook,
-): string {
-  return `<section class="way"><${tag} class="way-now">${icon(own)}<span>${escapeHtml(now)}</span></${tag}>${arrow}
+function wayHtml({ icon: own, now, adds, fresh, same }: Way, sign: IconName): string {
+  return `<section class="way"><h3 class="way-now">${icon(own)}<span>${escapeHtml(now)}</span></h3>${arrow}
 <div class="way-adds">${adds.map(additionHtml).join('<b class="way-plus">+</b>')}</div>${arrow}
 <div class="way-after"><p class="way-new">${icon(sign)}<span><b>Новое:</b> ${escapeHtml(fresh)}</span></p><p class="way-same">${icon("check")}<span><b>Остается:</b> ${escapeHtml(same)}</span></p></div></section>`;
 }
 
-/** The names of the columns stand over the rows on a wide screen; each row says "new" and "stays" itself. */
-export function ways(list: readonly Way[], look: WayLook = {}): string {
+/** The names of the columns stand over the rows on a wide screen; each row says "new" and "stays" itself.
+ * `sign` stands at the line "new". */
+export function ways(list: readonly Way[], sign: IconName): string {
   return `<div class="ways"><div class="ways-head" aria-hidden="true"><b>Как работаете</b><i></i><b>Что подключить</b><i></i><b>Что изменится</b></div>
-${list.map((way) => wayHtml(way, look)).join("\n")}
+${list.map((way) => wayHtml(way, sign)).join("\n")}
 </div>`;
 }
 

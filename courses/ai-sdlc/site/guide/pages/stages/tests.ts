@@ -45,8 +45,8 @@ export const tests: StageView = {
     tool: "YAxUnit, Vanessa",
     picture: `<div class="cases">${shownCases}</div>`,
     tried: {
-      ran: "Прошли в форме и в YAxUnit",
-      not: "Vanessa не запустилась: ей нужны два сеанса, учебная версия дает один",
+      ran: "три случая в форме, само правило в YAxUnit",
+      not: "Vanessa, ей нужны два сеанса, а учебная версия дает один",
     },
     result: ["Все три случая сошлись с проектом"],
     source: recommended("вносить в основную версию после тестов"),

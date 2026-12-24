@@ -539,33 +539,14 @@
 }
 
 /* What we did on 1C ourselves and what we did not */
-.tried,
-.tried-key {
+.tried {
+  margin-top: var(--space-10);
   color: var(--muted);
   font-size: var(--size-13);
 }
 
-.tried {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-10);
-}
-
-.tried li,
-.tried-key {
-  display: flex;
-  gap: var(--space-6);
-}
-
-.tried-key {
-  margin-top: var(--space-10);
-}
-
-.tried svg,
-.tried-key svg {
-  flex: none;
-  width: 1.25em;
-  height: 1.25em;
+.tried p + p {
+  margin-top: var(--space-4);
 }
 
 /* The stages under the picture: one after another, each with its picture */
@@ -626,14 +607,14 @@
 
 .walk-head p {
   color: var(--muted);
-  font-size: var(--size-15);
+  font-size: min(var(--size-15), 5.4vw);
   font-weight: 600;
 }
 
 .twin {
   display: inline-block;
   margin-top: var(--space-4);
-  font-size: var(--size-15);
+  font-size: min(var(--size-15), 5.4vw);
   font-weight: 700;
 }
 
@@ -682,6 +663,11 @@
   font-size: var(--size-13);
 }
 
+/* On a computer the same note stands under the picture of the seven stages */
+.walk .promise-near {
+  display: none;
+}
+
 .walk-came {
   display: flex;
   gap: var(--space-8);
@@ -714,6 +700,10 @@
   .flow .stage-back,
   .flow .promise {
     display: none;
+  }
+
+  .walk .promise-near {
+    display: block;
   }
 
   .flow-stages {

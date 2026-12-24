@@ -17,7 +17,7 @@ const order: OnecWindow = {
 export const requirements: StageView = {
   standard: {
     came: person("Заказчик") + bubble("Пусть 1С предупреждает, если адрес пустой"),
-    does: "спрашивает: заказ без адреса остановить или провести?",
+    does: "спрашивает: заказ без адреса остановить или провести, то есть записать в учет?",
     tool: "Трекер задач",
     picture: options(
       [

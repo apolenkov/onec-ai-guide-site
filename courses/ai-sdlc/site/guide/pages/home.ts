@@ -4,7 +4,6 @@ import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
 import { placeOf, processHtml, switcher } from "../components/diagrams/process.ts";
 import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.ts";
-import { icon } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { standardWalk, toTools } from "../components/walk.ts";
@@ -84,7 +83,7 @@ const month = timeline([
   },
 ]);
 
-const tools = `<section class="part tools-part" id="tools"><span id="team"></span><h2>Инструменты: дополнить, не ломая работу</h2>${ways(rows, { tag: "h3", sign: "right" })}</section>
+const tools = `<section class="part tools-part" id="tools"><span id="team"></span><h2>Инструменты: дополнить, не ломая работу</h2>${ways(rows, "right")}</section>
 <section class="part"><h2>Как внедрить</h2>${month}${note("Порядок по неделям: наш совет, не правило 1С")}</section>`;
 
 const main = `<div>${formerPlaces.join("")}</div>
@@ -92,7 +91,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
-<p class="tried-key">${icon("check")}<span>Сделали сами на учебной 1С 8.5.4, 24.12.2026. Без галочки: по документации</span></p>
+<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 24.12.2026. Остальное по документации</p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}`;

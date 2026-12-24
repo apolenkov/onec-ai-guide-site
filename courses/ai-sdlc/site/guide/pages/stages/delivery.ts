@@ -19,7 +19,7 @@ export const delivery: StageView = {
     does: "ставит версию в рабочую базу",
     tool: "Копия базы, обновление",
     picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>Не работает: вернуть копию. Заказы после нее пропадут</span></p>`,
-    tried: { ran: "Вернули копию: заказ, созданный после нее, пропал" },
+    tried: { ran: "вернули копию, и новый заказ пропал" },
     result: ["Новая версия в работе", "Менеджеры предупреждены"],
     source: note('<a href="sources.html#backup">Копия перед обновлением</a>'),
   },

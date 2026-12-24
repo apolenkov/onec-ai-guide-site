@@ -26,7 +26,7 @@ The menu SHALL NOT cover a place that an address names after `#`, on any page, o
 
 ### Requirement: One process in two pictures
 
-The home page (the standard) and the page of the process with AI SHALL show the seven stages in the same order: requirements, design, code, review, tests, delivery and support, from one record of each stage. A switch in the same place SHALL lead from one picture to the other. Each picture SHALL show the tools, who does the work, the result and where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer and one short line at the stage on a phone. The circle and the name of a stage SHALL lead to this stage under the picture of the same page. Below 75rem the picture SHALL be the seven circles alone. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
+The home page (the standard) and the page of the process with AI SHALL show the seven stages in the same order: requirements, design, code, review, tests, delivery and support, from one record of each stage. A switch in the same place SHALL lead from one picture to the other. Each picture SHALL show the tools, who does the work, the result and where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer; on a phone the picture SHALL leave them out, and the link of the stage of support SHALL lead back to the requirements. The circle and the name of a stage SHALL lead to this stage under the picture of the same page. Below 75rem the picture SHALL be the seven circles alone. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
 
 The standard SHALL show the work without AI, with the counterparts for a TypeScript developer. The process with AI SHALL show at each stage what AI does, with which tool, and what the person decides. A work the maker of the tool does not promise SHALL be marked, and the note about it SHALL stand under the picture on a computer and at the stage under the picture on a phone.
 
@@ -61,7 +61,7 @@ The process with AI SHALL show what a team of 20 developers saves in a week as 2
 
 ### Requirement: The stages are walked through under each picture
 
-Under each picture the seven stages SHALL follow one another, each at the place of its id, with a picture. On the standard a stage SHALL say what came, who does what with which tool, and the result that is handed on; it SHALL NOT name AI except in the link to the same stage with AI. With AI a stage SHALL say what the tool did and what the person decided. Each stage SHALL lead to the same stage of the other picture. All stages SHALL use the same order of a customer without a delivery address. The stage of support SHALL lead back to the requirements. Below 75rem what came at the stages 2 to 6 SHALL be left out, as it is the result of the stage before.
+Under each picture the seven stages SHALL follow one another, each at the place of its id, with a picture. On the standard a stage SHALL say what came, who does what with which tool, and the result that is handed on; it SHALL NOT name AI except in the link to the same stage with AI. With AI a stage SHALL say what the tool did and what the person decided. Each stage SHALL lead to the same stage of the other picture. All stages SHALL use the same order of a customer without a delivery address. The stage of support SHALL lead back to the requirements. A stage SHALL say in words what was done on the training version of 1C and what was not and why; the standard SHALL say that the rest is from the documents, and the process with AI SHALL say which AI made the tried change and that the tools it names were not run. Below 75rem what came at the stages 2 to 6 SHALL be left out, as it is the result of the stage before.
 
 #### Scenario: A reader walks through the process
 
@@ -75,7 +75,7 @@ Under each picture the seven stages SHALL follow one another, each at the place 
 
 ### Requirement: A team finds its way of work
 
-The standard and the process with AI SHALL each have the tools of a team at `#tools`, and a link under the picture SHALL lead there. Each SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. The standard SHALL show additions without AI and say who does what on the first day, in the first week and in the month, and who decides. The process with AI SHALL warn that a cloud AI receives the code, SHALL link the agreement of the tool and the page of prices, SHALL say how to begin, and SHALL show ready skills of 1C for an AI agent with their links, what each needs and that nobody here ran them.
+The standard and the process with AI SHALL each have the tools of a team at `#tools`, and a link under the picture SHALL lead there. Each SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. The standard SHALL show additions without AI and say who does what on the first day, in the first week and in the month, and who decides. The process with AI SHALL warn that a cloud AI receives the code, SHALL link the agreement of the tool and the page of prices, SHALL say how to begin, and SHALL show ready skills of 1C for an AI agent with their links, what each needs and whether it was run here.
 
 #### Scenario: A team writes in the Designer
 
@@ -102,7 +102,7 @@ The infrastructure SHALL show what to buy and whom to call for a trial and for a
 
 ### Requirement: Pictures carry the meaning
 
-The standard SHALL have at most 654 words, the process with AI 636, the infrastructure 663, the prices 777, the sources 673. A page of the installation SHALL show at most 193 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
+The standard SHALL have at most 743 words, the process with AI 676, the infrastructure 672, the prices 777, the sources 673. A page of the installation SHALL show at most 193 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
 
 #### Scenario: An author adds a paragraph
 

@@ -26,7 +26,7 @@ export const design: StageView = {
   standard: {
     does: "ищет в конфигурации, что менять",
     tool: "Дерево конфигурации",
-    picture: objectTree(configuration, { found: "менять здесь" }),
+    picture: objectTree(configuration, "менять здесь"),
     result: ["Модуль: новая функция", "Форма: вызов функции", "Заказы с сайта: отдельной задачей"],
     source: recommended("открывать для правки только то, что меняете"),
   },

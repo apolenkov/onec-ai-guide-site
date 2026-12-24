@@ -24,7 +24,7 @@ test("a component escapes the text it is given", () => {
     bubble("a < b"),
     terminal([["output", "a < b"]]),
     papers(["a < b"]),
-    objectTree([{ name: "a < b" }]),
+    objectTree([{ name: "a < b" }], ""),
     onecWindow({ title: "a < b" }),
   ])
     assert.match(html, /a &lt; b/u);
@@ -90,13 +90,16 @@ test("lists keep their order and name the outcome in words", () => {
     { title: "Второй", picture: "", chosen: "Решено" },
   ]);
   assert.equal(variants.split('class="chosen"').length, 2);
-  const tree = objectTree([{ name: "Документы", children: [{ name: "Заказ", found: true }] }]);
-  assert.match(
-    tree,
-    /<li>Документы<ul><li><mark>Заказ<span class="hidden-text">: нашел ИИ<\/span><\/mark>/u,
+  const tree = objectTree(
+    [{ name: "Документы", children: [{ name: "Заказ", found: true }] }],
+    "менять здесь",
   );
   assert.match(
-    objectTree([{ name: "ОбщиеМодули", typescript: "utils.ts" }]),
+    tree,
+    /<li>Документы<ul><li><mark>Заказ<span class="hidden-text">: менять здесь<\/span><\/mark>/u,
+  );
+  assert.match(
+    objectTree([{ name: "ОбщиеМодули", typescript: "utils.ts" }], ""),
     /Общие<wbr>Модули <small>= utils\.ts</u,
   );
   assert.match(
@@ -143,18 +146,21 @@ test("commands to copy stand apart from the answer of the terminal", () => {
 });
 
 test("a row of work and the first month keep their order and escape their words", () => {
-  const row = ways([
-    {
-      icon: "box",
-      now: "a < b",
-      adds: [
-        { icon: "tree", name: "one" },
-        { icon: "ai", name: "two", ai: true },
-      ],
-      fresh: "new",
-      same: "old",
-    },
-  ]);
+  const row = ways(
+    [
+      {
+        icon: "box",
+        now: "a < b",
+        adds: [
+          { icon: "tree", name: "one" },
+          { icon: "ai", name: "two", ai: true },
+        ],
+        fresh: "new",
+        same: "old",
+      },
+    ],
+    "ai",
+  );
   assert.match(row, /a &lt; b/u);
   assert.match(row, /chip-plain[\s\S]*way-plus[\s\S]*chip-ai/u);
   const month = timeline([{ title: "D", actions: [{ who: "A", does: "x < y", decides: true }] }]);

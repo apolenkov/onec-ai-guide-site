@@ -431,10 +431,6 @@
   font-size: var(--size-15);
 }
 
-.tree-ai {
-  border: 2px solid var(--ai);
-}
-
 .tree li li {
   margin-left: var(--space-8);
   padding-left: var(--space-16);

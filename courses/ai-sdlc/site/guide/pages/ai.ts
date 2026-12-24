@@ -7,7 +7,7 @@ import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.
 import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
-import { aiWalk, toTools } from "../components/walk.ts";
+import { aiWalk, toTools, triedHtml } from "../components/walk.ts";
 import { aiTools } from "../stages.ts";
 import { SURVEY_SLIDES } from "./sources.ts";
 import { stageViews } from "./stages/views.ts";
@@ -127,7 +127,7 @@ const skills = readySkills
   )
   .join("");
 
-const tools = `<section class="part tools-part" id="tools"><h2>Инструменты: подключить ИИ, не ломая работу</h2>${ways(rows, { tag: "h3" })}</section>
+const tools = `<section class="part tools-part" id="tools"><h2>Инструменты: подключить ИИ, не ломая работу</h2>${ways(rows, "ai")}</section>
 <p class="onec-warning">${icon("warning")}<span>Облачный ИИ получает код, Напарник — и формы. <a href="https://code.1c.ai/user_agreement/">Соглашение</a> разрешает 1С обучать на них ИИ. Сначала согласие владельца кода</span></p>
 ${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/news/info.jsp?id=35186">доплаты нет до 01.02.2027</a>. Без EDT платный API, бета. <a href="price.html">Все цены</a>. <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html">Переход к EDT по частям</a>')}
 <section class="part"><h2>Как начать</h2>${month}</section>
@@ -138,8 +138,10 @@ ${switcher(true)}
 <p class="lead"><span class="lead-ai">${toolLink(aiTools.naparnik)} и ${toolLink(aiTools.gigachat)} делают</span>, <span class="lead-person">человек решает</span></p></div>
 ${processHtml(true)}
 ${toTools}
-<div class="tried-key">${icon("check")}<span>Claude добавил в пример самовывоз: на учебной 1С сошлись 5 случаев из 5, 24.12.2026</span></div>
-<div class="tried-key">${icon("cross")}<span>1С:Напарник и GigaChat с 1С сами не запускали: по документации</span></div>
+${triedHtml({
+  ran: "Claude добавил в пример самовывоз, на учебной 1С сошлись 5 случаев из 5, 24.12.2026",
+  not: "1С:Напарник и GigaChat с 1С. Этапы ниже по документации",
+})}
 ${aiWalk(stageViews)}
 <section class="speed" aria-labelledby="speed"><h2 id="speed">По оценке участников, ${String(TEAM)}&nbsp;разработчиков сэкономят <b>около 40&nbsp;часов в&nbsp;неделю</b>: это неделя одного человека</h2>
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>

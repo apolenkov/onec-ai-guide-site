@@ -3,6 +3,7 @@
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml } from "../../html-text.ts";
 import { type Stage, stageBefore, type StageId, stages, toolLabel } from "../stages.ts";
+import { NOT_PROMISED_NOTE } from "./diagrams/process.ts";
 import { icon } from "./icons.ts";
 import { note } from "./speech.ts";
 
@@ -67,10 +68,10 @@ function headHtml(stage: Stage, below: string, mate: string): string {
   return `<header class="walk-head"><span class="dot">${icon(stage.icon)}${mate}</span><div><h3>${number}. ${stage.title}</h3>${below}</div></header>`;
 }
 
-function triedHtml({ ran, not }: Tried): string {
-  const missing =
-    not === undefined ? "" : `<li>${icon("cross")}<span>${escapeHtml(not)}</span></li>`;
-  return `<ul class="tried"><li>${icon("check")}<span>${escapeHtml(ran)}</span></li>${missing}</ul>`;
+/** What we did on 1C ourselves and what we did not. The words are said, not drawn: a tick means more than that here. */
+export function triedHtml({ ran, not }: Tried): string {
+  const missing = not === undefined ? "" : `<p><b>Не проверили:</b> ${escapeHtml(not)}</p>`;
+  return `<div class="tried"><p><b>Проверили:</b> ${escapeHtml(ran)}</p>${missing}</div>`;
 }
 
 function cameHtml(id: StageId): string {
@@ -107,8 +108,12 @@ function mateHtml(stage: Stage, { picture, decision, wide }: AiHalf): string {
   const { id, person, decides } = stage;
   const below = `<a class="twin" href="${HOME}#${id}">Как без ИИ →</a>`;
   const row = wide === true ? "walk-row walk-two walk-wide" : "walk-row walk-two";
+  const near =
+    stage.ai.notPromised === true
+      ? `<p class="footnote promise-near">${NOT_PROMISED_NOTE}</p>`
+      : "";
   const mate = `<span class="mate">${icon("ai")}</span>`;
-  return `<li id="${id}">${headHtml(stage, below, mate)}<div class="${row}"><div>${toolDoesHtml(stage)}${picture}</div>${ARROW}<div><p class="walk-does who-person">${icon("person")}<span><b>${person}</b> ${decides}</span></p>${decision}</div></div></li>`;
+  return `<li id="${id}">${headHtml(stage, below, mate)}<div class="${row}"><div>${toolDoesHtml(stage)}${picture}${near}</div>${ARROW}<div><p class="walk-does who-person">${icon("person")}<span><b>${person}</b> ${decides}</span></p>${decision}</div></div></li>`;
 }
 
 /** The stages without the AI; the first drawn window of 1C says that it is a drawing. */

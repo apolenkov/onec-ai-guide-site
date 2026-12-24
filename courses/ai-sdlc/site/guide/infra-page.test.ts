@@ -96,7 +96,7 @@ test("the page shows the day, the parts of ADP, two choices and seven steps of a
 
 test("the infrastructure advises a place beside ADP and says what it did not find inside it", () => {
   assert.match(text, /Советуем команде/u);
-  assert.match(text, /Стола, шаблона 1С не нашли/u);
+  assert.match(text, /Удаленного стола и шаблона для 1С в ADP не нашли/u);
 });
 
 test("the cards of the ways in stand under the heading of their part", () => {

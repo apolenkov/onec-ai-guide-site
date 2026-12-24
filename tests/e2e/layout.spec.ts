@@ -93,6 +93,20 @@ test("under 75rem the picture is seven circles, and only the first and the last 
   }
 });
 
+test("the note about a work nobody promises stands under the picture, and on a phone at its stage", async ({
+  page,
+}) => {
+  await page.goto("ai.html");
+  for (const [width, near] of [
+    [1440, false],
+    [360, true],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator(".flow .promise")).toBeVisible({ visible: !near });
+    await expect(page.locator("#tests .promise-near")).toBeVisible({ visible: near });
+  }
+});
+
 test("a way back goes from its stage to the earlier one over the circles, and is left out on a phone", async ({
   page,
 }) => {
