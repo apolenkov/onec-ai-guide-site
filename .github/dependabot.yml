@@ -9,6 +9,7 @@ multi-ecosystem-groups:
       cronjob: "0 9 1,15 * *"
     commit-message:
       prefix: "chore(deps)"
+    open-pull-requests-limit: 1
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -19,7 +20,6 @@ updates:
       cronjob: "0 9 1,15 * *"
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 1
   - package-ecosystem: npm
     directory: /
     multi-ecosystem-group: all
@@ -29,7 +29,6 @@ updates:
       cronjob: "0 9 1,15 * *"
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 1
     # typescript stays on version 6: typescript-eslint and tools/lib/browser.ts need its JavaScript API.
     # Types are checked by typescript-compiler, which is TypeScript 7 and is updated by hand.
     ignore:
