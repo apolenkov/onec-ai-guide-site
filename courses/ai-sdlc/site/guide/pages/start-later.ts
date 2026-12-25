@@ -235,17 +235,16 @@ const GONE = "этой программы уже нет, пропустите с
 
 const NO_DOCKER = "<code>docker</code> не найден: шаг 4 не делали, пропустите строку.";
 
-/** Without a running Docker the down line fails, and the lines after it erase the folder with compose.yaml. */
+/** Stopping the named container leaves the work and volumes intact. */
 const DOCKER_FIRST = note(
-  "Сначала запустите Docker и дождитесь его готовности. Если <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут папку вместе с <code>compose.yaml</code>.",
+  "Сохраните нужные файлы и выгрузку базы. Сначала запустите Docker и дождитесь его готовности. При ошибке остановки дальше не идите. Команда не удаляет файлы курса и тома.",
 );
 
 /** What this system did not run of the removal; an empty line says the walk covered all of it. */
 const RUN_OF_REMOVAL: Record<Os, string> = {
   windows: "",
   mac: "",
-  debian:
-    "На Debian удаление запускали без строк Docker: команды <code>docker compose down</code> на этой системе не запускали.",
+  debian: "На Debian прежнее удаление запускали без Docker; новый порядок не запускали.",
 };
 
 const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
@@ -262,6 +261,9 @@ export function removal(system: System): string {
     (but === "" ? "" : note(but)) +
     DOCKER_FIRST +
     typed(system, system.typed.remove) +
+    note(
+      "Проверьте резервную копию. Только после успешной остановки и отдельного решения удалить данные: из папки примера вручную выполните <code>docker compose down -v --rmi local</code>. Папку курса перенесите или удалите сами; папку EDT тоже не удаляйте, если там есть другая работа.",
+    ) +
     text("Только если ставили для курса:") +
     typed(system, system.typed.removePrograms) +
     byHand +
