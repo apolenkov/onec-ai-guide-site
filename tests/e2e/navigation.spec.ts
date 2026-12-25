@@ -213,7 +213,7 @@ test("on a phone with large text the menu button opens the whole list", async ({
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
   const items = page.locator(".menu-list a");
-  await expect(items).toHaveCount(6);
+  await expect(items).toHaveCount(7);
   for (const item of await items.all()) await expect(item).toBeInViewport();
   const cut = await page.evaluate(() => {
     const room = document.documentElement.clientWidth;

@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ru" data-look="light" data-section="ai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Почему такие правила · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Настоящие выводы проверок и 1С на десять вопросов команды о правилах разработки и о спорах с ними."
+    />
+    <meta property="og:title" content="Почему такие правила" />
+    <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/faq.html" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/guide.css" />
+    <link rel="stylesheet" href="styles/process.css" />
+    <link rel="stylesheet" href="styles/pictures.css" />
+    <link rel="stylesheet" href="styles/faq.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="index.html">ИИ в разработке 1С</a>
+      <nav class="menu" aria-label="Основное меню">
+        <details class="fold fold-menu">
+          <summary class="menu-button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" /></svg
+            ><span class="hidden-text">Меню</span>
+          </summary>
+          <ul class="menu-list">
+            <li><a href="index.html">Стандарт</a></li>
+            <li><a href="ai.html">Процесс с ИИ</a></li>
+            <li><a href="faq.html" aria-current="page">Вопросы</a></li>
+            <li><a href="price.html">Цены</a></li>
+            <li><a href="infra.html">Инфраструктура</a></li>
+            <li><a href="sources.html">Источники</a></li>
+            <li><a href="start.html">Новичку</a></li>
+          </ul>
+        </details>
+        <details class="fold fold-more">
+          <summary class="more-button">Еще</summary>
+          <ul class="menu-extra">
+            <li><a href="sources.html">Источники</a></li>
+            <li><a href="start.html">Новичку</a></li>
+          </ul>
+        </details>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="back-line"></div>
+      <div class="hero">
+        <h1>Почему такие правила</h1>
+        <p class="lead">
+          Десять вопросов. У каждого ответ, доказательство, откуда оно и как повторить самому
+        </p>
+      </div>
+      <nav class="jump" aria-label="На этой странице">
+        <ul>
+          <li><a href="#rules">Зачем правила</a></li>
+          <li><a href="#broken-test">Тест на поломке</a></li>
+          <li><a href="#real-data">Настоящие данные</a></li>
+          <li><a href="#db-copy">Копия базы</a></li>
+          <li><a href="#gde-params">ГДЕ и параметры</a></li>
+          <li><a href="#one-module">Один модуль</a></li>
+          <li><a href="#exit-code">Код возврата</a></li>
+          <li><a href="#one-line">Одна строка</a></li>
+          <li><a href="#ext-check">Проверка расширений</a></li>
+          <li><a href="#other-platform">8.3 и Windows</a></li>
+        </ul>
+      </nav>
+      <section id="rules" class="part">
+        <h2>Зачем нам вообще эти правила?</h2>
+        <p class="answer">
+          Чтобы ошибку поймала машина, а не пользователь. В пример нарочно внесли 47 поломок,
+          проверки поймали все 47
+        </p>
+        <div class="evidence">
+          <div class="terminal-window">
+            <p>Что вывела программа</p>
+            <pre
+              class="terminal"
+            ><code><span class="ok">Самопроверка: 47 из 47 поломок поймано</span></code></pre>
+          </div>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://github.com/apolenkov/onec-order-reference/blob/main/README.md"
+            >README примера</a
+          >,
+          <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
+            >описание проверок</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <p>
+            В папке скачанного примера, сначала установка по README. Без программы gitleaks выйдет
+            «43 из 43»: поломки секретов пропускаются
+          </p>
+          <div class="commands" data-copy>
+            <p>Терминал</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды"
+            ><code><span class="command">npm run check -- --self-test</span></code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="broken-test" class="part">
+        <h2>Зачем тест, если код и так работает?</h2>
+        <p class="answer">
+          Он ловит правку, которая сломала правило. Нарочно заменили в правиле И на ИЛИ, и тест это
+          поймал
+        </p>
+        <div class="evidence">
+          <div class="terminal-window">
+            <p>Что вывела программа</p>
+            <pre
+              class="terminal"
+            ><code><span class="output">=== Поломка: в правиле телефон И заменено на ИЛИ (логика сломана) (должны поймать «Тест») ===</span>
+<span class="fail">FAIL  телефон «+7 900 000-00-00», провести: ожидалось False, получено True</span>
+<span class="fail">Не совпало <span class="together">проверок: 3</span></span>
+<span class="output">Самопроверка: упали только «Тест» — как и задумано.</span></code></pre>
+          </div>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
+            >описание проверок</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <p>
+            В папке скачанного примера, сначала установка по README. Без программы gitleaks выйдет
+            «43 из 43»: поломки секретов пропускаются
+          </p>
+          <div class="commands" data-copy>
+            <p>Терминал</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды"
+            ><code><span class="command">npm run check -- --self-test</span></code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="real-data" class="part">
+        <h2>Зачем проверять настоящими данными?</h2>
+        <p class="answer">
+          1С молча обрезала телефон до 10 знаков. Проверка модулей, проверка конфигурации и
+          модульные тесты этого не увидели. Увидели, когда записали заказ с настоящим номером
+        </p>
+        <div class="evidence">
+          <div class="terminal-window">
+            <p>Запись в журнале версий</p>
+            <pre
+              class="terminal"
+            ><code><span class="output">Реквизит «Телефон» был длиной 10 знаков, и платформа молча обрезала номер</span>
+<span class="output">  «+7 900 000-00-00» до «+7 900 000»; теперь длина 20. Уже обрезанные номера обновление</span>
+<span class="output">  не восстанавливает</span></code></pre>
+          </div>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://github.com/apolenkov/onec-order-reference/issues/4">как нашли ошибку</a>,
+          <a href="https://github.com/apolenkov/onec-order-reference/blob/main/CHANGELOG.md"
+            >запись версии</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Шаги в 1С</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Шаги в 1С"
+            ><code>В учебной базе: документ с реквизитом «Телефон», строка длиной 10, как было в примере
+В поле «Телефон» введите +7 900 000-00-00
+Запишите документ и посмотрите сохраненное значение: у нас осталось +7 900 000</code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="db-copy" class="part">
+        <h2>Зачем копия базы перед обновлением?</h2>
+        <p class="answer">
+          Если обновление не удалось, вернуться поможет копия. Но заказы, записанные после нее,
+          пропадут: мы проверили
+        </p>
+        <div class="evidence">
+          <div class="terminal-window">
+            <p>Что записали после пробы</p>
+            <pre
+              class="terminal"
+            ><code><span class="output">вернули копию, и новые заказы пропали</span></code></pre>
+          </div>
+        </div>
+        <p class="from">
+          Откуда: <a href="index.html#delivery">этап «Выпуск» на странице стандарта</a>,
+          <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/release.md"
+            >порядок выпуска</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Команды для окна cmd, где вместо B: start /wait &quot;&quot; &quot;C:\Program Files\1cv8\ВЕРСИЯ\bin\1cv8.exe&quot;
+Сначала создайте папку: mkdir C:\proba
+В конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages
+База на сервере: /S &quot;сервер\база&quot; вместо /F. Вход: /N &quot;имя&quot; /P &quot;пароль&quot;
+Код возврата сразу после команды: echo %ERRORLEVEL%
+Конфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux
+
+Только на учебной базе: скопируйте папку с ней в C:\proba\ib. /RestoreIB целиком заменяет базу копией
+1. B DESIGNER /F &quot;C:\proba\ib&quot; /DumpIB &quot;C:\proba\kopia.dt&quot; /Out &quot;C:\proba\dump.txt&quot;
+2. откройте 1С, запишите новый заказ, закройте
+3. B DESIGNER /F &quot;C:\proba\ib&quot; /RestoreIB &quot;C:\proba\kopia.dt&quot; /Out &quot;C:\proba\restore.txt&quot;
+4. откройте 1С: нового заказа нет
+
+Если в рабочей базе после копии уже есть новые данные, загружать .dt нельзя.
+Копию базы на сервере делают средствами СУБД</code></pre>
+          </div>
+        </details>
+      </section>
+      <h2 class="dispute">Частые возражения и что показала проба</h2>
+      <section id="gde-params" class="part">
+        <h2>«Условия всегда ставим в параметры, так велит стандарт»</h2>
+        <p class="answer">
+          По измерению, например по валюте, да: ответ тот же. По реквизиту или ресурсу ответ может
+          стать другим, это показано в методике 1С
+        </p>
+        <div class="evidence">
+          <table aria-label="Курсы валют из примера методики">
+            <tbody>
+              <tr>
+                <th scope="col">Дата</th>
+                <th scope="col">Валюта, измерение</th>
+                <th scope="col">Курс</th>
+                <th scope="col">Источник, реквизит</th>
+              </tr>
+              <tr>
+                <td>19.03</td>
+                <td>USD</td>
+                <td>31.00</td>
+                <td>печать</td>
+              </tr>
+              <tr>
+                <td>19.03</td>
+                <td>EUR</td>
+                <td>34.00</td>
+                <td>печать</td>
+              </tr>
+              <tr>
+                <td>20.03</td>
+                <td>USD</td>
+                <td>31.10</td>
+                <td>интернет</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Просим последние курсы из печати. Сначала выбрать последние, потом отобрать (ГДЕ):
+            только EUR. Сначала отобрать, потом выбрать последние (параметры): EUR и USD. Пример из
+            методики 1С, мы повторили его на учебной 1С, ответы совпали:
+          </p>
+          <pre>
+по реквизиту, ГДЕ:         EUR 34.00
+по реквизиту, параметры:   EUR 34.00; USD 31.00
+по измерению, ГДЕ:         USD 31.10
+по измерению, параметры:   USD 31.10</pre>
+        </div>
+        <p class="from">
+          Откуда:
+          <a
+            href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm"
+            >методика 1С о виртуальных таблицах срезов</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Нужен периодический регистр сведений, где у валюты последняя запись из другого источника,
+а более ранняя из нужного, как USD в таблице. Иначе ответы совпадут
+
+ВЫБРАТЬ Валюта, Курс ИЗ РегистрСведений.КурсыВалют.СрезПоследних() ГДЕ Источник = &amp;Источник
+ВЫБРАТЬ Валюта, Курс ИЗ РегистрСведений.КурсыВалют.СрезПоследних(, Источник = &amp;Источник)
+
+и по измерению, ответы одинаковые:
+ВЫБРАТЬ Валюта, Курс ИЗ РегистрСведений.КурсыВалют.СрезПоследних() ГДЕ Валюта = &amp;Валюта
+ВЫБРАТЬ Валюта, Курс ИЗ РегистрСведений.КурсыВалют.СрезПоследних(, Валюта = &amp;Валюта)</code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="one-module" class="part">
+        <h2>«У нас хранилище, а не Git, и вся конфигурация выгружается долго»</h2>
+        <p class="answer">
+          Git не нужен, и вся конфигурация тоже. Захватили модуль в хранилище, выгрузите его до
+          правки и после
+        </p>
+        <div class="evidence">
+          <p>Выгрузили из учебной базы один модуль, 3 секунды:</p>
+          <pre>
+/DumpConfigToFiles до -listFile список.txt     код 0
+CommonModules/ЗаказыПокупателейКлиентСервер.xml
+CommonModules/ЗаказыПокупателейКлиентСервер/Ext/Module.bsl</pre>
+          <p>В другой модуль вверх добавили процедуру и запустили BSL LS, он ищет ошибки в коде:</p>
+          <pre>
+BSL LS до:      строка 3 EmptyCodeBlock
+BSL LS после:   строка 7 EmptyCodeBlock, 13 EmptyCodeBlock,
+                7 MagicNumber, 1 ConsecutiveEmptyLines
+по номерам строк новых 4, по тексту и числу 3:
+строка 13 старая, это бывшая строка 3</pre>
+          <p>На большой конфигурации будет дольше, время мы не мерили.</p>
+          <p>
+            <b>Документация 1С:</b> -listFile «указывает файл со списком объектов метаданных и/или
+            внешних свойств, которые будут выгружены».
+          </p>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
+            >Руководство администратора, приложение 7</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Команды для окна cmd, где вместо B: start /wait &quot;&quot; &quot;C:\Program Files\1cv8\ВЕРСИЯ\bin\1cv8.exe&quot;
+Сначала создайте папку: mkdir C:\proba
+В конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages
+База на сервере: /S &quot;сервер\база&quot; вместо /F. Вход: /N &quot;имя&quot; /P &quot;пароль&quot;
+Код возврата сразу после команды: echo %ERRORLEVEL%
+Конфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux
+
+список.txt в кодировке UTF-8 с BOM, одна строка: ОбщийМодуль.ИмяМодуля
+формы и другие вложенные объекты пишите отдельными строками
+папки do, posle, o1 и o2 в C:\proba создайте пустыми
+нужны Java 21 и bsl-language-server-1.0.7-exec.jar: github.com/1c-syntax/bsl-language-server/releases
+команды java запускайте из папки, где лежит этот файл
+
+B DESIGNER /F &quot;C:\база&quot; /DumpConfigToFiles &quot;C:\proba\do&quot; -listFile &quot;C:\proba\список.txt&quot; /Out &quot;C:\proba\1.txt&quot;
+правка в Конфигураторе, сохранить, закрыть
+B DESIGNER /F &quot;C:\база&quot; /DumpConfigToFiles &quot;C:\proba\posle&quot; -listFile &quot;C:\proba\список.txt&quot; /Out &quot;C:\proba\2.txt&quot;
+java -jar bsl-language-server-1.0.7-exec.jar analyze -s &quot;C:\proba\do&quot; -o &quot;C:\proba\o1&quot; -r json
+java -jar bsl-language-server-1.0.7-exec.jar analyze -s &quot;C:\proba\posle&quot; -o &quot;C:\proba\o2&quot; -r json
+
+в двух отчетах сравните code и message: чего стало больше, то новое.
+Одно замечание убрали, а такое же добавили: счет не изменится, это увидит ревьюер</code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="exit-code" class="part">
+        <h2>«Код возврата надежен, на нем все держится»</h2>
+        <p class="answer">
+          Для ошибки в модуле да: вернулось 101. Для расширения нет: ошибка есть, а и код возврата,
+          и /DumpResult показали 0
+        </p>
+        <div class="evidence">
+          <pre>
+/CheckModules -ThinClient -Server, в модуле ошибка
+код возврата: 101, DumpResult: 101
+отчет: {ОбщийМодуль…(46,6)}: Ожидается выражение
+
+/CheckCanApplyConfigurationExtensions, доработка сломана
+код возврата: 0, DumpResult: 0
+отчет: ПробаРасширение (1): Не найден метод
+"НужноПредупреждениеОТелефоне", указанный в аннотации
+метода "Пр_Телефон".</pre>
+          <p>
+            <b>Документация 1С:</b> 0 «команда выполнена успешно», 1 «при выполнении команды
+            произошла ошибка», 101 «при выполнении команды обнаружены ошибки в данных». Какой код
+            вернет проверка расширений при ошибке, отдельно не сказано, поэтому читаем отчет.
+          </p>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
+            >Руководство администратора, приложение 7</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Команды для окна cmd, где вместо B: start /wait &quot;&quot; &quot;C:\Program Files\1cv8\ВЕРСИЯ\bin\1cv8.exe&quot;
+Сначала создайте папку: mkdir C:\proba
+В конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages
+База на сервере: /S &quot;сервер\база&quot; вместо /F. Вход: /N &quot;имя&quot; /P &quot;пароль&quot;
+Код возврата сразу после команды: echo %ERRORLEVEL%
+Конфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux
+
+Нужна копия базы, где доработка уже сломана: шаги 1-3 из вопроса «Сломанную доработку наши проверки поймают и так»
+B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -AllZones /Out &quot;C:\proba\posle.txt&quot; /DumpResult &quot;C:\proba\kod.txt&quot;
+в kod.txt будет 0, в posle.txt «Не найден метод»
+
+Для кода 101 сделайте ошибку в общем модуле копии, сохраните и закройте
+B DESIGNER /F &quot;C:\копия&quot; /CheckModules -ThinClient -Server /Out &quot;C:\proba\moduli.txt&quot; /DumpResult &quot;C:\proba\kod1.txt&quot;
+в kod1.txt будет 101
+
+Скрипту пропускать BOM в начале файла, пустые строки и строки с /Z: это заголовки областей данных. Остальное ошибка</code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="one-line" class="part">
+        <h2>«Мы всегда пишем загрузку и обновление в одной строке»</h2>
+        <p class="answer">
+          И пишите: эта пара сработала. Не дописывайте к ней проверку: выполнится только она,
+          загрузки не будет, а код останется 0
+        </p>
+        <div class="evidence">
+          <pre>
+/LoadCfg новая.cf /UpdateDBCfg
+код 0, "Загрузка конфигурации успешно завершена",
+"Обновление конфигурации успешно завершено"
+
+/LoadCfg новая.cf /UpdateDBCfg /CheckModules -ThinClient -Server
+код 0, "Синтаксических ошибок не обнаружено!"
+выгрузка /DumpCfg после этого: 72 564 байта, как у пустой базы;
+сам файл новая.cf: 81 794 байта</pre>
+          <p>
+            <b>Документация 1С:</b> /UpdateDBCfg «допускается указывать после» /LoadCfg, поэтому
+            пара законна. Что будет, если дописать проверку, в справке мы не нашли, это показала
+            проба.
+          </p>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
+            >Руководство администратора, приложение 7</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Команды для окна cmd, где вместо B: start /wait &quot;&quot; &quot;C:\Program Files\1cv8\ВЕРСИЯ\bin\1cv8.exe&quot;
+Сначала создайте папку: mkdir C:\proba
+В конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages
+База на сервере: /S &quot;сервер\база&quot; вместо /F. Вход: /N &quot;имя&quot; /P &quot;пароль&quot;
+Код возврата сразу после команды: echo %ERRORLEVEL%
+Конфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux
+
+Положите свой файл конфигурации как C:\proba\vasha.cf
+B CREATEINFOBASE File=&quot;C:\proba\ib&quot;
+B DESIGNER /F &quot;C:\proba\ib&quot; /DumpCfg &quot;C:\proba\pusto.cf&quot;
+B DESIGNER /F &quot;C:\proba\ib&quot; /LoadCfg &quot;C:\proba\vasha.cf&quot; /UpdateDBCfg /CheckModules -ThinClient -Server /Out &quot;C:\proba\otchet.txt&quot;
+B DESIGNER /F &quot;C:\proba\ib&quot; /DumpCfg &quot;C:\proba\posle.cf&quot;
+posle.cf того же размера, что pusto.cf: загрузки не было</code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="ext-check" class="part">
+        <h2>«Сломанную доработку наши проверки поймают и так»</h2>
+        <p class="answer">
+          Переименовали функцию, которую меняла доработка. Проверка модулей и проверка конфигурации
+          этого не увидели, 1С открылась без сообщений, а доработка перестала работать. Увидела
+          только проверка расширений, и только после обновления базы
+        </p>
+        <div class="evidence">
+          <p>Напоминает ли 1С о телефоне:</p>
+          <div class="tiles">
+            <div><b>Да</b>1. Без доработки 1С напоминает о телефоне</div>
+            <div class="y"><b>Нет</b>2. Доработка отключила напоминание</div>
+            <div class="bad"><b>Да</b>3. Базу обновили, доработка молча не работает</div>
+          </div>
+          <pre>
+новый код загружен, но /UpdateDBCfg еще не было:
+  /CheckModules                ошибок нет
+  /CheckConfig, 16 ключей      ошибок нет
+  проверка расширений          пусто
+после /UpdateDBCfg:
+  /CheckModules                ошибок нет
+  /CheckConfig, 16 ключей      ошибок нет
+  журнал регистрации           записи об ошибке нет
+  проверка расширений          Не найден метод "НужноПредупреждениеОТелефоне"</pre>
+          <p>
+            <b>Ответ поддержки 1С,</b> его привел разработчик на
+            <a href="https://forum.infostart.ru/forum9/topic335369/">форуме Инфостарта</a>
+            14.01.2026: «Начиная с версии 8.3.11 применимость расширений выполняется относительно
+            конфигурации БД», то есть новый код виден проверке только после /UpdateDBCfg. Там меняли
+            тип реквизита, у нас имя функции.
+          </p>
+          <p>
+            <b>Документация 1С:</b>
+            /Check<wbr />Can<wbr />Apply<wbr />Configuration<wbr />Extensions, «проверка
+            применимости расширений».
+          </p>
+          <p>Автотест на саму доработку поймал бы. Если он есть, эта проверка просто быстрее.</p>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://forum.infostart.ru/forum9/topic335369/">тема на форуме Инфостарта</a>,
+          <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
+            >Руководство администратора, приложение 7</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Команды для окна cmd, где вместо B: start /wait &quot;&quot; &quot;C:\Program Files\1cv8\ВЕРСИЯ\bin\1cv8.exe&quot;
+Сначала создайте папку: mkdir C:\proba
+В конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages
+База на сервере: /S &quot;сервер\база&quot; вместо /F. Вход: /N &quot;имя&quot; /P &quot;пароль&quot;
+Код возврата сразу после команды: echo %ERRORLEVEL%
+Конфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux
+
+Нужна копия базы и расширение, где есть &amp;Вместо(&quot;Имя&quot;)
+1. в основной конфигурации переименуйте функцию &quot;Имя&quot; вместе с вызовами,
+   нажмите Ctrl+S, не F7, и закройте Конфигуратор
+2. B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -AllZones /Out &quot;C:\proba\do.txt&quot;
+3. B DESIGNER /F &quot;C:\копия&quot; /UpdateDBCfg /Out &quot;C:\proba\obnovlenie.txt&quot;
+4. B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -AllZones /Out &quot;C:\proba\posle.txt&quot;
+5. B DESIGNER /F &quot;C:\копия&quot; /CheckModules -ThinClient -Server -AllExtensions /Out &quot;C:\proba\moduli.txt&quot;
+6. откройте 1С и проверьте доработку, потом журнал регистрации
+в do.txt и moduli.txt ошибок нет, в posle.txt «Не найден метод»
+
+-AllZones проверяет и базы с областями данных, вместе с -Extension его указывать нельзя
+/CheckConfig мы запускали с ключами -ConfigLogIntegrity -IncorrectReferences -ThinClient
+-WebClient -Server -ExternalConnection -ThickClientManagedApplication
+-ThickClientServerManagedApplication -ThickClientOrdinaryApplication -ExtendedModulesCheck
+-CheckUseModality -CheckUseSynchronousCalls -UnreferenceProcedures -HandlersExistence
+-EmptyHandlers -AllExtensions</code></pre>
+          </div>
+        </details>
+      </section>
+      <section id="other-platform" class="part">
+        <h2>«У нас 8.3 и Windows, а вы пробовали на учебной 8.5»</h2>
+        <p class="answer">
+          Верно, у вас мы не пробовали. Не верьте на слово: команды рядом, повторите их на копии
+          своей базы. Если выйдет иначе, правило не берем
+        </p>
+        <div class="evidence">
+          <p>
+            Ответ про ГДЕ и параметры взят из методики 1С. Проверку расширений на 8.3.26 описал
+            разработчик на <a href="https://forum.infostart.ru/forum9/topic335369/">форуме</a>: до
+            обновления базы проверка ошибок не нашла. Но там меняли тип реквизита, и ошибку показало
+            само обновление. Остальное под Windows и 8.3 не проверено.
+          </p>
+        </div>
+        <p class="from">
+          Откуда:
+          <a href="https://forum.infostart.ru/forum9/topic335369/">тема на форуме Инфостарта</a>,
+          <a
+            href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm"
+            >методика 1С</a
+          >
+        </p>
+        <details class="repeat">
+          <summary>Повторить самому</summary>
+          <div class="commands">
+            <p>Команды и пояснения к ним</p>
+            <pre
+              tabindex="0"
+              role="group"
+              aria-label="Команды и пояснения к ним"
+            ><code>Запустите на копии своей базы команды четырех вопросов выше, от «У нас хранилище» до «Сломанную доработку», ответ будет про вашу версию</code></pre>
+          </div>
+        </details>
+      </section>
+      <p class="footnote">
+        Выводы 1С получены 25.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не
+        было
+      </p>
+      <script src="page-controls.js" defer></script>
+    </main>
+    <script src="menu.js" defer></script>
+  </body>
+</html>

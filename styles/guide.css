@@ -108,7 +108,7 @@ h1 {
    of the reader grows, because its height is an em measure. What does not fit in the line stands
    under the more button; on a phone of less than 768 px a button of 44×44 opens the list over the
    page. Without the script the details elements open by themselves, and the styles put the last two
-   items under the more button from 768 to 911 px, where six names of this menu do not fit. */
+   items under the more button from 768 to 991 px, where seven names of this menu do not fit. */
 .top {
   position: sticky;
   top: 0;
@@ -313,7 +313,7 @@ main {
 /* The head of a page */
 .hero {
   display: grid;
-  gap: var(--space-14);
+  gap: var(--space-16);
   margin-bottom: var(--space-24);
 }
 
@@ -400,7 +400,7 @@ main {
 .stages dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 .stages dl > div {
@@ -696,7 +696,7 @@ main > .onec-warning {
   .hero {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-14) var(--space-36);
+    gap: var(--space-16) var(--space-36);
 
     /* The title stands at the top line: a switch taller than the title must not push the title
        down, or the top of the title differs from one page to another */
@@ -875,9 +875,9 @@ main > .onec-warning {
   }
 }
 
-/* Six names of this menu do not fit the line of the bar from 768 to 911 px: without the script the
+/* Seven names of this menu do not fit the line of the bar from 768 to 991 px: without the script the
    styles put the last two under the more button. The script measures every width, large text too. */
-@media (width >= 48rem) and (width < 57rem) {
+@media (width >= 48rem) and (width < 62rem) {
   html:not([data-menu="js"]) .top .menu-list > :nth-last-child(-n + 2) {
     display: none;
   }

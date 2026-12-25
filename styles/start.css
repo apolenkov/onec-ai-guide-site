@@ -51,7 +51,7 @@
 
 /* One step is open, the others are one line each */
 details.part {
-  margin-top: var(--space-14);
+  margin-top: var(--space-16);
   padding-top: var(--space-10);
   border-top: 2px solid var(--line);
 }
@@ -124,7 +124,7 @@ details.part {
 
 /* One of two ways of a step */
 .choice {
-  margin-bottom: var(--space-14);
+  margin: var(--space-16) 0;
   border: 2px solid var(--ai-soft);
   border-radius: 12px;
 }
@@ -176,7 +176,7 @@ details.part {
 }
 
 .steps > li > div > * + * {
-  margin-top: var(--space-10);
+  margin-top: var(--space-16);
 }
 
 [data-copy] p button {
@@ -269,6 +269,7 @@ details.code > summary {
 
   .stages dl > :first-child {
     display: block;
+    margin-bottom: var(--space-8);
     padding: var(--space-2) var(--space-10);
   }
 
