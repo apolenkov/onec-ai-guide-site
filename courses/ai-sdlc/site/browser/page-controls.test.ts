@@ -331,9 +331,12 @@ test("a switch to another page keeps the place of the screen for the next page",
   const away = { pathname: "/start-windows.html", search: "" };
   press(away);
   assert.equal(kept.get("place"), "78.1875");
-  // The same page, a mouse button beside the left one, no link: none of them keeps a place.
+  // The chosen name loads its page again: the place is kept as well.
   kept.delete("place");
   press({ pathname: "/start.html", search: "" });
+  assert.equal(kept.get("place"), "78.1875");
+  // A mouse button beside the left one, no link: none of them keeps a place.
+  kept.delete("place");
   press(away, 1);
   press(null);
   assert.equal(kept.get("place"), undefined);

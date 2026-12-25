@@ -85,7 +85,9 @@ const switchTop = async (page: Page, file: string, letters: string): Promise<num
   await page.goto(file);
   return page.evaluate((fontSize) => {
     document.documentElement.style.fontSize = fontSize;
-    return document.querySelector(".hero nav")?.getBoundingClientRect().top ?? NaN;
+    const switcher = document.querySelector(".hero nav");
+    if (!switcher) throw new Error("the page has no switch");
+    return switcher.getBoundingClientRect().top;
   }, letters);
 };
 
@@ -112,6 +114,8 @@ const SWITCHES = [
   ["start.html", "Ваша система", "Debian", /start-debian\.html/u],
   ["start-windows.html", "Ваша система", "Mac", /start\.html\?os=mac/u],
   ["start-debian.html", "Ваша система", "Windows", /start-windows\.html/u],
+  ["start-windows.html", "Ваша система", "Windows", /start-windows\.html/u],
+  ["index.html", "Одна схема", "Без ИИ", /index\.html/u],
   ["index.html", "Одна схема", "С ИИ", /ai\.html/u],
   ["ai.html", "Одна схема", "Без ИИ", /index\.html/u],
 ] as const;
@@ -141,8 +145,13 @@ for (const [screen, from, switchName, linkName, to] of SWITCHES_ON_SCREENS) {
     // by itself, and that is not what the reader does.
     const box = await switcher.getByRole("link", { name: linkName }).boundingBox();
     if (box === null) throw new Error(`the link ${linkName} on ${from} is not visible`);
+    // The chosen name leads to the same address: the mark tells the page before the click from the next one.
+    await page.evaluate(() => {
+      document.documentElement.dataset.before = "click";
+    });
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForURL(to);
+    await expect(page.locator("html[data-before]")).toHaveCount(0);
     await expect
       .poll(
         async () =>
@@ -179,7 +188,8 @@ test("a step opened by its name leaves the names above it on their places", asyn
     .toBeCloseTo(before.second, 0);
   await expect(page.locator("#step-3")).toBeVisible();
 
-  // The same name closes the step: what stands above it again stays where it stood.
+  // The same name closes the step. The page below is still longer than the screen here; near its end
+  // the browser itself brings a shortened page back into view.
   await names.nth(2).click();
   await expect
     .poll(() => topOf(2), "the closed step does not pull its name up")
