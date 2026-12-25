@@ -143,7 +143,7 @@ for (const file of ["index.html", "ai.html", "infra.html", "price.html"]) {
     test.slow();
     await page.goto(file);
     const count = await page
-      .locator("a[href]:visible, pre[tabindex], summary, input:visible")
+      .locator("a[href]:visible, pre[tabindex], summary:visible, input:visible")
       .count();
     for (let index = 0; index < count; index += 1) {
       await page.keyboard.press("Tab");
@@ -200,18 +200,34 @@ test("a reader puts in their team and the bars with their hours follow", async (
   await expect(answers.nth(1)).toHaveText("4,1-5,8\u00A0ч");
 });
 
-test("on a phone with large text the menu stands in two rows of three", async ({ page }) => {
+test("on a phone with large text the menu button opens the whole list", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("infra.html");
   await page.addStyleTag({ content: LARGE_TEXT });
-  const tops = await page
-    .locator(".top li")
-    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
-  expect(tops.length).toBe(6);
-  expect(tops.filter((top) => top === tops[0]).length).toBe(3);
-  expect(new Set(tops).size).toBe(2);
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width).toBeLessThanOrEqual(360);
+  const button = page.locator(".menu-button");
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  const box = await button.boundingBox();
+  if (box === null) throw new Error("the phone has no menu button");
+  expect(Math.round(box.width), "the button of the menu is 44×44").toBe(44);
+  expect(Math.round(box.height), "the button of the menu is 44×44").toBe(44);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  const items = page.locator(".menu-list a");
+  await expect(items).toHaveCount(6);
+  for (const item of await items.all()) await expect(item).toBeInViewport();
+  const cut = await page.evaluate(() => {
+    const room = document.documentElement.clientWidth;
+    return [...document.querySelectorAll(".menu-list a")].filter((item) => {
+      const { left, right } = item.getBoundingClientRect();
+      return left < 0 || right > room + 1;
+    }).length;
+  });
+  expect(cut, "no item of the list is cut off at the edge").toBe(0);
+  const wide = await page.evaluate(() => {
+    const root = document.documentElement;
+    return root.scrollWidth - root.clientWidth;
+  });
+  expect(wide, "the page does not go past the screen").toBeLessThanOrEqual(0);
 });
 
 test("a block of commands is copied without the sign before a command", async ({

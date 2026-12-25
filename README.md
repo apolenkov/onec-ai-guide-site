@@ -1,12 +1,12 @@
 # ИИ в разработке 1С
 
-_A public guide in Russian on AI in 1C:Enterprise development. Its internal links are checked before every merge. Its business rule is written in the 1C language; its test runs apart from `npm run check`, when the example changes. [English summary](#in-english)._
+Как делают доработку 1С и что на каждом этапе берет на себя ИИ: в картинках, на примерах заказа покупателя. Инструменты: 1С:Напарник и GigaChat, для установки с нуля на Mac, Windows и Debian еще Claude Code.
 
-Как делают доработку 1С и что на каждом этапе берет на себя ИИ: в картинках, на одном заказе покупателя. Инструменты: 1С:Напарник и GigaChat, для установки с нуля на Mac, Windows и Debian еще Claude Code.
+![Четыре кадра: семь этапов доработки 1С, заказ без телефона, что берет на себя ИИ и что решает человек, адрес сайта](docs/gif/overview.gif)
 
 **Сайт:** [https://apolenkov.github.io/onec-ai-guide-site/](https://apolenkov.github.io/onec-ai-guide-site/)
 
-## Пример: заказ без адреса доставки
+## Другой пример: заказ без адреса доставки
 
 **Запрос.** Менеджер просит предупреждать о пустом адресе доставки при проведении заказа.
 
@@ -37,12 +37,6 @@ _A public guide in Russian on AI in 1C:Enterprise development. Its internal link
 - [Цены и окупаемость](https://apolenkov.github.io/onec-ai-guide-site/price.html): сколько стоит ИИ за первый год и сколько часов в неделю вернут деньги.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
 - С нуля на [Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows не запускали, на Debian прошли шаги 1–3; шаги 4–5 ведут через [Docker](examples/onec-docker/README.md), по командам страницы их не запускали.
-
-## In English
-
-A public guide, in Russian, for teams that build on 1C:Enterprise. Two pictures show the seven stages of a change (requirements, design, code, review, tests, delivery, support): the team standard without AI, and the same stages with what AI does and what a person decides. Under each picture the seven stages follow one another with worked pictures, then the tools of a team. One page is for the infrastructure with what stands beside Astra Dev Platform, one for prices, one lists the sources, and the last in the menu, the installation from nothing, has a page for each of Mac, Windows and Debian; the commands of Windows have not been run, and Debian was walked up to the sixth step with the learning 1C. The site is static HTML published with GitHub Pages. Before a merge the maintainer runs script lint, HTML validation, unit tests, internal link and anchor checks, a comparison of the pages with their build from the sources, and Playwright scenarios. The order rule is written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text and the data of the example are CC BY 4.0 (see `LICENSE` and `LICENSE-CONTENT`).
-
-Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. The maintainer runs the full set of checks on the last commit before a merge and starts CI by hand when it is needed, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
 
 ## Проверить локально
 
@@ -87,7 +81,7 @@ openspec/                                        требования к сай�
 
 Тексты, проверки и тесты готовят в том числе ИИ-агенты. Правку, которую написала модель, до слияния проверяет модель другого семейства в свежем контексте: замечания пишет ревьюер, исправляет автор. Правила ревью: [REVIEW.md](REVIEW.md).
 
-Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка страниц со сборкой, сценарии в браузере. CI запускают вручную: повторять локальный прогон на каждом pull request незачем. Workflow CodeQL отключён на GitHub и запускается только после включения (`gh workflow enable codeql.yml`, затем `gh workflow run codeql.yml`). CI нужен для проверок, которых нет в `npm run check`: правило заказа в OneScript, BSL Language Server и поиск секретов.
+Полный набор проверок выполняют на компьютере перед слиянием: скрипты и HTML, ссылки и якоря, сверка страниц со сборкой, сценарии в браузере. CI запускают вручную: повторять локальный прогон на каждом pull request незачем. Раз в неделю сам запускается только поиск ошибок и уязвимостей. CI нужен для проверок, которых нет в `npm run check`: правило заказа в OneScript, BSL Language Server и поиск секретов.
 
 Решения записаны в OpenSpec-спецификациях:
 

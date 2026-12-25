@@ -285,7 +285,6 @@ const how = `<details class="how"><summary>Как считали</summary><ul>${
   .join("")}</ul></details>`;
 
 const main = `<div class="hero"><h1>Сколько стоит ИИ и когда окупится</h1><p class="lead"><b>При часе 2&nbsp;000&nbsp;₽ Напарник окупится за год даже на самом дорогом нынешнем тарифе, если сэкономит каждому из 20 человек 1,6 часа в неделю. Своей модели нужно от 4 до 6 часов</b></p><p class="lead">В <a href="sources.html#magnit">опросе 2025 года</a> о Напарнике назвали около 2 часов, но почти треть экономии не увидела. Замера нет, ускорение всей команды не доказано</p></div>
-<p><a class="back" href="${TOOLS}">${icon("left")}Процесс с ИИ</a></p>
 ${part(
   "Сколько часов в неделю вернут деньги за год",
   payback(
@@ -316,6 +315,7 @@ export const price: GuidePage = {
   heading: NAME,
   description:
     "Цены 1С:Напарника, GigaChat и серверов и сколько часов в неделю ИИ должен экономить, чтобы окупиться.",
+  back: `<a class="back" href="${TOOLS}">${icon("left")}Процесс с ИИ</a>`,
   style: "styles/sections.css",
   main,
 };

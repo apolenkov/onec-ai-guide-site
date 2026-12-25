@@ -8,7 +8,7 @@ Gate every change to the published guide: pages equal their build, links and add
 
 ### Requirement: Every change is checked before publication
 
-The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI and CodeQL SHALL start by hand only, for the checks that `npm run check` does not have. The checks SHALL include script lint, HTML validation, unit tests, the comparison of the pages with their build, internal link and fragment checks and browser scenarios. A failure in any of them SHALL stop the merge.
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI SHALL start by hand only, for the checks that `npm run check` does not have; CodeQL SHALL start by hand and once a week, not on a push. The checks SHALL include script lint, HTML validation, unit tests, the comparison of the pages with their build, internal link and fragment checks and browser scenarios. A failure in any of them SHALL stop the merge.
 
 #### Scenario: A change breaks an internal anchor
 
@@ -28,7 +28,7 @@ The maintainer SHALL run all checks on the last commit of a pull request before 
 #### Scenario: A pull request gets a new commit
 
 - **WHEN** a pull request is opened or gets a new commit
-- **THEN** GitHub starts neither CI nor CodeQL by itself, and the maintainer merges only after all checks pass on this commit.
+- **THEN** the pull request starts neither CI nor CodeQL, and the maintainer merges only after all checks pass on this commit.
 
 ### Requirement: Pages equal their build
 
@@ -119,7 +119,7 @@ No page SHALL have a soft hyphen or another invisible mark inside its words, bec
 
 ### Requirement: The README explains the example and the checks
 
-The README SHALL start with the order example as request, agreed rule and expected outcomes. It SHALL include an English summary, the repository layout, the local preview and check commands, and a link to the security policy.
+The README SHALL start with the order example as request, agreed rule and expected outcomes. It SHALL include the repository layout, the local preview and check commands, and a link to the security policy.
 
 #### Scenario: A reviewer reads the README without opening the site
 

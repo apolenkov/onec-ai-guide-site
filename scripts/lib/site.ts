@@ -12,11 +12,13 @@ export const EXAMPLE_URL = "https://github.com/apolenkov/onec-order-reference";
 export const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
 
 // courses/ and tools/ hold the sources and the build; the checks read the published pages they make.
+// docs/gif/ holds the frames of the README animation, not a page.
 // .cache/ is local build output and scratch: every other tool ignores it, and the README sends builds there.
 const SKIPPED_DIRS = new Set([
   ".cache",
   ".git",
   "courses",
+  "gif",
   "tools",
   "node_modules",
   "test-results",
