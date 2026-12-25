@@ -23,6 +23,8 @@
     docker compose stop                        # остановить
     docker compose down -v                     # убрать совсем, вместе с томами
 
+В PowerShell первая команда пишется так: `$env:ONEC_LICENSE_OK="yes"; docker compose up -d`.
+
 Первый запуск долгий: собирается образ, затем ставится 1С, и только потом появляется
 экран. Ход установки показывает `docker compose logs -f`.
 
