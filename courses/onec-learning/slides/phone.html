@@ -106,11 +106,14 @@
         <div class="terminal" tabindex="0" aria-label="Код">
           <small>Модуль формы / Ext/Form/Module.bsl, обработчик ПередЗаписью</small>
           <div><label>1С</label><code>СообщениеОТелефоне = Новый СообщениеПользователю;</code></div>
-          <div><label>1С</label><code>СообщениеОТелефоне.Текст = "Нет телефона";</code></div>
+          <div>
+            <label>1С</label>
+            <code>СообщениеОТелефоне.Текст = НСтр("ru = 'Нет телефона'");</code>
+          </div>
           <div class="highlight"><label>1С</label><code>СообщениеОТелефоне.Сообщить();</code></div>
         </div>
         <p class="under">
-          Сообщить — как console.log: его не видно пользователю. СообщениеПользователю видно, так
+          Глобальный Сообщить устарел — это как console.log. СообщениеПользователю видно, так
           требует стандарт 418. В TypeScript так же: не лог, а уведомление на экране. Файл:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form/Module.bsl"
@@ -149,12 +152,11 @@
         <h2>Форматирование —<br />одна команда</h2>
         <div class="terminal" tabindex="0" aria-label="Команда">
           <small>Форматирование модулей BSL</small>
+          <div><label>$</label><code>npm run check:order-phone</code></div>
           <div>
-            <label>$</label><code>node examples/order-phone/check.ts <b>--fix</b></code>
+            <label>→</label><code>Формат: все .bsl совпадают с результатом форматера.</code>
           </div>
-          <div>
-            <label>→</label><code>format: модули отформатированы (BSL LS 1.1.0-rc.11)</code>
-          </div>
+          <div class="highlight"><label>→</label><code>Линтер: замечаний нет.</code></div>
         </div>
         <p class="under">
           В TypeScript это prettier --write. У BSL Language Server тоже есть команда format:
@@ -162,7 +164,8 @@
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts"
             >check.ts</a
-          >.
+          >. Ключ --fix переносит результат в оригиналы: «Формат: результат форматера перенесён в
+          оригиналы». На учебной платформе 8.5.4.2072 модули и конфигурацию проверили без замечаний.
         </p>
       </section>
       <section class="slide" id="s8">
@@ -178,8 +181,8 @@
           <div>
             <small>Не найдёт</small>
             <p>
-              Отсутствие НСтр: текст "Нет телефона" слайда 5 проходит проверку. Так же и в ESLint:
-              без правила i18n склейка строк не ошибка.
+              Отсутствие НСтр: такого правила у линтера нет, поэтому текст сообщения в примере
+              обернули НСтр руками. Так же и в ESLint: без правила i18n склейка строк не ошибка.
             </p>
           </div>
         </div>
@@ -193,7 +196,7 @@
         </p>
       </section>
       <section class="slide" id="s9">
-        <h2>Автотест знает<br />три случая</h2>
+        <h2>Автотест знает<br />16 случаев</h2>
         <table class="cases">
           <thead>
             <tr>
@@ -221,8 +224,9 @@
           </tbody>
         </table>
         <p class="under">
-          Правила ждёт YAxUnit, ожидания лежат в cases.json. Сломайте правило в общем модуле — тест
-          покраснеет. Файлы:
+          Ожидания лежат в cases.json: телефон и адрес, всего 16 наборов — три главных состояния в
+          таблице. На платформе правило проверяет YAxUnit — 18 из 18. Сломайте правило в общем
+          модуле — тест покраснеет: на испорченной копии самопроверка так и упала. Файлы:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/tests/yaxunit/ОМ_ЗаказПокупателя.bsl"
             >ОМ_ЗаказПокупателя.bsl</a
@@ -262,7 +266,9 @@
           </article>
         </div>
         <p class="under">
-          Как устроен пример и что проверяет CI — в
+          На учебной платформе 8.5.4.2072 уже проверено: загрузка и выгрузка, модули и конфигурация
+          без замечаний, YAxUnit 18 из 18, сообщение «Нет телефона». Прогона CI на GitHub ещё не
+          было. Как устроен пример — в
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/README.md"
             >README</a
