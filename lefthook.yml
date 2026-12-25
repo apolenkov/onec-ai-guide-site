@@ -29,7 +29,7 @@ pre-commit:
     # Needs gitleaks on the machine; it reads .gitleaks.toml in the root.
     secrets:
       run: gitleaks git --pre-commit --staged --no-banner --redact
-# Before a push: every script of standards/checks.json by name and the tests of the site; together they are npm test.
+# Before a push: every script of standards/checks.json by name and the tests of the site; together they are npm test. Then three browser checks.
 # Lefthook skips a command when the push has no changed files (an empty commit, a branch that is not
 # checked out). The constant file keeps every check running; the command ignores it.
 pre-push:
@@ -65,8 +65,7 @@ pre-push:
     test-site:
       files: echo package.json
       run: ": {files} && node --run test:site"
-    # The site lives only here, so the browser checks run on the Mac before a push and not on GitHub.
-    # Three cheap scenarios of steady.spec.ts, picked by name: a few seconds.
+    # Three cheap scenarios of steady.spec.ts, picked by name: a few seconds. The full set is test:e2e.
     quick-e2e:
       files: echo package.json
       run: ": {files} && node --run test:e2e:quick"

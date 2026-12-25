@@ -38,7 +38,7 @@ export const design: StageView = {
     source:
       recommended("открывать для правки только то, что меняете") +
       note(
-        '<a href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm">Методика 1С</a>: в «СрезПоследних» условие по реквизиту в параметрах и в ГДЕ дает разный результат',
+        '<a href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm">Методика 1С</a>: в «СрезПоследних» условие по реквизиту в параметрах и в ГДЕ дает разный результат. Проверили, совпало',
       ),
     proof: standardProofs.design,
   },

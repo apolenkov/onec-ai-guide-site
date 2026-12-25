@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // A dedicated port: reusing whatever already listens on a common preview port would test another site.
-const PORT = 8731;
+const DEFAULT_PORT = 8731;
+// The quick run before a push takes a port of its own, so a full run beside it does not stop the push.
+const PORT = Number(process.env.E2E_PORT ?? DEFAULT_PORT);
 
 export default defineConfig({
   testDir: "tests/e2e",
