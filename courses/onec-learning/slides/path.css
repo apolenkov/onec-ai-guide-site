@@ -374,6 +374,11 @@ table.words td:nth-child(3)::before {
     padding: 2px 0;
   }
 
+  /* No row of checks there, so the text has room to grow. */
+  .pic:has(.verdict) .grid p {
+    font-size: 15px;
+  }
+
   .grid .gates {
     border-color: var(--course-green-soft);
     font-size: 13px;
@@ -503,7 +508,7 @@ table.words td:nth-child(3)::before {
 
   table.words {
     display: table;
-    font-size: 13.5px;
+    font-size: 14.5px;
   }
 
   table.words thead {
@@ -536,5 +541,16 @@ table.words td:nth-child(3)::before {
   table.words td:nth-child(2)::before,
   table.words td:nth-child(3)::before {
     content: none;
+  }
+}
+
+/* On paper the sources take the bottom line of the slide, where the legend stands on a screen. */
+@media print {
+  .legend {
+    display: none;
+  }
+
+  .returns {
+    margin-bottom: 0;
   }
 }
