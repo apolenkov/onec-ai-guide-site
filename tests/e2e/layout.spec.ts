@@ -93,7 +93,7 @@ for (const { width, height, large } of VIEWPORTS) {
 // On a computer a slide is a fixed 720 px box with overflow hidden: text that grows past the
 // height is cut off without any scrollbar, so the height of every slide needs its own check.
 for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
-  test(`every slide of the phone deck page ${deckPage} fits its height at 1440 px`, async ({
+  test(`every slide of the phone deck page ${deckPage} fits its height and keeps one left edge at 1440 px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -109,20 +109,24 @@ for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
       const style = document.createElement("style");
       style.textContent = `.slide { display: ${shown} !important }`;
       document.head.append(style);
-      return slides.map(({ id, clientHeight, scrollHeight }) => ({
-        id,
-        clientHeight,
-        scrollHeight,
-      }));
+      return slides.map((slide) => {
+        const edges = [slide.firstElementChild, slide.querySelector("h1, h2")];
+        const [bar, heading] = edges.map((item) => item?.getBoundingClientRect().left ?? NaN);
+        const { id, clientHeight, scrollHeight } = slide;
+        return { id, clientHeight, scrollHeight, bar, heading };
+      });
     });
     expect(measured.length, `${deckPage}: no slides`).toBeGreaterThan(0);
-    for (const { id, clientHeight, scrollHeight } of measured) {
+    for (const { id, clientHeight, scrollHeight, bar, heading } of measured) {
       expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeGreaterThan(0);
       expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeLessThanOrEqual(720);
       expect(
         scrollHeight - clientHeight,
         `a slide is taller than its 720 px box: ${id}`,
       ).toBeLessThanOrEqual(1);
+      // The large type of the cover starts 2 px to the right of its box.
+      const shift = Math.abs((heading ?? NaN) - (bar ?? NaN));
+      expect(shift, `the heading stands under the bar of the slide: ${id}`).toBeLessThanOrEqual(3);
     }
   });
 }
