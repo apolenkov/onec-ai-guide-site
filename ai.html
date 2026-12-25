@@ -415,8 +415,8 @@
       </p>
       <div class="tried">
         <p>
-          <b>Проверили:</b> Claude добавил в пример самовывоз, на учебной 1С сошлись 5 случаев из 5,
-          24.12.2026
+          <b>Проверили:</b> Qwen добавил телефон по трем предложениям, тест поймал в ответе чужое
+          имя функции, 25.12.2026
         </p>
         <p><b>Не проверили:</b> 1С:Напарник и GigaChat с 1С. Этапы ниже по документации</p>
       </div>
@@ -448,7 +448,7 @@
                 >
               </p>
               <ul class="papers papers-ai">
-                <li>Проверить адрес в заказе</li>
+                <li>Проверить телефон в заказе</li>
                 <li>Показать предупреждение</li>
               </ul>
             </div>
@@ -469,6 +469,11 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
                 >Список согласован
+              </p>
+              <p class="proof">
+                <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/ai.md"
+                  >Задание ИИ дословно →</a
+                >
               </p>
             </div>
           </div>
@@ -560,11 +565,11 @@
                   role="group"
                   aria-label="Модуль формы, перед записью"
                 ><code><span class="ln d0">Проведение = <wbr>ПараметрыЗаписи.<wbr>РежимЗаписи = <wbr>РежимЗаписиДокумента.<wbr>Проведение;
-</span><span class="ln d0"><span class="k">Если</span> <wbr><span class="k">Не</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждение(<wbr>Объект.<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Тогда</span>
-</span><span class="ln d1">  <span class="k">Возврат</span>;
-</span><span class="ln d0"><span class="k">КонецЕсли</span>;
-</span><span class="ln d0"><span class="c">// …</span>
-</span><span class="ln d0">Сообщение.<wbr>Сообщить();</span></code></pre>
+</span><span class="ln d0"><span class="k">Если</span> <wbr>ЗаказыПокупателейКлиентСервер.<wbr>НужноПредупреждениеОТелефоне(<wbr>Объект.<wbr>Телефон, <wbr>Проведение) <wbr><span class="k">Тогда</span>
+</span><span class="ln d1">  СообщениеОТелефоне = <wbr><span class="k">Новый</span> <wbr>СообщениеПользователю;
+</span><span class="ln d1">  СообщениеОТелефоне.<wbr>Текст = <wbr>НСтр(<wbr><span class="s">&quot;ru = 'Нет телефона'&quot;</span>);
+</span><span class="ln d1">  СообщениеОТелефоне.<wbr>Сообщить();
+</span><span class="ln d0"><span class="k">КонецЕсли</span>;</span></code></pre>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -584,6 +589,11 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
                 >Отдаю на ревью
+              </p>
+              <p class="proof">
+                <a href="https://github.com/apolenkov/onec-order-reference/pull/6/files"
+                  >Правка, которую сделал ИИ →</a
+                >
               </p>
             </div>
           </div>
@@ -622,8 +632,9 @@
                   role="group"
                   aria-label="Ошибку добавили мы"
                 ><code><span class="ln d0"><span class="c">// …</span>
-</span><span class="ln d0">Сообщение.<wbr>Сообщить();
-</span><span class="ln d0"><mark>Отказ = <wbr><span class="k">Истина</span>;<span class="hidden-text">: строка с ошибкой</span></mark></span></code></pre>
+</span><span class="ln d1">  СообщениеОТелефоне.<wbr>Текст = <wbr>НСтр(<wbr><span class="s">&quot;ru = 'Нет телефона'&quot;</span>);
+</span><span class="ln d1">  СообщениеОТелефоне.<wbr>Сообщить();
+</span><span class="ln d1">  <mark>Отказ = <wbr><span class="k">Истина</span>;<span class="hidden-text">: строка с ошибкой</span></mark></span></code></pre>
               </div>
               <p class="bubble bubble-ai">Эта строка отменит запись, и заказ не проведется</p>
             </div>
@@ -643,6 +654,12 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
                 >Убрать строку
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/ai.md#главное-расхождение-не-тот-текст-сообщения"
+                  >Что человек нашел после ИИ →</a
+                >
               </p>
             </div>
           </div>
@@ -679,9 +696,9 @@
                   tabindex="0"
                   role="group"
                   aria-label="Черновик теста, пример"
-                ><code><span class="ln d0"><span class="c">// Адрес есть: молчать</span>
+                ><code><span class="ln d0"><span class="c">// Телефон есть: молчать</span>
 </span><span class="ln d0">Проверить(<wbr><span class="s">&quot;Заполнен&quot;</span>,<wbr>
-</span><span class="ln d1">  <span class="s">&quot;ул. Учебная, 1&quot;</span>,<wbr>
+</span><span class="ln d1">  <span class="s">&quot;+7 900 000-00-00&quot;</span>,<wbr>
 </span><span class="ln d1">  <span class="c">// проведение: да, <wbr>предупреждать: нет</span>
 </span><span class="ln d1">  <span class="k">Истина</span>, <wbr><span class="k">Ложь</span>);</span></code></pre>
               </div>
@@ -706,17 +723,23 @@
                 <p>OneScript: запуск кода 1С без 1С</p>
                 <pre
                   class="terminal"
-                ><code><span class="command">../<wbr>onescript/<wbr>bin/<wbr>oscript test.os</span>
-<span class="fail">FAIL  Заполнен, провести [адрес «ул. Учебная, 1»]: ожидалось False, получено True</span>
+                ><code><span class="command">npm run check -- --gate test</span>
+<span class="fail">FAIL  телефон «+7 900 000-00-00», провести: ожидалось False, получено True</span>
 <span class="output">…</span>
-<span class="command">git restore common-module.bsl</span>
-<span class="ok">ok    Заполнен, провести [адрес «ул. Учебная, 1»]</span>
-<span class="ok">Проверено строк: 3; наборов входных данных функции: 6; <span class="together">пропусков: 0.</span></span></code></pre>
+<span class="command">git restore .</span>
+<span class="command">npm run check -- --gate test</span>
+<span class="ok">ok    телефон «», провести</span>
+<span class="ok">Проверено наборов входных данных функций: 18; <span class="together">пропусков: 0.</span></span></code></pre>
               </div>
               <p class="decided">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
                 >Тесту можно верить
+              </p>
+              <p class="proof">
+                <a href="https://github.com/apolenkov/onec-order-reference/pull/12"
+                  >Ответ ИИ, который тест остановил →</a
+                >
               </p>
             </div>
           </div>
@@ -748,7 +771,7 @@
                 >
               </p>
               <p class="bubble bubble-ai">
-                Сообщение коммита: предупреждение о пустом адресе при проведении
+                Сообщение коммита: предупреждение о пустом телефоне при проведении
               </p>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -763,7 +786,7 @@
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
                 ><span><b>Ответственный</b> описывает и разрешает выпуск</span>
               </p>
-              <p class="bubble">Менеджерам: если адрес пуст, 1С предупредит и проведет заказ</p>
+              <p class="bubble">Менеджерам: если телефона нет, 1С предупредит и проведет заказ</p>
               <p class="decided">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
@@ -799,7 +822,7 @@
                 >
               </p>
               <ul class="papers papers-ai">
-                <li>Тема: адрес, два обращения</li>
+                <li>Тема: телефон, два обращения</li>
                 <li>Тема: печать, одно</li>
               </ul>
               <p class="footnote">Имена и телефоны убрали до отправки в ИИ</p>
@@ -816,7 +839,7 @@
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
                 ><span><b>Поддержка</b> отвечает людям</span>
               </p>
-              <p class="bubble">Курьер и сайт: одна причина</p>
+              <p class="bubble">Обрезан и не дозвонились: одна причина</p>
               <p class="decided">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg

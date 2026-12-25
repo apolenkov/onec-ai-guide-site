@@ -1,8 +1,9 @@
-// Fragments of the example of the order without an address, cut from its files. Reads the files, no network.
+// Fragments of the real work behind the stages, cut from its files in guide/reference/.
+// Reads the files, no network.
 
 import { readFileSync } from "node:fs";
 
-const EXAMPLE = new URL("../../../../examples/order-address/", import.meta.url);
+const EXAMPLE = new URL("./reference/", import.meta.url);
 
 /** The lines of an example file from the first one that starts with `first` to the next one with `last`. */
 export function cut(file: string, first: string, last: string): string[] {
@@ -16,11 +17,9 @@ export function cut(file: string, first: string, last: string): string[] {
 /** The end of the call: the message to the manager. The stage "review" shows only these lines. */
 export const messageCall: readonly string[] = [
   "\t// …",
-  ...cut("form-module.bsl", "Сообщение.Сообщить", "Сообщение.Сообщить"),
+  ...cut("form.bsl", "СообщениеОТелефоне.Текст", "СообщениеОТелефоне.Сообщить"),
 ];
 
-/** The call of the rule from the form, as the stage "code" shows it. */
-export const formCall: readonly string[] = [
-  ...cut("form-module.bsl", "Проведение =", "КонецЕсли"),
-  ...messageCall,
-];
+/** The call of the rule from the form, as the stage "code" shows it: from the posting flag to
+ * the end of the block about the phone. */
+export const formCall: readonly string[] = cut("form.bsl", "Проведение =", "КонецЕсли");

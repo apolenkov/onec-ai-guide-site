@@ -3,6 +3,7 @@
 import { icon, type IconName } from "../../components/icons.ts";
 import { aiBubble, bubble, decided, note } from "../../components/speech.ts";
 import type { StageView } from "../../components/walk.ts";
+import { standardProofs } from "../../reference.ts";
 
 const rollout: readonly (readonly [sign: IconName, title: string])[] = [
   ["box", "Копия базы"],
@@ -19,14 +20,15 @@ export const delivery: StageView = {
     does: "ставит версию в рабочую базу",
     tool: "Копия базы, обновление",
     picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>Не работает: вернуть копию. Заказы после нее пропадут</span></p>`,
-    tried: { ran: "вернули копию, и новый заказ пропал" },
+    tried: { ran: "вернули копию, и новые заказы пропали" },
     result: ["Новая версия в работе", "Менеджеры предупреждены"],
     source: note('<a href="sources.html#backup">Копия перед обновлением</a>'),
+    proof: standardProofs.delivery,
   },
   withAi: {
-    picture: aiBubble("Сообщение коммита: предупреждение о пустом адресе при проведении"),
+    picture: aiBubble("Сообщение коммита: предупреждение о пустом телефоне при проведении"),
     decision:
-      bubble("Менеджерам: если адрес пуст, 1С предупредит и проведет заказ") +
+      bubble("Менеджерам: если телефона нет, 1С предупредит и проведет заказ") +
       decided("Разрешаю выпуск"),
   },
 };

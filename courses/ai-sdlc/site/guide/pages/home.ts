@@ -7,6 +7,7 @@ import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { standardWalk, toTools } from "../components/walk.ts";
+import { REFERENCE } from "../reference.ts";
 import { stages } from "../stages.ts";
 import { stageViews } from "./stages/views.ts";
 
@@ -91,7 +92,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
-<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 24.12.2026. Остальное по документации, пример придуман</p>
+<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 25.12.2026. Остальное по документации, заказчик придуман. Вся задача от просьбы до выпуска: <a href="${REFERENCE}">пример на GitHub</a></p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}
