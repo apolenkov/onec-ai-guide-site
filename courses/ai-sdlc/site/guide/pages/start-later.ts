@@ -66,12 +66,12 @@ function startStep(system: System): Step {
     title: "Прочитайте лицензию и запустите",
     content:
       note(
-        "Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr>=yes</code> значит, что вы согласны.",
+        `Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr>=yes</code> значит, что вы согласны. Читать лицензию можно на ${link(CATALOG, "странице учебной версии")} на сайте фирмы «1С».`,
       ) +
       typed(system, system.typed.up) +
       note("Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.") +
       help(
-        "1С не установилась: прочитайте, что советует журнал, и выполните <code>docker compose restart</code>.",
+        "1С не установилась: прочитайте, что советует журнал, и выполните команду запуска снова: переменная лицензии читается при создании контейнера, а restart её не меняет.",
         "<code>port is already allocated</code>: порт 6081 занят другой программой.",
       ),
   };
@@ -86,20 +86,42 @@ const screenStep: Step = {
     note("Образ и тома с 1С никому не передавайте: учебная версия выдана вам."),
 };
 
+/** What goes wrong with the archive: on Windows a masked Copy-Item stays silent, Safari on the Mac unpacks the .gz. */
+const ARCHIVE_ONE = "Архив в папке нужен ровно один.";
+const ARCHIVE_LOST = "Файл не найден: проверьте папку загрузок.";
+const ARCHIVE_HELP: Record<Os, readonly string[]> = {
+  windows: [
+    ARCHIVE_ONE,
+    "<code>Copy-Item</code> с маской молчит, если файла нет: в списке папки distro должен лежать архив.",
+  ],
+  mac: [
+    ARCHIVE_ONE,
+    ARCHIVE_LOST,
+    "Safari распаковывает <code>.gz</code> сам: если лежит <code>.tar</code>, скачайте заново в другом браузере или не распаковывайте.",
+  ],
+  debian: [ARCHIVE_ONE, ARCHIVE_LOST],
+};
+
 export function platformStep(system: System): string {
   const steps = list([
     {
       icon: "download",
       title: "Поставьте Docker",
-      content: DOCKER[system.os] + typed(system, ["docker compose version"]),
+      content:
+        DOCKER[system.os] +
+        typed(system, ["docker compose version"]) +
+        note(
+          "Нужно не меньше 4 ядер и 6\u00A0ГБ свободной памяти: столько даёт контейнеру compose.yaml.",
+        ) +
+        help(
+          "<code>Range of CPUs</code>: Docker не отдаёт 4 ядра — добавьте ядра и память в его настройках и повторите запуск.",
+        ),
     },
     archiveStep,
     {
       icon: "box",
       title: "Положите архив в папку distro",
-      content:
-        typed(system, system.typed.distro) +
-        help("Архив в папке нужен ровно один.", "Файл не найден: проверьте папку загрузок."),
+      content: typed(system, system.typed.distro) + help(...ARCHIVE_HELP[system.os]),
     },
     startStep(system),
     screenStep,
@@ -212,6 +234,19 @@ const GONE = "этой программы уже нет, пропустите с
 
 const NO_DOCKER = "<code>docker</code> не найден: шаг 4 не делали, пропустите строку.";
 
+/** Without a running Docker the down line fails, and the lines after it erase the folder with compose.yaml. */
+const DOCKER_FIRST = note(
+  "Сначала запустите Docker и дождитесь его готовности. Если <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут папку вместе с <code>compose.yaml</code>.",
+);
+
+/** What this system did not run of the removal; an empty line says the walk covered all of it. */
+const RUN_OF_REMOVAL: Record<Os, string> = {
+  windows: "",
+  mac: "",
+  debian:
+    "На Debian удаление запускали без строк Docker: команды <code>docker compose down</code> на этой системе не запускали.",
+};
+
 const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
   windows: ["Файл занят: закройте VS\u00A0Code.", `Программа не найдена: ${GONE}`],
   mac: [`Команда не найдена: ${GONE}`],
@@ -221,7 +256,10 @@ const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
 /** The traces of the course first; a program only goes when the reader installed it for the course. */
 export function removal(system: System): string {
   const byHand = system.os === "mac" ? text("VS\u00A0Code из Applications в Корзину.") : "";
+  const but = RUN_OF_REMOVAL[system.os];
   return (
+    (but === "" ? "" : note(but)) +
+    DOCKER_FIRST +
     typed(system, system.typed.remove) +
     text("Только если ставили для курса:") +
     typed(system, system.typed.removePrograms) +

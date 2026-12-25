@@ -45,8 +45,7 @@
           ><a href="start-debian.html" data-os="debian">Debian</a>
         </nav>
         <p class="lead">
-          Нужно: Windows 11 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около
-          3&nbsp;часов
+          Нужно: Windows 11 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа
         </p>
       </div>
       <p class="start-first">
@@ -164,7 +163,7 @@
               </div>
               <div>
                 <dt class="row-name">Время, цена</dt>
-                <dd>≈ час<small>бесплатно, анкета</small></dd>
+                <dd>не оценивали<small>бесплатно, анкета</small></dd>
               </div>
             </dl>
           </li>
@@ -1291,6 +1290,21 @@
                     aria-label="Команды"
                   ><code><span class="command">docker compose version</span></code></pre>
                 </div>
+                <p class="footnote">
+                  Нужно не меньше 4 ядер и 6 ГБ свободной памяти: столько даёт контейнеру
+                  compose.yaml.
+                </p>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        <code>Range of CPUs</code>: Docker не отдаёт 4 ядра — добавьте ядра и память
+                        в его настройках и повторите запуск.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
               </div>
             </li>
             <li>
@@ -1328,14 +1342,18 @@
                     aria-label="Команды"
                   ><code><span class="command">cd $HOME\onec-start\onec-ai-guide-site\examples\onec-docker</span>
 <span class="command">New-Item -ItemType Directory -Force distro</span>
-<span class="command">Copy-Item $HOME\Downloads\training_*_LinuxRun.tar.gz distro</span></code></pre>
+<span class="command">Copy-Item $HOME\Downloads\training_*_LinuxRun.tar.gz distro</span>
+<span class="command">Get-ChildItem distro</span></code></pre>
                 </div>
                 <div class="footnote">
                   <details>
                     <summary>Ошибка?</summary>
                     <ul>
                       <li>Архив в папке нужен ровно один.</li>
-                      <li>Файл не найден: проверьте папку загрузок.</li>
+                      <li>
+                        <code>Copy-Item</code> с маской молчит, если файла нет: в списке папки
+                        distro должен лежать архив.
+                      </li>
                     </ul>
                   </details>
                 </div>
@@ -1351,7 +1369,9 @@
               <div>
                 <p class="footnote">
                   Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr />=yes</code> значит,
-                  что вы согласны.
+                  что вы согласны. Читать лицензию можно на
+                  <a href="https://online.1c.ru/catalog/free/36179915/">странице учебной версии</a>
+                  на сайте фирмы «1С».
                 </p>
                 <div class="commands ps" data-copy>
                   <p>PowerShell</p>
@@ -1370,8 +1390,9 @@
                     <summary>Ошибка?</summary>
                     <ul>
                       <li>
-                        1С не установилась: прочитайте, что советует журнал, и выполните
-                        <code>docker compose restart</code>.
+                        1С не установилась: прочитайте, что советует журнал, и выполните команду
+                        запуска снова: переменная лицензии читается при создании контейнера, а
+                        restart её не меняет.
                       </li>
                       <li>
                         <code>port is already allocated</code>: порт 6081 занят другой программой.
@@ -1667,6 +1688,11 @@
           <span class="not-run">не запускали</span>
         </summary>
         <div id="remove">
+          <p class="footnote">
+            Сначала запустите Docker и дождитесь его готовности. Если
+            <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут
+            папку вместе с <code>compose.yaml</code>.
+          </p>
           <div class="commands ps" data-copy>
             <p>PowerShell</p>
             <pre

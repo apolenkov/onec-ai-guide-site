@@ -45,7 +45,8 @@ const INSTALLS: Record<Os, readonly [first: string, edt: string]> = {
 const AI_TOOLS = `${source("gigachat", "GigaChat")} или ${source("claude", "Claude")}`;
 const FREE = "бесплатно";
 const QUARTER = "15\u00A0минут";
-const HOUR = "≈\u00A0час";
+/** Step 4 was rewritten and nobody has finished it since: like step 5, it has no estimate. */
+const NOT_MEASURED = "не оценивали";
 
 type Row = Omit<Stop, "installs">;
 
@@ -86,7 +87,7 @@ const FOURTH: Row = {
   heading: "4. Запустите настоящую 1С в Docker",
   icon: "box",
   gives: "1С с базой",
-  time: HOUR,
+  time: NOT_MEASURED,
   price: "бесплатно, анкета",
 };
 
@@ -96,7 +97,7 @@ const FIFTH: Row = {
   heading: "5. Проверьте правило в форме",
   icon: "checks",
   gives: "Правило в форме",
-  time: "не оценивали",
+  time: NOT_MEASURED,
   price: FREE,
 };
 
@@ -106,7 +107,7 @@ const SIXTH: Row = {
   heading: "6. Включите Напарника в EDT",
   icon: "ai",
   gives: "ИИ в среде 1С",
-  time: "не оценивали",
+  time: NOT_MEASURED,
   price: `нужен ${source("naparnik", "1С:ИТС")}`,
   ai: true,
 };
@@ -223,7 +224,7 @@ const NEEDS: Record<Os, string> = {
 const WARNING: Record<Os, string> = {
   windows:
     '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
-  mac: "Шаги 4-5: 1С работает в Docker через эмуляцию, первая сборка медленная",
+  mac: "Шаги 4-5: эмуляция только на Mac с Apple-процессором, первая сборка медленная",
   debian: "Шаги 4-5: 1С работает в Docker. На Debian этот способ не запускали",
 };
 
@@ -232,7 +233,7 @@ function pageOfSystem(system: System): GuidePage {
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
   const main = `<div class="hero"><h1>${heading}</h1>${osSwitch(os)}
-<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около 3&nbsp;часов</p></div>
+<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа</p></div>
 <p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
 ${mapHtml(system)}
 <p class="onec-warning">${icon("warning")}<span>${WARNING[os]}</span></p>

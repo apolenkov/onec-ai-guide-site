@@ -110,6 +110,7 @@ test("the choice of the system is three links, so it works without a script", ()
 /** Parts of a command that belongs to one system only. */
 const ONLY_WINDOWS = [
   "winget",
+  "Get-ChildItem",
   "Get-FileHash",
   "Expand-Archive",
   "Remove-Item",
@@ -296,11 +297,34 @@ test("the removal on each page tells what to do with the archive of 1C", () => {
     assert.match(partOf(output, "remove"), /архив 1С удалите сами/u, output);
 });
 
+test("the removal says to start Docker first and not to go on after its error", () => {
+  for (const output of PAGES) {
+    const part = partOf(output, "remove");
+    assert.match(part, /Сначала запустите Docker/u, output);
+    assert.match(part, /дальше не идите/u, output);
+    assert.ok(
+      part.indexOf("Сначала запустите Docker") < part.indexOf("<pre"),
+      `${output}: the warning stands before the commands`,
+    );
+  }
+});
+
+// allow-cyrillic: the quoted page words «не запускали».
+// The non-Docker lines were run on Debian, so the summary of the block does not deny them;
+// the words inside the block are what denies its Docker commands there.
+test("the Debian removal says nobody ran its Docker commands there", () => {
+  assert.match(
+    partOf(DEBIAN, "remove"),
+    /команды <code>docker compose down<\/code> на этой системе не запускали/u,
+  );
+  for (const output of [WINDOWS, MAC])
+    assert.ok(!partOf(output, "remove").includes("на этой системе не запускали"), output);
+});
+
 test("on Debian a downloaded file is taken from the folder of downloads", () => {
   const downloads = 'cd "$(xdg-user-dir DOWNLOAD)"';
   for (const [id, file] of [
     ["step-2", "./code_*.deb"],
-
     ["step-6", "1c_edt_distr_*.tar.gz"],
   ] as const) {
     const found = [...partOf(DEBIAN, id).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)]

@@ -42,8 +42,7 @@
           ><a href="start-debian.html" data-os="debian" aria-current="page">Debian</a>
         </nav>
         <p class="lead">
-          Нужно: Debian 12 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около
-          3&nbsp;часов
+          Нужно: Debian 12 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа
         </p>
       </div>
       <p class="start-first">
@@ -182,7 +181,7 @@
               </div>
               <div>
                 <dt class="row-name">Время, цена</dt>
-                <dd>≈ час<small>бесплатно, анкета</small></dd>
+                <dd>не оценивали<small>бесплатно, анкета</small></dd>
               </div>
               <div>
                 <dt class="row-name">Проверка</dt>
@@ -1316,6 +1315,21 @@
                     aria-label="Команды"
                   ><code><span class="command">docker compose version</span></code></pre>
                 </div>
+                <p class="footnote">
+                  Нужно не меньше 4 ядер и 6 ГБ свободной памяти: столько даёт контейнеру
+                  compose.yaml.
+                </p>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        <code>Range of CPUs</code>: Docker не отдаёт 4 ядра — добавьте ядра и память
+                        в его настройках и повторите запуск.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
               </div>
             </li>
             <li>
@@ -1376,7 +1390,9 @@
               <div>
                 <p class="footnote">
                   Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr />=yes</code> значит,
-                  что вы согласны.
+                  что вы согласны. Читать лицензию можно на
+                  <a href="https://online.1c.ru/catalog/free/36179915/">странице учебной версии</a>
+                  на сайте фирмы «1С».
                 </p>
                 <div class="commands" data-copy>
                   <p>Терминал</p>
@@ -1395,8 +1411,9 @@
                     <summary>Ошибка?</summary>
                     <ul>
                       <li>
-                        1С не установилась: прочитайте, что советует журнал, и выполните
-                        <code>docker compose restart</code>.
+                        1С не установилась: прочитайте, что советует журнал, и выполните команду
+                        запуска снова: переменная лицензии читается при создании контейнера, а
+                        restart её не меняет.
                       </li>
                       <li>
                         <code>port is already allocated</code>: порт 6081 занят другой программой.
@@ -1695,6 +1712,15 @@
           </h2>
         </summary>
         <div id="remove">
+          <p class="footnote">
+            На Debian удаление запускали без строк Docker: команды
+            <code>docker compose down</code> на этой системе не запускали.
+          </p>
+          <p class="footnote">
+            Сначала запустите Docker и дождитесь его готовности. Если
+            <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут
+            папку вместе с <code>compose.yaml</code>.
+          </p>
           <div class="commands" data-copy>
             <p>Терминал</p>
             <pre

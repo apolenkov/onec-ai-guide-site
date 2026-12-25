@@ -164,6 +164,7 @@ const windows: System = {
       `cd ${WINDOWS_DOCKER}`,
       "New-Item -ItemType Directory -Force distro",
       `Copy-Item $HOME\\Downloads\\${ONEC_ARCHIVE} distro`,
+      "Get-ChildItem distro",
     ],
     up: ['$env:ONEC_LICENSE_OK="yes"; docker compose up -d', "docker compose logs -f"],
     remove: [
