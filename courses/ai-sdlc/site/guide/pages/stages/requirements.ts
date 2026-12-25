@@ -4,27 +4,28 @@ import { options, papers } from "../../components/lists.ts";
 import { type OnecWindow, onecWindow } from "../../components/screens/onec-window.ts";
 import { bubble, decided, person } from "../../components/speech.ts";
 import { recommended, type StageView } from "../../components/walk.ts";
+import { aiProofs, standardProofs } from "../../reference.ts";
 
 const order: OnecWindow = {
   title: "Заказ покупателя",
   commands: ["Провести", "Записать"],
   fields: [
     ["Клиент", "Ромашка"],
-    ["Адрес", ""],
+    ["Телефон", ""],
   ],
 };
 
 export const requirements: StageView = {
   standard: {
-    came: person("Заказчик") + bubble("Пусть 1С предупреждает, если адрес пустой"),
-    does: "спрашивает: заказ без адреса остановить или провести, то есть учесть в отчетах?",
+    came: person("Заказчик") + bubble("Пусть 1С напоминает, если в заказе нет телефона"),
+    does: "спрашивает: заказ без телефона остановить или провести, то есть учесть в отчетах?",
     tool: "Трекер задач",
     picture: options([
       {
         title: "Остановить и спросить",
         picture: onecWindow({
           ...order,
-          question: { text: "Адрес пустой. Провести?", answers: ["Да", "Нет"] },
+          question: { text: "Нет телефона. Провести?", answers: ["Да", "Нет"] },
         }),
       },
       {
@@ -32,20 +33,22 @@ export const requirements: StageView = {
         picture: onecWindow({
           ...order,
           done: "Проведен",
-          warning: "Адрес доставки не заполнен",
+          warning: "Нет телефона",
         }),
         chosen: "Так решил заказчик",
       },
     ]),
     result: [
-      "Адрес есть: провести молча",
-      "Адреса нет: предупредить и провести",
+      "Телефон есть: провести молча",
+      "Телефона нет: предупредить и провести",
       "Черновик: сохранить молча",
     ],
     source: recommended("у проекта одна цель и конечный список изменений"),
+    proof: standardProofs.requirements,
   },
   withAi: {
-    picture: papers(["Проверить адрес в заказе", "Показать предупреждение"], "ai"),
+    picture: papers(["Проверить телефон в заказе", "Показать предупреждение"], "ai"),
     decision: bubble("Забыли черновик: его сохраняем молча") + decided("Список согласован"),
+    proof: aiProofs.requirements,
   },
 };

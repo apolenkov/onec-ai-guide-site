@@ -1,37 +1,35 @@
 // The stage "support" without the AI and with it. Only this file holds its texts and pictures.
 
-// The order comes from the site: the exchange was left out of the plan at the stage "design".
+// A filed order lost the tail of its number: the attribute held ten characters, a number has sixteen.
 
 import { papers } from "../../components/lists.ts";
 import { onecWindow } from "../../components/screens/onec-window.ts";
 import { bubble, decided, note, person } from "../../components/speech.ts";
 import type { StageView } from "../../components/walk.ts";
+import { standardProofs } from "../../reference.ts";
 
 export const support: StageView = {
   standard: {
     came:
       person("Менеджеры") +
-      papers(["Заказ с сайта пришел без адреса", "Курьер не знал, куда ехать", "Где накладная?"]),
+      papers(["Телефон в заказе обрезан", "Курьер не дозвонился", "Где накладная?"]),
     does: "повторяет ошибку на копии базы",
     tool: "Трекер задач",
     picture:
       onecWindow({
-        title: "Загрузка заказа с сайта",
-        commands: ["Загрузить"],
-        done: "Загружен",
-        fields: [["Адрес", ""]],
-      }) + papers(["Предупреждения нет: заказы с сайта в план не входили"]),
-    tried: {
-      ran: "заказ, созданный без формы, провелся без предупреждения",
-      not: "настоящий обмен с сайтом",
-    },
-    result: ["Проверять адрес и в заказах с сайта"],
+        title: "Заказ покупателя",
+        fields: [["Телефон", "+7 900 000"]],
+        done: "Записан",
+      }) + papers(["Длина реквизита 10 знаков, а в номере 16"]),
+    tried: { ran: "в версии 1.1.0 номер обрезался, в 1.1.1 сохранился целиком" },
+    result: ["Хранить номер целиком"],
     returnsTo: "requirements",
+    proof: standardProofs.support,
   },
   withAi: {
     picture:
-      papers(["Тема: адрес, два обращения", "Тема: печать, одно"], "ai") +
+      papers(["Тема: телефон, два обращения", "Тема: печать, одно"], "ai") +
       note("Имена и телефоны убрали до отправки в ИИ"),
-    decision: bubble("Курьер и сайт: одна причина") + decided("Заводим новую заявку"),
+    decision: bubble("Обрезан и не дозвонились: одна причина") + decided("Заводим новую заявку"),
   },
 };

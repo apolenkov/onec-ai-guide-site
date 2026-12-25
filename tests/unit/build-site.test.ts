@@ -13,6 +13,8 @@ test("the check fails on a changed, an unbuilt and a stale page and writes nothi
   const home = path.join(root, "index.html");
   await appendFile(home, "<!-- by hand -->\n");
   await writeFile(path.join(root, "extra.html"), "<!doctype html>\n");
+  const slides = "courses/onec-learning/slides";
+  await writeFile(path.join(root, slides, "deck.html"), "<!doctype html>\n");
   await appendFile(
     path.join(root, "courses", "ai-sdlc", "site", "icon.svg"),
     "<!-- new source -->\n",
@@ -23,6 +25,7 @@ test("the check fails on a changed, an unbuilt and a stale page and writes nothi
   assert.match(errors, /^index\.html: differs from the build$/mu);
   assert.match(errors, /^icon\.svg: differs from the build$/mu);
   assert.match(errors, /^extra\.html: not built from the course sources/mu);
+  assert.match(errors, /^courses\/onec-learning\/slides\/deck\.html: not built from/mu);
   assert.match(await readFile(home, "utf8"), /<!-- by hand -->/u);
 });
 

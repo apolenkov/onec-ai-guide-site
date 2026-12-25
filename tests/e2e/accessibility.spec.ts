@@ -13,13 +13,6 @@ const RUN = `axe
   .then(({ violations }) => violations.flatMap(({ id, nodes }) =>
     nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\s+/g, " ").trim())))`;
 
-/** The deck of the course, which stands next to the site and opens its notes dialog. */
-const DECK_PAGES = [
-  "courses/onec-learning/slides/phone.html",
-  "courses/onec-learning/slides/phone-checks.html",
-  "courses/onec-learning/slides/phone-ai.html",
-];
-
 /** Opens the page, sets the large text on request and asks axe for the list of violations. */
 async function violationsOf(page: Page, file: string, large: boolean): Promise<string[]> {
   await page.goto(file);
@@ -34,7 +27,7 @@ async function violationsOf(page: Page, file: string, large: boolean): Promise<s
 }
 
 for (const { width, height, large } of VIEWPORTS) {
-  for (const file of [...guideOutputs, ...keptFiles, ...DECK_PAGES]) {
+  for (const file of [...guideOutputs, ...keptFiles]) {
     test(`${file} has no accessibility violations at ${String(width)} px`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       expect(await violationsOf(page, file, large)).toEqual([]);

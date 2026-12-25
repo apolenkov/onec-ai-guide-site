@@ -67,17 +67,17 @@ index.html, ai.html, start*.html, infra.html, price.html, sources.html  стра
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
 journey.html, practice.html, team.html, adp.html,
 process/, docs/, templates/, training/           прежние адреса: каждый ведет на новое место
+courses/onec-learning/slides/   восемь прежних адресов курса: каждый ведет в пример на GitHub
 404.html                                         страница для неизвестного адреса, правится руками
 examples/order-address/                          правило заказа на языке 1С и его тест
 scripts/                                         команды этого сайта: сборка, локальный сервер, проверка ссылок, список адресов
 courses/ai-sdlc/                                 исходники сайта (README внутри)
-courses/onec-learning/                           учебный курс «1С от операции до аудита»
-tools/                                           общий код не одного сайта: сборка скриптов для браузера, разбор Markdown, вид учебных курсов
+tools/                                           общий код не одного сайта: сборка скриптов для браузера, разбор Markdown
 tests/unit/, tests/e2e/                          тесты проверок и сценарии Playwright
 openspec/                                        требования к сайту
 ```
 
-Отдельный [учебный курс «1С от операции до аудита»](courses/onec-learning/README.md) — для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчет.
+Пример, сделанный по этому стандарту: https://github.com/apolenkov/onec-order-reference
 
 Как вносить правки: [CONTRIBUTING.md](CONTRIBUTING.md). Сообщить об уязвимости: [SECURITY.md](SECURITY.md).
 

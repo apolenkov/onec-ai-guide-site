@@ -355,8 +355,9 @@
         ></a>
       </p>
       <p class="tried">
-        <b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 24.12.2026. Остальное по документации,
-        пример придуман
+        <b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 25.12.2026. Остальное по документации,
+        заказчик придуман. Вся задача от просьбы до выпуска:
+        <a href="https://github.com/apolenkov/onec-order-reference">пример на GitHub</a>
       </p>
       <ol class="walk">
         <li id="requirements">
@@ -381,7 +382,7 @@
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
                 >Заказчик
               </p>
-              <p class="bubble">Пусть 1С предупреждает, если адрес пустой</p>
+              <p class="bubble">Пусть 1С напоминает, если в заказе нет телефона</p>
             </div>
             <span class="arrow" aria-hidden="true"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -394,7 +395,7 @@
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
                 ><span
-                  ><b>Аналитик</b> спрашивает: заказ без адреса остановить или провести, то есть
+                  ><b>Аналитик</b> спрашивает: заказ без телефона остановить или провести, то есть
                   учесть в отчетах?</span
                 >
               </p>
@@ -412,12 +413,12 @@
                         <dd>Ромашка</dd>
                       </div>
                       <div>
-                        <dt>Адрес</dt>
+                        <dt>Телефон</dt>
                         <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
                       </div>
                     </dl>
                     <div class="onec-question">
-                      <p>Адрес пустой. Провести?</p>
+                      <p>Нет телефона. Провести?</p>
                       <div><span class="main">Да</span><span>Нет</span></div>
                     </div>
                   </div>
@@ -440,7 +441,7 @@
                         <dd>Ромашка</dd>
                       </div>
                       <div>
-                        <dt>Адрес</dt>
+                        <dt>Телефон</dt>
                         <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
                       </div>
                     </dl>
@@ -448,7 +449,7 @@
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 4 2.8 20h18.4z" />
                         <path d="M12 10v5M12 17.4v.1" /></svg
-                      >Адрес доставки не заполнен
+                      >Нет телефона
                     </p>
                   </div>
                   <p class="decided">
@@ -468,14 +469,25 @@
             <div class="walk-out">
               <h4>Технический проект</h4>
               <ul>
-                <li>Адрес есть: провести молча</li>
-                <li>Адреса нет: предупредить и провести</li>
+                <li>Телефон есть: провести молча</li>
+                <li>Телефона нет: предупредить и провести</li>
                 <li>Черновик: сохранить молча</li>
               </ul>
               <p class="footnote">
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: у проекта одна цель и конечный список изменений
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/intent.md"
+                  aria-label="Просьба и постановка: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Просьба и постановка →</a
+                >
               </p>
             </div>
           </div>
@@ -538,6 +550,13 @@
                         Заказ покупателя
                         <ul>
                           <li>
+                            <mark
+                              >Реквизит «Телефон»<span class="hidden-text"
+                                >: менять здесь</span
+                              ></mark
+                            >
+                          </li>
+                          <li>
                             <mark>Модуль формы<span class="hidden-text">: менять здесь</span></mark>
                           </li>
                           <li>Модуль объекта</li>
@@ -556,14 +575,25 @@
             <div class="walk-out">
               <h4>План изменений</h4>
               <ul>
+                <li>Документ: реквизит «Телефон»</li>
                 <li>Модуль: новая функция</li>
-                <li>Форма: вызов функции</li>
-                <li>Заказы с сайта: отдельной задачей</li>
+                <li>Форма: поле и вызов функции</li>
               </ul>
               <p class="footnote">
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: открывать для правки только то, что меняете
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/adr/README.md"
+                  aria-label="Три решения и почему так: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Три решения и почему так →</a
+                >
               </p>
             </div>
           </div>
@@ -612,9 +642,8 @@
                   tabindex="0"
                   role="group"
                   aria-label="Общий модуль, учебный пример"
-                ><code><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждение(<wbr>АдресДоставки, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
-</span><span class="ln d1">  <span class="k">Возврат</span> <wbr>Проведение
-</span><span class="ln d2">    <span class="k">И</span> <wbr>ПустаяСтрока(<wbr>АдресДоставки);
+                ><code><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждениеОТелефоне(<wbr>Телефон, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
+</span><span class="ln d1">  <span class="k">Возврат</span> <wbr>Проведение <span class="k">И</span> <wbr>ПустаяСтрока(<wbr>Телефон);
 </span><span class="ln d0"><span class="k">КонецФункции</span></span></code></pre>
               </div>
               <div class="tried">
@@ -636,6 +665,17 @@
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: без комментария в хранилище не помещать
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/pull/2/files"
+                  aria-label="Правка целиком: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Правка целиком →</a
+                >
               </p>
             </div>
           </div>
@@ -690,23 +730,26 @@
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" /></svg
                   ><span
-                    >Лишняя строка: заказ не проведется<span class="hidden-text">: нет</span></span
+                    >Имя функции не то, о котором договорились<span class="hidden-text"
+                      >: нет</span
+                    ></span
                   >
                 </li>
               </ul>
               <div class="code">
-                <p>Модуль формы</p>
+                <p>Общий модуль</p>
                 <pre
                   class="bsl"
                   tabindex="0"
                   role="group"
-                  aria-label="Модуль формы"
-                ><code><span class="ln d0"><span class="c">// …</span>
-</span><span class="ln d0">Сообщение.<wbr>Сообщить();
-</span><span class="ln d0"><del>Отказ = <wbr><span class="k">Истина</span>;</del></span></code></pre>
+                  aria-label="Общий модуль"
+                ><code><span class="ln d0"><del><span class="k">Функция</span> <wbr>НужноПредупреждениеБезТелефона(<wbr>Телефон, <wbr>Проведение) <wbr><span class="k">Экспорт</span></del>
+</span><span class="ln d0"><ins><span class="k">Функция</span> <wbr>НужноПредупреждениеОТелефоне(<wbr>Телефон, <wbr>Проведение) <wbr><span class="k">Экспорт</span></ins></span></code></pre>
               </div>
               <div class="tried">
-                <p><b>Проверили:</b> обе проверки лишнюю строку пропустили, а заказ не провелся</p>
+                <p>
+                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал
+                </p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -723,6 +766,17 @@
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: проверять с максимальными настройками
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/pull/12"
+                  aria-label="Правка, которую проверка не пропустила: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Правка, которую проверка не пропустила →</a
+                >
               </p>
             </div>
           </div>
@@ -763,7 +817,7 @@
               </p>
               <div class="cases">
                 <div>
-                  <h4>Адрес есть</h4>
+                  <h4>Телефон есть</h4>
                   <div class="onec">
                     <p class="onec-title">Заказ покупателя</p>
                     <div class="onec-commands">
@@ -775,14 +829,14 @@
                     </div>
                     <dl>
                       <div>
-                        <dt>Адрес</dt>
-                        <dd>ул. Учебная, 1</dd>
+                        <dt>Телефон</dt>
+                        <dd>+7 900 000-00-00</dd>
                       </div>
                     </dl>
                   </div>
                 </div>
                 <div>
-                  <h4>Адреса нет</h4>
+                  <h4>Телефона нет</h4>
                   <div class="onec">
                     <p class="onec-title">Заказ покупателя</p>
                     <div class="onec-commands">
@@ -794,7 +848,7 @@
                     </div>
                     <dl>
                       <div>
-                        <dt>Адрес</dt>
+                        <dt>Телефон</dt>
                         <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
                       </div>
                     </dl>
@@ -802,7 +856,7 @@
                       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 4 2.8 20h18.4z" />
                         <path d="M12 10v5M12 17.4v.1" /></svg
-                      >Адрес доставки не заполнен
+                      >Нет телефона
                     </p>
                   </div>
                 </div>
@@ -819,7 +873,7 @@
                     </div>
                     <dl>
                       <div>
-                        <dt>Адрес</dt>
+                        <dt>Телефон</dt>
                         <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
                       </div>
                     </dl>
@@ -827,8 +881,11 @@
                 </div>
               </div>
               <div class="tried">
-                <p><b>Проверили:</b> три случая в форме, само правило в YAxUnit</p>
-                <p><b>Не проверили:</b> Vanessa, ей нужны два сеанса, а учебная версия дает один</p>
+                <p><b>Проверили:</b> все случаи правила в YAxUnit, без телефона и в форме</p>
+                <p>
+                  <b>Не проверили:</b> в форме заказ с телефоном и черновик; Vanessa, ей нужны два
+                  сеанса, а учебная версия дает один
+                </p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -845,6 +902,17 @@
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: вносить в основную версию после тестов
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
+                  aria-label="Все проверки и что они ловят: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Все проверки и что они ловят →</a
+                >
               </p>
             </div>
           </div>
@@ -912,7 +980,7 @@
                 ><span>Не работает: вернуть копию. Заказы после нее пропадут</span>
               </p>
               <div class="tried">
-                <p><b>Проверили:</b> вернули копию, и новый заказ пропал</p>
+                <p><b>Проверили:</b> вернули копию, и новые заказы пропали</p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -927,6 +995,17 @@
                 <li>Менеджеры предупреждены</li>
               </ul>
               <p class="footnote"><a href="sources.html#backup">Копия перед обновлением</a></p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/releases/tag/v1.1.1"
+                  aria-label="Готовая версия 1.1.1: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Готовая версия 1.1.1 →</a
+                >
+              </p>
             </div>
           </div>
         </li>
@@ -952,8 +1031,8 @@
                 >Менеджеры
               </p>
               <ul class="papers">
-                <li>Заказ с сайта пришел без адреса</li>
-                <li>Курьер не знал, куда ехать</li>
+                <li>Телефон в заказе обрезан</li>
+                <li>Курьер не дозвонился</li>
                 <li>Где накладная?</li>
               </ul>
             </div>
@@ -970,28 +1049,26 @@
                 ><span><b>Поддержка</b> повторяет ошибку на копии базы</span>
               </p>
               <div class="onec">
-                <p class="onec-title">Загрузка заказа с сайта</p>
+                <p class="onec-title">Заказ покупателя</p>
                 <div class="onec-commands">
-                  <span class="main">Загрузить</span
-                  ><b
+                  <b
                     ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-                    >Загружен</b
+                    >Записан</b
                   >
                 </div>
                 <dl>
                   <div>
-                    <dt>Адрес</dt>
-                    <dd class="empty"><span class="hidden-text">не заполнено</span></dd>
+                    <dt>Телефон</dt>
+                    <dd>+7 900 000</dd>
                   </div>
                 </dl>
               </div>
               <ul class="papers">
-                <li>Предупреждения нет: заказы с сайта в план не входили</li>
+                <li>Длина реквизита 10 знаков, а в номере 16</li>
               </ul>
               <div class="tried">
-                <p><b>Проверили:</b> заказ, созданный без формы, провелся без предупреждения</p>
-                <p><b>Не проверили:</b> настоящий обмен с сайтом</p>
+                <p><b>Проверили:</b> в версии 1.1.0 номер обрезался, в 1.1.1 сохранился целиком</p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -1002,7 +1079,7 @@
             <div class="walk-out">
               <h4>Новая заявка</h4>
               <ul>
-                <li>Проверять адрес и в заказах с сайта</li>
+                <li>Хранить номер целиком</li>
               </ul>
               <p>
                 <a class="back" href="#requirements"
@@ -1010,6 +1087,17 @@
                     <path d="M9 15 4 10l5-5" />
                     <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
                   >Снова требования</a
+                >
+              </p>
+              <p class="proof">
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/issues/4"
+                  aria-label="Как нашли ошибку: пример на GitHub"
+                  ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                    /></svg
+                  >Как нашли ошибку →</a
                 >
               </p>
             </div>

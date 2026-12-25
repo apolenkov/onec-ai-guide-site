@@ -36,8 +36,6 @@
     "prepare": "lefthook install",
     "build:site": "node scripts/build-site.ts",
     "check:site": "node scripts/build-site.ts --check",
-    "check:order-phone": "node examples/order-phone/check.ts",
-    "build:learning": "node courses/onec-learning/slides/build.ts",
     "build:browser": "node tools/lib/browser.ts"
   },
   "devDependencies": {

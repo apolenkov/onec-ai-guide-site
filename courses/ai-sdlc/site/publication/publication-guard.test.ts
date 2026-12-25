@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
-import { REPOSITORY_URL, ROOT, SITE_URL } from "../../../../scripts/lib/site.ts";
+import { EXAMPLE_URL, REPOSITORY_URL, ROOT, SITE_URL } from "../../../../scripts/lib/site.ts";
 import { temporaryFolder } from "../../../../tests/helpers/temporary-folder.ts";
 import { buildPages, buildSite } from "../build.ts";
 import { keptFiles } from "../build-config.ts";
@@ -70,7 +70,8 @@ const UNPUBLISHED = [
   `${SITE_URL}docs/unknown.html`,
   `${REPOSITORY_URL}blob/main/scripts/serve.ts`,
   `${REPOSITORY_URL}tree/main/courses/ai-sdlc`,
-  "courses/onec-learning/slides/lab.html",
+  // The course pages stayed as addresses that lead on; the files the course asked for did not stay.
+  "courses/onec-learning/slides/course.css",
 ];
 
 for (const link of UNPUBLISHED) {
@@ -89,6 +90,8 @@ test("links to published files, the example on GitHub and other sites pass", () 
     SITE_URL,
     `${REPOSITORY_URL}tree/main/examples/order-address`,
     `${REPOSITORY_URL}issues/new`,
+    EXAMPLE_URL,
+    `${EXAMPLE_URL}/blob/main/docs/tutorial.md`,
     "https://example.com/page",
   ];
   const html = links.map((link) => `<a href="${link}">x</a>`).join("");
