@@ -49,3 +49,27 @@ export function verified(counts: Counts, minimum: number): boolean {
     counts.skipped + counts.todo + counts.failed === 0
   );
 }
+
+// Playwright's JSON list report marks discovered tests as skipped, not executed.
+export function listedCount(report: string): number {
+  const parsed: unknown = JSON.parse(report);
+  if (!isRecord(parsed) || !Array.isArray(parsed.errors) || parsed.errors.length !== 0) {
+    throw new Error("Playwright listing reported errors");
+  }
+  const counts = browserCounts(report);
+  if (counts.total === 0 || counts.total !== counts.skipped) {
+    throw new Error("Missing or invalid selected test count");
+  }
+  return counts.total;
+}
+
+// Execution options alone must not lower the full suite's fixed floor.
+export function hasSelection(args: readonly string[]): boolean {
+  return args.some(
+    (arg) =>
+      /(?:^|\/)[^/]+\.spec\.[cm]?[jt]s(?::\d+)?$/u.test(arg) ||
+      /^--(?:grep|grep-invert|project|shard|last-failed|only-changed)(?:=|$)/u.test(arg) ||
+      arg === "-g" ||
+      arg === "-gv",
+  );
+}

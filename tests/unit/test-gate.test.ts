@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { browserCounts, unitCounts, verified } from "../../scripts/lib/test-gate.ts";
+import {
+  browserCounts,
+  hasSelection,
+  listedCount,
+  unitCounts,
+  verified,
+} from "../../scripts/lib/test-gate.ts";
 
 const TAP = `# tests 2
 # pass 2
@@ -31,4 +37,21 @@ test("the browser gate requires the count and rejects skips, failures and flaky 
   }
   assert.throws(() => browserCounts("{}"), /Playwright stats/u);
   assert.throws(() => browserCounts('{"stats":{"expected":"2"}}'), /test count/u);
+});
+
+test("the selected test count is positive and comes from a successful list", () => {
+  const report = (skipped: number, errors: unknown[] = []) =>
+    JSON.stringify({ stats: { ...BROWSER, expected: 0, skipped }, errors });
+  assert.equal(listedCount(report(12)), 12);
+  assert.throws(() => listedCount(report(0)), /selected test count/u);
+  assert.throws(() => listedCount(report(12, ["failure"])), /listing reported errors/u);
+  assert.throws(() => listedCount("{}"), /listing reported errors/u);
+});
+
+test("execution options do not lower the full suite floor", () => {
+  assert.equal(hasSelection([]), false);
+  assert.equal(hasSelection(["--workers", "1"]), false);
+  assert.equal(hasSelection(["start.spec.ts"]), true);
+  assert.equal(hasSelection(["tests/e2e/start.spec.ts:36"]), true);
+  assert.equal(hasSelection(["--grep", "example"]), true);
 });
