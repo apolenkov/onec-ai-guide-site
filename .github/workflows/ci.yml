@@ -73,6 +73,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Test the Docker stages with a synthetic 1C executable
+        run: sh examples/onec-docker/test-steps.sh
+
       - name: Set up Java for BSL Language Server
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

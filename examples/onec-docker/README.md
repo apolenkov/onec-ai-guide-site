@@ -64,6 +64,10 @@ noVNC слушает 6080, чтобы до него доходил пробро�
 
 Этапы: version, createinfobase, loadconfig, checkmodules, updatedbcfg, enterprise (all
 выполняет их подряд), checkconfig, loadbad, loadai, dumpib, release, restoreib, buildext, noform.
+Перед выпуском сверяются отпечатки проверенных файлов, базы выпуска и её резервной копии; после изменения файлов повторяют загрузку и проверку, после изменения базы — копирование. Пустой или неверный `/DumpResult` останавливает этап.
+
+Проверка порядка этапов без Docker и 1С (Linux, из корня репозитория): `sh examples/onec-docker/test-steps.sh`.
+
 Рабочая папка в томе onec-work: базы, журналы logs, снимки screens. Установленная 1С
 в томе onec-installed; при down -v все тома удаляются.
 
