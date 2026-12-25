@@ -599,6 +599,12 @@
                   >Рекомендация 1С</a
                 >: открывать для правки только то, что меняете
               </p>
+              <p class="footnote">
+                <a
+                  href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm"
+                  >Методика 1С</a
+                >: в «СрезПоследних» от места условия по реквизиту зависит ответ
+              </p>
               <p class="proof">
                 <a
                   href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/adr/README.md"
@@ -763,7 +769,8 @@
               </div>
               <div class="tried">
                 <p>
-                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал
+                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал.
+                  Новые замечания ищите по тексту: по номерам строк вышло 4 вместо 3
                 </p>
               </div>
             </div>
@@ -995,7 +1002,10 @@
                 ><span>Не работает: вернуть копию. Заказы после нее пропадут</span>
               </p>
               <div class="tried">
-                <p><b>Проверили:</b> вернули копию, и новые заказы пропали</p>
+                <p>
+                  <b>Проверили:</b> вернули копию, и новые заказы пропали. Проверка расширений на
+                  обновленной копии: код 0, ошибка только в отчете
+                </p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -1010,6 +1020,9 @@
                 <li>Менеджеры предупреждены</li>
               </ul>
               <p class="footnote"><a href="sources.html#backup">Копия перед обновлением</a></p>
+              <p class="footnote">
+                Одна проверка, одна команда: из трех в строке 1С выполнила последнюю
+              </p>
               <p class="proof">
                 <a
                   href="https://github.com/apolenkov/onec-order-reference/releases/tag/v1.1.1"

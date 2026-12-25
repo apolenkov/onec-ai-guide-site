@@ -20,9 +20,13 @@ export const delivery: StageView = {
     does: "ставит версию в рабочую базу",
     tool: "Копия базы, обновление",
     picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>Не работает: вернуть копию. Заказы после нее пропадут</span></p>`,
-    tried: { ran: "вернули копию, и новые заказы пропали" },
+    tried: {
+      ran: "вернули копию, и новые заказы пропали. Проверка расширений на обновленной копии: код 0, ошибка только в отчете",
+    },
     result: ["Новая версия в работе", "Менеджеры предупреждены"],
-    source: note('<a href="sources.html#backup">Копия перед обновлением</a>'),
+    source:
+      note('<a href="sources.html#backup">Копия перед обновлением</a>') +
+      note("Одна проверка, одна команда: из трех в строке 1С выполнила последнюю"),
     proof: standardProofs.delivery,
   },
   withAi: {

@@ -1,7 +1,7 @@
 // The stage "design" without the AI and with it. Only this file holds its texts and pictures.
 
 import { objectTree, papers, type TreeNode } from "../../components/lists.ts";
-import { bubble, decided } from "../../components/speech.ts";
+import { bubble, decided, note } from "../../components/speech.ts";
 import { recommended, type StageView } from "../../components/walk.ts";
 import { standardProofs } from "../../reference.ts";
 
@@ -35,7 +35,11 @@ export const design: StageView = {
       "Модуль: новая функция",
       "Форма: поле и вызов функции",
     ],
-    source: recommended("открывать для правки только то, что меняете"),
+    source:
+      recommended("открывать для правки только то, что меняете") +
+      note(
+        '<a href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm">Методика 1С</a>: в «СрезПоследних» от места условия по реквизиту зависит ответ',
+      ),
     proof: standardProofs.design,
   },
   withAi: {
