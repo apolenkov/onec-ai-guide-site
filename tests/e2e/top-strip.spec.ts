@@ -29,6 +29,10 @@ const stripOf = (page: Page, file: string): Locator =>
 
 const limitOf = (file: string): number => (file === NO_HEADER ? 24 : 12);
 
+test("the slides are among the pages", () => {
+  expect(slides).not.toHaveLength(0);
+});
+
 for (const { width, height } of SCREENS) {
   test.describe(`the top strip at ${String(width)} px`, () => {
     test.use({ viewport: { width, height } });

@@ -82,12 +82,12 @@ const TAG = /<\/?[a-z][^>]*>/gi;
 
 /** Tags GitHub drops from a heading. One pass can join leftovers into a new tag, so replace until the text stops changing. */
 function withoutTags(text: string): string {
-  let previous = text;
-  let plain = text.replace(TAG, "");
-  while (plain !== previous) {
+  let plain = text;
+  let previous: string;
+  do {
     previous = plain;
     plain = plain.replace(TAG, "");
-  }
+  } while (plain !== previous);
   return plain;
 }
 

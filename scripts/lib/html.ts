@@ -53,19 +53,24 @@ export function* elements(node: HtmlNode): Generator<HtmlElement> {
   }
 }
 
+/** Their text is for the browser, not for a reader. */
+const UNREAD = new Set(["script", "style"]);
+
 function* textValues(node: HtmlNode): Generator<string> {
   for (const child of children(node)) {
     if (isText(child)) yield child.value;
-    else if (isElement(child)) yield* textValues(templateContent(child));
+    else if (isElement(child) && !UNREAD.has(child.tagName)) {
+      yield* textValues(templateContent(child));
+    }
   }
 }
 
-/** The texts of all text nodes of the source in order, template contents included; comments and tags stay out. */
+/** The texts of all text nodes of the source in order, template contents included; comments, tags, scripts and styles stay out. */
 export function textParts(source: string): string[] {
   return [...textValues(parseHtmlFragment(source))];
 }
 
-/** All text of the source as a reader sees it: entities decoded by parse5, no tags and no comments. */
+/** All text of the source as a reader sees it: entities decoded by parse5. Plain text, not safe HTML. */
 export function textOfHtml(source: string): string {
   return textParts(source).join("");
 }

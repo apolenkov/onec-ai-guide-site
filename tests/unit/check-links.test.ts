@@ -210,7 +210,7 @@ const GUIDE = [
   "## Use `a<b>` here",
   "## A&#x26;B",
   "## Sum <b>of</b> a<b here",
-  "## Nested <scr<b>ipt>tag",
+  "## Nested <<b>b>tag",
   "## Past the fence",
 ].join("\n");
 const ENCODED_RUSSIAN = encodeURIComponent("пример-заказ-без-адреса-1с");
@@ -226,7 +226,7 @@ const GUIDE_FRAGMENTS = [
   "use-ab-here",
   "ab",
   "sum-of-ab-here",
-  "nested-ipttag",
+  "nested-tag",
   "past-the-fence",
   "?plain=1#L2",
   "?plain=1#L2-L5",

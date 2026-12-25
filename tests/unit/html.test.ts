@@ -12,10 +12,12 @@ test("textOfHtml takes the text out of a template too", () => {
   assert.equal(textOfHtml("<div>shown</div><template><p>hidden</p></template>"), "shownhidden");
 });
 
-test("textOfHtml leaves no tag of a tag split in two", () => {
-  const text = textOfHtml("<scr<script>ipt>");
-  assert.equal(text, "ipt>");
-  assert.doesNotMatch(text, /<script/u);
+test("textOfHtml leaves out scripts and styles", () => {
+  assert.equal(textOfHtml("<style>p{}</style><p>a</p><script>b()</script>c"), "ac");
+});
+
+test("textOfHtml gives plain text, not safe HTML", () => {
+  assert.equal(textOfHtml("&lt;b&gt; <i>c</i>"), "<b> c");
 });
 
 test("textParts gives the text nodes in their order", () => {
