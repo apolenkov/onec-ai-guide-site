@@ -98,3 +98,12 @@ export const courseMoves: readonly CourseMove[] = [
 
 /** The kinds of files the build may carry to the repository root. */
 export const publishedExtensions: readonly string[] = [".html", ".css", ".js", ".svg"];
+
+/** The complete public site file list, shared by its build guard and local preview. */
+export const publishedFiles: ReadonlySet<string> = new Set([
+  ...guideOutputs,
+  ...keptFiles,
+  ...copiedFiles.map(([, output]) => output),
+  ...formerPages.map(({ output }) => output),
+  ...courseMoves.map(({ output }) => output),
+]);
