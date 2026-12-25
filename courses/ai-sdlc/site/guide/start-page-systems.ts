@@ -79,8 +79,10 @@ const DOCKER_FOLDER = "~/onec-start/onec-ai-guide-site/examples/onec-docker";
 const WINDOWS_DOCKER = String.raw`$HOME\onec-start\onec-ai-guide-site\examples\onec-docker`;
 const ONEC_ARCHIVE = "training_*_LinuxRun.tar.gz";
 const UP = ["ONEC_LICENSE_OK=yes docker compose up -d", "docker compose logs -f"];
-/** Before the folders of the course go: the container, its volumes and its image. */
-const DOWN_SH = [`cd ${DOCKER_FOLDER}`, "docker compose down -v --rmi local"];
+/** Only stop the named example. Volumes and the reader’s work remain intact. */
+const DOWN_SH = [
+  'docker compose -f "$HOME/onec-start/onec-ai-guide-site/examples/onec-docker/compose.yaml" down',
+];
 
 const WINDOWS_ARCHIVE = "OneScript-2.2.0-win-x64.zip";
 const WINDOWS_SHA256 = "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267";
@@ -169,13 +171,10 @@ const windows: System = {
     ],
     up: ['$env:ONEC_LICENSE_OK="yes"; docker compose up -d', "docker compose logs -f"],
     remove: [
-      `cd ${WINDOWS_DOCKER}`,
-      "docker compose down -v --rmi local",
-      NO_EXTENSION,
-      "cd $HOME",
-      String.raw`Remove-Item -Recurse -Force $HOME\onec-start`,
+      String.raw`docker compose -f "$HOME\onec-start\onec-ai-guide-site\examples\onec-docker\compose.yaml" down`,
     ],
     removePrograms: [
+      NO_EXTENSION,
       "winget uninstall --id Microsoft.VisualStudioCode -e",
       "winget uninstall --id Git.Git -e",
       String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
@@ -184,7 +183,7 @@ const windows: System = {
   },
 };
 
-const REMOVE_SH = [...DOWN_SH, NO_EXTENSION, "cd ~", "rm -rf ~/onec-start"];
+const REMOVE_SH = DOWN_SH;
 const REMOVE_CLAUDE_SH = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
 
 const mac: System = {
@@ -216,7 +215,7 @@ const mac: System = {
     distro: [`cd ${DOCKER_FOLDER}`, "mkdir -p distro", `cp ~/Downloads/${ONEC_ARCHIVE} distro/`],
     up: UP,
     remove: REMOVE_SH,
-    removePrograms: REMOVE_CLAUDE_SH,
+    removePrograms: [NO_EXTENSION, ...REMOVE_CLAUDE_SH],
   },
 };
 
@@ -236,7 +235,6 @@ const debian: System = {
       "step-1": "",
       "step-2": "",
       "step-3": "кроме диалога",
-      remove: "кроме Docker",
     },
   },
   runs: {
@@ -292,8 +290,13 @@ const debian: System = {
       `cp "$(xdg-user-dir DOWNLOAD)"/${ONEC_ARCHIVE} distro/`,
     ],
     up: UP,
-    remove: [...REMOVE_SH, "rm -rf ~/edt"],
-    removePrograms: ["sudo apt-get remove code", "sudo apt-get remove git", ...REMOVE_CLAUDE_SH],
+    remove: REMOVE_SH,
+    removePrograms: [
+      NO_EXTENSION,
+      "sudo apt-get remove code",
+      "sudo apt-get remove git",
+      ...REMOVE_CLAUDE_SH,
+    ],
   },
 };
 

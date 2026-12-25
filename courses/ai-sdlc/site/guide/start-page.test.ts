@@ -169,7 +169,7 @@ test("every step nobody ran says so, on each system", () => {
       .filter(({ summary }) => summary.includes("не запускали"))
       .map(({ id }) => id);
   assert.deepEqual(notRun(WINDOWS), STEPS);
-  assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6"]);
+  assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6", "remove"]);
   assert.deepEqual(notRun(MAC), ["step-6", "remove"]);
   for (const [output, unchecked] of [
     [WINDOWS, 6],
@@ -250,32 +250,24 @@ test("the removal takes the traces of the course, and the programs only apart fr
   const extension = "code --uninstall-extension 1c-syntax.language-1c-bsl";
   const claude = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
   const down = [
-    "cd ~/onec-start/onec-ai-guide-site/examples/onec-docker",
-    "docker compose down -v --rmi local",
+    'docker compose -f "$HOME/onec-start/onec-ai-guide-site/examples/onec-docker/compose.yaml" down',
   ];
   const wanted = [
     [
       WINDOWS,
       [
-        String.raw`cd $HOME\onec-start\onec-ai-guide-site\examples\onec-docker`,
-        "docker compose down -v --rmi local",
-        extension,
-        "cd $HOME",
-        String.raw`Remove-Item -Recurse -Force $HOME\onec-start`,
+        String.raw`docker compose -f "$HOME\onec-start\onec-ai-guide-site\examples\onec-docker\compose.yaml" down`,
       ],
       [
+        extension,
         "winget uninstall --id Microsoft.VisualStudioCode -e",
         "winget uninstall --id Git.Git -e",
         String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
         String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
       ],
     ],
-    [MAC, [...down, extension, "cd ~", "rm -rf ~/onec-start"], claude],
-    [
-      DEBIAN,
-      [...down, extension, "cd ~", "rm -rf ~/onec-start", "rm -rf ~/edt"],
-      ["sudo apt-get remove code", "sudo apt-get remove git", ...claude],
-    ],
+    [MAC, down, [extension, ...claude]],
+    [DEBIAN, down, [extension, "sudo apt-get remove code", "sudo apt-get remove git", ...claude]],
   ] as const;
   for (const [output, own, programs] of wanted) {
     const [before = "", after = ""] = partOf(output, "remove").split(
@@ -297,6 +289,10 @@ test("the removal says to start Docker first and not to go on after its error", 
     const part = partOf(output, "remove");
     assert.match(part, /Сначала запустите Docker/u, output);
     assert.match(part, /дальше не идите/u, output);
+    assert.match(part, /Проверьте резервную копию/u, output);
+    const commands = commandsIn(part.split("Только если ставили для курса:")[0] ?? "");
+    assert.equal(commands.length, 1, output);
+    assert.doesNotMatch(commands.join("\n"), /down -v|rm -rf|Remove-Item/u, output);
     assert.ok(
       part.indexOf("Сначала запустите Docker") < part.indexOf("<pre"),
       `${output}: the warning stands before the commands`,
@@ -308,12 +304,9 @@ test("the removal says to start Docker first and not to go on after its error", 
 // The non-Docker lines were run on Debian, so the summary of the block does not deny them;
 // the words inside the block are what denies its Docker commands there.
 test("the Debian removal says nobody ran its Docker commands there", () => {
-  assert.match(
-    partOf(DEBIAN, "remove"),
-    /команды <code>docker compose down<\/code> на этой системе не запускали/u,
-  );
+  assert.match(partOf(DEBIAN, "remove"), /новый порядок не запускали/u);
   for (const output of [WINDOWS, MAC])
-    assert.ok(!partOf(output, "remove").includes("на этой системе не запускали"), output);
+    assert.ok(!partOf(output, "remove").includes("На Debian прежнее удаление"), output);
 });
 
 test("on Debian a downloaded file is taken from the folder of downloads", () => {
@@ -481,5 +474,14 @@ test("step 5 checks the ready form and says that the pickup is not in it", () =>
 test("a failed installation is repeated by a restart of the container", () => {
   for (const output of PAGES) {
     assert.match(partOf(output, "step-4"), /docker compose restart/u, output);
+  }
+});
+
+test("retrying the first exercise offers preservation, not deletion", () => {
+  for (const output of PAGES) {
+    const part = partOf(output, "step-1");
+    assert.match(part, /перенесите существующие/u, output);
+    assert.match(part, /работа сохранена/u, output);
+    assert.doesNotMatch(part, /удалите там/u, output);
   }
 });

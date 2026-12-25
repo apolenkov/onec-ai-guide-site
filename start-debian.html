@@ -468,9 +468,9 @@
                     <summary>Ошибка?</summary>
                     <ul>
                       <li>
-                        Папка уже есть: перейдите в <code>~/onec-start</code>, удалите там
-                        <code>onec-ai-guide-site</code> и <code>order-address</code>, повторите
-                        команды.
+                        Папка уже есть: перейдите в <code>~/onec-start</code>, перенесите
+                        существующие <code>onec-ai-guide-site</code> и <code>order-address</code> в
+                        новые папки и проверьте, что работа сохранена; повторите команды.
                       </li>
                       <li>
                         <code>Permission denied</code>: повторите строку с <code>chmod</code>.
@@ -1728,16 +1728,15 @@
                 <path d="m6 6 12 12M18 6 6 18" /></svg></span
             >Как удалить
           </h2>
+          <span class="not-run">не запускали</span>
         </summary>
         <div id="remove">
           <p class="footnote">
-            На Debian удаление запускали без строк Docker: команды
-            <code>docker compose down</code> на этой системе не запускали.
+            На Debian прежнее удаление запускали без Docker; новый порядок не запускали.
           </p>
           <p class="footnote">
-            Сначала запустите Docker и дождитесь его готовности. Если
-            <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут
-            папку вместе с <code>compose.yaml</code>.
+            Сохраните нужные файлы и выгрузку базы. Сначала запустите Docker и дождитесь его
+            готовности. При ошибке остановки дальше не идите. Команда не удаляет файлы курса и тома.
           </p>
           <div class="commands" data-copy>
             <p>Терминал</p>
@@ -1745,13 +1744,14 @@
               tabindex="0"
               role="group"
               aria-label="Команды"
-            ><code><span class="command">cd ~/onec-start/onec-ai-guide-site/examples/onec-docker</span>
-<span class="command">docker compose down -v --rmi local</span>
-<span class="command">code --uninstall-extension 1c-syntax.language-1c-bsl</span>
-<span class="command">cd ~</span>
-<span class="command">rm -rf ~/onec-start</span>
-<span class="command">rm -rf ~/edt</span></code></pre>
+            ><code><span class="command">docker compose -f &quot;$HOME/onec-start/onec-ai-guide-site/examples/onec-docker/compose.yaml&quot; down</span></code></pre>
           </div>
+          <p class="footnote">
+            Проверьте резервную копию. Только после успешной остановки и отдельного решения удалить
+            данные: из папки примера вручную выполните
+            <code>docker compose down -v --rmi local</code>. Папку курса перенесите или удалите
+            сами; папку EDT тоже не удаляйте, если там есть другая работа.
+          </p>
           <p>Только если ставили для курса:</p>
           <div class="commands" data-copy>
             <p>Терминал</p>
@@ -1759,7 +1759,8 @@
               tabindex="0"
               role="group"
               aria-label="Команды"
-            ><code><span class="command">sudo apt-get remove code</span>
+            ><code><span class="command">code --uninstall-extension 1c-syntax.language-1c-bsl</span>
+<span class="command">sudo apt-get remove code</span>
 <span class="command">sudo apt-get remove git</span>
 <span class="command">rm -f ~/.local/bin/claude</span>
 <span class="command">rm -rf ~/.local/share/claude</span></code></pre>
