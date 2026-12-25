@@ -104,7 +104,7 @@
 .flow-work {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 .cell {
@@ -404,7 +404,7 @@
 
   .flow-work {
     grid-template-rows: 1fr 1fr;
-    gap: var(--space-6);
+    gap: var(--space-8);
     min-width: 0;
   }
 
@@ -648,7 +648,7 @@
 
 .walk-out ul {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 .walk-out li {

@@ -251,7 +251,7 @@
 .mini {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: var(--space-8);
   margin-bottom: var(--space-10);
 }
 
