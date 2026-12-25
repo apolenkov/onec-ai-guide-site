@@ -274,21 +274,21 @@ for (const [width, height] of [
     }
   });
 
-test("the first page of the phone deck pages to its tenth slide, and its link opens the second page", async ({
+test("the first page of the phone deck pages to its eleventh slide, and its link opens the second page", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("courses/onec-learning/slides/phone.html");
   const counter = page.locator("#counter");
-  await expect(counter).toHaveText("1 / 10");
-  for (let number = 2; number <= 10; number += 1) {
+  await expect(counter).toHaveText("1 / 11");
+  for (let number = 2; number <= 11; number += 1) {
     await page.locator("#next").click();
-    await expect(counter).toHaveText(`${String(number)} / 10`);
+    await expect(counter).toHaveText(`${String(number)} / 11`);
   }
   await page.locator("#notesButton").click();
-  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 10");
+  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 11");
   await page.locator("#closeNotes").click();
-  await expect(page).toHaveURL(/phone\.html#s10$/u);
+  await expect(page).toHaveURL(/phone\.html#s11$/u);
   await page.getByRole("link", { name: "этап 2: та же задача с ИИ" }).click();
   await expect(page).toHaveURL(/phone-ai\.html$/u);
   await expect(counter).toHaveText("1 / 5");
@@ -308,15 +308,15 @@ test("the second page of the phone deck pages to its fifth slide, and the return
   await page.locator("#notesButton").click();
   await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 5");
   await page.locator("#closeNotes").click();
-  await expect(page).toHaveURL(/phone-ai\.html#s15$/u);
+  await expect(page).toHaveURL(/phone-ai\.html#s16$/u);
   await page.getByRole("link", { name: "← Этап 1: руками" }).click();
   await expect(page).toHaveURL(/phone\.html$/u);
-  await expect(counter).toHaveText("1 / 10");
+  await expect(counter).toHaveText("1 / 11");
 });
 
 for (const [file, last, lastId] of [
-  ["phone.html", 10, "s10"],
-  ["phone-ai.html", 5, "s15"],
+  ["phone.html", 11, "s11"],
+  ["phone-ai.html", 5, "s16"],
 ] as const) {
   test(`on a phone the ${file} deck counts its slides and follows the scroll to the last one`, async ({
     page,

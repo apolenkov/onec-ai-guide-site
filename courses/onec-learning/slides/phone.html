@@ -27,6 +27,16 @@
         </div>
       </section>
       <section class="slide" id="s2">
+        <h2>Путь одной задачи<br />— восемь шагов</h2>
+        <div class="way">
+          <span>задача</span><i aria-hidden="true">→</i><span>правка</span
+          ><i aria-hidden="true">→</i><span>выгрузка</span><i aria-hidden="true">→</i
+          ><span>ветка</span><i aria-hidden="true">→</i><span>формат и линтер</span
+          ><i aria-hidden="true">→</i><span>автотест</span><i aria-hidden="true">→</i
+          ><span>ревью</span><i aria-hidden="true">→</i><span>1С</span>
+        </div>
+      </section>
+      <section class="slide" id="s3">
         <h2>В документе появляется<br />поле телефона</h2>
         <div>
           <div class="folder">
@@ -51,33 +61,31 @@
           >.
         </p>
       </section>
-      <section class="slide" id="s3">
+      <section class="slide" id="s4">
         <h2>Поле выходит<br />на форму</h2>
         <div class="decisions">
-          <div>
-            <small>В 1С</small>
-            <p>
-              В форму документа добавляем элемент с привязкой к реквизиту: менеджеры увидят поле
-              «Телефон» рядом с остальными.
-            </p>
+          <div class="terminal" tabindex="0" aria-label="Форма 1С">
+            <small>Form.xml из выгрузки Конфигуратора</small>
+            <div><code>&lt;InputField name="Телефон" id="21"&gt;</code></div>
+            <div class="highlight">
+              <code>&lt;DataPath&gt;Объект.Телефон&lt;/DataPath&gt;</code>
+            </div>
           </div>
-          <div>
-            <small>В TypeScript</small>
-            <p>
-              То же самое — поле ввода в компоненте формы, связанное с order.phone: модель и вид
-              элемента живут рядом.
-            </p>
+          <div class="terminal" tabindex="0" aria-label="Форма в TypeScript">
+            <small>Тот же вывод в React-форме</small>
+            <div><code>&lt;input value={order.phone}</code></div>
+            <div class="highlight"><code>onChange={onPhone} /&gt;</code></div>
           </div>
         </div>
         <p class="under">
-          Файл формы:
+          Форма — это файл, привязка элемента к реквизиту видна в диффе. Файл формы:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form.xml"
             >Form.xml</a
           >.
         </p>
       </section>
-      <section class="slide dark" id="s4">
+      <section class="slide dark" id="s5">
         <h2>Правило живёт<br />в общем модуле</h2>
         <div class="terminal" tabindex="0" aria-label="Код">
           <small>Общий модуль ЗаказыПокупателейКлиентСервер / Ext/Module.bsl</small>
@@ -98,7 +106,7 @@
           >.
         </p>
       </section>
-      <section class="slide dark" id="s5">
+      <section class="slide dark" id="s6">
         <h2>Сообщение видит<br />тот, кто в форме</h2>
         <div class="terminal" tabindex="0" aria-label="Код">
           <small>Модуль формы / Ext/Form/Module.bsl, обработчик ПередЗаписью</small>
@@ -111,41 +119,42 @@
         </div>
         <p class="under">
           Глобальный Сообщить устарел — это как console.log. СообщениеПользователю видно, так
-          требует стандарт 418. В TypeScript так же: не лог, а уведомление на экране. Файл:
+          требует стандарт 1С № 418. В TypeScript так же: не лог, а уведомление на экране. Файл:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form/Module.bsl"
             >Module.bsl</a
           >.
         </p>
       </section>
-      <section class="slide" id="s6">
+      <section class="slide" id="s7">
         <h2>Конфигурация становится<br />файлами и веткой</h2>
-        <div class="route">
+        <div class="route slim">
           <span>Конфигуратор выгружает<br /><b>файлы</b></span
           ><i aria-hidden="true">→</i><span>Файлы попадают<br /><b>в репозиторий</b></span
           ><i aria-hidden="true">→</i><span>Правка живёт<br /><b>в своей ветке</b></span>
         </div>
-        <div class="decisions">
+        <div class="terminal" tabindex="0" aria-label="Команды Конфигуратора">
           <div>
-            <small>В TypeScript</small>
-            <p>
-              Исходники и есть файлы: ветка, правка, pull request. Здесь сначала база, потом файлы.
-            </p>
+            <label>выгрузка</label
+            ><code>1cv8 DESIGNER /F &lt;база&gt; /DumpConfigToFiles &lt;папка&gt;</code>
           </div>
-          <div>
-            <small>Что в git не кладут</small>
-            <p>Служебные файлы выгрузки — как node_modules: их в ignores, а не в историю.</p>
+          <div class="highlight">
+            <label>загрузка</label
+            ><code
+              >1cv8 DESIGNER /F &lt;база&gt; /LoadConfigFromFiles &lt;папка&gt; /UpdateDBCfg</code
+            >
           </div>
         </div>
         <p class="under">
-          Выгруженные файлы примера:
+          Служебные файлы выгрузки — в <code>.gitignore</code>, а не в историю, как node_modules.
+          Файлы примера:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/config/"
             >config/</a
           >.
         </p>
       </section>
-      <section class="slide dark" id="s7">
+      <section class="slide dark" id="s8">
         <h2>Форматирование —<br />одна команда</h2>
         <div class="terminal" tabindex="0" aria-label="Команда">
           <small>Форматирование модулей BSL</small>
@@ -164,14 +173,14 @@
           >. Ключ --fix переносит результат в оригиналы.
         </p>
       </section>
-      <section class="slide" id="s8">
+      <section class="slide" id="s9">
         <h2>Линтер ловит<br />не всё</h2>
         <div class="decisions">
           <div>
             <small>BSL Language Server найдёт</small>
             <p>
-              Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 418. Это как ESLint
-              no-console.
+              Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 1С № 418. Это как
+              ESLint no-console.
             </p>
           </div>
           <div>
@@ -191,7 +200,7 @@
           (текст).
         </p>
       </section>
-      <section class="slide" id="s9">
+      <section class="slide" id="s10">
         <h2>Автотест знает<br />16 случаев</h2>
         <table class="cases">
           <thead>
@@ -237,7 +246,7 @@
           >.
         </p>
       </section>
-      <section class="slide" id="s10">
+      <section class="slide" id="s11">
         <h2>Одна команда, ревью<br />и CI</h2>
         <div class="toolgrid">
           <article>
@@ -255,7 +264,7 @@
           <article>
             <small>Сервер</small>
             <h3>CI</h3>
-            <p>Та же команда в CI, но джобу запускают вручную.</p>
+            <p>Та же команда в CI, но проверку на GitHub запускают вручную.</p>
             <b>Как GitHub Actions</b>
           </article>
         </div>

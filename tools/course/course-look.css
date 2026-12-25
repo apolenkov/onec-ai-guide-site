@@ -542,6 +542,70 @@ body .lesson-content details + h3 {
   }
 }
 
+/* Layout of the «Телефон» decks: the way of a task in eight steps, three blocks of one height,
+   and two code blocks side by side. These live here and not in deck.css, because deck.css with the
+   20 000 byte guard of the course files has less than 20 bytes of room left. */
+.way {
+  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr 36px) 1fr;
+  margin: 150px 0 0;
+}
+
+.way i {
+  font:
+    normal 30px Georgia,
+    serif;
+  text-align: center;
+}
+
+.way span {
+  background: var(--course-green-soft);
+  border: 1px solid var(--course-line);
+  font-size: 21px;
+  line-height: 1.25;
+  padding: 18px 6px;
+  text-align: center;
+}
+
+.way span:last-child {
+  background: var(--course-green);
+  color: var(--course-paper-0);
+}
+
+.route.slim {
+  align-items: stretch;
+  margin: 16px 0 10px;
+}
+
+.route.slim + .terminal {
+  margin-top: 12px;
+}
+
+/* A terminal stays readable on a light slide: its text is the paper of the poster, as on a dark one. */
+.terminal {
+  color: var(--course-poster-paper);
+}
+
+.decisions .terminal div {
+  font-size: 20px;
+}
+
+@media (width <= 700px) {
+  .way {
+    grid-template-columns: 1fr;
+    margin: 20px 0 0;
+  }
+
+  .way i {
+    display: block;
+    line-height: 1;
+    margin: 4px auto;
+    transform: rotate(90deg);
+    width: fit-content;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -18,7 +18,7 @@
       <a class="course-back" href="phone.html">← Этап 1: руками</a>
     </header>
     <main id="stage" aria-label="Презентация" data-chapters="1|Этап 2: с ИИ">
-      <section class="slide dark" id="s11">
+      <section class="slide dark" id="s12">
         <h2>Задание отдаём<br />ассистенту дословно</h2>
         <div class="terminal" tabindex="0" aria-label="Задание">
           <small>Текст задания</small>
@@ -37,26 +37,29 @@
           >.
         </p>
       </section>
-      <section class="slide" id="s12">
+      <section class="slide" id="s13">
         <h2>Где ИИ ошибся:<br />одно пропущенное слово в теге</h2>
-        <div class="decisions">
-          <div>
-            <small>Другой прогон ИИ</small>
-            <p>
-              Самовывоз в выгрузку добавлял другой прогон ИИ: он написал в XML формы CheckBox вместо
-              CheckBoxField — в имени тега пропущено слово Field, и галочка самовывоза не появилась.
-            </p>
+        <div class="terminal" tabindex="0" aria-label="Было и стало в Form.xml">
+          <div><label>было</label><code>&lt;CheckBox name="Самовывоз" id="10"&gt;</code></div>
+          <div class="highlight">
+            <label>стало</label><code>&lt;CheckBoxField name="Самовывоз" id="10"&gt;</code>
           </div>
+        </div>
+        <div class="decisions">
           <div>
             <small>Проверки молчали</small>
             <p>
-              Линтер смотрит модули, а не XML формы; файл корректен как XML, загрузка прошла без
-              сообщений. Поймала проверка в 1С: открыли форму — галочки нет.
+              Файл оставался корректным XML, загрузка прошла без сообщений, а линтер смотрит модули,
+              а не XML формы.
             </p>
+          </div>
+          <div>
+            <small>Поймала проверка в 1С</small>
+            <p>Открыли форму — галочки самовывоза нет. Правку исправили руками.</p>
           </div>
         </div>
         <p class="under">
-          Правку исправили руками; готовая форма видна в файле:
+          Самовывоз в выгрузку добавлял другой прогон ИИ. Готовая форма видна в файле:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form.xml?plain=1"
             >Form.xml</a
@@ -64,7 +67,7 @@
           (текст).
         </p>
       </section>
-      <section class="slide" id="s13">
+      <section class="slide" id="s14">
         <h2>Приёмка остаётся<br />за человеком</h2>
         <table class="cases">
           <thead>
@@ -98,7 +101,7 @@
           сообщение «Нет телефона», с телефоном — без сообщения.
         </p>
       </section>
-      <section class="slide" id="s14">
+      <section class="slide" id="s15">
         <h2>1С:Напарник —<br />ассистент внутри 1С:EDT</h2>
         <div class="toolgrid">
           <article>
@@ -127,7 +130,7 @@
           Факты из текстов 1С, сверены 25.12.2026; ассистента не устанавливали и не запускали.
         </p>
       </section>
-      <section class="slide dark" id="s15">
+      <section class="slide dark" id="s16">
         <h2>Проверено —<br />и что ещё нет</h2>
         <div class="summary">
           <div>
@@ -145,7 +148,7 @@
           </div>
           <div>
             <b>3</b>
-            <p>Инструменты обзора не запускали</p>
+            <p>Что ещё бывает, мы не запускали</p>
             <span>
               1С:EDT, Vanessa, vanessa-runner, precommit4onec, OneUnit; CI на GitHub ещё не
               запускался.
