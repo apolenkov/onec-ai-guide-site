@@ -1,6 +1,7 @@
 #!/bin/sh
 # Exercise the real steps.sh entry point on synthetic files, without 1C or Docker.
 set -eu
+[ "$(id -u)" -ne 0 ] || { echo "Run the synthetic controls as a non-root user" >&2; exit 2; }
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT HUP INT TERM
@@ -55,6 +56,17 @@ failures=0
 # Missing/bad /DumpResult must not create a successful receipt.
 export FAKE_RESULT=missing
 reject createinfobase 'missing DumpResult'
+export FAKE_RESULT=ok
+reject createinfobase 'retry after invalid DumpResult'
+reject loadconfig 'load into unconfirmed base'
+# The first failed attempt's diagnostics must remain available.
+grep -r -q 'Нет корректного нулевого DumpResult' "$work/logs/old" || {
+  printf 'FAIL: discarded failed creation diagnostic\n'; failures=$((failures + 1))
+}
+# Preserve the failed base; start a fresh exercise rather than accepting it.
+mv "$work/ib" "$work/ib-failed"
+run createinfobase
+run createinfobase
 export FAKE_RESULT=bad
 reject loadconfig 'malformed DumpResult'
 export FAKE_RESULT=nonzero
@@ -64,11 +76,17 @@ run createinfobase
 run loadconfig
 run checkmodules
 run updatedbcfg
+count=$(wc -l < "$FAKE_CALLS")
+run checkmodules || { printf 'FAIL: repeat checkmodules\n'; failures=$((failures + 1)); }
+run updatedbcfg || { printf 'FAIL: repeat updatedbcfg\n'; failures=$((failures + 1)); }
+[ "$(wc -l < "$FAKE_CALLS")" = "$count" ] || { printf 'FAIL: repeat invoked 1C\n'; failures=$((failures + 1)); }
 run dumpib
 # Changing the configuration after checks must block release before platform invocation.
 printf 'changed\n' >> "$work/config/module.txt"
 count=$(wc -l < "$FAKE_CALLS")
 reject release 'stale source check'
+reject checkmodules 'stale source checkmodules repeat'
+reject updatedbcfg 'stale source update repeat'
 [ "$(wc -l < "$FAKE_CALLS")" = "$count" ] || { printf 'FAIL: release invoked 1C on stale source\n'; failures=$((failures + 1)); }
 run loadconfig
 run checkmodules
