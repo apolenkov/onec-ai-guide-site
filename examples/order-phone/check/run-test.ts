@@ -61,10 +61,13 @@ export function checkOscriptTest(sourceDir: string, tools: Tools): boolean {
   }
   const script = path.join(EXAMPLE_DIR, "test.os");
   // Since CVE-2024-27980 (Node.js 22+) spawnSync refuses .cmd and .bat without a shell (EINVAL),
-  // so a Windows wrapper runs through cmd.exe itself: the command stays static and safe.
-  const result = /\.(?:cmd|bat)$/iu.test(oscript)
-    ? spawnSync("cmd.exe", ["/d", "/s", "/c", `"${oscript}" "${script}" "${modulePath}"`], {
+  // so a Windows wrapper runs through cmd.exe itself. /s drops the outer quotes, and
+  // windowsVerbatimArguments keeps Node from escaping the inner ones.
+  const isWrapper = process.platform === "win32" && /\.(?:cmd|bat)$/iu.test(oscript);
+  const result = isWrapper
+    ? spawnSync("cmd.exe", ["/d", "/s", "/c", `""${oscript}" "${script}" "${modulePath}""`], {
         stdio: "inherit",
+        windowsVerbatimArguments: true,
       })
     : spawnSync(oscript, [script, modulePath], { stdio: "inherit" });
   if (result.error !== undefined) {
