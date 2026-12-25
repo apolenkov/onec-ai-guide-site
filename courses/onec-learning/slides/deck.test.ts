@@ -206,7 +206,7 @@ test("the notes button opens the dialog for the current slide with its sources",
   const list = elementAt(content, 2);
   assert.equal(textOf(title), "Заметки к слайду 2");
   assert.equal(attribute(title, "id"), "note-title");
-  assert.match(textOf(paragraph), /^Если вы пишете на TypeScript/);
+  assert.match(textOf(paragraph), /^Представьте одно приложение/);
   const items = contentOf(list).filter(isFakeElement);
   assert.equal(items.length, 2);
   const links = items.map((item) => elementAt(contentOf(item), 0));

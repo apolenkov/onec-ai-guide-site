@@ -24,21 +24,15 @@ export function options(variants: readonly Option[]): string {
 /** An object of the configuration; `found` marks the place the AI points at. */
 export interface TreeNode {
   name: string;
-  /** The same thing in the words of a TypeScript developer. */
-  typescript?: string;
   found?: boolean;
   children?: readonly TreeNode[];
 }
 
-function nodeHtml(
-  { name, typescript, found = false, children = [] }: TreeNode,
-  mark: string,
-): string {
+function nodeHtml({ name, found = false, children = [] }: TreeNode, mark: string): string {
   const title = found
     ? `<mark>${nameHtml(name)}<span class="hidden-text">: ${mark}</span></mark>`
     : nameHtml(name);
-  const twin = typescript === undefined ? "" : ` <small>= ${escapeHtml(typescript)}</small>`;
-  return `<li>${title}${twin}${children.length === 0 ? "" : nodesHtml(children, mark)}</li>`;
+  return `<li>${title}${children.length === 0 ? "" : nodesHtml(children, mark)}</li>`;
 }
 
 function nodesHtml(nodes: readonly TreeNode[], mark: string): string {

@@ -7,12 +7,10 @@ import { recommended, type StageView } from "../../components/walk.ts";
 const configuration: readonly TreeNode[] = [
   {
     name: "Общие модули",
-    typescript: "utils.ts",
     children: [{ name: "ЗаказыПокупателейКлиентСервер", found: true }],
   },
   {
     name: "Документы",
-    typescript: "сущности с формой",
     children: [
       {
         name: "Заказ покупателя",

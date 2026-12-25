@@ -98,10 +98,7 @@ test("lists keep their order and name the outcome in words", () => {
     tree,
     /<li>Документы<ul><li><mark>Заказ<span class="hidden-text">: менять здесь<\/span><\/mark>/u,
   );
-  assert.match(
-    objectTree([{ name: "ОбщиеМодули", typescript: "utils.ts" }], ""),
-    /Общие<wbr>Модули <small>= utils\.ts</u,
-  );
+  assert.match(objectTree([{ name: "ОбщиеМодули" }], ""), /<li>Общие<wbr>Модули<\/li>/u);
   assert.match(
     chain(["Далее", "Готово"]),
     /class="chain"><li><span>Далее<\/span><\/li><li><span>Готово/u,

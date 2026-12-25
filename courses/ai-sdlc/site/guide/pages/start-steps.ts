@@ -126,24 +126,24 @@ export function firstStep(system: System): string {
   ]);
 }
 
-const CHEAT_SHEET = `// function f(a, b = 1) { return a; }
+const CHEAT_SHEET = `// функция, у параметра значение по умолчанию
 Функция Ф(А, Б = 1) Возврат А; КонецФункции
 
-// if (a && !b) { } else { }
+// условие с И, Не и веткой Иначе
 Если А И Не Б Тогда … Иначе … КонецЕсли;
 
-// for (const x of list) { }
+// перебор элементов списка
 Для Каждого Х Из Список Цикл … КонецЦикла;
 
-// const list = []; list.push(1); list.length
+// список: создать, добавить, узнать число
 Список = Новый Массив;
 Список.Добавить(1);
 Список.Количество();
 
-// { city: "Пермь" }
+// именованные значения: Город = Пермь
 Новый Структура("Город", "Пермь")
 
-// console.log(\`Заказ \${n}\`)
+// вывести строку со значением: Заказ 5
 Сообщить(СтрШаблон("Заказ %1", Н));`;
 
 const DOWNLOAD = '<p><a href="https://code.visualstudio.com/download">Скачать VS\u00A0Code</a></p>';
@@ -204,7 +204,7 @@ function programStep(system: System): Step {
   const home = system.os === "windows" ? String.raw`cd $HOME\onec-start` : "cd ~/onec-start";
   const files = pair(
     copied(bslCode({ title: "demo.os", code: DEMO, whole: true })),
-    bslCode({ title: "TypeScript и 1С", code: CHEAT_SHEET, folded: true }),
+    bslCode({ title: "Синтаксис 1С", code: CHEAT_SHEET, folded: true }),
     { arrow: false },
   );
   const lost = help(

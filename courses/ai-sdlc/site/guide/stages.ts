@@ -22,7 +22,7 @@ export interface Stage {
   id: StageId;
   title: string;
   icon: IconName;
-  /** The tools without the AI; the note is the same thing in the words of a TypeScript developer. */
+  /** The tools without the AI; the note explains the tool in the words of 1C. */
   tools: { name: string; note?: string };
   /** The tools once the AI works; `need` is what the AI asks for. */
   toolsWithAi: { name: string; need?: string };
@@ -49,7 +49,7 @@ export const stages: readonly Stage[] = [
     id: "requirements",
     title: "Требования",
     icon: "mail",
-    tools: { name: TRACKER, note: "= Jira" },
+    tools: { name: TRACKER },
     toolsWithAi: { name: TRACKER },
     person: "Аналитик",
     alone: "собирает требования",
@@ -61,7 +61,7 @@ export const stages: readonly Stage[] = [
     id: "design",
     title: "Проектирование",
     icon: "tree",
-    tools: { name: "Дерево конфигурации", note: "= схема базы, типы, API" },
+    tools: { name: "Дерево конфигурации", note: "объекты, реквизиты, формы, права" },
     toolsWithAi: { name: "Дерево конфигурации" },
     person: DEVELOPER,
     alone: "ищет, что менять",
@@ -75,20 +75,20 @@ export const stages: readonly Stage[] = [
     icon: "code",
     tools: {
       name: "Конфигуратор и хранилище или EDT и Git",
-      note: "хранилище = SVN с блокировкой; EDT = среда разработки 1С",
+      note: "хранилище = версии конфигурации с блокировкой; EDT = среда разработки 1С",
     },
     toolsWithAi: { name: "EDT и Git", need: "Напарник работает в\u00A0EDT" },
     person: DEVELOPER,
     alone: "пишет код",
     decides: "проверяет код",
     ai: { does: "пишет код", tool: aiTools.naparnik, toolLabel: "Агент 1С:Напарника" },
-    result: { name: "Доработка", note: "= feature branch" },
+    result: { name: "Доработка" },
   },
   {
     id: "review",
     title: "Ревью",
     icon: "search",
-    tools: { name: "Проверка конфигурации, BSL\u00A0LS", note: "= ESLint" },
+    tools: { name: "Проверка конфигурации, BSL\u00A0LS", note: "ищут ошибки в коде по правилам" },
     toolsWithAi: { name: "Проверка конфигурации, BSL\u00A0LS" },
     person: "Ревьюер",
     alone: "ищет ошибки",
@@ -101,26 +101,26 @@ export const stages: readonly Stage[] = [
     id: "tests",
     title: "Тесты",
     icon: "checks",
-    tools: { name: "YAxUnit, Vanessa", note: "= Jest, Cucumber" },
+    tools: { name: "YAxUnit, Vanessa", note: "модульные тесты и сценарии" },
     toolsWithAi: { name: "YAxUnit, Vanessa" },
     person: "Тестировщик",
     alone: "пишет и запускает тесты",
     decides: "запускает тесты",
     ai: { does: "черновик теста", tool: aiTools.naparnik, notPromised: true },
-    result: { name: "Тесты прошли, код принят", note: "= merge" },
+    result: { name: "Тесты прошли, код принят" },
     back: { to: "code", why: "Правка" },
   },
   {
     id: "delivery",
     title: "Выпуск",
     icon: "box",
-    tools: { name: "Копия базы, обновление", note: "= rollback, деплой" },
+    tools: { name: "Копия базы, обновление" },
     toolsWithAi: { name: "Копия базы, обновление" },
     person: "Ответственный",
     alone: "описывает и ставит версию",
     decides: "описывает и разрешает выпуск",
     ai: { does: "описывает коммиты", tool: aiTools.naparnik },
-    result: { name: "Новая версия", note: "= release" },
+    result: { name: "Новая версия" },
   },
   {
     id: "support",
@@ -136,7 +136,7 @@ export const stages: readonly Stage[] = [
       tool: aiTools.gigachat,
       toolLabel: "GigaChat в\u00A0cloud.ru",
     },
-    result: { name: "Новая заявка", note: "= issue" },
+    result: { name: "Новая заявка" },
     back: { to: "requirements", why: "Заявка" },
   },
 ];
