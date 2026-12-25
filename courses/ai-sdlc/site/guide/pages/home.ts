@@ -92,7 +92,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
-<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 25.12.2026. Остальное по документации, заказчик придуман. Вся задача от просьбы до выпуска: <a href="${REFERENCE}">пример на GitHub</a></p>
+<p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4 для Linux, 25.12.2026. На 8.3 и Windows не запускали: повторите на копии базы. Остальное по документации, заказчик придуман. Вся задача от просьбы до выпуска: <a href="${REFERENCE}">пример на GitHub</a></p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}
