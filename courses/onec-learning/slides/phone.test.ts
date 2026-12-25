@@ -74,7 +74,9 @@ function stepsOf(slide: string): readonly string[] {
     ["5", "6", "7"],
     "the gates are the checks before the common configuration",
   );
-  return slide.match(/<article[\s\S]*?<\/article>/gu) ?? [];
+  const blocks = slide.match(/<article[\s\S]*?<\/article>/gu) ?? [];
+  assert.equal(blocks.length, steps.length, "every card is closed");
+  return blocks;
 }
 
 test("the first slide of the second page shows the eight steps of the way with the help of AI", () => {
@@ -96,9 +98,10 @@ test("slide two shows the eight steps, every one has a who, a deed and a tool, a
   assert.match(slide, /Не прошли шаги 5, 6 или 7: назад к разработчику/u);
 });
 
-test("the pages of the deck link forward one to another, and the second leads back", () => {
+test("the pages of the deck link forward one to another and back", () => {
   assert.match(pageText("phone.html"), /href="phone-checks\.html"/u);
   assert.match(pageText("phone-checks.html"), /href="phone-ai\.html"/u);
+  assert.match(pageText("phone-checks.html"), /href="phone\.html"/u);
   assert.match(pageText("phone-ai.html"), /href="phone\.html"/u);
 });
 

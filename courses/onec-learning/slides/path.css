@@ -375,7 +375,7 @@ table.words td:nth-child(3)::before {
   }
 
   /* No row of checks there, so the text has room to grow. */
-  .pic:has(.verdict) .grid p {
+  .pic:has(.verdict) .grid article p {
     font-size: 15px;
   }
 
@@ -550,7 +550,7 @@ table.words td:nth-child(3)::before {
     display: none;
   }
 
-  .returns {
-    margin-bottom: 0;
+  .pic .print-sources {
+    bottom: 4px;
   }
 }
