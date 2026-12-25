@@ -274,65 +274,30 @@ for (const [width, height] of [
     }
   });
 
-test("the first page of the phone deck pages to its eighth slide, and its link opens the checks", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("courses/onec-learning/slides/phone.html");
-  const counter = page.locator("#counter");
-  await expect(counter).toHaveText("1 / 8");
-  for (let number = 2; number <= 8; number += 1) {
-    await page.locator("#next").click();
-    await expect(counter).toHaveText(`${String(number)} / 8`);
-  }
-  await page.locator("#notesButton").click();
-  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 8");
-  await page.locator("#closeNotes").click();
-  await expect(page).toHaveURL(/phone\.html#s8$/u);
-  await page.getByRole("link", { name: "проверки: форматирование, линтер, автотест" }).click();
-  await expect(page).toHaveURL(/phone-checks\.html$/u);
-  await expect(counter).toHaveText("1 / 3");
-});
-
-test("the checks page of the phone deck pages to its third slide, and its link opens the second page", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("courses/onec-learning/slides/phone-checks.html");
-  const counter = page.locator("#counter");
-  await expect(counter).toHaveText("1 / 3");
-  for (let number = 2; number <= 3; number += 1) {
-    await page.locator("#next").click();
-    await expect(counter).toHaveText(`${String(number)} / 3`);
-  }
-  await page.locator("#notesButton").click();
-  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 3");
-  await page.locator("#closeNotes").click();
-  await expect(page).toHaveURL(/phone-checks\.html#s11$/u);
-  await page.getByRole("link", { name: "этап 2: та же задача с ИИ" }).click();
-  await expect(page).toHaveURL(/phone-ai\.html$/u);
-  await expect(counter).toHaveText("1 / 8");
-});
-
-test("the second page of the phone deck pages to its eighth slide, and the return link opens the first", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("courses/onec-learning/slides/phone-ai.html");
-  const counter = page.locator("#counter");
-  await expect(counter).toHaveText("1 / 8");
-  for (let number = 2; number <= 8; number += 1) {
-    await page.locator("#next").click();
-    await expect(counter).toHaveText(`${String(number)} / 8`);
-  }
-  await page.locator("#notesButton").click();
-  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 8");
-  await page.locator("#closeNotes").click();
-  await expect(page).toHaveURL(/phone-ai\.html#s19$/u);
-  await page.getByRole("link", { name: "← Этап 1: руками" }).click();
-  await expect(page).toHaveURL(/phone\.html$/u);
-  await expect(counter).toHaveText("1 / 8");
-});
+for (const [file, count, lastId, link, nextFile, nextCount] of [
+  ["phone.html", 8, "s8", "проверки: форматирование, линтер, автотест", "phone-checks.html", 3],
+  ["phone-checks.html", 3, "s11", "этап 2: та же задача с ИИ", "phone-ai.html", 8],
+  ["phone-ai.html", 8, "s19", "← Этап 1: руками", "phone.html", 8],
+] as const) {
+  test(`${file} pages to its last slide, and its link opens ${nextFile}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`courses/onec-learning/slides/${file}`);
+    const counter = page.locator("#counter");
+    await expect(counter).toHaveText(`1 / ${String(count)}`);
+    for (let number = 2; number <= count; number += 1) {
+      await page.locator("#next").click();
+      await expect(counter).toHaveText(`${String(number)} / ${String(count)}`);
+    }
+    await page.locator("#notesButton").click();
+    await expect(page.locator("#note-title")).toHaveText(`Заметки к слайду ${String(count)}`);
+    await page.locator("#closeNotes").click();
+    expect(new URL(page.url()).pathname.endsWith(`/${file}`)).toBe(true);
+    expect(new URL(page.url()).hash).toBe(`#${lastId}`);
+    await page.getByRole("link", { name: link }).click();
+    await page.waitForURL((url) => url.pathname.endsWith(`/${nextFile}`));
+    await expect(counter).toHaveText(`1 / ${String(nextCount)}`);
+  });
+}
 
 for (const [file, last, lastId] of [
   ["phone.html", 8, "s8"],

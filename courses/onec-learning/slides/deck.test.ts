@@ -159,35 +159,25 @@ test("the second page of the phone deck gives every slide its chapter and folio"
   });
 });
 
-test("the first page of the phone deck pages to the last of its eight slides and back", () => {
-  const deck = openDeck(8, "#s1", PHONE);
-  assert.equal(textOf(deck.counter), "1 / 8");
-  for (let number = 2; number <= 8; number += 1) {
-    click(deck.next);
-    assert.equal(textOf(deck.counter), `${String(number)} / 8`);
-  }
-  assert.equal(isDisabled(deck.next), true);
-  click(deck.notesButton);
-  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 8");
-  click(deck.closeNotes);
-  deck.key("Home");
-  assert.deepEqual(deck.shown(), [1]);
-});
-
-test("the second page of the phone deck pages to the last of its eight slides and back", () => {
-  const deck = openDeck(8, "#s1", PHONE_AI);
-  assert.equal(textOf(deck.counter), "1 / 8");
-  for (let number = 2; number <= 8; number += 1) {
-    click(deck.next);
-    assert.equal(textOf(deck.counter), `${String(number)} / 8`);
-  }
-  assert.equal(isDisabled(deck.next), true);
-  click(deck.notesButton);
-  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 8");
-  click(deck.closeNotes);
-  deck.key("Home");
-  assert.deepEqual(deck.shown(), [1]);
-});
+for (const [name, page] of [
+  ["first", PHONE],
+  ["second", PHONE_AI],
+] as const) {
+  test(`the ${name} page of the phone deck pages to the last of its eight slides and back`, () => {
+    const deck = openDeck(8, "#s1", page);
+    assert.equal(textOf(deck.counter), "1 / 8");
+    for (let number = 2; number <= 8; number += 1) {
+      click(deck.next);
+      assert.equal(textOf(deck.counter), `${String(number)} / 8`);
+    }
+    assert.equal(isDisabled(deck.next), true);
+    click(deck.notesButton);
+    assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 8");
+    click(deck.closeNotes);
+    deck.key("Home");
+    assert.deepEqual(deck.shown(), [1]);
+  });
+}
 
 test("the print footer puts the titles and urls of the slide references in order", () => {
   const deck = openDeck(12, "#s1");

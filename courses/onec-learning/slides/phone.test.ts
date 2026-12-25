@@ -64,13 +64,16 @@ test("the first page shows slides 1 to 8, the checks page 9 to 11 and the second
   }
 });
 
-test("the first slide of the second page shows the eight steps of the way with the help of AI", () => {
-  const slide = slideText("phone-ai.html", 12);
+/** The cards of the eight steps, in their order. */
+function stepsOf(slide: string): readonly string[] {
   const steps = [...slide.matchAll(/<article class="s(\d+)[^"]*">/gu)].map((match) => match[1]);
   assert.deepEqual(steps, ["1", "2", "3", "4", "5", "6", "7", "8"]);
-  const blocks = slide.split("<article").slice(1);
-  assert.equal(blocks.length, 8);
-  for (const block of blocks) {
+  return slide.split("<article").slice(1);
+}
+
+test("the first slide of the second page shows the eight steps of the way with the help of AI", () => {
+  const slide = slideText("phone-ai.html", 12);
+  for (const block of stepsOf(slide)) {
     assert.match(block, /<p class="w">/u, "who");
     assert.match(block, /<p class="d">/u, "does");
     assert.match(block, /<p class="a">/u, "how AI helps");
@@ -79,11 +82,7 @@ test("the first slide of the second page shows the eight steps of the way with t
 
 test("slide two shows the eight steps, every one has a who and a tool, and three of them are gates", () => {
   const slide = slideText("phone.html", 2);
-  const steps = [...slide.matchAll(/<article class="s(\d+)[^"]*">/gu)].map((match) => match[1]);
-  assert.deepEqual(steps, ["1", "2", "3", "4", "5", "6", "7", "8"]);
-  const blocks = slide.split("<article").slice(1);
-  assert.equal(blocks.length, 8);
-  for (const block of blocks) {
+  for (const block of stepsOf(slide)) {
     assert.match(block, /<p class="w">/u, "who");
     assert.match(block, /<p class="b">/u, "by what");
   }
