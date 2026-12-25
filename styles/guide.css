@@ -7,9 +7,10 @@
 }
 
 html {
-  /* A place after # stands under the menu, which stays at the top. Only this keeps the menu off a place: a
-     scroll-margin would add to it, so one is used only where a block puts its own name above the place */
-  scroll-padding-top: calc(var(--space-56) + var(--space-16));
+  /* A place after # stands under the bar of the menu, which stays at the top. Only this keeps the bar off a place: a
+     scroll-margin would add to it, so one is used only where a block puts its own name above the place.
+     The height is in em as the bar grows with the text of the reader */
+  scroll-padding-top: calc(3.5em + var(--space-16));
   text-size-adjust: 100%;
 
   /* The place of the scroll bar is kept on a short page too: between a short page and a long one
@@ -103,69 +104,141 @@ h1 {
   transform: none;
 }
 
+/* The bar of the menu: one line at the top of every page, 56 px at the least and taller as the text
+   of the reader grows, because its height is an em measure. What does not fit in the line stands
+   under the more button; on a phone of less than 768 px a button of 44×44 opens the list over the
+   page. Without the script the details elements open by themselves, and the styles put the last two
+   items under the more button from 768 to 911 px, where six names of this menu do not fit. */
 .top {
   position: sticky;
   top: 0;
   z-index: 5;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-32);
-  align-items: center;
-  padding: var(--space-10) var(--space-16) 0;
+  align-items: stretch;
+  gap: 0 var(--space-32);
+  min-height: 3.5rem;
+  padding: 0 var(--space-16);
   border-bottom: 1px solid var(--line);
   background: var(--header);
   color: var(--header-ink);
 }
 
 .logo {
+  display: flex;
+  align-items: center;
   font-size: var(--size-16);
   font-weight: 800;
   text-decoration: none;
 }
 
-/* The mark of the page a reader is on stays under its name */
-.top ul {
+.menu {
   display: flex;
-  gap: var(--space-14);
+  align-items: stretch;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+.fold {
+  display: flex;
+  min-width: 0;
+}
+
+.fold > summary {
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The button of the list of a phone: 44×44 under the name of the site. */
+.menu-button {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.more-button {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 var(--space-14);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Closed list: old engines hide the content of a details themselves, a new engine only hides the place
+   under the name. Both keep the list out of the screen until it is asked for. */
+.menu-list,
+.menu-extra {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  flex-direction: column;
+  max-height: calc(100vh - 3.5rem);
+  padding: var(--space-4) var(--space-16) var(--space-12);
+  border-bottom: 1px solid var(--line);
+  background: var(--header);
+  overflow: auto;
+}
+
+.fold-menu[open] > .menu-list,
+.fold-more[open] > .menu-extra {
+  display: flex;
+}
+
+/* The more button answers only when the line is short: the script marks the bar, and without it
+   the styles do. */
+.fold-more {
+  display: none;
+}
+
+.menu-list > li {
+  display: flex;
 }
 
 /* The two pictures of the process lead the menu */
-.top li:nth-child(-n + 2) a {
+.menu-list > :nth-child(-n + 2) a {
   font-weight: 800;
 }
 
-/* Six items of the menu on a phone: two rows of three. The name of the site scrolls away, the rows stay */
-@media (width < 48rem) {
-  html {
-    scroll-padding-top: calc(3.9em + var(--space-44));
-  }
-
-  .top {
-    top: calc(-1 * (var(--space-10) + 1.5 * var(--size-16)));
-  }
-
-  .top nav {
-    width: 100%;
-  }
-
-  .top ul {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    gap: 0 var(--space-10);
-    justify-content: start;
-  }
-}
-
-.top li a {
+.menu-list a,
+.menu-extra a {
   display: flex;
-  align-items: flex-end;
-  height: 100%;
-  padding: var(--space-8) 0;
-  font-size: min(var(--size-15), 4.4vw);
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-6) 0;
+  font-size: var(--size-16);
   line-height: 1.2;
-  text-wrap: balance;
   font-weight: 600;
   text-decoration: none;
+}
+
+/* On a phone the button of the list stands to the left of the name of the site, and the name of the
+   site does not push the bar past the screen when the text of the reader is large */
+@media (width < 48rem) {
+  .menu {
+    order: -1;
+  }
+
+  .logo {
+    font-size: min(var(--size-16), 6.5vw);
+  }
 }
 
 .top [aria-current] {
@@ -175,6 +248,13 @@ h1 {
 /* The standard has no color of the AI */
 :root[data-section="standard"] .top [aria-current] {
   box-shadow: inset 0 -3px var(--current);
+}
+
+/* The bar and the place of the back link follow the common standard: a frame of focus of 2 px. */
+.top :focus-visible,
+.back-line :focus-visible {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
 }
 
 :root[data-section="standard"] :focus-visible {
@@ -218,6 +298,14 @@ main {
 .moved-places a {
   display: inline-block;
   padding: var(--space-6) 0;
+}
+
+/* The place of the back link: 44 px stand on every page of the menu, even an empty one, so that the
+   heading of the page never jumps from a page with a link to a page without it */
+.back-line {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* The head of a page */
@@ -514,17 +602,60 @@ main > .onec-warning {
   }
 
   .top {
-    top: 0;
-    padding: var(--space-6) max(var(--space-40), (100% - 1380px) / 2 + var(--space-40)) 0;
+    padding: 0 max(var(--space-40), (100% - 1380px) / 2 + var(--space-40));
   }
 
-  .top ul {
+  /* The name of the site and the names of the menu keep the sizes the site has always had: a rem,
+     so they grow with the text of the reader. The line holds because what does not fit goes under
+     the more button, and the bar itself grows in height */
+  .menu {
     gap: var(--space-20);
   }
 
-  .top li a {
-    padding: var(--space-14) 0;
+  .menu-button {
+    display: none;
+  }
+
+  /* On a computer the list stands in the bar itself: the button rests, and a closed details shows
+     its list all the same (the content-visibility rule below). The boxes shrink in a chain, so the
+     list learns its true room and the script can move names under the more button */
+  .fold-menu::details-content {
+    content-visibility: visible;
+    display: flex;
+    min-width: 0;
+  }
+
+  .fold-menu > .menu-list {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--space-20);
+    min-width: 0;
+    max-height: none;
+    padding: 0;
+    border-bottom: 0;
+    background: none;
+    overflow: hidden;
+  }
+
+  /* What the script did not fit in the line stands under the more button, which opens at its place */
+  .top[data-more] .fold-more {
+    display: flex;
+    align-self: stretch;
+  }
+
+  .menu-list a,
+  .menu-extra a {
+    align-items: flex-end;
+    padding: 0 0 var(--space-14);
     font-size: var(--size-16);
+  }
+
+  .menu-extra {
+    right: var(--space-16);
+    left: auto;
+    min-width: max-content;
   }
 
   main {
@@ -710,8 +841,23 @@ main > .onec-warning {
     background: var(--ai-ink);
   }
 
-  .top li a:hover {
+  .menu-list a:hover,
+  .menu-extra a:hover,
+  .more-button:hover {
     text-decoration: underline;
+  }
+}
+
+/* Six names of this menu do not fit the line of the bar from 768 to 911 px: without the script the
+   styles put the last two under the more button. The script measures every width, large text too. */
+@media (width >= 48rem) and (width < 57rem) {
+  html:not([data-menu="js"]) .top .menu-list > :nth-last-child(-n + 2) {
+    display: none;
+  }
+
+  html:not([data-menu="js"]) .top .fold-more {
+    display: flex;
+    align-self: stretch;
   }
 }
 

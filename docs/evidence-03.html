@@ -22,18 +22,33 @@
     <a class="skip" href="#main">К содержанию</a>
     <header class="top">
       <a class="logo" href="../index.html">ИИ в разработке 1С</a>
-      <nav aria-label="Разделы">
-        <ul>
-          <li><a href="../index.html">Стандарт</a></li>
-          <li><a href="../ai.html">Процесс с ИИ</a></li>
-          <li><a href="../price.html">Цены</a></li>
-          <li><a href="../infra.html">Инфраструктура</a></li>
-          <li><a href="../sources.html">Источники</a></li>
-          <li><a href="../start.html">Новичку</a></li>
-        </ul>
+      <nav class="menu" aria-label="Основное меню">
+        <details class="fold fold-menu">
+          <summary class="menu-button" aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" /></svg
+            ><span class="hidden-text">Меню</span>
+          </summary>
+          <ul class="menu-list">
+            <li><a href="../index.html">Стандарт</a></li>
+            <li><a href="../ai.html">Процесс с ИИ</a></li>
+            <li><a href="../price.html">Цены</a></li>
+            <li><a href="../infra.html">Инфраструктура</a></li>
+            <li><a href="../sources.html">Источники</a></li>
+            <li><a href="../start.html">Новичку</a></li>
+          </ul>
+        </details>
+        <details class="fold fold-more">
+          <summary class="more-button" aria-expanded="false">Ещё</summary>
+          <ul class="menu-extra">
+            <li><a href="../sources.html">Источники</a></li>
+            <li><a href="../start.html">Новичку</a></li>
+          </ul>
+        </details>
       </nav>
     </header>
     <main id="main">
+      <div class="back-line"></div>
       <h1>Страница переехала</h1>
       <p class="moved">
         <a class="button" href="../sources.html#speed" data-moved
@@ -54,5 +69,6 @@
 
       <script src="../moved-page.js" defer></script>
     </main>
+    <script src="../menu.js" defer></script>
   </body>
 </html>

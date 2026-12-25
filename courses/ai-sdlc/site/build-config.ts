@@ -43,6 +43,7 @@ export const copiedFiles: readonly (readonly [source: string, output: string])[]
   ["guide/styles/sections.css", "styles/sections.css"],
   ["guide/styles/start.css", "styles/start.css"],
   ["browser/moved-page.browser.ts", "moved-page.js"],
+  ["browser/menu.browser.ts", "menu.js"],
   ["browser/page-controls.browser.ts", "page-controls.js"],
 ];
 

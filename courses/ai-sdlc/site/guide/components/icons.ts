@@ -22,6 +22,7 @@ const paths = {
   warning: '<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v5M12 17.4v.1"/>',
   terminal: '<path d="M3 5h18v14H3z"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
   download: '<path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 } as const;
 
 export type IconName = keyof typeof paths;

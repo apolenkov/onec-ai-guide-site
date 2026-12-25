@@ -84,15 +84,30 @@ function markedFor(output: string): string {
   return output;
 }
 
+/** The six names of the menu, then the two that the more button repeats. */
+const MENU_ITEMS = ["Стандарт", "Процесс с ИИ", "Цены", "Инфраструктура", "Источники", "Новичку"];
+const MENU_EXTRA = ["Источники", "Новичку"];
+
 test("the menu has six items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
-    const items = linksIn(at(inside(html, "header").split("<nav"), 1));
+    const nav = at(
+      at(inside(html, "header").split('aria-label="Основное меню"'), 1).split("</nav>"),
+      0,
+    );
+    // The line of the bar holds six names; the more button repeats the last two for a narrow line.
+    const line = linksIn(at(nav.split('class="menu-list"'), 1).split("</details>")[0] ?? "");
     assert.deepEqual(
-      items.map(({ text }) => text),
-      ["Стандарт", "Процесс с ИИ", "Цены", "Инфраструктура", "Источники", "Новичку"],
+      line.map(({ text }) => text),
+      MENU_ITEMS,
       output,
     );
-    const current = items.filter(({ tag }) => tag.includes("aria-current"));
+    const extra = linksIn(at(nav.split('class="menu-extra"'), 1).split("</ul>")[0] ?? "");
+    assert.deepEqual(
+      extra.map(({ text }) => text),
+      MENU_EXTRA,
+      output,
+    );
+    const current = line.filter(({ tag }) => tag.includes("aria-current"));
     assert.deepEqual(
       current.map(({ href }) => targetOf(output, href)?.output),
       [markedFor(output)],

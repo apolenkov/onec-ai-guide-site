@@ -3,6 +3,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { guideOutputs } from "../../courses/ai-sdlc/site/build-config.ts";
+import { LARGE_TEXT } from "../helpers/screens.ts";
 
 const SCREENS = [
   { width: 1440, height: 900 },
@@ -54,6 +55,147 @@ for (const { width, height } of SCREENS) {
     });
   });
 }
+
+/** The size of the bar and of its button, and of the place of the back link, per the common standard. */
+const BAR_MIN = 56;
+const BUTTON = 44;
+
+/** How far the items of the open list reach past the screen, and how far the page itself does. */
+const pastTheScreen = (page: Page, selector: string): Promise<{ cut: number; wide: number }> =>
+  page.evaluate((items) => {
+    const root = document.documentElement;
+    const cut = [...document.querySelectorAll(items)].filter((block) => {
+      const { left, right } = block.getBoundingClientRect();
+      return left < 0 || right > root.clientWidth + 1;
+    }).length;
+    return { cut, wide: root.scrollWidth - root.clientWidth };
+  }, selector);
+
+test.describe("the sizes of the bar and the list of the menu", () => {
+  test("at 1440 px the bar is 56 px and the six names stand in one line", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("index.html");
+    const seen = await page.evaluate(() => {
+      const bar = document.querySelector(".top");
+      const button = document.querySelector(".menu-button");
+      if (!bar || !button) throw new Error("the page has no bar or no button");
+      return {
+        height: bar.getBoundingClientRect().height,
+        lines: new Set(
+          [...document.querySelectorAll(".menu-list a")].map((link) =>
+            Math.round(link.getBoundingClientRect().top),
+          ),
+        ).size,
+        button: getComputedStyle(button).display,
+      };
+    });
+    expect(seen.height).toBeCloseTo(BAR_MIN, 0);
+    expect(seen.lines).toBe(1);
+    expect(seen.button).toBe("none");
+  });
+
+  test("at 1440 px with letters of 160 % the bar grows and the line holds", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("index.html");
+    await page.addStyleTag({ content: LARGE_TEXT });
+    const seen = await page.evaluate(() => {
+      const bar = document.querySelector(".top");
+      if (!bar) throw new Error("the page has no bar");
+      return {
+        height: bar.getBoundingClientRect().height,
+        lines: new Set(
+          [...document.querySelectorAll(".menu-list a")].map((link) =>
+            Math.round(link.getBoundingClientRect().top),
+          ),
+        ).size,
+      };
+    });
+    // The height is in the reader's rem: of 160 % text it grows past the least 56 px.
+    expect(seen.height).toBeGreaterThanOrEqual(BAR_MIN * 1.5);
+    expect(seen.lines).toBe(1);
+    const { wide } = await pastTheScreen(page, ".menu-list a");
+    expect(wide, "the page does not go past the screen").toBeLessThanOrEqual(0);
+  });
+
+  for (const letters of ["100%", "160%"]) {
+    test(`at 360 px with letters of ${letters} the button opens the list with the keyboard and gives the focus back`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.goto("index.html");
+      if (letters !== "100%") await page.addStyleTag({ content: LARGE_TEXT });
+      const button = page.locator(".menu-button");
+      const box = await button.boundingBox();
+      if (box === null) throw new Error("the phone has no menu button");
+      expect(box.width, "the button of the menu is 44 px wide").toBeCloseTo(BUTTON, 0);
+      expect(box.height, "the button of the menu is 44 px high").toBeCloseTo(BUTTON, 0);
+      const bar = await page
+        .locator(".top")
+        .evaluate((block) => block.getBoundingClientRect().height);
+      expect(bar, "the bar of the phone keeps its least height").toBeGreaterThanOrEqual(BAR_MIN);
+      // The keyboard walks to the button and opens the list: the focus goes into the list.
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      await expect(button).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".menu-list a").first()).toBeFocused();
+      const items = page.locator(".menu-list a");
+      await expect(items).toHaveCount(6);
+      for (const item of await items.all()) await expect(item).toBeInViewport();
+      const { cut, wide } = await pastTheScreen(page, ".menu-list a");
+      expect(cut, "no item of the list is cut off at the edge").toBe(0);
+      expect(wide, "the page does not go past the screen").toBeLessThanOrEqual(0);
+      // Esc closes the list and the focus comes back to the button.
+      await page.keyboard.press("Escape");
+      await expect(button).toHaveAttribute("aria-expanded", "false");
+      await expect(button).toBeFocused();
+      // A click beside the list closes it too, and the focus also comes back.
+      await page.keyboard.press("Enter");
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      await page.mouse.click(180, 600);
+      await expect(button).toHaveAttribute("aria-expanded", "false");
+      await expect(button).toBeFocused();
+    });
+  }
+
+  test("the place of the back link of 44 px stands on every page of the menu", async ({ page }) => {
+    for (const width of [1440, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const file of guideOutputs) {
+        await page.goto(file);
+        const height = await page
+          .locator(".back-line")
+          .evaluate((line) => line.getBoundingClientRect().height);
+        expect(Math.round(height), `${file} at ${String(width)} px`).toBe(44);
+      }
+    }
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("at 360 px the list of the menu opens by itself and holds all six items", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.goto("index.html");
+      const button = page.locator(".menu-button");
+      const box = await button.boundingBox();
+      if (box === null) throw new Error("the phone has no menu button");
+      expect(box.width).toBeCloseTo(BUTTON, 0);
+      expect(box.height).toBeCloseTo(BUTTON, 0);
+      await button.click();
+      const items = page.locator(".menu-list a");
+      await expect(items).toHaveCount(6);
+      for (const item of await items.all()) await expect(item).toBeInViewport();
+      const { cut, wide } = await pastTheScreen(page, ".menu-list a");
+      expect(cut).toBe(0);
+      expect(wide).toBeLessThanOrEqual(0);
+    });
+  });
+});
 
 test("a short page and a long page keep the same width, the scroll bar always has its place", async ({
   page,
