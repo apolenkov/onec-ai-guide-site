@@ -30,6 +30,28 @@ const SCRIPTS = [
   ["phone-notes.browser.ts", "phone-notes.js"],
   ["../../../tools/course/code-scroll.browser.ts", "code-scroll.js"],
 ] as const;
+/** The one setting of the example links and labels: the address of a repository that holds the same example
+ * (config/ as src/, start/ as src/ on the branch track/ai). Unset: the links stay as the pages have them. */
+const EXAMPLE_SETTING = "ONEC_EXAMPLE_REPO";
+const EXAMPLE_LINK =
+  /https:\/\/github\.com\/apolenkov\/onec-ai-guide-site\/(blob|tree)\/main\/examples\/order-phone\/(config\/|start\/)?/gu;
+/** The files of the phone deck, the only ones the setting changes. */
+const EXAMPLE_FILES: ReadonlySet<string> = new Set([
+  "phone.html",
+  "phone-ai.html",
+  "phone-notes.js",
+]);
+/** What the deck shows as a path or a command, and what stands for it in the other repository. The first rule
+ * takes the slide that names the version of the formatter: there it is kept apart from the entry point. */
+const EXAMPLE_LABELS: readonly (readonly [RegExp, string])[] = [
+  [/\/blob\/main\/check\.ts"(\s*)>check\.ts</gu, '/blob/main/check/core.ts"$1>check/core.ts<'],
+  [/check\.ts вызывает предрелиз/gu, "check/core.ts закрепляет предрелиз"],
+  [/examples\/order-phone\/check\.ts/gu, "check.ts"],
+  [/npm run check:order-phone/gu, "npm run check"],
+  // Not a part of an address such as https://host/easystart/.
+  [/(?<![\w./-])config\//gu, "src/"],
+  [/(?<![\w./-])start\//gu, "src/ (ветка track/ai)"],
+];
 const EXIT_USAGE = 2;
 const USAGE = "Usage: npm run build:learning -- <output-directory>";
 
@@ -50,15 +72,36 @@ export function courseResources(): ReadonlyMap<string, string> {
   ]);
 }
 
+/** The page with its links to the example led to the other repository. */
+export function pointExampleLinks(page: string, repository: string): string {
+  return page.replace(EXAMPLE_LINK, (_link, kind: string, folder: string | undefined) => {
+    const branch = folder === "start/" ? "track/ai" : "main";
+    return `${repository}/${kind}/${branch}/${folder === undefined ? "" : "src/"}`;
+  });
+}
+
+/** The text with its paths and commands named as the other repository has them. */
+function pointExampleLabels(text: string): string {
+  return EXAMPLE_LABELS.reduce((result, [from, to]) => result.replace(from, to), text);
+}
+
 /** Copies the course pages and compiles the deck browser scripts. */
-export function buildLearningDeck(outputDir: string): void {
+export function buildLearningDeck(outputDir: string, exampleRepository = ""): void {
   const target = resolve(outputDir);
   mkdirSync(target, { recursive: true });
+  const place = (name: string, content: string): void => {
+    const isPointed = exampleRepository !== "" && EXAMPLE_FILES.has(name);
+    writeText(
+      target,
+      name,
+      isPointed ? pointExampleLabels(pointExampleLinks(content, exampleRepository)) : content,
+    );
+  };
   SITE_FILES.forEach((name) => {
-    writeText(target, name, readText(name));
+    place(name, readText(name));
   });
   courseResources().forEach((content, name) => {
-    writeText(target, name, content);
+    place(name, content);
   });
 }
 
@@ -82,7 +125,7 @@ function main(argv: readonly string[]): void {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(EXIT_USAGE);
   }
-  buildLearningDeck(output);
+  buildLearningDeck(output, process.env[EXAMPLE_SETTING]);
   console.log(`Built onec-learning course in ${resolve(output)}`);
 }
 
