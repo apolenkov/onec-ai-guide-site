@@ -16,4 +16,4 @@ For each finding, give its severity (`blocker`, `major`, `minor`, or `nit`), `fi
 
 ## Project checks
 
-Run `npm run check`; it runs every CI check except the 1C job and the scan of all files for secrets (the pre-commit hook scans the staged changes). When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. When `examples/order-phone/` changes, also run `npm run check:order-phone`. Open the changed page with `npm run serve` at 1440 and 360 px, look at it and follow its button to the next page. When a fact changes, check its source and the date on `sources.html`. When a page goes away, open its old address.
+Run `npm run check`; it runs every CI check except the 1C job and the scan of all files for secrets (the pre-commit hook scans the staged changes). When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. Open the changed page with `npm run serve` at 1440 and 360 px, look at it and follow its button to the next page. When a fact changes, check its source and the date on `sources.html`. When a page goes away, open its old address.

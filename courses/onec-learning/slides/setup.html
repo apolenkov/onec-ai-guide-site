@@ -1,215 +1,49 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Подготовьте учебную базу · 1С от операции до аудита</title>
-    <link rel="stylesheet" href="course-look.css" />
-    <link rel="stylesheet" href="course.css" />
-    <script src="code-scroll.js" defer></script>
+    <title>Страница переехала · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Теперь об этом пример на GitHub: он сделан по тому же стандарту."
+    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://github.com/apolenkov/onec-order-reference" />
+    <link rel="icon" href="../../../icon.svg" />
+    <link rel="stylesheet" href="../../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../../styles/guide.css" />
+    <link rel="stylesheet" href="../../../styles/process.css" />
+    <link rel="stylesheet" href="../../../styles/pictures.css" />
   </head>
-
   <body>
-    <header class="course-topbar">
-      <a class="course-back" href="index.html">← Карта курса</a>
-      <span class="course-name">1С от операции до аудита</span>
-      <span class="course-step">Шаг 1 из 3</span>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../../../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../../../index.html">Стандарт</a></li>
+          <li><a href="../../../ai.html">Процесс с ИИ</a></li>
+          <li><a href="../../../price.html">Цены</a></li>
+          <li><a href="../../../infra.html">Инфраструктура</a></li>
+          <li><a href="../../../sources.html">Источники</a></li>
+          <li><a href="../../../start.html">Новичку</a></li>
+        </ul>
+      </nav>
     </header>
-    <main class="lesson">
-      <header class="lesson-intro course-hero">
-        <h1>Подготовьте учебную базу</h1>
-        <p class="lead">
-          Выберите среду и найдите в дереве 1С места для карточек, документов и остатков.
-        </p>
-      </header>
-      <div class="lesson-layout">
-        <aside class="outline" aria-label="В этом уроке">
-          <details>
-            <summary>В этом уроке</summary>
-            <ol>
-              <li><a href="#model">Что в базе</a></li>
-              <li><a href="#objects">Дерево метаданных</a></li>
-              <li><a href="#windows">Два режима запуска</a></li>
-              <li><a href="#environment">Где учиться</a></li>
-              <li><a href="#check">Самопроверка</a></li>
-            </ol>
-          </details>
-        </aside>
-        <article class="lesson-content">
-          <section id="model">
-            <h2>Что лежит в учебной базе</h2>
-            <dl class="model">
-              <div>
-                <dt>Платформа</dt>
-                <dd>
-                  Работает с информационной базой: выполняет код конфигурации и показывает формы.
-                </dd>
-              </div>
-              <div>
-                <dt>Информационная база</dt>
-                <dd>
-                  Хранит конфигурацию и данные: склады А и Б, товар «Фильтр», документы (записи об
-                  операциях).
-                </dd>
-              </div>
-              <div>
-                <dt>Конфигурация</dt>
-                <dd>Описывает карточки, операции и правила нашего склада.</dd>
-              </div>
-            </dl>
-            <pre class="scheme" tabindex="0" aria-label="Схема">
-Платформа 1С:Предприятие
-  └ работает с Информационной базой
-    «Учебный склад»
-    ├ Конфигурация: правила склада
-    └ Данные: склады А и Б,
-        товар «Фильтр», документы</pre>
-            <p>
-              Пример: платформа работает с информационной базой «Учебный склад». В базе лежат
-              конфигурация (правила склада) и данные: склады А и Б, товар «Фильтр», документы.
-            </p>
-          </section>
+    <main id="main">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="https://github.com/apolenkov/onec-order-reference" data-moved
+          >Пример на GitHub<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
 
-          <section id="objects">
-            <h2>Как читать дерево метаданных</h2>
-            <p>
-              Дерево метаданных, или дерево конфигурации, — список объектов базы. В нём настраивают
-              справочники, документы и регистры.
-            </p>
-            <dl class="model">
-              <div>
-                <dt>Справочник</dt>
-                <dd>
-                  Список однотипных объектов, из которого выбирают нужный. Для случая нужны «Склады»
-                  и «Номенклатура» (список товаров).
-                </dd>
-              </div>
-              <div>
-                <dt>Документ</dt>
-                <dd>
-                  Фиксирует событие, время, место и количество. Проведение — операция, которая
-                  запускает запись движений; «ОперацияСклада» запишет приход или расход.
-                </dd>
-              </div>
-              <div>
-                <dt>Регистр накопления</dt>
-                <dd>
-                  Хранит движения по товару и складу. Движение — запись о приходе или расходе; из
-                  движений 1С получает остаток на нужный момент.
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section id="windows">
-            <h2>Одна база, два режима запуска</h2>
-            <dl class="model">
-              <div>
-                <dt>Конфигуратор</dt>
-                <dd>
-                  Режим разработки: создаёт справочники, документы, регистры и правила проведения.
-                </dd>
-              </div>
-              <div>
-                <dt>1С:Предприятие</dt>
-                <dd>
-                  Пользовательский режим: пользователь заполняет карточки, проводит документы и
-                  смотрит отчёты.
-                </dd>
-              </div>
-            </dl>
-            <ol>
-              <li>
-                В окне запуска 1С нажмите «Добавить». Выберите создание новой информационной базы
-                без конфигурации.
-              </li>
-              <li>
-                Дайте базе имя «Учебный склад». Выберите отдельный пустой каталог на этом
-                компьютере.
-              </li>
-              <li>
-                Выделите «Учебный склад», нажмите «Конфигуратор» и откройте меню «Конфигурация» →
-                «Открыть конфигурацию».
-              </li>
-              <li>
-                Найдите в дереве метаданных (дереве конфигурации) три ветки: «Справочники» (списки
-                складов и товаров), «Документы» (операции склада) и «Регистры накопления» (для учёта
-                остатков). Вернитесь в окно запуска и откройте эту же базу кнопкой «1С:Предприятие».
-                В пустой базе складских команд ещё нет.
-              </li>
-            </ol>
-            <p class="result-note">
-              <strong>Что должно получиться:</strong> в дереве метаданных (дереве конфигурации)
-              видны три ветки, а в режиме 1С:Предприятие база пустая — складских команд в ней ещё
-              нет.
-            </p>
-            <p class="author-note">
-              В вашей версии названия кнопок и пунктов меню могут отличаться.
-            </p>
-            <p>
-              <a href="https://v8.1c.ru/platforma/konfigurator/"
-                >Режим Конфигуратора в документации 1С</a
-              >
-            </p>
-          </section>
-
-          <section id="environment">
-            <h2>Где учиться</h2>
-            <p>
-              Если 1С ещё нет, начните с бесплатной электронной версии для обучения
-              программированию. Она позволяет создать собственную конфигурацию в отдельной файловой
-              базе — базе в файле на компьютере. Проверьте требования к системе на сайте 1С.
-            </p>
-            <p>
-              <a
-                href="https://v8.1c.ru/podderzhka-i-obuchenie/uchebnye-versii/distributiv-1s-predpriyatie-8-3-versiya-dlya-obucheniya-programmirovaniyu/"
-                >Электронная учебная версия</a
-              >
-              ·
-              <a href="https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/"
-                >Системные требования</a
-              >
-            </p>
-            <details>
-              <summary>Если учебная среда уже есть или пока недоступна</summary>
-              <p>
-                В готовой учебной среде проверьте, что можно создать отдельную файловую базу и
-                открыть её в Конфигураторе. Если доступен только пользовательский режим, пройдите
-                расчёт на бумаге, а настройку выполните с учебной базой позже.
-              </p>
-              <p>Для всех упражнений используйте только вымышленные склады и операции.</p>
-            </details>
-          </section>
-
-          <section id="check" class="self-check">
-            <h2>Самопроверка</h2>
-            <p>
-              Набросайте, куда в дереве поместите склад Б, приёмку четырёх фильтров в 10:02 и
-              движение +4. Назовите режим, в котором выполняется каждое действие.
-            </p>
-            <details>
-              <summary>Сверить ответ</summary>
-              <p>
-                Разработчик описывает справочник, документ и регистр в Конфигураторе. В
-                1С:Предприятии оператор выбирает склад Б из справочника и проводит документ приёмки.
-                Правило проведения добавляет +4 в регистр для склада Б.
-              </p>
-            </details>
-          </section>
-          <p class="source-date">
-            Материалы 1С сверены <time datetime="2026-12-17">17.12.2026</time>.
-          </p>
-
-          <nav class="next-step course-footer" aria-label="Переход между уроками">
-            <a class="course-button course-button-quiet" href="index.html#map"
-              >← Назад: карта курса</a
-            >
-            <a class="primary" href="lab.html"
-              >Далее: складская операция <span aria-hidden="true">→</span></a
-            >
-          </nav>
-        </article>
-      </div>
+      <script src="../../../moved-page.js" defer></script>
     </main>
   </body>
 </html>

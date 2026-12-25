@@ -89,7 +89,7 @@ function cameHtml(id: StageId): string {
 }
 
 function proofHtml({ text, href }: Proof): string {
-  return `<p class="proof"><a href="${href}">${escapeHtml(text)} →</a></p>`;
+  return `<p class="proof"><a href="${href}" aria-label="${escapeHtml(text)}: пример на GitHub">${icon("github")}${escapeHtml(text)}\u00A0→</a></p>`;
 }
 
 function outHtml(

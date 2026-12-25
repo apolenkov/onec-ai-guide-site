@@ -111,24 +111,6 @@ jobs:
           files=$(find examples/order-address -name '*.bsl' -o -name '*.os' | wc -l)
           jq -e --argjson files "$files" '(.fileinfos | length) == $files and ([.fileinfos[].diagnostics[]] | length) == 0' "$report/bsl-json.json" > /dev/null
 
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install the pinned toolchain of the order-phone check
-        run: node examples/order-phone/check.ts --install
-
-      - name: Check the order-phone example
-        run: npm run check:order-phone
-
-      - name: Self-check the order-phone tooling
-        run: npm run check:order-phone -- --self-test
-
   browser:
     name: Browser scenarios
     runs-on: ubuntu-latest

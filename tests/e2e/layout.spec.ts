@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
 import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
-import { LARGE_TEXT, slideOverflows, VIEWPORTS } from "../helpers/screens.ts";
+import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
 const files = [
   ...guideOutputs,
@@ -66,72 +66,6 @@ for (const { width, height, large } of VIEWPORTS) {
         expect(content).toMatch(/[+−]/u);
         expect(room).toBeGreaterThanOrEqual(0);
       }
-    }
-  });
-}
-
-for (const { width, height, large } of VIEWPORTS) {
-  for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
-    test(`every slide of the phone deck page ${deckPage} fits the width of the screen at ${String(width)} px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(`courses/onec-learning/slides/${deckPage}`);
-      if (large) await page.addStyleTag({ content: LARGE_TEXT });
-      // Only the active slide has a box to overflow, so the document is measured once per slide.
-      // A slide on a computer clips its own overflow, hence the width of the slide next to the width of the page.
-      const measured = await slideOverflows(page);
-      expect(measured.length, `${deckPage}: no slides`).toBeGreaterThan(0);
-      for (const { id, pageOverflow, slideOverflow } of measured) {
-        expect(pageOverflow, `${deckPage} ${id} at ${String(width)} px`).toBeLessThanOrEqual(0);
-        expect(slideOverflow, `content is wider than its slide box: ${id}`).toBeLessThanOrEqual(1);
-      }
-    });
-  }
-}
-
-// On a computer a slide is a fixed 720 px box with overflow hidden: text that grows past the
-// height is cut off without any scrollbar, so the height of every slide needs its own check.
-for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
-  test(`every slide of the phone deck page ${deckPage} fits its height and keeps one left edge at 1440 px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`courses/onec-learning/slides/${deckPage}`);
-    // A hidden slide has no box to overflow, so all slides are shown while measuring. They take
-    // the display of the active slide: forcing another one would measure a layout nobody sees,
-    // and the measure would land before the fonts settled if the fonts were still loading.
-    const measured = await page.evaluate(async () => {
-      await document.fonts.ready;
-      const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
-      const active = slides.find((slide) => slide.classList.contains("active")) ?? slides[0];
-      const shown = active === undefined ? "block" : getComputedStyle(active).display;
-      const style = document.createElement("style");
-      style.textContent = `.slide { display: ${shown} !important }`;
-      document.head.append(style);
-      return slides.map((slide) => {
-        const edges = [slide.firstElementChild, slide.querySelector("h1, h2")];
-        const [bar, heading] = edges.map((item) => item?.getBoundingClientRect().left ?? NaN);
-        const { id, clientHeight, scrollHeight } = slide;
-        return { id, clientHeight, scrollHeight, bar, heading };
-      });
-    });
-    expect(measured.length, `${deckPage}: no slides`).toBeGreaterThan(0);
-    const lefts = measured.map(({ heading }) => heading ?? NaN);
-    const spread = Math.max(...lefts) - Math.min(...lefts);
-    expect(spread, `${deckPage}: the headings of all slides start at one edge`).toBeLessThanOrEqual(
-      3,
-    );
-    for (const { id, clientHeight, scrollHeight, bar, heading } of measured) {
-      expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeGreaterThan(0);
-      expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeLessThanOrEqual(720);
-      expect(
-        scrollHeight - clientHeight,
-        `a slide is taller than its 720 px box: ${id}`,
-      ).toBeLessThanOrEqual(1);
-      // The large type of the cover starts 2 px to the right of its box.
-      const shift = Math.abs((heading ?? NaN) - (bar ?? NaN));
-      expect(shift, `the heading stands under the bar of the slide: ${id}`).toBeLessThanOrEqual(3);
     }
   });
 }
@@ -244,27 +178,6 @@ test("the header and the text start at one line", async ({ page }) => {
     await page.goto(file);
     expect(await leftOf(name), file).toBeCloseTo(await leftOf("h1"), 0);
   }
-});
-
-test("the numbers of the lessons of the course map stand in one line on a phone with large text", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("courses/onec-learning/slides/index.html");
-  await page.addStyleTag({ content: LARGE_TEXT });
-  const wrapped = await page.locator(".course-route li").evaluateAll((items) =>
-    items
-      .filter((item) => {
-        const style = getComputedStyle(item, "::before");
-        return parseFloat(style.height) > 2 * parseFloat(style.fontSize);
-      })
-      .map(({ textContent }) => textContent),
-  );
-  expect(wrapped, "a number of a lesson broke into two lines").toEqual([]);
-  const wide = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(wide).toBeLessThanOrEqual(0);
 });
 
 test("a line of code wider than a phone scrolls inside its box with the keyboard", async ({

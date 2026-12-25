@@ -1,295 +1,49 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>1С и ИИ с нуля</title>
-    <link rel="stylesheet" href="course-look.css" />
-    <link rel="stylesheet" href="deck.css" />
-    <link rel="stylesheet" href="deck-print.css" />
-    <script src="notes.js" defer></script>
-    <script src="deck.js" defer></script>
-    <script src="code-scroll.js" defer></script>
+    <title>Страница переехала · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Теперь об этом пример на GitHub: он сделан по тому же стандарту."
+    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://github.com/apolenkov/onec-order-reference" />
+    <link rel="icon" href="../../../icon.svg" />
+    <link rel="stylesheet" href="../../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../../styles/guide.css" />
+    <link rel="stylesheet" href="../../../styles/process.css" />
+    <link rel="stylesheet" href="../../../styles/pictures.css" />
   </head>
   <body>
-    <header class="course-topbar">
-      <a class="course-back" href="index.html">← Карта курса</a>
-      <span class="course-name">1С и ИИ с нуля</span>
-      <span id="auditReturn" hidden
-        ><a class="course-back" href="audit.html#check">← К аудиту</a></span
-      >
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../../../index.html">ИИ в разработке 1С</a>
+      <nav aria-label="Разделы">
+        <ul>
+          <li><a href="../../../index.html">Стандарт</a></li>
+          <li><a href="../../../ai.html">Процесс с ИИ</a></li>
+          <li><a href="../../../price.html">Цены</a></li>
+          <li><a href="../../../infra.html">Инфраструктура</a></li>
+          <li><a href="../../../sources.html">Источники</a></li>
+          <li><a href="../../../start.html">Новичку</a></li>
+        </ul>
+      </nav>
     </header>
-    <main id="stage" aria-label="Презентация">
-      <section class="slide cover" id="s1">
-        <div class="cover-copy">
-          <h1>1С и ИИ<br />с нуля</h1>
-          <p class="lead">
-            В магазине было десять пачек чая.<br />Кассир продал три. Где теперь найти остаток?
-          </p>
-        </div>
-        <figure class="receipt-figure">
-          <div class="receipt">
-            <div class="receipt-head">Чайная лавка</div>
-            <div class="receipt-row"><span>Черный чай</span><b>3 шт.</b></div>
-            <div class="receipt-row"><span>На полке до продажи</span><b>10</b></div>
-            <div class="receipt-total">
-              <small>Осталось</small><strong>7 <i>шт.</i></strong>
-            </div>
-            <div class="barcode" aria-hidden="true"></div>
-          </div>
-          <figcaption>Учебная продажа</figcaption>
-        </figure>
-      </section>
-      <section class="slide" id="s2">
-        <h2>1С соединяет правила магазина<br />и данные о продажах</h2>
-        <div class="layers">
-          <div>
-            <b>Информационная база</b
-            ><span>Хранит конфигурацию и данные магазина: товары, продажи и остатки.</span
-            ><em>Чай, 10 пачек</em>
-          </div>
-          <div>
-            <b>Конфигурация</b
-            ><span>Описывает, что умеет приложение: например, в какой момент списывать товар.</span
-            ><em>Правила магазина</em>
-          </div>
-          <div>
-            <b>Платформа<br />1С:Предприятие</b
-            ><span>Работает с информационной базой: исполняет код конфигурации и строит формы.</span
-            ><em>Среда выполнения</em>
-          </div>
-        </div>
-      </section>
-      <section class="slide" id="s3">
-        <h2>Продажа меняет остаток<br />при проведении</h2>
-        <div class="flow">
-          <article class="card">
-            <small>Справочник товаров</small>
-            <div class="pack" aria-hidden="true">ЧАЙ</div>
-            <h3>Черный чай</h3>
-            <p>Карточка товара</p>
-          </article>
-          <i class="edge" aria-hidden="true">→</i>
-          <article class="card paper">
-            <small>Документ продажи</small><strong class="number">3 <i>пачки</i></strong>
-            <h3>Провести</h3>
-            <p>Создать движение расхода</p>
-          </article>
-          <i class="edge" aria-hidden="true">→</i>
-          <article class="card ink">
-            <small>Регистр накопления</small>
-            <div class="ledger">
-              <span>Было <b>10</b></span
-              ><span>Расход, пачек <b>3</b></span>
-            </div>
-            <h3>Осталось 7</h3>
-            <p>Регистр ТоварныеЗапасы</p>
-          </article>
-        </div>
-        <p class="under">Движение — запись в регистре о том, сколько товара пришло или ушло.</p>
-      </section>
-      <section class="slide" id="s4">
-        <h2>У документа в Git есть<br />описание и код</h2>
-        <div class="filetree">
-          <div class="folder">
-            <small>Документ продажи в учебном проекте YAxUnit (формат 1С:EDT)</small
-            ><code>Documents/РасходТовара/</code>
-          </div>
-          <div class="branches">
-            <div>
-              <span class="filetag">.mdo</span><code>РасходТовара.mdo</code>
-              <p>Метаданные: поля документа, таблица товаров.</p>
-            </div>
-            <div>
-              <span class="filetag">.bsl</span><code>ObjectModule.bsl</code>
-              <p>Код на встроенном языке 1С: что делать при проведении.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="slide" id="s5">
-        <h2>Как правило магазина<br />попадает в программу</h2>
-        <div class="relay">
-          <div>
-            <small>Аналитик</small>
-            <h3>Уточняет правило</h3>
-            <p>«Когда списывать чай: при записи черновика или при проведении?»</p>
-          </div>
-          <div>
-            <small>Разработчик</small>
-            <h3>Меняет код</h3>
-            <p>Открывает модуль документа в 1С:EDT и меняет обработчик проведения.</p>
-          </div>
-          <div>
-            <small>Тестировщик</small>
-            <h3>Проверяет в базе</h3>
-            <p>
-              После записи черновика ожидает 10 пачек, после проведения продажи трех пачек ожидает
-              7.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section class="slide dark" id="s6">
-        <h2>Где код задает расход товара?</h2>
-        <p class="lead">
-          Вопрос к ИИ: «Покажи строку, по которой видно, что товар уходит со склада».
-        </p>
-        <div class="terminal" tabindex="0" aria-label="Код">
-          <small>РасходТовара / ObjectModule.bsl</small>
-          <div><label>97</label><code>Движение = Движения.ТоварныеЗапасы.Добавить();</code></div>
-          <div class="highlight">
-            <label>98</label
-            ><code>Движение.ВидДвижения = ВидДвиженияНакопления.<b>Расход</b>;</code>
-          </div>
-        </div>
-        <p class="under">
-          Откройте строку 98 в процедуре <code>ОбработкаПроведения</code> и сверьте ответ.
-        </p>
-      </section>
-      <section class="slide" id="s7">
-        <h2>Один вопрос к требованию<br />дает два теста</h2>
-        <p class="lead">
-          Спросите ИИ, какого условия не хватает. Аналитик уточняет: при нехватке чая отказать в
-          проведении.
-        </p>
-        <table class="cases">
-          <thead>
-            <tr>
-              <th>До продажи</th>
-              <th>Проводим</th>
-              <th>Ожидаем в учебной базе</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="До продажи">10 пачек</td>
-              <td data-label="Проводим">3 пачки</td>
-              <td data-label="Ожидаем в учебной базе"><b>7</b> пачек на складе</td>
-            </tr>
-            <tr>
-              <td data-label="До продажи">2 пачки</td>
-              <td data-label="Проводим">3 пачки</td>
-              <td data-label="Ожидаем в учебной базе"><b>2</b> пачки, отказ в проведении</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="under">ИИ предлагает случаи. Разработчик запускает тесты и сравнивает остатки.</p>
-      </section>
-      <section class="slide" id="s8">
-        <h2>Из одной правки получаются<br />ревью и подсказка кассиру</h2>
-        <div class="fork">
-          <div class="change">
-            <small>Учебная правка</small>
-            <h3>Добавить подсказку<br />при нехватке чая</h3>
-          </div>
-          <div class="outputs">
-            <article>
-              <small>Вопрос от ИИ для ревьюера</small>
-              <p>«Появится ли подсказка только при нехватке товара?»</p>
-            </article>
-            <article>
-              <small>Черновик инструкции от ИИ</small>
-              <p>«Если чая не хватает, уменьшите количество и снова проведите продажу».</p>
-            </article>
-          </div>
-        </div>
-        <p class="under">Ревьюер сверяет код. Тестировщик повторяет шаги кассира в учебной базе.</p>
-      </section>
-      <section class="slide" id="s9">
-        <h2>Три инструмента отвечают<br />на разные вопросы</h2>
-        <div class="toolgrid">
-          <article>
-            <small>Помощник с ИИ</small>
-            <h3>1С:Напарник</h3>
-            <p>«Что делает эта процедура?»</p>
-            <b>Объяснение в чате 1С:EDT</b>
-          </article>
-          <article>
-            <small>Статический анализ</small>
-            <h3>BSL Language Server</h3>
-            <p>«Есть ли пустой блок кода?»</p>
-            <b>Предупреждение с местом в коде</b>
-          </article>
-          <article>
-            <small>Автотесты</small>
-            <h3>YAxUnit</h3>
-            <p>«Тест ожидал 7. Сколько получилось?»</p>
-            <b>Результат сравнения в отчете</b>
-          </article>
-        </div>
-      </section>
-      <section class="slide" id="s10">
-        <h2>Куда помощник отправит код?</h2>
-        <div class="route">
-          <span>Плагин 1С:Напарник<br /><b>в 1С:EDT</b></span
-          ><i aria-hidden="true">→</i><span>Запрос и<br /><b>контекст кода</b></span
-          ><i aria-hidden="true">→</i><span>Модель на<br /><b>серверах 1С</b></span>
-        </div>
-        <div class="decisions">
-          <div>
-            <small>Открытый модуль</small>
-            <p>Для пробы возьмите учебный код и вымышленные данные.</p>
-          </div>
-          <div>
-            <small>Закрытая конфигурация</small>
-            <p>Проверьте доступ к исходнику и разрешение на передачу кода и данных.</p>
-          </div>
-        </div>
-        <p class="under">
-          Для российской модели GigaChat через API тоже проверьте, какие данные можно отправить.
-        </p>
-      </section>
-      <section class="slide" id="s11">
-        <h2>Как команде провести<br />первую пробу</h2>
-        <div class="trial">
-          <div class="trialtask">
-            <small>Задание</small>
-            <h3>Найти списание<br />и написать тест</h3>
-            <p>Два похожих учебных модуля</p>
-          </div>
-          <div class="trialarms">
-            <div><b>А</b> Анна без ИИ</div>
-            <div><b>Б</b> Борис с ИИ</div>
-          </div>
-          <div class="measure">
-            <small>Для обоих вариантов</small>
-            <p>Минуты до проверенного теста</p>
-            <p>Сколько ошибок нашел ревьюер</p>
-          </div>
-        </div>
-        <p class="under">Во второй паре задач поменяйте режимы местами. Сравните время и ошибки.</p>
-      </section>
-      <section class="slide dark" id="s12">
-        <h2>Что запомнить</h2>
-        <div class="summary">
-          <div>
-            <b>1</b>
-            <p>Кассир проводит продажу</p>
-            <span>Документ на 3 пачки</span>
-          </div>
-          <div>
-            <b>2</b>
-            <p>Код записывает расход</p>
-            <span>Сверьте ответ ИИ со строкой 98 в ObjectModule.bsl.</span>
-          </div>
-          <div>
-            <b>3</b>
-            <p>Команда проверяет остаток</p>
-            <span>Тест в базе: из 10 осталось 7</span>
-          </div>
-        </div>
-      </section>
+    <main id="main">
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="https://github.com/apolenkov/onec-order-reference" data-moved
+          >Пример на GitHub<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
+
+      <script src="../../../moved-page.js" defer></script>
     </main>
-    <nav aria-label="Управление показом">
-      <button type="button" id="prev" aria-label="Предыдущий слайд">← Назад</button>
-      <output id="counter" aria-live="polite"></output>
-      <button type="button" id="next" aria-label="Следующий слайд">Далее →</button>
-      <button type="button" id="notesButton">Заметки и источники</button>
-    </nav>
-    <dialog id="notes" aria-labelledby="notesButton">
-      <button type="button" id="closeNotes" aria-label="Закрыть заметки">Закрыть</button>
-      <div id="noteText"></div>
-    </dialog>
   </body>
 </html>

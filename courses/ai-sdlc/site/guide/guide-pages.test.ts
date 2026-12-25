@@ -163,7 +163,7 @@ function proofsOf(output: string): Map<string, string[]> {
   return new Map(
     [...walkOf(output)].map(([id, html]) => [
       id,
-      [...html.matchAll(/<p class="proof"><a href="([^"]+)">/gu)].map(([, href = ""]) => href),
+      [...html.matchAll(/<p class="proof"><a href="([^"]+)"[^>]*>/gu)].map(([, href = ""]) => href),
     ]),
   );
 }

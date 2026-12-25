@@ -6,12 +6,12 @@
 
 ```text
 courses/ai-sdlc/site/    исходники сайта, карта внутри в README
-courses/onec-learning/   отдельный учебный курс
+courses/onec-learning/slides/   восемь прежних адресов курса: сборка строит страницы переезда в пример на GitHub
 *.html, process/, templates/, training/, styles/, *.js   собранный результат
 docs/                      собранный результат: прежние адреса глав, а не документация
 404.html                 единственная страница, которую правят руками
 scripts/                 сборка, сервер, проверка ссылок, список адресов
-tools/                   общий код сборки и вид курсов
+tools/                   общий код сборки
 examples/order-address/  правило заказа на языке 1С и его тест
 tests/                   unit и e2e
 openspec/                требования

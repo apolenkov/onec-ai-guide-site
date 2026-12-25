@@ -1,3 +1,0 @@
-# 1C dumps: the Configurator writes BOM; the repository keeps LF.
-*.bsl text eol=lf
-*.xml text eol=lf

@@ -1,18 +1,10 @@
 // Browser scenarios for the strip above the page: nothing hangs over the header of a page —
 // on every page of the site the header stands at the very top of the screen, without a gap above it.
-import path from "node:path";
-
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import { listFiles, ROOT } from "../../scripts/lib/site.ts";
+import { listFiles } from "../../scripts/lib/site.ts";
 
-/** listFiles leaves out courses/, and the slides are published from there. */
-const SLIDES = "courses/onec-learning/slides";
-const slides = await listFiles([".html"], path.join(ROOT, SLIDES));
-const pages: string[] = [
-  ...(await listFiles([".html"])),
-  ...slides.map((file) => `${SLIDES}/${file}`),
-];
+const pages: string[] = await listFiles([".html"]);
 
 const SCREENS = [
   { width: 360, height: 780 },
@@ -28,10 +20,6 @@ const stripOf = (page: Page, file: string): Locator =>
   page.locator(`${file === NO_HEADER ? "a" : "header"}:visible`).first();
 
 const limitOf = (file: string): number => (file === NO_HEADER ? 24 : 12);
-
-test("the slides are among the pages", () => {
-  expect(slides).not.toHaveLength(0);
-});
 
 for (const { width, height } of SCREENS) {
   test.describe(`the top strip at ${String(width)} px`, () => {

@@ -5,8 +5,8 @@ import path from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
 
-import { ROOT } from "../../../../scripts/lib/site.ts";
-import { formerPages } from "../build-config.ts";
+import { EXAMPLE_URL, ROOT } from "../../../../scripts/lib/site.ts";
+import { courseMoves, formerPages } from "../build-config.ts";
 import { idsOf, linksIn, partOf, targetOf } from "../built-pages.ts";
 import { guidePages } from "../guide/guide-pages.ts";
 import { stages } from "../guide/stages.ts";
@@ -112,6 +112,36 @@ test("a former address without a new place stops the build", () => {
   assert.throws(
     () => movedPages([{ output: "docs/none.html", ids: [] }]),
     /No new place for the former address docs\/none\.html/u,
+  );
+});
+
+/** The eight addresses of the course: each of them leads to its own new place on GitHub. */
+test("every course address leads to the example on GitHub", () => {
+  assert.equal(courseMoves.length, 8);
+  for (const { output, to, name } of courseMoves) {
+    assert.ok(to === EXAMPLE_URL || to.startsWith(`${EXAMPLE_URL}/`), output);
+    assert.equal(movedTo(output), to, output);
+    const html = moved.get(output) ?? "";
+    assert.ok(html !== "", `${output}: no page`);
+    assert.ok(html.includes(`href="${to}" data-moved>`), `${output}: the main link`);
+    assert.ok(html.includes(`>${name}`), `${output}: the words of the link`);
+    assert.ok(html.includes(`<link rel="canonical" href="${to}">`), `${output}: canonical`);
+    assert.match(html, /<meta name="robots" content="noindex">/u, output);
+  }
+});
+
+test("an address outside the site to another repository stops the build", () => {
+  assert.throws(
+    () =>
+      movedPages([
+        {
+          output: "courses/onec-learning/slides/other.html",
+          to: "https://github.com/someone/else",
+          name: "x",
+          description: "x",
+        },
+      ]),
+    /may leave the site only to https:\/\/github\.com\/apolenkov\/onec-order-reference/u,
   );
 });
 

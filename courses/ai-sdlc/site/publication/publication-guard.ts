@@ -8,12 +8,12 @@ import { linksIn } from "../../../../scripts/check-links.ts";
 import { REPOSITORY_URL, SITE_URL, toPosix } from "../../../../scripts/lib/site.ts";
 import {
   copiedFiles,
+  courseMoves,
   formerPages,
   guideOutputs,
   keptFiles,
   linkedFolders,
   publishedExtensions,
-  servedPages,
 } from "../build-config.ts";
 import { headProblems } from "./page-facts.ts";
 
@@ -22,7 +22,7 @@ const listed = new Set([
   ...keptFiles,
   ...copiedFiles.map(([, output]) => output),
   ...formerPages.map(({ output }) => output),
-  ...servedPages,
+  ...courseMoves.map(({ output }) => output),
 ]);
 const LINKED = new Set([".html", ".css"]);
 const CSS_LINK = /(?:url\(\s*|@import\s+(?!url\())["']?([^"')\s;]+)/gu;

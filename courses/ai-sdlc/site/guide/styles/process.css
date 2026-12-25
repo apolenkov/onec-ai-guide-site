@@ -626,6 +626,11 @@
   overflow-wrap: anywhere;
 }
 
+.proof .icon {
+  margin-right: 0.4em;
+  vertical-align: -0.25em;
+}
+
 .walk-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

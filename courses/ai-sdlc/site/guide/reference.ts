@@ -1,9 +1,10 @@
 // The real work behind the stages: every link of the walk points into this public repository.
-// One constant holds its address, every other address grows from it. No files, no network.
+// Its address stands once in scripts/lib/site.ts, every other address grows from it here. No files, no network.
 
+import { EXAMPLE_URL } from "../../../../scripts/lib/site.ts";
 import type { Proof } from "./components/walk.ts";
 
-export const REFERENCE = "https://github.com/apolenkov/onec-order-reference";
+export const REFERENCE = EXAMPLE_URL;
 
 /** A link to the work of one stage: the words on it and the page of the repository it opens. */
 const proof = (text: string, path: string): Proof => ({
