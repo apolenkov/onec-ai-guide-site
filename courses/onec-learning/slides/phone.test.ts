@@ -14,8 +14,8 @@ const RAW_ROOTS = [
 ] as const;
 /** The limit of the maintainer's agent-size-guard, in bytes per file. */
 const FILE_LIMIT = 20_000;
-/** The two pages of the deck: the first shows slides 1-11, the second slides 12-18. */
-const DECK_PAGES = ["phone.html", "phone-ai.html"] as const;
+/** The three pages of the deck: the first shows slides 1-8, the checks page 9-11, the second 12-19. */
+const DECK_PAGES = ["phone.html", "phone-checks.html", "phone-ai.html"] as const;
 
 function pageText(page: string): string {
   return readFileSync(join(SLIDES, page), "utf8");
@@ -43,21 +43,65 @@ test("every file of the deck stays under the size guard of 20 000 bytes", () => 
   }
 });
 
-test("the first page shows slides 1 to 11, the second shows 12 to 18", () => {
+test("the first page shows slides 1 to 8, the checks page 9 to 11 and the second page 12 to 19", () => {
   const handsOn = pageText("phone.html");
+  const checks = pageText("phone-checks.html");
   const withAi = pageText("phone-ai.html");
-  for (let slide = 1; slide <= 11; slide += 1) {
+  for (let slide = 1; slide <= 8; slide += 1) {
     assert.ok(handsOn.includes(`id="s${String(slide)}"`), `phone.html: s${String(slide)}`);
+    assert.ok(!checks.includes(`id="s${String(slide)}"`), `phone-checks.html: s${String(slide)}`);
     assert.ok(!withAi.includes(`id="s${String(slide)}"`), `phone-ai.html: s${String(slide)}`);
   }
-  for (let slide = 12; slide <= 18; slide += 1) {
+  for (let slide = 9; slide <= 11; slide += 1) {
+    assert.ok(checks.includes(`id="s${String(slide)}"`), `phone-checks.html: s${String(slide)}`);
+    assert.ok(!handsOn.includes(`id="s${String(slide)}"`), `phone.html: s${String(slide)}`);
+    assert.ok(!withAi.includes(`id="s${String(slide)}"`), `phone-ai.html: s${String(slide)}`);
+  }
+  for (let slide = 12; slide <= 19; slide += 1) {
     assert.ok(withAi.includes(`id="s${String(slide)}"`), `phone-ai.html: s${String(slide)}`);
     assert.ok(!handsOn.includes(`id="s${String(slide)}"`), `phone.html: s${String(slide)}`);
+    assert.ok(!checks.includes(`id="s${String(slide)}"`), `phone-checks.html: s${String(slide)}`);
   }
 });
 
-test("the end of the first page links to the second, and the second leads back", () => {
-  assert.match(pageText("phone.html"), /href="phone-ai\.html"/u);
+/** The cards of the eight steps, in their order. */
+function stepsOf(slide: string): readonly string[] {
+  const steps = [...slide.matchAll(/<article class="s(\d+)[^"]*">/gu)].map((match) => match[1]);
+  assert.deepEqual(steps, ["1", "2", "3", "4", "5", "6", "7", "8"]);
+  const gates = [...slide.matchAll(/<article class="s(\d) gate"/gu)].map((match) => match[1]);
+  assert.deepEqual(
+    gates,
+    ["5", "6", "7"],
+    "the gates are the checks before the common configuration",
+  );
+  const blocks = slide.match(/<article[\s\S]*?<\/article>/gu) ?? [];
+  assert.equal(blocks.length, steps.length, "every card is closed");
+  return blocks;
+}
+
+test("the first slide of the second page shows the eight steps of the way with the help of AI", () => {
+  const slide = slideText("phone-ai.html", 12);
+  for (const block of stepsOf(slide)) {
+    assert.match(block, /<p class="w">/u, "who");
+    assert.match(block, /<p class="d">/u, "does");
+    assert.match(block, /<p class="a">/u, "how AI helps");
+  }
+});
+
+test("slide two shows the eight steps, every one has a who, a deed and a tool, and the returns below", () => {
+  const slide = slideText("phone.html", 2);
+  for (const block of stepsOf(slide)) {
+    assert.match(block, /<p class="w">/u, "who");
+    assert.match(block, /<p class="d">/u, "does");
+    assert.match(block, /<p class="b">/u, "by what");
+  }
+  assert.match(slide, /Не прошли шаги 5, 6 или 7: назад к разработчику/u);
+});
+
+test("the pages of the deck link forward one to another and back", () => {
+  assert.match(pageText("phone.html"), /href="phone-checks\.html"/u);
+  assert.match(pageText("phone-checks.html"), /href="phone-ai\.html"/u);
+  assert.match(pageText("phone-checks.html"), /href="phone\.html"/u);
   assert.match(pageText("phone-ai.html"), /href="phone\.html"/u);
 });
 
@@ -78,17 +122,16 @@ test("both pages load the deck script and the notes script of the deck", () => {
 
 test("every step slide of the deck links a file that lies in the repository", () => {
   const steps: readonly (readonly [string, number])[] = [
-    ["phone.html", 3],
     ["phone.html", 4],
     ["phone.html", 5],
     ["phone.html", 6],
     ["phone.html", 7],
     ["phone.html", 8],
-    ["phone.html", 9],
-    ["phone.html", 10],
-    ["phone.html", 11],
-    ["phone-ai.html", 12],
-    ["phone-ai.html", 15],
+    ["phone-checks.html", 9],
+    ["phone-checks.html", 10],
+    ["phone-checks.html", 11],
+    ["phone-ai.html", 13],
+    ["phone-ai.html", 16],
   ];
   for (const [page, slide] of steps) {
     const files = exampleFiles(page, slide);

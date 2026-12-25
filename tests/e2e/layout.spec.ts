@@ -71,7 +71,7 @@ for (const { width, height, large } of VIEWPORTS) {
 }
 
 for (const { width, height, large } of VIEWPORTS) {
-  for (const deckPage of ["phone.html", "phone-ai.html"]) {
+  for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
     test(`every slide of the phone deck page ${deckPage} fits the width of the screen at ${String(width)} px`, async ({
       page,
     }) => {
@@ -92,7 +92,7 @@ for (const { width, height, large } of VIEWPORTS) {
 
 // On a computer a slide is a fixed 720 px box with overflow hidden: text that grows past the
 // height is cut off without any scrollbar, so the height of every slide needs its own check.
-for (const deckPage of ["phone.html", "phone-ai.html"]) {
+for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
   test(`every slide of the phone deck page ${deckPage} fits its height at 1440 px`, async ({
     page,
   }) => {

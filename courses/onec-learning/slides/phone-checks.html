@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Телефон в заказе: этап 1, проверки</title>
+    <link rel="stylesheet" href="course-look.css" />
+    <link rel="stylesheet" href="deck.css" />
+    <link rel="stylesheet" href="deck-print.css" />
+    <link rel="stylesheet" href="path.css" />
+    <script src="phone-notes.js" defer></script>
+    <script src="deck.js" defer></script>
+    <script src="code-scroll.js" defer></script>
+  </head>
+  <body>
+    <header class="course-topbar">
+      <h1 class="hidden-text">Телефон в заказе: этап 1, проверки</h1>
+      <a class="course-back" href="index.html">← Карта курса</a>
+      <span class="course-name">Телефон: этап 1, проверки</span>
+      <a class="course-back" href="phone.html">← Путь задачи</a>
+    </header>
+    <main id="stage" aria-label="Презентация" data-chapters="1|Этап 1: руками">
+      <section class="slide dark" id="s9">
+        <h2>Форматирование —<br />одна команда</h2>
+        <div class="terminal" tabindex="0" aria-label="Команда">
+          <small>Форматирование модулей BSL</small>
+          <div><label>$</label><code>npm run check:order-phone</code></div>
+          <div>
+            <label>→</label><code>Формат: все .bsl совпадают с результатом форматера.</code>
+          </div>
+          <div class="highlight"><label>→</label><code>Линтер: замечаний нет.</code></div>
+        </div>
+        <p class="under">
+          У BSL Language Server есть команда format: стабильная 1.0.7 на этом примере падает,
+          поэтому версии закреплены в
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check/core.ts"
+            >check/core.ts</a
+          >
+          — там предрелиз 1.1.0-rc.11. Ключ --fix у check.ts записывает результат в файлы.
+        </p>
+      </section>
+      <section class="slide" id="s10">
+        <h2>Линтер ловит<br />не всё</h2>
+        <div class="decisions">
+          <div>
+            <small>BSL Language Server найдёт</small>
+            <p>Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 1С № 418.</p>
+          </div>
+          <div>
+            <small>Не найдёт</small>
+            <p>
+              Отсутствие НСтр: такого правила у линтера нет, поэтому текст сообщения в примере
+              обернули НСтр руками.
+            </p>
+          </div>
+        </div>
+        <p class="under">
+          Обе проверки запускает один скрипт:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts?plain=1"
+            >check.ts</a
+          >
+          (текст).
+        </p>
+      </section>
+      <section class="slide" id="s11">
+        <h2>Автотест знает<br />16 случаев</h2>
+        <table class="cases">
+          <thead>
+            <tr>
+              <th>Случай</th>
+              <th>Что делаем</th>
+              <th>Ожидаем</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Случай">Телефон есть</td>
+              <td data-label="Что делаем">Проводим заказ</td>
+              <td data-label="Ожидаем">Сообщений нет, заказ проведён</td>
+            </tr>
+            <tr>
+              <td data-label="Случай">Телефона нет</td>
+              <td data-label="Что делаем">Проводим заказ</td>
+              <td data-label="Ожидаем">Сообщение «Нет телефона», проведение не блокируется</td>
+            </tr>
+            <tr>
+              <td data-label="Случай">Черновик</td>
+              <td data-label="Что делаем">Записываем</td>
+              <td data-label="Ожидаем">Сообщений нет</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="under">
+          Ожидания — в cases.json: телефон и адрес, 16 наборов. Автотест повторяет только проверку
+          условия в общем модуле — Истина или Ложь. Форму, текст сообщения и то, что проведение не
+          блокируется, проверяет человек. YAxUnit на платформе — 18 из 18. Сломайте правило — тест
+          покраснеет. Файлы:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/tests/yaxunit/ОМ_ЗаказПокупателя.bsl"
+            >ОМ_ЗаказПокупателя.bsl</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/cases.json"
+            >cases.json</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/test.os"
+            >test.os</a
+          >. Подробнее — в
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/README.md"
+            >README примера</a
+          >. Продолжение — <a href="phone-ai.html">этап 2: та же задача с ИИ</a>.
+        </p>
+      </section>
+    </main>
+    <nav aria-label="Управление показом">
+      <button type="button" id="prev" aria-label="Назад: предыдущий слайд">← Назад</button>
+      <output id="counter" aria-live="polite"></output>
+      <button type="button" id="next" aria-label="Далее: следующий слайд">Далее →</button>
+      <button type="button" id="notesButton">Заметки и источники</button>
+    </nav>
+    <dialog id="notes" aria-labelledby="notesButton">
+      <button type="button" id="closeNotes" aria-label="Закрыть заметки">Закрыть</button>
+      <div id="noteText"></div>
+    </dialog>
+  </body>
+</html>

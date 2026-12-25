@@ -8,7 +8,7 @@ import test from "node:test";
 import { buildLearningDeck, courseResources, parseRepository, pointExampleLinks } from "./build.ts";
 
 const OTHER_REPOSITORY = "https://github.com/example/reference";
-const PAGES = ["phone.html", "phone-ai.html"] as const;
+const PAGES = ["phone.html", "phone-checks.html", "phone-ai.html"] as const;
 
 function built(t: test.TestContext, repository: string): (page: string) => string {
   const dir = mkdtempSync(join(tmpdir(), "onec-learning-links-"));
@@ -54,14 +54,15 @@ test("with the setting no link of the built deck stays in the example folder", (
 test("with the setting the paths and commands are named as the other repository has them", (t) => {
   const read = built(t, OTHER_REPOSITORY);
   const first = read("phone.html");
+  const checks = read("phone-checks.html");
   const second = read("phone-ai.html");
   const notes = read("phone-notes.js");
-  for (const text of [first, second, notes]) {
+  for (const text of [first, checks, second, notes]) {
     assert.doesNotMatch(text, /(?<![\w./-])(?:config|start)\/|check:order-phone|examples\//u);
   }
-  assert.match(first, /<code>npm run check<\/code>/u);
-  assert.match(first, /\/blob\/main\/check\/core\.ts"\s*>check\/core\.ts</u);
-  assert.match(first, /\/blob\/main\/check\.ts\?plain=1"\s*>check\.ts</u);
+  assert.match(checks, /<code>npm run check<\/code>/u);
+  assert.match(checks, /\/blob\/main\/check\/core\.ts"\s*>check\/core\.ts</u);
+  assert.match(checks, /\/blob\/main\/check\.ts\?plain=1"\s*>check\.ts</u);
   assert.match(second, />src\/ \(ветка track\/ai\)</u);
   assert.match(second, />src\/</u);
   assert.match(notes, /check\/core\.ts закрепляет предрелиз/u);
@@ -86,8 +87,8 @@ test("with the setting the links of the built pages lead to the given address", 
 
 test("with the setting the count of the sets follows the other table of cases", (t) => {
   const read = built(t, OTHER_REPOSITORY);
-  assert.match(read("phone.html"), /знает<br \/>18 случаев/u);
-  assert.match(read("phone.html"), /адрес, 18 наборов/u);
+  assert.match(read("phone-checks.html"), /знает<br \/>18 случаев/u);
+  assert.match(read("phone-checks.html"), /адрес, 18 наборов/u);
   const notes = read("phone-notes.js");
   assert.match(notes, /в репозитории по ссылкам 18 наборов\. 25\.12\.2026 на примере курса тест/u);
   assert.match(notes, /из файлов папки src\/ на ветках main и track\/ai/u);

@@ -190,7 +190,7 @@ const EDT_LIMIT =
 
 function partsHtml(system: System): string {
   const bodies = [
-    "<p>OneScript: Node.js для 1С.</p>" + firstStep(system),
+    "<p>OneScript — запуск кода 1С без платформы.</p>" + firstStep(system),
     "<p>Тест ловит ошибку, потом пишете свое.</p>" + secondStep(system),
     "<p>Новое правило: при самовывозе адрес не нужен.</p>" + thirdStep(system),
     platformStep(system),

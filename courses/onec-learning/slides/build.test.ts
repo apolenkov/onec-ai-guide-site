@@ -104,9 +104,11 @@ const BUILT_FILES = [
   "course.css",
   "primer.html",
   "phone.html",
+  "phone-checks.html",
   "phone-ai.html",
   "deck.css",
   "deck-print.css",
+  "path.css",
   "code-scroll.js",
   "deck.js",
   "notes.js",
@@ -148,6 +150,7 @@ const COURSE_PAGES = [
   "audit.html",
   "primer.html",
   "phone.html",
+  "phone-checks.html",
   "phone-ai.html",
 ];
 

@@ -35,6 +35,11 @@ export const PHONE: PageData = {
   notesScript: PHONE_NOTES_JS,
   pathname: "phone.html",
 };
+export const PHONE_CHECKS: PageData = {
+  chapters: pageChapters("phone-checks.html"),
+  notesScript: PHONE_NOTES_JS,
+  pathname: "phone-checks.html",
+};
 export const PHONE_AI: PageData = {
   chapters: pageChapters("phone-ai.html"),
   notesScript: PHONE_NOTES_JS,

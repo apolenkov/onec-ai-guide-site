@@ -72,7 +72,7 @@ export const tests: StageView = {
           lineOf(runs.example, "ok"),
           lineOf(runs.restored, "Проверено"),
         ],
-        "OneScript: запуск кода 1С без 1С, как Node.js",
+        "OneScript: запуск кода 1С без 1С",
       ) +
       decided("Тесту можно верить"),
   },

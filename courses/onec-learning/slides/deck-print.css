@@ -14,6 +14,7 @@
   body,
   #stage {
     margin: 0;
+    padding: 0;
     width: 1280px;
     height: auto;
     overflow: visible;
@@ -33,6 +34,7 @@
     break-after: auto;
   }
 
+  .course-topbar,
   nav,
   dialog {
     display: none !important;

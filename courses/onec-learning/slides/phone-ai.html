@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="deck.css" />
     <link rel="stylesheet" href="deck-print.css" />
+    <link rel="stylesheet" href="path.css" />
     <script src="phone-notes.js" defer></script>
     <script src="deck.js" defer></script>
     <script src="code-scroll.js" defer></script>
@@ -19,7 +20,75 @@
       <a class="course-back" href="phone.html">← Этап 1: руками</a>
     </header>
     <main id="stage" aria-label="Презентация" data-chapters="1|Этап 2: с ИИ">
-      <section class="slide dark" id="s12">
+      <section class="slide pic" id="s12">
+        <h2>Тот же путь: что добавляет ИИ</h2>
+        <p class="sub">Пример: в заказ покупателя добавить телефон</p>
+        <div class="grid">
+          <p class="gates">Ворота: без них в общую конфигурацию нельзя</p>
+          <p class="lab w">Кто</p>
+          <p class="lab d">Что делает</p>
+          <p class="lab a">ИИ ускоряет</p>
+          <article class="s1 dark">
+            <h3><i>1</i> Просьба</h3>
+            <p class="w">Заказчик</p>
+            <p class="d">Пишет, зачем: без телефона курьер не дозвонится</p>
+            <p class="a">Черновик просьбы из записи разговора</p>
+          </article>
+          <article class="s2">
+            <h3><i>2</i> Постановка</h3>
+            <p class="w">Аналитик</p>
+            <p class="d">Описывает, что изменится: примеры «было и станет», права, старые данные</p>
+            <p class="a">Черновик постановки и примеров</p>
+          </article>
+          <article class="s3">
+            <h3><i>3</i> Проверка постановки</h3>
+            <p class="w">Второй аналитик, заказчик</p>
+            <p class="d">Ищет забытое: а если самовывоз? А если заказ ещё черновик?</p>
+            <p class="a">Ищет дыры и противоречия</p>
+          </article>
+          <article class="s4">
+            <h3><i>4</i> Разработка</h3>
+            <p class="w">Разработчик</p>
+            <p class="d">
+              Правит и проверяет в своей базе, пишет тест, выгружает файлы в папку Git, отправляет
+              свою копию (ветку) на проверку
+            </p>
+            <p class="a">Черновик кода и файлов, разработчик проверяет их в своей базе</p>
+          </article>
+          <article class="s5 gate">
+            <h3><i>5</i> Проверка машиной</h3>
+            <p class="w">Сервер, сам</p>
+            <p class="d">Проверяет каждую отправленную правку за несколько минут</p>
+            <p class="a">Объясняет ошибку, предлагает исправление</p>
+          </article>
+          <article class="s6 gate">
+            <h3><i>6</i> Проверка кода</h3>
+            <p class="w">Второй разработчик</p>
+            <p class="d">Читает, что изменилось, пишет замечания, одобряет</p>
+            <p class="a">Читает первым, до человека</p>
+          </article>
+          <article class="s7 gate">
+            <h3><i>7</i> Проверка в&nbsp;1С</h3>
+            <p class="w">Разработчик, аналитик, заказчик</p>
+            <p class="d">
+              Разработчик загружает файлы ветки в тестовую базу. Аналитик и заказчик проводят заказ
+              с телефоном и без него, отмечают на сайте
+            </p>
+            <p class="a">Предлагает случаи для проверки</p>
+          </article>
+          <article class="s8 dark">
+            <h3><i>8</i> Выпуск</h3>
+            <p class="w">Выпускающий</p>
+            <p class="d">
+              Помещает правку в&nbsp;общую, собирает .cf. Выводит людей, снимает копию рабочей базы,
+              обновляет, открывает заказ, пускает людей
+            </p>
+            <p class="a">Черновик описания выпуска</p>
+          </article>
+        </div>
+        <p class="verdict">Решает и принимает человек</p>
+      </section>
+      <section class="slide dark" id="s13">
         <h2>Задание отдаём<br />ассистенту дословно</h2>
         <div class="terminal" tabindex="0" aria-label="Задание">
           <small>Текст задания</small>
@@ -31,14 +100,14 @@
           <div><label>4</label><code>СообщениеПользователю.</code></div>
         </div>
         <p class="under">
-          Тот же текст, что получил бы разработчик. Ассистент работает по состоянию до правок:
+          Когда предупреждать, не сказано: ассистент взял образцом правило про адрес из
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/start/"
             >start/</a
           >.
         </p>
       </section>
-      <section class="slide" id="s13">
+      <section class="slide" id="s14">
         <h2>Что написал ИИ</h2>
         <div class="terminal" tabindex="0" aria-label="Функция, как её написал ассистент">
           <small>Общий модуль ЗаказыПокупателейКлиентСервер — как написал ассистент</small>
@@ -74,7 +143,7 @@
           >.
         </p>
       </section>
-      <section class="slide dark tight" id="s14">
+      <section class="slide dark tight" id="s15">
         <h2>Имя функции и условия приёмки<br />пишите в задании</h2>
         <div class="decisions">
           <div>
@@ -83,9 +152,7 @@
           </div>
           <div>
             <small>Показала 1С</small>
-            <p>
-              CheckModules и CheckConfig без ошибок; YAxUnit 18 из 18: 9 в клиенте, 9 на сервере.
-            </p>
+            <p>Проверки Конфигуратора без ошибок; YAxUnit 18 из 18: 9 в клиенте, 9 на сервере.</p>
           </div>
         </div>
         <div
@@ -104,7 +171,7 @@
           </div>
           <div class="highlight">
             <label>приёмка</label
-            ><code>предупреждать при проведении и пустом телефоне, не мешая записи</code>
+            ><code>предупреждать при проведении и пустом телефоне, не мешая проведению</code>
           </div>
         </div>
         <p class="under">
@@ -115,7 +182,7 @@
           >.
         </p>
       </section>
-      <section class="slide" id="s15">
+      <section class="slide" id="s16">
         <h2>Где ИИ ошибся:<br />одно пропущенное слово в теге</h2>
         <div class="terminal" tabindex="0" aria-label="Было и стало в Form.xml">
           <div><label>было</label><code>&lt;CheckBox name="Самовывоз" id="10"&gt;</code></div>
@@ -145,7 +212,7 @@
           (текст).
         </p>
       </section>
-      <section class="slide" id="s16">
+      <section class="slide" id="s17">
         <h2>Приёмка остаётся<br />за человеком</h2>
         <table class="cases">
           <thead>
@@ -184,7 +251,7 @@
           — сообщение «Нет телефона», с телефоном — без сообщения.
         </p>
       </section>
-      <section class="slide" id="s17">
+      <section class="slide" id="s18">
         <h2>1С:Напарник —<br />ассистент внутри 1С:EDT</h2>
         <div class="toolgrid">
           <article>
@@ -203,8 +270,8 @@
             <small>Отличие от нашего пути</small>
             <h3>В среде 1С:EDT</h3>
             <p>
-              Правит объекты в 1С:EDT, содержимое уходит в облако «1С». Здесь — файлы, diff и
-              проверка одной командой.
+              Правит объекты прямо в 1С:EDT, содержимое уходит в облако «1С». Нам хватает
+              Конфигуратора.
             </p>
             <b>Мы его не запускали</b>
           </article>
@@ -213,7 +280,7 @@
           Факты из текстов 1С, сверены 25.12.2026; ассистента не устанавливали и не запускали.
         </p>
       </section>
-      <section class="slide dark" id="s18">
+      <section class="slide dark" id="s19">
         <h2>Проверено —<br />и что ещё нет</h2>
         <div class="summary">
           <div>
@@ -232,10 +299,7 @@
           <div>
             <b>3</b>
             <p>Что ещё бывает, мы не запускали</p>
-            <span>
-              1С:EDT, Vanessa, vanessa-runner, precommit4onec, OneUnit; CI на GitHub ещё не
-              запускался.
-            </span>
+            <span> 1С:EDT, Vanessa, vanessa-runner, precommit4onec, OneUnit. </span>
           </div>
         </div>
       </section>
