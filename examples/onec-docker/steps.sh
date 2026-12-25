@@ -47,9 +47,10 @@ export DISPLAY=:99 LANG=ru_RU.UTF-8 LC_ALL=ru_RU.UTF-8 NO_AT_BRIDGE=1
 
 # Прошлый результат этапа не удаляем, а откладываем.
 shelve() {
+  archive=$(mktemp -d "$LOGS/old/$1.XXXXXX") || return 1
   for f in "$LOGS/$1.log" "$LOGS/$1.rc" "$LOGS/$1.receipt"; do
     if [ -e "$f" ]; then
-      mv "$f" "$LOGS/old/$(date +%Y%m%d-%H%M%S)-$(basename "$f")" || return 1
+      mv "$f" "$archive/$(basename "$f")" || return 1
     fi
   done
   return 0
@@ -127,10 +128,14 @@ version() {
 
 create() {
   if [ -f "$1/1Cv8.1CD" ]; then
+    [ -f "$1/.created" ] || {
+      echo "База есть без подтверждения создания: $1. Сохраните ее отдельно и повторите создание."; return 1
+    }
     echo "База уже есть: $1"
     return 0
   fi
-  onec 180 CREATEINFOBASE "File=\"$1\"" && [ -f "$1/1Cv8.1CD" ]
+  [ ! -f "$1/.created" ] || { echo "Метка создания без базы: $1"; return 1; }
+  onec 180 CREATEINFOBASE "File=\"$1\"" && [ -f "$1/1Cv8.1CD" ] && touch "$1/.created"
 }
 
 # passed <этап>: этап уже прошел с кодом 0.
@@ -169,6 +174,18 @@ backup_state() {
   printf '%s\n%s\n' "$backup_hash" "$base_hash"
 }
 
+receipt_matches() {
+  [ "$(cat "$LOGS/$1.rc" 2>/dev/null)" = 0 ] &&
+    [ "$2" = "$(cat "$LOGS/$1.receipt" 2>/dev/null)" ]
+}
+
+# A successful update covers the same source and current base; repeat without losing its receipt.
+repeat_verified() {
+  state=$(source_and_base) || return 1
+  receipt_matches "$1" "$state" || return 1
+  echo "$1 уже выполнен для этой версии"
+}
+
 require_receipt() {
   passed "$1" || return 1
   [ "$2" = "$(cat "$LOGS/$1.receipt" 2>/dev/null)" ] || {
@@ -189,6 +206,7 @@ load_snapshot() (
 )
 
 load() {
+  [ -f "$IB/.created" ] || { echo "Сначала успешное создание базы"; return 1; }
   # Новая загрузка отменяет прежние проверки.
   shelve 4-checkmodules && shelve 4-checkconfig && shelve 5-updatedbcfg || return 1
   expected=$(config_hash "$CFG") || return 1
@@ -342,8 +360,8 @@ run() {
     version) step 1-version version ;;
     createinfobase) step 2-createinfobase create "$IB" ;;
     loadconfig) close_client; step 3-loadconfig load ;;
-    checkmodules) close_client; step 4-checkmodules checkmodules ;;
-    updatedbcfg) close_client; step 5-updatedbcfg update ;;
+    checkmodules) close_client; repeat_verified 5-updatedbcfg || repeat_verified 4-checkmodules || step 4-checkmodules checkmodules ;;
+    updatedbcfg) close_client; repeat_verified 5-updatedbcfg || step 5-updatedbcfg update ;;
     checkconfig) close_client; step 4-checkconfig checkconfig ;;
     loadbad) close_client; step 4-loadbad loadbad ;;
     loadai) close_client; step 4-loadai loadai ;;
