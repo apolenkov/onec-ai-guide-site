@@ -71,7 +71,8 @@ function startStep(system: System): Step {
       typed(system, system.typed.up) +
       note("Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.") +
       help(
-        "1С не установилась: прочитайте, что советует журнал, и выполните команду запуска снова: переменная лицензии читается при создании контейнера, а restart её не меняет.",
+        "1С не установилась, потому что архива нет, он не один или битый: исправьте и выполните <code>docker compose restart</code>.",
+        "Журнал пишет про лицензию: повторите команду запуска, restart ее не меняет.",
         "<code>port is already allocated</code>: порт 6081 занят другой программой.",
       ),
   };
@@ -111,10 +112,10 @@ export function platformStep(system: System): string {
         DOCKER[system.os] +
         typed(system, ["docker compose version"]) +
         note(
-          "Нужно не меньше 4 ядер и 6\u00A0ГБ свободной памяти: столько даёт контейнеру compose.yaml.",
+          "Нужно не меньше 4 ядер и 6\u00A0ГБ свободной памяти: столько дает контейнеру compose.yaml.",
         ) +
         help(
-          "<code>Range of CPUs</code>: Docker не отдаёт 4 ядра — добавьте ядра и память в его настройках и повторите запуск.",
+          "<code>Range of CPUs</code>: Docker не отдает 4 ядра — добавьте ядра и память в его настройках и повторите запуск.",
         ),
     },
     archiveStep,

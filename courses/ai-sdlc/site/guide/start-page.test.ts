@@ -482,3 +482,9 @@ test("step 5 checks the ready form and says that the pickup is not in it", () =>
     assert.match(form, /Самовывоза из шага 3 в готовой базе нет/u, output);
   }
 });
+
+test("a failed installation is repeated by a restart of the container", () => {
+  for (const output of PAGES) {
+    assert.match(partOf(output, "step-4"), /docker compose restart/u, output);
+  }
+});
