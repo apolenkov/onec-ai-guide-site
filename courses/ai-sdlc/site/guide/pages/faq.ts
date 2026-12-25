@@ -6,13 +6,15 @@ import { commandBlock, terminal, type TerminalLine } from "../components/screens
 import { note } from "../components/speech.ts";
 import { REFERENCE } from "../reference.ts";
 import { disputes } from "./faq-disputes.ts";
-import { type Question, rawCommands } from "./faq-question.ts";
+import { type Question, rawCommands, WINDOWS } from "./faq-question.ts";
 
 const HEADING = "Почему такие правила";
 
-/** The command that repeats the proofs of the example, where to run it. */
+/** The command that repeats the proofs of the example, and where to run it. */
 const SELF_TEST = "npm run check -- --self-test";
-const IN_EXAMPLE = "<p>В папке скачанного примера, сначала установка по README</p>";
+const IN_EXAMPLE =
+  "<p>В папке скачанного примера, сначала установка по README. Без программы gitleaks выйдет «43 из 43»: поломки секретов пропускаются</p>";
+
 const output = (lines: readonly TerminalLine[], title = "Что вывела программа"): string =>
   terminal(lines, title);
 
@@ -65,7 +67,7 @@ const proofs: readonly Question[] = [
     from: `<a href="${REFERENCE}/issues/4">как нашли ошибку</a>, <a href="${REFERENCE}/blob/main/CHANGELOG.md">запись версии</a>`,
     repeat: rawCommands(
       "Шаги в 1С",
-      "Версия примера 1.1.0, новый «Заказ покупателя»\nВ поле «Телефон» введите +7 900 000-00-00\nЗапишите заказ и посмотрите сохраненное значение: останется +7 900 000",
+      "В учебной базе: документ с реквизитом «Телефон», строка длиной 10, как было в примере\nВ поле «Телефон» введите +7 900 000-00-00\nЗапишите документ и посмотрите сохраненное значение: у нас осталось +7 900 000",
     ),
   },
   {
@@ -78,16 +80,12 @@ const proofs: readonly Question[] = [
       [["output", "вернули копию, и новые заказы пропали"]],
       "Что записали после пробы",
     ),
-    from: '<a href="index.html#delivery">этап «Выпуск» на странице стандарта</a>',
-    repeat:
-      rawCommands(
-        "Копия базы (.dt) перед обновлением",
-        '<1cv8> DESIGNER /F "<каталог базы>" /N "<пользователь>" /P "<пароль>" \\\n  /DisableStartupDialogs /DisableStartupMessages \\\n  /DumpIB "<каталог копий>/база-<текущая версия>-$(date +%F).dt" /Out dump.log',
-      ) +
-      rawCommands(
-        "Вернуть копию:",
-        '<1cv8> DESIGNER /F "<каталог базы>" /N "<пользователь>" /P "<пароль>" \\\n  /DisableStartupDialogs /DisableStartupMessages /RestoreIB "<каталог копий>/база-<текущая версия>-<дата>.dt" /Out restore.log',
-      ),
+    from: `<a href="index.html#delivery">этап «Выпуск» на странице стандарта</a>, <a href="${REFERENCE}/blob/main/docs/release.md">порядок выпуска</a>`,
+    repeat: rawCommands(
+      "Команды и пояснения к ним",
+      WINDOWS +
+        'Только на учебной базе, здесь она в C:\\proba\\ib: /RestoreIB целиком заменяет базу копией\n1. B DESIGNER /F "C:\\proba\\ib" /DumpIB "C:\\proba\\kopia.dt" /Out "C:\\proba\\dump.txt"\n2. откройте 1С, запишите новый заказ, закройте\n3. B DESIGNER /F "C:\\proba\\ib" /RestoreIB "C:\\proba\\kopia.dt" /Out "C:\\proba\\restore.txt"\n4. откройте 1С: нового заказа нет\n\nЕсли в рабочей базе после копии уже есть новые данные, загружать .dt нельзя.\nКопию базы на сервере делают средствами СУБД',
+    ),
   },
 ];
 
@@ -95,7 +93,7 @@ const shown = (list: readonly Question[]): string =>
   list
     .map(
       ({ id, question, answer, proof, from, repeat }) =>
-        `<section id="${id}" class="part"><h2>${question}</h2><p class="answer">${answer}</p><div class="proof">${proof}</div><p class="from">Откуда: ${from}</p><details class="repeat"><summary>Повторить самому</summary>${repeat}</details></section>`,
+        `<section id="${id}" class="part"><h2>${question}</h2><p class="answer">${answer}</p><div class="evidence">${proof}</div><p class="from">Откуда: ${from}</p><details class="repeat"><summary>Повторить самому</summary>${repeat}</details></section>`,
     )
     .join("\n");
 
@@ -105,12 +103,13 @@ const jumps = [...proofs, ...disputes]
 
 const DISPUTES_HEAD = "Частые возражения и что показала проба";
 
-const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead">Десять вопросов. У каждого ответ, что вывела программа, откуда это и как повторить самому</p></div>
+const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead">Десять вопросов. У каждого ответ, доказательство, откуда оно и как повторить самому</p></div>
 <nav class="jump" aria-label="На этой странице"><ul>${jumps}</ul></nav>
 ${shown(proofs)}
 <h2 class="dispute">${DISPUTES_HEAD}</h2>
 ${shown(disputes)}
-${note("Запускали на учебной 1С 8.5.4 для Linux, 25.12.2026. На 8.3 и Windows не запускали: повторите на копии базы")}`;
+${note("Выводы 1С получены 25.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не было")}
+<script src="page-controls.js" defer></script>`;
 
 export const faq: GuidePage = {
   output: "faq.html",

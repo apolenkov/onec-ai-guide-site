@@ -20,3 +20,7 @@ export interface Question {
 export function rawCommands(name: string, text: string): string {
   return `<div class="commands"><p>${name}</p><pre tabindex="0" role="group" aria-label="${name}"><code>${escapeHtml(text)}</code></pre></div>`;
 }
+
+/** What to know before any command of the Configurator on Windows. */
+export const WINDOWS =
+  'Команды для окна cmd, где вместо B: start /wait "" "C:\\Program Files\\1cv8\\ВЕРСИЯ\\bin\\1cv8.exe"\nСначала создайте папку: mkdir C:\\proba\nВ конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages\nБаза на сервере: /S "сервер\\база" вместо /F. Вход: /N "имя" /P "пароль"\nКод возврата сразу после команды: echo %ERRORLEVEL%\nКонфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux\n\n';

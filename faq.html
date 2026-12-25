@@ -53,7 +53,7 @@
       <div class="hero">
         <h1>Почему такие правила</h1>
         <p class="lead">
-          Десять вопросов. У каждого ответ, что вывела программа, откуда это и как повторить самому
+          Десять вопросов. У каждого ответ, доказательство, откуда оно и как повторить самому
         </p>
       </div>
       <nav class="jump" aria-label="На этой странице">
@@ -76,7 +76,7 @@
           Чтобы ошибку поймала машина, а не пользователь. В пример нарочно внесли 47 поломок,
           проверки поймали все 47
         </p>
-        <div class="proof">
+        <div class="evidence">
           <div class="terminal-window">
             <p>Что вывела программа</p>
             <pre
@@ -95,7 +95,10 @@
         </p>
         <details class="repeat">
           <summary>Повторить самому</summary>
-          <p>В папке скачанного примера, сначала установка по README</p>
+          <p>
+            В папке скачанного примера, сначала установка по README. Без программы gitleaks выйдет
+            «43 из 43»: поломки секретов пропускаются
+          </p>
           <div class="commands" data-copy>
             <p>Терминал</p>
             <pre
@@ -112,7 +115,7 @@
           Он ловит правку, которая сломала правило. Нарочно заменили в правиле И на ИЛИ, и тест это
           поймал
         </p>
-        <div class="proof">
+        <div class="evidence">
           <div class="terminal-window">
             <p>Что вывела программа</p>
             <pre
@@ -131,7 +134,10 @@
         </p>
         <details class="repeat">
           <summary>Повторить самому</summary>
-          <p>В папке скачанного примера, сначала установка по README</p>
+          <p>
+            В папке скачанного примера, сначала установка по README. Без программы gitleaks выйдет
+            «43 из 43»: поломки секретов пропускаются
+          </p>
           <div class="commands" data-copy>
             <p>Терминал</p>
             <pre
@@ -148,7 +154,7 @@
           1С молча обрезала телефон до 10 знаков. Проверка модулей, проверка конфигурации и
           модульные тесты этого не увидели. Увидели, когда записали заказ с настоящим номером
         </p>
-        <div class="proof">
+        <div class="evidence">
           <div class="terminal-window">
             <p>Запись в журнале версий</p>
             <pre
@@ -173,9 +179,9 @@
               tabindex="0"
               role="group"
               aria-label="Шаги в 1С"
-            ><code>Версия примера 1.1.0, новый «Заказ покупателя»
+            ><code>В учебной базе: документ с реквизитом «Телефон», строка длиной 10, как было в примере
 В поле «Телефон» введите +7 900 000-00-00
-Запишите заказ и посмотрите сохраненное значение: останется +7 900 000</code></pre>
+Запишите документ и посмотрите сохраненное значение: у нас осталось +7 900 000</code></pre>
           </div>
         </details>
       </section>
@@ -185,7 +191,7 @@
           Если обновление не удалось, вернуться поможет копия. Но заказы, записанные после нее,
           пропадут: мы проверили
         </p>
-        <div class="proof">
+        <div class="evidence">
           <div class="terminal-window">
             <p>Что записали после пробы</p>
             <pre
@@ -194,28 +200,34 @@
           </div>
         </div>
         <p class="from">
-          Откуда: <a href="index.html#delivery">этап «Выпуск» на странице стандарта</a>
+          Откуда: <a href="index.html#delivery">этап «Выпуск» на странице стандарта</a>,
+          <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/release.md"
+            >порядок выпуска</a
+          >
         </p>
         <details class="repeat">
           <summary>Повторить самому</summary>
           <div class="commands">
-            <p>Копия базы (.dt) перед обновлением</p>
+            <p>Команды и пояснения к ним</p>
             <pre
               tabindex="0"
               role="group"
-              aria-label="Копия базы (.dt) перед обновлением"
-            ><code>&lt;1cv8&gt; DESIGNER /F &quot;&lt;каталог базы&gt;&quot; /N &quot;&lt;пользователь&gt;&quot; /P &quot;&lt;пароль&gt;&quot; \
-  /DisableStartupDialogs /DisableStartupMessages \
-  /DumpIB &quot;&lt;каталог копий&gt;/база-&lt;текущая версия&gt;-$(date +%F).dt&quot; /Out dump.log</code></pre>
-          </div>
-          <div class="commands">
-            <p>Вернуть копию:</p>
-            <pre
-              tabindex="0"
-              role="group"
-              aria-label="Вернуть копию:"
-            ><code>&lt;1cv8&gt; DESIGNER /F &quot;&lt;каталог базы&gt;&quot; /N &quot;&lt;пользователь&gt;&quot; /P &quot;&lt;пароль&gt;&quot; \
-  /DisableStartupDialogs /DisableStartupMessages /RestoreIB &quot;&lt;каталог копий&gt;/база-&lt;текущая версия&gt;-&lt;дата&gt;.dt&quot; /Out restore.log</code></pre>
+              aria-label="Команды и пояснения к ним"
+            ><code>Команды для окна cmd, где вместо B: start /wait &quot;&quot; &quot;C:\Program Files\1cv8\ВЕРСИЯ\bin\1cv8.exe&quot;
+Сначала создайте папку: mkdir C:\proba
+В конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages
+База на сервере: /S &quot;сервер\база&quot; вместо /F. Вход: /N &quot;имя&quot; /P &quot;пароль&quot;
+Код возврата сразу после команды: echo %ERRORLEVEL%
+Конфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux
+
+Только на учебной базе, здесь она в C:\proba\ib: /RestoreIB целиком заменяет базу копией
+1. B DESIGNER /F &quot;C:\proba\ib&quot; /DumpIB &quot;C:\proba\kopia.dt&quot; /Out &quot;C:\proba\dump.txt&quot;
+2. откройте 1С, запишите новый заказ, закройте
+3. B DESIGNER /F &quot;C:\proba\ib&quot; /RestoreIB &quot;C:\proba\kopia.dt&quot; /Out &quot;C:\proba\restore.txt&quot;
+4. откройте 1С: нового заказа нет
+
+Если в рабочей базе после копии уже есть новые данные, загружать .dt нельзя.
+Копию базы на сервере делают средствами СУБД</code></pre>
           </div>
         </details>
       </section>
@@ -226,7 +238,7 @@
           По измерению, например по валюте, да: ответ тот же. По реквизиту или ресурсу ответ может
           стать другим, это показано в методике 1С
         </p>
-        <div class="proof">
+        <div class="evidence">
           <table aria-label="Курсы валют из примера методики">
             <tbody>
               <tr>
@@ -258,11 +270,7 @@
           <p>
             Просим последние курсы из печати. Сначала выбрать последние, потом отобрать (ГДЕ):
             только EUR. Сначала отобрать, потом выбрать последние (параметры): EUR и USD. Пример из
-            методики 1С
-            <a
-              href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm"
-              >о виртуальных таблицах срезов</a
-            >, мы повторили его на учебной 1С, ответы совпали:
+            методики 1С, мы повторили его на учебной 1С, ответы совпали:
           </p>
           <pre>
 по реквизиту, ГДЕ:         EUR 34.00
@@ -303,7 +311,7 @@
           Git не нужен, и вся конфигурация тоже. Захватили модуль в хранилище, выгрузите его до
           правки и после
         </p>
-        <div class="proof">
+        <div class="evidence">
           <p>Выгрузили из учебной базы один модуль, 3 секунды:</p>
           <pre>
 /DumpConfigToFiles до -listFile список.txt     код 0
@@ -345,7 +353,9 @@ BSL LS после:   строка 7 EmptyCodeBlock, 13 EmptyCodeBlock,
 
 список.txt в кодировке UTF-8 с BOM, одна строка: ОбщийМодуль.ИмяМодуля
 формы и другие вложенные объекты пишите отдельными строками
-папки C:\proba\do и C:\proba\posle создайте пустыми
+папки do, posle, o1 и o2 в C:\proba создайте пустыми
+нужны Java 21 и bsl-language-server-1.0.7-exec.jar: github.com/1c-syntax/bsl-language-server/releases
+команды java запускайте из папки, где лежит этот файл
 
 B DESIGNER /F &quot;C:\база&quot; /DumpConfigToFiles &quot;C:\proba\do&quot; -listFile &quot;C:\proba\список.txt&quot; /Out &quot;C:\proba\1.txt&quot;
 правка в Конфигураторе, сохранить, закрыть
@@ -364,7 +374,7 @@ java -jar bsl-language-server-1.0.7-exec.jar analyze -s &quot;C:\proba\posle&quo
           Для ошибки в модуле да: вернулось 101. Для расширения нет: ошибка есть, а и код возврата,
           и /DumpResult показали 0
         </p>
-        <div class="proof">
+        <div class="evidence">
           <pre>
 /CheckModules -ThinClient -Server, в модуле ошибка
 код возврата: 101, DumpResult: 101
@@ -405,6 +415,11 @@ java -jar bsl-language-server-1.0.7-exec.jar analyze -s &quot;C:\proba\posle&quo
 Нужна копия базы, где доработка уже сломана: шаги 1-3 из вопроса «Сломанную доработку наши проверки поймают и так»
 B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -AllZones /Out &quot;C:\proba\posle.txt&quot; /DumpResult &quot;C:\proba\kod.txt&quot;
 в kod.txt будет 0, в posle.txt «Не найден метод»
+
+Для кода 101 сделайте ошибку в общем модуле копии, сохраните и закройте
+B DESIGNER /F &quot;C:\копия&quot; /CheckModules -ThinClient -Server /Out &quot;C:\proba\moduli.txt&quot; /DumpResult &quot;C:\proba\kod1.txt&quot;
+в kod1.txt будет 101
+
 Скрипту пропускать BOM в начале файла, пустые строки и строки с /Z: это заголовки областей данных. Остальное ошибка</code></pre>
           </div>
         </details>
@@ -415,7 +430,7 @@ B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -A
           И пишите: эта пара сработала. Не дописывайте к ней проверку: выполнится только она,
           загрузки не будет, а код останется 0
         </p>
-        <div class="proof">
+        <div class="evidence">
           <pre>
 /LoadCfg новая.cf /UpdateDBCfg
 код 0, "Загрузка конфигурации успешно завершена",
@@ -468,7 +483,7 @@ posle.cf того же размера, что pusto.cf: загрузки не б
           этого не увидели, 1С открылась без сообщений, а доработка перестала работать. Увидела
           только проверка расширений, и только после обновления базы
         </p>
-        <div class="proof">
+        <div class="evidence">
           <p>Напоминает ли 1С о телефоне:</p>
           <div class="tiles">
             <div><b>Да</b>1. Без доработки 1С напоминает о телефоне</div>
@@ -527,8 +542,9 @@ posle.cf того же размера, что pusto.cf: загрузки не б
 2. B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -AllZones /Out &quot;C:\proba\do.txt&quot;
 3. B DESIGNER /F &quot;C:\копия&quot; /UpdateDBCfg /Out &quot;C:\proba\obnovlenie.txt&quot;
 4. B DESIGNER /F &quot;C:\копия&quot; /CheckCanApplyConfigurationExtensions -AllZones /Out &quot;C:\proba\posle.txt&quot;
-5. откройте 1С и проверьте доработку, потом журнал регистрации
-в do.txt ошибок нет, в posle.txt «Не найден метод»
+5. B DESIGNER /F &quot;C:\копия&quot; /CheckModules -ThinClient -Server -AllExtensions /Out &quot;C:\proba\moduli.txt&quot;
+6. откройте 1С и проверьте доработку, потом журнал регистрации
+в do.txt и moduli.txt ошибок нет, в posle.txt «Не найден метод»
 
 -AllZones проверяет и базы с областями данных, вместе с -Extension его указывать нельзя
 /CheckConfig мы запускали с ключами -ConfigLogIntegrity -IncorrectReferences -ThinClient
@@ -542,15 +558,15 @@ posle.cf того же размера, что pusto.cf: загрузки не б
       <section id="other-platform" class="part">
         <h2>«У нас 8.3 и Windows, а вы пробовали на учебной 8.5»</h2>
         <p class="answer">
-          Верно, у вас мы не пробовали. Не верьте на слово: команды рядом, повторите на копии базы.
-          Если выйдет иначе, правило не берем
+          Верно, у вас мы не пробовали. Не верьте на слово: команды рядом, повторите их на копии
+          своей базы. Если выйдет иначе, правило не берем
         </p>
-        <div class="proof">
+        <div class="evidence">
           <p>
-            Первый ответ взят из методики 1С. Проверку расширений на 8.3.26 описал разработчик на
-            <a href="https://forum.infostart.ru/forum9/topic335369/">форуме</a>: до обновления базы
-            проверка ошибок не нашла. Но там меняли тип реквизита, и ошибку показало само
-            обновление. Остальное на 8.3 и Windows не проверено.
+            Ответ про ГДЕ и параметры взят из методики 1С. Проверку расширений на 8.3.26 описал
+            разработчик на <a href="https://forum.infostart.ru/forum9/topic335369/">форуме</a>: до
+            обновления базы проверка ошибок не нашла. Но там меняли тип реквизита, и ошибку показало
+            само обновление. Остальное под Windows и 8.3 не проверено.
           </p>
         </div>
         <p class="from">
@@ -574,9 +590,10 @@ posle.cf того же размера, что pusto.cf: загрузки не б
         </details>
       </section>
       <p class="footnote">
-        Запускали на учебной 1С 8.5.4 для Linux, 25.12.2026. На 8.3 и Windows не запускали:
-        повторите на копии базы
+        Выводы 1С получены 25.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не
+        было
       </p>
+      <script src="page-controls.js" defer></script>
     </main>
     <script src="menu.js" defer></script>
   </body>

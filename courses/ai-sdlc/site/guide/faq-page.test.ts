@@ -40,14 +40,20 @@ test("the page holds ten questions in the order of the line of jumps", () => {
 });
 
 test("every question shows its answer, its proof, its source and hides only commands", () => {
-  for (const [, id, body = ""] of sections) {
+  for (const [, id, whole = ""] of sections) {
+    const [body = "", rest = ""] = whole.split('<p class="from">');
     assert.ok(id !== "");
     assert.match(body, /^<h2>[\s\S]*?<\/h2><p class="answer">[\s\S]*?<\/p>/u);
-    assert.match(body, /<div class="proof">[\s\S]*?<pre[\s\S]*?<\/pre>/u);
-    assert.match(body, /<p class="from">Откуда: <a href="[^"]+">[^<]+<\/a>/u);
-    const closed = body.split("<details").length - 1;
-    assert.equal(closed, 1, body.slice(0, 40));
-    assert.match(body, /<details class="repeat"><summary>Повторить самому<\/summary>/u);
+    // The last question has no run of its own: it says what was not tried.
+    const proof =
+      id === "other-platform"
+        ? /<div class="evidence"><p>/u
+        : /<div class="evidence">[\s\S]*?<pre/u;
+    assert.match(body, proof, id);
+    assert.match(rest, /^Откуда: <a href="[^"]+">[^<]+<\/a>/u);
+    assert.doesNotMatch(body, /<details/u);
+    assert.equal(rest.split("<details").length - 1, 1, id);
+    assert.match(rest, /<details class="repeat"><summary>Повторить самому<\/summary>/u);
   }
 });
 
@@ -70,18 +76,40 @@ test("the disputes stand under their own heading and keep the three tiles", () =
   );
 });
 
-test("every quote is what the program of 25.12.2026 printed", () => {
-  assert.match(text, /Самопроверка: 47 из 47 поломок поймано/u);
-  assert.match(text, /Не совпало проверок: 3/u);
-  assert.match(text, /платформа молча обрезала номер/u);
-  assert.match(text, /вернули копию, и новые заказы пропали/u);
+/** The lines of the runs that carry the answers, by question. */
+const PRINTED: Readonly<Record<string, readonly string[]>> = {
+  rules: ["Самопроверка: 47 из 47 поломок поймано"],
+  "broken-test": ["ожидалось False, получено True", "Не совпало проверок: 3"],
+  "real-data": ["платформа молча обрезала номер"],
+  "db-copy": ["вернули копию, и новые заказы пропали"],
+  "gde-params": [
+    "по реквизиту, ГДЕ: EUR 34.00",
+    "по реквизиту, параметры: EUR 34.00; USD 31.00",
+    "по измерению, ГДЕ: USD 31.10",
+    "по измерению, параметры: USD 31.10",
+  ],
+  "one-module": ["строка 3 EmptyCodeBlock", "7 MagicNumber, 1 ConsecutiveEmptyLines"],
+  "exit-code": ["код возврата: 101, DumpResult: 101", "код возврата: 0, DumpResult: 0"],
+  "one-line": ["72 564 байта, как у пустой базы", "сам файл новая.cf: 81 794 байта"],
+  "ext-check": ["проверка расширений пусто", 'проверка расширений Не найден метод "Нужно'],
+};
+
+test("the proof of a question holds the lines its run printed", () => {
+  for (const [id, lines] of Object.entries(PRINTED)) {
+    const section = sections.find(([, place]) => place === id)?.[2] ?? "";
+    const [proof = ""] = section.split('<p class="from">');
+    const words = textOf(proof).replaceAll(/\s+/gu, " ");
+    for (const line of lines) assert.ok(words.includes(line), `${id}: ${line}`);
+  }
+});
+
+test("the page has the script of the button that copies a command", () => {
+  assert.match(html, /data-copy/u);
+  assert.match(html, /<script src="page-controls\.js" defer><\/script>/u);
 });
 
 test("the page closes with the line of where it ran and carries no path of a computer", () => {
-  assert.match(
-    text,
-    /Запускали на учебной 1С 8\.5\.4 для Linux, 25\.12\.2026\. На 8\.3 и Windows не запускали: повторите на копии базы/u,
-  );
+  assert.match(text, /учебной версии 8\.5\.4, Linux\. Под Windows и 8\.3 запусков не было/u);
   assert.doesNotMatch(text, /TypeScript|ё/iu);
   assert.doesNotMatch(html, /\/Users\/|[A-Za-z]:\\Users\\/u);
 });

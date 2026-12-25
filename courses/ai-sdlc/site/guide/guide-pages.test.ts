@@ -367,7 +367,7 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 820],
     ["ai.html", 687],
-    ["faq.html", 693],
+    ["faq.html", 712],
     ["infra.html", 672],
     ["price.html", 777],
     ["sources.html", 673],
@@ -410,8 +410,6 @@ test("a phrase stands on one page only", () => {
   const found = [...pages].flatMap(([output, html]) =>
     [...phrasesOf(html)]
       .filter((phrase) => output !== "ai.html" || !standard.has(phrase))
-      // The questions quote what the standard already says; those phrases repeat on purpose.
-      .filter((phrase) => output !== "faq.html" || !standard.has(phrase))
       .map((phrase) => ({ output: isStart(output) ? "start.html" : output, phrase })),
   );
   // The three systems are one installation: a phrase of theirs counts once.

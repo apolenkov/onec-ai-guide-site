@@ -1,6 +1,6 @@
 // The six disputes about the commands of the Configurator: the answer and what 1C printed on 25.12.2026.
 
-import { type Question, rawCommands } from "./faq-question.ts";
+import { type Question, rawCommands, WINDOWS } from "./faq-question.ts";
 
 const REPEAT_TITLE = "Команды и пояснения к ним";
 
@@ -11,10 +11,6 @@ const FORUM =
 const METHOD =
   '<a href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm">методика 1С</a>';
 
-/** What to know before any command of the Configurator on Windows. */
-const WINDOWS =
-  'Команды для окна cmd, где вместо B: start /wait "" "C:\\Program Files\\1cv8\\ВЕРСИЯ\\bin\\1cv8.exe"\nСначала создайте папку: mkdir C:\\proba\nВ конец каждой команды с B добавьте /DisableStartupDialogs /DisableStartupMessages\nБаза на сервере: /S "сервер\\база" вместо /F. Вход: /N "имя" /P "пароль"\nКод возврата сразу после команды: echo %ERRORLEVEL%\nКонфигуратор закройте. Команды для Windows мы не запускали, пробовали на Linux\n\n';
-
 export const disputes: readonly Question[] = [
   {
     id: "gde-params",
@@ -23,7 +19,7 @@ export const disputes: readonly Question[] = [
     answer:
       "По измерению, например по валюте, да: ответ тот же. По реквизиту или ресурсу ответ может стать другим, это показано в методике 1С",
     proof:
-      '<table aria-label="Курсы валют из примера методики"><tbody><tr><th scope="col">Дата</th><th scope="col">Валюта, измерение</th><th scope="col">Курс</th><th scope="col">Источник, реквизит</th></tr><tr><td>19.03</td><td>USD</td><td>31.00</td><td>печать</td></tr><tr><td>19.03</td><td>EUR</td><td>34.00</td><td>печать</td></tr><tr><td>20.03</td><td>USD</td><td>31.10</td><td>интернет</td></tr></tbody></table><p>Просим последние курсы из печати. Сначала выбрать последние, потом отобрать (ГДЕ): только EUR. Сначала отобрать, потом выбрать последние (параметры): EUR и USD. Пример из методики 1С <a href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm">о виртуальных таблицах срезов</a>, мы повторили его на учебной 1С, ответы совпали:</p><pre>по реквизиту, ГДЕ:         EUR 34.00\nпо реквизиту, параметры:   EUR 34.00; USD 31.00\nпо измерению, ГДЕ:         USD 31.10\nпо измерению, параметры:   USD 31.10</pre>',
+      '<table aria-label="Курсы валют из примера методики"><tbody><tr><th scope="col">Дата</th><th scope="col">Валюта, измерение</th><th scope="col">Курс</th><th scope="col">Источник, реквизит</th></tr><tr><td>19.03</td><td>USD</td><td>31.00</td><td>печать</td></tr><tr><td>19.03</td><td>EUR</td><td>34.00</td><td>печать</td></tr><tr><td>20.03</td><td>USD</td><td>31.10</td><td>интернет</td></tr></tbody></table><p>Просим последние курсы из печати. Сначала выбрать последние, потом отобрать (ГДЕ): только EUR. Сначала отобрать, потом выбрать последние (параметры): EUR и USD. Пример из методики 1С, мы повторили его на учебной 1С, ответы совпали:</p><pre>по реквизиту, ГДЕ:         EUR 34.00\nпо реквизиту, параметры:   EUR 34.00; USD 31.00\nпо измерению, ГДЕ:         USD 31.10\nпо измерению, параметры:   USD 31.10</pre>',
     from: `<a href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm">методика 1С о виртуальных таблицах срезов</a>`,
     repeat: rawCommands(
       REPEAT_TITLE,
@@ -42,7 +38,7 @@ export const disputes: readonly Question[] = [
     repeat: rawCommands(
       REPEAT_TITLE,
       WINDOWS +
-        'список.txt в кодировке UTF-8 с BOM, одна строка: ОбщийМодуль.ИмяМодуля\nформы и другие вложенные объекты пишите отдельными строками\nпапки C:\\proba\\do и C:\\proba\\posle создайте пустыми\n\nB DESIGNER /F "C:\\база" /DumpConfigToFiles "C:\\proba\\do" -listFile "C:\\proba\\список.txt" /Out "C:\\proba\\1.txt"\nправка в Конфигураторе, сохранить, закрыть\nB DESIGNER /F "C:\\база" /DumpConfigToFiles "C:\\proba\\posle" -listFile "C:\\proba\\список.txt" /Out "C:\\proba\\2.txt"\njava -jar bsl-language-server-1.0.7-exec.jar analyze -s "C:\\proba\\do" -o "C:\\proba\\o1" -r json\njava -jar bsl-language-server-1.0.7-exec.jar analyze -s "C:\\proba\\posle" -o "C:\\proba\\o2" -r json\n\nв двух отчетах сравните code и message: чего стало больше, то новое.\nОдно замечание убрали, а такое же добавили: счет не изменится, это увидит ревьюер',
+        'список.txt в кодировке UTF-8 с BOM, одна строка: ОбщийМодуль.ИмяМодуля\nформы и другие вложенные объекты пишите отдельными строками\nпапки do, posle, o1 и o2 в C:\\proba создайте пустыми\nнужны Java 21 и bsl-language-server-1.0.7-exec.jar: github.com/1c-syntax/bsl-language-server/releases\nкоманды java запускайте из папки, где лежит этот файл\n\nB DESIGNER /F "C:\\база" /DumpConfigToFiles "C:\\proba\\do" -listFile "C:\\proba\\список.txt" /Out "C:\\proba\\1.txt"\nправка в Конфигураторе, сохранить, закрыть\nB DESIGNER /F "C:\\база" /DumpConfigToFiles "C:\\proba\\posle" -listFile "C:\\proba\\список.txt" /Out "C:\\proba\\2.txt"\njava -jar bsl-language-server-1.0.7-exec.jar analyze -s "C:\\proba\\do" -o "C:\\proba\\o1" -r json\njava -jar bsl-language-server-1.0.7-exec.jar analyze -s "C:\\proba\\posle" -o "C:\\proba\\o2" -r json\n\nв двух отчетах сравните code и message: чего стало больше, то новое.\nОдно замечание убрали, а такое же добавили: счет не изменится, это увидит ревьюер',
     ),
   },
   {
@@ -57,7 +53,7 @@ export const disputes: readonly Question[] = [
     repeat: rawCommands(
       REPEAT_TITLE,
       WINDOWS +
-        'Нужна копия базы, где доработка уже сломана: шаги 1-3 из вопроса «Сломанную доработку наши проверки поймают и так»\nB DESIGNER /F "C:\\копия" /CheckCanApplyConfigurationExtensions -AllZones /Out "C:\\proba\\posle.txt" /DumpResult "C:\\proba\\kod.txt"\nв kod.txt будет 0, в posle.txt «Не найден метод»\nСкрипту пропускать BOM в начале файла, пустые строки и строки с /Z: это заголовки областей данных. Остальное ошибка',
+        'Нужна копия базы, где доработка уже сломана: шаги 1-3 из вопроса «Сломанную доработку наши проверки поймают и так»\nB DESIGNER /F "C:\\копия" /CheckCanApplyConfigurationExtensions -AllZones /Out "C:\\proba\\posle.txt" /DumpResult "C:\\proba\\kod.txt"\nв kod.txt будет 0, в posle.txt «Не найден метод»\n\nДля кода 101 сделайте ошибку в общем модуле копии, сохраните и закройте\nB DESIGNER /F "C:\\копия" /CheckModules -ThinClient -Server /Out "C:\\proba\\moduli.txt" /DumpResult "C:\\proba\\kod1.txt"\nв kod1.txt будет 101\n\nСкрипту пропускать BOM в начале файла, пустые строки и строки с /Z: это заголовки областей данных. Остальное ошибка',
     ),
   },
   {
@@ -87,7 +83,7 @@ export const disputes: readonly Question[] = [
     repeat: rawCommands(
       REPEAT_TITLE,
       WINDOWS +
-        'Нужна копия базы и расширение, где есть &Вместо("Имя")\n1. в основной конфигурации переименуйте функцию "Имя" вместе с вызовами,\n   нажмите Ctrl+S, не F7, и закройте Конфигуратор\n2. B DESIGNER /F "C:\\копия" /CheckCanApplyConfigurationExtensions -AllZones /Out "C:\\proba\\do.txt"\n3. B DESIGNER /F "C:\\копия" /UpdateDBCfg /Out "C:\\proba\\obnovlenie.txt"\n4. B DESIGNER /F "C:\\копия" /CheckCanApplyConfigurationExtensions -AllZones /Out "C:\\proba\\posle.txt"\n5. откройте 1С и проверьте доработку, потом журнал регистрации\nв do.txt ошибок нет, в posle.txt «Не найден метод»\n\n-AllZones проверяет и базы с областями данных, вместе с -Extension его указывать нельзя\n/CheckConfig мы запускали с ключами -ConfigLogIntegrity -IncorrectReferences -ThinClient\n-WebClient -Server -ExternalConnection -ThickClientManagedApplication\n-ThickClientServerManagedApplication -ThickClientOrdinaryApplication -ExtendedModulesCheck\n-CheckUseModality -CheckUseSynchronousCalls -UnreferenceProcedures -HandlersExistence\n-EmptyHandlers -AllExtensions',
+        'Нужна копия базы и расширение, где есть &Вместо("Имя")\n1. в основной конфигурации переименуйте функцию "Имя" вместе с вызовами,\n   нажмите Ctrl+S, не F7, и закройте Конфигуратор\n2. B DESIGNER /F "C:\\копия" /CheckCanApplyConfigurationExtensions -AllZones /Out "C:\\proba\\do.txt"\n3. B DESIGNER /F "C:\\копия" /UpdateDBCfg /Out "C:\\proba\\obnovlenie.txt"\n4. B DESIGNER /F "C:\\копия" /CheckCanApplyConfigurationExtensions -AllZones /Out "C:\\proba\\posle.txt"\n5. B DESIGNER /F "C:\\копия" /CheckModules -ThinClient -Server -AllExtensions /Out "C:\\proba\\moduli.txt"\n6. откройте 1С и проверьте доработку, потом журнал регистрации\nв do.txt и moduli.txt ошибок нет, в posle.txt «Не найден метод»\n\n-AllZones проверяет и базы с областями данных, вместе с -Extension его указывать нельзя\n/CheckConfig мы запускали с ключами -ConfigLogIntegrity -IncorrectReferences -ThinClient\n-WebClient -Server -ExternalConnection -ThickClientManagedApplication\n-ThickClientServerManagedApplication -ThickClientOrdinaryApplication -ExtendedModulesCheck\n-CheckUseModality -CheckUseSynchronousCalls -UnreferenceProcedures -HandlersExistence\n-EmptyHandlers -AllExtensions',
     ),
   },
   {
@@ -95,9 +91,9 @@ export const disputes: readonly Question[] = [
     jump: "8.3 и Windows",
     question: "«У нас 8.3 и Windows, а вы пробовали на учебной 8.5»",
     answer:
-      "Верно, у вас мы не пробовали. Не верьте на слово: команды рядом, повторите на копии базы. Если выйдет иначе, правило не берем",
+      "Верно, у вас мы не пробовали. Не верьте на слово: команды рядом, повторите их на копии своей базы. Если выйдет иначе, правило не берем",
     proof:
-      '<p>Первый ответ взят из методики 1С. Проверку расширений на 8.3.26 описал разработчик на <a href="https://forum.infostart.ru/forum9/topic335369/">форуме</a>: до обновления базы проверка ошибок не нашла. Но там меняли тип реквизита, и ошибку показало само обновление. Остальное на 8.3 и Windows не проверено.</p>',
+      '<p>Ответ про ГДЕ и параметры взят из методики 1С. Проверку расширений на 8.3.26 описал разработчик на <a href="https://forum.infostart.ru/forum9/topic335369/">форуме</a>: до обновления базы проверка ошибок не нашла. Но там меняли тип реквизита, и ошибку показало само обновление. Остальное под Windows и 8.3 не проверено.</p>',
     from: FORUM + ", " + METHOD,
     repeat: rawCommands(
       REPEAT_TITLE,

@@ -29,23 +29,27 @@
   line-height: 1.3;
 }
 
-.proof {
+.evidence {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
+  font-size: var(--size-15);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.proof > p {
+.evidence > p {
   max-width: 80ch;
 }
 
-.proof > p,
-.proof td,
-.proof pre {
+.evidence > p,
+.evidence td,
+.evidence pre {
   font-weight: 400;
 }
 
 /* What the program printed keeps the colors of the terminal on every page of the guide */
-.proof pre {
+.evidence pre {
   padding: var(--space-12);
   border-radius: 10px;
   background: var(--terminal);
@@ -58,19 +62,19 @@
   overflow-wrap: anywhere;
 }
 
-.proof table {
+.evidence table {
   border-collapse: collapse;
   font-size: var(--size-15);
 }
 
-.proof th,
-.proof td {
+.evidence th,
+.evidence td {
   padding: var(--space-6) var(--space-10);
   border: 1px solid var(--line);
   text-align: left;
 }
 
-.proof th {
+.evidence th {
   background: var(--surface);
   font-weight: 700;
 }
@@ -83,6 +87,7 @@
 
 .tiles > div {
   min-width: 0;
+  font-weight: 400;
   padding: var(--space-12) var(--space-14);
   border: 2px solid var(--line);
   border-radius: 12px;
@@ -116,7 +121,7 @@
 
 .dispute {
   margin-top: var(--space-48);
-  font-size: var(--size-26);
+  font-size: var(--size-28);
   line-height: 1.15;
 }
 
@@ -126,6 +131,11 @@
 
 .repeat > * + * {
   margin-top: var(--space-8);
+}
+
+/* A block without the button of copying: its name keeps clear of the frame */
+.repeat .commands:not([data-copy]) p {
+  padding: var(--space-8) var(--space-12);
 }
 
 .repeat summary {

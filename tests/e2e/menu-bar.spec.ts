@@ -220,20 +220,21 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       expect(wide).toBeLessThanOrEqual(0);
     });
 
-    test("at 800 px the more button of a bar without scripts opens the last two names", async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 800, height: 900 });
-      await page.goto("index.html");
-      // The styles without the script put the last two names under the more button.
-      const button = page.locator(".more-button");
-      await expect(button).toBeVisible();
-      await expect(page.locator(".menu-list a:visible")).toHaveCount(5);
-      // The details opens by itself, and its list shows the names it repeats.
-      await button.click();
-      const items = page.locator(".menu-extra a");
-      await expect(items).toHaveCount(2);
-      for (const item of await items.all()) await expect(item).toBeInViewport();
-    });
+    for (const width of [800, 940])
+      test(`at ${width} px the more button of a bar without scripts opens the last two names`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("index.html");
+        // The styles without the script put the last two names under the more button.
+        const button = page.locator(".more-button");
+        await expect(button).toBeVisible();
+        await expect(page.locator(".menu-list a:visible")).toHaveCount(5);
+        // The details opens by itself, and its list shows the names it repeats.
+        await button.click();
+        const items = page.locator(".menu-extra a");
+        await expect(items).toHaveCount(2);
+        for (const item of await items.all()) await expect(item).toBeInViewport();
+      });
   });
 });
