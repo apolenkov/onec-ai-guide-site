@@ -92,17 +92,25 @@ details.part {
   scroll-margin-top: 6rem;
 }
 
+/* The button to copy stands in the row of the name of the window. The base of a copy block stands
+   above the lines of a step below: a line of a step follows it, not the other way round. */
+[data-copy] p {
+  flex-flow: row nowrap;
+  gap: var(--space-8);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding-right: var(--space-8);
+  font-size: min(var(--size-13), 4vw);
+  overflow-wrap: anywhere;
+}
+
 .part > div > p {
   margin-top: var(--space-8);
 }
 
 .part > div > p + .commands {
   margin-top: var(--space-8);
-}
-
-.part > div > .steps,
-.part > div > ol {
-  margin-top: var(--space-16);
 }
 
 .not-run {
@@ -131,6 +139,12 @@ details.part {
 
 .choice > ol {
   padding: var(--space-14) var(--space-10) 0;
+}
+
+/* The base line of a step: its name stands above, and the indent of a choice of a way follows it. */
+.part > div > .steps,
+.part > div > ol {
+  margin-top: var(--space-16);
 }
 
 /* A long command scrolls inside its box, a shadow marks the hidden part; the window of PowerShell has its own sign */
@@ -163,18 +177,6 @@ details.part {
 
 .steps > li > div > * + * {
   margin-top: var(--space-10);
-}
-
-/* The button to copy stands in the row of the name of the window */
-[data-copy] p {
-  flex-flow: row nowrap;
-  gap: var(--space-8);
-  align-items: center;
-  justify-content: space-between;
-  min-height: 3.25rem;
-  padding-right: var(--space-8);
-  font-size: min(var(--size-13), 4vw);
-  overflow-wrap: anywhere;
 }
 
 [data-copy] p button {

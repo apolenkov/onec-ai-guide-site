@@ -65,3 +65,8 @@ pre-push:
     test-site:
       files: echo package.json
       run: ": {files} && node --run test:site"
+    # The site lives only here, so the browser checks run on the Mac before a push and not on GitHub.
+    # quick.spec.ts holds the cheapest scenarios: the run stays within a minute.
+    quick-e2e:
+      files: echo package.json
+      run: ": {files} && node --run test:e2e:quick"

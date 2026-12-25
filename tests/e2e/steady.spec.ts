@@ -3,39 +3,12 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { guideOutputs } from "../../courses/ai-sdlc/site/build-config.ts";
+import { expectOneLine } from "../helpers/one-line.ts";
 
 const SCREENS = [
   { width: 1440, height: 900 },
   { width: 360, height: 780 },
 ] as const;
-
-interface Edges {
-  readonly heading: { readonly top: number; readonly left: number };
-  readonly menu: { readonly top: number; readonly left: number };
-}
-
-/** The top and the left of the main heading and of the menu, as the reader sees them. */
-const edgesOf = (page: Page): Promise<Edges> =>
-  page.evaluate(() => {
-    const edges = (selector: string): { top: number; left: number } => {
-      const block = document.querySelector(selector);
-      if (!block) throw new Error(`the page has no ${selector}`);
-      const { top, left } = block.getBoundingClientRect();
-      return { top, left };
-    };
-    return { heading: edges("h1"), menu: edges(".top nav") };
-  });
-
-/** Every page of the top menu draws the heading and the menu on the same lines. */
-const expectOneLine = async (page: Page): Promise<void> => {
-  let first: Edges | null = null;
-  for (const file of guideOutputs) {
-    await page.goto(file);
-    const edges = await edgesOf(page);
-    first ??= edges;
-    expect(edges, file).toEqual(first);
-  }
-};
 
 for (const { width, height } of SCREENS) {
   test.describe(`the pages of the top menu at ${String(width)} px`, () => {

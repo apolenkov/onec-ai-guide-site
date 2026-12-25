@@ -213,11 +213,6 @@ h1 {
   display: flex;
 }
 
-/* The two pictures of the process lead the menu */
-.menu-list > :nth-child(-n + 2) a {
-  font-weight: 800;
-}
-
 .menu-list a,
 .menu-extra a {
   display: flex;
@@ -228,6 +223,12 @@ h1 {
   line-height: 1.2;
   font-weight: 600;
   text-decoration: none;
+}
+
+/* The two pictures of the process lead the menu. The place in the list stands in :where, so the rule
+   stays below every other name of the menu by weight: it leads the menu by order, not by weight. */
+.menu-list > :where(:nth-child(-n + 2)) a {
+  font-weight: 800;
 }
 
 /* On a phone the button of the list stands to the left of the name of the site, and the name of the
@@ -661,6 +662,12 @@ main > .onec-warning {
     overflow: hidden;
   }
 
+  .menu-list a,
+  .menu-extra a {
+    padding: 0;
+    font-size: var(--size-16);
+  }
+
   /* The line clips an outline around a name, so the focus is drawn inside, as in the pictures */
   .menu-list a:focus-visible {
     outline-offset: -2px;
@@ -670,12 +677,6 @@ main > .onec-warning {
   .top[data-more] .fold-more {
     display: flex;
     align-self: stretch;
-  }
-
-  .menu-list a,
-  .menu-extra a {
-    padding: 0;
-    font-size: var(--size-16);
   }
 
   .menu-extra {
