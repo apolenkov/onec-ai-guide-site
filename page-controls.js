@@ -1,10 +1,12 @@
 // The copy buttons: they only work with a script, so a script adds them to commands, code and texts to paste.
 // The installation also remembers the chosen system, moves between systems with the arrows and opens the step
-// of the address. The page of prices counts the payback for the team of the reader.
+// of the address. A switch leaves the reader on the same place of the screen. The page of prices counts the
+// payback for the team of the reader.
 (() => {
   const SYSTEM = "os";
   const ARROWS = "os-arrows";
   const CURRENT = "aria-current";
+  const PLACE = "place";
   /** A store may be closed to a page, such as in a private window: the page then only forgets. */
   function read(store, key) {
     try {
@@ -77,6 +79,35 @@
       keep(() => sessionStorage, ARROWS, "");
       links[here]?.focus();
     }
+  }
+  /** The switch of the systems and the switch of the two pages of the scheme lead to another page.
+   * The reader who switches keeps the place of the screen where he saw the switch, and everything
+   * above it too: the switch of the new page is put back on the saved line of the screen. */
+  function keepPlace(switcher) {
+    const saved = read(() => sessionStorage, PLACE);
+    if (saved !== null && saved !== "") {
+      keep(() => sessionStorage, PLACE, "");
+      scrollTo(0, Math.round(scrollY + switcher.getBoundingClientRect().top - Number(saved)));
+    }
+    switcher.addEventListener("click", (event) => {
+      // Only a plain click leads away: another tab of the browser must not lose its place.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      // The chosen name loads the page again too, so it keeps the place like the other names.
+      if (!link) return;
+      keep(() => sessionStorage, PLACE, String(switcher.getBoundingClientRect().top));
+    });
+  }
+  /** The click on the name of a step closes the other steps: what stood above the name must stay
+   * on the screen, so the scroll of the page pays back the difference that the closing makes. */
+  function holdStep({ currentTarget }) {
+    if (!(currentTarget instanceof HTMLElement)) return;
+    const before = currentTarget.getBoundingClientRect().top;
+    requestAnimationFrame(() => {
+      const delta = currentTarget.getBoundingClientRect().top - before;
+      if (delta !== 0) scrollTo(0, scrollY + delta);
+    });
   }
   async function copy(text) {
     try {
@@ -181,6 +212,10 @@
   document.querySelectorAll("details.part").forEach((part) => {
     part.addEventListener("toggle", markOpen);
   });
+  document.querySelectorAll("details.part[name] > summary").forEach((name) => {
+    name.addEventListener("click", holdStep);
+  });
+  document.querySelectorAll(".os-switch, .switch").forEach(keepPlace);
   document.querySelectorAll(".os-switch").forEach(setUpSystem);
   document.querySelectorAll(".counter").forEach(setUpCounter);
 })();

@@ -94,7 +94,8 @@ ${toTools}
 <p class="tried"><b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4, 24.12.2026. Остальное по документации, пример придуман</p>
 ${standardWalk(stageViews)}
 ${tools}
-${button(AI, "Процесс с ИИ")}`;
+${button(AI, "Процесс с ИИ")}
+<script src="page-controls.js" defer></script>`;
 
 export const home: GuidePage = {
   output: HOME,

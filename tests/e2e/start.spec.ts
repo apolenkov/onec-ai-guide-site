@@ -45,7 +45,7 @@ test.describe("without JavaScript", () => {
 
   test("the Mac is open and the two other systems are links", async ({ page }) => {
     await page.goto("start.html?os=windows");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("на Mac");
+    await expect(page).toHaveTitle(/на Mac/u);
     const choice = page.getByRole("navigation", { name: system });
     await expect(choice.getByRole("link", { name: "Debian" })).toBeVisible();
     await choice.getByRole("link", { name: "Windows" }).click();

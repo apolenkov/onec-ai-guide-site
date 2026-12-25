@@ -232,7 +232,7 @@ function pageOfSystem(system: System): GuidePage {
   const { os, name, output, walk } = system;
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
-  const main = `<div class="hero"><h1>${heading}</h1>${osSwitch(os)}
+  const main = `<div class="hero"><h1>С нуля: задача в 1С с ИИ</h1>${osSwitch(os)}
 <p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа</p></div>
 <p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
 ${mapHtml(system)}
