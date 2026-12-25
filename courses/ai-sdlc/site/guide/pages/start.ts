@@ -224,7 +224,7 @@ const NEEDS: Record<Os, string> = {
 const WARNING: Record<Os, string> = {
   windows:
     '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
-  mac: "Шаги 4-5: эмуляция только на Mac с Apple-процессором, первая сборка медленная",
+  mac: "Шаги 4-5: эмуляция, первая сборка медленная",
   debian: "Шаги 4-5: 1С работает в Docker. На Debian этот способ не запускали",
 };
 
