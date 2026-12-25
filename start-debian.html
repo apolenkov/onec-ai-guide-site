@@ -370,6 +370,10 @@
                     <summary>Ошибка?</summary>
                     <ul>
                       <li>Ответ не «ЦЕЛ» и не «OK»: скачайте заново.</li>
+                      <li>
+                        Новый test.os проверен в Debian 13 x64, OneScript 2.2.0, 25.12.2026.
+                        Установку заново не запускали.
+                      </li>
                     </ul>
                   </details>
                 </div>
@@ -1735,8 +1739,8 @@
             На Debian прежнее удаление запускали без Docker; новый порядок не запускали.
           </p>
           <p class="footnote">
-            Сохраните нужные файлы и выгрузку базы. Сначала запустите Docker и дождитесь его
-            готовности. При ошибке остановки дальше не идите. Команда не удаляет файлы курса и тома.
+            Сначала запустите Docker и дождитесь его готовности. При ошибке остановки дальше не
+            идите. Команда не удаляет файлы курса и тома.
           </p>
           <div class="commands" data-copy>
             <p>Терминал</p>
@@ -1747,10 +1751,11 @@
             ><code><span class="command">docker compose -f &quot;$HOME/onec-start/onec-ai-guide-site/examples/onec-docker/compose.yaml&quot; down</span></code></pre>
           </div>
           <p class="footnote">
-            Проверьте резервную копию. Только после успешной остановки и отдельного решения удалить
-            данные: из папки примера вручную выполните
-            <code>docker compose down -v --rmi local</code>. Папку курса перенесите или удалите
-            сами; папку EDT тоже не удаляйте, если там есть другая работа.
+            Тома храните, пока нужна база. Только если данные больше не нужны: вручную выполните
+            <code>docker compose down -v --rmi local</code> из
+            <code>~/onec-start/onec-ai-guide-site/examples/onec-docker</code>. Папку
+            <code>~/onec-start</code> перенесите или удалите сами. <code>~/edt</code> на Debian не
+            удаляйте, если там есть другая работа.
           </p>
           <p>Только если ставили для курса:</p>
           <div class="commands" data-copy>

@@ -289,7 +289,11 @@ test("the removal says to start Docker first and not to go on after its error", 
     const part = partOf(output, "remove");
     assert.match(part, /Сначала запустите Docker/u, output);
     assert.match(part, /дальше не идите/u, output);
-    assert.match(part, /Проверьте резервную копию/u, output);
+    assert.match(part, /Тома храните, пока нужна база/u, output);
+    assert.match(part, /данные больше не нужны/u, output);
+    assert.match(part, /onec-start/u, output);
+    assert.match(part, /onec-ai-guide-site[\s\S]*examples[\s\S]*onec-docker/u, output);
+    assert.match(part, /~\/edt/u, output);
     const commands = commandsIn(part.split("Только если ставили для курса:")[0] ?? "");
     assert.equal(commands.length, 1, output);
     assert.doesNotMatch(commands.join("\n"), /down -v|rm -rf|Remove-Item/u, output);
@@ -301,9 +305,8 @@ test("the removal says to start Docker first and not to go on after its error", 
 });
 
 // allow-cyrillic: the quoted page words «не запускали».
-// The non-Docker lines were run on Debian, so the summary of the block does not deny them;
-// the words inside the block are what denies its Docker commands there.
-test("the Debian removal says nobody ran its Docker commands there", () => {
+// The earlier Debian removal omitted Docker; the new removal order was not run.
+test("the Debian removal identifies the earlier run and the untested new order", () => {
   assert.match(partOf(DEBIAN, "remove"), /новый порядок не запускали/u);
   for (const output of [WINDOWS, MAC])
     assert.ok(!partOf(output, "remove").includes("На Debian прежнее удаление"), output);
@@ -490,7 +493,9 @@ test("the Mac archive is explicitly limited to Apple Silicon", () => {
   const mac = partOf(MAC, "step-1");
   assert.match(mac, /Apple Silicon/u);
   assert.match(mac, /uname -m/u);
-  assert.match(mac, /Intel Mac/u);
+  assert.match(mac, /Intel Mac не проверяли/u);
+  for (const output of [MAC, DEBIAN])
+    assert.match(partOf(output, "step-1"), /Новый test.os проверен в Debian 13 x64/u);
   for (const output of [WINDOWS, DEBIAN])
     assert.doesNotMatch(partOf(output, "step-1"), /uname -m/u, output);
 });

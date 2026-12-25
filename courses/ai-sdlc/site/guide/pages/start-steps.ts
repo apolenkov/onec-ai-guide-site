@@ -104,11 +104,15 @@ function downloadStep(system: System): string {
   const mac = system.os === "mac";
   const platform = mac ? note("Apple Silicon.") : "";
   const details = mac
-    ? [
-        "<code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
-      ]
+    ? ["<code>uname -m</code> в Терминале показывает arm64. Путь для Intel Mac не проверяли."]
     : [];
-  return platform + run(system, "download") + help(SUM_ERROR[system.os], ...details);
+  const rerun =
+    system.os === "windows"
+      ? []
+      : [
+          "Новый test.os проверен в Debian 13 x64, OneScript 2.2.0, 25.12.2026. Установку заново не запускали.",
+        ];
+  return platform + run(system, "download") + help(SUM_ERROR[system.os], ...details, ...rerun);
 }
 
 export function firstStep(system: System): string {

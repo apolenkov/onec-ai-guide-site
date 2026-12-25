@@ -237,7 +237,7 @@ const NO_DOCKER = "<code>docker</code> не найден: шаг 4 не дела
 
 /** Stopping the named container leaves the work and volumes intact. */
 const DOCKER_FIRST = note(
-  "Сохраните нужные файлы и выгрузку базы. Сначала запустите Docker и дождитесь его готовности. При ошибке остановки дальше не идите. Команда не удаляет файлы курса и тома.",
+  "Сначала запустите Docker и дождитесь его готовности. При ошибке остановки дальше не идите. Команда не удаляет файлы курса и тома.",
 );
 
 /** What this system did not run of the removal; an empty line says the walk covered all of it. */
@@ -257,12 +257,13 @@ const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
 export function removal(system: System): string {
   const byHand = system.os === "mac" ? text("VS\u00A0Code из Applications в Корзину.") : "";
   const but = RUN_OF_REMOVAL[system.os];
+  const folder = system.os === "windows" ? String.raw`$HOME\onec-start` : "~/onec-start";
   return (
     (but === "" ? "" : note(but)) +
     DOCKER_FIRST +
     typed(system, system.typed.remove) +
     note(
-      "Проверьте резервную копию. Только после успешной остановки и отдельного решения удалить данные: из папки примера вручную выполните <code>docker compose down -v --rmi local</code>. Папку курса перенесите или удалите сами; папку EDT тоже не удаляйте, если там есть другая работа.",
+      `Тома храните, пока нужна база. Только если данные больше не нужны: вручную выполните <code>docker compose down -v --rmi local</code> из <code>${folder}/onec-ai-guide-site/examples/onec-docker</code>. Папку <code>${folder}</code> перенесите или удалите сами. <code>~/edt</code> на Debian не удаляйте, если там есть другая работа.`,
     ) +
     text("Только если ставили для курса:") +
     typed(system, system.typed.removePrograms) +

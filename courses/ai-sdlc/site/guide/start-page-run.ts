@@ -1,14 +1,18 @@
 // Data: what was run on a Mac for start.html. The page shows these lines, so it cannot differ from the run.
 // Change a line only after a new run of the blocks in their order. No files, no network.
-// The last run: 23 December 2026, macOS 27.3, Apple M3 Max, OneScript 2.2.0, an empty home folder.
+// The original Mac run: 23 December 2026, macOS 27.3, Apple M3 Max, OneScript 2.2.0, an empty home folder.
 // Not run: the windows of VS Code and Claude Code. The edits were made in the files, the one of the AI by a model of
 // Claude from the prompt below. "…" stands for the output that is left out. The lines of git before the first commit were
 // run on the same day apart from the rest, in an empty home folder: they print nothing, so the answers did not change.
 // "git --version" of the first step was run apart too.
+// On 25 December 2026 the changed test.os was rerun in isolated copies on Debian 13 x64, OneScript 2.2.0:
+// example 3 rows/6 calls (0), broken 3 mismatches (1), restored 3/6 (0), demo 900/0 (0),
+// pickupMissing 2 mismatches (1), pickupDone 4/8 (0). All printed lines matched; edits were manual.
+// Mac, Debian 12, Windows installation, actual AI and 1C platform were not repeated.
 
 import type { TerminalLine } from "./components/screens/code.ts";
 
-/** The digests of the files of examples/order-address the blocks were run with. */
+/** The digests of the files of examples/order-address the OneScript blocks were rerun with. */
 export const RUN_FILES = {
   "test.os": "805f4cc8018f902c1f374aadea633acfcba8ead3d83cbd1cb3184c60a773642b",
   "cases.json": "eac96d7190e652adbcb4c0885ea094307afd29efe29bbc9146de550077f0565a",
