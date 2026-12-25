@@ -141,6 +141,8 @@ for (const [screen, from, switchName, linkName, to] of SWITCHES_ON_SCREENS) {
       heading: document.querySelector("h1")?.getBoundingClientRect().top ?? NaN,
       scroll: window.scrollY,
     }));
+    expect(before.scroll, "the page is scrolled before the click").toBeGreaterThan(0);
+    expect(before.heading, "the page has a heading").not.toBeNaN();
     // A click by coordinates: an ordinary click would first scroll the switch into view
     // by itself, and that is not what the reader does.
     const box = await switcher.getByRole("link", { name: linkName }).boundingBox();
@@ -171,6 +173,7 @@ test("a step opened by its name leaves the names above it on their places", asyn
   await page.goto("start.html");
   const names = page.locator('details.part[name="step"] > summary');
   await expect(names).toHaveCount(7);
+  await expect(page.locator("#step-1"), "a step above is open and will close").toBeVisible();
   const topOf = (index: number): Promise<number> =>
     names.nth(index).evaluate((name) => name.getBoundingClientRect().top);
   await names.nth(2).evaluate((name) => {
@@ -187,6 +190,7 @@ test("a step opened by its name leaves the names above it on their places", asyn
     .poll(() => topOf(1), "a name above the switch does not move")
     .toBeCloseTo(before.second, 0);
   await expect(page.locator("#step-3")).toBeVisible();
+  await expect(page.locator("#step-1")).toBeHidden();
 
   // The same name closes the step. The page below is still longer than the screen here; near its end
   // the browser itself brings a shortened page back into view.
@@ -195,11 +199,13 @@ test("a step opened by its name leaves the names above it on their places", asyn
     .poll(() => topOf(2), "the closed step does not pull its name up")
     .toBeCloseTo(before.third, 0);
   await expect.poll(() => topOf(1)).toBeCloseTo(before.second, 0);
+  await expect(page.locator("#step-3")).toBeHidden();
 });
 
 test("a step opened above the open one does not pull anything up", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("start.html#step-3");
+  await expect(page.locator("#step-3")).toBeVisible();
   const names = page.locator('details.part[name="step"] > summary');
   const topOf = (index: number): Promise<number> =>
     names.nth(index).evaluate((name) => name.getBoundingClientRect().top);
@@ -224,7 +230,9 @@ test("the calculation of the prices opens below its own line", async ({ page }) 
     how: await how.evaluate((name) => name.getBoundingClientRect().top),
     heading: await page.locator("h1").evaluate((h) => h.getBoundingClientRect().top),
   };
+  await expect(page.locator("details.how")).not.toHaveAttribute("open");
   await how.click();
+  await expect(page.locator("details.how")).toHaveAttribute("open");
   await expect
     .poll(() => how.evaluate((name) => name.getBoundingClientRect().top))
     .toBeCloseTo(before.how, 0);
