@@ -7,6 +7,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
+import { textOfHtml } from "../../../../scripts/lib/html.ts";
 import { ROOT } from "../../../../scripts/lib/site.ts";
 import { type OrderCase, parseOrderCases } from "../../../../tests/helpers/order-cases.ts";
 import { at } from "../checked.ts";
@@ -32,13 +33,7 @@ const example = (file: string): Promise<string> =>
   readFile(path.join(ROOT, "examples/order-address", file), "utf8");
 
 /** The text of a piece of code as a reader copies it. */
-const codeText = (html: string): string =>
-  html
-    .replace(/<[^>]+>/gu, "")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&amp;", "&");
+const codeText = (html: string): string => textOfHtml(html);
 
 const mainOf = (output: string): string => {
   const page = startPages.find((found) => found.output === output);
