@@ -9,7 +9,7 @@
 - [Дополнительная презентация «1С и ИИ с нуля»](slides/primer.html)
 - [Презентация «Телефон», этап 1: руками](slides/phone.html) и [этап 2: с ИИ](slides/phone-ai.html)
 
-Тексты для дальнейшего чтения: [онбординг](docs/onboarding.md), [словарь](docs/glossary.md), [открытые проекты](docs/samples.md).
+Тексты для дальнейшего чтения: [онбординг](docs/onboarding.md), [словарь](docs/glossary.md), [открытые проекты](docs/samples.md), [1С:Напарник](docs/naparnik.md).
 
 ```text
 courses/onec-learning/
@@ -17,6 +17,7 @@ courses/onec-learning/
 |-- docs/
 |   |-- audit.md             шаблон первой проверки
 |   |-- glossary.md          термины 1С
+|   |-- naparnik.md          Напарник: возможности, отличия, установка
 |   |-- onboarding.md        первая неделя обучения
 |   `-- samples.md           открытые проекты для чтения
 `-- slides/
