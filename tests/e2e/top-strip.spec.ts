@@ -2,9 +2,13 @@
 // on every page of the site the header stands at the very top of the screen, without a gap above it.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { courseMoves } from "../../courses/ai-sdlc/site/build-config.ts";
 import { listFiles } from "../../scripts/lib/site.ts";
 
-const pages: string[] = await listFiles([".html"]);
+const pages: string[] = [
+  ...(await listFiles([".html"])),
+  ...courseMoves.map(({ output }) => output),
+];
 
 const SCREENS = [
   { width: 360, height: 780 },

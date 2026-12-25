@@ -1,7 +1,12 @@
 // Browser scenarios of the layout: no page scrolls sideways and a wide line of code scrolls inside its own box.
 import { expect, test } from "@playwright/test";
 
-import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
+import {
+  courseMoves,
+  formerPages,
+  guideOutputs,
+  keptFiles,
+} from "../../courses/ai-sdlc/site/build-config.ts";
 import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
 import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
@@ -9,6 +14,7 @@ const files = [
   ...guideOutputs,
   ...keptFiles,
   ...formerPages.slice(0, 1).map(({ output }) => output),
+  ...courseMoves.map(({ output }) => output),
 ];
 
 for (const { width, height, large } of VIEWPORTS) {

@@ -18,7 +18,9 @@ import { listFiles, ROOT, toPosix } from "./lib/site.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const FORMATTED = new Set([".html", ".css", ".js"]);
-const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training"];
+/** The course left the repository; its folder holds only the pages that lead to the example on GitHub. */
+const COURSE_FOLDER = "courses/onec-learning";
+const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training", COURSE_FOLDER];
 
 function isSiteFile(file: string): boolean {
   return !file.includes("/") || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
@@ -72,7 +74,8 @@ async function differences(built: Map<string, Buffer>): Promise<string[]> {
 
 async function orphans(built: Map<string, Buffer>): Promise<string[]> {
   const present = await listFiles(publishedExtensions);
-  return present
+  const course = await listFiles(publishedExtensions, path.join(ROOT, COURSE_FOLDER));
+  return [...present, ...course.map((file) => `${COURSE_FOLDER}/${file}`)]
     .filter((file) => isSiteFile(file) && !built.has(file) && !keptFiles.includes(file))
     .map((file) => `${file}: not built from the course sources and not listed as kept by hand`);
 }

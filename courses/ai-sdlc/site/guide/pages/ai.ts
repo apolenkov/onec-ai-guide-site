@@ -8,6 +8,7 @@ import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { aiWalk, toTools, triedHtml } from "../components/walk.ts";
+import { REFERENCE } from "../reference.ts";
 import { aiTools } from "../stages.ts";
 import { SURVEY_SLIDES } from "./sources.ts";
 import { stageViews } from "./stages/views.ts";
@@ -142,6 +143,7 @@ ${triedHtml({
   ran: "Qwen добавил телефон по трем предложениям, тест поймал в ответе чужое имя функции, 25.12.2026",
   not: "1С:Напарник и GigaChat с 1С. Этапы ниже по документации",
 })}
+<p class="tried">Вся работа ИИ: <a href="${REFERENCE}/blob/main/docs/ai.md">пример на GitHub</a></p>
 ${aiWalk(stageViews)}
 <section class="speed" aria-labelledby="speed"><h2 id="speed">По оценке участников, ${String(TEAM)}&nbsp;разработчиков сэкономят <b>около 40&nbsp;часов в&nbsp;неделю</b>: это неделя одного человека</h2>
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>

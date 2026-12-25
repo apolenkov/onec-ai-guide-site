@@ -117,7 +117,19 @@ test("a former address without a new place stops the build", () => {
 
 /** The eight addresses of the course: each of them leads to its own new place on GitHub. */
 test("every course address leads to the example on GitHub", () => {
-  assert.equal(courseMoves.length, 8);
+  assert.deepEqual(
+    courseMoves.map(({ output }) => output.replace("courses/onec-learning/slides/", "")).sort(),
+    [
+      "audit.html",
+      "index.html",
+      "lab.html",
+      "phone-ai.html",
+      "phone-checks.html",
+      "phone.html",
+      "primer.html",
+      "setup.html",
+    ],
+  );
   for (const { output, to, name } of courseMoves) {
     assert.ok(to === EXAMPLE_URL || to.startsWith(`${EXAMPLE_URL}/`), output);
     assert.equal(movedTo(output), to, output);

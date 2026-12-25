@@ -15,7 +15,7 @@ export interface PageFacts {
 
 /** The public address of a page; the home page is the address of the site; a place outside keeps its own address. */
 function publicUrl(output: string): string {
-  return /^https?:/u.test(output) ? output : SITE_URL + (output === HOME ? "" : output);
+  return output.startsWith("https://") ? output : SITE_URL + (output === HOME ? "" : output);
 }
 
 /** The description, the address and the icon of a page; an empty description stops the build. */

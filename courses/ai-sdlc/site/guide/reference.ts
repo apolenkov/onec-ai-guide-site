@@ -15,7 +15,7 @@ const proof = (text: string, path: string): Proof => ({
 /** The proof of each of the seven stages without the AI. */
 export const standardProofs = {
   requirements: proof("Просьба и постановка", "blob/main/intent.md"),
-  design: proof("Три решения и почему так", "tree/main/docs/adr"),
+  design: proof("Три решения и почему так", "blob/main/docs/adr/README.md"),
   code: proof("Правка целиком", "pull/2/files"),
   review: proof("Правка, которую проверка не пропустила", "pull/12"),
   tests: proof("Все проверки и что они ловят", "blob/main/docs/gates.md"),
@@ -25,7 +25,10 @@ export const standardProofs = {
 
 /** The proofs of the stages where the AI did the work; on the others the AI took no part. */
 export const aiProofs = {
-  requirements: proof("Задание ИИ дословно", "blob/main/docs/ai.md"),
+  requirements: proof(
+    "Задание ИИ дословно",
+    "blob/main/docs/ai.md#что-поймали-ворота-чужое-имя-функции",
+  ),
   code: proof("Правка, которую сделал ИИ", "commit/ff0986ea5c739d2097363b716da0dbc9aa72d7e6"),
   review: proof(
     "Ошибка ИИ, которую проверки не заметили",
