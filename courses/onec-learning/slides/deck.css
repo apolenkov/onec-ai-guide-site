@@ -837,6 +837,10 @@ dialog a {
   body {
     padding-top: 0;
   }
+
+  #stage {
+    margin-top: 8px;
+  }
 }
 
 @media screen and (width <= 700px) {
