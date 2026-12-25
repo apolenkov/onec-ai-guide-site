@@ -1,89 +1,89 @@
-# onec-order-rule Specification
+# Спецификация onec-order-rule
 
 ## Purpose
 
-Show the agreed warning-only order rule in the 1C language, with a test of the README table that runs without the 1C platform.
+Показать согласованное правило заказа — предупреждать, не требуя подтверждения — на языке 1С, вместе с тестом таблицы из README, который работает без платформы 1С.
 
 ## Requirements
 
-### Requirement: The order rule is written in the 1C language
+### Requirement: Правило заказа написано на языке 1С
 
-The repository SHALL contain the order rule as a 1C common-module function that decides whether to show an informational warning. It SHALL return true only when the operation is posting and the address is empty, including a string of ordinary spaces. It SHALL take no confirmation flag.
+Репозиторий SHALL содержать правило заказа как функцию общего модуля 1С, которая решает, показывать ли информационное предупреждение. Она SHALL возвращать true только когда операция — проведение, а адрес пуст, включая строку из обычных пробелов. Флаг подтверждения функция SHALL NOT принимать.
 
-#### Scenario: An order is posted without an address
+#### Scenario: Заказ проводят без адреса
 
-- **WHEN** the operation is posting and the address is empty or contains only ordinary spaces
-- **THEN** the function returns true to request an informational warning, with no additional user decision in the agreed rule.
+- **WHEN** операция — проведение, а адрес пуст или содержит только обычные пробелы
+- **THEN** функция возвращает true, чтобы запросить информационное предупреждение; по согласованному правилу дополнительный ответ пользователя не нужен.
 
-#### Scenario: A draft is saved without an address
+#### Scenario: Черновик записывают без адреса
 
-- **WHEN** the manager saves a draft with an empty address
-- **THEN** the function returns false, regardless of whether the address is empty or filled.
+- **WHEN** менеджер записывает черновик с пустым адресом
+- **THEN** функция возвращает false, независимо от того, пуст адрес или заполнен.
 
-### Requirement: The form example does not stop the order
+### Requirement: Пример формы не останавливает заказ
 
-The form example SHALL display the message without asking for an answer. It SHALL NOT stop the write because of the address, reset the refusal of another validation or repeat the write.
+Пример формы SHALL показывать сообщение, не спрашивая ответа. Он SHALL NOT останавливать запись из-за адреса, снимать отказ другой проверки или повторять запись.
 
-#### Scenario: Another check refuses the order
+#### Scenario: Другая проверка отказывает в записи заказа
 
-- **WHEN** the address is empty and another validation refuses the write
-- **THEN** the message is shown and the refusal stays.
+- **WHEN** адрес пуст и другая проверка запрещает запись
+- **THEN** сообщение показывается, а отказ остается в силе.
 
-### Requirement: The rule is tested without the 1C platform
+### Requirement: Правило проверяют без платформы 1С
 
-A OneScript test SHALL check the function against every row of the README table, and BSL Language Server SHALL analyze the 1C files. Both SHALL run in the 1C job of CI, started by hand after a change in `examples/order-address/`. The job SHALL fail when a row disagrees or when the analyzer reports a diagnostic.
+OneScript-тест SHALL проверять функцию по каждой строке таблицы README, а BSL Language Server SHALL анализировать файлы 1С. Оба SHALL запускаться в job CI для 1С, который запускают вручную после правки в `examples/order-address/`. Job SHALL падать, когда строка не совпадает или анализатор сообщает о замечании.
 
-#### Scenario: The 1C rule changes
+#### Scenario: Правило 1С изменилось
 
-- **WHEN** a pull request changes a file in `examples/order-address/`
-- **THEN** it is merged only after the OneScript test and the analysis pass on its last commit.
+- **WHEN** pull request меняет файл в `examples/order-address/`
+- **THEN** его сливают только после того, как OneScript-тест и анализ прошли на его последнем коммите.
 
-### Requirement: The README table and the tests share one list of rows
+### Requirement: Таблица README и тесты используют один список строк
 
-The three rows of the README table SHALL also be kept in `examples/order-address/cases.json`, with the `warning-only` policy and a boolean warning expectation. A unit test SHALL fail when the file and the README table differ.
+Три строки таблицы README SHALL храниться также в `examples/order-address/cases.json` с политикой `warning-only` и булевым ожиданием предупреждения. Модульный тест SHALL падать, когда файл и таблица README расходятся.
 
-#### Scenario: A README row changes
+#### Scenario: Строку README изменили, а cases.json — нет
 
-- **WHEN** a row of the README table changes and `cases.json` does not
-- **THEN** the unit test fails and shows both tables.
+- **WHEN** строка таблицы README изменилась, а `cases.json` — нет
+- **THEN** модульный тест падает и показывает обе таблицы.
 
-### Requirement: Every row is checked by the 1C test
+### Requirement: Каждую строку проверяет тест на 1С
 
-The OneScript test SHALL check every row, including filled, empty and ordinary-space addresses where applicable, and SHALL report the checked rows and input combinations without claiming that a document was posted.
+OneScript-тест SHALL проверить каждую строку, включая, где это применимо, заполненный адрес, пустой адрес и адрес из обычных пробелов, и SHALL сообщать о проверенных строках и наборах входных данных, не утверждая, что он провел документ.
 
-#### Scenario: A new row is added
+#### Scenario: Добавилась новая строка
 
-- **WHEN** a row is added to `cases.json` and to the README table
-- **THEN** the OneScript test runs it and counts it in its report.
+- **WHEN** строка появилась в `cases.json` и в таблице README
+- **THEN** OneScript-тест ее прогоняет и учитывает в своем отчете.
 
-### Requirement: The example states its platform scope and evidence limits
+### Requirement: Пример называет границы проверки на платформе и пределы доказательств
 
-The documentation SHALL identify the scenario as posting from the form of a previously saved, unposted order with other validation conditions met. It SHALL distinguish the OneScript test, the static analysis and tests on a real 1C configuration, and SHALL NOT claim platform execution from the first two.
+Документация SHALL указать, что сценарий — это проведение из формы заранее записанного непроведенного заказа, у которого выполнены остальные условия проведения. Она SHALL различать OneScript-тест, статический анализ и тесты на реальной конфигурации 1С и SHALL NOT утверждать, что первые два выполняют что-то на платформе.
 
-#### Scenario: A reviewer sees a successful OneScript run
+#### Scenario: Ревьюер видит удачный прогон OneScript
 
-- **WHEN** the decision test passes
-- **THEN** the documentation still identifies real message display, form execution, writing, posting, rights and movements as requiring platform verification.
+- **WHEN** тест функции решения проходит
+- **THEN** документация по-прежнему относит реальный показ сообщения, выполнение формы, запись, проведение, права и движения документа к тому, что требует проверки на платформе.
 
-### Requirement: Other ways of posting need their own acceptance
+### Requirement: Другие способы проведения требуют своей приёмки
 
-Posting from a list, programmatic writing, exchange and the Post and close command SHALL require separate acceptance on the configuration if a real task includes them.
+Проведение из списка, программная запись, обмен и команда «Провести и закрыть» SHALL требовать отдельной приёмки на конфигурации, если реальная задача их включает.
 
-#### Scenario: A real task includes exchange
+#### Scenario: Реальная задача включает обмен
 
-- **WHEN** a team applies the rule to orders that come from an exchange
-- **THEN** the documentation tells it to accept this way of posting separately.
+- **WHEN** команда применяет правило к заказам, приходящим из обмена
+- **THEN** документация велит принять этот способ проведения отдельно.
 
-### Requirement: OneScript and BSL Language Server are pinned and verified
+### Requirement: OneScript и BSL Language Server зафиксированы и проверены
 
-CI SHALL pin the OneScript and BSL Language Server releases to explicit versions and SHA-256 digests, and SHALL verify each downloaded archive or executable JAR against its digest before use. A checksum mismatch SHALL fail the job before the tool runs.
+CI SHALL зафиксировать релизы OneScript и BSL Language Server явными версиями и контрольными суммами SHA-256 и SHALL сверять каждый скачанный архив или исполняемый JAR с его суммой перед использованием. Если сумма не совпала, job SHALL упасть до запуска инструмента.
 
-#### Scenario: Pinned OneScript archive is verified
+#### Scenario: Зафиксированный архив OneScript проверен
 
-- **WHEN** CI installs OneScript
-- **THEN** the downloaded archive is checked against the pinned SHA-256, and a mismatch fails the run before the test executes.
+- **WHEN** CI устанавливает OneScript
+- **THEN** скачанный архив сверяется с зафиксированной суммой SHA-256, и при несовпадении прогон падает до запуска теста.
 
-#### Scenario: Pinned BSL Language Server JAR is verified
+#### Scenario: Зафиксированный JAR BSL Language Server проверен
 
-- **WHEN** CI installs BSL Language Server
-- **THEN** the downloaded JAR is checked against the pinned SHA-256, and a mismatch fails the run before analysis.
+- **WHEN** CI устанавливает BSL Language Server
+- **THEN** скачанный JAR сверяется с зафиксированной суммой SHA-256, и при несовпадении прогон падает до анализа.
