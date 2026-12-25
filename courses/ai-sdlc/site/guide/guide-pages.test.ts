@@ -1,5 +1,4 @@
-// Tests the pages of the guide as they are published: the menu, the seven stages of both pictures, the amount and the
-// width of words.
+// Tests the published pages of the guide: the menu, the stages, the amount and the width of words.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,7 +27,7 @@ function inside(html: string, tag: "main" | "header"): string {
 const BLOCK =
   /<details(?<attributes>[^>]*)>(?<summary><summary>(?:(?!<\/summary>)[\s\S])*<\/summary>)(?<body>(?:(?!<\/?details)[\s\S])*)<\/details>/u;
 
-/** A page as a reader gets it: of a closed block only its name is on the screen. */
+/** A page as the reader sees it: of a closed block only its name is on the screen. */
 function seen(html: string): string {
   const found = BLOCK.exec(html);
   if (found === null) return html;
@@ -37,11 +36,10 @@ function seen(html: string): string {
   return seen(html.replace(found[0], () => `<div>${shown}</div>`));
 }
 
-/** The installation stands on three pages, one for each system. */
+/** The installation stands on three pages. */
 const isStart = (output: string): boolean => /^start(?:-\w+)?\.html$/u.test(output);
 
-/** Texts of the blocks of <main> a reader sees: no line of stages, names of rows, note of a drawing, code or
- * name of a terminal. */
+/** Texts of the blocks of <main> a reader sees: no lines of stages, no code, no names of a terminal or rows. */
 function blocksOf(html: string): string[] {
   return inside(html, "main")
     .replace(/<nav[\s\S]*?<\/nav>/gu, "")
@@ -63,12 +61,13 @@ function wordsOf(text: string): string[] {
 
 const PICTURES = ["index.html", "ai.html"] as const;
 
-test("the guide has the standard, the process, three pages of installation, the infrastructure, prices and sources", () => {
+test("the guide has the standard, the process, the questions, three pages of installation, the infrastructure, prices and sources", () => {
   assert.deepEqual(
     [...pages.keys()],
     [
       "index.html",
       "ai.html",
+      "faq.html",
       "start-windows.html",
       "start.html",
       "start-debian.html",
@@ -85,17 +84,25 @@ function markedFor(output: string): string {
   return output;
 }
 
-/** The six names of the menu, then the two that the more button repeats. */
-const MENU_ITEMS = ["Стандарт", "Процесс с ИИ", "Цены", "Инфраструктура", "Источники", "Новичку"];
+/** The seven names of the menu, then the two that the more button repeats. */
+const MENU_ITEMS = [
+  "Стандарт",
+  "Процесс с ИИ",
+  "Вопросы",
+  "Цены",
+  "Инфраструктура",
+  "Источники",
+  "Новичку",
+];
 const MENU_EXTRA = ["Источники", "Новичку"];
 
-test("the menu has six items and marks the one a page belongs to", () => {
+test("the menu has seven items and marks the one a page belongs to", () => {
   for (const [output, html] of pages) {
     const nav = at(
       at(inside(html, "header").split('aria-label="Основное меню"'), 1).split("</nav>"),
       0,
     );
-    // The line of the bar holds six names; the more button repeats the last two for a narrow line.
+    // The line holds seven names; the more button repeats the last two.
     const line = linksIn(at(nav.split('class="menu-list"'), 1).split("</details>")[0] ?? "");
     assert.deepEqual(
       line.map(({ text }) => text),
@@ -117,7 +124,7 @@ test("the menu has six items and marks the one a page belongs to", () => {
   }
 });
 
-/** The stages under a picture, each with its whole text: from its place to the next one. */
+/** The stages under a picture: each from its place to the next one. */
 function walkOf(output: string): Map<string, string> {
   const list = at(pageOf(output).split(/<ol class="walk(?: walk-ai)?">/u), 1);
   const starts = stages.map(({ id }) => list.indexOf(`<li id="${id}">`));
@@ -173,7 +180,7 @@ test("the standard leads from the support back to the requirements on the same p
   );
 });
 
-/** The address of the proof link of every stage of a picture; the stages without one hold an empty list. */
+/** The proof links of the stages; those without a proof hold an empty list. */
 function proofsOf(output: string): Map<string, string[]> {
   return new Map(
     [...walkOf(output)].map(([id, html]) => [
@@ -281,7 +288,7 @@ test("the review shows only the lines around the mistake", () => {
   }
 });
 
-/** The stages of a picture in their order: the link of each heading. */
+/** The stages in their order: the link of each heading. */
 function stagesOf(output: string): string[] {
   const picture = at(pageOf(output).split('<ol class="flow-stages">'), 1);
   return [...picture.matchAll(/<h2><a href="([^"]+)">/gu)].map(([, href = ""]) => href);
@@ -306,7 +313,7 @@ test("the standard leads on to the process with the AI, and the process to the i
 });
 
 test("the standard has no AI in its picture and its words", () => {
-  // The switch, the button and the links to the twin stage only lead to the other page.
+  // The switch, the button and the twin links only lead to the other page.
   const own = inside(pageOf("index.html"), "main")
     .replace(/<nav[\s\S]*?<\/nav>/u, "")
     .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
@@ -328,7 +335,7 @@ test("the chart fills as many figures as its text says", () => {
     text,
     new RegExp(`${String(all)} разработчиков сэкономят около ${String(all * 2)} часов`, "u"),
   );
-  // Two hours of each of them are so many weeks of 40 hours.
+  // Two hours of each: so many weeks of 40 hours.
   assert.equal(filled, (all * 2) / 40);
 });
 
@@ -358,13 +365,14 @@ test("a link inside the guide opens a page and a place that exist", () => {
 test("a page keeps to its number of words", () => {
   // What each page had when the limit was set; a new line raises it by hand.
   const limits = new Map([
-    ["index.html", 814],
+    ["index.html", 820],
     ["ai.html", 687],
+    ["faq.html", 676],
     ["infra.html", 672],
     ["price.html", 777],
     ["sources.html", 673],
   ]);
-  // What a reader of the installation sees at once: no commands and no closed blocks.
+  // What a reader of the installation sees: no commands, no closed blocks.
   const START_LIMIT = 193;
   const count = (html: string): number => wordsOf(blocksOf(html).join(" ")).length;
   for (const [output, html] of pages) {
@@ -375,7 +383,7 @@ test("a page keeps to its number of words", () => {
 });
 
 test("a word fits its box in the pictures and on a phone with large text", () => {
-  // A cell of a picture is about 128 px wide from 75rem on, a bubble on a phone of 320 px with text of 160 % holds 15 letters.
+  // A cell of a picture is about 128 px wide from 75rem on; a phone bubble of 160 % text holds 15 letters.
   const LONGEST = 15;
   for (const [output, html] of pages) {
     // A long name of the configuration may end where the page allows it.
@@ -397,14 +405,16 @@ function phrasesOf(html: string): Set<string> {
 }
 
 test("a phrase stands on one page only", () => {
-  // The standard and the process with the AI are one picture seen twice.
+  // The two pictures are one page seen twice.
   const standard = phrasesOf(pageOf("index.html"));
   const found = [...pages].flatMap(([output, html]) =>
     [...phrasesOf(html)]
       .filter((phrase) => output !== "ai.html" || !standard.has(phrase))
+      // The questions quote what the standard already says; those phrases repeat on purpose.
+      .filter((phrase) => output !== "faq.html" || !standard.has(phrase))
       .map((phrase) => ({ output: isStart(output) ? "start.html" : output, phrase })),
   );
-  // The three systems are one installation, so a phrase of theirs counts once.
+  // The three systems are one installation: a phrase of theirs counts once.
   const once = new Map(found.map((place) => [`${place.output} ${place.phrase}`, place]));
   const repeated = [...Map.groupBy(once.values(), ({ phrase }) => phrase)]
     .filter(([, places]) => places.length > 1)
@@ -419,7 +429,7 @@ test("a drawn window of 1C is called a drawing once on its page", () => {
   }
 });
 
-/** The rows of the tools of a team on a picture. */
+/** The rows of the tools of a team. */
 function waysOf(output: string): string[] {
   return [...pageOf(output).matchAll(/<section class="way">[\s\S]*?<\/section>/gu)].map(
     ([row]) => row,

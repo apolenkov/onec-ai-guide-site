@@ -1,4 +1,4 @@
-// The frame of every page: the bar of the menu, its six items and the place of the back link.
+// The frame of every page: the bar of the menu, its seven items and the place of the back link.
 
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
@@ -12,6 +12,7 @@ const SITE_NAME = "ИИ в разработке 1С";
 const menu: readonly (readonly [output: string, title: string])[] = [
   [HOME, "Стандарт"],
   [AI, "Процесс с ИИ"],
+  ["faq.html", "Вопросы"],
   ["price.html", "Цены"],
   ["infra.html", "Инфраструктура"],
   ["sources.html", "Источники"],

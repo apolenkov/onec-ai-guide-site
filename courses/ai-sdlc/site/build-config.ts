@@ -13,6 +13,7 @@ export const AI = "ai.html";
 export const guideOutputs: readonly string[] = [
   HOME,
   AI,
+  "faq.html",
   "start.html",
   "start-windows.html",
   "start-debian.html",
@@ -43,6 +44,7 @@ export const copiedFiles: readonly (readonly [source: string, output: string])[]
   ["guide/styles/pictures.css", "styles/pictures.css"],
   ["guide/styles/sections.css", "styles/sections.css"],
   ["guide/styles/start.css", "styles/start.css"],
+  ["guide/styles/faq.css", "styles/faq.css"],
   ["browser/moved-page.browser.ts", "moved-page.js"],
   ["browser/menu.browser.ts", "menu.js"],
   ["browser/page-controls.browser.ts", "page-controls.js"],

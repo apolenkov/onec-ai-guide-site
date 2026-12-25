@@ -37,7 +37,7 @@ const theBar = (page: Page): Promise<{ height: number; lines: number; button: st
   });
 
 test.describe("the sizes of the bar and the list of the menu", () => {
-  test("at 1440 px the bar is 56 px and the six names stand in one line", async ({ page }) => {
+  test("at 1440 px the bar is 56 px and the seven names stand in one line", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("index.html");
     const seen = await theBar(page);
@@ -84,8 +84,8 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       await room("left"),
       "the frame is not cut at the left edge of the line",
     ).toBeGreaterThanOrEqual(0);
-    // Five names further stands the last name of the line, flush with its right edge.
-    for (let at = 0; at < 5; at += 1) await page.keyboard.press("Tab");
+    // Six names further stands the last name of the line, flush with its right edge.
+    for (let at = 0; at < 6; at += 1) await page.keyboard.press("Tab");
     expect(
       await room("right"),
       "the frame is not cut at the right edge of the line",
@@ -95,15 +95,15 @@ test.describe("the sizes of the bar and the list of the menu", () => {
   test("names under the more button come back when the window widens again", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("index.html");
-    await expect(page.locator(".menu-list > li")).toHaveCount(6);
-    // Narrowing: the six names do not fit the line of 768 px and hide under the more button.
+    await expect(page.locator(".menu-list > li")).toHaveCount(7);
+    // Narrowing: the seven names do not fit the line of 768 px and hide under the more button.
     await page.setViewportSize({ width: 768, height: 900 });
     await expect(page.locator(".top")).toHaveAttribute("data-more", "");
     await expect(page.locator(".menu-extra > li")).not.toHaveCount(0);
     // Widening: the names are asked to come back and the more button steps aside again.
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator(".top")).not.toHaveAttribute("data-more");
-    await expect(page.locator(".menu-list > li")).toHaveCount(6);
+    await expect(page.locator(".menu-list > li")).toHaveCount(7);
     await expect(page.locator(".menu-extra > li")).toHaveCount(0);
   });
 
@@ -156,7 +156,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       await expect(button).toHaveAttribute("aria-expanded", "true");
       await expect(page.locator(".menu-list a").first()).toBeFocused();
       const items = page.locator(".menu-list a");
-      await expect(items).toHaveCount(6);
+      await expect(items).toHaveCount(7);
       for (const item of await items.all()) await expect(item).toBeInViewport();
       const { cut, wide } = await pastTheScreen(page, ".menu-list a");
       expect(cut, "no item of the list is cut off at the edge").toBe(0);
@@ -176,7 +176,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       await page.keyboard.press("Enter");
       await expect(button).toHaveAttribute("aria-expanded", "true");
       await expect(page.locator(".menu-list a").first()).toBeFocused();
-      for (let at = 0; at < 6; at += 1) await page.keyboard.press("Tab");
+      for (let at = 0; at < 7; at += 1) await page.keyboard.press("Tab");
       await expect(button).toHaveAttribute("aria-expanded", "false");
       await expect(button).not.toBeFocused();
       expect(await page.evaluate(() => document.activeElement?.closest("main") !== null)).toBe(
@@ -201,7 +201,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 
-    test("at 360 px the list of the menu opens by itself and holds all six items", async ({
+    test("at 360 px the list of the menu opens by itself and holds all seven items", async ({
       page,
     }) => {
       await page.setViewportSize({ width: 360, height: 780 });
@@ -213,7 +213,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       expect(box.height).toBeCloseTo(BUTTON, 0);
       await button.click();
       const items = page.locator(".menu-list a");
-      await expect(items).toHaveCount(6);
+      await expect(items).toHaveCount(7);
       for (const item of await items.all()) await expect(item).toBeInViewport();
       const { cut, wide } = await pastTheScreen(page, ".menu-list a");
       expect(cut).toBe(0);
@@ -228,7 +228,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       // The styles without the script put the last two names under the more button.
       const button = page.locator(".more-button");
       await expect(button).toBeVisible();
-      await expect(page.locator(".menu-list a:visible")).toHaveCount(4);
+      await expect(page.locator(".menu-list a:visible")).toHaveCount(5);
       // The details opens by itself, and its list shows the names it repeats.
       await button.click();
       const items = page.locator(".menu-extra a");

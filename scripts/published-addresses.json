@@ -290,6 +290,19 @@
       "price-onec",
       "price-adp",
       "price-termidesk"
+    ],
+    "faq.html": [
+      "main",
+      "rules",
+      "broken-test",
+      "real-data",
+      "db-copy",
+      "gde-params",
+      "one-module",
+      "exit-code",
+      "one-line",
+      "ext-check",
+      "other-platform"
     ]
   },
   "contextLinks": [
