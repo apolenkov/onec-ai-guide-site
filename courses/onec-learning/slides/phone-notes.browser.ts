@@ -103,7 +103,7 @@ const handsOnNotes: PhoneNote[] = [
     refs: ["bslDeprecated", "std418", "std761", "icu", "eslintConsole"],
   },
   {
-    text: "Код конфигурации тестирует YAxUnit, скрипты OneScript — OneUnit. Ожидания лежат в cases.json: телефон и адрес, 16 наборов; 25.12.2026 все случаи совпали с решением функций, а YAxUnit на учебной платформе дал 18 из 18. Сломать правило в общем модуле — и тест сообщит о расхождении: самопроверка check.ts --self-test уронила формат и тест на испорченной копии, как красный тест Vitest.",
+    text: "Код конфигурации тестирует YAxUnit, скрипты OneScript — OneUnit. Ожидания лежат в cases.json: телефон и адрес, 16 наборов; 25.12.2026 все случаи совпали с решением функций, а YAxUnit на учебной платформе дал 18 из 18. Сломать правило в общем модуле — и тест сообщит о расхождении: самопроверка check.ts --self-test уронила формат, линтер и тест на испорченной копии, как красный тест Vitest.",
     refs: ["yaxunit", "oneunit", "vitest"],
   },
   {
@@ -118,7 +118,7 @@ const withAiNotes: PhoneNote[] = [
     refs: ["doraSmall", "googleSmall"],
   },
   {
-    text: "В XML формы ассистент написал CheckBox вместо CheckBoxField. Файл остался корректным XML, загрузка не сообщила ни о чём, но галочка на экране не появилась. Ошибку нашли, открыв форму. Поэтому результат работы ИИ принимают ревью и тестами, а не самим фактом сохранённого файла.",
+    text: "В XML формы ассистент написал CheckBox вместо CheckBoxField — пропущено одно слово, Field. Загрузка прошла молча: файл оставался корректным XML, а линтер смотрит модули, а не XML формы. Ошибку нашли, открыв форму в 1С: галочка самовывоза не появилась. Поэтому результат работы ИИ принимают ревью и тестами, а не самим фактом сохранённого файла.",
     refs: ["googleReview", "githubFlow"],
   },
   {
@@ -135,10 +135,16 @@ const withAiNotes: PhoneNote[] = [
   },
 ];
 
-/** The file name of the deck's second page; the first page is phone.html. */
-const AI_PAGE = "phone-ai.html";
+/** The page name of the deck's second page, without the extension; the first page is phone.html. */
+const AI_PAGE = "phone-ai";
 
-const slideNotes: PhoneNote[] = location.pathname.endsWith(AI_PAGE) ? withAiNotes : handsOnNotes;
+/** Hosts may serve clean URLs without `.html`, so compare the page name without the extension. */
+function pageName(pathname: string): string {
+  return (pathname.split("/").pop() ?? "").replace(/\.html$/u, "");
+}
+
+const slideNotes: PhoneNote[] =
+  pageName(location.pathname) === AI_PAGE ? withAiNotes : handsOnNotes;
 
 // deck.js reads the same top-level bindings; check that the notes of this page point to known sources.
 slideNotes.forEach((note) => {

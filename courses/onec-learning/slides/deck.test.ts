@@ -63,6 +63,20 @@ test("phone-notes.js keeps ten notes for the first page and five for the second"
   assert.equal(noteCount(withAi), "5");
 });
 
+test("phone-notes.js picks the second page also from a clean URL without .html", () => {
+  const cases: [string, string][] = [
+    ["phone-ai", "5"],
+    ["/courses/onec-learning/slides/phone-ai", "5"],
+    ["/courses/onec-learning/slides/phone-ai.html", "5"],
+    ["phone", "10"],
+    ["/courses/onec-learning/slides/phone", "10"],
+    ["/courses/onec-learning/slides/", "10"],
+  ];
+  for (const [pathname, count] of cases) {
+    assert.equal(noteCount(loadNotes(PHONE_NOTES_JS, pathname)), count, pathname);
+  }
+});
+
 test("every slide gets its chapter header and folio", () => {
   const deck = openDeck(12, "#s1");
   const chapters = [

@@ -7,7 +7,11 @@ import test from "node:test";
 
 const SLIDES = import.meta.dirname;
 const REPO_ROOT = join(SLIDES, "..", "..", "..");
-const BLOB_ROOT = "https://github.com/apolenkov/onec-ai-guide-site/blob/main/";
+/** GitHub shows files under /blob/ and folders under /tree/; both point into the same repository tree. */
+const RAW_ROOTS = [
+  "https://github.com/apolenkov/onec-ai-guide-site/blob/main/",
+  "https://github.com/apolenkov/onec-ai-guide-site/tree/main/",
+] as const;
 /** The limit of the maintainer's agent-size-guard, in bytes per file. */
 const FILE_LIMIT = 20_000;
 /** The two pages of the deck: the first shows slides 1-10, the second slides 11-15. */
@@ -27,8 +31,9 @@ function slideText(page: string, slide: number): string {
 function exampleFiles(page: string, slide: number): string[] {
   return [...slideText(page, slide).matchAll(/href="([^"]+)"/gu)]
     .map((match) => match[1] ?? "")
-    .filter((href) => href.startsWith(BLOB_ROOT))
-    .map((href) => decodeURI(href.slice(BLOB_ROOT.length).split(/[?#]/u)[0] ?? ""));
+    .map((href) => [href, RAW_ROOTS.find((root) => href.startsWith(root))] as const)
+    .filter(([, root]) => root !== undefined)
+    .map(([href, root]) => decodeURI(href.slice(root?.length ?? 0).split(/[?#]/u)[0] ?? ""));
 }
 
 test("every file of the deck stays under the size guard of 20 000 bytes", () => {
