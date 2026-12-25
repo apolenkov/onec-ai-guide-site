@@ -832,6 +832,17 @@ dialog a {
   }
 }
 
+/* Up to this width the bar takes its own place on the page (course-look.css), so no room is kept for it. */
+@media screen and (width <= 760px) {
+  body {
+    padding-top: 0;
+  }
+
+  #stage {
+    margin-top: 8px;
+  }
+}
+
 @media screen and (width <= 700px) {
   html,
   body {
@@ -1105,10 +1116,6 @@ dialog a {
 
   .relay p {
     font-size: 18px;
-  }
-
-  body {
-    padding-top: 84px;
   }
 
   .terminal {

@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 
+import { textOfHtml } from "../../../scripts/lib/html.ts";
 import { highlightBsl } from "./bsl-highlight.ts";
 
 test("keywords, strings and comments get their classes, the rest is escaped text", () => {
@@ -19,7 +20,7 @@ test("a long line may end after a sign or a keyword, never inside a name or a st
   assert.equal(highlightBsl("А = Б.В(Г, Д());").replaceAll("<wbr>", "|"), "А = |Б.|В(|Г, |Д());");
   const shown = highlightBsl("Если Не А(Б) Тогда Возврат В; КонецЕсли;");
   assert.equal(
-    shown.replaceAll("<wbr>", "|").replace(/<[^>]+>/gu, ""),
+    textOfHtml(shown.replaceAll("<wbr>", "|")),
     "Если |Не |А(|Б) |Тогда |Возврат |В; |КонецЕсли;",
   );
   assert.equal(highlightBsl('"ул. Б, 1"'), '<span class="s">&quot;ул. Б, 1&quot;</span>');

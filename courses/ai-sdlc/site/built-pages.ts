@@ -1,4 +1,5 @@
 // Reads a built page the way the tests need it: its links, its places and the text a reader sees.
+import { textOfHtml } from "../../../scripts/lib/html.ts";
 
 /** The part of a page a pattern captures; a page without it fails the test. */
 export function partOf(html: string, pattern: RegExp): string {
@@ -9,11 +10,7 @@ export function partOf(html: string, pattern: RegExp): string {
 
 /** The text a reader sees: no tags, one space between words. */
 export function textOf(html: string): string {
-  return html
-    .replace(/<[^>]+>/gu, "")
-    .replaceAll("&nbsp;", "\u00A0")
-    .replaceAll("&quot;", '"')
-    .replaceAll("&amp;", "&")
+  return textOfHtml(html)
     .replace(/[ \n]+/gu, " ")
     .trim();
 }
