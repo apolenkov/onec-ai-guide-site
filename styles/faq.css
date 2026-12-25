@@ -124,6 +124,10 @@
   margin-top: var(--space-14);
 }
 
+.repeat > * + * {
+  margin-top: var(--space-8);
+}
+
 .repeat summary {
   padding: var(--space-8) 0;
   font-weight: 700;
