@@ -485,3 +485,12 @@ test("retrying the first exercise offers preservation, not deletion", () => {
     assert.doesNotMatch(part, /удалите там/u, output);
   }
 });
+
+test("the Mac archive is explicitly limited to Apple Silicon", () => {
+  const mac = partOf(MAC, "step-1");
+  assert.match(mac, /Apple Silicon/u);
+  assert.match(mac, /uname -m/u);
+  assert.match(mac, /Intel Mac/u);
+  for (const output of [WINDOWS, DEBIAN])
+    assert.doesNotMatch(partOf(output, "step-1"), /uname -m/u, output);
+});
