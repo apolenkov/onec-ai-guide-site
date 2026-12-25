@@ -1,0 +1,286 @@
+<!doctype html>
+<!--
+  Four frames of the README GIF, one thought each, 960×540, Russian, no «ё».
+  Open with ?k=0 … ?k=3 and shoot the viewport 960×540; the GIF itself is built by the owner.
+  Colors and font follow courses/ai-sdlc/site/guide/styles/tokens.css: white page, 1C yellow,
+  thin black borders, system-ui. Every letter is at least 22 px.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Кадры для README · ИИ в разработке 1С</title>
+    <style>
+      *,
+      ::before,
+      ::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 960px;
+        height: 540px;
+        overflow: hidden;
+      }
+
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        color: #1b1b1a;
+        background: #fff;
+      }
+
+      .scene {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 34px;
+        width: 960px;
+        height: 540px;
+        padding: 34px 44px;
+      }
+
+      [hidden] {
+        display: none;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        text-align: center;
+      }
+
+      h1,
+      .big {
+        font-size: 44px;
+      }
+
+      /* The question of the third frame stays on one line. */
+      h2 {
+        font-size: 36px;
+      }
+
+      .icon {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        fill: none;
+        stroke: currentcolor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .box {
+        border: 2px solid #1b1b1a;
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .yellow {
+        background: #fff0a8;
+      }
+
+      /* Frame 0: the seven stages in two rows. */
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .stage {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        font-size: 23px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .stage b {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 2px solid #1b1b1a;
+        border-radius: 50%;
+        background: #ffd83d;
+        font-size: 22px;
+      }
+
+      .arrow {
+        font-size: 30px;
+        font-weight: 700;
+      }
+
+      /* Frame 1: the one example. */
+      .pair {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        width: 100%;
+      }
+
+      .pair .box {
+        padding: 26px 28px;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+      }
+
+      .pair .arrow {
+        font-size: 46px;
+      }
+
+      /* Frame 2: two columns, the AI and the person. */
+      .cols {
+        display: flex;
+        gap: 40px;
+      }
+
+      .col {
+        display: flex;
+        flex-direction: column;
+        width: 380px;
+        overflow: hidden;
+      }
+
+      .col header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px;
+        font-size: 28px;
+        font-weight: 700;
+        border-bottom: 2px solid #1b1b1a;
+        background: #fff0a8;
+      }
+
+      .col ul {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin: 0;
+        padding: 22px 26px;
+        list-style: none;
+      }
+
+      .col li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 26px;
+      }
+
+      .dot {
+        flex: none;
+        width: 12px;
+        height: 12px;
+        border: 2px solid #1b1b1a;
+        border-radius: 50%;
+        background: #ffd83d;
+      }
+
+      /* Frame 3: the address of the site. */
+      .address {
+        padding: 16px 26px;
+        font-family: ui-monospace, menlo, monospace;
+        font-size: 30px;
+        font-weight: 700;
+      }
+
+      .platforms {
+        margin: 0;
+        font-size: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="scene">
+      <h1>Доработка 1С: от заявки до поддержки</h1>
+      <div class="row">
+        <span class="box stage"><b>1</b>Требования</span>
+        <span class="arrow">→</span>
+        <span class="box stage"><b>2</b>Проектирование</span>
+        <span class="arrow">→</span>
+        <span class="box stage"><b>3</b>Код</span>
+        <span class="arrow">→</span>
+        <span class="box stage"><b>4</b>Ревью</span>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="row">
+        <span class="box stage"><b>5</b>Тесты</span>
+        <span class="arrow">→</span>
+        <span class="box stage"><b>6</b>Выпуск</span>
+        <span class="arrow">→</span>
+        <span class="box stage"><b>7</b>Поддержка</span>
+      </div>
+    </section>
+    <section class="scene" hidden>
+      <h2>Один пример на всех этапах</h2>
+      <div class="pair">
+        <span class="box">Заказ без&nbsp;адреса доставки</span>
+        <span class="arrow">→</span>
+        <span class="box yellow">Предупредить, но&nbsp;провести</span>
+      </div>
+    </section>
+    <section class="scene" hidden>
+      <h2>Что берет на&nbsp;себя ИИ, а&nbsp;что решает человек</h2>
+      <div class="cols">
+        <section class="box col">
+          <header>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="8" width="16" height="11" rx="3" />
+              <path d="M12 4v4M9 13v1.5M15 13v1.5" />
+            </svg>
+            ИИ
+          </header>
+          <ul>
+            <li><span class="dot"></span>требования</li>
+            <li><span class="dot"></span>код</li>
+            <li><span class="dot"></span>ошибки</li>
+          </ul>
+        </section>
+        <section class="box col">
+          <header>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
+            </svg>
+            Человек
+          </header>
+          <ul>
+            <li><span class="dot"></span>решения</li>
+            <li><span class="dot"></span>правки</li>
+            <li><span class="dot"></span>выпуск</li>
+          </ul>
+        </section>
+      </div>
+    </section>
+    <section class="scene" hidden>
+      <h2 class="big">Сайт открыт всем</h2>
+      <span class="box yellow address">apolenkov.github.io/onec-ai-guide-site</span>
+      <p class="platforms">Mac, Windows, Debian: установка с&nbsp;нуля</p>
+    </section>
+    <script>
+      const asked = Number.parseInt(new URLSearchParams(location.search).get("k") ?? "0", 10);
+      const k = Math.min(Math.max(Number.isNaN(asked) ? 0 : asked, 0), 3);
+      document
+        .querySelectorAll(".scene")
+        .forEach((scene, index) => scene.toggleAttribute("hidden", index !== k));
+    </script>
+  </body>
+</html>
