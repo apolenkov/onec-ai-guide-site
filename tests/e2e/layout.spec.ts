@@ -117,6 +117,11 @@ for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
       });
     });
     expect(measured.length, `${deckPage}: no slides`).toBeGreaterThan(0);
+    const lefts = measured.map(({ heading }) => heading ?? NaN);
+    const spread = Math.max(...lefts) - Math.min(...lefts);
+    expect(spread, `${deckPage}: the headings of all slides start at one edge`).toBeLessThanOrEqual(
+      3,
+    );
     for (const { id, clientHeight, scrollHeight, bar, heading } of measured) {
       expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeGreaterThan(0);
       expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeLessThanOrEqual(720);
