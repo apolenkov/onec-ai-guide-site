@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// One command that checks the order-phone example: BSL format, BSL lint and the OneScript test.
-// Only the Node.js standard library is used. Human-readable output is in Russian on purpose.
+// One command checks the order-phone example: BSL format, BSL lint and the OneScript test.
+// Only the Node.js standard library; output is in Russian. Overrides: JAVA, OSCRIPT, BSLLS_JAR, BSLLS_FORMAT_JAR.
 // Usage: node examples/order-phone/check.ts [--dir <dump>] [--fix] [--self-test] [--install]
-// Environment overrides: JAVA, OSCRIPT, BSLLS_JAR, BSLLS_FORMAT_JAR.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -24,8 +23,7 @@ const EXAMPLE_DIR = import.meta.dirname;
 const REPO_ROOT = path.resolve(EXAMPLE_DIR, "..", "..");
 const CACHE_DIR = path.join(REPO_ROOT, ".cache", "order-phone");
 const LINT_VERSION = "1.0.7";
-// The stable 1.0.7 `format` command crashes (1c-syntax/bsl-language-server issue 4575),
-// and rc.12 already requires Java 25, so the formatter is pinned to rc.11.
+// Stable 1.0.7 `format` crashes (bsl-language-server issue 4575), rc.12 needs Java 25, so we stay on rc.11.
 const FORMAT_VERSION = "1.1.0-rc.11";
 const ONESCRIPT_VERSION = "2.2.0";
 const BSLLS_BASE = "https://github.com/1c-syntax/bsl-language-server/releases/download";
@@ -47,7 +45,7 @@ const FORM_MODULE = path.join(
 );
 const EXEC_MODE = 0o755;
 
-/** Files of the pinned releases with their pinned SHA-256; --install verifies a download against these. */
+/** Release files and their pinned SHA-256; --install verifies downloads. */
 const DIGESTS: Readonly<Record<string, string>> = {
   [`bsl-language-server-${LINT_VERSION}-exec.jar`]:
     "9f62765edd344d66456da24c906eaf623a03c56e90e5aafee466200100909f64",
@@ -129,7 +127,7 @@ function requireFile(file: string, hint: string): string {
 function dirAfter(argv: readonly string[], index: number): string {
   const value = argv[index + 1];
   if (value === undefined || value.startsWith("--")) {
-    return fail("После --dir нужна папка выгрузки, например: --dir examples/order-phone/start");
+    return fail("Нужна папка выгрузки, например: --dir examples/order-phone/start");
   }
   const resolved = path.resolve(value);
   if (!existsSync(resolved)) fail(`Папка выгрузки не найдена: ${resolved}`);
@@ -160,7 +158,7 @@ function run(command: string, args: readonly string[]): Run {
 }
 
 function resolveTools(): Tools {
-  const inner = process.platform === "win32" ? "oscript.exe" : path.join("bin", "oscript");
+  const inner = path.join("bin", process.platform === "win32" ? "oscript.exe" : "oscript");
   return {
     java: envOr("JAVA", "java"),
     oscript: envOr("OSCRIPT", path.join(CACHE_DIR, "onescript", inner)),
@@ -181,7 +179,7 @@ function listBsl(root: string): string[] {
     .sort();
 }
 
-/** The comparison form of a BSL file: no BOM, no CR, no final newline. */
+/** Comparison form of a BSL file: no BOM, CR or final newline. */
 function normalizeBsl(text: string): string {
   return text
     .replace(/^\uFEFF/u, "")
@@ -241,7 +239,7 @@ function formatProblems(sourceDir: string, copy: string): string[] {
     .filter((problem): problem is string => problem !== null);
 }
 
-/** Formatted text with the BOM, the line endings and the final newline of the original file. */
+/** Formatted text with the original's BOM, line endings and final newline. */
 function renderLike(original: string, formatted: string): string {
   const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
   const eol = original.includes("\r\n") ? "\r\n" : "\n";
@@ -371,11 +369,11 @@ function runChecks(sourceDir: string, tools: Tools, fix: boolean): boolean {
   return lintOk && testOk;
 }
 
-/** Strings that --self-test corrupts in a temporary copy; they must exist in the solution. */
+/** Strings --self-test corrupts in a copy; each must exist in the solution. */
 const CORRUPTIONS: readonly [readonly [string, string], string][] = [
   [["Проведение И ПустаяСтрока(Телефон)", "Проведение Или ПустаяСтрока(Телефон)"], COMMON_MODULE],
   [["\tПроведение = ПараметрыЗаписи", "    Проведение = ПараметрыЗаписи"], FORM_MODULE],
-  // DeprecatedMessage in the linter must catch the inserted call to the outdated procedure.
+  // DeprecatedMessage in the linter must catch the inserted outdated call.
   [
     [
       "#КонецОбласти",
@@ -399,7 +397,7 @@ function corruptExample(source: string): void {
 function runSelfTest(sourceDir: string, tools: Tools): boolean {
   const copy = copyTree(sourceDir, "order-phone-self-");
   try {
-    // A copy that fails before the corruption would prove nothing.
+    // A copy that fails before the corruption proves nothing.
     if (!checkFormat(copy, tools, false) || !checkLint(copy, tools) || !checkTest(copy, tools)) {
       console.error("Самопроверка не запускается: проверки падают ещё до порчи копии.");
       return false;
@@ -432,11 +430,17 @@ function digestFor(file: string): string {
   return digest;
 }
 
+const JAVA_MAJOR = 21;
+
+/** Fails unless java -version runs and reports at least JAVA_MAJOR. */
 function requireJava(java: string): void {
   const result = run(java, ["-version"]);
-  if (result.status !== 0) {
+  const first = firstLine(result.stderr || result.stdout);
+  const found = `${result.stderr}${result.stdout}`;
+  const major = Number.parseInt(/version "(\d+)/u.exec(found)?.[1] ?? "0", 10);
+  if (result.status !== 0 || major < JAVA_MAJOR) {
     fail(
-      `Нужна Java 21 — она не найдена (${firstLine(result.stderr || result.stdout)}). Установите Java 21 сами и повторите команду.`,
+      `Нужна Java 21 — её нет или она старая (${first}). Установите Java 21 сами и повторите команду.`,
     );
   }
 }
@@ -466,13 +470,13 @@ function makeExecutable(file: string): void {
 }
 
 function unpack(archive: string, target: string): void {
-  // The tar of macOS and Windows reads zip and keeps the Cyrillic names; unzip of macOS cannot write them.
+  // tar of macOS and Windows reads zip and keeps Cyrillic names; macOS unzip cannot write them.
   const tarReadsZip = process.platform !== "linux";
   const result = run(
     tarReadsZip ? "tar" : "unzip",
     tarReadsZip ? ["-xf", archive, "-C", target] : ["-q", archive, "-d", target],
   );
-  // Exit code 1 of unzip means warnings only, such as a file name in another encoding.
+  // unzip exit code 1 means warnings only, e.g. a file name in another encoding.
   const warningOnly = !tarReadsZip && result.status === 1;
   if (result.status !== 0 && !warningOnly) {
     fail(`Не удалось распаковать ${path.basename(archive)}: ${firstLine(result.stderr)}`);
@@ -482,7 +486,7 @@ function unpack(archive: string, target: string): void {
   signForAppleSilicon(oscript);
 }
 
-/** macOS kills an unsigned arm64 binary; the OneScript release is unsigned, so it gets a local ad-hoc signature. */
+/** Apple Silicon kills unsigned binaries, so the release gets an ad-hoc signature. */
 function signForAppleSilicon(binary: string): void {
   if (process.platform !== "darwin" || process.arch !== "arm64") return;
   const result = run("codesign", ["--sign", "-", "--force", binary]);

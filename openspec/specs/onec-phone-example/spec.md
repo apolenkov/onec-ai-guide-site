@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Show, on a real configuration dump, how to add a phone attribute and teach the address
-warning to respect self-pickup, and check the whole example with one command: BSL format,
+Show, on a real configuration dump whose address warning already respects self-pickup, how to
+add a phone attribute, and check the whole example with one command: BSL format,
 BSL lint and the rule decision test, none of which needs the 1C platform.
 
 ## Requirements
@@ -19,7 +19,7 @@ instead of carrying the rule.
 #### Scenario: A newcomer starts from the plain dump
 
 - **WHEN** a reader loads `start/` in the Configurator and repeats the README steps
-- **THEN** the dump contains the address rule without self-pickup and no phone code, and
+- **THEN** the dump already contains the address rule with self-pickup and no phone code, and
   `npm run check:order-phone -- --dir examples/order-phone/start` reports what is still missing.
 
 ### Requirement: Warning texts follow the user-visible text standards
@@ -63,11 +63,12 @@ fail on any diagnostic, on a missing or empty report, or when the report covers 
 other than the number of `.bsl` files; then run the OneScript test. `--dir <folder>` SHALL check
 that dump instead of `config/`. `--fix` SHALL write the formatter result back preserving each
 original's BOM, line endings and final newline. `--self-test` SHALL corrupt a temporary copy
-(`И` to `Или` in the rule, one line indentation) and fail unless both the format check and the
-test fail. `--install` SHALL download the pinned toolchain into `.cache/order-phone/`, verify
+(`И` to `Или` in the rule, one line indentation, and a call to the outdated `Сообщить` that the
+linter must catch) and fail unless the format check, the lint and the test all fail. `--install`
+SHALL download the pinned toolchain into `.cache/order-phone/`, verify
 each artifact against its pinned SHA-256, and delete a mismatched download with exit code 1.
 `JAVA`, `OSCRIPT`, `BSLLS_JAR` and `BSLLS_FORMAT_JAR` SHALL override the cached paths. A missing
-Java 21 SHALL produce a message that says so.
+Java 21, or a Java older than 21, SHALL produce a message that says `Нужна Java 21`.
 
 #### Scenario: A rule edit misses the format
 
