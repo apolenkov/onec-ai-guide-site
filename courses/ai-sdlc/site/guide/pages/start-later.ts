@@ -1,5 +1,5 @@
 // Steps 4 to 6 of the installation and the removal. Steps 4 and 5 lead through the Docker environment of
-// examples/onec-docker; nobody has run their commands as written here. Buttons to press stand as a line of pictures,
+// examples/onec-docker; which system ran them stands in RUN_OF_DOCKER. Buttons to press stand as a line of pictures,
 // not as a paragraph.
 
 import { nameHtml } from "../../html-text.ts";
@@ -44,7 +44,7 @@ const DOCKER: Record<Os, string> = {
 /** Who has run the Docker environment: said at both steps of 1C. */
 const RUN_OF_DOCKER: Record<Os, string> = {
   windows: "На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.",
-  mac: "Docker-среду запускали на Mac с процессором Apple, но не по командам этой страницы.",
+  mac: "Запускали на Mac с процессором Apple: Docker и архив 1С уже были.",
   debian: "На Debian Docker-среду не запускали: ее проверяли на Mac с процессором Apple.",
 };
 

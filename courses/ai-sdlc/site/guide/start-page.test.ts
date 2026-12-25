@@ -175,10 +175,10 @@ test("every step nobody ran says so, on each system", () => {
       .map(({ id }) => id);
   assert.deepEqual(notRun(WINDOWS), STEPS);
   assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6"]);
-  assert.deepEqual(notRun(MAC), ["step-4", "step-5", "step-6", "remove"]);
+  assert.deepEqual(notRun(MAC), ["step-6", "remove"]);
   for (const [output, unchecked] of [
     [WINDOWS, 6],
-    [MAC, 3],
+    [MAC, 1],
     [DEBIAN, 3],
   ] as const)
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);

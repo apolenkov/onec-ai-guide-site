@@ -2,8 +2,9 @@
 // the run of start-page-run.ts. The commands of Debian were run on 24 December 2026 in a new Debian 12 (x64, Russian),
 // steps 1 to 3 and the removal without its Docker lines: OneScript 2.2.0, VS Code 1.151.1. Its answers were the ones of the Mac but for the version of Git, the word of sha256sum and the words
 // of a failed check, which OneScript prints in the language of the system. Nobody has run the commands of
-// Windows: their answers are what should come. The commands of steps 4 and 5 were run on no system: they follow
-// examples/onec-docker, which was run on a Mac with an Apple processor. The commands of EDT were run on no system.
+// Windows: their answers are what should come. Steps 4 and 5 were run by the commands of the page on a Mac with an
+// Apple processor on 25 December 2026, without the installation of Docker, the log and VS Code; on no other system.
+// The commands of EDT were run on no system.
 // No files, no network.
 
 import type { TerminalLine } from "./components/screens/code.ts";
@@ -195,8 +196,14 @@ const mac: System = {
   key: "Cmd",
   walk: {
     answer: "Ответ нашего Mac",
-    checked: "macOS 27, 23.12.2026",
-    parts: { "step-1": "", "step-2": "кроме VS\u00A0Code", "step-3": "кроме диалога" },
+    checked: "macOS 27, 23–25.12.2026",
+    parts: {
+      "step-1": "",
+      "step-2": "кроме VS\u00A0Code",
+      "step-3": "кроме диалога",
+      "step-4": "кроме Docker, журнала",
+      "step-5": "кроме VS\u00A0Code",
+    },
   },
   runs,
   typed: {
