@@ -18,10 +18,17 @@ async function source(module: string): Promise<Buffer> {
   return readFile(path.join(ROOT, "examples", "order-address", module));
 }
 
+const normalizedEntry = (entry: string): string => entry.replace(/^\.\//u, "").normalize("NFC");
+
 async function differingModules(archive: string): Promise<string[]> {
+  const entries = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).split("\n");
   const checked = await Promise.all(
     MODULES.map(async ([module, entry]) => {
-      const packed = execFileSync("tar", ["-xOzf", archive, entry]);
+      const matches = entries.filter((name) => normalizedEntry(name) === normalizedEntry(entry));
+      assert.equal(matches.length, 1, `archive must contain exactly one ${entry}`);
+      const [match] = matches;
+      assert.ok(match);
+      const packed = execFileSync("tar", ["-xOzf", archive, match]);
       return packed.equals(await source(module)) ? [] : [module];
     }),
   );
@@ -36,8 +43,12 @@ test("an archive with a stale BSL module identifies that module", async () => {
   const folder = await mkdtemp(path.join(tmpdir(), "docker-module-check-"));
   try {
     const archive = path.join(folder, "stale.tar.gz");
-    const entries = MODULES.map(([, entry]) => entry);
-    for (const [module, entry] of MODULES) {
+    // Exercise the decomposed filenames and the missing ./ prefix seen in macOS archives.
+    const modules = MODULES.map(
+      ([module, entry]) => [module, entry.slice(2).normalize("NFD")] as const,
+    );
+    const entries = modules.map(([, entry]) => entry);
+    for (const [module, entry] of modules) {
       const target = path.join(folder, entry);
       await mkdir(path.dirname(target), { recursive: true });
       const bytes = await source(module);
