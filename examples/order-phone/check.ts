@@ -136,7 +136,7 @@ function dirAfter(argv: readonly string[], index: number): string {
 
 function parseArgs(argv: readonly string[]): Options {
   const known = new Set(["--dir", "--fix", "--self-test", "--install"]);
-  const unknown = argv.find((arg) => arg.startsWith("--") && !known.has(arg));
+  const unknown = argv.find((a, i) => !known.has(a) && argv[i - 1] !== "--dir");
   if (unknown !== undefined) {
     return fail(`Неизвестный ключ ${unknown}. Известные: --dir, --fix, --self-test, --install.`);
   }

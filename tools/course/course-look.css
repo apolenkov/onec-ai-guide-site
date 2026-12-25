@@ -548,13 +548,13 @@ body .lesson-content details + h3 {
 .way {
   align-items: center;
   display: grid;
-  grid-template-columns: repeat(7, 1fr 48px) 1fr;
+  grid-template-columns: repeat(7, minmax(0, 1fr) 28px) minmax(0, 1fr);
   margin: 150px 0 0;
 }
 
 .way i {
   font:
-    normal 45px Georgia,
+    normal 28px Georgia,
     serif;
   text-align: center;
 }
@@ -562,9 +562,9 @@ body .lesson-content details + h3 {
 .way span {
   background: var(--course-green-soft);
   border: 1px solid var(--course-line);
-  font-size: 31.5px;
+  font-size: 27px;
   line-height: 1.25;
-  padding: 27px 4px;
+  padding: 30px 2px;
   text-align: center;
 }
 
@@ -587,18 +587,17 @@ body .lesson-content details + h3 {
 }
 
 /* Slides 13 and 15: the columns below a dark code block get the same gap as the block has
-   above it, so the two do not stand glued together. Slide 14 has no spare height: its footnote
+   above it, so the two do not stand glued together. A tight slide has no spare height: its footnote
    and terminal stand closer. */
-#s13 .decisions,
-#s15 .decisions {
+.terminal + .decisions {
   margin-top: 26px;
 }
 
-#s14 .under {
+.slide.tight .under {
   margin-top: 14px;
 }
 
-#s14 .terminal {
+.slide.tight .terminal {
   margin-top: 20px;
 }
 
