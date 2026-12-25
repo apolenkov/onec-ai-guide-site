@@ -24,3 +24,4 @@ Termidesk
 num
 srv
 topbar
+PATHEXT
