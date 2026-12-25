@@ -16,6 +16,7 @@ const RUN = `axe
 /** The deck of the course, which stands next to the site and opens its notes dialog. */
 const DECK_PAGES = [
   "courses/onec-learning/slides/phone.html",
+  "courses/onec-learning/slides/phone-checks.html",
   "courses/onec-learning/slides/phone-ai.html",
 ];
 

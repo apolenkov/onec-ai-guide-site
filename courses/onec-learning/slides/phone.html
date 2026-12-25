@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="course-look.css" />
     <link rel="stylesheet" href="deck.css" />
     <link rel="stylesheet" href="deck-print.css" />
+    <link rel="stylesheet" href="path.css" />
     <script src="phone-notes.js" defer></script>
     <script src="deck.js" defer></script>
     <script src="code-scroll.js" defer></script>
@@ -27,17 +28,187 @@
           <p class="under">Этап 1 — проходим путь руками.<br />Этап 2 — даём ту же задачу ИИ.</p>
         </div>
       </section>
-      <section class="slide" id="s2">
-        <h2>Путь одной задачи<br />— восемь шагов</h2>
-        <div class="way">
-          <span>задача</span><i aria-hidden="true">→</i><span>правка</span
-          ><i aria-hidden="true">→</i><span>выгрузка</span><i aria-hidden="true">→</i
-          ><span>ветка</span><i aria-hidden="true">→</i><span>формат и линтер</span
-          ><i aria-hidden="true">→</i><span>автотест</span><i aria-hidden="true">→</i
-          ><span>ревью</span><i aria-hidden="true">→</i><span>1С</span>
+      <section class="slide pic" id="s2">
+        <h2>Одна задача: от просьбы до выпуска</h2>
+        <p class="sub">Пример: в заказ покупателя добавить телефон</p>
+        <div class="grid">
+          <p class="gates">Ворота: без них в общую конфигурацию нельзя</p>
+          <p class="lab w">Кто</p>
+          <p class="lab d">Что делает</p>
+          <p class="lab b">Чем</p>
+          <p class="lab m">Проверяет машина</p>
+          <p class="backs" aria-hidden="true">
+            <span class="bk1"></span><span class="bk2"></span><span class="bk3"></span
+            ><span class="bk4"></span>
+          </p>
+          <article class="s1 dark">
+            <h3><i>1</i>Просьба</h3>
+            <p class="w">Заказчик</p>
+            <p class="d">Пишет, зачем: без телефона курьер не дозвонится</p>
+            <p class="b">Карточка задачи на сайте команды</p>
+            <p class="f">Цель неясна: задачу не берут</p>
+          </article>
+          <article class="s2">
+            <h3><i>2</i>Постановка</h3>
+            <p class="w">Аналитик</p>
+            <p class="d">Описывает, что изменится: примеры «было и станет», права, старые данные</p>
+            <p class="b">Текстовый файл на сайте команды</p>
+            <p class="f">Не хватает ответа: вопрос заказчику</p>
+          </article>
+          <article class="s3">
+            <h3><i>3</i>Проверка постановки</h3>
+            <p class="w">Второй аналитик, заказчик</p>
+            <p class="d">Ищет забытое: а если самовывоз? А если заказ ещё черновик?</p>
+            <p class="b">Замечания к строкам на сайте команды</p>
+            <p class="f">Возврат аналитику</p>
+          </article>
+          <article class="s4">
+            <h3><i>4</i>Разработка</h3>
+            <p class="w">Разработчик</p>
+            <p class="d">
+              Правит и проверяет в своей базе, пишет тест, выгружает файлы в свою копию (ветку),
+              отправляет на проверку
+            </p>
+            <p class="b">Конфигуратор, своя база, хранилище файлов Git</p>
+            <p class="m">Перед отправкой: нет ли в файлах паролей</p>
+            <p class="f">Правка не отправится</p>
+          </article>
+          <article class="s5 gate">
+            <h3><i>5</i>Проверка машиной</h3>
+            <p class="w">Сервер, сам</p>
+            <p class="d">Проверяет каждую отправленную правку за несколько минут</p>
+            <p class="b">
+              Проверка кода BSL Language Server, тест без базы 1С (OneScript), поиск паролей
+              Gitleaks
+            </p>
+            <p class="m">
+              Оформление кода, ошибки в коде, пароли. Тест одной функции: предупреждать ли о
+              телефоне
+            </p>
+            <p class="f">Видно, что упало. Возврат разработчику</p>
+          </article>
+          <article class="s6 gate">
+            <h3><i>6</i>Проверка кода</h3>
+            <p class="w">Второй разработчик</p>
+            <p class="d">Читает, что изменилось, пишет замечания, одобряет</p>
+            <p class="b">Сравнение «было и стало» на сайте команды</p>
+            <p class="m">Не пускает в общую конфигурацию, пока шаг 5 не прошёл</p>
+            <p class="f">
+              Замечание: возврат разработчику. Чужая правка в том же месте: разработчик сводит
+              разницу, проверки идут заново
+            </p>
+          </article>
+          <article class="s7 gate">
+            <h3><i>7</i>Проверка в&nbsp;1С</h3>
+            <p class="w">Разработчик, аналитик, заказчик</p>
+            <p class="d">
+              Разработчик обновляет тестовую базу. Аналитик и заказчик проводят заказ с телефоном и
+              без него, отмечают на сайте
+            </p>
+            <p class="b">Тестовая база с этой правкой, автотесты внутри 1С (YAxUnit)</p>
+            <p class="m">
+              Запускает разработчик, до людей, и отмечает итог на сайте: синтаксический контроль,
+              проверка конфигурации, автотесты
+            </p>
+            <p class="f">Возврат разработчику</p>
+          </article>
+          <article class="s8 dark">
+            <h3><i>8</i>Выпуск</h3>
+            <p class="w">Выпускающий</p>
+            <p class="d">
+              Помещает правку в&nbsp;общую конфигурацию. Выводит пользователей, снимает копию
+              рабочей базы, обновляет, открывает заказ, пускает пользователей
+            </p>
+            <p class="b">Файл новой версии .cf, список изменений, Конфигуратор</p>
+            <p class="m">
+              Сайт: не пустит в общую, пока шаг 5 не прошёл или есть незакрытые замечания.
+              Конфигуратор: база обновлена без ошибок
+            </p>
+            <p class="f">Возврат к копии базы, правку убирают из общей и возвращают разработчику</p>
+          </article>
         </div>
+        <p class="legend"><span>путь задачи</span><span class="a">не прошло: назад</span></p>
+        <p class="returns">
+          Не прошли шаги 5, 6 или 7: назад к разработчику. Не прошёл выпуск: возврат к копии базы,
+          правку убирают из общей. Ошибка у пользователя: новая задача, шаг 1
+        </p>
       </section>
-      <section class="slide" id="s3">
+      <section class="slide words" id="s3">
+        <h2>Слова сайта команды на языке 1С</h2>
+        <table class="words">
+          <thead>
+            <tr>
+              <th>Слово</th>
+              <th>Как это в 1С</th>
+              <th>Где не совпадает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Git</td>
+              <td>Хранилище конфигурации</td>
+              <td>Хранит не объекты, а выгруженные файлы; полная история есть у каждого</td>
+            </tr>
+            <tr>
+              <td>GitHub</td>
+              <td>Сайт, где лежит общее хранилище и карточки задач</td>
+              <td>Там же видны проверки и замечания к строкам</td>
+            </tr>
+            <tr>
+              <td>Ветка</td>
+              <td>Своя копия конфигурации под одну задачу</td>
+              <td>
+                Захватывать объект не нужно: двое правят один модуль, разницу сводят потом. Модули
+                сводятся легко, формы труднее
+              </td>
+            </tr>
+            <tr>
+              <td>Коммит</td>
+              <td>Помещение в хранилище с комментарием</td>
+              <td>Новая версия пока только в вашей копии, общую не трогает</td>
+            </tr>
+            <tr>
+              <td>Получить и отправить (pull, push)</td>
+              <td>Забрать свежую общую конфигурацию / выложить свою копию на сайт</td>
+              <td>
+                «Отправить» ничего не меняет в общей. Забранные файлы загружают в свою базу через
+                Конфигуратор
+              </td>
+            </tr>
+            <tr>
+              <td>Запрос на слияние (PR, pull request)</td>
+              <td>Прямой пары нет: «проверьте, прежде чем поместить»</td>
+              <td>В хранилище помещают сразу, здесь сначала проверка</td>
+            </tr>
+            <tr>
+              <td>Ревью</td>
+              <td>Второй разработчик читает изменения</td>
+              <td>Замечание пишут прямо к строке, и оно остаётся в истории</td>
+            </tr>
+            <tr>
+              <td>Слияние (merge)</td>
+              <td>Помещение в общую конфигурацию</td>
+              <td>Только после автопроверок, одобрения и проверки в 1С</td>
+            </tr>
+            <tr>
+              <td>Автопроверки (CI)</td>
+              <td>
+                Дополнение к синтаксическому контролю: оформление, ошибки в коде, тест, пароли
+              </td>
+              <td>
+                Сервер запускает их сам. Платформы 1С на нём нет: синтаксический контроль идёт в
+                тестовой базе
+              </td>
+            </tr>
+            <tr>
+              <td>Выпуск (release)</td>
+              <td>Исходники новой версии и список изменений</td>
+              <td>Собирается сам; файл .cf из них делает и загружает человек</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="slide" id="s4">
         <h2>В документе появляется<br />поле телефона</h2>
         <div>
           <div class="folder">
@@ -58,7 +229,7 @@
           >.
         </p>
       </section>
-      <section class="slide" id="s4">
+      <section class="slide" id="s5">
         <h2>Поле выходит<br />на форму</h2>
         <div class="terminal" tabindex="0" aria-label="Форма 1С">
           <small>Form.xml из выгрузки Конфигуратора</small>
@@ -75,7 +246,7 @@
           >.
         </p>
       </section>
-      <section class="slide dark" id="s5">
+      <section class="slide dark" id="s6">
         <h2>Правило живёт<br />в общем модуле</h2>
         <div class="terminal" tabindex="0" aria-label="Код">
           <small>Общий модуль ЗаказыПокупателейКлиентСервер / Ext/Module.bsl</small>
@@ -95,7 +266,7 @@
           >.
         </p>
       </section>
-      <section class="slide dark" id="s6">
+      <section class="slide dark" id="s7">
         <h2>Сообщение видит<br />тот, кто в форме</h2>
         <div class="terminal" tabindex="0" aria-label="Код">
           <small>Модуль формы / Ext/Form/Module.bsl, обработчик ПередЗаписью</small>
@@ -115,7 +286,7 @@
           >.
         </p>
       </section>
-      <section class="slide" id="s7">
+      <section class="slide" id="s8">
         <h2>Конфигурация становится<br />файлами и веткой</h2>
         <div class="route slim">
           <span>Конфигуратор выгружает<br /><b>файлы</b></span
@@ -139,130 +310,8 @@
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/config/"
             >config/</a
-          >.
-        </p>
-      </section>
-      <section class="slide dark" id="s8">
-        <h2>Форматирование —<br />одна команда</h2>
-        <div class="terminal" tabindex="0" aria-label="Команда">
-          <small>Форматирование модулей BSL</small>
-          <div><label>$</label><code>npm run check:order-phone</code></div>
-          <div>
-            <label>→</label><code>Формат: все .bsl совпадают с результатом форматера.</code>
-          </div>
-          <div class="highlight"><label>→</label><code>Линтер: замечаний нет.</code></div>
-        </div>
-        <p class="under">
-          У BSL Language Server есть команда format: стабильная 1.0.7 на этом примере падает,
-          поэтому версии закреплены в
-          <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check/core.ts"
-            >check/core.ts</a
-          >
-          — там предрелиз 1.1.0-rc.11. Ключ --fix переносит результат в оригиналы.
-        </p>
-      </section>
-      <section class="slide" id="s9">
-        <h2>Линтер ловит<br />не всё</h2>
-        <div class="decisions">
-          <div>
-            <small>BSL Language Server найдёт</small>
-            <p>Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 1С № 418.</p>
-          </div>
-          <div>
-            <small>Не найдёт</small>
-            <p>
-              Отсутствие НСтр: такого правила у линтера нет, поэтому текст сообщения в примере
-              обернули НСтр руками.
-            </p>
-          </div>
-        </div>
-        <p class="under">
-          Обе проверки запускает один скрипт:
-          <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts?plain=1"
-            >check.ts</a
-          >
-          (текст).
-        </p>
-      </section>
-      <section class="slide" id="s10">
-        <h2>Автотест знает<br />16 случаев</h2>
-        <table class="cases">
-          <thead>
-            <tr>
-              <th>Случай</th>
-              <th>Что делаем</th>
-              <th>Ожидаем</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Случай">Телефон есть</td>
-              <td data-label="Что делаем">Проводим заказ</td>
-              <td data-label="Ожидаем">Сообщений нет, заказ проведён</td>
-            </tr>
-            <tr>
-              <td data-label="Случай">Телефона нет</td>
-              <td data-label="Что делаем">Проводим заказ</td>
-              <td data-label="Ожидаем">Сообщение «Нет телефона», проведение не блокируется</td>
-            </tr>
-            <tr>
-              <td data-label="Случай">Черновик</td>
-              <td data-label="Что делаем">Записываем</td>
-              <td data-label="Ожидаем">Сообщений нет</td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="under">
-          Ожидания лежат в cases.json: телефон и адрес, 16 наборов, три состояния в таблице.
-          Автотест повторяет только проверку условия в общем модуле — Истина или Ложь. Форму, текст
-          сообщения и то, что проведение не блокируется, проверяет человек. YAxUnit на платформе —
-          18 из 18. Сломайте правило — тест покраснеет: на испорченной копии самопроверка так и
-          упала. Файлы:
-          <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/tests/yaxunit/ОМ_ЗаказПокупателя.bsl"
-            >ОМ_ЗаказПокупателя.bsl</a
-          >,
-          <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/cases.json"
-            >cases.json</a
-          >,
-          <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/test.os"
-            >test.os</a
-          >.
-        </p>
-      </section>
-      <section class="slide" id="s11">
-        <h2>Одна команда, ревью<br />и CI</h2>
-        <div class="toolgrid">
-          <article>
-            <small>Команда</small>
-            <h3>check.ts</h3>
-            <p>Формат, линтер и тесты одним запуском.</p>
-            <b>Как npm run check</b>
-          </article>
-          <article>
-            <small>Человек</small>
-            <h3>Ревью</h3>
-            <p>Одобряют то, что делает код лучше, а не ждут идеала.</p>
-            <b>Как review pull request</b>
-          </article>
-          <article>
-            <small>Сервер</small>
-            <h3>CI</h3>
-            <p>Та же команда в CI, но проверку на GitHub запускают вручную.</p>
-            <b>Как GitHub Actions</b>
-          </article>
-        </div>
-        <p class="under">
-          На учебной платформе 8.5.4.2072 проверено: загрузка и выгрузка, модули без замечаний,
-          YAxUnit 18 из 18. Прогона CI на GitHub ещё не было. Подробнее — в
-          <a
-            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/README.md"
-            >README</a
-          >. Продолжение — <a href="phone-ai.html">этап 2: та же задача с ИИ</a>.
+          >. Продолжение —
+          <a href="phone-checks.html">проверки: форматирование, линтер, автотест</a>.
         </p>
       </section>
     </main>

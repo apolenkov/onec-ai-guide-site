@@ -21,6 +21,7 @@ import {
   openList,
   PHONE,
   PHONE_AI,
+  PHONE_CHECKS,
   PHONE_NOTES_JS,
   PRIMER,
   SLIDE,
@@ -55,22 +56,25 @@ test("notes.js keeps the twelve notes and the thirteen sources of the primer dec
   );
 });
 
-test("phone-notes.js keeps eleven notes for the first page and seven for the second", () => {
+test("phone-notes.js keeps eight notes for the first page, three for the checks and eight for the second", () => {
   const handsOn = loadNotes(PHONE_NOTES_JS, "phone.html");
-  assert.equal(noteCount(handsOn), "11");
+  assert.equal(noteCount(handsOn), "8");
   assert.equal(sourceCount(handsOn), "24");
+  assert.equal(noteCount(loadNotes(PHONE_NOTES_JS, "phone-checks.html")), "3");
   const withAi = loadNotes(PHONE_NOTES_JS, "phone-ai.html");
-  assert.equal(noteCount(withAi), "7");
+  assert.equal(noteCount(withAi), "8");
 });
 
-test("phone-notes.js picks the second page also from a clean URL without .html", () => {
+test("phone-notes.js picks each page also from a clean URL without .html", () => {
   const cases: [string, string][] = [
-    ["phone-ai", "7"],
-    ["/courses/onec-learning/slides/phone-ai", "7"],
-    ["/courses/onec-learning/slides/phone-ai.html", "7"],
-    ["phone", "11"],
-    ["/courses/onec-learning/slides/phone", "11"],
-    ["/courses/onec-learning/slides/", "11"],
+    ["phone-ai", "8"],
+    ["/courses/onec-learning/slides/phone-ai", "8"],
+    ["/courses/onec-learning/slides/phone-ai.html", "8"],
+    ["phone-checks", "3"],
+    ["/courses/onec-learning/slides/phone-checks", "3"],
+    ["phone", "8"],
+    ["/courses/onec-learning/slides/phone", "8"],
+    ["/courses/onec-learning/slides/", "8"],
   ];
   for (const [pathname, count] of cases) {
     assert.equal(noteCount(loadNotes(PHONE_NOTES_JS, pathname)), count, pathname);
@@ -104,8 +108,9 @@ test("every slide gets its chapter header and folio", () => {
 
 for (const [name, count, data] of [
   ["primer", 12, PRIMER],
-  ["phone", 11, PHONE],
-  ["phone-ai", 7, PHONE_AI],
+  ["phone", 8, PHONE],
+  ["phone-checks", 3, PHONE_CHECKS],
+  ["phone-ai", 8, PHONE_AI],
 ] as const) {
   test(`every slide of the ${name} deck gets a print footer with links to its sources`, () => {
     const deck = openDeck(count, "#s1", data);
@@ -127,49 +132,58 @@ for (const [name, count, data] of [
 }
 
 test("the first page of the phone deck gives every slide its chapter and folio", () => {
-  const chapters: string[] = ["Телефон в заказе", ...Array<string>(10).fill("Этап 1: руками")];
-  const deck = openDeck(11, "#s1", PHONE);
+  const chapters: string[] = ["Телефон в заказе", ...Array<string>(7).fill("Этап 1: руками")];
+  const deck = openDeck(8, "#s1", PHONE);
   deck.slides.forEach((slide, index) => {
     const [chapter, folio] = contentOf(slidePart(slide, "prepend"));
     assert.equal(textOf(chapter), chapters[index], `slide ${String(index + 1)}`);
-    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 11`);
+    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 8`);
+  });
+});
+
+test("the checks page of the phone deck gives its three slides one chapter and a folio", () => {
+  const deck = openDeck(3, "#s1", PHONE_CHECKS);
+  deck.slides.forEach((slide, index) => {
+    const [chapter, folio] = contentOf(slidePart(slide, "prepend"));
+    assert.equal(textOf(chapter), "Этап 1: руками", `slide ${String(index + 1)}`);
+    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 3`);
   });
 });
 
 test("the second page of the phone deck gives every slide its chapter and folio", () => {
-  const deck = openDeck(7, "#s1", PHONE_AI);
+  const deck = openDeck(8, "#s1", PHONE_AI);
   deck.slides.forEach((slide, index) => {
     const [chapter, folio] = contentOf(slidePart(slide, "prepend"));
     assert.equal(textOf(chapter), "Этап 2: с ИИ", `slide ${String(index + 1)}`);
-    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 7`);
+    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 8`);
   });
 });
 
-test("the first page of the phone deck pages to the last of its eleven slides and back", () => {
-  const deck = openDeck(11, "#s1", PHONE);
-  assert.equal(textOf(deck.counter), "1 / 11");
-  for (let number = 2; number <= 11; number += 1) {
+test("the first page of the phone deck pages to the last of its eight slides and back", () => {
+  const deck = openDeck(8, "#s1", PHONE);
+  assert.equal(textOf(deck.counter), "1 / 8");
+  for (let number = 2; number <= 8; number += 1) {
     click(deck.next);
-    assert.equal(textOf(deck.counter), `${String(number)} / 11`);
+    assert.equal(textOf(deck.counter), `${String(number)} / 8`);
   }
   assert.equal(isDisabled(deck.next), true);
   click(deck.notesButton);
-  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 11");
+  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 8");
   click(deck.closeNotes);
   deck.key("Home");
   assert.deepEqual(deck.shown(), [1]);
 });
 
-test("the second page of the phone deck pages to the last of its seven slides and back", () => {
-  const deck = openDeck(7, "#s1", PHONE_AI);
-  assert.equal(textOf(deck.counter), "1 / 7");
-  for (let number = 2; number <= 7; number += 1) {
+test("the second page of the phone deck pages to the last of its eight slides and back", () => {
+  const deck = openDeck(8, "#s1", PHONE_AI);
+  assert.equal(textOf(deck.counter), "1 / 8");
+  for (let number = 2; number <= 8; number += 1) {
     click(deck.next);
-    assert.equal(textOf(deck.counter), `${String(number)} / 7`);
+    assert.equal(textOf(deck.counter), `${String(number)} / 8`);
   }
   assert.equal(isDisabled(deck.next), true);
   click(deck.notesButton);
-  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 7");
+  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 8");
   click(deck.closeNotes);
   deck.key("Home");
   assert.deepEqual(deck.shown(), [1]);

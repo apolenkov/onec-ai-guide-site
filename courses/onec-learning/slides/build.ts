@@ -14,9 +14,11 @@ const SITE_FILES = [
   "course.css",
   "primer.html",
   "phone.html",
+  "phone-checks.html",
   "phone-ai.html",
   "deck.css",
   "deck-print.css",
+  "path.css",
 ] as const;
 /** Files the pages ask for that do not lie next to them. */
 const SHARED_FILES = [
@@ -40,6 +42,7 @@ const REPOSITORY_ADDRESS = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/(?!\.{1,2}$)[
 /** The files of the phone deck, the only ones the setting changes. */
 const EXAMPLE_FILES: ReadonlySet<string> = new Set([
   "phone.html",
+  "phone-checks.html",
   "phone-ai.html",
   "phone-notes.js",
 ]);

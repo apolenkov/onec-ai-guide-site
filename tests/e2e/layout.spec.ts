@@ -71,7 +71,7 @@ for (const { width, height, large } of VIEWPORTS) {
 }
 
 for (const { width, height, large } of VIEWPORTS) {
-  for (const deckPage of ["phone.html", "phone-ai.html"]) {
+  for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
     test(`every slide of the phone deck page ${deckPage} fits the width of the screen at ${String(width)} px`, async ({
       page,
     }) => {
@@ -92,7 +92,7 @@ for (const { width, height, large } of VIEWPORTS) {
 
 // On a computer a slide is a fixed 720 px box with overflow hidden: text that grows past the
 // height is cut off without any scrollbar, so the height of every slide needs its own check.
-for (const deckPage of ["phone.html", "phone-ai.html"]) {
+for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
   test(`every slide of the phone deck page ${deckPage} fits its height at 1440 px`, async ({
     page,
   }) => {
@@ -123,6 +123,36 @@ for (const deckPage of ["phone.html", "phone-ai.html"]) {
         scrollHeight - clientHeight,
         `a slide is taller than its 720 px box: ${id}`,
       ).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
+// The picture slides of the way of a task carry the whole eight-step grid, so their fit gets
+// its own named check next to the loop above: the section itself must not overflow its box.
+for (const [file, ids] of [
+  ["phone.html", ["s2"]],
+  ["phone-ai.html", ["s12"]],
+] as const) {
+  test(`the slides ${ids.join(" and ")} of ${file} show all their rows at 1440 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`courses/onec-learning/slides/${file}`);
+    const measured = await page.evaluate(async (wanted: readonly string[]) => {
+      await document.fonts.ready;
+      const style = document.createElement("style");
+      style.textContent = ".slide { display: block !important }";
+      document.head.append(style);
+      return wanted.map((id) => {
+        const slide = document.getElementById(id);
+        if (slide === null) throw new Error(`no slide ${id}`);
+        return { id, clientHeight: slide.clientHeight, scrollHeight: slide.scrollHeight };
+      });
+    }, ids);
+    for (const { id, clientHeight, scrollHeight } of measured) {
+      expect(scrollHeight, `${file} ${id} spills out of its box`).toBeLessThanOrEqual(
+        clientHeight + 1,
+      );
     }
   });
 }
