@@ -43,14 +43,10 @@
           <div class="folder">
             <small>Документ заказа покупателя</small><code>ЗаказПокупателя.xml</code>
           </div>
-          <div class="branches">
+          <div class="branches solo">
             <div>
               <span class="filetag">1С</span><code>Реквизит Телефон: Строка</code>
               <p>Новый реквизит документа. Форма и код видят его как Объект.Телефон.</p>
-            </div>
-            <div>
-              <span class="filetag">TypeScript</span><code>phone: string</code>
-              <p>Так же ведёт себя новое поле в классе Order: одно имя и в описании, и в коде.</p>
             </div>
           </div>
         </div>
@@ -64,18 +60,11 @@
       </section>
       <section class="slide" id="s4">
         <h2>Поле выходит<br />на форму</h2>
-        <div class="decisions">
-          <div class="terminal" tabindex="0" aria-label="Форма 1С">
-            <small>Form.xml из выгрузки Конфигуратора</small>
-            <div><code>&lt;InputField name="Телефон" id="21"&gt;</code></div>
-            <div class="highlight">
-              <code>&lt;DataPath&gt;Объект.Телефон&lt;/DataPath&gt;</code>
-            </div>
-          </div>
-          <div class="terminal" tabindex="0" aria-label="Форма в TypeScript">
-            <small>Тот же вывод в React-форме</small>
-            <div><code>&lt;input value={order.phone}</code></div>
-            <div class="highlight"><code>onChange={onPhone} /&gt;</code></div>
+        <div class="terminal" tabindex="0" aria-label="Форма 1С">
+          <small>Form.xml из выгрузки Конфигуратора</small>
+          <div><code>&lt;InputField name="Телефон" id="21"&gt;</code></div>
+          <div class="highlight">
+            <code>&lt;DataPath&gt;Объект.Телефон&lt;/DataPath&gt;</code>
           </div>
         </div>
         <p class="under">
@@ -99,8 +88,7 @@
           </div>
         </div>
         <p class="under">
-          В TypeScript — та же чистая функция <code>needsPhoneWarning(phone, posting)</code> в
-          отдельном модуле. Правило видно сразу:
+          Правило видно сразу:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/CommonModules/ЗаказыПокупателейКлиентСервер/Ext/Module.bsl"
             >Module.bsl</a
@@ -119,8 +107,8 @@
           <div class="highlight"><label>1С</label><code>СообщениеОТелефоне.Сообщить();</code></div>
         </div>
         <p class="under">
-          Глобальный Сообщить устарел — это как console.log. СообщениеПользователю видно, так
-          требует стандарт 1С № 418. В TypeScript так же: не лог, а уведомление на экране. Файл:
+          Глобальный Сообщить устарел. СообщениеПользователю видно, так требует стандарт 1С № 418.
+          Файл:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form/Module.bsl"
             >Module.bsl</a
@@ -147,8 +135,7 @@
           </div>
         </div>
         <p class="under">
-          Служебные файлы выгрузки — в <code>.gitignore</code>, а не в историю, как node_modules.
-          Файлы примера:
+          Служебные файлы выгрузки — в <code>.gitignore</code>, а не в историю. Файлы примера:
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/config/"
             >config/</a
@@ -166,8 +153,8 @@
           <div class="highlight"><label>→</label><code>Линтер: замечаний нет.</code></div>
         </div>
         <p class="under">
-          В TypeScript это prettier --write. У BSL Language Server тоже есть команда format:
-          стабильная 1.0.7 на этом примере падает, поэтому версии закреплены в
+          У BSL Language Server есть команда format: стабильная 1.0.7 на этом примере падает,
+          поэтому версии закреплены в
           <a
             href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check/core.ts"
             >check/core.ts</a
@@ -180,16 +167,13 @@
         <div class="decisions">
           <div>
             <small>BSL Language Server найдёт</small>
-            <p>
-              Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 1С № 418. Это как
-              ESLint no-console.
-            </p>
+            <p>Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 1С № 418.</p>
           </div>
           <div>
             <small>Не найдёт</small>
             <p>
               Отсутствие НСтр: такого правила у линтера нет, поэтому текст сообщения в примере
-              обернули НСтр руками. Так же и в ESLint: без правила i18n склейка строк не ошибка.
+              обернули НСтр руками.
             </p>
           </div>
         </div>

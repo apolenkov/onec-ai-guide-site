@@ -409,6 +409,11 @@ code {
   border: 1px solid var(--rule);
 }
 
+/* One branch under the folder: the card takes the whole slide width. */
+.branches.solo {
+  grid-template-columns: 1fr;
+}
+
 .branches > div::before {
   content: "";
   position: absolute;
