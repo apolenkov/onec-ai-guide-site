@@ -26,6 +26,7 @@ courses/onec-learning/
     |-- course.css           оформление карты и уроков
     |-- primer.html          дополнительная презентация
     |-- deck.css             вёрстка презентации
+    |-- deck-print.css       печать презентации
     |-- deck.browser.ts      листание, заметки и печать
     |-- notes.browser.ts     заметки и источники для слайдов
     |-- build.ts             сборка автономного сайта
