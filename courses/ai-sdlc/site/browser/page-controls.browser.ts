@@ -101,7 +101,8 @@
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       const link = event.target instanceof Element ? event.target.closest("a") : null;
-      if (!link || link.pathname + link.search === location.pathname + location.search) return;
+      // The chosen name loads the page again too, so it keeps the place like the other names.
+      if (!link) return;
       keep(() => sessionStorage, PLACE, String(switcher.getBoundingClientRect().top));
     });
   }
