@@ -5,3 +5,5 @@ ignore:
   # Local test output is generated.
   - test-results
   - playwright-report
+  # Чужой дистрибутив 1С кладет человек; папка вне Git, имена в ней не наши.
+  - examples/onec-docker/distro

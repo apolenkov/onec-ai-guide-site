@@ -17,6 +17,8 @@ export default defineConfig(
       "dist/**",
       ".cache/**",
       ".build/**",
+      // The 1C distribution is a third-party download kept out of Git, not code of this repository.
+      "examples/onec-docker/distro/**",
     ],
   },
   ...layoutConfig({ rootDir: import.meta.dirname }),

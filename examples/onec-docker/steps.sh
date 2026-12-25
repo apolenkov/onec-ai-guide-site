@@ -1,0 +1,281 @@
+#!/bin/sh
+# Этапы на учебной 1С внутри контейнера: docker compose exec onec sh /usr/local/bin/steps.sh <этап>.
+#   probe (без 1С), version, createinfobase, loadconfig, checkmodules, updatedbcfg, enterprise,
+#   checkconfig (полная проверка конфигурации)
+#   loadbad (конфигурация с лишней строкой, только в /home/onec/work/ib-bad)
+#   loadai (конфигурация с правкой помощника, только в /home/onec/work/ib-ai)
+#   dumpib, release, restoreib (выпуск на второй базе /home/onec/work/ib-prod)
+#   buildext, noform (заказ без адреса мимо формы внешней обработкой)
+#   enterprise [ib|ib-prod|ib-bad|ib-ai]
+#   all (version createinfobase loadconfig checkmodules updatedbcfg enterprise)
+# ONEC_SYSTEM_LIBSTDCPP=yes: запасной запуск 1С с системной libstdc++ (LD_PRELOAD), по умолчанию выключен.
+# Состояние между этапами сохраняется: база /home/onec/work/ib, журналы /home/onec/work/logs/<этап>.log и .rc.
+# Снимки экрана в /home/onec/work/screens оставляйте у себя: не на открытый сайт и не в репозиторий.
+# Дистрибутив, ссылку на него и образ контейнера не выкладывать; ссылку в журналы не писать.
+set -u
+# Этапы всегда идут под onec, даже если exec вызван от root.
+[ "$(id -u)" -ne 0 ] || exec env HOME=/home/onec setpriv --reuid=onec --regid=onec --init-groups sh "$0" "$@"
+
+BIN=$(find /opt/1cv8t/x86_64 -mindepth 2 -maxdepth 2 -type f -name 1cv8t 2>/dev/null | head -n 1)
+W=/home/onec/work
+PIDF=/tmp/enterprise.pid
+LOGS=$W/logs
+SHOTS=$W/screens
+IB=$W/ib
+CFG=$W/config
+PROD=$W/ib-prod
+BAD=$W/ib-bad
+AI=$W/ib-ai
+DT=$W/backup/ib-prod.dt
+EXTNAME=ПроведениеЗаказаБезАдреса
+EPF=$W/ext/$EXTNAME.epf
+RESULT=$LOGS/7-noform-result.txt
+
+# Файлы платформы не меняем: при конфликте библиотек только переменная окружения.
+PRELOAD=
+[ "${ONEC_SYSTEM_LIBSTDCPP:-no}" = yes ] && PRELOAD=/usr/lib/x86_64-linux-gnu/libstdc++.so.6
+
+mkdir -p "$LOGS/old" "$SHOTS"
+export DISPLAY=:99 LANG=ru_RU.UTF-8 LC_ALL=ru_RU.UTF-8 NO_AT_BRIDGE=1
+
+# Прошлый результат этапа не удаляем, а откладываем.
+shelve() {
+  for f in "$LOGS/$1.log" "$LOGS/$1.rc"; do
+    [ -e "$f" ] && mv "$f" "$LOGS/old/$(date +%Y%m%d-%H%M%S)-$(basename "$f")"
+  done
+  return 0
+}
+
+# step <имя> <команда...>: вывод в журнал, код в .rc, при сбое выход.
+step() {
+  name=$1
+  shift
+  shelve "$name"
+  "$@" >"$LOGS/$name.log" 2>&1
+  rc=$?
+  echo "$rc" >"$LOGS/$name.rc"
+  echo "$name rc=$rc"
+  [ "$rc" -eq 0 ] || exit "$rc"
+}
+
+# onec <предел, с> <режим и ключи...>: пакетный запуск с /Out и /DumpResult.
+onec() {
+  limit=$1
+  shift
+  out=$(mktemp)
+  res=$(mktemp)
+  timeout -k 10 "$limit" env LD_PRELOAD="$PRELOAD" "$BIN" "$@" /DisableStartupDialogs /DisableStartupMessages /Out "$out" /DumpResult "$res"
+  rc=$?
+  cat "$out"
+  result=$(tr -cd '0-9' <"$res")
+  echo "DumpResult=$result exit=$rc"
+  [ "$rc" -eq 0 ] || return "$rc"
+  [ -z "$result" ] || [ "$result" -eq 0 ] || return 1
+}
+
+# Проба без 1С: экран виден, папок Mac нет, замер скорости.
+probe() {
+  fail=0
+  if timeout 10 xdpyinfo >/dev/null; then echo "экран :99 есть"; else echo "НЕТ экрана :99"; fail=1; fi
+  if timeout 10 curl -fsS -o /dev/null http://127.0.0.1:6080/vnc.html; then echo "noVNC отвечает"; else echo "НЕТ noVNC"; fail=1; fi
+  timeout 20 xmessage -timeout 15 "проба экрана" &
+  msg=$!
+  sleep 2
+  timeout 30 import -window root "$SHOTS/probe.png" || fail=1
+  kill "$msg" 2>/dev/null
+  echo "Слушают порты (5900 только 127.0.0.1):"
+  ss -ltn | grep -E ':(5900|6080) '
+  ss -ltn | grep -E ':5900 ' | grep -vE '127\.0\.0\.1:|\[::1\]:' && { echo "ПОРТ ОТКРЫТ НЕ ТОЛЬКО НА localhost"; fail=1; }
+  for d in /Users /Volumes /Applications /Library /private /mnt/mac; do
+    if [ -n "$(ls -A "$d" 2>/dev/null)" ]; then echo "ВИДНА папка Mac: $d"; fail=1; else echo "нет $d"; fi
+  done
+  start=$(date +%s%N)
+  head -c 1073741824 /dev/zero | sha256sum >/dev/null
+  echo "процессор: sha256 1 ГБ за $((($(date +%s%N) - start) / 1000000)) мс"
+  for d in /var/tmp "$W"; do
+    f=$(mktemp "$d/probe.XXXXXX")
+    start=$(date +%s%N)
+    dd if=/dev/zero of="$f" bs=1M count=256 conv=fsync status=none || fail=1
+    echo "запись 256 МБ в $d за $((($(date +%s%N) - start) / 1000000)) мс"
+    : >"$f"
+    mv "$f" /tmp/
+  done
+  echo "ядер: $(nproc)"
+  grep MemTotal /proc/meminfo
+  return "$fail"
+}
+
+version() {
+  ls /opt/1cv8t/x86_64
+  [ -x "$BIN" ]
+}
+
+create() {
+  if [ -f "$1/1Cv8.1CD" ]; then
+    echo "База уже есть: $1"
+    return 0
+  fi
+  onec 180 CREATEINFOBASE "File=\"$1\"" && [ -f "$1/1Cv8.1CD" ]
+}
+
+# passed <этап>: этап уже прошел с кодом 0.
+passed() {
+  [ "$(cat "$LOGS/$1.rc" 2>/dev/null)" = 0 ] || { echo "Сначала этап $1 с кодом 0"; return 1; }
+}
+
+load() {
+  # Новая загрузка отменяет прежние проверки.
+  shelve 4-checkmodules
+  shelve 4-checkconfig
+  shelve 5-updatedbcfg
+  onec 300 DESIGNER /F "$IB" /LoadConfigFromFiles "$CFG"
+}
+
+update() {
+  passed 4-checkmodules || return 1
+  onec 300 DESIGNER /F "$IB" /UpdateDBCfg
+}
+
+# Ключи: /CheckConfig без мобильных режимов и проверки поставки.
+checkconfig() {
+  onec 600 DESIGNER /F "$IB" /CheckConfig -ConfigLogIntegrity -IncorrectReferences \
+    -ThinClient -WebClient -Server -ExternalConnection -ExternalConnectionServer \
+    -ThickClientManagedApplication -ThickClientServerManagedApplication \
+    -ThickClientOrdinaryApplication -ThickClientServerOrdinaryApplication \
+    -UnreferenceProcedures -HandlersExistence -EmptyHandlers \
+    -ExtendedModulesCheck -CheckUseSynchronousCalls -CheckUseModality
+}
+
+# Конфигурация с лишней строкой идет только в отдельную базу.
+loadbad() {
+  create "$BAD" &&
+    onec 300 DESIGNER /F "$BAD" /LoadConfigFromFiles "$W/config-bad" &&
+    onec 300 DESIGNER /F "$BAD" /CheckModules -ThinClient -Server &&
+    onec 300 DESIGNER /F "$BAD" /UpdateDBCfg
+}
+
+# Правка помощника (config-ai) идет только в отдельную базу. Ключи проверки те же, что у checkconfig:
+# подоболочка меняет IB только для этого вызова.
+loadai() {
+  create "$AI" &&
+    onec 300 DESIGNER /F "$AI" /LoadConfigFromFiles "$W/config-ai" &&
+    onec 300 DESIGNER /F "$AI" /CheckModules -ThinClient -Server &&
+    (IB=$AI && checkconfig) &&
+    onec 300 DESIGNER /F "$AI" /UpdateDBCfg
+}
+
+# Копия рабочей базы. Если ее еще нет, создаем из config: это исходное состояние.
+dumpib() {
+  shelve 6-release
+  shelve 6-restoreib
+  # Метка .ready: прерванная загрузка не должна дать копию пустой базы.
+  if [ ! -f "$PROD/.ready" ]; then
+    create "$PROD" &&
+      onec 300 DESIGNER /F "$PROD" /LoadConfigFromFiles "$CFG" &&
+      onec 300 DESIGNER /F "$PROD" /UpdateDBCfg &&
+      touch "$PROD/.ready" || return 1
+  fi
+  mkdir -p "$W/backup"
+  if [ -e "$DT" ]; then
+    mv "$DT" "$DT.$(date +%Y%m%d-%H%M%S)" || return 1
+  fi
+  onec 300 DESIGNER /F "$PROD" /DumpIB "$DT" && [ -s "$DT" ]
+}
+
+release() {
+  passed 4-checkmodules && passed 6-dumpib || return 1
+  onec 300 DESIGNER /F "$PROD" /LoadConfigFromFiles "$CFG" &&
+    onec 300 DESIGNER /F "$PROD" /UpdateDBCfg
+}
+
+restoreib() {
+  passed 6-dumpib || return 1
+  [ -s "$DT" ] || { echo "Нет копии $DT"; return 1; }
+  onec 300 DESIGNER /F "$PROD" /RestoreIB "$DT"
+}
+
+buildext() {
+  mkdir -p "$W/ext"
+  if [ -e "$EPF" ]; then
+    mv "$EPF" "$EPF.$(date +%Y%m%d-%H%M%S)" || return 1
+  fi
+  onec 300 DESIGNER /F "$IB" /LoadExternalDataProcessorOrReportFromFiles "$W/config-ext/$EXTNAME.xml" "$EPF" &&
+    [ -s "$EPF" ]
+}
+
+# client <база> <ключи...>: 1С:Предприятие службой, остается открытой.
+client() {
+  base=$1
+  shift
+  close_client
+  LD_PRELOAD="$PRELOAD" nohup "$BIN" ENTERPRISE /F "$base" /DisableStartupDialogs /DisableStartupMessages "$@" >"$LOGS/enterprise-client.log" 2>&1 &
+  echo $! >"$PIDF"
+}
+
+# Ждем до 300 с: окно предупреждения безопасности подтверждают через noVNC.
+noform() {
+  passed 5-updatedbcfg && passed 7-buildext || return 1
+  if [ -e "$RESULT" ]; then
+    mv "$RESULT" "$LOGS/old/$(date +%Y%m%d-%H%M%S)-7-noform-result.txt" || return 1
+  fi
+  client "$IB" /Execute "$EPF" /Out "$LOGS/noform-out.log" || return 1
+  n=0
+  while [ ! -s "$RESULT" ] && [ "$n" -lt 60 ]; do
+    sleep 5
+    n=$((n + 1))
+  done
+  sleep 3
+  timeout 30 import -window root "$SHOTS/noform.png"
+  [ -s "$RESULT" ] || { echo "Нет результата за 300 с: смотри экран"; return 1; }
+  cat "$RESULT"
+  echo
+  grep -q 'Проведен=Да' "$RESULT"
+}
+
+# 1С остается открытой: на нее смотрят через noVNC.
+shot() {
+  client "$W/$1" /URL "e1cib/list/Документ.ЗаказПокупателя" /Out "$LOGS/enterprise-out.log" || return 1
+  sleep 60
+  kill -0 "$(cat "$PIDF")" 2>/dev/null || { echo "1С завершилась до снимка"; return 1; }
+  timeout 30 import -window root "$SHOTS/enterprise-$1.png" && [ -s "$SHOTS/enterprise-$1.png" ]
+}
+
+# Номер из старого файла после перезапуска может принадлежать другой программе.
+close_client() {
+  [ -s "$PIDF" ] || return 0
+  pid=$(cat "$PIDF")
+  [ "$(cat "/proc/$pid/comm" 2>/dev/null)" != 1cv8t ] || kill "$pid" 2>/dev/null
+  return 0
+}
+
+run() {
+  case $1 in
+    probe) step 0-probe probe ;;
+    version) step 1-version version ;;
+    createinfobase) step 2-createinfobase create "$IB" ;;
+    loadconfig) close_client; step 3-loadconfig load ;;
+    checkmodules) close_client; step 4-checkmodules onec 300 DESIGNER /F "$IB" /CheckModules -ThinClient -Server ;;
+    updatedbcfg) close_client; step 5-updatedbcfg update ;;
+    checkconfig) close_client; step 4-checkconfig checkconfig ;;
+    loadbad) close_client; step 4-loadbad loadbad ;;
+    loadai) close_client; step 4-loadai loadai ;;
+    dumpib) close_client; step 6-dumpib dumpib ;;
+    release) close_client; step 6-release release ;;
+    restoreib) close_client; step 6-restoreib restoreib ;;
+    buildext) close_client; step 7-buildext buildext ;;
+    noform) step 7-noform noform ;;
+    enterprise)
+      case ${2:-ib} in
+        ib | ib-prod | ib-bad | ib-ai) step 5-enterprise shot "${2:-ib}" ;;
+        *) echo "База: ib, ib-prod, ib-bad или ib-ai" >&2; exit 2 ;;
+      esac
+      ;;
+    *) echo "Этапы: probe version createinfobase loadconfig checkmodules checkconfig updatedbcfg enterprise loadbad loadai dumpib release restoreib buildext noform all" >&2; exit 2 ;;
+  esac
+}
+
+if [ "${1:-}" = all ]; then
+  for s in version createinfobase loadconfig checkmodules updatedbcfg enterprise; do run "$s"; done
+else
+  run "${1:-}" "${2:-}"
+fi
