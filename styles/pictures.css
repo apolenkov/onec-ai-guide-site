@@ -482,6 +482,7 @@
    the name of the paper on the screen. */
 .papers details > div {
   font-weight: 400;
+
   /* The room of the name of the paper, which stands above the place; the menu is in scroll-padding-top */
   scroll-margin-top: 4.5rem;
 }

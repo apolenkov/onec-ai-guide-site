@@ -7,6 +7,7 @@
   border: 2px solid var(--ink);
   border-radius: 12px;
 }
+
 .os-switch a {
   flex: 1;
   padding: var(--space-8) min(var(--space-16), 2.5vw);
@@ -16,13 +17,16 @@
   text-align: center;
   text-decoration: none;
 }
+
 .os-switch a[aria-current] {
   background: var(--action);
   color: var(--action-ink);
 }
+
 .start-first {
   margin-bottom: var(--space-16);
 }
+
 .dash {
   display: flex;
   gap: var(--space-10);
@@ -32,6 +36,7 @@
   font-size: var(--size-15);
   font-weight: 700;
 }
+
 .dash span {
   flex: none;
   width: 44px;
@@ -50,6 +55,7 @@ details.part {
   padding-top: var(--space-10);
   border-top: 2px solid var(--line);
 }
+
 .part > summary {
   display: flex;
   flex-wrap: wrap;
@@ -57,15 +63,18 @@ details.part {
   align-items: center;
   cursor: pointer;
 }
+
 .part > summary::after {
   content: "+" / "";
   margin-left: auto;
   font-size: var(--size-26);
   font-weight: 800;
 }
+
 .part[open] > summary::after {
   content: "−" / "";
 }
+
 .part summary h2 {
   display: flex;
   flex: 0 1 auto;
@@ -75,21 +84,27 @@ details.part {
   font-size: min(var(--size-22), 7.4vw);
   line-height: 1.15;
 }
+
 .part > div {
   padding-top: var(--space-10);
+
   /* The room of the name of the step, which stands above the place; the menu is in scroll-padding-top */
   scroll-margin-top: 6rem;
 }
+
 .part > div > p {
   margin-top: var(--space-8);
 }
+
 .part > div > p + .commands {
   margin-top: var(--space-8);
 }
+
 .part > div > .steps,
 .part > div > ol {
   margin-top: var(--space-16);
 }
+
 .not-run {
   padding: var(--space-2) var(--space-8);
   border: 2px dashed var(--muted);
@@ -105,6 +120,7 @@ details.part {
   border: 2px solid var(--ai-soft);
   border-radius: 12px;
 }
+
 .choice > summary {
   padding: var(--space-12) var(--space-14);
   background: var(--ai-soft);
@@ -112,6 +128,7 @@ details.part {
   font-weight: 800;
   cursor: pointer;
 }
+
 .choice > ol {
   padding: var(--space-14) var(--space-10) 0;
 }
@@ -128,18 +145,22 @@ details.part {
   white-space: pre;
   overflow-wrap: normal;
 }
+
 .commands .command {
   display: inline;
   padding: 0;
   text-indent: 0;
 }
+
 .commands.ps .command::before {
   content: ">\a0";
 }
+
 .commands pre:focus-visible {
   outline: 3px solid var(--ai);
   outline-offset: -3px;
 }
+
 .steps > li > div > * + * {
   margin-top: var(--space-10);
 }
@@ -155,6 +176,7 @@ details.part {
   font-size: min(var(--size-13), 4vw);
   overflow-wrap: anywhere;
 }
+
 [data-copy] p button {
   padding: 0 var(--space-10);
   font-size: min(var(--size-13), 4vw);
@@ -167,16 +189,19 @@ details.part {
   gap: var(--space-10) var(--space-6);
   align-items: center;
 }
+
 .chain li {
   display: flex;
   gap: var(--space-6);
   align-items: center;
   min-width: 0;
 }
+
 .chain li + li::before {
   content: "→";
   font-weight: 800;
 }
+
 .chain span {
   padding: var(--space-6) var(--space-12);
   border: 2px solid var(--ink);
@@ -194,6 +219,7 @@ details.part {
   align-items: center;
   justify-content: space-between;
 }
+
 .part .return .button {
   flex: 0 1 20rem;
 }
@@ -214,6 +240,7 @@ details.code > summary {
   .code-whole .bsl .c {
     white-space: pre;
   }
+
   .code-whole .bsl wbr {
     display: none;
   }
@@ -224,24 +251,30 @@ details.code > summary {
   .stages dd {
     display: inline;
   }
+
   .stages dl {
     display: block;
   }
+
   .stages dl > div {
     padding: 0;
   }
+
   .stages dl > :not(:nth-child(-n + 3)),
   .stages dt {
     display: none;
   }
+
   .stages dl > :first-child {
     display: block;
     padding: var(--space-2) var(--space-10);
   }
+
   .stages dl > :nth-child(3) dd::before,
   .stages small::before {
     content: " · " / "";
   }
+
   .stages small {
     display: inline;
     font-size: inherit;

@@ -310,6 +310,7 @@
 @media (width >= 75rem) {
   .flow {
     display: grid;
+
     /* A cell of a narrower computer takes the height its words need; the floors follow the width down to 75rem */
     grid-template-rows:
       auto minmax(clamp(104px, 104px + (88rem - 100vw) * 0.04, 112px), auto)
