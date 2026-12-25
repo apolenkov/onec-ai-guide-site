@@ -44,7 +44,7 @@ const DOCKER: Record<Os, string> = {
 /** Who has run the Docker environment: said at both steps of 1C. */
 const RUN_OF_DOCKER: Record<Os, string> = {
   windows: "На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.",
-  mac: "Шаги запускали по командам этой страницы на Mac с процессором Apple: Docker уже стоял, архив 1С был скачан раньше.",
+  mac: "Запускали по командам страницы на Mac с процессором Apple: Docker и архив уже были.",
   debian: "На Debian Docker-среду не запускали: ее проверяли на Mac с процессором Apple.",
 };
 
