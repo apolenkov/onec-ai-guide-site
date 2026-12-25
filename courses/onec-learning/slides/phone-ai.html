@@ -52,7 +52,10 @@
         <div class="decisions">
           <div>
             <small>Что написал</small>
-            <p>+74/−5: реквизит «Телефон» (строка, 20), поле формы, функция, вызов.</p>
+            <p>
+              Добавил 74 строки, убрал 5: реквизит «Телефон» (строка, 20), поле формы, функция,
+              вызов.
+            </p>
           </div>
           <div>
             <small>Что сказала проверка</small>
@@ -62,14 +65,24 @@
             </p>
           </div>
         </div>
-        <p class="under">Имя функции ассистент придумал сам — в задании его не было.</p>
+        <p class="under">
+          Имя функции ассистент придумал сам — в задании его не было. Файлы:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts"
+            >check.ts</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/test.os"
+            >test.os</a
+          >.
+        </p>
       </section>
       <section class="slide dark" id="s14">
         <h2>Имя функции и условия приёмки<br />пишите в задании</h2>
         <div class="decisions">
           <div>
             <small>Поправил человек</small>
-            <p>Переименовал функцию в двух файлах — тест совпал во всех 16 случаях.</p>
+            <p>Переименовал функцию в двух файлах — тест прошёл все 16 случаев.</p>
           </div>
           <div>
             <small>Показала 1С</small>
@@ -97,6 +110,18 @@
             ><code>предупреждать при проведении и пустом телефоне, не мешая записи</code>
           </div>
         </div>
+        <p class="under">
+          Файлы:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts?plain=1"
+            >check.ts</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/test.os?plain=1"
+            >test.os</a
+          >
+          (текст).
+        </p>
       </section>
       <section class="slide" id="s15">
         <h2>Где ИИ ошибся:<br />одно пропущенное слово в теге</h2>
@@ -157,9 +182,14 @@
           </tbody>
         </table>
         <p class="under">
-          Эти три состояния человек проверяет руками в форме, а затем их повторяет автотест. Ни то
-          ни другое ИИ за человека не принимает. На учебной платформе так и вышло: без телефона —
-          сообщение «Нет телефона», с телефоном — без сообщения.
+          Эти три состояния человек проверяет руками в форме: саму форму, текст сообщения и то, что
+          проведение не блокируется. Автотест повторяет только проверку условия в общем модуле —
+          Истина или Ложь. Так проверяли готовое решение
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/config/"
+            >config/</a
+          >; вариант ассистента в форме не проводили. На учебной платформе так и вышло: без телефона
+          — сообщение «Нет телефона», с телефоном — без сообщения.
         </p>
       </section>
       <section class="slide" id="s17">
