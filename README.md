@@ -25,7 +25,9 @@
 Если ИИ предложит обязательное подтверждение или запрет только из-за пустого адреса, это нарушит строку «Пустой, провести». Строки таблицы и политика `warning-only` записаны в [`examples/order-address/cases.json`](examples/order-address/cases.json); модульный тест сверяет файл с README. С этими строками работают:
 
 - правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет OneScript-тест всех трех строк (шесть наборов входных данных, без пропусков) и статический анализ трех файлов в BSL Language Server;
-- этап [«Код»](https://apolenkov.github.io/onec-ai-guide-site/index.html#code) и [установка с нуля](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
+- [установка с нуля](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
+
+Этапы на страницах, например [«Код»](https://apolenkov.github.io/onec-ai-guide-site/index.html#code), показывают другую задачу, заказ без телефона: сборка берет ее код из [`courses/ai-sdlc/site/guide/reference/`](courses/ai-sdlc/site/guide/reference/).
 
 **Что этими проверками не доказано.** OneScript выполняет только функцию `НужноПредупреждение`; окно 1С на сайте нарисовано. CI не выполняет форму, сообщение, запись и проведение на платформе 1С: один раз их [проверили на учебной платформе](examples/order-address/README.md#проверено-на-учебной-платформе). Движения, права и своя конфигурация требуют отдельного протокола. Имена метаданных в BSL иллюстративные; проведение из списка и обмен требуют отдельной приемки, если включены в задачу.
 
@@ -33,6 +35,7 @@
 
 - [Стандарт разработки 1С](https://apolenkov.github.io/onec-ai-guide-site/): схема из семи этапов и под ней каждый этап без ИИ, потом инструменты команды и как их внедрить.
 - [Процесс с ИИ](https://apolenkov.github.io/onec-ai-guide-site/ai.html): те же этапы. Что делает ИИ, что решает человек, сколько времени это экономит и что подключить к своему порядку работы.
+- [Вопросы](https://apolenkov.github.io/onec-ai-guide-site/faq.html): зачем нужны правила и ответы на возражения, с доказательством и командами для повтора.
 - [Инфраструктура](https://apolenkov.github.io/onec-ai-guide-site/infra.html): где работает разработчик 1С, что из Astra Dev Platform нужно, что купить и как провести пилот.
 - [Цены и окупаемость](https://apolenkov.github.io/onec-ai-guide-site/price.html): сколько стоит ИИ за первый год и сколько часов в неделю вернут деньги.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
@@ -57,7 +60,7 @@ npm run check       # линтер, сборка, ссылки, тесты, сц
 ## Устройство репозитория
 
 ```text
-index.html, ai.html, start*.html, infra.html, price.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
+index.html, ai.html, faq.html, start*.html, infra.html, price.html, sources.html  страницы сайта, собираются из courses/ai-sdlc/site
 styles/, *.js                                    стили и сценарии страниц, тоже из сборки
 journey.html, practice.html, team.html, adp.html,
 process/, docs/, templates/, training/           прежние адреса: каждый ведет на новое место
