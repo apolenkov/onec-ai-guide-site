@@ -647,8 +647,7 @@ main > .onec-warning {
 
   .menu-list a,
   .menu-extra a {
-    align-items: flex-end;
-    padding: 0 0 var(--space-14);
+    padding: 0;
     font-size: var(--size-16);
   }
 

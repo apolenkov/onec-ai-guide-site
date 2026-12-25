@@ -24,10 +24,11 @@
   const wide = matchMedia("(width >= 48rem)");
   /** Whether the element takes a place on the screen: a button at rest is not asked about. */
   const shown = (element) => element !== null && element.getClientRects().length > 0;
-  /** A closed list gives its button the focus back when the focus stood inside the list. */
+  /** The button of a closed list takes the focus back, unless the click gave it to another control. */
   function backTo(fold) {
-    const summary = fold.querySelector("summary");
-    if (summary !== null && fold.contains(document.activeElement)) summary.focus();
+    const active = document.activeElement;
+    const free = active === null || active === document.body || fold.contains(active);
+    if (free) fold.querySelector("summary")?.focus({ preventScroll: true });
   }
   /** Whether a click fell beside an open list whose button lives on the screen. */
   function besideOpen(fold, target) {

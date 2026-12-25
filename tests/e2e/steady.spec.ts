@@ -71,24 +71,27 @@ const pastTheScreen = (page: Page, selector: string): Promise<{ cut: number; wid
     return { cut, wide: root.scrollWidth - root.clientWidth };
   }, selector);
 
+/** The height of the bar, the number of lines its names take and whether the list hides behind a button. */
+const theBar = (page: Page): Promise<{ height: number; lines: number; button: string }> =>
+  page.evaluate(() => {
+    const bar = document.querySelector(".top");
+    const button = document.querySelector(".menu-button");
+    if (!bar || !button) throw new Error("the page has no bar or no button");
+    const tops = [...document.querySelectorAll(".menu-list a")].map((link) =>
+      Math.round(link.getBoundingClientRect().top),
+    );
+    return {
+      height: bar.getBoundingClientRect().height,
+      lines: new Set(tops).size,
+      button: getComputedStyle(button).display,
+    };
+  });
+
 test.describe("the sizes of the bar and the list of the menu", () => {
   test("at 1440 px the bar is 56 px and the six names stand in one line", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("index.html");
-    const seen = await page.evaluate(() => {
-      const bar = document.querySelector(".top");
-      const button = document.querySelector(".menu-button");
-      if (!bar || !button) throw new Error("the page has no bar or no button");
-      return {
-        height: bar.getBoundingClientRect().height,
-        lines: new Set(
-          [...document.querySelectorAll(".menu-list a")].map((link) =>
-            Math.round(link.getBoundingClientRect().top),
-          ),
-        ).size,
-        button: getComputedStyle(button).display,
-      };
-    });
+    const seen = await theBar(page);
     expect(seen.height).toBeCloseTo(BAR_MIN, 0);
     expect(seen.lines).toBe(1);
     expect(seen.button).toBe("none");
@@ -98,18 +101,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("index.html");
     await page.addStyleTag({ content: LARGE_TEXT });
-    const seen = await page.evaluate(() => {
-      const bar = document.querySelector(".top");
-      if (!bar) throw new Error("the page has no bar");
-      return {
-        height: bar.getBoundingClientRect().height,
-        lines: new Set(
-          [...document.querySelectorAll(".menu-list a")].map((link) =>
-            Math.round(link.getBoundingClientRect().top),
-          ),
-        ).size,
-      };
-    });
+    const seen = await theBar(page);
     // The height is in the reader's rem: of 160 % text it grows past the least 56 px.
     expect(seen.height).toBeGreaterThanOrEqual(BAR_MIN * 1.5);
     expect(seen.lines).toBe(1);

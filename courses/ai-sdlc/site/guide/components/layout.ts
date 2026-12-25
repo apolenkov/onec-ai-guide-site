@@ -61,7 +61,7 @@ function menuHtml(output: string): string {
 <nav class="menu" aria-label="Основное меню">
 <details class="fold fold-menu"><summary class="menu-button" aria-expanded="false">${icon("menu")}<span class="hidden-text">Меню</span></summary>
 <ul class="menu-list">${items.join("")}</ul></details>
-<details class="fold fold-more"><summary class="more-button" aria-expanded="false">Ещё</summary>
+<details class="fold fold-more"><summary class="more-button" aria-expanded="false">Еще</summary>
 <ul class="menu-extra">${extra.join("")}</ul></details>
 </nav></header>`;
 }
