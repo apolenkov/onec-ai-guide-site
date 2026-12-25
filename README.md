@@ -39,19 +39,31 @@
 - [Инфраструктура](https://apolenkov.github.io/onec-ai-guide-site/infra.html): где работает разработчик 1С, что из Astra Dev Platform нужно, что купить и как провести пилот.
 - [Цены и окупаемость](https://apolenkov.github.io/onec-ai-guide-site/price.html): сколько стоит ИИ за первый год и сколько часов в неделю вернут деньги.
 - [Источники](https://apolenkov.github.io/onec-ai-guide-site/sources.html): откуда цифры, какой ИИ доступен из России, сколько стоит и куда уходят данные.
-- С нуля на [Mac](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows не запускали, на Debian прошли шаги 1–3; шаги 4–5 ведут через [Docker](examples/onec-docker/README.md), по командам страницы их не запускали.
+- С нуля на [Mac с Apple Silicon (arm64)](https://apolenkov.github.io/onec-ai-guide-site/start.html), [Windows](https://apolenkov.github.io/onec-ai-guide-site/start-windows.html) и [Debian](https://apolenkov.github.io/onec-ai-guide-site/start-debian.html): от первого запуска кода 1С до задачи для ИИ. Непройденные шаги помечены; команды Windows не запускали, на Debian прошли шаги 1–3; шаги 4–5 ведут через [Docker](examples/onec-docker/README.md), по командам страницы их не запускали.
 
 ## Проверить локально
 
-Нужны Node.js 26 и [gitleaks](https://github.com/gitleaks/gitleaks): его запускает хук перед коммитом.
+Для чтения достаточно открыть сайт. Для локальной проверки установите Git, [Node.js](https://nodejs.org/) 26.7.0 или новее (версия в `.node-version`) с npm и [gitleaks](https://github.com/gitleaks/gitleaks): его запускает хук перед коммитом.
+
+В терминале получите репозиторий и перейдите в него (если он уже скачан, достаточно перейти в его папку):
 
 ```sh
+git clone https://github.com/apolenkov/onec-ai-guide-site.git
+cd onec-ai-guide-site
+node --version
 npm ci
 npx playwright install chromium
-npm run serve   # сайт на http://127.0.0.1:4173/
 npm run build:site   # собрать страницы из courses/ai-sdlc в корень репозитория
 npm run check       # линтер, сборка, ссылки, тесты, сценарии в браузере
 ```
+
+Для просмотра запустите сервер из корня в отдельном терминале:
+
+```sh
+npm run serve   # сайт на http://127.0.0.1:4173/
+```
+
+Сервер ждёт запросов; остановите его Ctrl+C или продолжайте работу в другом терминале.
 
 Проверка BSL выполняется отдельно от `npm run check`: `oscript examples/order-address/test.os` (OneScript 2.2.0). Она нужна при правке `examples/order-address/`. В CI отдельный job также запускает BSL Language Server. Успешный `npm run check` не означает выполнения проверок на платформе 1С.
 

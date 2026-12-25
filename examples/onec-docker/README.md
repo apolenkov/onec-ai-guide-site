@@ -19,6 +19,15 @@
 
 ## Команды
 
+Из корня скачанного репозитория перейдите в папку с `compose.yaml`:
+
+```sh
+cd examples/onec-docker
+mkdir -p distro
+```
+
+В PowerShell для папки `distro`: `New-Item -ItemType Directory -Force distro`. Положите архив в неё, затем запускайте команды из этой же папки.
+
     ONEC_LICENSE_OK=yes docker compose up -d   # поднять: поставит 1С и откроет её
     docker compose stop                        # остановить
     docker compose down -v                     # убрать совсем, вместе с томами

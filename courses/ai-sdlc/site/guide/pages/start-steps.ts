@@ -106,7 +106,14 @@ export function firstStep(system: System): string {
     {
       icon: "download",
       title: "Скачайте и сверьте сумму",
-      content: run(system, "download") + help(SUM_ERROR[system.os]),
+      content:
+        (system.os === "mac"
+          ? note(
+              "Эта инструкция для Apple Silicon: <code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
+            )
+          : "") +
+        run(system, "download") +
+        help(SUM_ERROR[system.os]),
     },
     {
       icon: "box",

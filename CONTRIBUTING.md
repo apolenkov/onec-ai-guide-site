@@ -58,6 +58,8 @@ lychee --no-progress './**/*.html' README.md
 
 ## Pull request
 
+Если Git для вас новый: на GitHub сделайте Fork, клонируйте адрес своей копии и откройте её папку в терминале. Создайте ветку `git switch -c docs/example`, внесите правку, проверьте `git status`, добавьте изменённые файлы (например, `git add README.md`), сделайте коммит `git commit -m "docs: clarify setup"` и отправьте ветку `git push -u origin docs/example`. На GitHub своей копии выберите Compare & pull request в `main` исходного репозитория. Если меняли сайт, добавьте также собранные страницы.
+
 - Новое требование сначала описывают как изменение OpenSpec в `openspec/changes/`. Pull request, который его завершает, переносит требования в `openspec/specs/` (`openspec archive`) и удаляет готовый план: история остаётся в Git.
 - Сообщения правок — в стиле Conventional Commits.
 - Сопровождающий запускает `npm run check` на последнем коммите, также для pull request от Dependabot, и сливает, когда проверки зелёные и diff проверен по правилам [REVIEW.md](REVIEW.md). CI сам не стартует: pull request не повторяет локальный прогон; только поиск ошибок и уязвимостей запускается сам, раз в неделю. `gh workflow run ci.yml --ref <branch>` запускает то, что не может локальный компьютер, например 1C job после правки в `examples/order-address/`.
