@@ -1,9 +1,9 @@
 // Data: the three systems of start.html and its two sister pages, and the commands of each. The answers of the Mac are
 // the run of start-page-run.ts. The commands of Debian were run on 24 December 2026 in a new Debian 12 (x64, Russian),
-// steps 1 to 5 and the removal: OneScript 2.2.0, VS Code 1.151.1, the learning 1C 8.5.4.2072, whose buttons were
-// pressed by hand. Its answers were the ones of the Mac but for the version of Git, the word of sha256sum and the words
+// steps 1 to 3 and the removal without its Docker lines: OneScript 2.2.0, VS Code 1.151.1. Its answers were the ones of the Mac but for the version of Git, the word of sha256sum and the words
 // of a failed check, which OneScript prints in the language of the system. Nobody has run the commands of
-// Windows: their answers are what should come. The commands of EDT were run on no system.
+// Windows: their answers are what should come. The commands of steps 4 and 5 were run on no system: they follow
+// examples/onec-docker, which was run on a Mac with an Apple processor. The commands of EDT were run on no system.
 // No files, no network.
 
 import type { TerminalLine } from "./components/screens/code.ts";
@@ -50,12 +50,14 @@ export interface System {
     vscode: readonly string[];
     claude: readonly string[];
     edt: readonly string[];
-    /** The extension and the folders of the course only. */
+    /** Puts the archive of the learning 1C beside compose.yaml. */
+    distro: readonly string[];
+    /** Accepts the license, builds and starts the container. */
+    up: readonly string[];
+    /** The container of 1C, the extension and the folders of the course only. */
     remove: readonly string[];
     /** Programs a reader may have had before the course. */
     removePrograms: readonly string[];
-    /** The learning 1C with its base and its settings, when there are commands for it. */
-    removeOnec: readonly string[];
   };
 }
 
@@ -71,6 +73,13 @@ const pathTo = (profile: string): string =>
   `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ${profile}`;
 /** The browser of Debian saves a file here, under a name in the language of the system. */
 const DOWNLOADS = 'cd "$(xdg-user-dir DOWNLOAD)"';
+
+const DOCKER_FOLDER = "~/onec-start/onec-ai-guide-site/examples/onec-docker";
+const WINDOWS_DOCKER = String.raw`$HOME\onec-start\onec-ai-guide-site\examples\onec-docker`;
+const ONEC_ARCHIVE = "training_*_LinuxRun.tar.gz";
+const UP = ["ONEC_LICENSE_OK=yes docker compose up -d", "docker compose logs -f"];
+/** Before the folders of the course go: the container, its volumes and its image. */
+const DOWN_SH = [`cd ${DOCKER_FOLDER}`, "docker compose down -v --rmi local"];
 
 const WINDOWS_ARCHIVE = "OneScript-2.2.0-win-x64.zip";
 const WINDOWS_SHA256 = "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267";
@@ -151,18 +160,29 @@ const windows: System = {
     vscode: ["winget install --id Microsoft.VisualStudioCode -e"],
     claude: ["irm https://claude.ai/install.ps1 | iex"],
     edt: [],
-    remove: [NO_EXTENSION, "cd $HOME", String.raw`Remove-Item -Recurse -Force $HOME\onec-start`],
+    distro: [
+      `cd ${WINDOWS_DOCKER}`,
+      "New-Item -ItemType Directory -Force distro",
+      `Copy-Item $HOME\\Downloads\\${ONEC_ARCHIVE} distro`,
+    ],
+    up: ['$env:ONEC_LICENSE_OK="yes"; docker compose up -d', "docker compose logs -f"],
+    remove: [
+      `cd ${WINDOWS_DOCKER}`,
+      "docker compose down -v --rmi local",
+      NO_EXTENSION,
+      "cd $HOME",
+      String.raw`Remove-Item -Recurse -Force $HOME\onec-start`,
+    ],
     removePrograms: [
       "winget uninstall --id Microsoft.VisualStudioCode -e",
       "winget uninstall --id Git.Git -e",
       String.raw`Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force`,
       String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
     ],
-    removeOnec: [],
   },
 };
 
-const REMOVE_SH = [NO_EXTENSION, "cd ~", "rm -rf ~/onec-start"];
+const REMOVE_SH = [...DOWN_SH, NO_EXTENSION, "cd ~", "rm -rf ~/onec-start"];
 const REMOVE_CLAUDE_SH = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
 
 const mac: System = {
@@ -185,9 +205,10 @@ const mac: System = {
     vscode: [],
     claude: [CLAUDE_SH],
     edt: ["softwareupdate --install-rosetta"],
+    distro: [`cd ${DOCKER_FOLDER}`, "mkdir -p distro", `cp ~/Downloads/${ONEC_ARCHIVE} distro/`],
+    up: UP,
     remove: REMOVE_SH,
     removePrograms: REMOVE_CLAUDE_SH,
-    removeOnec: [],
   },
 };
 
@@ -202,14 +223,12 @@ const debian: System = {
   key: "Ctrl",
   walk: {
     answer: "Ответ нашей Debian",
-    checked: "Debian 12, учебная 1С 8.5.4, 24.12.2026",
+    checked: "Debian 12, 24.12.2026",
     parts: {
       "step-1": "",
       "step-2": "",
       "step-3": "кроме диалога",
-      "step-4": "",
-      "step-5": "",
-      remove: "",
+      remove: "кроме Docker",
     },
   },
   runs: {
@@ -259,12 +278,14 @@ const debian: System = {
       "mkdir -p ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt",
       "sudo ./1ce-installer",
     ],
+    distro: [
+      `cd ${DOCKER_FOLDER}`,
+      "mkdir -p distro",
+      `cp "$(xdg-user-dir DOWNLOAD)"/${ONEC_ARCHIVE} distro/`,
+    ],
+    up: UP,
     remove: [...REMOVE_SH, "rm -rf ~/edt"],
     removePrograms: ["sudo apt-get remove code", "sudo apt-get remove git", ...REMOVE_CLAUDE_SH],
-    removeOnec: [
-      "sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training",
-      "rm -rf ~/.1cv8t ~/.1C/1cestartt",
-    ],
   },
 };
 

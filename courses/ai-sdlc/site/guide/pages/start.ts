@@ -83,7 +83,7 @@ const THIRD: Row = {
 const FOURTH: Row = {
   id: "step-4",
   title: "4. Настоящая 1С",
-  heading: "4. Поставьте настоящую 1С",
+  heading: "4. Запустите настоящую 1С в Docker",
   icon: "box",
   gives: "1С с базой",
   time: HOUR,
@@ -93,10 +93,10 @@ const FOURTH: Row = {
 const FIFTH: Row = {
   id: "step-5",
   title: "5. Форма",
-  heading: "5. Повторите правило в форме",
+  heading: "5. Проверьте правило в форме",
   icon: "checks",
   gives: "Правило в форме",
-  time: HOUR,
+  time: "не оценивали",
   price: FREE,
 };
 
@@ -117,7 +117,7 @@ function stopsOf(os: Os): readonly Stop[] {
     { ...FIRST, installs: first },
     { ...SECOND, installs: "VS\u00A0Code" },
     { ...THIRD, installs: AI_TOOLS },
-    { ...FOURTH, installs: "Учебная 1С" },
+    { ...FOURTH, installs: "Docker, учебная 1С" },
     { ...FIFTH, installs: "Ничего" },
     { ...SIXTH, installs: edt },
   ];
@@ -223,9 +223,8 @@ const NEEDS: Record<Os, string> = {
 const WARNING: Record<Os, string> = {
   windows:
     '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
-  mac: 'Шаги 4-5: 1С заявлена <a href="https://dl04.1c.ru/content/Platform/8_5_4_2072/1cv8upd_8_5_4_2072.htm">до macOS&nbsp;26</a>',
-  debian:
-    'Берите Debian 12: Debian 13 и ARM 1С <a href="https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/operatsionnye-sistemy/">не называет</a>',
+  mac: "Шаги 4-5: 1С работает в Docker через эмуляцию, первая сборка медленная",
+  debian: "Шаги 4-5: 1С работает в Docker. На Debian этот способ не запускали",
 };
 
 function pageOfSystem(system: System): GuidePage {

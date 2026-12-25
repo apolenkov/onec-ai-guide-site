@@ -173,12 +173,12 @@ test("every step nobody ran says so, on each system", () => {
       .filter(({ summary }) => summary.includes("не запускали"))
       .map(({ id }) => id);
   assert.deepEqual(notRun(WINDOWS), STEPS);
-  assert.deepEqual(notRun(DEBIAN), ["step-6"]);
+  assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6"]);
   assert.deepEqual(notRun(MAC), ["step-4", "step-5", "step-6", "remove"]);
   for (const [output, unchecked] of [
     [WINDOWS, 6],
     [MAC, 3],
-    [DEBIAN, 1],
+    [DEBIAN, 3],
   ] as const)
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
 });
@@ -197,13 +197,11 @@ test("the Mac and Debian give their own answers, Windows says what should come",
     );
 });
 
-test("the steps in 1C say where their buttons were pressed", () => {
-  for (const id of ["step-4", "step-5"]) {
-    const link = `start-debian.html#${id}`;
-    for (const output of [WINDOWS, MAC])
-      assert.ok(partOf(output, id).includes(link), `${output} ${id}`);
-    assert.ok(!partOf(DEBIAN, id).includes(link), id);
-  }
+test("the steps in 1C say where the Docker environment was run", () => {
+  for (const id of ["step-4", "step-5"])
+    for (const output of PAGES)
+      assert.match(partOf(output, id), /Mac с процессором Apple/u, output);
+  assert.match(partOf(WINDOWS, "step-4"), /На Windows не запускали/u);
 });
 
 /** What a page shows of an answer: the limit of OneScript only at the first step, of the broken rule the first
@@ -255,10 +253,20 @@ test("Напарник gets the module of the clone, not the one the work has ch
 test("the removal takes the traces of the course, and the programs only apart from them", () => {
   const extension = "code --uninstall-extension 1c-syntax.language-1c-bsl";
   const claude = ["rm -f ~/.local/bin/claude", "rm -rf ~/.local/share/claude"];
+  const down = [
+    "cd ~/onec-start/onec-ai-guide-site/examples/onec-docker",
+    "docker compose down -v --rmi local",
+  ];
   const wanted = [
     [
       WINDOWS,
-      [extension, "cd $HOME", String.raw`Remove-Item -Recurse -Force $HOME\onec-start`],
+      [
+        String.raw`cd $HOME\onec-start\onec-ai-guide-site\examples\onec-docker`,
+        "docker compose down -v --rmi local",
+        extension,
+        "cd $HOME",
+        String.raw`Remove-Item -Recurse -Force $HOME\onec-start`,
+      ],
       [
         "winget uninstall --id Microsoft.VisualStudioCode -e",
         "winget uninstall --id Git.Git -e",
@@ -266,17 +274,11 @@ test("the removal takes the traces of the course, and the programs only apart fr
         String.raw`Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force`,
       ],
     ],
-    [MAC, [extension, "cd ~", "rm -rf ~/onec-start"], claude],
+    [MAC, [...down, extension, "cd ~", "rm -rf ~/onec-start"], claude],
     [
       DEBIAN,
-      [extension, "cd ~", "rm -rf ~/onec-start", "rm -rf ~/edt"],
-      [
-        "sudo apt-get remove code",
-        "sudo apt-get remove git",
-        ...claude,
-        "sudo /opt/1cv8t/x86_64/8.5.4.2072/uninstaller-training",
-        "rm -rf ~/.1cv8t ~/.1C/1cestartt",
-      ],
+      [...down, extension, "cd ~", "rm -rf ~/onec-start", "rm -rf ~/edt"],
+      ["sudo apt-get remove code", "sudo apt-get remove git", ...claude],
     ],
   ] as const;
   for (const [output, own, programs] of wanted) {
@@ -289,15 +291,16 @@ test("the removal takes the traces of the course, and the programs only apart fr
   }
 });
 
-test("the removal on each page tells what to do with the folder of the base", () => {
-  for (const output of PAGES) assert.match(partOf(output, "remove"), /Папку базы удалите/u, output);
+test("the removal on each page tells what to do with the archive of 1C", () => {
+  for (const output of PAGES)
+    assert.match(partOf(output, "remove"), /архив 1С удалите сами/u, output);
 });
 
 test("on Debian a downloaded file is taken from the folder of downloads", () => {
   const downloads = 'cd "$(xdg-user-dir DOWNLOAD)"';
   for (const [id, file] of [
     ["step-2", "./code_*.deb"],
-    ["step-4", "training_8_5_4_2072_LinuxRun.tar.gz"],
+
     ["step-6", "1c_edt_distr_*.tar.gz"],
   ] as const) {
     const found = [...partOf(DEBIAN, id).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)]
@@ -305,6 +308,9 @@ test("on Debian a downloaded file is taken from the folder of downloads", () => 
       .find((block) => block.includes(file));
     assert.equal(found?.split("\n")[0], downloads, id);
   }
+  assert.ok(
+    commandsOf(DEBIAN).includes('cp "$(xdg-user-dir DOWNLOAD)"/training_*_LinuxRun.tar.gz distro/'),
+  );
   assert.match(commandsOf(DEBIAN).join("\n"), /^mkdir -p ~\/edt /mu);
 });
 
@@ -434,15 +440,6 @@ test("the lines a reader or the AI changes are in the example", async () => {
   for (const line of TEST_CHANGE.removed) assert.ok(check.includes(line));
 });
 
-test("the limit of 1C on macOS stands before the first step and once", () => {
-  const [before = "", after = ""] = mainOf(MAC).split('id="step-1"');
-  assert.match(
-    before,
-    /Шаги 4-5: 1С заявлена <a href="https:\/\/dl04\.1c\.ru\/[^"]+">до macOS&nbsp;26<\/a>/u,
-  );
-  assert.doesNotMatch(after, /macOS&nbsp;26/u);
-});
-
 test("the closed steps name the files and the module of the example", () => {
   for (const output of PAGES) {
     const closed = codeText(at(mainOf(output).split('id="step-4"'), 1));
@@ -453,38 +450,11 @@ test("the closed steps name the files and the module of the example", () => {
   }
 });
 
-test("step 5 opens the files, adds the fields before the form, then runs a new order", () => {
-  for (const [output, keys] of [
-    [WINDOWS, "F7"],
-    [MAC, "Fn+F7"],
-    [DEBIAN, "F7"],
-  ] as const) {
-    const form = at(at(mainOf(output).split('id="step-5"'), 1).split('id="step-6"'), 0).replaceAll(
-      "<wbr>",
-      "",
-    );
-    const places = [
-      "code common-module.bsl form-module.bsl",
-      "тип Строка, длина 100",
-      "Самовывоз, тип Булево",
-      "<span>Формы</span>",
-      "<span>Форма документа</span>",
-      "<span>Готово</span>",
-      "вставьте form-module.bsl",
-      "ПередЗаписью",
-      `<span>${keys}</span>`,
-      "<span>Создать</span>",
-      "<span>Адрес не заполняйте</span>",
-      "<span>Провести</span>",
-    ].map((part) => form.indexOf(part));
-    assert.ok(
-      places.every((place) => place >= 0),
-      output,
-    );
-    assert.deepEqual(
-      places,
-      places.toSorted((left, right) => left - right),
-      output,
-    );
+test("step 5 checks the ready form and says that the pickup is not in it", () => {
+  for (const output of PAGES) {
+    const form = at(at(mainOf(output).split('id="step-5"'), 1).split('id="step-6"'), 0);
+    for (const part of ["<span>Провести</span>", "code common-module.bsl form-module.bsl"])
+      assert.ok(form.includes(part), `${output}: ${part}`);
+    assert.match(form, /Самовывоза из шага 3 в готовой базе нет/u, output);
   }
 });
