@@ -1,6 +1,6 @@
 // Tests of page-controls.browser.ts: the copy buttons of commands, code and texts to paste.
 import assert from "node:assert/strict";
-import test, { mock } from "node:test";
+import test, { type Mock, mock } from "node:test";
 
 import { type Handler, lastAttribute, runBrowser } from "./fixtures.ts";
 
@@ -270,4 +270,106 @@ test("the map marks the open step and nothing while every step is closed", () =>
   open = null;
   toggles[0]?.({});
   assert.deepEqual([...marks], []);
+});
+
+/** Blocks for the fake `document.querySelectorAll`: selector to blocks, the rest of the selectors see nothing. */
+const bySelector =
+  (blocks: Record<string, unknown[]>) =>
+  (selector: string): unknown[] =>
+    blocks[selector] ?? [];
+
+/** A block on the screen of the fake page: it stands on its line, holds listeners, the page scrolls to scrollTo. */
+function onScreen(top: () => number): {
+  listeners: Map<string, Handler>;
+  scrollTo: Mock<(x: number, y: number) => void>;
+  block: object;
+} {
+  const listeners = new Map<string, Handler>();
+  return {
+    listeners,
+    scrollTo: mock.fn<(x: number, y: number) => void>(),
+    block: {
+      getBoundingClientRect: () => ({ top: top() }),
+      addEventListener: (type: string, handler: Handler) => listeners.set(type, handler),
+    },
+  };
+}
+
+/** Runs the script on a page with one switch of the systems; the switch stands at `top` of the screen. */
+function placeVisit({
+  saved,
+  scroll = 0,
+  top = 78.1875,
+}: {
+  saved?: string;
+  scroll?: number;
+  top?: number;
+}) {
+  const kept = new Map(saved === undefined ? [] : [["place", saved]]);
+  const { listeners, scrollTo, block } = onScreen(() => top);
+  runBrowser("page-controls.browser.ts", {
+    document: { querySelectorAll: bySelector({ ".os-switch, .switch": [block] }) },
+    Element: Object,
+    location: { pathname: "/start.html", search: "", hash: "" },
+    sessionStorage: {
+      getItem: (key: string): string | null => kept.get(key) ?? null,
+      setItem: (key: string, value: string): void => {
+        kept.set(key, value);
+      },
+    },
+    scrollY: scroll,
+    scrollTo,
+  });
+  return { kept, listeners, scrollTo };
+}
+
+test("a switch to another page keeps the place of the screen for the next page", () => {
+  const { kept, listeners } = placeVisit({});
+  const press = (link: { pathname: string; search: string } | null, button = 0): void => {
+    listeners.get("click")?.({ button, target: { closest: () => link } });
+  };
+  const away = { pathname: "/start-windows.html", search: "" };
+  press(away);
+  assert.equal(kept.get("place"), "78.1875");
+  // The same page, a mouse button beside the left one, no link: none of them keeps a place.
+  kept.delete("place");
+  press({ pathname: "/start.html", search: "" });
+  press(away, 1);
+  press(null);
+  assert.equal(kept.get("place"), undefined);
+});
+
+test("the next page puts the switch back on the saved line of the screen", () => {
+  const { kept, scrollTo } = placeVisit({ saved: "40.1875" });
+  assert.deepEqual(
+    scrollTo.mock.calls.map((call) => [...call.arguments]),
+    [[0, 38]],
+  );
+  assert.equal(kept.get("place"), "");
+  // A page without a saved place does not touch the scroll.
+  assert.deepEqual(
+    placeVisit({}).scrollTo.mock.calls.map((call) => [...call.arguments]),
+    [],
+  );
+});
+
+test("a step closed above gives its scroll back so that the clicked name stands still", () => {
+  // The other step is closing: the clicked name jumps before the scroll pays it back.
+  let top = 300;
+  const { listeners, scrollTo, block } = onScreen(() => top);
+  runBrowser("page-controls.browser.ts", {
+    document: { querySelectorAll: bySelector({ "details.part[name] > summary": [block] }) },
+    HTMLElement: Object,
+    requestAnimationFrame: (run: () => void) => {
+      top = -842.921875;
+      run();
+    },
+    scrollY: 1637,
+    scrollTo,
+  });
+  listeners.get("click")?.({ currentTarget: block });
+  assert.deepEqual(
+    scrollTo.mock.calls.map((call) => [...call.arguments]),
+    [[0, 494.078125]],
+  );
 });

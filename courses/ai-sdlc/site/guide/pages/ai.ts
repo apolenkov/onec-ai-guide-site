@@ -133,7 +133,7 @@ ${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/n
 <section class="part"><h2>Как начать</h2>${month}</section>
 <section class="part"><h2>Готовые навыки 1С для ИИ-агента</h2><ul class="skills">${skills}</ul>${note("Проба ai_rules_1c, 23.12.2026: одна задача без серверов и 1С. ИИ прочитал код и поставил с правилами 95 и\u00A096 из 100, без них 91 и\u00A092. cc-1c-skills не запускали. Начните с копии проекта")}</section>`;
 
-const main = `<div class="hero"><h1>${HEADING}</h1>
+const main = `<div class="hero"><h1>Стандарт 1С вместе с&nbsp;ИИ</h1>
 ${switcher(true)}
 <p class="lead"><span class="lead-ai">${toolLink(aiTools.naparnik)} и ${toolLink(aiTools.gigachat)} делают</span>, <span class="lead-person">человек решает</span></p></div>
 ${processHtml(true)}
@@ -149,7 +149,8 @@ ${aiWalk(stageViews)}
 <div class="facts"><p>Наш расчет: ${String(TEAM)}&nbsp;×&nbsp;2&nbsp;ч, неделя 40&nbsp;ч</p>
 <p class="open">Быстрее ли команда сдает работу, не доказано.</p></div></section>
 ${tools}
-${button("infra.html", "Инфраструктура")}`;
+${button("infra.html", "Инфраструктура")}
+<script src="page-controls.js" defer></script>`;
 
 export const ai: GuidePage = {
   output: AI,
