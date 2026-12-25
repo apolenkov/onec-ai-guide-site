@@ -269,6 +269,7 @@ details.code > summary {
 
   .stages dl > :first-child {
     display: block;
+    margin-bottom: var(--space-8);
     padding: var(--space-2) var(--space-10);
   }
 
