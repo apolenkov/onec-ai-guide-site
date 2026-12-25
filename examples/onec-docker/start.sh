@@ -156,15 +156,16 @@ if [ -n "$bin" ]; then
     wait "$screen_pid"
     exit 1
   }
-  # Прерванный первый запуск: база уже есть, а загрузки ещё нет — создавать заново нельзя.
+  # Без метки .ready база не готова: прерванные создание или загрузка могли оставить её недописанной.
   out=$(mktemp)
   [ -f "$IB/.ready" ] || {
-    # Прерванное создание оставляет недописанную базу: без метки .created откладываем её.
-    if [ -e "$IB" ] && [ ! -f "$IB/.created" ]; then
-      mv "$IB" "$IB.broken.$(date +%Y%m%d-%H%M%S)"
+    if [ -e "$IB" ]; then
+      broken=$IB.broken.$(date +%Y%m%d-%H%M%S)
+      mv "$IB" "$broken"
+      echo "Недоделанная база отложена в $broken, создаю заново."
     fi
-    { [ -f "$IB/.created" ] ||
-      { "$bin" CREATEINFOBASE "File=\"$IB\"" /DisableStartupDialogs /Out "$out" && touch "$IB/.created"; }; } &&
+    echo "Создаю базу с примером, это несколько минут."
+    "$bin" CREATEINFOBASE "File=\"$IB\"" /DisableStartupDialogs /Out "$out" &&
       "$bin" DESIGNER /F "$IB" /LoadConfigFromFiles /opt/example /UpdateDBCfg /DisableStartupDialogs /Out "$out" &&
       touch "$IB/.ready"
   } || {
