@@ -31,13 +31,13 @@ for (const { width, height } of SCREENS) {
 
     test("no page has a gap above its header", async ({ page }) => {
       test.slow();
+      // A moved page is measured itself: its script would open the new place, some of them on GitHub.
+      await page.route("**/moved-page.js", (route) => route.abort());
       for (const file of pages) {
         await page.goto(file);
-        // A moved page opens the new one at a place below its top: go back to the top first.
-        const top = await stripOf(page, file).evaluate((strip) => {
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return strip.getBoundingClientRect().top;
-        });
+        const top = await stripOf(page, file).evaluate(
+          (strip) => strip.getBoundingClientRect().top,
+        );
         expect(top, file).toBeGreaterThanOrEqual(0);
         expect(top, file).toBeLessThanOrEqual(limitOf(file));
       }
