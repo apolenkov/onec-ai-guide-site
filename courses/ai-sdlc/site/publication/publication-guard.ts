@@ -6,24 +6,9 @@ import path from "node:path";
 
 import { linksIn } from "../../../../scripts/check-links.ts";
 import { REPOSITORY_URL, SITE_URL, toPosix } from "../../../../scripts/lib/site.ts";
-import {
-  copiedFiles,
-  courseMoves,
-  formerPages,
-  guideOutputs,
-  keptFiles,
-  linkedFolders,
-  publishedExtensions,
-} from "../build-config.ts";
+import { linkedFolders, publishedExtensions, publishedFiles } from "../build-config.ts";
 import { headProblems } from "./page-facts.ts";
 
-const listed = new Set([
-  ...guideOutputs,
-  ...keptFiles,
-  ...copiedFiles.map(([, output]) => output),
-  ...formerPages.map(({ output }) => output),
-  ...courseMoves.map(({ output }) => output),
-]);
 const LINKED = new Set([".html", ".css"]);
 const CSS_LINK = /(?:url\(\s*|@import\s+(?!url\())["']?([^"')\s;]+)/gu;
 const BASE = "https://site.invalid/";
@@ -49,7 +34,7 @@ export function forbiddenIn(file: string, text: string): string[] {
   });
 }
 
-const isPublished = (file: string): boolean => listed.has(file);
+const isPublished = (file: string): boolean => publishedFiles.has(file);
 
 /** On GitHub a page may show itself and the folders with the example and the requirements. */
 function isShownInRepository(file: string): boolean {
