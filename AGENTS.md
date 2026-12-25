@@ -7,7 +7,8 @@
 ```text
 courses/ai-sdlc/site/    исходники сайта, карта внутри в README
 courses/onec-learning/   отдельный учебный курс
-*.html, process/, docs/, templates/, training/, styles/, *.js   собранный результат
+*.html, process/, templates/, training/, styles/, *.js   собранный результат
+docs/                      собранный результат: прежние адреса глав, а не документация
 404.html                 единственная страница, которую правят руками
 scripts/                 сборка, сервер, проверка ссылок, список адресов
 tools/                   общий код сборки и вид курсов
