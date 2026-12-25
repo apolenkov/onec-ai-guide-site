@@ -14,6 +14,7 @@ const SITE_FILES = [
   "course.css",
   "primer.html",
   "deck.css",
+  "deck-print.css",
 ] as const;
 /** Files the pages ask for that do not lie next to them. */
 const SHARED_FILES = [

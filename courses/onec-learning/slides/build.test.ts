@@ -104,6 +104,7 @@ const BUILT_FILES = [
   "course.css",
   "primer.html",
   "deck.css",
+  "deck-print.css",
   "code-scroll.js",
   "deck.js",
   "notes.js",
@@ -128,7 +129,7 @@ test("the course build writes the pages, resources and both deck scripts", (t) =
 });
 
 function checkDeckAssets(dir: string): void {
-  for (const name of ["index.html", "deck.css"]) {
+  for (const name of ["index.html", "deck.css", "deck-print.css"]) {
     assert.equal(
       readFileSync(join(dir, name), "utf8"),
       readFileSync(join(import.meta.dirname, name), "utf8"),
