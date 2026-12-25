@@ -291,10 +291,11 @@ for (const [file, count, lastId, link, nextFile, nextCount] of [
     await page.locator("#notesButton").click();
     await expect(page.locator("#note-title")).toHaveText(`Заметки к слайду ${String(count)}`);
     await page.locator("#closeNotes").click();
-    expect(new URL(page.url()).pathname.endsWith(`/${file}`)).toBe(true);
-    expect(new URL(page.url()).hash).toBe(`#${lastId}`);
+    await expect(page).toHaveURL(
+      (url) => url.pathname.endsWith(`/${file}`) && url.hash === `#${lastId}`,
+    );
     await page.getByRole("link", { name: link }).click();
-    await page.waitForURL((url) => url.pathname.endsWith(`/${nextFile}`));
+    await expect(page).toHaveURL((url) => url.pathname.endsWith(`/${nextFile}`) && url.hash === "");
     await expect(counter).toHaveText(`1 / ${String(nextCount)}`);
   });
 }

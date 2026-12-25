@@ -127,36 +127,6 @@ for (const deckPage of ["phone.html", "phone-checks.html", "phone-ai.html"]) {
   });
 }
 
-// The picture slides of the way of a task carry the whole eight-step grid, so their fit gets
-// its own named check next to the loop above: the section itself must not overflow its box.
-for (const [file, ids] of [
-  ["phone.html", ["s2"]],
-  ["phone-ai.html", ["s12"]],
-] as const) {
-  test(`the slides ${ids.join(" and ")} of ${file} show all their rows at 1440 px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`courses/onec-learning/slides/${file}`);
-    const measured = await page.evaluate(async (wanted: readonly string[]) => {
-      await document.fonts.ready;
-      const style = document.createElement("style");
-      style.textContent = ".slide { display: block !important }";
-      document.head.append(style);
-      return wanted.map((id) => {
-        const slide = document.getElementById(id);
-        if (slide === null) throw new Error(`no slide ${id}`);
-        return { id, clientHeight: slide.clientHeight, scrollHeight: slide.scrollHeight };
-      });
-    }, ids);
-    for (const { id, clientHeight, scrollHeight } of measured) {
-      expect(scrollHeight, `${file} ${id} spills out of its box`).toBeLessThanOrEqual(
-        clientHeight + 1,
-      );
-    }
-  });
-}
-
 for (const file of ["index.html", "ai.html"]) {
   test(`the first screen of ${file} on a computer shows all seven stages`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

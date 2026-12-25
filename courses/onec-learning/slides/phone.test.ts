@@ -68,7 +68,13 @@ test("the first page shows slides 1 to 8, the checks page 9 to 11 and the second
 function stepsOf(slide: string): readonly string[] {
   const steps = [...slide.matchAll(/<article class="s(\d+)[^"]*">/gu)].map((match) => match[1]);
   assert.deepEqual(steps, ["1", "2", "3", "4", "5", "6", "7", "8"]);
-  return slide.split("<article").slice(1);
+  const gates = [...slide.matchAll(/<article class="s(\d) gate"/gu)].map((match) => match[1]);
+  assert.deepEqual(
+    gates,
+    ["5", "6", "7"],
+    "the gates are the checks before the common configuration",
+  );
+  return slide.match(/<article[\s\S]*?<\/article>/gu) ?? [];
 }
 
 test("the first slide of the second page shows the eight steps of the way with the help of AI", () => {
@@ -80,13 +86,14 @@ test("the first slide of the second page shows the eight steps of the way with t
   }
 });
 
-test("slide two shows the eight steps, every one has a who and a tool, and three of them are gates", () => {
+test("slide two shows the eight steps, every one has a who, a deed and a tool, and the returns below", () => {
   const slide = slideText("phone.html", 2);
   for (const block of stepsOf(slide)) {
     assert.match(block, /<p class="w">/u, "who");
+    assert.match(block, /<p class="d">/u, "does");
     assert.match(block, /<p class="b">/u, "by what");
   }
-  assert.equal((slide.match(/class="s\d gate"/gu) ?? []).length, 3);
+  assert.match(slide, /Не прошли шаги 5, 6 или 7: назад к разработчику/u);
 });
 
 test("the pages of the deck link forward one to another, and the second leads back", () => {

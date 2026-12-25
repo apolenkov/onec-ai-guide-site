@@ -41,6 +41,11 @@ function noteCount(context: vm.Context): string {
   return String(vm.runInContext("slideNotes.length", context));
 }
 
+/** The opening words of the first note: the pages differ in them even when the counts are equal. */
+function firstNote(context: vm.Context): string {
+  return String(vm.runInContext("slideNotes[0].text", context));
+}
+
 function sourceCount(context: vm.Context): string {
   return String(vm.runInContext("Object.keys(sources).length", context));
 }
@@ -66,18 +71,21 @@ test("phone-notes.js keeps eight notes for the first page, three for the checks 
 });
 
 test("phone-notes.js picks each page also from a clean URL without .html", () => {
-  const cases: [string, string][] = [
-    ["phone-ai", "8"],
-    ["/courses/onec-learning/slides/phone-ai", "8"],
-    ["/courses/onec-learning/slides/phone-ai.html", "8"],
-    ["phone-checks", "3"],
-    ["/courses/onec-learning/slides/phone-checks", "3"],
-    ["phone", "8"],
-    ["/courses/onec-learning/slides/phone", "8"],
-    ["/courses/onec-learning/slides/", "8"],
+  const cases: [string, string, RegExp][] = [
+    ["phone-ai", "8", /^Тот же путь/u],
+    ["/courses/onec-learning/slides/phone-ai", "8", /^Тот же путь/u],
+    ["/courses/onec-learning/slides/phone-ai.html", "8", /^Тот же путь/u],
+    ["phone-checks", "3", /^У BSL Language Server/u],
+    ["/courses/onec-learning/slides/phone-checks", "3", /^У BSL Language Server/u],
+    ["/courses/onec-learning/slides/phone-checks.html", "3", /^У BSL Language Server/u],
+    ["phone", "8", /^Колода проходит/u],
+    ["/courses/onec-learning/slides/phone", "8", /^Колода проходит/u],
+    ["/courses/onec-learning/slides/", "8", /^Колода проходит/u],
   ];
-  for (const [pathname, count] of cases) {
-    assert.equal(noteCount(loadNotes(PHONE_NOTES_JS, pathname)), count, pathname);
+  for (const [pathname, count, opening] of cases) {
+    const notes = loadNotes(PHONE_NOTES_JS, pathname);
+    assert.equal(noteCount(notes), count, pathname);
+    assert.match(firstNote(notes), opening, pathname);
   }
 });
 
@@ -159,20 +167,22 @@ test("the second page of the phone deck gives every slide its chapter and folio"
   });
 });
 
-for (const [name, page] of [
-  ["first", PHONE],
-  ["second", PHONE_AI],
+for (const [name, count, page] of [
+  ["first", 8, PHONE],
+  ["checks", 3, PHONE_CHECKS],
+  ["second", 8, PHONE_AI],
 ] as const) {
-  test(`the ${name} page of the phone deck pages to the last of its eight slides and back`, () => {
-    const deck = openDeck(8, "#s1", page);
-    assert.equal(textOf(deck.counter), "1 / 8");
-    for (let number = 2; number <= 8; number += 1) {
+  test(`the ${name} page of the phone deck pages to the last of its slides and back`, () => {
+    const deck = openDeck(count, "#s1", page);
+    assert.equal(textOf(deck.counter), `1 / ${String(count)}`);
+    for (let number = 2; number <= count; number += 1) {
       click(deck.next);
-      assert.equal(textOf(deck.counter), `${String(number)} / 8`);
+      assert.equal(textOf(deck.counter), `${String(number)} / ${String(count)}`);
     }
     assert.equal(isDisabled(deck.next), true);
     click(deck.notesButton);
-    assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 8");
+    const heading = textOf(elementAt(contentOf(deck.noteText), 0));
+    assert.equal(heading, `Заметки к слайду ${String(count)}`);
     click(deck.closeNotes);
     deck.key("Home");
     assert.deepEqual(deck.shown(), [1]);
