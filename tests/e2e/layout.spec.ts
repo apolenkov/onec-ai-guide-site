@@ -83,6 +83,27 @@ for (const { width, height, large } of VIEWPORTS) {
   }
 }
 
+// On a computer a slide is a fixed 720 px box with overflow hidden: text that grows past the
+// height is cut off without any scrollbar, so the height of every slide needs its own check.
+for (const deckPage of ["phone.html", "phone-ai.html"]) {
+  test(`every slide of the phone deck page ${deckPage} fits its height at 1440 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`courses/onec-learning/slides/${deckPage}`);
+    // A hidden slide has no box to overflow, so all slides are shown while measuring.
+    await page.addStyleTag({ content: ".slide { display: block !important }" });
+    const tall = await page
+      .locator(".slide")
+      .evaluateAll((slides) =>
+        slides
+          .filter(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight + 1)
+          .map(({ id }) => id),
+      );
+    expect(tall, "a slide is taller than its 720 px box").toEqual([]);
+  });
+}
+
 for (const file of ["index.html", "ai.html"]) {
   test(`the first screen of ${file} on a computer shows all seven stages`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
