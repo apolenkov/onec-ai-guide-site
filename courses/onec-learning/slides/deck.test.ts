@@ -58,7 +58,7 @@ test("notes.js keeps the twelve notes and the thirteen sources of the primer dec
 test("phone-notes.js keeps eleven notes for the first page and seven for the second", () => {
   const handsOn = loadNotes(PHONE_NOTES_JS, "phone.html");
   assert.equal(noteCount(handsOn), "11");
-  assert.equal(sourceCount(handsOn), "28");
+  assert.equal(sourceCount(handsOn), "24");
   const withAi = loadNotes(PHONE_NOTES_JS, "phone-ai.html");
   assert.equal(noteCount(withAi), "7");
 });

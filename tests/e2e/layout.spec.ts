@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { formerPages, guideOutputs, keptFiles } from "../../courses/ai-sdlc/site/build-config.ts";
 import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
-import { LARGE_TEXT, overflowX, VIEWPORTS } from "../helpers/screens.ts";
+import { LARGE_TEXT, slideOverflows, VIEWPORTS } from "../helpers/screens.ts";
 
 const files = [
   ...guideOutputs,
@@ -72,13 +72,20 @@ for (const { width, height, large } of VIEWPORTS) {
 
 for (const { width, height, large } of VIEWPORTS) {
   for (const deckPage of ["phone.html", "phone-ai.html"]) {
-    test(`the phone deck page ${deckPage} of the course fits the width of the screen at ${String(width)} px`, async ({
+    test(`every slide of the phone deck page ${deckPage} fits the width of the screen at ${String(width)} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
       await page.goto(`courses/onec-learning/slides/${deckPage}`);
       if (large) await page.addStyleTag({ content: LARGE_TEXT });
-      expect(await overflowX(page), `${String(width)} px`).toBeLessThanOrEqual(0);
+      // Only the active slide has a box to overflow, so the document is measured once per slide.
+      // A slide on a computer clips its own overflow, hence the width of the slide next to the width of the page.
+      const measured = await slideOverflows(page);
+      expect(measured.length, `${deckPage}: no slides`).toBeGreaterThan(0);
+      for (const { id, pageOverflow, slideOverflow } of measured) {
+        expect(pageOverflow, `${deckPage} ${id} at ${String(width)} px`).toBeLessThanOrEqual(0);
+        expect(slideOverflow, `content is wider than its slide box: ${id}`).toBeLessThanOrEqual(1);
+      }
     });
   }
 }
