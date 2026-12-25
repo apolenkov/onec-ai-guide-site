@@ -21,6 +21,7 @@ import {
   oscriptBinary,
   requireJava,
   resolveTools,
+  run,
 } from "./core.ts";
 
 /** For unzip this exit code means warnings only, e.g. a file name in another encoding. */
@@ -98,8 +99,10 @@ function unpack(archive: string, target: string): void {
 /** Apple Silicon kills unsigned binaries, so the release gets an ad-hoc signature. */
 function signForAppleSilicon(binary: string): void {
   if (process.platform !== "darwin" || process.arch !== "arm64") return;
-  const result = spawnSync("codesign", ["--sign", "-", "--force", binary], { encoding: "utf8" });
-  if ((result.status ?? 1) !== 0) fail(`Не удалось подписать oscript: ${firstLine(result.stderr)}`);
+  // run() turns a failed spawn (ENOENT, EACCES) into a string stderr, unlike a raw
+  // spawnSync where result.stderr is null and firstLine would crash with a TypeError.
+  const result = run("codesign", ["--sign", "-", "--force", binary]);
+  if (result.status !== 0) fail(`Не удалось подписать oscript: ${firstLine(result.stderr)}`);
 }
 
 async function unpackOneScript(): Promise<void> {

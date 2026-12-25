@@ -84,9 +84,12 @@ function refuseTwice(split: Split): void {
   if (twice !== undefined) fail(`Ключ ${twice} дан дважды.`);
 }
 
-function refuseIncompatible(flags: readonly string[]): void {
+function refuseIncompatible(split: Split): void {
+  const { flags } = split;
+  // `--dir` lives in split.dirs, so --install must be refused with it too: otherwise
+  // check.ts would start the install and silently ignore the folder.
   failWhen(
-    flags.includes(INSTALL) && flags.length > 1,
+    flags.includes(INSTALL) && (flags.length > 1 || split.dirs.length > 0),
     `${INSTALL} не сочетается с другими ключами: он только скачивает инструменты.`,
   );
   failWhen(
@@ -113,7 +116,7 @@ export function parseArgs(argv: readonly string[]): Options {
   refuseTwice(split);
   refuseUnknown(split.flags);
   refuseExtra(split.extra);
-  refuseIncompatible(split.flags);
+  refuseIncompatible(split);
   return {
     dir: resolveDir(split.dirs),
     fix: split.flags.includes(FIX),
