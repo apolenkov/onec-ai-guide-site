@@ -20,6 +20,10 @@ updates:
       cronjob: "0 9 1,15 * *"
     cooldown:
       default-days: 7
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: npm
     directory: /
     multi-ecosystem-group: all
@@ -34,3 +38,7 @@ updates:
     ignore:
       - dependency-name: typescript
         versions: [">=6.1.0"]
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns: ["*"]
