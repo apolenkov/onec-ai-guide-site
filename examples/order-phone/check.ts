@@ -443,17 +443,27 @@ function makeExecutable(file: string): void {
 }
 
 function unpack(archive: string, target: string): void {
-  const windows = process.platform === "win32";
+  // The tar of macOS and Windows reads zip and keeps the Cyrillic names; unzip of macOS cannot write them.
+  const tarReadsZip = process.platform !== "linux";
   const result = run(
-    windows ? "tar" : "unzip",
-    windows ? ["-xf", archive, "-C", target] : ["-q", archive, "-d", target],
+    tarReadsZip ? "tar" : "unzip",
+    tarReadsZip ? ["-xf", archive, "-C", target] : ["-q", archive, "-d", target],
   );
   // Exit code 1 of unzip means warnings only, such as a file name in another encoding.
-  const warningOnly = !windows && result.status === 1;
+  const warningOnly = !tarReadsZip && result.status === 1;
   if (result.status !== 0 && !warningOnly) {
     fail(`Не удалось распаковать ${path.basename(archive)}: ${firstLine(result.stderr)}`);
   }
-  makeExecutable(path.join(target, "bin", "oscript"));
+  const oscript = path.join(target, "bin", "oscript");
+  makeExecutable(oscript);
+  signForAppleSilicon(oscript);
+}
+
+/** macOS kills an unsigned arm64 binary; the OneScript release is unsigned, so it gets a local ad-hoc signature. */
+function signForAppleSilicon(binary: string): void {
+  if (process.platform !== "darwin" || process.arch !== "arm64") return;
+  const result = run("codesign", ["--sign", "-", "--force", binary]);
+  if (result.status !== 0) fail(`Не удалось подписать oscript: ${firstLine(result.stderr)}`);
 }
 
 async function unpackOneScript(): Promise<void> {
