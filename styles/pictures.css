@@ -194,6 +194,13 @@
   padding-left: 1.8em;
 }
 
+/* The longest name of the example fits a phone of 320 px with large text */
+@media (width < 22rem) {
+  .code .bsl:has(ins, del) {
+    font-size: 4vw;
+  }
+}
+
 /* A line that wraps goes on to the right of its own start: two columns past its indentation */
 .bsl .ln {
   display: block;
