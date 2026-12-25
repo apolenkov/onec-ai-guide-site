@@ -86,7 +86,9 @@ openspec/                                        требования к сай�
 Решения записаны в OpenSpec-спецификациях:
 
 - [правило заказа](openspec/specs/onec-order-rule/spec.md): 1С предупреждает о пустом адресе и проводит заказ без подтверждения; тест идет на OneScript без платформы 1С;
-- [страницы](openspec/specs/guide-pages/spec.md): процесс, этапы, установка, вид и доступность;
+- [страницы](openspec/specs/guide-pages/spec.md): процесс, этапы, вопросы, вид и доступность;
+- [установка](openspec/specs/guide-install/spec.md): шаги новичка на Windows, Mac и Debian;
+- [инфраструктура](openspec/specs/guide-infrastructure/spec.md): рабочее место, что купить, пилот;
 - [тексты и источники](openspec/specs/guide-publication/spec.md): что считать фактом, что помечать, лицензии;
 - [проверки публикации](openspec/specs/publication-checks/spec.md): сборка, ссылки, прежние адреса. Внешние ссылки проверяет `lychee` по ручному запуску `gh workflow run links.yml`, чтобы сбой чужого сайта не останавливал слияние.
 
