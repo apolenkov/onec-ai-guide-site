@@ -1,22 +1,22 @@
-# Security policy
+# Безопасность
 
-## Scope
+## Область
 
-This repository is a static site served by GitHub Pages from `main`. It has no server code, accounts, forms, cookies, browser storage, analytics or third-party scripts. The page scripts read only the page and its URL and make no network requests.
+Этот репозиторий — статический сайт, который GitHub Pages отдаёт из `main`. В нём нет серверного кода, аккаунтов, форм, cookies, хранилища браузера, аналитики и чужих сценариев. Сценарии страниц читают только саму страницу и её адрес и не делают сетевых запросов.
 
-Reports that matter here include:
+Здесь значимы сообщения о таком:
 
-- script injection through URL parameters or fragments, for example the fragment read by `moved-page.js`;
-- links that lead to a hijacked or malicious site;
-- personal, customer or other non-public data in the pages or the PDF files of the releases;
-- workflow changes that widen the permissions of the CI token.
+- внедрение скрипта через параметры адреса или фрагмент, например, фрагмент, который читает `moved-page.js`;
+- ссылки, которые ведут на перехваченный или вредоносный сайт;
+- личные, клиентские или другие закрытые данные на страницах или в PDF-файлах релизов;
+- правки workflows, которые расширяют права CI-токена.
 
-## Report a vulnerability
+## Сообщить об уязвимости
 
-Use [GitHub private vulnerability reporting](https://github.com/apolenkov/onec-ai-guide-site/security/advisories/new). Do not open a public issue.
+Пользуйтесь [GitHub private vulnerability reporting](https://github.com/apolenkov/onec-ai-guide-site/security/advisories/new). Публичную задачу не открывают.
 
-Include the page or file, the steps to reproduce, the expected impact and a suggested fix if you have one. The maintainer acknowledges a report within 7 days, replies in the advisory thread and coordinates the fix and disclosure there.
+Укажите страницу или файл, шаги воспроизведения, ожидаемый ущерб и, если есть, предложение по исправлению. Сопровождающий подтверждает получение сообщения в течение 7 дней, отвечает там же, в переписке по этому сообщению, и договаривается об исправлении и раскрытии.
 
-## Data in examples
+## Данные в примерах
 
-Examples use synthetic data only. Report any real personal or customer data through the same private channel.
+Примеры используют только синтетические данные. О настоящих личных или клиентских данных сообщают тем же закрытым каналом.

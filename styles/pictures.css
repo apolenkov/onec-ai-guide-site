@@ -55,6 +55,17 @@
   padding: var(--space-10) var(--space-12) var(--space-12);
 }
 
+/* Two pictures: the action and what comes of it. The base sizing of its columns stands above the
+   fields of the window below: the columns of a pair follow it, not the other way round. */
+.pair {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.pair > div {
+  min-width: 0;
+}
+
 /* A field without room for its value beside the name takes the value under the name */
 .onec dl > div {
   display: flex;
@@ -327,10 +338,6 @@
   white-space: nowrap;
 }
 
-.terminal .command {
-  color: var(--terminal-ink);
-}
-
 /* A command and its sign stay together; what does not fit goes on under the command, not under the sign */
 .command {
   display: inline-block;
@@ -338,6 +345,10 @@
   padding-left: 2ch;
   text-indent: -2ch;
   vertical-align: top;
+}
+
+.terminal .command {
+  color: var(--terminal-ink);
 }
 
 .command::before {
@@ -376,16 +387,6 @@
   color: var(--muted);
 }
 
-/* Two pictures: the action and what comes of it */
-.pair {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.pair > div {
-  min-width: 0;
-}
-
 /* A block to copy: the name stands over the button on a phone and left of it on a wide screen. The script adds the
    button, so the title keeps the room for it. */
 [data-copy] p {
@@ -421,6 +422,13 @@
   padding: var(--space-6) var(--space-12) var(--space-10);
 }
 
+/* A line of the sources holds at most 80 letters. The base width stands above the steps below:
+   a footnote of a step follows it, not the other way round. */
+.source p,
+.footnote {
+  max-width: 62ch;
+}
+
 .steps .footnote {
   margin-top: var(--space-8);
 }
@@ -436,12 +444,6 @@
   background: var(--window);
   color: var(--window-ink);
   font-size: var(--size-15);
-}
-
-.tree li li {
-  margin-left: var(--space-8);
-  padding-left: var(--space-16);
-  border-left: 1px solid var(--window-line);
 }
 
 .tree li {
@@ -494,6 +496,13 @@
   scroll-margin-top: 4.5rem;
 }
 
+/* The name of a source is a base for the names of the steps below: a step of a paper follows it,
+   not the other way round. */
+.source h3 {
+  margin-top: var(--space-16);
+  font-size: var(--size-16);
+}
+
 .papers .steps h3 {
   font-size: var(--size-16);
 }
@@ -508,6 +517,21 @@
 .steps,
 .source {
   margin-top: var(--space-24);
+}
+
+/* The pictures of the stages under the picture of the process. Their base names stand above the
+   first column of sources below: the sources follow them, not the other way round. */
+.walk .options h3 {
+  font-size: var(--size-15);
+}
+
+.walk .bubble {
+  padding: var(--space-12) var(--space-14);
+  font-size: min(var(--size-16), 5.5vw);
+}
+
+.walk-in .bubble {
+  hyphens: auto;
 }
 
 /* Two columns fill a wide page; one source never breaks between them */
@@ -556,6 +580,10 @@
   border-radius: 12px;
 }
 
+.tools tbody tr {
+  overflow: hidden;
+}
+
 .tools tr:target {
   outline: 3px solid var(--ai);
 }
@@ -579,10 +607,6 @@
   font-weight: 500;
 }
 
-.tools tbody tr {
-  overflow: hidden;
-}
-
 .tools td + td {
   border-top: 1px solid var(--line);
 }
@@ -597,17 +621,6 @@
 .source h2 {
   margin-bottom: var(--space-4);
   font-size: var(--size-19);
-}
-
-.source h3 {
-  margin-top: var(--space-16);
-  font-size: var(--size-16);
-}
-
-/* A line of the sources holds at most 80 letters */
-.source p,
-.footnote {
-  max-width: 62ch;
 }
 
 .source:target h2,
@@ -709,20 +722,6 @@
   }
 }
 
-/* The pictures of the stages under the picture of the process */
-.walk .options h3 {
-  font-size: var(--size-15);
-}
-
-.walk .bubble {
-  padding: var(--space-12) var(--space-14);
-  font-size: min(var(--size-16), 5.5vw);
-}
-
-.walk-in .bubble {
-  hyphens: auto;
-}
-
 [data-section="standard"] .tree mark {
   background: var(--onec);
   color: var(--onec-ink);
@@ -748,6 +747,14 @@
   display: flex;
   gap: var(--space-12);
   align-items: center;
+}
+
+/* The indent of nested lines of the tree is the last of the lists above: it is more specific
+   than every plain line of a list, so it stands after their base styles. */
+.tree li li {
+  margin-left: var(--space-8);
+  padding-left: var(--space-16);
+  border-left: 1px solid var(--window-line);
 }
 
 .walk-fork {

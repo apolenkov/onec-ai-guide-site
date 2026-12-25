@@ -1,19 +1,22 @@
 <!-- review-core:start -->
 
-# Review guidelines
+# Правила ревью
 
-Use the review rules from the default branch. Mark a finding `Pre-existing` if the issue was already present in the base revision before the change.
+Правила ревью берут из основной ветки. Замечание помечают `Pre-existing`, если проблема была в базовой ревизии ещё до правки.
 
-Assign a reviewer in a fresh context, separate from the author. Before merge, a model-authored change is reviewed by a model from a different family.
-The reviewer reports findings and the author makes corrections. On a follow-up review, examine the diff since the last reviewed revision.
-Allow at most three review rounds. After the third unsuccessful attempt to fix a finding, stop and ask the owner.
+Ревьюера назначают в свежем контексте, отдельно от автора. Правку, которую написала модель, до слияния проверяет модель
+другого семейства. Ревьюер пишет замечания, исправляет автор. На повторном ревью смотрят diff с последней проверенной ревизии.
+Больше трёх кругов ревью не ведут. После третьей неудачной попытки закрыть замечание останавливаются и спрашивают владельца.
 
-Reserve `blocker` and `major` for problems that occur during normal use or an ordinary edit. Deliberately bypassing the project's own tests, such as wrapping a line in `if (false)` or intentionally breaking the code, does not count as a finding. Mention it in at most one line for information.
+`blocker` и `major` оставляют для проблем, которые возникают при обычном использовании или обычной правке. Умышленный обход
+собственных тестов проекта — например строка, завёрнутая в `if (false)`, или нарочно сломанный код, — замечанием не считается.
+Об этом пишут в одну строку, для информации.
 
-For each finding, give its severity (`blocker`, `major`, `minor`, or `nit`), `file:line`, the defect, and its impact. Label the evidence as a run or reasoning. End with a verdict.
+В каждом замечании указывают тяжесть (`blocker`, `major`, `minor` или `nit`), `file:line`, дефект и его последствия.
+Доказательство помечают как запуск или рассуждение. В конце — вердикт.
 
 <!-- project-checks -->
 
-## Project checks
+## Проверки проекта
 
-Run `npm run check`; it runs every CI check except the 1C job and the scan of all files for secrets (the pre-commit hook scans the staged changes). When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. Open the changed page with `npm run serve` at 1440 and 360 px, look at it and follow its button to the next page. When a fact changes, check its source and the date on `sources.html`. When a page goes away, open its old address.
+Запускают `npm run check`: в нём все проверки CI, кроме 1C job и поиска секретов по всем файлам (хук перед коммитом сканирует подготовленные правки). Когда меняется `examples/order-address/`, дополнительно запускают `oscript examples/order-address/test.os`. Изменённую страницу открывают через `npm run serve` на 1440 и 360 px, смотрят на неё и идут по её кнопке на следующую страницу. Когда меняется факт, проверяют его источник и дату на `sources.html`. Когда страница уходит, открывают её прежний адрес.

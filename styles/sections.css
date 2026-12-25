@@ -165,17 +165,6 @@
   margin-top: var(--space-8);
 }
 
-.days ul li {
-  display: flex;
-  gap: var(--space-8);
-  align-items: flex-start;
-  line-height: 1.3;
-}
-
-.days ul b {
-  display: block;
-}
-
 .decides {
   color: var(--person);
 }
@@ -542,10 +531,6 @@
   white-space: nowrap;
 }
 
-.hours > .node p {
-  grid-column: 2;
-}
-
 .tiles,
 .skills {
   display: grid;
@@ -570,11 +555,6 @@
   margin-top: var(--space-8);
 }
 
-.skills ul li {
-  display: flex;
-  gap: var(--space-8);
-}
-
 .skills .icon {
   flex: none;
   margin-top: 0.1em;
@@ -590,6 +570,12 @@
 
 .tiles p {
   grid-column: 1 / -1;
+}
+
+/* The line of an hour node takes its second column: it is more specific than the line of a tile,
+   so the tile above is its base, not its follower. */
+.hours > .node p {
+  grid-column: 2;
 }
 
 .answer {
@@ -703,6 +689,24 @@
 .how li {
   max-width: 80ch;
   margin-top: var(--space-8);
+}
+
+/* The list of a day and its bold stand after every plain list of these sections: of the same kind,
+   but more specific, so the lists above are its base, not its follower. */
+.skills ul li {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.days ul li {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  line-height: 1.3;
+}
+
+.days ul b {
+  display: block;
 }
 
 .fields {
@@ -1053,10 +1057,6 @@
     font-size: var(--size-13);
   }
 
-  .net .wire:not(.wire-down) small {
-    white-space: normal;
-  }
-
   .net :is(.a-pc, .a-cloud) small {
     right: 22px;
   }
@@ -1074,6 +1074,12 @@
   .net .a-prod small {
     right: calc(50% + 14px);
     left: auto;
+  }
+
+  /* The lines of the picture that go sideways carry their words in more lines: the rule is the most
+     specific of the small ones above, so it stands after them. */
+  .net .wire:not(.wire-down) small {
+    white-space: normal;
   }
 }
 
