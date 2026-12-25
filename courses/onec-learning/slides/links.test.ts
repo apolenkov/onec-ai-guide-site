@@ -89,7 +89,7 @@ test("with the setting the count of the sets follows the other table of cases", 
   assert.match(read("phone.html"), /знает<br \/>18 случаев/u);
   assert.match(read("phone.html"), /адрес, 18 наборов/u);
   const notes = read("phone-notes.js");
-  assert.match(notes, /адрес, 18 наборов; 25\.12\.2026 тест прошёл все 16 случаев/u);
+  assert.match(notes, /в репозитории по ссылкам 18 наборов\. 25\.12\.2026 на примере курса тест/u);
   assert.match(notes, /из файлов папки src\/ на ветках main и track\/ai/u);
 });
 
@@ -106,8 +106,12 @@ test("the setting loses spaces and closing slashes and refuses another kind of a
     "https://github.com/example/reference/tree/main",
     `${OTHER_REPOSITORY}.git`,
     `${OTHER_REPOSITORY}.git/`,
+    `${OTHER_REPOSITORY}.GIT`,
     `${OTHER_REPOSITORY}?tab=1`,
   ]) {
     assert.throws(() => parseRepository(value), /ONEC_EXAMPLE_REPO must look like/u, value);
   }
+  assert.throws(() => {
+    buildLearningDeck(tmpdir(), "example/reference");
+  }, /ONEC_EXAMPLE_REPO must look like/u);
 });

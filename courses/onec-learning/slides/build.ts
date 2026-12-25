@@ -50,6 +50,10 @@ const EXAMPLE_LABELS: readonly (readonly [RegExp, string])[] = [
   [/check\.ts вызывает предрелиз/gu, "check/core.ts закрепляет предрелиз"],
   // The other table of cases makes 18 sets; what is said of the run of 25.12.2026 stays.
   [/знает<br \/>16 случаев/gu, "знает<br />18 случаев"],
+  [
+    /адрес, 16 наборов; 25\.12\.2026 тест прошёл все 16 случаев/gu,
+    "адрес; в репозитории по ссылкам 18 наборов. 25.12.2026 на примере курса тест прошёл все 16 случаев",
+  ],
   [/адрес, 16 наборов/gu, "адрес, 18 наборов"],
   [
     /загрузка config\/ и start\/ из файлов/gu,
@@ -59,7 +63,7 @@ const EXAMPLE_LABELS: readonly (readonly [RegExp, string])[] = [
   [/npm run check:order-phone/gu, "npm run check"],
   // Not a part of an address such as https://host/easystart/.
   [/(?<![\w./-])config\//gu, "src/"],
-  [/(?<![\w./-])start\//gu, "src/ (ветка track/ai)"],
+  [/(?<![\w./-])start\/((?:[^\s<>,;:()".]|\.(?=\w))*)/gu, "src/$1 (ветка track/ai)"],
 ];
 const EXIT_USAGE = 2;
 const USAGE = "Usage: npm run build:learning -- <output-directory>";
@@ -86,7 +90,7 @@ export function parseRepository(value = ""): string {
   const given = value.trim();
   if (given === "") return "";
   const address = given.replace(/(?<!\/)\/+$/u, "");
-  if (!REPOSITORY_ADDRESS.test(address) || address.endsWith(".git")) {
+  if (!REPOSITORY_ADDRESS.test(address) || /\.git$/iu.test(address)) {
     throw new Error(
       `${EXAMPLE_SETTING} must look like https://github.com/<owner>/<repository> without .git, got: ${given}`,
     );
@@ -109,14 +113,15 @@ function pointExampleLabels(text: string): string {
 
 /** Copies the course pages and compiles the deck browser scripts. */
 export function buildLearningDeck(outputDir: string, exampleRepository = ""): void {
+  const repository = parseRepository(exampleRepository);
   const target = resolve(outputDir);
   mkdirSync(target, { recursive: true });
   const place = (name: string, content: string): void => {
-    const isPointed = exampleRepository !== "" && EXAMPLE_FILES.has(name);
+    const isPointed = repository !== "" && EXAMPLE_FILES.has(name);
     writeText(
       target,
       name,
-      isPointed ? pointExampleLabels(pointExampleLinks(content, exampleRepository)) : content,
+      isPointed ? pointExampleLabels(pointExampleLinks(content, repository)) : content,
     );
   };
   SITE_FILES.forEach((name) => {
