@@ -102,7 +102,7 @@ const SUM_ERROR: Record<Os, string> = {
 
 function downloadStep(system: System): string {
   const mac = system.os === "mac";
-  const platform = mac ? note("Apple Silicon (arm64).") : "";
+  const platform = mac ? note("Apple Silicon.") : "";
   const details = mac
     ? [
         "<code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
