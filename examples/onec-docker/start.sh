@@ -62,10 +62,12 @@ install_from_run() {
   version=${version%-x86_64}
   tmp=$(mktemp -d)
   install -m 0755 "$run" "$tmp/setup.run"
+  echo "Ставлю 1С $version, это несколько минут (предел 15)."
   if ! timeout 900 "$tmp/setup.run" --mode unattended --unattendedmodeui none \
     --installer-language ru --enable-components client_full,ru >"$tmp/setup.log" 2>&1; then
     echo "Установка 1С завершилась с ошибкой. Вот вывод установщика:" >&2
     cat "$tmp/setup.log" >&2
+    rm -rf "$tmp"
     return 1
   fi
   bin=$ROOT/x86_64/$version/1cv8t
@@ -73,6 +75,7 @@ install_from_run() {
     echo "Установщик завершился без ошибки, но $bin не появился." >&2
     echo "Вот вывод установщика:" >&2
     cat "$tmp/setup.log" >&2
+    rm -rf "$tmp"
     return 1
   }
   rm -rf "$tmp"
@@ -110,19 +113,24 @@ install_1c() {
       return 1
     fi
     tmpd=$(mktemp -d)
+    echo "Распаковываю архив учебной версии, это несколько минут."
     tar -xzf "$tar" -C "$tmpd" || {
       echo "Архив $tar не распаковался целиком." >&2
+      rm -rf "$tmpd"
       return 1
     }
     runs=$(find "$tmpd" -type f -name 'setup-training-*-x86_64.run' | grep . || true)
     if [ "$(printf '%s\n' "$runs" | grep -c . || true)" -ne 1 ]; then
       note "В архиве нет ровно одного setup-training-*-x86_64.run." \
         "проверьте, что архив взят из официальной поставки учебной версии"
+      rm -rf "$tmpd"
       return 1
     fi
   fi
-  install_from_run "$runs" || return 1
+  rc=0
+  install_from_run "$runs" || rc=1
   [ "$ntars" -eq 0 ] || rm -rf "$tmpd"
+  return "$rc"
 }
 
 # 1С считается установленной только с меткой конца установки.
@@ -149,16 +157,21 @@ if [ -n "$bin" ]; then
     exit 1
   }
   # Прерванный первый запуск: база уже есть, а загрузки ещё нет — создавать заново нельзя.
+  out=$(mktemp)
   [ -f "$IB/.ready" ] || {
-    out=$(mktemp)
-    { [ -f "$IB/1Cv8.1CD" ] ||
-      "$bin" CREATEINFOBASE "File=\"$IB\"" /DisableStartupDialogs /Out "$out"; } &&
+    # Прерванное создание оставляет недописанную базу: без метки .created откладываем её.
+    if [ -e "$IB" ] && [ ! -f "$IB/.created" ]; then
+      mv "$IB" "$IB.broken.$(date +%Y%m%d-%H%M%S)"
+    fi
+    { [ -f "$IB/.created" ] ||
+      { "$bin" CREATEINFOBASE "File=\"$IB\"" /DisableStartupDialogs /Out "$out" && touch "$IB/.created"; }; } &&
       "$bin" DESIGNER /F "$IB" /LoadConfigFromFiles /opt/example /UpdateDBCfg /DisableStartupDialogs /Out "$out" &&
       touch "$IB/.ready"
   } || {
     echo "База с примером не создалась. Вот вывод 1С:" >&2
     cat "$out" >&2
   }
+  rm -f "$out"
   # Закрытое окно открывается снова; файл /tmp/noauto это отключает.
   while :; do
     [ -e /tmp/noauto ] || "$bin" ENTERPRISE /F "$IB" /URL "e1cib/list/Документ.ЗаказПокупателя" \
