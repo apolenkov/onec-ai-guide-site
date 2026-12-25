@@ -163,7 +163,7 @@ if [ -n "$bin" ]; then
       broken=$IB.broken.$(date +%Y%m%d-%H%M%S)
       mv "$IB" "$broken" && echo "Недоделанная база отложена в $broken, создаю заново."
     fi &&
-    echo "Создаю базу с примером, это несколько минут."
+    echo "Создаю базу с примером, это несколько минут." &&
     "$bin" CREATEINFOBASE "File=\"$IB\"" /DisableStartupDialogs /Out "$out" &&
       "$bin" DESIGNER /F "$IB" /LoadConfigFromFiles /opt/example /UpdateDBCfg /DisableStartupDialogs /Out "$out" &&
       touch "$IB/.ready"
