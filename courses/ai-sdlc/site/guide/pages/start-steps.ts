@@ -101,13 +101,14 @@ const SUM_ERROR: Record<Os, string> = {
 };
 
 function downloadStep(system: System): string {
-  const mac =
-    system.os === "mac"
-      ? note(
-          "Эта инструкция для Apple Silicon: <code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
-        )
-      : "";
-  return mac + run(system, "download") + help(SUM_ERROR[system.os]);
+  const mac = system.os === "mac";
+  const platform = mac ? note("Apple Silicon (arm64).") : "";
+  const details = mac
+    ? [
+        "<code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
+      ]
+    : [];
+  return platform + run(system, "download") + help(SUM_ERROR[system.os], ...details);
 }
 
 export function firstStep(system: System): string {
