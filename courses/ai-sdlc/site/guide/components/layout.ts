@@ -54,14 +54,14 @@ function menuHtml(output: string): string {
     return `<li><a href="${relativeTo(output, target)}"${current}>${title}</a></li>`;
   });
   // The more button repeats the last items: the row hides them there, its list shows them here.
-  const extra = items
-    .slice(items.length - EXTRA)
-    .map((item) => item.replace(/ aria-current="\w+"/gu, ""));
+  // The copies keep the mark of the current page: a reader without scripts sees it at a narrow
+  // width too, and the script throws these copies away before it moves the names themselves.
+  const extra = items.slice(items.length - EXTRA);
   return `<header class="top"><a class="logo" href="${relativeTo(output, HOME)}">${SITE_NAME}</a>
 <nav class="menu" aria-label="Основное меню">
-<details class="fold fold-menu"><summary class="menu-button" aria-expanded="false">${icon("menu")}<span class="hidden-text">Меню</span></summary>
+<details class="fold fold-menu"><summary class="menu-button">${icon("menu")}<span class="hidden-text">Меню</span></summary>
 <ul class="menu-list">${items.join("")}</ul></details>
-<details class="fold fold-more"><summary class="more-button" aria-expanded="false">Еще</summary>
+<details class="fold fold-more"><summary class="more-button">Еще</summary>
 <ul class="menu-extra">${extra.join("")}</ul></details>
 </nav></header>`;
 }

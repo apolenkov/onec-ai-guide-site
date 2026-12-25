@@ -43,6 +43,8 @@
 
   /** A list that opens takes the focus into itself, and both states mark themselves. */
   function setUp(fold: HTMLDetailsElement): void {
+    // The markup says nothing about the state: only this script, which knows it, puts the mark.
+    fold.querySelector("summary")?.setAttribute("aria-expanded", String(fold.open));
     fold.addEventListener("toggle", () => {
       const summary = fold.querySelector("summary");
       if (summary === null) return;
@@ -51,9 +53,12 @@
     });
   }
 
-  /** All names stand in the line again, and both lists are closed: the width is asked anew. */
+  /** All names stand in the line again, and both lists are closed: the width is asked anew.
+     The more button steps aside before the measure, and a name that already stands in the line is
+     not touched: moving a node throws the keyboard focus out of the menu. */
   function spread(): void {
-    for (const item of items) line.append(item);
+    bar.removeAttribute("data-more");
+    for (const item of items) if (item.parentElement !== line) line.append(item);
     folds.more.open = false;
   }
 
@@ -63,7 +68,6 @@
     // width closes what belongs to the other width.
     if (folds.menu.open && !wide.matches && wasWide === true) folds.menu.open = false;
     wasWide = false;
-    bar.removeAttribute("data-more");
   }
 
   /** A computer: the bar shows the line whether the details is open or not, so it stays open. */
@@ -120,7 +124,11 @@
     }
   });
 
-  new ResizeObserver(fit).observe(line);
+  // The line alone does not grow when the window widens again: it fits its names to the room it
+  // was given. The bar follows the window, so names under the more button are asked to come back.
+  const observer = new ResizeObserver(fit);
+  observer.observe(line);
+  observer.observe(bar);
   wide.addEventListener("change", fit);
   void document.fonts.ready.then(fit);
   fit();

@@ -109,6 +109,45 @@ test.describe("the sizes of the bar and the list of the menu", () => {
     expect(wide, "the page does not go past the screen").toBeLessThanOrEqual(0);
   });
 
+  test("names under the more button come back when the window widens again", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("index.html");
+    await expect(page.locator(".menu-list > li")).toHaveCount(6);
+    // Narrowing: the six names do not fit the line of 768 px and hide under the more button.
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(page.locator(".top")).toHaveAttribute("data-more", "");
+    await expect(page.locator(".menu-extra > li")).not.toHaveCount(0);
+    // Widening: the names are asked to come back and the more button steps aside again.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator(".top")).not.toHaveAttribute("data-more");
+    await expect(page.locator(".menu-list > li")).toHaveCount(6);
+    await expect(page.locator(".menu-extra > li")).toHaveCount(0);
+  });
+
+  test("a name keeps the keyboard focus while the width of the window changes", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("index.html");
+    const name = page.locator(".menu-list a").first();
+    await name.focus();
+    // The line reflows at both widths, but a name that stands in it is not moved and keeps focus.
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(name).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(name).toBeFocused();
+  });
+
+  test("the bar keeps one height and one line at 768, 900 and 1440 px", async ({ page }) => {
+    for (const width of [768, 900, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("index.html");
+      const seen = await theBar(page);
+      expect(seen.lines, `${String(width)} px: the names stand on one line`).toBe(1);
+      expect(seen.height, `${String(width)} px: the height of the bar`).toBeCloseTo(BAR_MIN, 0);
+    }
+  });
+
   for (const letters of ["100%", "160%"]) {
     test(`at 360 px with letters of ${letters} the button opens the list with the keyboard and gives the focus back`, async ({
       page,

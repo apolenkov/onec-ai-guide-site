@@ -166,14 +166,15 @@ h1 {
   cursor: pointer;
 }
 
+/* The button stands on one line with the names: it stretches like they do and centers its word. */
 .more-button {
   display: flex;
-  align-items: flex-end;
-  padding: 0 0 var(--space-14);
+  align-items: center;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
-  font-size: 16px;
+  font-size: var(--size-16);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
@@ -612,8 +613,29 @@ main > .onec-warning {
     gap: var(--space-20);
   }
 
-  .menu-button {
+  /* The name of the site and the names of the line keep one line: what does not fit shows itself
+     as an overflow of the line, which sends it under the more button, — not as a wrap of words */
+  .logo,
+  .menu-list a {
+    white-space: nowrap;
+  }
+
+  .logo,
+  .menu-list > li {
+    flex-shrink: 0;
+  }
+
+  /* The button rests where the line stands in the bar on its own: with the script the line is kept
+     open; without it only where the engine can show a closed list in the bar itself. Elsewhere the
+     button stays so that a reader without scripts can open the list even in an old engine. */
+  html[data-menu="js"] .menu-button {
     display: none;
+  }
+
+  @supports selector(::details-content) {
+    html:not([data-menu="js"]) .menu-button {
+      display: none;
+    }
   }
 
   /* On a computer the list stands in the bar itself: the button rests, and a closed details shows
