@@ -1,93 +1,93 @@
-# guide-publication Specification
+# Спецификация guide-publication
 
 ## Purpose
 
-Keep the texts of the guide accurate: facts with sources and dates, marked gaps, stated licenses. How the pages look and lead is in `guide-pages`.
+Держать тексты путеводителя достоверными: факты с источниками и датами, помеченные пробелы, явно названные лицензии. Как страницы выглядят и как между ними переходить — в `guide-pages`.
 
 ## Requirements
 
-### Requirement: Open access to the guide
+### Requirement: Путеводитель открыт всем
 
-The guide SHALL have one public address, open without an account on a phone and on a computer.
+Путеводитель SHALL иметь один публичный адрес, открытый без учетной записи и на телефоне, и на компьютере.
 
-#### Scenario: A reader gets the link
+#### Scenario: Читатель получил ссылку
 
-- **WHEN** a reader opens the public address in a fresh browser
-- **THEN** the reader can read every page and follow the sources.
+- **WHEN** читатель открывает публичный адрес в свежем браузере
+- **THEN** он может читать любую страницу и переходить по ссылкам на источники.
 
-### Requirement: A fact has a source and a date
+### Requirement: У каждого факта есть источник и дата
 
-Every number, price and statement about a tool SHALL have a link to its source on the page of sources, and that page SHALL carry the date of the last check. A measurement SHALL be kept apart from an estimate. What nobody checked and what the authors concluded themselves SHALL be named so.
+Каждое число, каждая цена и каждое утверждение об инструменте SHALL иметь ссылку на источник на странице «Источники», и та страница SHALL нести дату последней проверки. Измеренное SHALL быть отделено от оценки. Что никто не проверял и что авторы вывели сами, SHALL быть прямо так и названо.
 
-#### Scenario: A reader doubts a number
+#### Scenario: Читатель сомневается в числе
 
-- **WHEN** the reader follows the link next to the number on the page of the process with AI
-- **THEN** the source and what was only estimated are shown; the size of the sample stands next to the number itself.
+- **WHEN** читатель переходит по ссылке рядом с числом на странице «Процесс с ИИ»
+- **THEN** показаны источник и то, что было только оценкой; размер выборки стоит рядом с самим числом.
 
-#### Scenario: A fact was not checked
+#### Scenario: Факт не проверяли
 
-- **WHEN** the guide states something without a check
-- **THEN** the page says that it was not checked.
+- **WHEN** путеводитель утверждает что-то без проверки
+- **THEN** страница говорит, что это не проверяли.
 
-### Requirement: The tools are compared by access, price and data
+### Requirement: Инструменты сравнивают по доступу, цене и тому, куда уходят данные
 
-The page of sources SHALL say for each AI tool whether it is available from Russia, what it costs and where the data goes, with a link for each statement that was checked. It SHALL say why the stages show a different tool from the installation.
+Страница «Источники» SHALL говорить для каждого ИИ-инструмента, доступен ли он из России, сколько стоит и куда уходят данные, со ссылкой для каждого проверенного утверждения. Она SHALL объяснять, почему на этапах показан инструмент не тот, что в установке.
 
-#### Scenario: A lead chooses a tool
+#### Scenario: Руководитель выбирает инструмент
 
-- **WHEN** the lead reads a line of the table
-- **THEN** the access, the price and the place of the data are in this line.
+- **WHEN** руководитель читает строку таблицы
+- **THEN** в этой строке есть доступ, цена и место данных.
 
-### Requirement: Answers of AI are named as examples
+### Requirement: Ответы ИИ названы примерами
 
-The guide SHALL say that the answers of AI on the stages were written by the authors for the teaching example. It SHALL NOT present them as recorded answers of a product.
+Путеводитель SHALL говорить, что ответы ИИ на этапах написали авторы для учебного примера. Он SHALL NOT выдавать их за подлинные записи ответов продукта.
 
-#### Scenario: A reader compares an answer with a real tool
+#### Scenario: Читатель сравнивает ответ с настоящим инструментом
 
-- **WHEN** the reader opens the page of sources
-- **THEN** the page says who wrote the answers.
+- **WHEN** читатель открывает страницу «Источники»
+- **THEN** страница говорит, кто писал эти ответы.
 
-### Requirement: The example promises only what was checked
+### Requirement: Пример обещает только проверенное
 
-The pages SHALL say that the rule was tested with OneScript, that the form was only analysed and that nothing was run on the 1C platform. An empty address SHALL lead to a warning without an additional answer.
+Страницы SHALL отделять проверенное от непроверенного и SHALL называть версию 1С, систему и дату запусков. О том, чего не запускали, SHALL быть сказано прямо. Пустой адрес SHALL приводить к предупреждению без дополнительного ответа.
 
-#### Scenario: A developer reads the stage of code
+#### Scenario: Разработчик читает этап «Код»
 
-- **WHEN** the developer looks at the result of the stage
-- **THEN** the page names what was tested and says that it was not run in 1C yet.
+- **WHEN** разработчик смотрит на итог этапа
+- **THEN** страница называет, что проверено и что не проверено.
 
-### Requirement: Return of a copy names its cost
+### Requirement: Откат копии называет её цену
 
-The stage of delivery SHALL show a copy of the base before the update and SHALL say that documents entered after the copy are lost when it is returned.
+Этап «Выпуск» SHALL показывать копию базы, сделанную до обновления, и SHALL говорить, что документы, введенные после копии, при откате теряются.
 
-#### Scenario: An update fails
+#### Scenario: Обновление сорвалось
 
-- **WHEN** the reader looks at the choice to return the copy
-- **THEN** the loss of later orders is stated next to it.
+- **WHEN** читатель рассматривает выбор откатить копию
+- **THEN** рядом с ним названа потеря заказов, введенных позже.
 
-### Requirement: Every page names itself
+### Requirement: Каждая страница называет себя
 
-Every page of the guide SHALL have a title and a description that no other page has, an icon, a title and a description for a link in a chat, and its canonical address. The build SHALL stop at a page without one of them.
+У каждой страницы путеводителя SHALL быть уникальные заголовок и описание, которых нет у других страниц, значок, заголовок и описание для ссылки в мессенджере и канонический адрес. Сборка SHALL останавливаться на странице, у которой чего-то из этого нет.
 
-#### Scenario: A page gets no description
+#### Scenario: Страница осталась без описания
 
-- **WHEN** the description of a page is empty
-- **THEN** the build stops and names the page.
+- **WHEN** описание страницы пусто
+- **THEN** сборка останавливается и называет страницу.
 
-### Requirement: Former downloads stay as they were
+### Requirement: Прежние файлы для скачивания остались как были
 
-The PDF and PowerPoint files of the former guide SHALL stay in the GitHub releases unchanged. The site SHALL NOT offer them as current.
+Файлы PDF и PowerPoint прежнего путеводителя SHALL лежать в релизах GitHub без изменений. Сайт SHALL NOT предлагать их как текущие.
 
-#### Scenario: A reader has a direct link to a PDF
+#### Scenario: У читателя прямая ссылка на PDF
 
-- **WHEN** the reader opens the link
-- **THEN** the file of the release opens.
+- **WHEN** читатель открывает эту ссылку
+- **THEN** открывается файл из релиза.
 
-### Requirement: Stated license scope
+### Requirement: Область действия лицензий названа
 
-`LICENSE` and the README SHALL state which license applies to which files: CC BY 4.0 to the texts, images, the files of the releases and the rows of the order example, and the MIT License to every other file except the two license texts. `LICENSE` SHALL hold this scope and the MIT text; `LICENSE-CONTENT` SHALL hold the text of CC BY 4.0.
+`LICENSE` и README SHALL говорить, какая лицензия к каким файлам относится: CC BY 4.0 — к текстам, картинкам, файлам релизов и строкам примера заказа; лицензия MIT — ко всем остальным файлам, кроме двух текстов лицензий. `LICENSE` SHALL содержать эту область и текст MIT; `LICENSE-CONTENT` SHALL содержать текст CC BY 4.0.
 
-#### Scenario: A reader wants to reuse a script or a passage
+#### Scenario: Читатель хочет взять скрипт или фрагмент
 
-- **WHEN** the reader opens the README license section or `LICENSE`
-- **THEN** they can tell which license applies and find both license texts.
+- **WHEN** читатель открывает раздел лицензий README или `LICENSE`
+- **THEN** он может понять, какая лицензия действует, и найти оба текста лицензий.

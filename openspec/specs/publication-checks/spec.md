@@ -1,155 +1,155 @@
-# publication-checks Specification
+# Спецификация publication-checks
 
 ## Purpose
 
-Gate every change to the published guide: pages equal their build, links and addresses resolve, layout and accessibility hold on every page, no secret or internal string is published.
+Не выпускать ни одну правку путеводителя непроверенной: страницы равны своей сборке, ссылки и адреса открываются, верстка и доступность соблюдены на каждой странице, ни один секрет и никакая внутренняя строка не попадают в публикацию.
 
 ## Requirements
 
-### Requirement: Every change is checked before publication
+### Requirement: Каждую правку проверяют перед публикацией
 
-The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI SHALL start by hand only, for the checks that `npm run check` does not have; CodeQL SHALL start by hand and once a week, not on a push. The checks SHALL include script lint, HTML validation, unit tests, the comparison of the pages with their build, internal link and fragment checks and browser scenarios. A failure in any of them SHALL stop the merge.
+Сопровождающий SHALL прогнать все проверки на последнем коммите pull request перед слиянием. CI SHALL запускаться только вручную — для проверок, которых нет в `npm run check`; CodeQL SHALL запускаться вручную и раз в неделю, не по push. Проверки SHALL включать: линтер скриптов, проверку HTML, модульные тесты, сверку страниц с их сборкой, проверку внутренних ссылок и якорей и сценарии в браузере. Провал любой из них SHALL останавливать слияние.
 
-#### Scenario: A change breaks an internal anchor
+#### Scenario: Правка ломает внутренний якорь
 
-- **WHEN** a pull request removes an id that another page links to
-- **THEN** the link check fails and names the source file and the missing fragment.
+- **WHEN** pull request удаляет id, на который ссылается другая страница
+- **THEN** проверка ссылок падает и называет исходный файл и пропавший якорь.
 
-#### Scenario: A change renames a heading that a Markdown link points to
+#### Scenario: Правка переименовывает заголовок, на который ведёт ссылка Markdown
 
-- **WHEN** a relative link in a Markdown file points to the fragment of a renamed heading
-- **THEN** the link check fails and names the source file, the line and the missing fragment.
+- **WHEN** относительная ссылка в файле Markdown указывает на якорь переименованного заголовка
+- **THEN** проверка ссылок падает и называет исходный файл, строку и пропавший якорь.
 
-#### Scenario: An external source stops answering
+#### Scenario: Внешний источник перестал отвечать
 
-- **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
-- **THEN** the manual link run fails and names the file and the link, and the merge is not blocked.
+- **WHEN** внешняя страница, на которую ссылается HTML-страница или README, перестала отвечать и это не astra.ru и не code.1c.ai
+- **THEN** ручной прогон проверки ссылок падает и называет файл и ссылку, но слиянию не мешает.
 
-#### Scenario: A pull request gets a new commit
+#### Scenario: В pull request попал новый коммит
 
-- **WHEN** a pull request is opened or gets a new commit
-- **THEN** the pull request starts neither CI nor CodeQL, and the maintainer merges only after all checks pass on this commit.
+- **WHEN** pull request открыли или он получил новый коммит
+- **THEN** он не запускает ни CI, ни CodeQL, а сопровождающий сливает его только после того, как все проверки пройдут на этом коммите.
 
-### Requirement: Pages equal their build
+### Requirement: Страницы равны своей сборке
 
-Every page, style and script in the root SHALL equal its build from `courses/ai-sdlc/site`. Only `404.html` SHALL be kept by hand. A page SHALL weigh at most 120 KB. A built page SHALL be marked as generated in `.gitattributes`; a page written by hand SHALL NOT.
+Каждая страница, стиль и скрипт в корне SHALL точно совпадать со своей сборкой из `courses/ai-sdlc/site`. Только `404.html` SHALL вестись руками. Страница SHALL весить не больше 120 КБ. Собранную страницу SHALL помечать как созданную сборкой в `.gitattributes`; написанную руками — SHALL NOT.
 
-#### Scenario: A built page is edited by hand
+#### Scenario: Собранную страницу поправили руками
 
-- **WHEN** a page in the root differs from its build, or a page is neither built nor listed as kept by hand
-- **THEN** `npm run check:site` fails and names the file.
+- **WHEN** страница в корне отличается от своей сборки или страница не собрана и не записана как ведомая руками
+- **THEN** `npm run check:site` падает и называет файл.
 
-### Requirement: Only listed files and texts are published
+### Requirement: Публикуются только перечисленные файлы и тексты
 
-The build SHALL stop on a file outside the publication list, on a link to an unpublished file of the site or of this repository, on a path of a local machine and on an internal number.
+Сборка SHALL останавливаться на файле вне списка публикации, на ссылке на неопубликованный файл сайта или этого репозитория, на пути с локальной машины и на внутреннем номере.
 
-#### Scenario: An internal number gets into a page
+#### Scenario: Внутренний номер попал на страницу
 
-- **WHEN** the text of a page has an internal number
-- **THEN** the build stops and names the page and the number.
+- **WHEN** в тексте страницы есть внутренний номер
+- **THEN** сборка останавливается и называет страницу и номер.
 
-### Requirement: Secrets do not reach a commit
+### Requirement: Секреты не доходят до коммита
 
-The pre-commit hook SHALL scan the staged changes with gitleaks, and a CI job SHALL scan all files. A finding SHALL stop the commit or the job and SHALL NOT be printed in full.
+Хук перед коммитом SHALL сканировать подготовленные к коммиту правки с gitleaks, а отдельный job в CI — все файлы. Находка SHALL останавливать коммит или job и SHALL NOT печататься целиком.
 
-#### Scenario: A token is staged
+#### Scenario: В подготовленные файлы попал токен
 
-- **WHEN** a staged file has a token
-- **THEN** the commit stops, and the report hides the token.
+- **WHEN** в подготовленном к коммиту файле есть токен
+- **THEN** коммит останавливается, а отчёт скрывает токен.
 
-### Requirement: Published addresses are recorded
+### Requirement: Опубликованные адреса записывают
 
-The repository SHALL record the published addresses in `scripts/published-addresses.json` and, for the pages under `docs/`, in `scripts/published-chapter-addresses.json`: every page with its ids and the old PDF paths. The recording command SHALL only add addresses. A recorded page that is not built any more and has no new place SHALL stop the build.
+Репозиторий SHALL вести опубликованные адреса в `scripts/published-addresses.json`, а для страниц под `docs/` — в `scripts/published-chapter-addresses.json`: каждую страницу с её id и прежние пути PDF. Команда записи SHALL только добавлять адреса. Записанная страница, которая больше не собирается и не имеет нового места, SHALL останавливать сборку.
 
-#### Scenario: A page gets a new address
+#### Scenario: У страницы появился новый адрес
 
-- **WHEN** a page or an id is not in the list
-- **THEN** the unit tests fail and name the recording command.
+- **WHEN** страницы или id нет в списке
+- **THEN** модульные тесты падают и называют команду записи.
 
-#### Scenario: A page is removed
+#### Scenario: Страницу удалили
 
-- **WHEN** a recorded page is removed without a new place
-- **THEN** the build stops and names the address.
+- **WHEN** записанную страницу убрали без нового места
+- **THEN** сборка останавливается и называет адрес.
 
-### Requirement: Recorded addresses open
+### Requirement: Записанные адреса открываются
 
-Over HTTP every recorded address SHALL show its place or lead to the new page, with JavaScript and without it. From the disk every page and its links SHALL open. The redirect of an old PDF address is not expected there.
+По HTTP каждый записанный адрес SHALL показывать свое место или вести на новую страницу — с JavaScript и без него. С диска каждая страница и ее ссылки SHALL открываться. Перенаправления прежних адресов PDF там не ждут.
 
-#### Scenario: A reader opens an old bookmark
+#### Scenario: Читатель открыл старую закладку
 
-- **WHEN** the reader opens a recorded page with an id, with JavaScript or without it
-- **THEN** the new page opens, or the link to it is in the window.
+- **WHEN** читатель открывает записанную страницу с id — с JavaScript или без него
+- **THEN** открывается новая страница или в окне видна ссылка на нее.
 
-#### Scenario: A reader opens an old PDF address
+#### Scenario: Читатель открыл прежний адрес PDF
 
-- **WHEN** the reader opens the former address of a PDF under the project path
-- **THEN** the 404 page of the site redirects to the release, and without JavaScript the reader picks the file from its list.
+- **WHEN** читатель открывает прежний адрес PDF под путем проекта
+- **THEN** страница 404 сайта перенаправляет к релизу, а без JavaScript читатель выбирает файл из ее списка.
 
-### Requirement: Every page passes the accessibility check
+### Requirement: Каждая страница проходит проверку доступности
 
-The browser scenarios SHALL run axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA rules and its best practices on every page of the guide with every closed block opened, at 1440 CSS pixels and at 360 CSS pixels with text of 160 percent. Any violation SHALL fail the run; there is no list of known violations.
+Сценарии в браузере SHALL прогонять axe-core с правилами WCAG 2.0, 2.1 и 2.2 уровней A и AA и лучшими практиками axe-core на каждой странице путеводителя, раскрыв все закрытые блоки, при 1440 CSS-пикселях и при 360 CSS-пикселях с текстом 160 процентов. Любое нарушение SHALL валить прогон; списка известных нарушений нет.
 
-#### Scenario: A change adds a violation
+#### Scenario: Правка добавила нарушение
 
-- **WHEN** a page gets a violation
-- **THEN** the check fails and names the page, the rule and the element.
+- **WHEN** на странице появилось нарушение
+- **THEN** проверка падает и называет страницу, правило и элемент.
 
-### Requirement: Every page fits the screen
+### Requirement: Каждая страница умещается на экран
 
-The browser scenarios SHALL fail when a page scrolls sideways at 1440 CSS pixels or at 360 CSS pixels with text of 160 percent, or when a heading or a button stands outside the screen.
+Сценарии в браузере SHALL падать, когда страница прокручивается вбок при 1440 CSS-пикселях или при 360 CSS-пикселях с текстом 160 процентов, либо когда заголовок или кнопка вышли за границу экрана.
 
-#### Scenario: A picture is wider than a phone
+#### Scenario: Картинка шире телефона
 
-- **WHEN** a block does not fit 360 CSS pixels
-- **THEN** the check fails and names the page.
+- **WHEN** блок не умещается в 360 CSS-пикселях
+- **THEN** проверка падает и называет страницу.
 
-### Requirement: Words are short and have no invisible marks
+### Requirement: Слова короткие и без невидимых знаков
 
-No page SHALL have a soft hyphen or another invisible mark inside its words, because a reader copies it with the text. A word of the guide SHALL have at most 15 letters, so that it fits its box on a phone with large text. A longer name of 1C or a path SHALL have places where the line may end, marked with `<wbr>`; they add neither a hyphen nor a sign to the copied text.
+На странице SHALL NOT быть мягких переносов и других невидимых знаков внутри слов: читатель копирует текст вместе с ними. Слово путеводителя SHALL иметь не больше 15 букв, чтобы умещаться в свою рамку на телефоне с крупным текстом. У длинного названия 1С или пути SHALL быть места возможного переноса, помеченные `<wbr>`; переноса и знака в скопированный текст они не добавляют.
 
-#### Scenario: A page gets a soft hyphen
+#### Scenario: На странице появился мягкий перенос
 
-- **WHEN** a page in the root has a soft hyphen or a word joiner
-- **THEN** the unit test fails and names the page.
+- **WHEN** на странице в корне есть мягкий перенос или соединитель слов
+- **THEN** модульный тест падает и называет страницу.
 
-#### Scenario: An author uses a long word
+#### Scenario: Автор взял длинное слово
 
-- **WHEN** a page of the guide has a word of more than 15 letters without a place to end the line
-- **THEN** the unit test fails and names the page and the word.
+- **WHEN** на странице путеводителя есть слово длиннее 15 букв без места переноса
+- **THEN** модульный тест падает и называет страницу и слово.
 
-### Requirement: The README explains the example and the checks
+### Requirement: README объясняет пример и проверки
 
-The README SHALL start with the order example as request, agreed rule and expected outcomes. It SHALL include the repository layout, the local preview and check commands, and a link to the security policy.
+README SHALL начинаться с примера заказа: запрос, согласованное правило, ожидаемые результаты. В нем SHALL быть устройство репозитория, команды локального просмотра и проверки и ссылка на политику безопасности.
 
-#### Scenario: A reviewer reads the README without opening the site
+#### Scenario: Ревьюер читает README, не открывая сайт
 
-- **WHEN** a reviewer reads the first screen of the README
-- **THEN** they can state what the example checks and which command verifies it.
+- **WHEN** ревьюер читает первый экран README
+- **THEN** он может сказать, что проверяет пример и какая команда это проверяет.
 
-### Requirement: Pinned dependencies are refreshed by reviewable pull requests
+### Requirement: Зафиксированные зависимости обновляют рецензируемые pull request
 
-The repository SHALL configure Dependabot version updates for GitHub Actions and for npm in `.github/dependabot.yml`, on the 1st and 15th of each month as one grouped branch across ecosystems, so that pinned action commits and exact package versions do not go stale unnoticed. Each update SHALL arrive as a pull request that passes the same checks as any other before the merge.
+Репозиторий SHALL настроить обновления версий Dependabot для GitHub Actions и npm в `.github/dependabot.yml`: 1-го и 15-го числа каждого месяца одной групповой веткой на все экосистемы, чтобы зафиксированные коммиты действий и точные версии пакетов не устаревали незамеченными. Каждое обновление SHALL приходить как pull request и перед слиянием SHALL проходить те же проверки, что и любой другой.
 
-#### Scenario: A pinned action or package has a new release
+#### Scenario: У зафиксированного действия или пакета вышел новый релиз
 
-- **WHEN** a new release of a pinned GitHub Action or npm package appears
-- **THEN** Dependabot proposes it in the one grouped pull request of the next scheduled run, and the maintainer runs the ordinary checks on it.
+- **WHEN** выходит новый релиз зафиксированного действия GitHub Action или пакета npm
+- **THEN** Dependabot предлагает его одним групповым pull request в ближайший запланированный запуск, и сопровождающий прогоняет на нем обычные проверки.
 
-#### Scenario: A new ecosystem is pinned without an updater
+#### Scenario: Новую экосистему зафиксировали без обновителя
 
-- **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry does not follow that schedule and group
-- **THEN** the unit tests fail and name the ecosystem.
+- **WHEN** в репозитории есть файлы workflow или lock-файл npm, а `.github/dependabot.yml` не знает соответствующей экосистемы, или его запись не следует этому расписанию и группе
+- **THEN** модульные тесты падают и называют экосистему.
 
-### Requirement: Workflow actions are pinned and tokens are read-only
+### Requirement: Действия workflow зафиксированы, токены — только на чтение
 
-GitHub Actions referenced by the repository workflows SHALL be pinned to full commit SHAs with a version comment, and workflows SHALL request only the permissions they need with repository contents read-only; no workflow SHALL rely on a mutable action tag or a write-capable default token.
+Действия GitHub Actions, на которые ссылаются workflow репозитория, SHALL быть зафиксированы полными SHA коммитов с комментарием версии, а workflow SHALL запрашивать только нужные ему разрешения, с содержимым репозитория только на чтение; ни один workflow SHALL NOT полагаться на изменчивый тег действия или на токен по умолчанию с правом записи.
 
-#### Scenario: A workflow adds an unpinned action
+#### Scenario: Workflow добавил незафиксированное действие
 
-- **WHEN** a workflow references a GitHub Action by a mutable tag or branch instead of a full commit SHA
-- **THEN** the change is rejected until the action is pinned to a commit SHA.
+- **WHEN** workflow ссылается на действие GitHub Action изменчивым тегом или веткой вместо полного SHA коммита
+- **THEN** правку не принимают, пока действие не зафиксировано SHA коммита.
 
-#### Scenario: A workflow requests unnecessary write access
+#### Scenario: Workflow запросил лишнее право записи
 
-- **WHEN** a workflow requests write permission for repository contents that its checks do not need
-- **THEN** the permission is reduced to read-only.
+- **WHEN** workflow просит право записи в содержимое репозитория, которое его проверкам не нужно
+- **THEN** разрешение снижают до чтения.

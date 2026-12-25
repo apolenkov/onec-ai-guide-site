@@ -1,197 +1,156 @@
-# guide-pages Specification
+# Спецификация guide-pages
 
 ## Purpose
 
-Show how a 1C change is made, first as a standard of the team and then with AI, in pictures a reader takes in at a glance: two pictures of one process with the seven stages walked through under each, one installation on three systems, one page of the infrastructure with what stands beside Astra Dev Platform, a page of prices and one page of sources.
+Показать, как делают доработку 1С: сначала как стандарт команды, потом с ИИ — картинками, которые читатель понимает с одного взгляда: две картинки одного процесса, а под каждой прожиты все семь этапов; ответы на возражения с доказательствами; одна страница цен и одна страница источников. Установка — в `guide-install`, инфраструктура — в `guide-infrastructure`.
 
 ## Requirements
 
-### Requirement: Six items in the menu
+### Requirement: Семь пунктов в меню
 
-The menu of every page SHALL have six items: the standard, the process with AI, the prices, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. The menu SHALL stay at the top of the screen. On a phone a button of at least 44 by 44 CSS pixels SHALL open the list of the items over the page. On a computer the items that do not fit in the line SHALL stand under the more button; when all of them fit, that button SHALL be hidden. A section without a page SHALL NOT be in the menu.
+Меню каждой страницы SHALL иметь семь пунктов: «Стандарт», «Процесс с ИИ», «Вопросы», «Цены», «Инфраструктура», «Источники» и последним — страницу «Новичку» (установка с нуля). Пункт, к которому относится страница, SHALL быть отмечен. Меню SHALL оставаться приклеенным к верху экрана. На телефоне список пунктов SHALL открываться поверх страницы кнопкой не меньше 44 на 44 CSS-пикселя. На компьютере пункты, которые не влезли в строку, SHALL прятаться под кнопку «ещё»; когда влезают все, эта кнопка SHALL быть скрыта. Раздела без страницы в меню SHALL NOT быть.
 
-#### Scenario: A reader is on the prices
+#### Scenario: Читатель на «Ценах»
 
-- **WHEN** the reader opens the page of prices
-- **THEN** the item of the prices is marked, and the button leads back to the tools of the process with AI.
+- **WHEN** читатель открывает страницу цен
+- **THEN** пункт «Цены» отмечен, а кнопка ведет обратно к инструментам «Процесса с ИИ».
 
-### Requirement: A place after # stands under the menu
+### Requirement: Место после # находится под меню
 
-The menu SHALL NOT cover a place that an address names after `#`, on any page, on a computer and at 360 CSS pixels with text of 160 percent. The name of a block that holds the place SHALL stay readable.
+Меню SHALL NOT закрывать место, которое адрес называет после `#`, — на любой странице, на компьютере и при 360 CSS-пикселях с текстом 160 процентов. Название блока, в котором это место находится, SHALL оставаться читаемым.
 
-#### Scenario: A reader follows a link to a place
+#### Scenario: Читатель перешел по ссылке на место
 
-- **WHEN** the reader opens an address with a place after `#`
-- **THEN** the place is on the screen under the menu.
+- **WHEN** читатель открывает адрес с местом после `#`
+- **THEN** это место на экране под меню.
 
-### Requirement: One process in two pictures
+### Requirement: Один процесс в двух картинках
 
-The home page (the standard) and the page of the process with AI SHALL show the seven stages in the same order: requirements, design, code, review, tests, delivery and support, from one record of each stage. A switch in the same place SHALL lead from one picture to the other. Each picture SHALL show the tools, who does the work, the result and where the work goes back to: from the review and the tests to the code, from the support to the requirements. The ways back SHALL be arrows on a computer; on a phone the picture SHALL leave them out, and the link of the stage of support SHALL lead back to the requirements. The circle and the name of a stage SHALL lead to this stage under the picture of the same page. Below 75rem the picture SHALL be the seven circles alone. At 1440 by 900 CSS pixels all seven stages SHALL be on the first screen.
+Главная страница («Стандарт») и «Процесс с ИИ» SHALL показывать семь этапов в одном порядке: требования, проектирование, код, ревью, тесты, выпуск и поддержка — из одной записи каждого этапа. Переключатель на том же месте SHALL переводить с одной картинки на другую. Каждая картинка SHALL показывать инструменты, кто делает работу, итог и куда работа возвращается: из ревью и тестов — в код, из поддержки — в требования. На компьютере обратные переходы SHALL быть стрелками; на телефоне картинка SHALL NOT их показывать, а ссылка этапа поддержки SHALL вести обратно в требования. Кружок и название этапа SHALL вести к этому этапу под картинкой той же страницы. Ниже 75rem картинка SHALL состоять только из семи кружков. При 1440 на 900 CSS-пикселях все семь этапов SHALL умещаться на первом экране.
 
-The standard SHALL show the work without AI, in the words of 1C: the readers are 1C developers, so no tool SHALL be explained through another language. The process with AI SHALL show at each stage what AI does, with which tool, and what the person decides. A work the maker of the tool does not promise SHALL be marked, and the note about it SHALL stand under the picture on a computer and at the stage under the picture on a phone.
+«Стандарт» SHALL показывать работу без ИИ и словами 1С: читатели — разработчики 1С, поэтому ни один инструмент SHALL NOT быть объяснен через другой язык. «Процесс с ИИ» SHALL показывать на каждом этапе, что делает ИИ, каким инструментом и что решает человек. Работу, которую разработчик инструмента не обещает, SHALL помечать, а заметку о ней SHALL ставить под картинкой на компьютере и под этапом под картинкой на телефоне.
 
-#### Scenario: A reader arrives without context
+#### Scenario: Читатель попал без контекста
 
-- **WHEN** the reader opens the home page on a computer
-- **THEN** the whole process without AI is visible without scrolling, and one button adds AI.
+- **WHEN** читатель открывает главную страницу на компьютере
+- **THEN** весь процесс без ИИ виден без прокрутки, а одна кнопка добавляет ИИ.
 
-#### Scenario: A reader adds AI
+#### Scenario: Читатель добавляет ИИ
 
-- **WHEN** the reader presses the button or the switch of the standard
-- **THEN** the same stages stand on the same places, and one button opens the infrastructure.
+- **WHEN** читатель нажимает кнопку или переключатель «Стандарта»
+- **THEN** те же этапы стоят на тех же местах, а одна кнопка открывает «Инфраструктуру».
 
-#### Scenario: A reader looks for the tool
+#### Scenario: Читатель ищет инструмент
 
-- **WHEN** the reader follows the name of an AI tool
-- **THEN** the line of this tool in the sources opens.
+- **WHEN** читатель переходит по названию ИИ-инструмента
+- **THEN** открывается строка этого инструмента на «Источниках».
 
-#### Scenario: A check finds a mistake
+#### Scenario: Проверка нашла ошибку
 
-- **WHEN** the reader looks at the review, the tests or the support in a picture
-- **THEN** an arrow leads from it to the stage where the work starts again.
+- **WHEN** читатель смотрит на ревью, тесты или поддержку на картинке
+- **THEN** от них стрелка ведет к этапу, где работа начинается заново.
 
-### Requirement: The speed is shown for a team, and as an estimate
+### Requirement: Скорость показана для команды и как оценка
 
-The process with AI SHALL show what a team of 20 developers saves in a week as 20 figures with one of them filled, so the filled figures agree with the numbers of the text. It SHALL name the source and the year, say that it is an estimate of the participants of a survey and how many of them saw no saving, and say that it is not proven that a team delivers faster. The sources SHALL link the slides of the survey, say which counts are ours and that the measured speed of the teams was not stable. They SHALL say that the hours of the other estimate are those of one company, and how many of its tasks were code.
+«Процесс с ИИ» SHALL показывать, сколько экономит за неделю команда из 20 разработчиков, двадцатью числами с одним заполненным, так чтобы заполненные числа сходились с числами текста. Он SHALL назвать источник и год, сказать, что это оценка участников опроса и сколько из них не увидели экономии, и сказать, что ускорение поставки команды не доказано. «Источники» SHALL ссылаться на слайды опроса, говорить, какие расчеты наши, и что замеренная скорость команд была неустойчивой. Они SHALL говорить, что часы второй оценки — часы одной компании и сколько ее задач были про код.
 
-#### Scenario: A reader doubts the saving
+#### Scenario: Читатель сомневается в экономии
 
-- **WHEN** the reader follows the link of the survey
-- **THEN** the slides of the report open.
+- **WHEN** читатель переходит по ссылке опроса
+- **THEN** открываются слайды отчета.
 
-### Requirement: The stages are walked through under each picture
+### Requirement: Этапы прожиты под каждой картинкой
 
-Under each picture the seven stages SHALL follow one another, each at the place of its id, with a picture. On the standard a stage SHALL say what came, who does what with which tool, and the result that is handed on; it SHALL NOT name AI except in the link to the same stage with AI. With AI a stage SHALL say what the tool did and what the person decided. Each stage SHALL lead to the same stage of the other picture. All stages SHALL use the same order of a customer without a delivery address. The stage of support SHALL lead back to the requirements. A stage SHALL say in words what was done on the training version of 1C and what was not and why; the standard SHALL say that the rest is from the documents, and the process with AI SHALL say which AI made the tried change and that the tools it names were not run. Below 75rem what came at the stages 2 to 6 SHALL be left out, as it is the result of the stage before.
+Под каждой картинкой семь этапов SHALL идти друг за другом, каждый на месте своего id, с картинкой. На «Стандарте» этап SHALL рассказывать, что пришло на вход, кто что делает каким инструментом и какой итог передается дальше; об ИИ этап SHALL говорить только в ссылке на тот же этап с ИИ. С ИИ этап SHALL рассказывать, что сделал инструмент и что решил человек. Каждый этап SHALL вести к тому же этапу другой картинки. Все этапы SHALL использовать один и тот же заказ клиента без адреса доставки. Этап поддержки SHALL вести обратно в требования. Этап SHALL словами сказать, что сделали на учебной версии 1С, а что нет и почему; «Стандарт» SHALL сказать, что остальное взято из документов, а «Процесс с ИИ» — какой ИИ делал пробную правку и что названные им инструменты не запускали. Ниже 75rem вход этапов со 2-го по 6-й SHALL опускаться: он равен итогу предыдущего этапа.
 
-#### Scenario: A reader walks through the process
+#### Scenario: Читатель проходит процесс
 
-- **WHEN** the reader scrolls down a picture
-- **THEN** the reader passes the seven stages in order without opening another page.
+- **WHEN** читатель прокручивает картинку вниз
+- **THEN** он проходит семь этапов по порядку, не открывая другой страницы.
 
-#### Scenario: A reader compares a stage
+#### Scenario: Читатель сравнивает этап
 
-- **WHEN** the reader follows the link of a stage to the other picture
-- **THEN** the same stage of the other picture opens.
+- **WHEN** читатель переходит по ссылке этапа на другую картинку
+- **THEN** открывается тот же этап другой картинки.
 
-### Requirement: A team finds its way of work
+### Requirement: Команда находит свой порядок работы
 
-The standard and the process with AI SHALL each have the tools of a team at `#tools`, and a link under the picture SHALL lead there. Each SHALL show one row for each way of work: the configuration storage, the Designer with Git and EDT with Git. Each row SHALL say what to add, what is new and what stays. The standard SHALL show additions without AI and say who does what on the first day, in the first week and in the month, and who decides. The process with AI SHALL warn that a cloud AI receives the code, SHALL link the agreement of the tool and the page of prices, SHALL say how to begin, and SHALL show ready skills of 1C for an AI agent with their links, what each needs and whether it was run here.
+У «Стандарта» и у «Процесса с ИИ» SHALL быть инструменты команды на `#tools`, и ссылка под картинкой SHALL вести туда. Каждый SHALL показывать по одной строке на порядок работы: хранилище конфигурации, Конфигуратор с Git и EDT с Git. Каждая строка SHALL говорить, что добавить, что появится нового и что останется. «Стандарт» SHALL показывать дополнения без ИИ и говорить, кто что делает в первый день, в первую неделю и в месяц и кто решает. «Процесс с ИИ» SHALL предупреждать, что облачный ИИ получает код, ссылаться на соглашение инструмента и страницу цен, говорить, с чего начать, и показывать готовые навыки 1С для ИИ-агента со ссылками: что каждому нужно и запускали ли его здесь.
 
-#### Scenario: A team writes in the Designer
+#### Scenario: Команда пишет в Конфигураторе
 
-- **WHEN** the reader finds the row of the team
-- **THEN** the row says what to add, what changes and what stays as it was.
+- **WHEN** читатель находит строку своей команды
+- **THEN** в строке сказано, что добавить, что изменится и что останется как было.
 
-### Requirement: The infrastructure is one page, read in documents
+### Requirement: На возражение отвечает доказательство
 
-The page of the infrastructure SHALL show in one picture where the screen, the code, the job of the build and the update go, which of it is inside the company, and that the security chooses between a model of the company and a cloud tool. A line of jumps SHALL lead to its sections in their order: the place of a workplace (`#place`), the connection (`#connect`), the day of a developer (`#day`), the parts of ADP (`#adp`), what to buy (`#buy`) and the pilot (`#pilot`). It SHALL compare three places for a workplace and three ways to connect and advise one of each. It SHALL number the steps a pilot has to make. It SHALL say the date of the documents and that nobody ran it, and SHALL NOT say that ADP supports 1C or gives a developer a remote workplace. On a computer the picture SHALL be a scheme with arrows, on a phone one column.
+Страница «Вопросы» SHALL объяснять, зачем нужны правила, и отвечать на возражения разработчиков 1С. У каждого вопроса SHALL быть короткий ответ, доказательство (вывод программы или цитата документации), ссылка, откуда оно, и закрытый блок «Повторить самому». Команда, которая заменяет базу, SHALL нести предупреждение. Страница SHALL называть версию 1С, систему и дату запусков и SHALL говорить, где запусков не было.
 
-#### Scenario: A manager chooses where to put the workplace
+#### Scenario: Разработчик сомневается в правиле
 
-- **WHEN** the reader looks at the three variants
-- **THEN** the advised one is marked, and the steps of the pilot are marked as not made.
+- **WHEN** разработчик нажимает тему вопроса вверху страницы
+- **THEN** он видит ответ и доказательство, а команды для повтора открывает сам.
 
-### Requirement: What to buy beside Astra Dev Platform
+### Requirement: Картинки несут смысл
 
-The infrastructure SHALL show what to buy and whom to call for a trial and for a team, and every cell of this table SHALL name the kind of its source: an estimate, a documentation or the price of a seller. The servers of the table SHALL add up to the totals counted in the sources. The parts of ADP SHALL each have the answer whether 1C needs it. The page SHALL NOT say that the GPU are needed for AI, that a price is one of Astra, or that the minimum is enough for a number of people.
+«Стандарт» SHALL содержать не больше 820 слов, «Процесс с ИИ» — 687, «Вопросы» — 712, «Инфраструктура» — 672, «Цены» — 777, «Источники» — 673. Страница установки SHALL показывать не больше 193 слов без команд и закрытых блоков. Фраза из четырех слов SHALL NOT стоять на двух страницах; две картинки процесса считаются одной картинкой, а три системы — одной установкой. Нарисованное окно 1С SHALL называться рисунком один раз на своей странице.
 
-#### Scenario: A manager asks how many servers are needed
+#### Scenario: Автор добавил абзац
 
-- **WHEN** the reader follows the link of the prices to what to buy
-- **THEN** the picture numbers the places, and the table says the servers of a trial and of a team.
+- **WHEN** страница переходит за свое число слов или повторяет фразу другой страницы
+- **THEN** модульный тест падает и называет страницу.
 
-### Requirement: Pictures carry the meaning
+### Requirement: Код берется из примера
 
-The standard SHALL have at most 743 words, the process with AI 676, the infrastructure 672, the prices 777, the sources 673. A page of the installation SHALL show at most 193 words without commands and closed blocks. No phrase of four words SHALL stand on two pages; the two pictures of the process are one picture, and the three systems are one installation. A drawn window of 1C SHALL be called a drawing once on its page.
+Код правила на страницах SHALL совпадать с `examples/order-address`. Добавленные и удаленные строки SHALL быть помечены знаком, а не только цветом. Строка кода 1С SHALL обрываться только после точки, скобки, запятой, знака равенства, точки с запятой или ключевого слова — никогда внутри имени или строки; длинное имя SHALL прокручиваться внутри своей рамки с видимым краем. Каждый цвет кода SHALL иметь контраст со своим фоном не меньше 4,5 к 1.
 
-#### Scenario: An author adds a paragraph
+#### Scenario: Правило в примере изменилось
 
-- **WHEN** a page goes over its number of words or repeats a phrase of another page
-- **THEN** the unit test fails and names the page.
+- **WHEN** функция изменилась, а страница все еще показывает прежнюю
+- **THEN** модульный тест падает.
 
-### Requirement: The code comes from the example
+### Requirement: Один вид из одного набора переменных
 
-The code of the rule on the pages SHALL agree with `examples/order-address`. Added and removed lines SHALL be marked with a sign as well as a color. A line of 1C code SHALL end only after a dot, a bracket, a comma, an equals sign, a semicolon or a keyword, never inside a name or a string; a longer name SHALL scroll inside its own box with a visible edge. Every color of the code SHALL have a contrast of at least 4.5 to 1 with its background.
+Цвета, шрифты и радиусы SHALL быть переменными в одном файле стилей. Желтый значит 1С, фиолетовый — ИИ, зеленый — решение человека. Каждый размер текста SHALL быть относительным, чтобы он рос с настройкой читателя. Сайт SHALL использовать системные шрифты.
 
-#### Scenario: The rule changes in the example
+#### Scenario: Сопровождающий меняет вид
 
-- **WHEN** the function changes and a page still shows the former one
-- **THEN** the unit test fails.
+- **WHEN** сопровождающий меняет единственное слово, которое задает вид
+- **THEN** каждая страница берет другой набор цветов.
 
-### Requirement: A newcomer chooses a system
+### Requirement: Каждой страницей пользуются телефоном, клавиатурой и программой экранного доступа
 
-The installation SHALL stand on one page for each system, Windows, Mac and Debian, in the same view: `start-windows.html`, `start.html` and `start-debian.html`. Three links in the same place SHALL lead between them. An address with `?os=` SHALL lead to the page of that system and keep the place after `#`. The choice SHALL be remembered, and the arrows of the keyboard SHALL move between the systems. Without JavaScript the address of the installation SHALL show the Mac and the links to the other two. A page SHALL NOT have a command of another system.
+При 360 CSS-пикселях с текстом 160 процентов и при 1440 CSS-пикселях ни одна страница SHALL NOT прокручиваться вбок. Каждая ссылка, кнопка и прокручиваемый блок SHALL получать фокус и показывать его. Первая остановка фокуса SHALL быть ссылкой через меню к содержимому. Страницы SHALL читаться без JavaScript.
 
-#### Scenario: A reader opens a saved place of a step
+#### Scenario: Читатель пользуется только клавиатурой
 
-- **WHEN** a reader who chose Windows opens `start.html#step-3`
-- **THEN** the third step opens on the page of Windows.
+- **WHEN** читатель проходит по картинке клавишей Tab
+- **THEN** фокус всегда виден и кончается кнопкой на следующую страницу.
 
-### Requirement: One step is open
+#### Scenario: Читатель поставил крупный текст на телефоне
 
-A page of the installation SHALL show a map of six steps and one open step; the others and the removal SHALL be closed, and the map and the former addresses `step-1` to `step-6` and `remove` SHALL open them. Buttons of a program to press SHALL stand as a line of pictures, not as a paragraph. The step of the task for AI SHALL give two ways, GigaChat and Claude Code. The step of EDT SHALL say that EDT does not name the learning platform of the fourth step, and SHALL give the module of the clone, without the new rule. Each step before the sixth SHALL end with a button to the next one, and the map SHALL mark the open step. The removal SHALL give the traces of the course apart from the programs a reader may have had before it.
+- **WHEN** читатель открывает страницу при 360 CSS-пикселях с текстом 160 процентов
+- **THEN** картинки стоят одна под другой внутри экрана.
 
-#### Scenario: A reader presses a step on the map
+### Requirement: Прежний адрес ведет на свою новую страницу
 
-- **WHEN** the reader presses the fourth step
-- **THEN** the fourth step opens and the open one closes.
+Каждый прежний адрес SHALL открывать маленькую страницу с одной кнопкой к странице, где тема теперь. Прежние страница и глава про ADP SHALL вести на `infra.html#adp`, прежние страница и глава о работе команды — на `ai.html#tools`, прежняя страница этапа — на свой этап в «Процессе с ИИ», каждый — за один шаг. По HTTP с JavaScript SHALL переезжать туда сразу; прежний этап SHALL открывать свое место. Страница SHALL просить роботов ее не индексировать и SHALL называть новую страницу канонической. Ни одна страница путеводителя SHALL NOT на нее ссылаться.
 
-### Requirement: The installation is a run that somebody made
+#### Scenario: Читатель открыл старую закладку
 
-A page of the installation SHALL show, for each step, what the reader gets, what to install, the time and the price. Commands SHALL stand apart from the answer of the terminal, and a long command SHALL scroll inside its box. The answers of the Mac and of Debian SHALL be the ones of a run on that system, and the page SHALL give its system and date. An answer nobody has seen SHALL be called what should come. Every step nobody has run SHALL say so, on the map and at its name. A drawn answer SHALL be called a drawing. A check of the second way that was made without asking the tool SHALL say so.
+- **WHEN** читатель открывает прежнюю главу, шаблон или шаг практики
+- **THEN** открывается новая страница.
 
-#### Scenario: A reader copies commands
+#### Scenario: Читатель открыл старую закладку без JavaScript
 
-- **WHEN** the reader presses the copy button of a block of commands
-- **THEN** the clipboard has the commands without the sign before them and without the answer.
+- **WHEN** JavaScript выключен или страницу открыли с диска
+- **THEN** кнопка на новую страницу на экране.
 
-#### Scenario: A step was not run
+### Requirement: Неизвестный адрес ведет к процессу
 
-- **WHEN** the reader opens the installation of Windows
-- **THEN** every step says that it was not run, and the steps in 1C say that the Docker environment was run only on a Mac with an Apple processor.
+Страница для неизвестного адреса SHALL сохранять вид сайта на любой глубине адреса, SHALL предлагать «Процесс с ИИ» и SHALL вести прежние адреса файлов PDF и PowerPoint к их релизам.
 
-### Requirement: One look from one set of variables
+#### Scenario: Читатель пошел по неверной ссылке
 
-Colors, fonts and radii SHALL be variables in one stylesheet. Yellow means 1C, violet means AI, green means the decision of a person. Every size of text SHALL be relative, so that it grows with the setting of the reader. The site SHALL use system fonts.
-
-#### Scenario: The maintainer changes the look
-
-- **WHEN** the maintainer changes the one word that names the look
-- **THEN** every page takes the other set of colors.
-
-### Requirement: Every page is usable with a phone, a keyboard and a screen reader
-
-At 360 CSS pixels with text of 160 percent and at 1440 CSS pixels no page SHALL scroll sideways. Every link, button and scrolling block SHALL take the focus and show it. The first stop SHALL be a link past the menu. The pages SHALL be readable without JavaScript.
-
-#### Scenario: A reader uses only the keyboard
-
-- **WHEN** the reader moves through a picture with the Tab key
-- **THEN** the focus is always visible and ends at the button to the next page.
-
-#### Scenario: A reader has set large text on the phone
-
-- **WHEN** the reader opens a page at 360 CSS pixels with text of 160 percent
-- **THEN** the pictures stand one under another inside the screen.
-
-### Requirement: A former address leads to its new page
-
-Every former address SHALL open a small page with one button to the page that has the subject now. The former page and chapter on ADP SHALL lead to `infra.html#adp`, the former page and chapter on the work of a team to `ai.html#tools`, the former page of a stage to its stage on the process with AI, each in one step. Over HTTP with JavaScript it SHALL move there at once; a former stage SHALL open its own place. It SHALL ask robots not to index it and SHALL name the new page as canonical. No page of the guide SHALL link to it.
-
-#### Scenario: A reader opens an old bookmark
-
-- **WHEN** the reader opens a former chapter, template or practice step
-- **THEN** the new page opens.
-
-#### Scenario: A reader opens an old bookmark without JavaScript
-
-- **WHEN** JavaScript is off or the page is opened from a disk
-- **THEN** the button to the new page is on the screen.
-
-### Requirement: An unknown address leads to the process
-
-The page for an unknown address SHALL have the look of the site at any depth of the address, SHALL offer the process and SHALL lead the former addresses of the PDF and PowerPoint files to their release.
-
-#### Scenario: A reader follows a wrong link
-
-- **WHEN** the reader opens an address that does not exist
-- **THEN** the page shows a button that opens the process.
+- **WHEN** читатель открывает несуществующий адрес
+- **THEN** страница показывает кнопку, которая открывает процесс.
