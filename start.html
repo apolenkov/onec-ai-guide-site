@@ -159,15 +159,14 @@
               </div>
             </dl>
           </li>
-          <li class="unchecked">
+          <li>
             <h2>
               <a href="#step-4"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
                     <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
-                ><span class="stage-name">4. Настоящая 1С</span
-                ><span class="hidden-text">: не запускали</span></a
+                ><span class="stage-name">4. Настоящая 1С</span></a
               >
             </h2>
             <dl>
@@ -183,20 +182,23 @@
                 <dt class="row-name">Время, цена</dt>
                 <dd>не оценивали<small>бесплатно, анкета</small></dd>
               </div>
-              <div>
+              <div class="cell-checked">
                 <dt class="row-name">Проверка</dt>
-                <dd>—</dd>
+                <dd>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                  ><span>Запускали<small>кроме установки Docker</small></span>
+                </dd>
               </div>
             </dl>
           </li>
-          <li class="unchecked">
+          <li>
             <h2>
               <a href="#step-5"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
-                ><span class="stage-name">5. Форма</span
-                ><span class="hidden-text">: не запускали</span></a
+                ><span class="stage-name">5. Форма</span></a
               >
             </h2>
             <dl>
@@ -212,9 +214,13 @@
                 <dt class="row-name">Время, цена</dt>
                 <dd>не оценивали<small>бесплатно</small></dd>
               </div>
-              <div>
+              <div class="cell-checked">
                 <dt class="row-name">Проверка</dt>
-                <dd>—</dd>
+                <dd>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                  ><span>Запускали</span>
+                </dd>
               </div>
             </dl>
           </li>
@@ -258,7 +264,7 @@
           <path d="M12 10v5M12 17.4v.1" /></svg
         ><span>Шаги 4-5: эмуляция только на Mac с Apple-процессором, первая сборка медленная</span>
       </p>
-      <p class="footnote">Проверено: macOS 27, 23.12.2026</p>
+      <p class="footnote">Проверено: macOS 27, 23.12.2026, шаги 4-5: 25.12.2026</p>
       <details class="part" name="step" open>
         <summary>
           <h2>
@@ -1294,11 +1300,11 @@
                 <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
             >4. Запустите настоящую 1С в Docker
           </h2>
-          <span class="not-run">не запускали</span>
         </summary>
         <div id="step-4">
           <p class="footnote">
-            Docker-среду запускали на Mac с процессором Apple, но не по командам этой страницы.
+            Шаги запускали по командам этой страницы на Mac с процессором Apple: Docker уже стоял,
+            архив 1С был скачан раньше.
           </p>
           <ol class="steps">
             <li>
@@ -1480,12 +1486,12 @@
                 <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
             >5. Проверьте правило в форме
           </h2>
-          <span class="not-run">не запускали</span>
         </summary>
         <div id="step-5">
           <p>Тот же модуль в настоящей 1С.</p>
           <p class="footnote">
-            Docker-среду запускали на Mac с процессором Apple, но не по командам этой страницы.
+            Шаги запускали по командам этой страницы на Mac с процессором Apple: Docker уже стоял,
+            архив 1С был скачан раньше.
           </p>
           <ol class="steps">
             <li>

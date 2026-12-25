@@ -195,8 +195,14 @@ const mac: System = {
   key: "Cmd",
   walk: {
     answer: "Ответ нашего Mac",
-    checked: "macOS 27, 23.12.2026",
-    parts: { "step-1": "", "step-2": "кроме VS\u00A0Code", "step-3": "кроме диалога" },
+    checked: "macOS 27, 23.12.2026, шаги 4-5: 25.12.2026",
+    parts: {
+      "step-1": "",
+      "step-2": "кроме VS\u00A0Code",
+      "step-3": "кроме диалога",
+      "step-4": "кроме установки Docker",
+      "step-5": "",
+    },
   },
   runs,
   typed: {
