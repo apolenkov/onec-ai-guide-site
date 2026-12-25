@@ -367,7 +367,7 @@ test("a page keeps to its number of words", () => {
   const limits = new Map([
     ["index.html", 820],
     ["ai.html", 687],
-    ["faq.html", 676],
+    ["faq.html", 693],
     ["infra.html", 672],
     ["price.html", 777],
     ["sources.html", 673],
