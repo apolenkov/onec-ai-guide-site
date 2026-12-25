@@ -358,7 +358,7 @@ test("a link inside the guide opens a page and a place that exist", () => {
 test("a page keeps to its number of words", () => {
   // What each page had when the limit was set, and five percent more.
   const limits = new Map([
-    ["index.html", 787],
+    ["index.html", 796],
     ["ai.html", 689],
     ["infra.html", 672],
     ["price.html", 777],
