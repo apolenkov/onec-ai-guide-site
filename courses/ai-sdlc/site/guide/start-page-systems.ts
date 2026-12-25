@@ -1,5 +1,5 @@
 // Data: the three systems of start.html and its two sister pages, and the commands of each. The answers of the Mac are
-// the run of start-page-run.ts. The commands of Debian were run on 24 December 2026 in a new Debian 12 (x64, Russian),
+// the run of start-page-run.ts; OneScript output reconfirmed on Debian 13 x64 on 25 December 2026. The commands of Debian were run on 24 December 2026 in a new Debian 12 (x64, Russian),
 // steps 1 to 3 and the removal without its Docker lines: OneScript 2.2.0, VS Code 1.151.1. Its answers were the ones of the Mac but for the version of Git, the word of sha256sum and the words
 // of a failed check, which OneScript prints in the language of the system. Nobody has run the commands of
 // Windows: their answers are what should come. Steps 4 and 5 were run by the commands of the page on a Mac with an
