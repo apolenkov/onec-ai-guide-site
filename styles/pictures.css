@@ -376,6 +376,11 @@
   background: var(--surface);
 }
 
+/* The line of an error stands over the commands that fix it: the box is not pressed to the line. */
+.footnote .commands {
+  margin-top: var(--space-8);
+}
+
 .commands p {
   border-bottom: 1px solid var(--line);
   color: var(--muted);
@@ -733,7 +738,7 @@
 }
 
 .cases h4 {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--space-8);
   color: var(--ink);
 }
 
