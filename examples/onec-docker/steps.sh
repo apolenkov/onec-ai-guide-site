@@ -16,7 +16,14 @@ set -u
 # Этапы всегда идут под onec, даже если exec вызван от root.
 [ "$(id -u)" -ne 0 ] || exec env HOME=/home/onec setpriv --reuid=onec --regid=onec --init-groups sh "$0" "$@"
 
-BIN=$(find /opt/1cv8t/x86_64 -mindepth 2 -maxdepth 2 -type f -name 1cv8t 2>/dev/null | head -n 1)
+# Как в start.sh: недоустановленная платформа без метки не годится.
+installed() {
+  for f in /opt/1cv8t/x86_64/*/1cv8t; do
+    [ -x "$f" ] && [ -f "$(dirname "$f")/.installed" ] && printf '%s\n' "$f" && return 0
+  done
+  return 0
+}
+BIN=$(installed)
 W=/home/onec/work
 PIDF=/tmp/enterprise.pid
 LOGS=$W/logs
@@ -40,8 +47,10 @@ export DISPLAY=:99 LANG=ru_RU.UTF-8 LC_ALL=ru_RU.UTF-8 NO_AT_BRIDGE=1
 
 # Прошлый результат этапа не удаляем, а откладываем.
 shelve() {
-  for f in "$LOGS/$1.log" "$LOGS/$1.rc"; do
-    [ -e "$f" ] && mv "$f" "$LOGS/old/$(date +%Y%m%d-%H%M%S)-$(basename "$f")"
+  for f in "$LOGS/$1.log" "$LOGS/$1.rc" "$LOGS/$1.receipt"; do
+    if [ -e "$f" ]; then
+      mv "$f" "$LOGS/old/$(date +%Y%m%d-%H%M%S)-$(basename "$f")" || return 1
+    fi
   done
   return 0
 }
@@ -50,7 +59,7 @@ shelve() {
 step() {
   name=$1
   shift
-  shelve "$name"
+  shelve "$name" || exit 1
   "$@" >"$LOGS/$name.log" 2>&1
   rc=$?
   echo "$rc" >"$LOGS/$name.rc"
@@ -59,19 +68,25 @@ step() {
 }
 
 # onec <предел, с> <режим и ключи...>: пакетный запуск с /Out и /DumpResult.
-onec() {
+onec() (
   limit=$1
   shift
-  out=$(mktemp)
-  res=$(mktemp)
+  [ -n "$BIN" ] || { echo "Нет целой установки 1С"; return 1; }
+  temp=$(mktemp -d) || return 1
+  trap 'rm -rf "$temp"' EXIT
+  out=$temp/out
+  res=$temp/result
+  : > "$out"
+  : > "$res"
   timeout -k 10 "$limit" env LD_PRELOAD="$PRELOAD" "$BIN" "$@" /DisableStartupDialogs /DisableStartupMessages /Out "$out" /DumpResult "$res"
   rc=$?
   cat "$out"
-  result=$(tr -cd '0-9' <"$res")
+  # Только целое значение 0, а не цифры, извлеченные из сообщения об ошибке.
+  result=$(LC_ALL=C sed '1s/^\xEF\xBB\xBF//' "$res" | tr -d '[:space:]')
   echo "DumpResult=$result exit=$rc"
   [ "$rc" -eq 0 ] || return "$rc"
-  [ -z "$result" ] || [ "$result" -eq 0 ] || return 1
-}
+  [ "$result" = 0 ] || { echo "Нет корректного нулевого DumpResult"; return 1; }
+)
 
 # Проба без 1С: экран виден, папок Mac нет, замер скорости.
 probe() {
@@ -123,17 +138,83 @@ passed() {
   [ "$(cat "$LOGS/$1.rc" 2>/dev/null)" = 0 ] || { echo "Сначала этап $1 с кодом 0"; return 1; }
 }
 
+# Отпечаток включает пути и содержимое всех обычных файлов; другие виды файлов не допускаются.
+file_hash() {
+  hash=$(sha256sum -- "$1") || return 1
+  printf '%s\n' "${hash%% *}"
+}
+
+config_hash() (
+  cd "$1" || return 1
+  temp=$(mktemp -d) || return 1
+  trap 'rm -rf "$temp"' EXIT
+  find . ! -type f ! -type d -print > "$temp/special" || return 1
+  [ ! -s "$temp/special" ] || { echo "В конфигурации есть не обычные файлы" >&2; return 1; }
+  find . -type f -print0 > "$temp/files" || return 1
+  [ -s "$temp/files" ] || return 1
+  LC_ALL=C sort -z -o "$temp/files" "$temp/files" || return 1
+  xargs -0 sha256sum --zero -- < "$temp/files" > "$temp/hashes" || return 1
+  file_hash "$temp/hashes"
+)
+
+source_and_base() {
+  source_hash=$(config_hash "$CFG") || return 1
+  base_hash=$(file_hash "$IB/1Cv8.1CD") || return 1
+  printf '%s\n%s\n' "$source_hash" "$base_hash"
+}
+
+backup_state() {
+  backup_hash=$(file_hash "$DT") || return 1
+  base_hash=$(file_hash "$PROD/1Cv8.1CD") || return 1
+  printf '%s\n%s\n' "$backup_hash" "$base_hash"
+}
+
+require_receipt() {
+  passed "$1" || return 1
+  [ "$2" = "$(cat "$LOGS/$1.receipt" 2>/dev/null)" ] || {
+    echo "Этап $1 относится к другой версии или не имеет квитанции"; return 1
+  }
+}
+
+# Передаем неизменяемую копию того набора файлов, для которого сверили отпечаток.
+load_snapshot() (
+  base=$1
+  expected=$2
+  snapshot=$(mktemp -d) || return 1
+  trap 'rm -rf "$snapshot"' EXIT
+  cp -R "$CFG/." "$snapshot/" || return 1
+  actual=$(config_hash "$snapshot") || return 1
+  [ "$actual" = "$expected" ] || { echo "Конфигурация изменилась"; return 1; }
+  onec 300 DESIGNER /F "$base" /LoadConfigFromFiles "$snapshot"
+)
+
 load() {
   # Новая загрузка отменяет прежние проверки.
-  shelve 4-checkmodules
-  shelve 4-checkconfig
-  shelve 5-updatedbcfg
-  onec 300 DESIGNER /F "$IB" /LoadConfigFromFiles "$CFG"
+  shelve 4-checkmodules && shelve 4-checkconfig && shelve 5-updatedbcfg || return 1
+  expected=$(config_hash "$CFG") || return 1
+  load_snapshot "$IB" "$expected" || return 1
+  actual=$(config_hash "$CFG") || return 1
+  [ "$actual" = "$expected" ] || return 1
+  base_hash=$(file_hash "$IB/1Cv8.1CD") || return 1
+  printf '%s\n%s\n' "$expected" "$base_hash" > "$LOGS/3-loadconfig.receipt"
+}
+
+checkmodules() {
+  state=$(source_and_base) || return 1
+  require_receipt 3-loadconfig "$state" || return 1
+  expected=$(config_hash "$CFG") || return 1
+  onec 300 DESIGNER /F "$IB" /CheckModules -ThinClient -Server || return 1
+  actual=$(config_hash "$CFG") || return 1
+  [ "$actual" = "$expected" ] || return 1
+  base_hash=$(file_hash "$IB/1Cv8.1CD") || return 1
+  printf '%s\n%s\n' "$expected" "$base_hash" > "$LOGS/4-checkmodules.receipt"
 }
 
 update() {
-  passed 4-checkmodules || return 1
-  onec 300 DESIGNER /F "$IB" /UpdateDBCfg
+  state=$(source_and_base) || return 1
+  require_receipt 4-checkmodules "$state" || return 1
+  onec 300 DESIGNER /F "$IB" /UpdateDBCfg || return 1
+  source_and_base > "$LOGS/5-updatedbcfg.receipt"
 }
 
 # Ключи: /CheckConfig без мобильных режимов и проверки поставки.
@@ -166,12 +247,11 @@ loadai() {
 
 # Копия рабочей базы. Если ее еще нет, создаем из config: это исходное состояние.
 dumpib() {
-  shelve 6-release
-  shelve 6-restoreib
+  shelve 6-release && shelve 6-restoreib || return 1
   # Метка .ready: прерванная загрузка не должна дать копию пустой базы.
   if [ ! -f "$PROD/.ready" ]; then
     create "$PROD" &&
-      onec 300 DESIGNER /F "$PROD" /LoadConfigFromFiles "$CFG" &&
+      expected=$(config_hash "$CFG") && load_snapshot "$PROD" "$expected" &&
       onec 300 DESIGNER /F "$PROD" /UpdateDBCfg &&
       touch "$PROD/.ready" || return 1
   fi
@@ -179,18 +259,26 @@ dumpib() {
   if [ -e "$DT" ]; then
     mv "$DT" "$DT.$(date +%Y%m%d-%H%M%S)" || return 1
   fi
-  onec 300 DESIGNER /F "$PROD" /DumpIB "$DT" && [ -s "$DT" ]
+  onec 300 DESIGNER /F "$PROD" /DumpIB "$DT" && [ -s "$DT" ] &&
+    backup_state > "$LOGS/6-dumpib.receipt"
 }
 
 release() {
-  passed 4-checkmodules && passed 6-dumpib || return 1
-  onec 300 DESIGNER /F "$PROD" /LoadConfigFromFiles "$CFG" &&
-    onec 300 DESIGNER /F "$PROD" /UpdateDBCfg
+  passed 4-checkmodules || return 1
+  expected=$(config_hash "$CFG") || return 1
+  checked=$(sed -n '1p' "$LOGS/4-checkmodules.receipt") || return 1
+  [ "$expected" = "$checked" ] || { echo "Конфигурация не соответствует проверенной"; return 1; }
+  state=$(backup_state) || return 1
+  require_receipt 6-dumpib "$state" || return 1
+  load_snapshot "$PROD" "$expected" && onec 300 DESIGNER /F "$PROD" /UpdateDBCfg
 }
 
 restoreib() {
   passed 6-dumpib || return 1
   [ -s "$DT" ] || { echo "Нет копии $DT"; return 1; }
+  expected=$(sed -n '1p' "$LOGS/6-dumpib.receipt") || return 1
+  actual=$(file_hash "$DT") || return 1
+  [ "$actual" = "$expected" ] || { echo "Копия базы изменилась"; return 1; }
   onec 300 DESIGNER /F "$PROD" /RestoreIB "$DT"
 }
 
@@ -254,7 +342,7 @@ run() {
     version) step 1-version version ;;
     createinfobase) step 2-createinfobase create "$IB" ;;
     loadconfig) close_client; step 3-loadconfig load ;;
-    checkmodules) close_client; step 4-checkmodules onec 300 DESIGNER /F "$IB" /CheckModules -ThinClient -Server ;;
+    checkmodules) close_client; step 4-checkmodules checkmodules ;;
     updatedbcfg) close_client; step 5-updatedbcfg update ;;
     checkconfig) close_client; step 4-checkconfig checkconfig ;;
     loadbad) close_client; step 4-loadbad loadbad ;;
