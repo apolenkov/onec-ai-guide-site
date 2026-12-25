@@ -103,11 +103,14 @@ const BUILT_FILES = [
   "course-variables.css",
   "course.css",
   "primer.html",
+  "phone.html",
+  "phone-ai.html",
   "deck.css",
   "deck-print.css",
   "code-scroll.js",
   "deck.js",
   "notes.js",
+  "phone-notes.js",
 ];
 
 test("the course build writes the pages, resources and both deck scripts", (t) => {
@@ -138,7 +141,15 @@ function checkDeckAssets(dir: string): void {
   }
 }
 
-const COURSE_PAGES = ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"];
+const COURSE_PAGES = [
+  "index.html",
+  "setup.html",
+  "lab.html",
+  "audit.html",
+  "primer.html",
+  "phone.html",
+  "phone-ai.html",
+];
 
 function checkCourseLinks(dir: string): void {
   COURSE_PAGES.forEach((name) => {
@@ -227,7 +238,7 @@ test("the shared look scrolls code on one line and styles the visible hint", () 
 });
 
 test("the course pages share one look stylesheet and the first screen answers three questions", () => {
-  for (const page of ["index.html", "setup.html", "lab.html", "audit.html", "primer.html"]) {
+  for (const page of COURSE_PAGES) {
     assert.match(courseText(`slides/${page}`), /href="course-look\.css"/u, page);
   }
   const index = courseText("slides/index.html");
@@ -270,7 +281,10 @@ test("course texts avoid author-experience wording and use the review date", () 
     "slides/lab.html",
     "slides/audit.html",
     "slides/primer.html",
+    "slides/phone.html",
+    "slides/phone-ai.html",
     "slides/notes.browser.ts",
+    "slides/phone-notes.browser.ts",
     "docs/glossary.md",
     "docs/onboarding.md",
     "docs/audit.md",
@@ -332,7 +346,8 @@ test("every file a course page asks for lies next to it on the published site", 
   const names = [...COURSE_PAGES, ...published.keys()];
   for (const page of names.filter((name) => /\.(?:html|css)$/u.test(name))) {
     const text = published.get(page) ?? courseText(`slides/${page}`);
-    const asked = text.matchAll(/(?:href="|src="|@import url\(")([^"#?:]+)["#?]/gu);
+    // The negative lookahead skips the address of the web, which no file sits next to.
+    const asked = text.matchAll(/(?:href="|src="|@import url\(")(?!https?:\/\/)([^"#?:]+)["#?]/gu);
     for (const [, name = ""] of asked) assert.ok(lies(name), `${page}: ${name}`);
   }
 });

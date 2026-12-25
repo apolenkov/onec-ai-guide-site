@@ -1,6 +1,8 @@
 // Page script of the deck: slides, keys, notes dialog and the sources footer for print.
-// notes.js is loaded first and declares `sources` and `slideNotes` in the shared global scope.
-// The page writes its chapters into the data-chapters attribute of the stage, such as "1|One;5|Two".
+// A notes script is loaded first and declares `sources` and `slideNotes` in the shared global scope:
+// notes.js for the primer deck, phone-notes.js for the two pages of the phone deck.
+// The page writes its chapters into the data-chapters attribute of the stage, such as "1|One;5|Two";
+// the primer writes none and takes the chapters of its file from PRIMER_CHAPTERS below.
 interface SlideNote {
   text: string;
   refs: string[];
@@ -61,7 +63,10 @@ function chaptersOf(value: string | undefined): Chapter[] {
     });
 }
 
-const chapters = chaptersOf(stage.dataset.chapters);
+/** The chapters of the primer deck: its page keeps no data-chapters, the titles live here. */
+const PRIMER_CHAPTERS = "1|Как устроена 1С;6|ИИ в разработке 1С;12|1С и ИИ с нуля";
+
+const chapters = chaptersOf(stage.dataset.chapters ?? PRIMER_CHAPTERS);
 
 function chapterTitle(index: number): string {
   return chapters.reduce(

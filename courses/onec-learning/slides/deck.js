@@ -41,7 +41,9 @@ function chaptersOf(value) {
       return { from: Number(from), title };
     });
 }
-const chapters = chaptersOf(stage.dataset.chapters);
+/** The chapters of the primer deck: its page keeps no data-chapters, the titles live here. */
+const PRIMER_CHAPTERS = "1|Как устроена 1С;6|ИИ в разработке 1С;12|1С и ИИ с нуля";
+const chapters = chaptersOf(stage.dataset.chapters ?? PRIMER_CHAPTERS);
 function chapterTitle(index) {
   return chapters.reduce(
     (title, chapter) => (chapter.from <= index + 1 ? chapter.title : title),

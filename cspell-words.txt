@@ -16,6 +16,9 @@ sdlc
 viewports
 gigachat
 naparnik
+gitconverter
+oneunit
+yaxunit
 wbr
 Termidesk
 num

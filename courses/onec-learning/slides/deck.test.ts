@@ -1,5 +1,5 @@
-// Tests of the learning deck scripts notes.browser.ts and deck.browser.ts: the notes and sources
-// load first, then the page script runs in a vm on a fake page.
+// Tests of the learning deck scripts notes.browser.ts, phone-notes.browser.ts and deck.browser.ts:
+// the notes load first, then the page script runs in a vm on a fake page.
 import assert from "node:assert/strict";
 import test from "node:test";
 import vm from "node:vm";
@@ -19,8 +19,9 @@ import {
   NOTES_JS,
   openDeck,
   openList,
-  type PageData,
   PHONE,
+  PHONE_AI,
+  PHONE_NOTES_JS,
   PRIMER,
   SLIDE,
   slidePart,
@@ -28,48 +29,38 @@ import {
   wasPrevented,
 } from "./deck-fixtures.ts";
 
-interface DeckData {
-  sources: Record<string, unknown>;
-  notes: { refs: string[] }[];
+/** Runs a notes script the way its page loads it and returns the context deck.js will read. */
+function loadNotes(notesJs: string, pathname: string): vm.Context {
+  const context = vm.createContext({ location: { pathname } });
+  vm.runInContext(notesJs, context);
+  return context;
 }
 
-function notesContext(data: PageData): vm.Context {
-  return vm.createContext({
-    document: { getElementById: (): unknown => ({ textContent: data.notes }) },
-  });
+function noteCount(context: vm.Context): string {
+  return String(vm.runInContext("slideNotes.length", context));
 }
 
-function notesOf(data: PageData): DeckData {
-  return JSON.parse(data.notes) as DeckData;
+function sourceCount(context: vm.Context): string {
+  return String(vm.runInContext("Object.keys(sources).length", context));
 }
 
-test("notes.js reads the notes and sources of the page and rejects unknown references", () => {
-  const primer = notesOf(PRIMER);
-  const context = notesContext(PRIMER);
-  vm.runInContext(NOTES_JS, context);
-  assert.equal(String(vm.runInContext("slideNotes.length", context)), String(primer.notes.length));
-  assert.equal(
-    String(vm.runInContext("Object.keys(sources).length", context)),
-    String(Object.keys(primer.sources).length),
-  );
-  assert.doesNotThrow(() => vm.runInContext('validateNoteRefs(["platform"])', context));
+test("notes.js keeps the twelve notes and the thirteen sources of the primer deck", () => {
+  const primer = loadNotes(NOTES_JS, "primer.html");
+  assert.equal(noteCount(primer), "12");
+  assert.equal(sourceCount(primer), "13");
+  assert.doesNotThrow(() => vm.runInContext('validateNoteRefs(["platform"])', primer));
   assert.throws(
-    () => vm.runInContext('validateNoteRefs(["missing"])', context),
+    () => vm.runInContext('validateNoteRefs(["missing"])', primer),
     /notes\.js: unknown source missing/,
   );
 });
 
-test("notes.js stops on a page without the #deckNotes data", () => {
-  const context = vm.createContext({ document: { getElementById: (): null => null } });
-  assert.throws(() => vm.runInContext(NOTES_JS, context), /no #deckNotes/);
-});
-
-test("the phone page keeps a note for every slide and names only known sources", () => {
-  const phone = notesOf(PHONE);
-  assert.equal(phone.notes.length, 15);
-  const known = new Set(Object.keys(phone.sources));
-  const unknown = phone.notes.flatMap((note) => note.refs.filter((key) => !known.has(key)));
-  assert.deepEqual(unknown, []);
+test("phone-notes.js keeps ten notes for the first page and five for the second", () => {
+  const handsOn = loadNotes(PHONE_NOTES_JS, "phone.html");
+  assert.equal(noteCount(handsOn), "10");
+  assert.equal(sourceCount(handsOn), "28");
+  const withAi = loadNotes(PHONE_NOTES_JS, "phone-ai.html");
+  assert.equal(noteCount(withAi), "5");
 });
 
 test("every slide gets its chapter header and folio", () => {
@@ -99,7 +90,8 @@ test("every slide gets its chapter header and folio", () => {
 
 for (const [name, count, data] of [
   ["primer", 12, PRIMER],
-  ["phone", 15, PHONE],
+  ["phone", 10, PHONE],
+  ["phone-ai", 5, PHONE_AI],
 ] as const) {
   test(`every slide of the ${name} deck gets a print footer with links to its sources`, () => {
     const deck = openDeck(count, "#s1", data);
@@ -120,30 +112,50 @@ for (const [name, count, data] of [
   });
 }
 
-test("the phone deck gives every slide its chapter and folio", () => {
-  const chapters: string[] = [
-    "Телефон в заказе",
-    ...Array<string>(9).fill("Этап 1: руками"),
-    ...Array<string>(5).fill("Этап 2: с ИИ"),
-  ];
-  const deck = openDeck(15, "#s1", PHONE);
+test("the first page of the phone deck gives every slide its chapter and folio", () => {
+  const chapters: string[] = ["Телефон в заказе", ...Array<string>(9).fill("Этап 1: руками")];
+  const deck = openDeck(10, "#s1", PHONE);
   deck.slides.forEach((slide, index) => {
     const [chapter, folio] = contentOf(slidePart(slide, "prepend"));
     assert.equal(textOf(chapter), chapters[index], `slide ${String(index + 1)}`);
-    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 15`);
+    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 10`);
   });
 });
 
-test("the phone deck pages to the last of its fifteen slides and back", () => {
-  const deck = openDeck(15, "#s1", PHONE);
-  assert.equal(textOf(deck.counter), "1 / 15");
-  for (let number = 2; number <= 15; number += 1) {
+test("the second page of the phone deck gives every slide its chapter and folio", () => {
+  const deck = openDeck(5, "#s1", PHONE_AI);
+  deck.slides.forEach((slide, index) => {
+    const [chapter, folio] = contentOf(slidePart(slide, "prepend"));
+    assert.equal(textOf(chapter), "Этап 2: с ИИ", `slide ${String(index + 1)}`);
+    assert.equal(textOf(folio), `${String(index + 1).padStart(2, "0")} / 5`);
+  });
+});
+
+test("the first page of the phone deck pages to the last of its ten slides and back", () => {
+  const deck = openDeck(10, "#s1", PHONE);
+  assert.equal(textOf(deck.counter), "1 / 10");
+  for (let number = 2; number <= 10; number += 1) {
     click(deck.next);
-    assert.equal(textOf(deck.counter), `${String(number)} / 15`);
+    assert.equal(textOf(deck.counter), `${String(number)} / 10`);
   }
   assert.equal(isDisabled(deck.next), true);
   click(deck.notesButton);
-  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 15");
+  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 10");
+  click(deck.closeNotes);
+  deck.key("Home");
+  assert.deepEqual(deck.shown(), [1]);
+});
+
+test("the second page of the phone deck pages to the last of its five slides and back", () => {
+  const deck = openDeck(5, "#s1", PHONE_AI);
+  assert.equal(textOf(deck.counter), "1 / 5");
+  for (let number = 2; number <= 5; number += 1) {
+    click(deck.next);
+    assert.equal(textOf(deck.counter), `${String(number)} / 5`);
+  }
+  assert.equal(isDisabled(deck.next), true);
+  click(deck.notesButton);
+  assert.equal(textOf(elementAt(contentOf(deck.noteText), 0)), "Заметки к слайду 5");
   click(deck.closeNotes);
   deck.key("Home");
   assert.deepEqual(deck.shown(), [1]);

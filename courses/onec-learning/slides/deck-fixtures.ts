@@ -8,26 +8,38 @@ import { readBrowserJs } from "../../../tools/lib/browser.ts";
 
 const SLIDES = import.meta.dirname;
 export const NOTES_JS = readBrowserJs(join(SLIDES, "notes.browser.ts"));
+export const PHONE_NOTES_JS = readBrowserJs(join(SLIDES, "phone-notes.browser.ts"));
 export const DECK_JS = readBrowserJs(join(SLIDES, "deck.browser.ts"));
 
-/** What a deck page carries for the scripts: its chapters and its notes with sources. */
+/** What a deck page carries: the chapters of its stage and the notes script it loads. */
 export interface PageData {
-  chapters: string;
-  notes: string;
+  /** The value of data-chapters; a page without it gets the chapters from deck.browser.ts. */
+  chapters?: string;
+  /** The compiled notes script of the page, which declares `sources` and `slideNotes`. */
+  notesScript: string;
+  /** The path of the page in the address bar; phone-notes.js picks its notes by it. */
+  pathname: string;
 }
 
-function pageData(file: string): PageData {
+/** The chapters a page writes on its stage. */
+function pageChapters(file: string): string {
   const html = readFileSync(join(SLIDES, file), "utf8");
   const chapters = /data-chapters="([^"]*)"/u.exec(html)?.[1];
-  const notes = /<script type="application\/json" id="deckNotes">([\s\S]*?)<\/script>/u.exec(
-    html,
-  )?.[1];
-  if (chapters === undefined || notes === undefined) throw new Error(`${file}: no deck data`);
-  return { chapters, notes };
+  if (chapters === undefined) throw new Error(`${file}: no chapters`);
+  return chapters;
 }
 
-export const PRIMER: PageData = pageData("primer.html");
-export const PHONE: PageData = pageData("phone.html");
+export const PRIMER: PageData = { notesScript: NOTES_JS, pathname: "primer.html" };
+export const PHONE: PageData = {
+  chapters: pageChapters("phone.html"),
+  notesScript: PHONE_NOTES_JS,
+  pathname: "phone.html",
+};
+export const PHONE_AI: PageData = {
+  chapters: pageChapters("phone-ai.html"),
+  notesScript: PHONE_NOTES_JS,
+  pathname: "phone-ai.html",
+};
 
 interface KeyEvent {
   key?: string;
@@ -264,9 +276,12 @@ interface FakePage {
   address: () => string;
   narrow?: boolean;
   hash: string;
+  /** The notes script that this page loads before the deck. */
+  notesScript: string;
 }
 
 interface FakeLocation {
+  readonly pathname: string;
   readonly hash: string;
   assign: (url: string) => void;
 }
@@ -276,7 +291,7 @@ interface FakeHistory {
 }
 
 /** The address of the page: `location.assign` also changes the history, `history.replaceState` does not. */
-function fakeAddress(listen: Listen, initialHash: string) {
+function fakeAddress(listen: Listen, initialHash: string, pathname: string) {
   const addressed = mock.fn<(url: string) => void>();
   const assigned = mock.fn<(url: string) => void>();
   const replaced = mock.fn<(url: string) => void>();
@@ -285,6 +300,7 @@ function fakeAddress(listen: Listen, initialHash: string) {
     replaced,
     address: (): string => addressed.mock.calls.at(-1)?.arguments[0] ?? initialHash,
     location: {
+      pathname,
       get hash(): string {
         return addressed.mock.calls.at(-1)?.arguments[0] ?? initialHash;
       },
@@ -355,22 +371,22 @@ export function fakePage(count: number, hash: string, data: PageData = PRIMER): 
     width: 1280,
     height: 360,
     slides,
-    dataset: { chapters: data.chapters },
+    dataset: data.chapters === undefined ? {} : { chapters: data.chapters },
   });
-  const deckNotes = fakeElement("script", { id: "deckNotes", text: data.notes });
   const listen = mock.fn<(type: string, handler: Handler) => void>();
-  const address = fakeAddress(listen, hash);
+  const address = fakeAddress(listen, hash, data.pathname);
   const turning = fakeScreen();
   const controls = fakeControls();
   return {
     slides,
     stage,
     ...controls,
-    elements: { stage, deckNotes, ...controls },
+    elements: { stage, ...controls },
     listen,
     ...address,
     ...turning,
     hash,
+    notesScript: data.notesScript,
   };
 }
 
@@ -411,7 +427,7 @@ function pageContext(page: FakePage): Record<string, unknown> {
   };
 }
 
-export function loadDeck(page: FakePage, notesJs: string = NOTES_JS): void {
+export function loadDeck(page: FakePage, notesJs: string = page.notesScript): void {
   const context = vm.createContext(pageContext(page));
   vm.runInContext(notesJs, context);
   vm.runInContext(DECK_JS, context);

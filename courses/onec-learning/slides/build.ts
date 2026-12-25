@@ -14,6 +14,7 @@ const SITE_FILES = [
   "course.css",
   "primer.html",
   "phone.html",
+  "phone-ai.html",
   "deck.css",
   "deck-print.css",
 ] as const;
@@ -26,6 +27,7 @@ const SHARED_FILES = [
 const SCRIPTS = [
   ["deck.browser.ts", "deck.js"],
   ["notes.browser.ts", "notes.js"],
+  ["phone-notes.browser.ts", "phone-notes.js"],
   ["../../../tools/course/code-scroll.browser.ts", "code-scroll.js"],
 ] as const;
 const EXIT_USAGE = 2;
@@ -48,7 +50,7 @@ export function courseResources(): ReadonlyMap<string, string> {
   ]);
 }
 
-/** Copies the course pages and compiles the primer browser scripts. */
+/** Copies the course pages and compiles the deck browser scripts. */
 export function buildLearningDeck(outputDir: string): void {
   const target = resolve(outputDir);
   mkdirSync(target, { recursive: true });

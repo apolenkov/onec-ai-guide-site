@@ -264,6 +264,17 @@ body .lesson-content details + h3 {
   white-space: nowrap;
 }
 
+/* A course page that shows no visible title, such as the second page of the phone deck,
+   keeps its level-one heading here: the screen-reader pattern of the site. */
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .course-step {
   flex: 0 0 auto;
   padding: 7px 10px;

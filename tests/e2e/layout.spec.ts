@@ -71,14 +71,16 @@ for (const { width, height, large } of VIEWPORTS) {
 }
 
 for (const { width, height, large } of VIEWPORTS) {
-  test(`the phone deck of the course fits the width of the screen at ${String(width)} px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("courses/onec-learning/slides/phone.html");
-    if (large) await page.addStyleTag({ content: LARGE_TEXT });
-    expect(await overflowX(page), `${String(width)} px`).toBeLessThanOrEqual(0);
-  });
+  for (const deckPage of ["phone.html", "phone-ai.html"]) {
+    test(`the phone deck page ${deckPage} of the course fits the width of the screen at ${String(width)} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`courses/onec-learning/slides/${deckPage}`);
+      if (large) await page.addStyleTag({ content: LARGE_TEXT });
+      expect(await overflowX(page), `${String(width)} px`).toBeLessThanOrEqual(0);
+    });
+  }
 }
 
 for (const file of ["index.html", "ai.html"]) {

@@ -14,7 +14,10 @@ const RUN = `axe
     nodes.map(({ element }) => id + ": " + element.textContent.replace(/\\s+/g, " ").trim())))`;
 
 /** The deck of the course, which stands next to the site and opens its notes dialog. */
-const DECK_PAGES = ["courses/onec-learning/slides/phone.html"];
+const DECK_PAGES = [
+  "courses/onec-learning/slides/phone.html",
+  "courses/onec-learning/slides/phone-ai.html",
+];
 
 /** Opens the page, sets the large text on request and asks axe for the list of violations. */
 async function violationsOf(page: Page, file: string, large: boolean): Promise<string[]> {
