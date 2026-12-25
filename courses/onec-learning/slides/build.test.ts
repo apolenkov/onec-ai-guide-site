@@ -6,6 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
 
+import { textParts } from "../../../scripts/lib/html.ts";
 import { toBrowserJs } from "../../../tools/lib/browser.ts";
 import { buildLearningDeck, courseResources, parseOutput } from "./build.ts";
 
@@ -16,7 +17,7 @@ function courseText(path: string): string {
 }
 
 function visibleText(html: string): string {
-  return html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+  return textParts(html).join(" ").replace(/\s+/gu, " ");
 }
 
 interface ScrollHint {

@@ -78,14 +78,27 @@ export function fragmentTargets(html: string): Set<string> {
   return new Set(targets);
 }
 
+const TAG = /<\/?[a-z][^>]*>/gi;
+
+/** Tags GitHub drops from a heading. One pass can join leftovers into a new tag, so replace until the text stops changing. */
+function withoutTags(text: string): string {
+  let previous = text;
+  let plain = text.replace(TAG, "");
+  while (plain !== previous) {
+    previous = plain;
+    plain = plain.replace(TAG, "");
+  }
+  return plain;
+}
+
 /** The anchor GitHub makes from the text of a heading: lower case, punctuation removed, spaces to hyphens. */
 function headingSlug(heading: string): string {
-  return heading
+  const text = heading
     .replace(/`([^`]+)`/g, (_, code: string) => code.replace(/[<>]/g, ""))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<(https?:\/\/[^>\s]+)>/gi, "$1")
-    .replace(/<\/?[a-z][^>]*>/gi, "")
+    .replace(/<(https?:\/\/[^>\s]+)>/gi, "$1");
+  return withoutTags(text)
     .replace(/&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi, (entity: string) => decodeEntities(entity))
     .replace(/[`*~]/g, "")
     .toLowerCase()

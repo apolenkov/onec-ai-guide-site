@@ -29,6 +29,10 @@ export function parseHtmlFragment(source: string): DefaultTreeAdapterMap["docume
   return parseFragment(source, OPTIONS);
 }
 
+function isText(node: HtmlChildNode): node is DefaultTreeAdapterMap["textNode"] {
+  return node.nodeName === "#text";
+}
+
 function isTemplate(element: HtmlElement): element is DefaultTreeAdapterMap["template"] {
   return element.tagName === "template" && "content" in element;
 }
@@ -47,6 +51,23 @@ export function* elements(node: HtmlNode): Generator<HtmlElement> {
   for (const child of children(node)) {
     if (isElement(child)) yield* elementTree(child);
   }
+}
+
+function* textValues(node: HtmlNode): Generator<string> {
+  for (const child of children(node)) {
+    if (isText(child)) yield child.value;
+    else if (isElement(child)) yield* textValues(templateContent(child));
+  }
+}
+
+/** The texts of all text nodes of the source in order, template contents included; comments and tags stay out. */
+export function textParts(source: string): string[] {
+  return [...textValues(parseHtmlFragment(source))];
+}
+
+/** All text of the source as a reader sees it: entities decoded by parse5, no tags and no comments. */
+export function textOfHtml(source: string): string {
+  return textParts(source).join("");
 }
 
 export function attribute(element: HtmlElement, name: string): string | undefined {
