@@ -35,6 +35,8 @@ const SCRIPTS = [
 const EXAMPLE_SETTING = "ONEC_EXAMPLE_REPO";
 const EXAMPLE_LINK =
   /https:\/\/github\.com\/apolenkov\/onec-ai-guide-site\/(blob|tree)\/main\/examples\/order-phone\/(config\/|start\/)?/gu;
+/** The address of a repository on GitHub, as the links of the deck can take it. */
+const REPOSITORY_ADDRESS = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/(?!\.{1,2}$)[\w.-]+$/u;
 /** The files of the phone deck, the only ones the setting changes. */
 const EXAMPLE_FILES: ReadonlySet<string> = new Set([
   "phone.html",
@@ -46,6 +48,13 @@ const EXAMPLE_FILES: ReadonlySet<string> = new Set([
 const EXAMPLE_LABELS: readonly (readonly [RegExp, string])[] = [
   [/\/blob\/main\/check\.ts"(\s*)>check\.ts</gu, '/blob/main/check/core.ts"$1>check/core.ts<'],
   [/check\.ts вызывает предрелиз/gu, "check/core.ts закрепляет предрелиз"],
+  // The other table of cases makes 18 sets; what is said of the run of 25.12.2026 stays.
+  [/знает<br \/>16 случаев/gu, "знает<br />18 случаев"],
+  [/адрес, 16 наборов/gu, "адрес, 18 наборов"],
+  [
+    /загрузка config\/ и start\/ из файлов/gu,
+    "загрузка из файлов папки src/ на ветках main и track/ai",
+  ],
   [/examples\/order-phone\/check\.ts/gu, "check.ts"],
   [/npm run check:order-phone/gu, "npm run check"],
   // Not a part of an address such as https://host/easystart/.
@@ -70,6 +79,19 @@ export function courseResources(): ReadonlyMap<string, string> {
     ...SHARED_FILES.map((name) => [basename(name), readText(name)] as const),
     ...SCRIPTS.map(([source, output]) => [output, toBrowserJs(readText(source))] as const),
   ]);
+}
+
+/** The value of the setting without spaces and closing slashes; empty when the setting is not given. */
+export function parseRepository(value = ""): string {
+  const given = value.trim();
+  if (given === "") return "";
+  const address = given.replace(/(?<!\/)\/+$/u, "");
+  if (!REPOSITORY_ADDRESS.test(address) || address.endsWith(".git")) {
+    throw new Error(
+      `${EXAMPLE_SETTING} must look like https://github.com/<owner>/<repository> without .git, got: ${given}`,
+    );
+  }
+  return address;
 }
 
 /** The page with its links to the example led to the other repository. */
@@ -119,13 +141,15 @@ export function parseOutput(argv: readonly string[]): string {
 
 function main(argv: readonly string[]): void {
   let output: string;
+  let repository: string;
   try {
     output = parseOutput(argv);
+    repository = parseRepository(process.env[EXAMPLE_SETTING]);
   } catch (error: unknown) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(EXIT_USAGE);
   }
-  buildLearningDeck(output, process.env[EXAMPLE_SETTING]);
+  buildLearningDeck(output, repository);
   console.log(`Built onec-learning course in ${resolve(output)}`);
 }
 

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { buildLearningDeck, courseResources, pointExampleLinks } from "./build.ts";
+import { buildLearningDeck, courseResources, parseRepository, pointExampleLinks } from "./build.ts";
 
 const OTHER_REPOSITORY = "https://github.com/example/reference";
 const PAGES = ["phone.html", "phone-ai.html"] as const;
@@ -67,4 +67,47 @@ test("with the setting the paths and commands are named as the other repository 
   assert.match(notes, /check\/core\.ts закрепляет предрелиз/u);
   const addresses = (text: string): string[] => text.match(/https:[^"]+/gu) ?? [];
   assert.deepEqual(addresses(notes), addresses(courseResources().get("phone-notes.js") ?? ""));
+});
+
+function links(page: string): string[] {
+  return [...page.matchAll(/href="(https:[^"]+)"/gu)].map((match) => match[1] ?? "");
+}
+
+test("with the setting the links of the built pages lead to the given address", (t) => {
+  const read = built(t, OTHER_REPOSITORY);
+  for (const page of PAGES) {
+    const source = links(readFileSync(join(import.meta.dirname, page), "utf8"));
+    const led = links(read(page)).filter((href) => href.startsWith(`${OTHER_REPOSITORY}/`));
+    assert.ok(led.length > 0, page);
+    assert.equal(led.length, source.filter((href) => href.includes("/order-phone/")).length, page);
+    for (const href of led) assert.match(href, /\/(?:blob|tree)\/(?:main|track\/ai)\//u, page);
+  }
+});
+
+test("with the setting the count of the sets follows the other table of cases", (t) => {
+  const read = built(t, OTHER_REPOSITORY);
+  assert.match(read("phone.html"), /знает<br \/>18 случаев/u);
+  assert.match(read("phone.html"), /адрес, 18 наборов/u);
+  const notes = read("phone-notes.js");
+  assert.match(notes, /адрес, 18 наборов; 25\.12\.2026 тест прошёл все 16 случаев/u);
+  assert.match(notes, /из файлов папки src\/ на ветках main и track\/ai/u);
+});
+
+test("the setting loses spaces and closing slashes and refuses another kind of address", () => {
+  assert.equal(parseRepository(), "");
+  assert.equal(parseRepository("  "), "");
+  assert.equal(parseRepository(`  ${OTHER_REPOSITORY}//\n`), OTHER_REPOSITORY);
+  for (const value of [
+    "/",
+    "example/reference",
+    "https://gitlab.com/example/reference",
+    "https://github.com/example",
+    "https://github.com/example/..",
+    "https://github.com/example/reference/tree/main",
+    `${OTHER_REPOSITORY}.git`,
+    `${OTHER_REPOSITORY}.git/`,
+    `${OTHER_REPOSITORY}?tab=1`,
+  ]) {
+    assert.throws(() => parseRepository(value), /ONEC_EXAMPLE_REPO must look like/u, value);
+  }
 });
