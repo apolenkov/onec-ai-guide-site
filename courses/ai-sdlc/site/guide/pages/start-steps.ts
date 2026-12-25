@@ -100,20 +100,23 @@ const SUM_ERROR: Record<Os, string> = {
   debian: "Ответ не «ЦЕЛ» и не «OK»: скачайте заново.",
 };
 
+function downloadStep(system: System): string {
+  const mac =
+    system.os === "mac"
+      ? note(
+          "Эта инструкция для Apple Silicon: <code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
+        )
+      : "";
+  return mac + run(system, "download") + help(SUM_ERROR[system.os]);
+}
+
 export function firstStep(system: System): string {
   return list([
     ...gitSteps(system),
     {
       icon: "download",
       title: "Скачайте и сверьте сумму",
-      content:
-        (system.os === "mac"
-          ? note(
-              "Эта инструкция для Apple Silicon: <code>uname -m</code> в Терминале показывает arm64. Для Intel Mac выберите Debian или Windows.",
-            )
-          : "") +
-        run(system, "download") +
-        help(SUM_ERROR[system.os]),
+      content: downloadStep(system),
     },
     {
       icon: "box",
