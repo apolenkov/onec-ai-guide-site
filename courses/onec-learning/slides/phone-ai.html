@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Телефон в заказе: этап 2, с ИИ</title>
+    <link rel="stylesheet" href="course-look.css" />
+    <link rel="stylesheet" href="deck.css" />
+    <link rel="stylesheet" href="deck-print.css" />
+    <script src="phone-notes.js" defer></script>
+    <script src="deck.js" defer></script>
+    <script src="code-scroll.js" defer></script>
+  </head>
+  <body>
+    <header class="course-topbar">
+      <h1 class="hidden-text">Телефон в заказе: этап 2, с ИИ</h1>
+      <a class="course-back" href="index.html">← Карта курса</a>
+      <span class="course-name">Телефон: этап 2, с ИИ</span>
+      <a class="course-back" href="phone.html">← Этап 1: руками</a>
+    </header>
+    <main id="stage" aria-label="Презентация" data-chapters="1|Этап 2: с ИИ">
+      <section class="slide dark" id="s12">
+        <h2>Задание отдаём<br />ассистенту дословно</h2>
+        <div class="terminal" tabindex="0" aria-label="Задание">
+          <small>Текст задания</small>
+          <div>
+            <label>1</label><code>Добавь в документ "Заказ покупателя" реквизит "Телефон"</code>
+          </div>
+          <div><label>2</label><code>и поле на форму. Правило — в общий модуль</code></div>
+          <div><label>3</label><code>"ЗаказыПокупателейКлиентСервер". Сообщение — через</code></div>
+          <div><label>4</label><code>СообщениеПользователю.</code></div>
+        </div>
+        <p class="under">
+          Тот же текст, что получил бы разработчик. Ассистент работает по состоянию до правок:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/start/"
+            >start/</a
+          >.
+        </p>
+      </section>
+      <section class="slide" id="s13">
+        <h2>Что написал ИИ</h2>
+        <div class="terminal" tabindex="0" aria-label="Функция, как её написал ассистент">
+          <small>Общий модуль ЗаказыПокупателейКлиентСервер — как написал ассистент</small>
+          <div>
+            <label>1С</label
+            ><code>Функция НужноПредупреждениеБезТелефона(Телефон, Проведение) Экспорт</code>
+          </div>
+          <div class="highlight">
+            <label>→</label><code>Возврат Проведение И ПустаяСтрока(Телефон);</code>
+          </div>
+        </div>
+        <div class="decisions">
+          <div>
+            <small>Что написал</small>
+            <p>
+              Добавил 74 строки, убрал 5: реквизит «Телефон» (строка, 20), поле формы, функция,
+              вызов.
+            </p>
+          </div>
+          <div>
+            <small>Что сказала проверка</small>
+            <p>
+              Формат совпал, линтер без замечаний, тест упал: в модуле нет функции
+              «НужноПредупреждениеОТелефоне».
+            </p>
+          </div>
+        </div>
+        <p class="under">
+          Имя функции ассистент придумал сам — в задании его не было. Файл:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts?plain=1"
+            >check.ts</a
+          >.
+        </p>
+      </section>
+      <section class="slide dark tight" id="s14">
+        <h2>Имя функции и условия приёмки<br />пишите в задании</h2>
+        <div class="decisions">
+          <div>
+            <small>Поправил человек</small>
+            <p>Переименовал функцию в двух файлах — тест прошёл все 16 случаев.</p>
+          </div>
+          <div>
+            <small>Показала 1С</small>
+            <p>
+              CheckModules и CheckConfig без ошибок; YAxUnit 18 из 18: 9 в клиенте, 9 на сервере.
+            </p>
+          </div>
+        </div>
+        <div
+          class="terminal"
+          tabindex="0"
+          aria-label="Тот же текст задания с именем и условиями приёмки"
+        >
+          <div>
+            <label>было</label><code>Правило — в общий модуль "ЗаказыПокупателейКлиентСервер"</code>
+          </div>
+          <div class="highlight">
+            <label>стало</label
+            ><code
+              >Правило — функция ЗаказыПокупателейКлиентСервер.НужноПредупреждениеОТелефоне</code
+            >
+          </div>
+          <div class="highlight">
+            <label>приёмка</label
+            ><code>предупреждать при проведении и пустом телефоне, не мешая записи</code>
+          </div>
+        </div>
+        <p class="under">
+          Файл:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/test.os?plain=1"
+            >test.os</a
+          >.
+        </p>
+      </section>
+      <section class="slide" id="s15">
+        <h2>Где ИИ ошибся:<br />одно пропущенное слово в теге</h2>
+        <div class="terminal" tabindex="0" aria-label="Было и стало в Form.xml">
+          <div><label>было</label><code>&lt;CheckBox name="Самовывоз" id="10"&gt;</code></div>
+          <div class="highlight">
+            <label>стало</label><code>&lt;CheckBoxField name="Самовывоз" id="10"&gt;</code>
+          </div>
+        </div>
+        <div class="decisions">
+          <div>
+            <small>Проверки молчали</small>
+            <p>
+              Файл оставался корректным XML, загрузка прошла без сообщений, а линтер смотрит модули,
+              а не XML формы.
+            </p>
+          </div>
+          <div>
+            <small>Поймала проверка в 1С</small>
+            <p>Открыли форму — галочки самовывоза нет. Правку исправили руками.</p>
+          </div>
+        </div>
+        <p class="under">
+          Самовывоз в выгрузку добавлял другой прогон ИИ. Готовая форма видна в файле:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form.xml?plain=1"
+            >Form.xml</a
+          >
+          (текст).
+        </p>
+      </section>
+      <section class="slide" id="s16">
+        <h2>Приёмка остаётся<br />за человеком</h2>
+        <table class="cases">
+          <thead>
+            <tr>
+              <th>Случай</th>
+              <th>Что делает человек</th>
+              <th>Что он видит</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Случай">Телефон есть</td>
+              <td data-label="Что делает человек">Записывает и проводит</td>
+              <td data-label="Что он видит">Без сообщений, заказ проведён</td>
+            </tr>
+            <tr>
+              <td data-label="Случай">Телефона нет</td>
+              <td data-label="Что делает человек">Проводит</td>
+              <td data-label="Что он видит">Сообщение «Нет телефона», заказ проведён</td>
+            </tr>
+            <tr>
+              <td data-label="Случай">Черновик</td>
+              <td data-label="Что делает человек">Записывает</td>
+              <td data-label="Что он видит">Без сообщений</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="under">
+          Эти три состояния человек проверяет руками в форме: саму форму, текст сообщения и то, что
+          проведение не блокируется. Автотест повторяет только проверку условия в общем модуле —
+          Истина или Ложь. Так проверяли готовое решение
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/config/"
+            >config/</a
+          >; вариант ассистента в форме не проводили. На учебной платформе так и вышло: без телефона
+          — сообщение «Нет телефона», с телефоном — без сообщения.
+        </p>
+      </section>
+      <section class="slide" id="s17">
+        <h2>1С:Напарник —<br />ассистент внутри 1С:EDT</h2>
+        <div class="toolgrid">
+          <article>
+            <small>Что умеет</small>
+            <h3>Агент в 1С:EDT</h3>
+            <p>Чат, автодополнение и агентный режим: сам правит код и проверяет результат.</p>
+            <b>Как GitHub Copilot в VS Code</b>
+          </article>
+          <article>
+            <small>Как поставить</small>
+            <h3>1С:ИТС и токен</h3>
+            <p>1С:EDT 2025.1+, Java 17+, интернет, ключ с портала. До 01.02.2027 без доплаты.</p>
+            <b>Без EDT — API от 2 000 ₽ в месяц</b>
+          </article>
+          <article>
+            <small>Отличие от нашего пути</small>
+            <h3>В среде 1С:EDT</h3>
+            <p>
+              Правит объекты в 1С:EDT, содержимое уходит в облако «1С». Здесь — файлы, diff и
+              проверка одной командой.
+            </p>
+            <b>Мы его не запускали</b>
+          </article>
+        </div>
+        <p class="under">
+          Факты из текстов 1С, сверены 25.12.2026; ассистента не устанавливали и не запускали.
+        </p>
+      </section>
+      <section class="slide dark" id="s18">
+        <h2>Проверено —<br />и что ещё нет</h2>
+        <div class="summary">
+          <div>
+            <b>1</b>
+            <p>На учебной платформе проверено</p>
+            <span>
+              8.5.4.2072: загрузка и обратная выгрузка без разницы, модули без замечаний, YAxUnit 18
+              из 18, сообщение «Нет телефона».
+            </span>
+          </div>
+          <div>
+            <b>2</b>
+            <p>1С:Напарник не запускался</p>
+            <span>Запуск учебной версии без 1С:ИТС не подтверждён.</span>
+          </div>
+          <div>
+            <b>3</b>
+            <p>Что ещё бывает, мы не запускали</p>
+            <span>
+              1С:EDT, Vanessa, vanessa-runner, precommit4onec, OneUnit; CI на GitHub ещё не
+              запускался.
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <nav aria-label="Управление показом">
+      <button type="button" id="prev" aria-label="Назад: предыдущий слайд">← Назад</button>
+      <output id="counter" aria-live="polite"></output>
+      <button type="button" id="next" aria-label="Далее: следующий слайд">Далее →</button>
+      <button type="button" id="notesButton">Заметки и источники</button>
+    </nav>
+    <dialog id="notes" aria-labelledby="notesButton">
+      <button type="button" id="closeNotes" aria-label="Закрыть заметки">Закрыть</button>
+      <div id="noteText"></div>
+    </dialog>
+  </body>
+</html>

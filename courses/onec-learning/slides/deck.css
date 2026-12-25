@@ -505,6 +505,10 @@ code {
   color: var(--lime);
 }
 
+.dark .under a {
+  color: var(--lime);
+}
+
 .dark .code-scroll-hint {
   color: var(--course-poster-paper);
 }

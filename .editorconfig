@@ -10,3 +10,15 @@ trim_trailing_whitespace = true
 
 [*.md]
 trim_trailing_whitespace = false
+
+# The 1C dump keeps the names and the formatting of the Configurator: tabs, BOM, XML without a final newline.
+[examples/**/*.{bsl,xml,os}]
+indent_style = tab
+# The 1C formatter keeps tabs on empty lines.
+trim_trailing_whitespace = false
+
+[examples/**/*.{bsl,xml}]
+charset = utf-8-bom
+
+[examples/**/*.xml]
+insert_final_newline = false

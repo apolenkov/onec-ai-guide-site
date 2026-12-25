@@ -264,6 +264,17 @@ body .lesson-content details + h3 {
   white-space: nowrap;
 }
 
+/* A course page that shows no visible title, such as the second page of the phone deck,
+   keeps its level-one heading here: the screen-reader pattern of the site. */
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .course-step {
   flex: 0 0 auto;
   padding: 7px 10px;
@@ -528,6 +539,89 @@ body .lesson-content details + h3 {
     --course-h1-size: clamp(1.75rem, 8.75vw, 2.25rem);
 
     font-size: var(--course-h1-size);
+  }
+}
+
+/* Layout of the «Телефон» decks: the way of a task in eight steps, three blocks of one height,
+   and two code blocks side by side. These live here and not in deck.css, because deck.css with the
+   20 000 byte guard of the course files has less than 20 bytes of room left. */
+.way {
+  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr) 28px) minmax(0, 1fr);
+  margin: 150px 0 0;
+}
+
+.way i {
+  font:
+    normal 28px Georgia,
+    serif;
+  text-align: center;
+}
+
+.way span {
+  background: var(--course-green-soft);
+  border: 1px solid var(--course-line);
+  font-size: 27px;
+  line-height: 1.25;
+  padding: 30px 2px;
+  text-align: center;
+}
+
+.way span:last-child {
+  background: var(--course-green);
+  color: var(--course-paper-0);
+}
+
+.route.slim {
+  align-items: stretch;
+  margin: 16px 0 10px;
+}
+
+.route.slim i {
+  align-self: center;
+}
+
+.route.slim + .terminal {
+  margin-top: 12px;
+}
+
+/* Slides 13 and 15: the columns below a dark code block get the same gap as the block has
+   above it, so the two do not stand glued together. A tight slide has no spare height: its footnote
+   and terminal stand closer. */
+.terminal + .decisions {
+  margin-top: 26px;
+}
+
+.slide.tight .under {
+  margin-top: 14px;
+}
+
+.slide.tight .terminal {
+  margin-top: 20px;
+}
+
+/* A terminal stays readable on a light slide: its text is the paper of the poster, as on a dark one. */
+.terminal {
+  color: var(--course-poster-paper);
+}
+
+.decisions .terminal div {
+  font-size: 20px;
+}
+
+@media (width <= 700px) {
+  .way {
+    grid-template-columns: 1fr;
+    margin: 20px 0 0;
+  }
+
+  .way i {
+    display: block;
+    line-height: 1;
+    margin: 4px auto;
+    transform: rotate(90deg);
+    width: fit-content;
   }
 }
 

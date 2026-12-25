@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Телефон в заказе: этап 1, руками</title>
+    <link rel="stylesheet" href="course-look.css" />
+    <link rel="stylesheet" href="deck.css" />
+    <link rel="stylesheet" href="deck-print.css" />
+    <script src="phone-notes.js" defer></script>
+    <script src="deck.js" defer></script>
+    <script src="code-scroll.js" defer></script>
+  </head>
+  <body>
+    <header class="course-topbar">
+      <a class="course-back" href="index.html">← Карта курса</a>
+      <span class="course-name">Телефон: этап 1, руками</span>
+    </header>
+    <main id="stage" aria-label="Презентация" data-chapters="1|Телефон в заказе;2|Этап 1: руками">
+      <section class="slide cover" id="s1">
+        <div class="cover-copy">
+          <h1>Телефон<br />в заказе</h1>
+          <p class="lead">
+            Задача одна: в заказе покупателя добавить поле телефона и предупреждать, если при
+            проведении телефон пуст.
+          </p>
+          <p class="under">Этап 1 — проходим путь руками.<br />Этап 2 — даём ту же задачу ИИ.</p>
+        </div>
+      </section>
+      <section class="slide" id="s2">
+        <h2>Путь одной задачи<br />— восемь шагов</h2>
+        <div class="way">
+          <span>задача</span><i aria-hidden="true">→</i><span>правка</span
+          ><i aria-hidden="true">→</i><span>выгрузка</span><i aria-hidden="true">→</i
+          ><span>ветка</span><i aria-hidden="true">→</i><span>формат и линтер</span
+          ><i aria-hidden="true">→</i><span>автотест</span><i aria-hidden="true">→</i
+          ><span>ревью</span><i aria-hidden="true">→</i><span>1С</span>
+        </div>
+      </section>
+      <section class="slide" id="s3">
+        <h2>В документе появляется<br />поле телефона</h2>
+        <div>
+          <div class="folder">
+            <small>Документ заказа покупателя</small><code>ЗаказПокупателя.xml</code>
+          </div>
+          <div class="branches">
+            <div>
+              <span class="filetag">1С</span><code>Реквизит Телефон: Строка</code>
+              <p>Новый реквизит документа. Форма и код видят его как Объект.Телефон.</p>
+            </div>
+            <div>
+              <span class="filetag">TypeScript</span><code>phone: string</code>
+              <p>Так же ведёт себя новое поле в классе Order: одно имя и в описании, и в коде.</p>
+            </div>
+          </div>
+        </div>
+        <p class="under">
+          Файл реквизита:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя.xml"
+            >ЗаказПокупателя.xml</a
+          >.
+        </p>
+      </section>
+      <section class="slide" id="s4">
+        <h2>Поле выходит<br />на форму</h2>
+        <div class="decisions">
+          <div class="terminal" tabindex="0" aria-label="Форма 1С">
+            <small>Form.xml из выгрузки Конфигуратора</small>
+            <div><code>&lt;InputField name="Телефон" id="21"&gt;</code></div>
+            <div class="highlight">
+              <code>&lt;DataPath&gt;Объект.Телефон&lt;/DataPath&gt;</code>
+            </div>
+          </div>
+          <div class="terminal" tabindex="0" aria-label="Форма в TypeScript">
+            <small>Тот же вывод в React-форме</small>
+            <div><code>&lt;input value={order.phone}</code></div>
+            <div class="highlight"><code>onChange={onPhone} /&gt;</code></div>
+          </div>
+        </div>
+        <p class="under">
+          Форма — это файл, привязка элемента к реквизиту видна в диффе. Файл формы:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form.xml"
+            >Form.xml</a
+          >.
+        </p>
+      </section>
+      <section class="slide dark" id="s5">
+        <h2>Правило живёт<br />в общем модуле</h2>
+        <div class="terminal" tabindex="0" aria-label="Код">
+          <small>Общий модуль ЗаказыПокупателейКлиентСервер / Ext/Module.bsl</small>
+          <div>
+            <label>1С</label
+            ><code>Функция НужноПредупреждениеОТелефоне(Телефон, Проведение) Экспорт</code>
+          </div>
+          <div class="highlight">
+            <label>→</label><code>Возврат Проведение И ПустаяСтрока(Телефон);</code>
+          </div>
+        </div>
+        <p class="under">
+          В TypeScript — та же чистая функция <code>needsPhoneWarning(phone, posting)</code> в
+          отдельном модуле. Правило видно сразу:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/CommonModules/ЗаказыПокупателейКлиентСервер/Ext/Module.bsl"
+            >Module.bsl</a
+          >.
+        </p>
+      </section>
+      <section class="slide dark" id="s6">
+        <h2>Сообщение видит<br />тот, кто в форме</h2>
+        <div class="terminal" tabindex="0" aria-label="Код">
+          <small>Модуль формы / Ext/Form/Module.bsl, обработчик ПередЗаписью</small>
+          <div><label>1С</label><code>СообщениеОТелефоне = Новый СообщениеПользователю;</code></div>
+          <div>
+            <label>1С</label>
+            <code>СообщениеОТелефоне.Текст = НСтр("ru = 'Нет телефона'");</code>
+          </div>
+          <div class="highlight"><label>1С</label><code>СообщениеОТелефоне.Сообщить();</code></div>
+        </div>
+        <p class="under">
+          Глобальный Сообщить устарел — это как console.log. СообщениеПользователю видно, так
+          требует стандарт 1С № 418. В TypeScript так же: не лог, а уведомление на экране. Файл:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/config/Documents/ЗаказПокупателя/Forms/ФормаДокумента/Ext/Form/Module.bsl"
+            >Module.bsl</a
+          >.
+        </p>
+      </section>
+      <section class="slide" id="s7">
+        <h2>Конфигурация становится<br />файлами и веткой</h2>
+        <div class="route slim">
+          <span>Конфигуратор выгружает<br /><b>файлы</b></span
+          ><i aria-hidden="true">→</i><span>Файлы попадают<br /><b>в репозиторий</b></span
+          ><i aria-hidden="true">→</i><span>Правка живёт<br /><b>в своей ветке</b></span>
+        </div>
+        <div class="terminal" tabindex="0" aria-label="Команды Конфигуратора">
+          <div>
+            <label>выгрузка</label
+            ><code>1cv8 DESIGNER /F &lt;база&gt; /DumpConfigToFiles &lt;папка&gt;</code>
+          </div>
+          <div class="highlight">
+            <label>загрузка</label
+            ><code
+              >1cv8 DESIGNER /F &lt;база&gt; /LoadConfigFromFiles &lt;папка&gt; /UpdateDBCfg</code
+            >
+          </div>
+        </div>
+        <p class="under">
+          Служебные файлы выгрузки — в <code>.gitignore</code>, а не в историю, как node_modules.
+          Файлы примера:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/tree/main/examples/order-phone/config/"
+            >config/</a
+          >.
+        </p>
+      </section>
+      <section class="slide dark" id="s8">
+        <h2>Форматирование —<br />одна команда</h2>
+        <div class="terminal" tabindex="0" aria-label="Команда">
+          <small>Форматирование модулей BSL</small>
+          <div><label>$</label><code>npm run check:order-phone</code></div>
+          <div>
+            <label>→</label><code>Формат: все .bsl совпадают с результатом форматера.</code>
+          </div>
+          <div class="highlight"><label>→</label><code>Линтер: замечаний нет.</code></div>
+        </div>
+        <p class="under">
+          В TypeScript это prettier --write. У BSL Language Server тоже есть команда format:
+          стабильная 1.0.7 на этом примере падает, поэтому скрипт зовёт предрелиз 1.1.0-rc.11:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts"
+            >check.ts</a
+          >. Ключ --fix переносит результат в оригиналы.
+        </p>
+      </section>
+      <section class="slide" id="s9">
+        <h2>Линтер ловит<br />не всё</h2>
+        <div class="decisions">
+          <div>
+            <small>BSL Language Server найдёт</small>
+            <p>
+              Устаревшее Сообщить: правило DeprecatedMessage ведёт к стандарту 1С № 418. Это как
+              ESLint no-console.
+            </p>
+          </div>
+          <div>
+            <small>Не найдёт</small>
+            <p>
+              Отсутствие НСтр: такого правила у линтера нет, поэтому текст сообщения в примере
+              обернули НСтр руками. Так же и в ESLint: без правила i18n склейка строк не ошибка.
+            </p>
+          </div>
+        </div>
+        <p class="under">
+          Обе проверки запускает один скрипт:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/check.ts?plain=1"
+            >check.ts</a
+          >
+          (текст).
+        </p>
+      </section>
+      <section class="slide" id="s10">
+        <h2>Автотест знает<br />16 случаев</h2>
+        <table class="cases">
+          <thead>
+            <tr>
+              <th>Случай</th>
+              <th>Что делаем</th>
+              <th>Ожидаем</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Случай">Телефон есть</td>
+              <td data-label="Что делаем">Проводим заказ</td>
+              <td data-label="Ожидаем">Сообщений нет, заказ проведён</td>
+            </tr>
+            <tr>
+              <td data-label="Случай">Телефона нет</td>
+              <td data-label="Что делаем">Проводим заказ</td>
+              <td data-label="Ожидаем">Сообщение «Нет телефона», проведение не блокируется</td>
+            </tr>
+            <tr>
+              <td data-label="Случай">Черновик</td>
+              <td data-label="Что делаем">Записываем</td>
+              <td data-label="Ожидаем">Сообщений нет</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="under">
+          Ожидания лежат в cases.json: телефон и адрес, 16 наборов, три состояния в таблице.
+          Автотест повторяет только проверку условия в общем модуле — Истина или Ложь. Форму, текст
+          сообщения и то, что проведение не блокируется, проверяет человек. YAxUnit на платформе —
+          18 из 18. Сломайте правило — тест покраснеет: на испорченной копии самопроверка так и
+          упала. Файлы:
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/tests/yaxunit/ОМ_ЗаказПокупателя.bsl"
+            >ОМ_ЗаказПокупателя.bsl</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/cases.json"
+            >cases.json</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/test.os"
+            >test.os</a
+          >.
+        </p>
+      </section>
+      <section class="slide" id="s11">
+        <h2>Одна команда, ревью<br />и CI</h2>
+        <div class="toolgrid">
+          <article>
+            <small>Команда</small>
+            <h3>check.ts</h3>
+            <p>Формат, линтер и тесты одним запуском.</p>
+            <b>Как npm run check</b>
+          </article>
+          <article>
+            <small>Человек</small>
+            <h3>Ревью</h3>
+            <p>Одобряют то, что делает код лучше, а не ждут идеала.</p>
+            <b>Как review pull request</b>
+          </article>
+          <article>
+            <small>Сервер</small>
+            <h3>CI</h3>
+            <p>Та же команда в CI, но проверку на GitHub запускают вручную.</p>
+            <b>Как GitHub Actions</b>
+          </article>
+        </div>
+        <p class="under">
+          На учебной платформе 8.5.4.2072 проверено: загрузка и выгрузка, модули без замечаний,
+          YAxUnit 18 из 18. Прогона CI на GitHub ещё не было. Подробнее — в
+          <a
+            href="https://github.com/apolenkov/onec-ai-guide-site/blob/main/examples/order-phone/README.md"
+            >README</a
+          >. Продолжение — <a href="phone-ai.html">этап 2: та же задача с ИИ</a>.
+        </p>
+      </section>
+    </main>
+    <nav aria-label="Управление показом">
+      <button type="button" id="prev" aria-label="Назад: предыдущий слайд">← Назад</button>
+      <output id="counter" aria-live="polite"></output>
+      <button type="button" id="next" aria-label="Далее: следующий слайд">Далее →</button>
+      <button type="button" id="notesButton">Заметки и источники</button>
+    </nav>
+    <dialog id="notes" aria-labelledby="notesButton">
+      <button type="button" id="closeNotes" aria-label="Закрыть заметки">Закрыть</button>
+      <div id="noteText"></div>
+    </dialog>
+  </body>
+</html>

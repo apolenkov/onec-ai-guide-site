@@ -10,7 +10,9 @@ export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/"
 export const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
 
 // courses/ and tools/ hold the sources and the build; the checks read the published pages they make.
+// .cache/ is local build output and scratch: every other tool ignores it, and the README sends builds there.
 const SKIPPED_DIRS = new Set([
+  ".cache",
   ".git",
   "courses",
   "tools",

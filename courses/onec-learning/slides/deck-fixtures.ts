@@ -1,4 +1,5 @@
 // A fake page for the tests of the deck: elements that remember what the script did, a screen and a way to scroll it.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Mock, mock } from "node:test";
 import vm from "node:vm";
@@ -7,7 +8,38 @@ import { readBrowserJs } from "../../../tools/lib/browser.ts";
 
 const SLIDES = import.meta.dirname;
 export const NOTES_JS = readBrowserJs(join(SLIDES, "notes.browser.ts"));
+export const PHONE_NOTES_JS = readBrowserJs(join(SLIDES, "phone-notes.browser.ts"));
 export const DECK_JS = readBrowserJs(join(SLIDES, "deck.browser.ts"));
+
+/** What a deck page carries: the chapters of its stage and the notes script it loads. */
+export interface PageData {
+  /** The value of data-chapters; a page without it gets the chapters from deck.browser.ts. */
+  chapters?: string;
+  /** The compiled notes script of the page, which declares `sources` and `slideNotes`. */
+  notesScript: string;
+  /** The path of the page in the address bar; phone-notes.js picks its notes by it. */
+  pathname: string;
+}
+
+/** The chapters a page writes on its stage. */
+function pageChapters(file: string): string {
+  const html = readFileSync(join(SLIDES, file), "utf8");
+  const chapters = /data-chapters="([^"]*)"/u.exec(html)?.[1];
+  if (chapters === undefined) throw new Error(`${file}: no chapters`);
+  return chapters;
+}
+
+export const PRIMER: PageData = { notesScript: NOTES_JS, pathname: "primer.html" };
+export const PHONE: PageData = {
+  chapters: pageChapters("phone.html"),
+  notesScript: PHONE_NOTES_JS,
+  pathname: "phone.html",
+};
+export const PHONE_AI: PageData = {
+  chapters: pageChapters("phone-ai.html"),
+  notesScript: PHONE_NOTES_JS,
+  pathname: "phone-ai.html",
+};
 
 interface KeyEvent {
   key?: string;
@@ -33,6 +65,8 @@ interface ElementOptions {
   width?: number;
   height?: number;
   slides?: FakeElement[];
+  dataset?: Record<string, string>;
+  text?: string;
 }
 
 interface FakeElement {
@@ -41,6 +75,8 @@ interface FakeElement {
   fakeRole: string;
   clientWidth: number;
   clientHeight: number;
+  dataset: Record<string, string>;
+  textContent: string;
   append: Mock<(...nodes: unknown[]) => void>;
   prepend: Mock<(...nodes: unknown[]) => void>;
   replaceChildren: Mock<(...nodes: unknown[]) => void>;
@@ -106,11 +142,15 @@ function fakeBox(): Pick<FakeElement, "box" | "getBoundingClientRect"> {
   return { box, getBoundingClientRect: () => box };
 }
 
-function contentMocks(): Pick<FakeElement, "append" | "prepend" | "replaceChildren"> {
+function contentMocks(
+  options: ElementOptions,
+): Pick<FakeElement, "append" | "prepend" | "replaceChildren" | "dataset" | "textContent"> {
   return {
     append: mock.fn<(...nodes: unknown[]) => void>(),
     prepend: mock.fn<(...nodes: unknown[]) => void>(),
     replaceChildren: mock.fn<(...nodes: unknown[]) => void>(),
+    dataset: options.dataset ?? {},
+    textContent: options.text ?? "",
   };
 }
 
@@ -129,7 +169,7 @@ function fakeElement(tag: string, options: ElementOptions = {}): FakeElement {
     fakeRole: options.role ?? "html",
     clientWidth: options.width ?? 0,
     clientHeight: options.height ?? 0,
-    ...contentMocks(),
+    ...contentMocks(options),
     setAttribute,
     addEventListener: mock.fn<(type: string, handler: ClickHandler) => void>(),
     toggleAttribute: mock.fn<(name: string, force: boolean) => void>(),
@@ -236,9 +276,12 @@ interface FakePage {
   address: () => string;
   narrow?: boolean;
   hash: string;
+  /** The notes script that this page loads before the deck. */
+  notesScript: string;
 }
 
 interface FakeLocation {
+  readonly pathname: string;
   readonly hash: string;
   assign: (url: string) => void;
 }
@@ -248,7 +291,7 @@ interface FakeHistory {
 }
 
 /** The address of the page: `location.assign` also changes the history, `history.replaceState` does not. */
-function fakeAddress(listen: Listen, initialHash: string) {
+function fakeAddress(listen: Listen, initialHash: string, pathname: string) {
   const addressed = mock.fn<(url: string) => void>();
   const assigned = mock.fn<(url: string) => void>();
   const replaced = mock.fn<(url: string) => void>();
@@ -257,6 +300,7 @@ function fakeAddress(listen: Listen, initialHash: string) {
     replaced,
     address: (): string => addressed.mock.calls.at(-1)?.arguments[0] ?? initialHash,
     location: {
+      pathname,
       get hash(): string {
         return addressed.mock.calls.at(-1)?.arguments[0] ?? initialHash;
       },
@@ -320,11 +364,17 @@ function fakeControls(): FakeControls {
   };
 }
 
-export function fakePage(count: number, hash: string): FakePage {
+export function fakePage(count: number, hash: string, data: PageData = PRIMER): FakePage {
   const slides = fakeSlides(count);
-  const stage = fakeElement("main", { id: "stage", width: 1280, height: 360, slides });
+  const stage = fakeElement("main", {
+    id: "stage",
+    width: 1280,
+    height: 360,
+    slides,
+    dataset: data.chapters === undefined ? {} : { chapters: data.chapters },
+  });
   const listen = mock.fn<(type: string, handler: Handler) => void>();
-  const address = fakeAddress(listen, hash);
+  const address = fakeAddress(listen, hash, data.pathname);
   const turning = fakeScreen();
   const controls = fakeControls();
   return {
@@ -336,6 +386,7 @@ export function fakePage(count: number, hash: string): FakePage {
     ...address,
     ...turning,
     hash,
+    notesScript: data.notesScript,
   };
 }
 
@@ -376,7 +427,7 @@ function pageContext(page: FakePage): Record<string, unknown> {
   };
 }
 
-export function loadDeck(page: FakePage, notesJs: string = NOTES_JS): void {
+export function loadDeck(page: FakePage, notesJs: string = page.notesScript): void {
   const context = vm.createContext(pageContext(page));
   vm.runInContext(notesJs, context);
   vm.runInContext(DECK_JS, context);
@@ -415,8 +466,8 @@ function deckView(page: FakePage): Deck {
   };
 }
 
-export function openDeck(count: number, hash: string): Deck {
-  const page = fakePage(count, hash);
+export function openDeck(count: number, hash: string, data: PageData = PRIMER): Deck {
+  const page = fakePage(count, hash, data);
   loadDeck(page);
   return deckView(page);
 }
