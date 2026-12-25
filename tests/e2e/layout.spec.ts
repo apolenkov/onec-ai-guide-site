@@ -91,16 +91,32 @@ for (const deckPage of ["phone.html", "phone-ai.html"]) {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`courses/onec-learning/slides/${deckPage}`);
-    // A hidden slide has no box to overflow, so all slides are shown while measuring.
-    await page.addStyleTag({ content: ".slide { display: block !important }" });
-    const tall = await page
-      .locator(".slide")
-      .evaluateAll((slides) =>
-        slides
-          .filter(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight + 1)
-          .map(({ id }) => id),
-      );
-    expect(tall, "a slide is taller than its 720 px box").toEqual([]);
+    // A hidden slide has no box to overflow, so all slides are shown while measuring. They take
+    // the display of the active slide: forcing another one would measure a layout nobody sees,
+    // and the measure would land before the fonts settled if the fonts were still loading.
+    const measured = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const slides = [...document.querySelectorAll<HTMLElement>(".slide")];
+      const active = slides.find((slide) => slide.classList.contains("active")) ?? slides[0];
+      const shown = active === undefined ? "block" : getComputedStyle(active).display;
+      const style = document.createElement("style");
+      style.textContent = `.slide { display: ${shown} !important }`;
+      document.head.append(style);
+      return slides.map(({ id, clientHeight, scrollHeight }) => ({
+        id,
+        clientHeight,
+        scrollHeight,
+      }));
+    });
+    expect(measured.length, `${deckPage}: no slides`).toBeGreaterThan(0);
+    for (const { id, clientHeight, scrollHeight } of measured) {
+      expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeGreaterThan(0);
+      expect(clientHeight, `${id}: a slide is a box of at most 720 px`).toBeLessThanOrEqual(720);
+      expect(
+        scrollHeight - clientHeight,
+        `a slide is taller than its 720 px box: ${id}`,
+      ).toBeLessThanOrEqual(1);
+    }
   });
 }
 

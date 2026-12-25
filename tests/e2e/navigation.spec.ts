@@ -291,24 +291,24 @@ test("the first page of the phone deck pages to its eleventh slide, and its link
   await expect(page).toHaveURL(/phone\.html#s11$/u);
   await page.getByRole("link", { name: "этап 2: та же задача с ИИ" }).click();
   await expect(page).toHaveURL(/phone-ai\.html$/u);
-  await expect(counter).toHaveText("1 / 5");
+  await expect(counter).toHaveText("1 / 7");
 });
 
-test("the second page of the phone deck pages to its fifth slide, and the return link opens the first", async ({
+test("the second page of the phone deck pages to its seventh slide, and the return link opens the first", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("courses/onec-learning/slides/phone-ai.html");
   const counter = page.locator("#counter");
-  await expect(counter).toHaveText("1 / 5");
-  for (let number = 2; number <= 5; number += 1) {
+  await expect(counter).toHaveText("1 / 7");
+  for (let number = 2; number <= 7; number += 1) {
     await page.locator("#next").click();
-    await expect(counter).toHaveText(`${String(number)} / 5`);
+    await expect(counter).toHaveText(`${String(number)} / 7`);
   }
   await page.locator("#notesButton").click();
-  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 5");
+  await expect(page.locator("#note-title")).toHaveText("Заметки к слайду 7");
   await page.locator("#closeNotes").click();
-  await expect(page).toHaveURL(/phone-ai\.html#s16$/u);
+  await expect(page).toHaveURL(/phone-ai\.html#s18$/u);
   await page.getByRole("link", { name: "← Этап 1: руками" }).click();
   await expect(page).toHaveURL(/phone\.html$/u);
   await expect(counter).toHaveText("1 / 11");
@@ -316,7 +316,7 @@ test("the second page of the phone deck pages to its fifth slide, and the return
 
 for (const [file, last, lastId] of [
   ["phone.html", 11, "s11"],
-  ["phone-ai.html", 5, "s16"],
+  ["phone-ai.html", 7, "s18"],
 ] as const) {
   test(`on a phone the ${file} deck counts its slides and follows the scroll to the last one`, async ({
     page,

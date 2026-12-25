@@ -27,7 +27,7 @@
           </div>
           <div><label>2</label><code>и поле на форму. Правило — в общий модуль</code></div>
           <div><label>3</label><code>"ЗаказыПокупателейКлиентСервер". Сообщение — через</code></div>
-          <div class="highlight"><label>4</label><code>СообщениеПользователю.</code></div>
+          <div><label>4</label><code>СообщениеПользователю.</code></div>
         </div>
         <p class="under">
           Тот же текст, что получил бы разработчик. Ассистент работает по состоянию до правок:
@@ -38,6 +38,67 @@
         </p>
       </section>
       <section class="slide" id="s13">
+        <h2>Что написал ИИ</h2>
+        <div class="terminal" tabindex="0" aria-label="Функция, как её написал ассистент">
+          <small>Общий модуль ЗаказыПокупателейКлиентСервер — как написал ассистент</small>
+          <div>
+            <label>1С</label
+            ><code>Функция НужноПредупреждениеБезТелефона(Телефон, Проведение) Экспорт</code>
+          </div>
+          <div class="highlight">
+            <label>→</label><code>Возврат Проведение И ПустаяСтрока(Телефон);</code>
+          </div>
+        </div>
+        <div class="decisions">
+          <div>
+            <small>Что написал</small>
+            <p>+74/−5: реквизит «Телефон» (строка, 20), поле формы, функция, вызов.</p>
+          </div>
+          <div>
+            <small>Что сказала проверка</small>
+            <p>
+              Формат совпал, линтер без замечаний, тест упал: в модуле нет функции
+              «НужноПредупреждениеОТелефоне».
+            </p>
+          </div>
+        </div>
+        <p class="under">Имя функции ассистент придумал сам — в задании его не было.</p>
+      </section>
+      <section class="slide dark" id="s14">
+        <h2>Имя функции и условия приёмки<br />пишите в задании</h2>
+        <div class="decisions">
+          <div>
+            <small>Поправил человек</small>
+            <p>Переименовал функцию в двух файлах — тест совпал во всех 16 случаях.</p>
+          </div>
+          <div>
+            <small>Показала 1С</small>
+            <p>
+              CheckModules и CheckConfig без ошибок; YAxUnit 18 из 18: 9 в клиенте, 9 на сервере.
+            </p>
+          </div>
+        </div>
+        <div
+          class="terminal"
+          tabindex="0"
+          aria-label="Тот же текст задания с именем и условиями приёмки"
+        >
+          <div>
+            <label>было</label><code>Правило — в общий модуль "ЗаказыПокупателейКлиентСервер"</code>
+          </div>
+          <div class="highlight">
+            <label>стало</label
+            ><code
+              >Правило — функция ЗаказыПокупателейКлиентСервер.НужноПредупреждениеОТелефоне</code
+            >
+          </div>
+          <div class="highlight">
+            <label>приёмка</label
+            ><code>предупреждать при проведении и пустом телефоне, не мешая записи</code>
+          </div>
+        </div>
+      </section>
+      <section class="slide" id="s15">
         <h2>Где ИИ ошибся:<br />одно пропущенное слово в теге</h2>
         <div class="terminal" tabindex="0" aria-label="Было и стало в Form.xml">
           <div><label>было</label><code>&lt;CheckBox name="Самовывоз" id="10"&gt;</code></div>
@@ -67,7 +128,7 @@
           (текст).
         </p>
       </section>
-      <section class="slide" id="s14">
+      <section class="slide" id="s16">
         <h2>Приёмка остаётся<br />за человеком</h2>
         <table class="cases">
           <thead>
@@ -101,7 +162,7 @@
           сообщение «Нет телефона», с телефоном — без сообщения.
         </p>
       </section>
-      <section class="slide" id="s15">
+      <section class="slide" id="s17">
         <h2>1С:Напарник —<br />ассистент внутри 1С:EDT</h2>
         <div class="toolgrid">
           <article>
@@ -118,10 +179,10 @@
           </article>
           <article>
             <small>Отличие от нашего пути</small>
-            <h3>Данные — в облаке</h3>
+            <h3>В среде 1С:EDT</h3>
             <p>
-              Его правки подтверждают в диалоге, содержимое уходит в облако вендора. Здесь — файлы
-              выгрузки и diff.
+              Правит объекты в 1С:EDT, содержимое уходит в облако «1С». Здесь — файлы, diff и
+              проверка одной командой.
             </p>
             <b>Мы его не запускали</b>
           </article>
@@ -130,7 +191,7 @@
           Факты из текстов 1С, сверены 25.12.2026; ассистента не устанавливали и не запускали.
         </p>
       </section>
-      <section class="slide dark" id="s16">
+      <section class="slide dark" id="s18">
         <h2>Проверено —<br />и что ещё нет</h2>
         <div class="summary">
           <div>

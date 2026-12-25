@@ -14,7 +14,7 @@ const RAW_ROOTS = [
 ] as const;
 /** The limit of the maintainer's agent-size-guard, in bytes per file. */
 const FILE_LIMIT = 20_000;
-/** The two pages of the deck: the first shows slides 1-11, the second slides 12-16. */
+/** The two pages of the deck: the first shows slides 1-11, the second slides 12-18. */
 const DECK_PAGES = ["phone.html", "phone-ai.html"] as const;
 
 function pageText(page: string): string {
@@ -43,14 +43,14 @@ test("every file of the deck stays under the size guard of 20 000 bytes", () => 
   }
 });
 
-test("the first page shows slides 1 to 11, the second shows 12 to 16", () => {
+test("the first page shows slides 1 to 11, the second shows 12 to 18", () => {
   const handsOn = pageText("phone.html");
   const withAi = pageText("phone-ai.html");
   for (let slide = 1; slide <= 11; slide += 1) {
     assert.ok(handsOn.includes(`id="s${String(slide)}"`), `phone.html: s${String(slide)}`);
     assert.ok(!withAi.includes(`id="s${String(slide)}"`), `phone-ai.html: s${String(slide)}`);
   }
-  for (let slide = 12; slide <= 16; slide += 1) {
+  for (let slide = 12; slide <= 18; slide += 1) {
     assert.ok(withAi.includes(`id="s${String(slide)}"`), `phone-ai.html: s${String(slide)}`);
     assert.ok(!handsOn.includes(`id="s${String(slide)}"`), `phone.html: s${String(slide)}`);
   }
@@ -88,7 +88,7 @@ test("every step slide of the deck links a file that lies in the repository", ()
     ["phone.html", 10],
     ["phone.html", 11],
     ["phone-ai.html", 12],
-    ["phone-ai.html", 13],
+    ["phone-ai.html", 15],
   ];
   for (const [page, slide] of steps) {
     const files = exampleFiles(page, slide);
