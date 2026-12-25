@@ -66,7 +66,7 @@ test("the roles of the former chapter are on the page of the AI, its release at 
 
 test("a missing blank opens the page of the same blank, the table of the pilot opens the process with the AI", async () => {
   const html = await readFile(path.join(ROOT, "404.html"), "utf8");
-  const script = partOf(html, /<script>([\s\S]*?)<\/script>/u);
+  const script = partOf(html, /<script>([\s\S]*?)<\/script[^>]*>/iu);
   const openedAt = (file: string): string[] => {
     const opened: string[] = [];
     vm.runInNewContext(script, {

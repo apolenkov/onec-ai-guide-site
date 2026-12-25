@@ -20,9 +20,15 @@ export const delivery: StageView = {
     does: "ставит версию в рабочую базу",
     tool: "Копия базы, обновление",
     picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>Не работает: вернуть копию. Заказы после нее пропадут</span></p>`,
-    tried: { ran: "вернули копию, и новые заказы пропали" },
+    tried: {
+      ran: "вернули копию, и новые заказы пропали. Проверка применимости расширений из скрипта после /UpdateDBCfg: код 0, ошибка только в файле /Out",
+    },
     result: ["Новая версия в работе", "Менеджеры предупреждены"],
-    source: note('<a href="sources.html#backup">Копия перед обновлением</a>'),
+    source:
+      note('<a href="sources.html#backup">Копия перед обновлением</a>') +
+      note(
+        "Проверку запускайте отдельно: в строке /LoadCfg /UpdateDBCfg /CheckModules выполнилась только последняя команда",
+      ),
     proof: standardProofs.delivery,
   },
   withAi: {

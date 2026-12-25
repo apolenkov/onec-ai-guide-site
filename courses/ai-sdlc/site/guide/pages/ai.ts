@@ -116,6 +116,8 @@ const readySkills: readonly (readonly [name: string, href: string, lines: readon
       ],
       ["cross", "Файла лицензии нет"],
       ["warning", "Плагин сам ставит правила в проект"],
+      ["warning", "Сервер 1c-data-mcp просит базу без пароля: рабочую не подключать"],
+      ["check", "Пять приемов взяли в «Стандарт»: четыре проверили, один по методике 1С"],
     ],
   ],
 ];

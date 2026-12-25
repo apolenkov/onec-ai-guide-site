@@ -599,6 +599,12 @@
                   >Рекомендация 1С</a
                 >: открывать для правки только то, что меняете
               </p>
+              <p class="footnote">
+                <a
+                  href="https://its.1c.ru/db/content/metod8dev/src/developers/platform/metod/query/i8102594.htm"
+                  >Методика 1С</a
+                >: в «СрезПоследних» условие по реквизиту в параметрах и в ГДЕ дает разный результат
+              </p>
               <p class="proof">
                 <a
                   href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/adr/README.md"
@@ -763,7 +769,9 @@
               </div>
               <div class="tried">
                 <p>
-                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал
+                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал.
+                  Сверху добавили процедуру: новых замечаний по номерам строк 4, по их тексту и
+                  числу 3, верно второе
                 </p>
               </div>
             </div>
@@ -995,7 +1003,10 @@
                 ><span>Не работает: вернуть копию. Заказы после нее пропадут</span>
               </p>
               <div class="tried">
-                <p><b>Проверили:</b> вернули копию, и новые заказы пропали</p>
+                <p>
+                  <b>Проверили:</b> вернули копию, и новые заказы пропали. Проверка применимости
+                  расширений из скрипта после /UpdateDBCfg: код 0, ошибка только в файле /Out
+                </p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -1010,6 +1021,10 @@
                 <li>Менеджеры предупреждены</li>
               </ul>
               <p class="footnote"><a href="sources.html#backup">Копия перед обновлением</a></p>
+              <p class="footnote">
+                Проверку запускайте отдельно: в строке /LoadCfg /UpdateDBCfg /CheckModules
+                выполнилась только последняя команда
+              </p>
               <p class="proof">
                 <a
                   href="https://github.com/apolenkov/onec-order-reference/releases/tag/v1.1.1"
