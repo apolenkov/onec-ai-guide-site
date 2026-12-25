@@ -220,7 +220,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       expect(wide).toBeLessThanOrEqual(0);
     });
 
-    for (const width of [800, 940])
+    for (const width of [800, 991])
       test(`at ${width} px the more button of a bar without scripts opens the last two names`, async ({
         page,
       }) => {
@@ -236,5 +236,15 @@ test.describe("the sizes of the bar and the list of the menu", () => {
         await expect(items).toHaveCount(2);
         for (const item of await items.all()) await expect(item).toBeInViewport();
       });
+
+    test("from 992 px a bar without scripts shows the seven names whole", async ({ page }) => {
+      await page.setViewportSize({ width: 992, height: 900 });
+      await page.goto("index.html");
+      await expect(page.locator(".menu-list a:visible")).toHaveCount(7);
+      const cut = await page
+        .locator(".menu-list")
+        .evaluate((list) => list.scrollWidth - list.clientWidth);
+      expect(cut).toBe(0);
+    });
   });
 });

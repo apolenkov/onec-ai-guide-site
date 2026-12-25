@@ -84,7 +84,7 @@ const proofs: readonly Question[] = [
     repeat: rawCommands(
       "Команды и пояснения к ним",
       WINDOWS +
-        'Только на учебной базе, здесь она в C:\\proba\\ib: /RestoreIB целиком заменяет базу копией\n1. B DESIGNER /F "C:\\proba\\ib" /DumpIB "C:\\proba\\kopia.dt" /Out "C:\\proba\\dump.txt"\n2. откройте 1С, запишите новый заказ, закройте\n3. B DESIGNER /F "C:\\proba\\ib" /RestoreIB "C:\\proba\\kopia.dt" /Out "C:\\proba\\restore.txt"\n4. откройте 1С: нового заказа нет\n\nЕсли в рабочей базе после копии уже есть новые данные, загружать .dt нельзя.\nКопию базы на сервере делают средствами СУБД',
+        'Только на учебной базе: скопируйте папку с ней в C:\\proba\\ib. /RestoreIB целиком заменяет базу копией\n1. B DESIGNER /F "C:\\proba\\ib" /DumpIB "C:\\proba\\kopia.dt" /Out "C:\\proba\\dump.txt"\n2. откройте 1С, запишите новый заказ, закройте\n3. B DESIGNER /F "C:\\proba\\ib" /RestoreIB "C:\\proba\\kopia.dt" /Out "C:\\proba\\restore.txt"\n4. откройте 1С: нового заказа нет\n\nЕсли в рабочей базе после копии уже есть новые данные, загружать .dt нельзя.\nКопию базы на сервере делают средствами СУБД',
     ),
   },
 ];

@@ -64,14 +64,15 @@
 
 .evidence table {
   border-collapse: collapse;
-  font-size: var(--size-15);
+  font-size: min(var(--size-15), 4.2vw);
 }
 
 .evidence th,
 .evidence td {
-  padding: var(--space-6) var(--space-10);
+  padding: var(--space-6);
   border: 1px solid var(--line);
   text-align: left;
+  overflow-wrap: normal;
 }
 
 .evidence th {
