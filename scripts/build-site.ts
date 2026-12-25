@@ -20,9 +20,6 @@ import { listFiles, ROOT } from "./lib/site.ts";
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const FORMATTED = new Set([".html", ".css", ".js"]);
 const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training"];
-/** Folders that hold working material, not pages: docs/gif/ keeps the HTML frames of the README
- *  GIF, so the check for orphan files must not expect them in the build (the task of 25.12.2026). */
-const SOURCE_FOLDERS = ["docs/gif/"];
 /** The learning course is published from its sources, so what its pages ask for is written next to them. */
 const COURSE_FOLDER = "courses/onec-learning/slides";
 
@@ -79,13 +76,7 @@ async function differences(built: Map<string, Buffer>): Promise<string[]> {
 async function orphans(built: Map<string, Buffer>): Promise<string[]> {
   const present = await listFiles(publishedExtensions);
   return present
-    .filter(
-      (file) =>
-        isSiteFile(file) &&
-        !SOURCE_FOLDERS.some((folder) => file.startsWith(folder)) &&
-        !built.has(file) &&
-        !keptFiles.includes(file),
-    )
+    .filter((file) => isSiteFile(file) && !built.has(file) && !keptFiles.includes(file))
     .map((file) => `${file}: not built from the course sources and not listed as kept by hand`);
 }
 
