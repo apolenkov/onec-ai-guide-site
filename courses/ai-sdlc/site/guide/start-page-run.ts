@@ -10,7 +10,7 @@ import type { TerminalLine } from "./components/screens/code.ts";
 
 /** The digests of the files of examples/order-address the blocks were run with. */
 export const RUN_FILES = {
-  "test.os": "adeaa3471b2be44482a31bebde58704089c1aa414a8538e2796f8065a39aa9e6",
+  "test.os": "805f4cc8018f902c1f374aadea633acfcba8ead3d83cbd1cb3184c60a773642b",
   "cases.json": "eac96d7190e652adbcb4c0885ea094307afd29efe29bbc9146de550077f0565a",
   "common-module.bsl": "60f868a35d776bc5c0bd1b33eb426cd858a3507cb4c654eb3a7bac95ea5fc1db",
 } as const;

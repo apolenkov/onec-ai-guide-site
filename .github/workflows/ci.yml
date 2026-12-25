@@ -96,6 +96,9 @@ jobs:
       - name: Test the rule against the README table
         run: oscript examples/order-address/test.os
 
+      - name: Reject incomplete order cases
+        run: sh examples/order-address/test-required-cases.sh
+
       - name: Install BSL Language Server
         run: |
           jar="$RUNNER_TEMP/bsl-language-server.jar"
