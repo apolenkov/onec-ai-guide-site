@@ -2,7 +2,7 @@
 // guide, with JavaScript and without it.
 import { expect, type Page, test } from "@playwright/test";
 
-import { formerPages, HOME } from "../../courses/ai-sdlc/site/build-config.ts";
+import { courseMoves, formerPages, HOME } from "../../courses/ai-sdlc/site/build-config.ts";
 import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
 import { movedTo, ownPlaces } from "../../courses/ai-sdlc/site/publication/moved-pages.ts";
 import { SITE_URL } from "../../scripts/lib/site.ts";
@@ -116,3 +116,33 @@ test("an unknown address offers the process", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("Страница не найдена");
   await expect(page.locator("main .button")).toHaveAttribute("href", SITE_URL);
 });
+
+/** The eight addresses of the course: each of them leads to its own place on GitHub. */
+const courseTo = new Map(courseMoves.map(({ output, to }) => [output, to]));
+
+/** The test checks our address, not GitHub: the answer of GitHub is replaced. */
+async function answerForGitHub(page: Page): Promise<void> {
+  await page.route("https://github.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>GitHub</h1>" }),
+  );
+}
+
+for (const [output, to] of courseTo) {
+  test(`${output} leads to its place on GitHub`, async ({ page }) => {
+    await answerForGitHub(page);
+    await page.goto(SITE_PATH + output);
+    await expect(page).toHaveURL(to);
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test(`${output} shows the link to its place on GitHub`, async ({ page }) => {
+      await answerForGitHub(page);
+      await page.goto(SITE_PATH + output);
+      await expect(page.locator("h1")).toBeVisible();
+      await page.locator("a[data-moved]").click();
+      await expect(page).toHaveURL(to);
+    });
+  });
+}

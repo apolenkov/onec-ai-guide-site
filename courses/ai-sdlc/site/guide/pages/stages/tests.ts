@@ -1,38 +1,33 @@
 // The stage "tests" without the AI and with it. Only this file holds its texts and pictures.
 
-// The lines of the terminal come from the run shown on the page of installation; "…" stands for the lines left out.
+// The lines of the terminal come from the runs of the reference repository shown as data in
+// guide/reference-run.ts; "…" stands for the lines left out.
 
 import { escapeHtml } from "../../../html-text.ts";
-import { bslCode, terminal, type TerminalLine } from "../../components/screens/code.ts";
+import { bslCode, terminal } from "../../components/screens/code.ts";
 import { onecWindow } from "../../components/screens/onec-window.ts";
 import { bubble, decided } from "../../components/speech.ts";
 import { recommended, type StageView } from "../../components/walk.ts";
-import { runs } from "../../start-page-run.ts";
+import { aiProofs, standardProofs } from "../../reference.ts";
+import { referenceRun } from "../../reference-run.ts";
 
 const TITLE = "Заказ покупателя";
 
-/** The line of a run that starts with `start`; a new run without it stops the build. */
-function lineOf(run: readonly TerminalLine[], start: string): TerminalLine {
-  const line = run.find(([, text]) => text.startsWith(start));
-  if (line === undefined) throw new Error(`The run has no line "${start}"`);
-  return line;
-}
-
 const cases: readonly (readonly [name: string, picture: string])[] = [
   [
-    "Адрес есть",
-    onecWindow({ title: TITLE, done: "Проведен", fields: [["Адрес", "ул. Учебная, 1"]] }),
+    "Телефон есть",
+    onecWindow({ title: TITLE, done: "Проведен", fields: [["Телефон", "+7 900 000-00-00"]] }),
   ],
   [
-    "Адреса нет",
+    "Телефона нет",
     onecWindow({
       title: TITLE,
       done: "Проведен",
-      fields: [["Адрес", ""]],
-      warning: "Адрес доставки не заполнен",
+      fields: [["Телефон", ""]],
+      warning: "Нет телефона",
     }),
   ],
-  ["Черновик", onecWindow({ title: TITLE, done: "Записан", fields: [["Адрес", ""]] })],
+  ["Черновик", onecWindow({ title: TITLE, done: "Записан", fields: [["Телефон", ""]] })],
 ];
 
 const shownCases = cases
@@ -45,35 +40,27 @@ export const tests: StageView = {
     tool: "YAxUnit, Vanessa",
     picture: `<div class="cases">${shownCases}</div>`,
     tried: {
-      ran: "три случая в форме, само правило в YAxUnit",
-      not: "Vanessa, ей нужны два сеанса, а учебная версия дает один",
+      ran: "все случаи правила в YAxUnit, без телефона и в форме",
+      not: "в форме заказ с телефоном и черновик; Vanessa, ей нужны два сеанса, а учебная версия дает один",
     },
     result: ["Все три случая сошлись с проектом"],
     source: recommended("вносить в основную версию после тестов"),
+    proof: standardProofs.tests,
   },
   withAi: {
     picture: bslCode({
       title: "Черновик теста, пример",
-      code: `// Адрес есть: молчать
+      code: `// Телефон есть: молчать
 Проверить("Заполнен",
-  "ул. Учебная, 1",
+  "+7 900 000-00-00",
   // проведение: да, предупреждать: нет
   Истина, Ложь);`,
       ai: true,
     }),
     decision:
       bubble("Нарочно сломал: И на Или") +
-      terminal(
-        [
-          lineOf(runs.broken, "../onescript"),
-          lineOf(runs.broken, "FAIL"),
-          ["output", "…"],
-          lineOf(runs.restored, "git restore"),
-          lineOf(runs.example, "ok"),
-          lineOf(runs.restored, "Проверено"),
-        ],
-        "OneScript: запуск кода 1С без 1С",
-      ) +
+      terminal(referenceRun, "OneScript: запуск кода 1С без 1С") +
       decided("Тесту можно верить"),
+    proof: aiProofs.tests,
   },
 };

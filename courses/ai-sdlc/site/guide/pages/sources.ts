@@ -1,8 +1,9 @@
 // The page of sources. Only this file holds its text. Other pages link to the ids of the tools and speed.
-// The group holds what the pages of a team and of the infrastructure stand on; the course closes the page.
+// The group holds what the pages of a team and of the infrastructure stand on; the example closes the page.
 
 import type { GuidePage } from "../components/layout.ts";
 import { type Source, source, sourceGroup, type ToolRow, toolTable } from "../components/lists.ts";
+import { REFERENCE } from "../reference.ts";
 import { aiTools } from "../stages.ts";
 
 const HEADING = "Источники";
@@ -264,12 +265,13 @@ const teamAndInfra: readonly Source[] = [
   },
 ];
 
-/** What a beginner reads next: a course the repository builds and serves next to the site. */
-const course: Source = {
+/** What a beginner reads next: the example on GitHub, made by the same standard as the pages.
+ * The id stays: readers have saved the place `#onec-course`. */
+const example: Source = {
   id: "onec-course",
-  title: "Курс «1С от операции до аудита»",
-  text: "Для тех, кто знакомится с 1С и хочет понять, как платформа считает остатки и проверяет отчет.",
-  links: [["Карта курса", "courses/onec-learning/slides/index.html"]],
+  title: "Пример на GitHub",
+  text: "Заказ с телефоном по этому стандарту: весь путь в отдельном репозитории, с проверками и историей правок.",
+  links: [["Пример на GitHub", REFERENCE]],
 };
 
 export const sources: GuidePage = {
@@ -283,6 +285,6 @@ export const sources: GuidePage = {
     '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     `<div class="source-list">${list.map(source).join("")}</div>`,
     sourceGroup("team-and-infra", "Инфраструктура и команда", teamAndInfra),
-    source(course),
+    source(example),
   ].join("\n"),
 };

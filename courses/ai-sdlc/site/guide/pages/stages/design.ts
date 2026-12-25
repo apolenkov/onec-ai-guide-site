@@ -3,6 +3,7 @@
 import { objectTree, papers, type TreeNode } from "../../components/lists.ts";
 import { bubble, decided } from "../../components/speech.ts";
 import { recommended, type StageView } from "../../components/walk.ts";
+import { standardProofs } from "../../reference.ts";
 
 const configuration: readonly TreeNode[] = [
   {
@@ -14,7 +15,11 @@ const configuration: readonly TreeNode[] = [
     children: [
       {
         name: "Заказ покупателя",
-        children: [{ name: "Модуль формы", found: true }, { name: "Модуль объекта" }],
+        children: [
+          { name: "Реквизит «Телефон»", found: true },
+          { name: "Модуль формы", found: true },
+          { name: "Модуль объекта" },
+        ],
       },
     ],
   },
@@ -25,8 +30,13 @@ export const design: StageView = {
     does: "ищет в конфигурации, что менять",
     tool: "Дерево конфигурации",
     picture: objectTree(configuration, "менять здесь"),
-    result: ["Модуль: новая функция", "Форма: вызов функции", "Заказы с сайта: отдельной задачей"],
+    result: [
+      "Документ: реквизит «Телефон»",
+      "Модуль: новая функция",
+      "Форма: поле и вызов функции",
+    ],
     source: recommended("открывать для правки только то, что меняете"),
+    proof: standardProofs.design,
   },
   withAi: {
     picture: papers(["Правило положить в общий модуль", "Сообщение показать в форме"], "ai"),

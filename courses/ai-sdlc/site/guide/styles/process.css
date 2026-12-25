@@ -619,6 +619,18 @@
   font-weight: 700;
 }
 
+/* The real work of a stage on GitHub: like the twin link, but its words may go to a new line */
+.proof {
+  font-size: min(var(--size-15), 5.4vw);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.proof .icon {
+  margin-right: 0.4em;
+  vertical-align: -0.25em;
+}
+
 .walk-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

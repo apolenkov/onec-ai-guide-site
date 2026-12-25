@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { linksIn, targetOf, textOf } from "../built-pages.ts";
 import { at } from "../checked.ts";
 import { guidePages } from "./guide-pages.ts";
+import { REFERENCE } from "./reference.ts";
 import { stageAt, stages } from "./stages.ts";
 
 const pages = new Map(guidePages().map(({ output, html }) => [output, html]));
@@ -172,6 +173,40 @@ test("the standard leads from the support back to the requirements on the same p
   );
 });
 
+/** The address of the proof link of every stage of a picture; the stages without one hold an empty list. */
+function proofsOf(output: string): Map<string, string[]> {
+  return new Map(
+    [...walkOf(output)].map(([id, html]) => [
+      id,
+      [...html.matchAll(/<p class="proof"><a href="([^"]+)"[^>]*>/gu)].map(([, href = ""]) => href),
+    ]),
+  );
+}
+
+test("each stage of the standard has its proof link, the AI only where it did the work", () => {
+  const standard = proofsOf("index.html");
+  assert.deepEqual(
+    stages.map(({ id }) => [id, (standard.get(id) ?? []).length]),
+    stages.map(({ id }) => [id, 1]),
+  );
+  const withAi = proofsOf("ai.html");
+  assert.deepEqual(
+    stages.map(({ id }) => [id, (withAi.get(id) ?? []).length]),
+    [
+      ["requirements", 1],
+      ["design", 0],
+      ["code", 1],
+      ["review", 1],
+      ["tests", 1],
+      ["delivery", 0],
+      ["support", 0],
+    ],
+  );
+  const hrefs = [...[...standard.values(), ...withAi.values()].flat()];
+  assert.ok(hrefs.length > 0);
+  for (const href of hrefs) assert.ok(href.startsWith(`${REFERENCE}/`), href);
+});
+
 test("the tools of a team stand on both pictures, and a link under the picture leads to them", () => {
   for (const output of PICTURES) {
     const html = pageOf(output);
@@ -227,15 +262,22 @@ test("the estimate of the speed says that it is one company, and how many of its
 });
 
 test("the review shows only the lines around the mistake", () => {
-  for (const [output, last] of [
-    ["index.html", ""],
-    ["ai.html", ": строка с ошибкой"],
-  ] as const) {
+  const expected: readonly (readonly [output: string, code: string])[] = [
+    [
+      "index.html",
+      "Функция НужноПредупреждениеБезТелефона(Телефон, Проведение) Экспорт Функция НужноПредупреждениеОТелефоне(Телефон, Проведение) Экспорт",
+    ],
+    [
+      "ai.html",
+      `// … СообщениеОТелефоне.Текст = НСтр("ru = 'Нет телефона'"); СообщениеОТелефоне.Сообщить(); Отказ = Истина;: строка с ошибкой`,
+    ],
+  ];
+  for (const [output, want] of expected) {
     const [code, ...others] = [
       ...(walkOf(output).get("review") ?? "").matchAll(/<pre class="bsl"[\s\S]*?<\/pre>/gu),
     ].map(([html]) => textOf(html));
     assert.deepEqual(others, [], output);
-    assert.equal(code, `// … Сообщение.Сообщить(); Отказ = Истина;${last}`, output);
+    assert.equal(code, want, output);
   }
 });
 

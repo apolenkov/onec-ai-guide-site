@@ -28,9 +28,4 @@ export default defineConfig(
     files: ["**/*.js"],
     languageOptions: { sourceType: "script" },
   },
-  {
-    // The page of the deck loads notes.js first; it declares these two names for the deck.
-    files: ["courses/onec-learning/slides/deck.js"],
-    languageOptions: { globals: { slideNotes: "readonly", sources: "readonly" } },
-  },
 );

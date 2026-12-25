@@ -1,9 +1,17 @@
 // The pages at the former addresses: each says where its subject is now and links there.
 // moved-page.js takes a reader of the site there at once; without JavaScript and from a disk a reader follows the link.
-// A recorded address without a new place stops the build. No files, no network.
+// A recorded address without a new place stops the build, and so does an address outside the site that does not
+// lead to the example repository. No files, no network.
 
-import { PART_SUFFIX } from "../../../../scripts/lib/site.ts";
-import { AI, type FormerPage, formerPages, HOME } from "../build-config.ts";
+import { EXAMPLE_URL, PART_SUFFIX } from "../../../../scripts/lib/site.ts";
+import {
+  AI,
+  type CourseMove,
+  courseMoves,
+  type FormerPage,
+  formerPages,
+  HOME,
+} from "../build-config.ts";
 import { icon } from "../guide/components/icons.ts";
 import { type GuidePage, type Page, pageHtml } from "../guide/components/layout.ts";
 import { guide } from "../guide/guide-pages.ts";
@@ -74,8 +82,14 @@ export function ownPlaces(output: string): ReadonlyMap<string, string> {
   return places[chapterOf(output)] ?? new Map<string, string>();
 }
 
-/** Where a former address leads: the page and, after #, the place on it. */
+/** The course address and the place on GitHub that holds its subject, if the address is one of the course. */
+const courseOf = (output: string): CourseMove | undefined =>
+  courseMoves.find((move) => move.output === output);
+
+/** Where a former address leads: the page and, after #, the place on it; a course address leads to the example. */
 export function movedTo(output: string): string {
+  const course = courseOf(output);
+  if (course !== undefined) return course.to;
   const target = moves.get(chapterOf(output));
   if (target === undefined) throw new Error(`No new place for the former address ${output}`);
   return target;
@@ -97,31 +111,84 @@ function headingOf(target: string): string {
   return escapeHtml(page.heading);
 }
 
-/** The former page: its main link holds the places that went nowhere else, so a saved place shows the link. */
-function formerPage({ output, ids }: FormerPage): GuidePage {
-  const target = movedTo(output);
+/** A place outside the site belongs to the example repository, and to no other one. */
+function leadsToExample(target: string): boolean {
+  if (!URL.canParse(target)) return false;
+  // The address as a browser reads it: "/../" may not lead to another repository.
+  const { href } = new URL(target);
+  return href === EXAMPLE_URL || href.startsWith(`${EXAMPLE_URL}/`);
+}
+
+/** The new place of a former address: the address of its link, the words on it and what the head says. */
+interface Place {
+  /** On the page it stands as a link: relative inside the site, as it is outside the site. */
+  href: string;
+  /** The words on the link. */
+  name: string;
+  /** What the head of the page says about the new place. */
+  about: string;
+  /** The address that search engines take instead of this page. */
+  canonical: string;
+}
+
+/** The place of a recorded former address; a course address leads outside the site, to the example only. */
+function placeOf(page: FormerPage | CourseMove): Place {
+  if ("to" in page) {
+    if (!leadsToExample(page.to))
+      throw new Error(`A former address may leave the site only to ${EXAMPLE_URL}: ${page.output}`);
+    return {
+      href: page.to,
+      name: escapeHtml(page.name),
+      about: page.description,
+      canonical: page.to,
+    };
+  }
+  const target = movedTo(page.output);
+  const name = headingOf(target);
+  return {
+    href: relativeTo(page.output, target),
+    name,
+    about: `Теперь об этом ${stageOf(target) === undefined ? "страница" : "этап"} «${name}».`,
+    canonical: target.replace(/#.*$/u, ""),
+  };
+}
+
+/** The saved places of a former page: empty marks where nothing else holds them, links where they have a page. */
+function savedPlaces(output: string, ids: readonly string[]): { marks: string[]; list: string[] } {
   const own = ownPlaces(output);
-  const marks = ids.filter((id) => !own.has(id)).map((id) => `<span id="${id}"></span>`);
-  const list = ids.flatMap((id) => {
-    const place = own.get(id);
-    if (place === undefined) return [];
-    return `<li id="${id}"><a href="${relativeTo(output, place)}">${headingOf(place)}</a></li>`;
-  });
+  const saved = ids.map((id) => ({ id, at: own.get(id) }));
+  return {
+    marks: saved.filter(({ at }) => at === undefined).map(({ id }) => `<span id="${id}"></span>`),
+    list: saved.flatMap(({ id, at }) =>
+      at === undefined
+        ? []
+        : [`<li id="${id}"><a href="${relativeTo(output, at)}">${headingOf(at)}</a></li>`],
+    ),
+  };
+}
+
+/** The former page: its main link holds the places that went nowhere else, so a saved place shows the link. */
+function formerPage(page: FormerPage | CourseMove): GuidePage {
+  const { output } = page;
+  const place = placeOf(page);
+  const saved = savedPlaces(output, "ids" in page ? page.ids : []);
   return {
     output,
     heading: "Страница переехала",
-    description: `Теперь об этом ${stageOf(target) === undefined ? "страница" : "этап"} «${headingOf(target)}».`,
-    movedTo: target.replace(/#.*$/u, ""),
+    description: place.about,
+    movedTo: place.canonical,
     main: [
       "<h1>Страница переехала</h1>",
-      `<p class="moved"><a class="button" href="${relativeTo(output, target)}" data-moved>${marks.join("")}${headingOf(target)}${icon("right")}</a></p>`,
-      list.length === 0 ? "" : `<ul class="moved-places">${list.join("\n")}</ul>`,
+      `<p class="moved"><a class="button" href="${place.href}" data-moved>${saved.marks.join("")}${place.name}${icon("right")}</a></p>`,
+      saved.list.length === 0 ? "" : `<ul class="moved-places">${saved.list.join("\n")}</ul>`,
       `<script src="${relativeTo(output, "moved-page.js")}" defer></script>`,
     ].join("\n"),
   };
 }
 
-/** The pages for the former addresses. No menu and no link of the site leads to them. */
-export function movedPages(former = formerPages): Page[] {
+/** The pages for the former addresses: the recorded ones and the eight of the course. No menu and no link of the site leads to them. */
+export function movedPages(
+  former: readonly (FormerPage | CourseMove)[] = [...formerPages, ...courseMoves],
+): Page[] {
   return former.map((page) => ({ output: page.output, html: pageHtml(formerPage(page)) }));
 }

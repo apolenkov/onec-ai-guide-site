@@ -5,6 +5,8 @@ import path from "node:path";
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide-site/";
 export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/";
+/** The public example made by the standard of the site; the only repository a site page may lead outside to. */
+export const EXAMPLE_URL = "https://github.com/apolenkov/onec-order-reference";
 
 /** The former later parts of a chapter, such as docs/pilot-02.html. */
 export const PART_SUFFIX = /-\d{2}(?=\.html$)/u;

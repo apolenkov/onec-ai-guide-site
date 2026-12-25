@@ -1,99 +1,65 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-look="light" data-section="ai">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Карта курса · 1С от операции до аудита</title>
-    <link rel="stylesheet" href="course-look.css" />
-    <link rel="stylesheet" href="course.css" />
-    <script src="code-scroll.js" defer></script>
+    <title>Страница переехала · ИИ в разработке 1С</title>
+    <meta
+      name="description"
+      property="og:description"
+      content="Теперь об этом пример на GitHub: он сделан по тому же стандарту."
+    />
+    <meta property="og:title" content="Страница переехала" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://github.com/apolenkov/onec-order-reference" />
+    <link rel="icon" href="../../../icon.svg" />
+    <link rel="stylesheet" href="../../../styles/tokens.css" />
+    <link rel="stylesheet" href="../../../styles/guide.css" />
+    <link rel="stylesheet" href="../../../styles/process.css" />
+    <link rel="stylesheet" href="../../../styles/pictures.css" />
   </head>
-
   <body>
-    <header class="course-topbar">
-      <a class="course-back" href="#map" aria-current="page">Карта курса</a>
-      <span class="course-name">1С от операции до аудита</span>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="top">
+      <a class="logo" href="../../../index.html">ИИ в разработке 1С</a>
+      <nav class="menu" aria-label="Основное меню">
+        <details class="fold fold-menu">
+          <summary class="menu-button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" /></svg
+            ><span class="hidden-text">Меню</span>
+          </summary>
+          <ul class="menu-list">
+            <li><a href="../../../index.html">Стандарт</a></li>
+            <li><a href="../../../ai.html">Процесс с ИИ</a></li>
+            <li><a href="../../../price.html">Цены</a></li>
+            <li><a href="../../../infra.html">Инфраструктура</a></li>
+            <li><a href="../../../sources.html">Источники</a></li>
+            <li><a href="../../../start.html">Новичку</a></li>
+          </ul>
+        </details>
+        <details class="fold fold-more">
+          <summary class="more-button">Еще</summary>
+          <ul class="menu-extra">
+            <li><a href="../../../sources.html">Источники</a></li>
+            <li><a href="../../../start.html">Новичку</a></li>
+          </ul>
+        </details>
+      </nav>
     </header>
-    <main class="course-map" id="map">
-      <div class="legacy-slides">
-        <p id="s1"><a href="primer.html#s1">Открыть прежнюю презентацию на слайде 1</a></p>
-        <p id="s2"><a href="primer.html#s2">Открыть прежнюю презентацию на слайде 2</a></p>
-        <p id="s3"><a href="primer.html#s3">Открыть прежнюю презентацию на слайде 3</a></p>
-        <p id="s4"><a href="primer.html#s4">Открыть прежнюю презентацию на слайде 4</a></p>
-        <p id="s5"><a href="primer.html#s5">Открыть прежнюю презентацию на слайде 5</a></p>
-        <p id="s6"><a href="primer.html#s6">Открыть прежнюю презентацию на слайде 6</a></p>
-        <p id="s7"><a href="primer.html#s7">Открыть прежнюю презентацию на слайде 7</a></p>
-        <p id="s8"><a href="primer.html#s8">Открыть прежнюю презентацию на слайде 8</a></p>
-        <p id="s9"><a href="primer.html#s9">Открыть прежнюю презентацию на слайде 9</a></p>
-        <p id="s10"><a href="primer.html#s10">Открыть прежнюю презентацию на слайде 10</a></p>
-        <p id="s11"><a href="primer.html#s11">Открыть прежнюю презентацию на слайде 11</a></p>
-        <p id="s12"><a href="primer.html#s12">Открыть прежнюю презентацию на слайде 12</a></p>
-      </div>
-      <header class="map-intro course-hero">
-        <h1>1С от операции до аудита</h1>
-        <p class="lead">
-          <strong>Для кого.</strong> Для тех, кто знакомится с 1С и хочет понять, как платформа
-          считает остатки и проверяет отчёт.
-        </p>
-        <p class="map-note">
-          <strong>С чего начать.</strong> Начните с урока «Подготовьте учебную базу», затем пройдите
-          складскую операцию и проверку отчёта.
-        </p>
-        <p class="map-note">
-          <strong>Что получится.</strong> Вы соберёте учебную базу, проведёте три документа,
-          объясните остатки 7, 4 и 11 и оформите находку о неверном отчёте.
-        </p>
-      </header>
+    <main id="main">
+      <div class="back-line"></div>
+      <h1>Страница переехала</h1>
+      <p class="moved">
+        <a class="button" href="https://github.com/apolenkov/onec-order-reference" data-moved
+          >Пример на GitHub<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15" />
+            <path d="m13 6 6 6-6 6" /></svg
+        ></a>
+      </p>
 
-      <div class="map-layout">
-        <nav class="course-route course-card" aria-label="Маршрут из трёх уроков">
-          <ol>
-            <li>
-              <a class="primary" href="setup.html" data-next-step
-                >Подготовьте учебную базу <span aria-hidden="true">→</span></a
-              >
-            </li>
-            <li><a href="lab.html">Проведите складскую операцию</a></li>
-            <li><a href="audit.html">Проверьте отчёт и оформите находку</a></li>
-          </ol>
-        </nav>
-
-        <figure class="stock-board course-card">
-          <figcaption>Один товар на двух складах</figcaption>
-          <dl>
-            <div>
-              <dt>Склад А</dt>
-              <dd><span>10 − 3</span><strong>7</strong></dd>
-            </div>
-            <div>
-              <dt>Склад Б</dt>
-              <dd><span>4</span><strong>4</strong></dd>
-            </div>
-            <div class="stock-total">
-              <dt>Оба склада</dt>
-              <dd><span>7 + 4</span><strong>11</strong></dd>
-            </div>
-          </dl>
-          <p>Почему отчёт по складу А показывает 11?</p>
-        </figure>
-      </div>
-
-      <footer class="map-footer">
-        <p>
-          <a href="primer.html"
-            >Дополнительно · презентация «1С и ИИ с нуля»: короткий обзор на примере чайной лавки</a
-          >
-        </p>
-        <p>
-          <a href="phone.html">Дополнительно · презентация «Телефон», этап 1: тот же путь руками</a>
-        </p>
-        <p>
-          <a href="phone-checks.html">Продолжение · этап 1: форматирование, линтер, автотест</a>
-        </p>
-        <p>
-          <a href="phone-ai.html">Продолжение · этап 2: та же задача с ИИ</a>
-        </p>
-      </footer>
+      <script src="../../../moved-page.js" defer></script>
     </main>
+    <script src="../../../menu.js" defer></script>
   </body>
 </html>

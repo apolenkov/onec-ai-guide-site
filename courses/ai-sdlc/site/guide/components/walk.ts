@@ -12,6 +12,12 @@ interface Tried {
   not?: string;
 }
 
+/** A link to the real work of a stage in the example repository. */
+export interface Proof {
+  text: string;
+  href: string;
+}
+
 /** A stage without the AI. `came`, `picture` and `source` are HTML. */
 interface StandardHalf {
   /** What the stage starts with; without it the result of the stage before. */
@@ -25,6 +31,8 @@ interface StandardHalf {
   tried?: Tried;
   /** The stage the work goes back to; a link under the result leads there. */
   returnsTo?: StageId;
+  /** The last line under the result: the real work of this stage on GitHub. */
+  proof?: Proof;
 }
 
 /** A stage with the AI: what the tool made and what the person said to it, both HTML. */
@@ -33,6 +41,8 @@ interface AiHalf {
   decision: string;
   /** The picture of the tool takes the room of the decision on a large screen. */
   wide?: true;
+  /** The last line under the decision of the person; only where the AI did the work. */
+  proof?: Proof;
 }
 
 export interface StageView {
@@ -78,16 +88,21 @@ function cameHtml(id: StageId): string {
   return `<p class="walk-came">${icon("right")}${stageBefore(id)?.result.name ?? ""}</p>`;
 }
 
+function proofHtml({ text, href }: Proof): string {
+  return `<p class="proof"><a href="${href}" aria-label="${escapeHtml(text)}: пример на GitHub">${icon("github")}${escapeHtml(text)}\u00A0→</a></p>`;
+}
+
 function outHtml(
   { result }: Stage,
-  { result: items, returnsTo, source = "" }: StandardHalf,
+  { result: items, returnsTo, source = "", proof }: StandardHalf,
 ): string {
   const back =
     returnsTo === undefined
       ? ""
       : `<p><a class="back" href="#${returnsTo}">${icon("back")}Снова требования</a></p>`;
   const shown = items.map((text) => `<li>${escapeHtml(text)}</li>`).join("");
-  return `<div class="walk-out"><h4>${result.name}</h4><ul>${shown}</ul>${back}${source}</div>`;
+  const link = proof === undefined ? "" : proofHtml(proof);
+  return `<div class="walk-out"><h4>${result.name}</h4><ul>${shown}</ul>${back}${source}${link}</div>`;
 }
 
 function standardHtml(stage: Stage, half: StandardHalf, drawing: string): string {
@@ -104,7 +119,7 @@ function toolDoesHtml(stage: Stage): string {
   return `<p class="walk-does who-ai">${icon("ai")}<span><b><a href="sources.html#${tool.id}">${toolLabel(stage)}</a></b> ${does}${mark}</span></p>`;
 }
 
-function mateHtml(stage: Stage, { picture, decision, wide }: AiHalf): string {
+function mateHtml(stage: Stage, { picture, decision, wide, proof }: AiHalf): string {
   const { id, person, decides } = stage;
   const below = `<a class="twin" href="${HOME}#${id}">Как без ИИ →</a>`;
   const row = wide === true ? "walk-row walk-two walk-wide" : "walk-row walk-two";
@@ -113,7 +128,8 @@ function mateHtml(stage: Stage, { picture, decision, wide }: AiHalf): string {
       ? `<p class="footnote promise-near">${NOT_PROMISED_NOTE}</p>`
       : "";
   const mate = `<span class="mate">${icon("ai")}</span>`;
-  return `<li id="${id}">${headHtml(stage, below, mate)}<div class="${row}"><div>${toolDoesHtml(stage)}${picture}${near}</div>${ARROW}<div><p class="walk-does who-person">${icon("person")}<span><b>${person}</b> ${decides}</span></p>${decision}</div></div></li>`;
+  const link = proof === undefined ? "" : proofHtml(proof);
+  return `<li id="${id}">${headHtml(stage, below, mate)}<div class="${row}"><div>${toolDoesHtml(stage)}${picture}${near}</div>${ARROW}<div><p class="walk-does who-person">${icon("person")}<span><b>${person}</b> ${decides}</span></p>${decision}${link}</div></div></li>`;
 }
 
 /** The stages without the AI; the first drawn window of 1C says that it is a drawing. */

@@ -6,7 +6,7 @@
 // Both fail on a file or a text that may not be published (courses/ai-sdlc/site/publication/publication-guard.ts).
 // The pages are built into a temporary folder and formatted with Prettier like every other file.
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -14,14 +14,13 @@ import { format, resolveConfig } from "prettier";
 
 import { keptFiles, publishedExtensions } from "../courses/ai-sdlc/site/build-config.ts";
 import { pageProblems } from "../courses/ai-sdlc/site/publication/publication-guard.ts";
-import { courseResources } from "../courses/onec-learning/slides/build.ts";
-import { listFiles, ROOT } from "./lib/site.ts";
+import { listFiles, ROOT, toPosix } from "./lib/site.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const FORMATTED = new Set([".html", ".css", ".js"]);
-const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training"];
-/** The learning course is published from its sources, so what its pages ask for is written next to them. */
-const COURSE_FOLDER = "courses/onec-learning/slides";
+/** The course left the repository; its folder holds only the pages that lead to the example on GitHub. */
+const COURSE_FOLDER = "courses/onec-learning";
+const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training", COURSE_FOLDER];
 
 function isSiteFile(file: string): boolean {
   return !file.includes("/") || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
@@ -35,15 +34,15 @@ async function formatted(file: string, bytes: Buffer): Promise<Buffer> {
   return Buffer.from(await format(bytes.toString("utf8"), options));
 }
 
-/** The pages built into the folder and the files of the course, by their paths from the root. */
+/** Every built file in the folder, whatever folders it lies in: the folder holds only what the builder wrote. */
 async function builtFiles(folder: string): Promise<Map<string, Buffer>> {
   const result = new Map<string, Buffer>();
-  for (const file of await listFiles(publishedExtensions, folder)) {
+  const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+  const files = entries
+    .filter((entry) => entry.isFile() && publishedExtensions.includes(path.extname(entry.name)))
+    .map((entry) => toPosix(path.relative(folder, path.join(entry.parentPath, entry.name))));
+  for (const file of files) {
     result.set(file, await formatted(file, await readFile(path.join(folder, file))));
-  }
-  for (const [name, text] of courseResources()) {
-    const file = `${COURSE_FOLDER}/${name}`;
-    result.set(file, await formatted(file, Buffer.from(text)));
   }
   return result;
 }
@@ -75,7 +74,8 @@ async function differences(built: Map<string, Buffer>): Promise<string[]> {
 
 async function orphans(built: Map<string, Buffer>): Promise<string[]> {
   const present = await listFiles(publishedExtensions);
-  return present
+  const course = await listFiles(publishedExtensions, path.join(ROOT, COURSE_FOLDER));
+  return [...present, ...course.map((file) => `${COURSE_FOLDER}/${file}`)]
     .filter((file) => isSiteFile(file) && !built.has(file) && !keptFiles.includes(file))
     .map((file) => `${file}: not built from the course sources and not listed as kept by hand`);
 }
