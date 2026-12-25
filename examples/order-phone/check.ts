@@ -262,19 +262,25 @@ function applyFormat(copy: string, sourceDir: string): void {
 function checkFormat(sourceDir: string, tools: Tools, fix: boolean): boolean {
   requireJava(tools.java);
   const copy = formatCopy(sourceDir, tools);
-  if (fix) {
-    applyFormat(copy, sourceDir);
-    console.log("Формат: результат форматера перенесён в оригиналы.");
+  try {
+    if (fix) {
+      applyFormat(copy, sourceDir);
+      console.log("Формат: результат форматера перенесён в оригиналы.");
+      return true;
+    }
+    const problems = formatProblems(sourceDir, copy);
+    printAll(problems);
+    if (problems.length > 0) {
+      console.error(
+        "Формат: выполните npm run check:order-phone -- --fix и закоммитьте результат.",
+      );
+      return false;
+    }
+    console.log("Формат: все .bsl совпадают с результатом форматера.");
     return true;
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
   }
-  const problems = formatProblems(sourceDir, copy);
-  printAll(problems);
-  if (problems.length > 0) {
-    console.error("Формат: выполните npm run check:order-phone -- --fix и закоммитьте результат.");
-    return false;
-  }
-  console.log("Формат: все .bsl совпадают с результатом форматера.");
-  return true;
 }
 
 function readReport(outDir: string): BslReport {
@@ -324,16 +330,20 @@ function checkLint(sourceDir: string, tools: Tools): boolean {
     "--reporter",
     "json",
   ];
-  const result = run(tools.java, args);
-  if (result.status !== 0) {
-    console.error(`Линтер завершился с кодом ${result.status}: ${firstLine(result.stderr)}`);
-    return false;
+  try {
+    const result = run(tools.java, args);
+    if (result.status !== 0) {
+      console.error(`Линтер завершился с кодом ${result.status}: ${firstLine(result.stderr)}`);
+      return false;
+    }
+    const problems = lintProblems(readReport(outDir), listBsl(sourceDir).length);
+    printAll(problems);
+    if (problems.length > 0) return false;
+    console.log("Линтер: замечаний нет.");
+    return true;
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
   }
-  const problems = lintProblems(readReport(outDir), listBsl(sourceDir).length);
-  printAll(problems);
-  if (problems.length > 0) return false;
-  console.log("Линтер: замечаний нет.");
-  return true;
 }
 
 function checkTest(sourceDir: string, tools: Tools): boolean {
@@ -365,6 +375,14 @@ function runChecks(sourceDir: string, tools: Tools, fix: boolean): boolean {
 const CORRUPTIONS: readonly [readonly [string, string], string][] = [
   [["Проведение И ПустаяСтрока(Телефон)", "Проведение Или ПустаяСтрока(Телефон)"], COMMON_MODULE],
   [["\tПроведение = ПараметрыЗаписи", "    Проведение = ПараметрыЗаписи"], FORM_MODULE],
+  // DeprecatedMessage in the linter must catch the inserted call to the outdated procedure.
+  [
+    [
+      "#КонецОбласти",
+      '#КонецОбласти\n\nПроцедура ПроверкаЛинтера() Экспорт\n\tСообщить("самопроверка");\nКонецПроцедуры\n',
+    ],
+    COMMON_MODULE,
+  ],
 ];
 
 function corruptExample(source: string): void {
@@ -380,23 +398,28 @@ function corruptExample(source: string): void {
 
 function runSelfTest(sourceDir: string, tools: Tools): boolean {
   const copy = copyTree(sourceDir, "order-phone-self-");
-  // A copy that fails before the corruption would prove nothing.
-  if (!checkFormat(copy, tools, false) || !checkTest(copy, tools)) {
-    console.error("Самопроверка не запускается: проверки падают ещё до порчи копии.");
-    return false;
+  try {
+    // A copy that fails before the corruption would prove nothing.
+    if (!checkFormat(copy, tools, false) || !checkLint(copy, tools) || !checkTest(copy, tools)) {
+      console.error("Самопроверка не запускается: проверки падают ещё до порчи копии.");
+      return false;
+    }
+    corruptExample(copy);
+    const formatOk = checkFormat(copy, tools, false);
+    const lintOk = checkLint(copy, tools);
+    const testOk = checkTest(copy, tools);
+    if (formatOk || lintOk || testOk) {
+      console.error(
+        `Самопроверка не прошла: испорченная копия не сломала проверки — ` +
+          `формат: ${String(!formatOk)}, линтер: ${String(!lintOk)}, тест: ${String(!testOk)}.`,
+      );
+      return false;
+    }
+    console.log("Самопроверка: формат, линтер и тест упали на испорченной копии, как и задумано.");
+    return true;
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
   }
-  corruptExample(copy);
-  const formatOk = checkFormat(copy, tools, false);
-  const testOk = checkTest(copy, tools);
-  if (formatOk || testOk) {
-    console.error(
-      `Самопроверка не прошла: испорченная копия не сломала проверки ` +
-        `(формат упал: ${String(!formatOk)}, тест упал: ${String(!testOk)}).`,
-    );
-    return false;
-  }
-  console.log("Самопроверка: формат и тест упали на испорченной копии, как и задумано.");
-  return true;
 }
 
 function sha256Of(file: string): string {

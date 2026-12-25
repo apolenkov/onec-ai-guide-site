@@ -10,4 +10,5 @@ ignore:
   # File names of a 1C dump are set by the Configurator (LoadConfigFromFiles expects them).
   - examples/order-phone/config
   - examples/order-phone/start
+  # The file is the 1C common module of YAxUnit tests: its name is a 1C identifier.
   - examples/order-phone/tests/yaxunit
