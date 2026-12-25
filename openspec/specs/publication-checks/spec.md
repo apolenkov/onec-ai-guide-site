@@ -8,7 +8,7 @@ Gate every change to the published guide: pages equal their build, links and add
 
 ### Requirement: Every change is checked before publication
 
-The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI SHALL start by hand only, for the checks that `npm run check` does not have; CodeQL SHALL also run by itself once a week. The checks SHALL include script lint, HTML validation, unit tests, the comparison of the pages with their build, internal link and fragment checks and browser scenarios. A failure in any of them SHALL stop the merge.
+The maintainer SHALL run all checks on the last commit of a pull request before the merge. CI SHALL start by hand only, for the checks that `npm run check` does not have; CodeQL SHALL start by hand and once a week, not on a push. The checks SHALL include script lint, HTML validation, unit tests, the comparison of the pages with their build, internal link and fragment checks and browser scenarios. A failure in any of them SHALL stop the merge.
 
 #### Scenario: A change breaks an internal anchor
 

@@ -1,7 +1,8 @@
 // The bar of the menu. On a computer what does not fit in the line of names moves under the more
 // button and comes back as the width of the window or the size of the text changes. A phone opens
 // the list as a details element by itself; this script adds what the standard asks of it: the mark
-// of an open list, the focus when it opens and when it closes, Esc and the click beside the list.
+// of an open list, the focus when it opens and when it closes, Esc, the click beside the list and
+// the focus that walks past its last name.
 (() => {
   const header = document.querySelector(".top");
   const menuFold = document.querySelector(".fold-menu");
@@ -107,6 +108,24 @@
         backTo(folds[kind]);
         folds[kind].open = false;
       }
+    }
+  });
+  addEventListener("focusout", (event) => {
+    for (const fold of Object.values(folds)) {
+      const summary = fold.querySelector("summary");
+      // A focus that walks out of an open list closes it: the reader has left the last name
+      // behind. The focus keeps its new place on the page, the button does not take it back.
+      // A click beside the list brings no new target here: it stays to the click above, which
+      // closes the list and returns the focus to the button.
+      if (
+        fold.open &&
+        shown(summary) &&
+        event.target instanceof Node &&
+        fold.contains(event.target) &&
+        event.relatedTarget instanceof Node &&
+        !fold.contains(event.relatedTarget)
+      )
+        fold.open = false;
     }
   });
   // The line alone does not grow when the window widens again: it fits its names to the room it

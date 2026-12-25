@@ -661,6 +661,11 @@ main > .onec-warning {
     overflow: hidden;
   }
 
+  /* The line clips an outline around a name, so the focus is drawn inside, as in the pictures */
+  .menu-list a:focus-visible {
+    outline-offset: -2px;
+  }
+
   /* What the script did not fit in the line stands under the more button, which opens at its place */
   .top[data-more] .fold-more {
     display: flex;

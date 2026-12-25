@@ -8,7 +8,7 @@ Show how a 1C change is made, first as a standard of the team and then with AI, 
 
 ### Requirement: Six items in the menu
 
-The menu of every page SHALL have six items: the standard, the process with AI, the prices, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. The menu SHALL stay at the top of the screen. On a phone a button of 44 by 44 CSS pixels SHALL open the list of the items over the page. On a computer the items that do not fit in the line SHALL stand under the more button. A section without a page SHALL NOT be in the menu.
+The menu of every page SHALL have six items: the standard, the process with AI, the prices, the infrastructure, the sources and, last, the page for a newcomer (the installation from nothing). It SHALL mark the item a page belongs to. The menu SHALL stay at the top of the screen. On a phone a button of at least 44 by 44 CSS pixels SHALL open the list of the items over the page. On a computer the items that do not fit in the line SHALL stand under the more button; when all of them fit, that button SHALL be hidden. A section without a page SHALL NOT be in the menu.
 
 #### Scenario: A reader is on the prices
 
