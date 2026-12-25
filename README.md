@@ -27,7 +27,7 @@
 - правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет OneScript-тест всех трех строк (шесть наборов входных данных, без пропусков) и статический анализ трех файлов в BSL Language Server;
 - [установка с нуля](https://apolenkov.github.io/onec-ai-guide-site/start.html): модульные тесты сверяют код и ответы терминала на страницах с файлами примера.
 
-Этапы на страницах, например [«Код»](https://apolenkov.github.io/onec-ai-guide-site/index.html#code), показывают другую задачу, заказ без телефона: сборка берет ее код из [`courses/ai-sdlc/site/guide/reference/rule.bsl`](courses/ai-sdlc/site/guide/reference/rule.bsl).
+Этапы на страницах, например [«Код»](https://apolenkov.github.io/onec-ai-guide-site/index.html#code), показывают другую задачу, заказ без телефона: сборка берет ее код из [`rule.bsl`](courses/ai-sdlc/site/guide/reference/rule.bsl) и [`form.bsl`](courses/ai-sdlc/site/guide/reference/form.bsl).
 
 **Что этими проверками не доказано.** OneScript выполняет только функцию `НужноПредупреждение`; окно 1С на сайте нарисовано. CI не выполняет форму, сообщение, запись и проведение на платформе 1С: один раз их [проверили на учебной платформе](examples/order-address/README.md#проверено-на-учебной-платформе). Движения, права и своя конфигурация требуют отдельного протокола. Имена метаданных в BSL иллюстративные; проведение из списка и обмен требуют отдельной приемки, если включены в задачу.
 
