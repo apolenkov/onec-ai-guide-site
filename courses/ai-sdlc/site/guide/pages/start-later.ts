@@ -1,6 +1,6 @@
-// Steps 4 to 6 of the installation and the removal. Steps 4, 5 and the removal were walked by hand on Debian on
-// 24 December 2026 with the learning 1C 8.5.4.2072; nobody has run the rest. Buttons to press stand as a line of
-// pictures, not as a paragraph.
+// Steps 4 to 6 of the installation and the removal. Steps 4 and 5 lead through the Docker environment of
+// examples/onec-docker; nobody has run their commands as written here. Buttons to press stand as a line of pictures,
+// not as a paragraph.
 
 import { nameHtml } from "../../html-text.ts";
 import { chain, type Step } from "../components/lists.ts";
@@ -8,7 +8,7 @@ import { bslCode, pasted } from "../components/screens/code.ts";
 import { pair } from "../components/screens/pair.ts";
 import { note } from "../components/speech.ts";
 import { EDT_PROMPT, RULE_CHANGE } from "../start-page-run.ts";
-import type { Os, Part, System } from "../start-page-systems.ts";
+import type { Os, System } from "../start-page-systems.ts";
 import { help, list, typed } from "./start-steps.ts";
 
 const MODULE = "ЗаказыПокупателейКлиентСервер";
@@ -17,8 +17,6 @@ const MODULE_NAME = `<code>${nameHtml(MODULE)}</code>`;
 /** Buttons and files that several steps name. */
 const UNPACK = "Распаковать";
 const INSTALL = "Установить";
-const NEXT = "Далее";
-const ADD = "Добавить";
 const CYRILLIC = "Окно не появилось: уберите кириллицу из пути.";
 
 const text = (html: string): string => `<p>${html}</p>`;
@@ -27,141 +25,133 @@ const link = (href: string, name: string): string => `<a href="${href}">${name}<
 const fileName = (name: string): string =>
   `<code>${name.replaceAll(/(?<=[._-])/gu, "<wbr>")}</code>`;
 
-/** Another system says where these buttons were pressed: windows of its own may differ. */
-const pressedOn = ({ walk }: System, part: Part): string =>
-  walk?.parts[part] === undefined
-    ? note(
-        `Здесь не запускали. Кнопки прошли на ${link(`start-debian.html#${part}`, "Debian")}, окна могут отличаться.`,
-      )
-    : "";
+const CATALOG = "https://online.1c.ru/catalog/free/36179915/";
 
-const CATALOG = "https://online.1c.ru/catalog/free/";
+const COMPOSE = "https://docs.docker.com/compose/install/";
 
-interface Platform {
-  catalog: string;
-  unpack: (system: System) => string;
-  /** When the letter or its link fails, and when the installation does. */
-  lost?: string;
-  broken?: string;
-}
-
-const platforms: Record<Os, Platform> = {
-  windows: {
-    catalog: `${CATALOG}36179887/`,
-    unpack: () => text(fileName("training_8_5_4_2072_Windows.zip")) + chain([UNPACK, "setup.exe"]),
-    lost: "Ссылка из письма не открывается: прошли сутки, повторите анкету.",
-  },
-  mac: {
-    catalog: `${CATALOG}36179925/`,
-    unpack: () =>
-      text(fileName("training_8_5_4_2072_macOS.tar.gz")) +
-      chain([UNPACK, ".dmg", ".pkg", "Продолжить", INSTALL]),
-    lost: "Письма нет: проверьте «Спам».",
-  },
-  debian: {
-    catalog: `${CATALOG}36179915/`,
-    unpack: (system) =>
-      typed(system, [
-        'cd "$(xdg-user-dir DOWNLOAD)"',
-        "tar -xzf training_8_5_4_2072_LinuxRun.tar.gz",
-        "chmod +x setup-training-8.5.4.2072-x86_64.run",
-        "sudo ./setup-training-8.5.4.2072-x86_64.run",
-      ]) +
-      chain(["Принять", NEXT, "Зависимости", "Установить ярлыки", NEXT, NEXT, "Завершить"]) +
-      note("Две галочки поставьте сами. Установка шла 9 минут, половину времени на 0 %."),
-    broken:
-      "1С нет в меню или не хватает библиотек: запустите установщик снова, поставьте обе галочки. Сами так не чинили.",
-  },
+const DOCKER: Record<Os, string> = {
+  windows: text(
+    `${link("https://docs.docker.com/desktop/setup/install/windows-install/", "Docker Desktop")}: поставьте и запустите.`,
+  ),
+  mac: text(
+    `${link("https://docs.docker.com/desktop/setup/install/mac-install/", "Docker Desktop")} или ${link("https://orbstack.dev", "OrbStack")}: поставьте и запустите.`,
+  ),
+  debian: text(
+    `${link("https://docs.docker.com/engine/install/debian/", "Docker Engine")} с ${link(COMPOSE, "compose")}, затем ${link("https://docs.docker.com/engine/install/linux-postinstall/", "запуск без sudo")}.`,
+  ),
 };
 
-const DATABASE = [
-  "Меню: 1С:Предприятие",
-  "Да",
-  "Создание новой базы",
-  NEXT,
-  "Без конфигурации",
-  NEXT,
-  "Имя: Учеба",
-  "На данном компьютере",
-  NEXT,
-  NEXT,
-  "Готово",
-];
+/** Who has run the Docker environment: said at both steps of 1C. */
+const RUN_OF_DOCKER: Record<Os, string> = {
+  windows: "На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.",
+  mac: "Docker-среду запускали на Mac с процессором Apple, но не по командам этой страницы.",
+  debian: "На Debian Docker-среду не запускали: ее проверяли на Mac с процессором Apple.",
+};
+
+/** The page of the screen of the container; only this computer can open it. */
+const SCREEN = "http://localhost:6081/vnc.html?autoconnect=1&amp;resize=scale";
+
+const archiveStep: Step = {
+  icon: "mail",
+  title: "Анкета, архив из письма за сутки",
+  content:
+    text(link(CATALOG, "Учебная 1С для Linux")) +
+    note("Для Linux на любой системе: 1С работает внутри контейнера.") +
+    text(fileName("training_8_5_4_2072_LinuxRun.tar.gz")),
+};
+
+function startStep(system: System): Step {
+  return {
+    icon: "terminal",
+    title: "Прочитайте лицензию и запустите",
+    content:
+      note(
+        `Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr>=yes</code> значит, что вы согласны. Читать лицензию можно на ${link(CATALOG, "странице учебной версии")} на сайте фирмы «1С».`,
+      ) +
+      typed(system, system.typed.up) +
+      note("Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.") +
+      help(
+        "1С не установилась, потому что архива нет, он не один или битый: исправьте и выполните <code>docker compose restart</code>.",
+        "Журнал пишет про лицензию: повторите команду запуска, restart ее не меняет.",
+        "<code>port is already allocated</code>: порт 6081 занят другой программой.",
+      ),
+  };
+}
+
+const screenStep: Step = {
+  icon: "search",
+  title: "Откройте 1С в браузере",
+  content:
+    text(`<code>${SCREEN.replace("?", "?<wbr>").replace("&amp;", "<wbr>&amp;<wbr>")}</code>`) +
+    note("Увидите список «Заказ покупателя». Пароля нет, экран виден только с вашей машины.") +
+    note("Образ и тома с 1С никому не передавайте: учебная версия выдана вам."),
+};
+
+/** What goes wrong with the archive: on Windows a masked Copy-Item stays silent, Safari on the Mac unpacks the .gz. */
+const ARCHIVE_ONE = "Архив в папке нужен ровно один.";
+const ARCHIVE_LOST = "Файл не найден: проверьте папку загрузок.";
+const ARCHIVE_HELP: Record<Os, readonly string[]> = {
+  windows: [
+    ARCHIVE_ONE,
+    "<code>Copy-Item</code> с маской молчит, если файла нет: в списке папки distro должен лежать архив.",
+  ],
+  mac: [
+    ARCHIVE_ONE,
+    ARCHIVE_LOST,
+    "Safari распаковывает <code>.gz</code> сам: если лежит <code>.tar</code>, скачайте заново в другом браузере или не распаковывайте.",
+  ],
+  debian: [ARCHIVE_ONE, ARCHIVE_LOST],
+};
 
 export function platformStep(system: System): string {
-  const { catalog, unpack, lost, broken } = platforms[system.os];
-  const database =
-    chain(DATABASE) +
-    note(
-      "Список баз не пуст: вместо «Да» нажмите «Добавить…». Запишите каталог базы: он нужен при удалении.",
-    ) +
-    chain(["Конфигуратор", "Конфигурация", "Открыть конфигурацию"]) +
-    note("Увидите дерево: Общие, Справочники, Документы.");
   const steps = list([
     {
-      icon: "mail",
-      title: "Анкета, архив из письма за сутки",
-      content: text(link(catalog, "Учебная 1С")) + (lost === undefined ? "" : help(lost)),
+      icon: "download",
+      title: "Поставьте Docker",
+      content:
+        DOCKER[system.os] +
+        typed(system, ["docker compose version"]) +
+        note(
+          "Нужно не меньше 4 ядер и 6\u00A0ГБ свободной памяти: столько дает контейнеру compose.yaml.",
+        ) +
+        help(
+          "<code>Range of CPUs</code>: Docker не отдает 4 ядра — добавьте ядра и память в его настройках и повторите запуск.",
+        ),
     },
+    archiveStep,
     {
       icon: "box",
-      title: "Поставьте",
-      content: unpack(system) + (broken === undefined ? "" : help(broken)),
+      title: "Положите архив в папку distro",
+      content: typed(system, system.typed.distro) + help(...ARCHIVE_HELP[system.os]),
     },
-    { icon: "tree", title: "Создайте базу Учеба", content: database },
+    startStep(system),
+    screenStep,
   ]);
-  return pressedOn(system, "step-4") + steps;
+  return note(RUN_OF_DOCKER[system.os]) + steps;
 }
 
-const moduleStep: Step = {
-  icon: "code",
-  title: "Общий модуль",
-  content:
-    chain(["Общие", "Общие модули", ADD]) +
-    text(`Имя ${MODULE_NAME}, вставьте common-module.bsl`) +
-    chain(["Свойства справа", "Клиент"]) +
-    note("«Сервер» уже отмечен."),
-};
-
-const documentStep: Step = {
-  icon: "tree",
-  title: "Документ с формой",
-  content:
-    chain(["Документы", ADD, "Имя: ЗаказПокупателя", "Данные", "Реквизиты", ADD]) +
-    text(
-      `Два реквизита, свойства справа: ${nameHtml("АдресДоставки")}, тип Строка, длина 100; ${nameHtml("Самовывоз")}, тип Булево`,
-    ) +
-    chain(["Формы", ADD, "Форма документа", "Готово"]),
-};
-
-const eventStep: Step = {
-  icon: "checks",
-  title: "Модуль и событие формы",
-  content:
-    text("Внизу окна формы откройте «Модуль», вставьте form-module.bsl") +
-    chain(["Вкладка «Форма»", "Дважды «Форма» в списке", "Поиск справа"]) +
-    text(`Наберите ${nameHtml("ПередЗаписью")}, в первой строке:`) +
-    chain(["Лупа", "Создать на клиенте", "OK"]) +
-    note("Код выделится. Не печатайте, иначе сотрете."),
-};
-
 export function formStep(system: System): string {
-  const [update, start] = system.os === "mac" ? ["Fn+F7", "Fn+F5"] : ["F7", "F5"];
   const check: Step = {
-    icon: "terminal",
-    title: "Запустите и проверьте",
+    icon: "checks",
+    title: "Проверьте правило в готовой форме",
     content:
-      chain([update, "Принять", start]) +
       chain(["Заказ покупателя", "Создать", "Адрес не заполняйте", "Провести"]) +
-      note("Заказ проведется, внизу появится сообщение о пустом адресе. С самовывозом его нет.") +
-      help("«Переменная не определена»: проверьте имя модуля и флажок «Клиент»."),
+      note("Внизу появится сообщение о пустом адресе.") +
+      help(
+        "Вместо списка ошибка: выполните <code>docker compose logs</code> и прочитайте, что ответила 1С.",
+      ),
   };
-  const files: Step = {
-    icon: "terminal",
-    title: "Откройте два файла",
-    content: typed(system, [`cd ${system.folder}`, "code common-module.bsl form-module.bsl"]),
+  const same: Step = {
+    icon: "code",
+    title: "Сверьте с файлами",
+    content:
+      text(
+        `Это правило из шага 1: form-module.bsl и общий модуль ${MODULE_NAME} из common-module.bsl.`,
+      ) +
+      typed(system, [`cd ${system.folder}`, "code common-module.bsl form-module.bsl"]) +
+      note("Самовывоза из шага 3 в готовой базе нет."),
   };
-  return pressedOn(system, "step-5") + list([files, moduleStep, documentStep, eventStep, check]);
+  return note(RUN_OF_DOCKER[system.os]) + list([check, same]);
 }
 
 interface Edt {
@@ -234,13 +224,6 @@ export function edtStep(system: System): string {
   ]);
 }
 
-const KEPT: Record<Os, string> = {
-  windows: "Учебную 1С: Параметры, Приложения. Папку базы удалите отдельно.",
-  mac: "Удаление учебной 1С не нашли. Папку базы удалите сами, каталог записали в шаге 4.",
-  debian:
-    "Учебную 1С: в окне ответьте «Да». Папку базы удалите сами, каталог записали в шаге 4. Папки ~/.1C и ~/.1cv82 остаются: они общие с другими версиями 1С.",
-};
-
 /** Where Claude Code keeps its settings. */
 const SETTINGS: Record<Os, string> = {
   windows: String.raw`$env:<wbr>USERPROFILE<wbr>\.claude`,
@@ -250,8 +233,23 @@ const SETTINGS: Record<Os, string> = {
 
 const GONE = "этой программы уже нет, пропустите строку.";
 
+const NO_DOCKER = "<code>docker</code> не найден: шаг 4 не делали, пропустите строку.";
+
+/** Without a running Docker the down line fails, and the lines after it erase the folder with compose.yaml. */
+const DOCKER_FIRST = note(
+  "Сначала запустите Docker и дождитесь его готовности. Если <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут папку вместе с <code>compose.yaml</code>.",
+);
+
+/** What this system did not run of the removal; an empty line says the walk covered all of it. */
+const RUN_OF_REMOVAL: Record<Os, string> = {
+  windows: "",
+  mac: "",
+  debian:
+    "На Debian удаление запускали без строк Docker: команды <code>docker compose down</code> на этой системе не запускали.",
+};
+
 const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
-  windows: ["Файл занят: закройте VS\u00A0Code и 1С.", `Программа не найдена: ${GONE}`],
+  windows: ["Файл занят: закройте VS\u00A0Code.", `Программа не найдена: ${GONE}`],
   mac: [`Команда не найдена: ${GONE}`],
   debian: [`Команда не найдена: ${GONE}`],
 };
@@ -259,16 +257,18 @@ const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
 /** The traces of the course first; a program only goes when the reader installed it for the course. */
 export function removal(system: System): string {
   const byHand = system.os === "mac" ? text("VS\u00A0Code из Applications в Корзину.") : "";
+  const but = RUN_OF_REMOVAL[system.os];
   return (
+    (but === "" ? "" : note(but)) +
+    DOCKER_FIRST +
     typed(system, system.typed.remove) +
     text("Только если ставили для курса:") +
     typed(system, system.typed.removePrograms) +
     byHand +
-    text(KEPT[system.os]) +
-    (system.typed.removeOnec.length === 0 ? "" : typed(system, system.typed.removeOnec)) +
+    text("Docker и скачанный архив 1С удалите сами, если они больше не нужны.") +
     note(
       `Настройки <code>${SETTINGS[system.os]}</code> остаются. EDT удалите через его «Установщик».`,
     ) +
-    help(...REMOVAL_ERRORS[system.os])
+    help(NO_DOCKER, ...REMOVAL_ERRORS[system.os])
   );
 }
