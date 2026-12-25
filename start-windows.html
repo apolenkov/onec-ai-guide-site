@@ -45,8 +45,7 @@
           ><a href="start-debian.html" data-os="debian">Debian</a>
         </nav>
         <p class="lead">
-          Нужно: Windows 11 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около
-          3&nbsp;часов
+          Нужно: Windows 11 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа
         </p>
       </div>
       <p class="start-first">
@@ -160,11 +159,11 @@
               </div>
               <div>
                 <dt class="row-name">Ставим</dt>
-                <dd>Учебная 1С</dd>
+                <dd>Docker, учебная 1С</dd>
               </div>
               <div>
                 <dt class="row-name">Время, цена</dt>
-                <dd>≈ час<small>бесплатно, анкета</small></dd>
+                <dd>не оценивали<small>бесплатно, анкета</small></dd>
               </div>
             </dl>
           </li>
@@ -189,7 +188,7 @@
               </div>
               <div>
                 <dt class="row-name">Время, цена</dt>
-                <dd>≈ час<small>бесплатно</small></dd>
+                <dd>не оценивали<small>бесплатно</small></dd>
               </div>
             </dl>
           </li>
@@ -1262,30 +1261,47 @@
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
                 <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
-            >4. Поставьте настоящую 1С
+            >4. Запустите настоящую 1С в Docker
           </h2>
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-4">
           <p class="footnote">
-            Здесь не запускали. Кнопки прошли на <a href="start-debian.html#step-4">Debian</a>, окна
-            могут отличаться.
+            На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.
           </p>
           <ol class="steps">
             <li>
               <span class="dot"
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 6h18v12H3z" />
-                  <path d="m3 7 9 7 9-7" /></svg
+                  <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
               ></span>
-              <h3>Анкета, архив из письма за сутки</h3>
+              <h3>Поставьте Docker</h3>
               <div>
-                <p><a href="https://online.1c.ru/catalog/free/36179887/">Учебная 1С</a></p>
+                <p>
+                  <a href="https://docs.docker.com/desktop/setup/install/windows-install/"
+                    >Docker Desktop</a
+                  >: поставьте и запустите.
+                </p>
+                <div class="commands ps" data-copy>
+                  <p>PowerShell</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">docker compose version</span></code></pre>
+                </div>
+                <p class="footnote">
+                  Нужно не меньше 4 ядер и 6 ГБ свободной памяти: столько дает контейнеру
+                  compose.yaml.
+                </p>
                 <div class="footnote">
                   <details>
                     <summary>Ошибка?</summary>
                     <ul>
-                      <li>Ссылка из письма не открывается: прошли сутки, повторите анкету.</li>
+                      <li>
+                        <code>Range of CPUs</code>: Docker не отдает 4 ядра — добавьте ядра и память
+                        в его настройках и повторите запуск.
+                      </li>
                     </ul>
                   </details>
                 </div>
@@ -1294,54 +1310,119 @@
             <li>
               <span class="dot"
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
-                  <path d="m3 8 9 5 9-5M12 13v9" /></svg
+                  <path d="M3 6h18v12H3z" />
+                  <path d="m3 7 9 7 9-7" /></svg
               ></span>
-              <h3>Поставьте</h3>
+              <h3>Анкета, архив из письма за сутки</h3>
               <div>
                 <p>
+                  <a href="https://online.1c.ru/catalog/free/36179915/">Учебная 1С для Linux</a>
+                </p>
+                <p class="footnote">Для Linux на любой системе: 1С работает внутри контейнера.</p>
+                <p>
                   <code
-                    >training_<wbr />8_<wbr />5_<wbr />4_<wbr />2072_<wbr />Windows.<wbr />zip</code
+                    >training_<wbr />8_<wbr />5_<wbr />4_<wbr />2072_<wbr />LinuxRun.<wbr />tar.<wbr />gz</code
                   >
                 </p>
-                <ol class="chain">
-                  <li><span>Распаковать</span></li>
-                  <li><span>setup.exe</span></li>
-                </ol>
               </div>
             </li>
             <li>
               <span class="dot"
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 4v14h6M5 10h6" />
-                  <rect x="12" y="7" width="8" height="6" />
-                  <rect x="12" y="15" width="8" height="6" /></svg
+                  <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
+                  <path d="m3 8 9 5 9-5M12 13v9" /></svg
               ></span>
-              <h3>Создайте базу Учеба</h3>
+              <h3>Положите архив в папку distro</h3>
               <div>
-                <ol class="chain">
-                  <li><span>Меню: 1С:Предприятие</span></li>
-                  <li><span>Да</span></li>
-                  <li><span>Создание новой базы</span></li>
-                  <li><span>Далее</span></li>
-                  <li><span>Без конфигурации</span></li>
-                  <li><span>Далее</span></li>
-                  <li><span>Имя: Учеба</span></li>
-                  <li><span>На данном компьютере</span></li>
-                  <li><span>Далее</span></li>
-                  <li><span>Далее</span></li>
-                  <li><span>Готово</span></li>
-                </ol>
+                <div class="commands ps" data-copy>
+                  <p>PowerShell</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">cd $HOME\onec-start\onec-ai-guide-site\examples\onec-docker</span>
+<span class="command">New-Item -ItemType Directory -Force distro</span>
+<span class="command">Copy-Item $HOME\Downloads\training_*_LinuxRun.tar.gz distro</span>
+<span class="command">Get-ChildItem distro</span></code></pre>
+                </div>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>Архив в папке нужен ровно один.</li>
+                      <li>
+                        <code>Copy-Item</code> с маской молчит, если файла нет: в списке папки
+                        distro должен лежать архив.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18v14H3z" />
+                  <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
+              ></span>
+              <h3>Прочитайте лицензию и запустите</h3>
+              <div>
                 <p class="footnote">
-                  Список баз не пуст: вместо «Да» нажмите «Добавить…». Запишите каталог базы: он
-                  нужен при удалении.
+                  Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr />=yes</code> значит,
+                  что вы согласны. Читать лицензию можно на
+                  <a href="https://online.1c.ru/catalog/free/36179915/">странице учебной версии</a>
+                  на сайте фирмы «1С».
                 </p>
-                <ol class="chain">
-                  <li><span>Конфигуратор</span></li>
-                  <li><span>Конфигурация</span></li>
-                  <li><span>Открыть конфигурацию</span></li>
-                </ol>
-                <p class="footnote">Увидите дерево: Общие, Справочники, Документы.</p>
+                <div class="commands ps" data-copy>
+                  <p>PowerShell</p>
+                  <pre
+                    tabindex="0"
+                    role="group"
+                    aria-label="Команды"
+                  ><code><span class="command">$env:ONEC_LICENSE_OK=&quot;yes&quot;; docker compose up -d</span>
+<span class="command">docker compose logs -f</span></code></pre>
+                </div>
+                <p class="footnote">
+                  Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.
+                </p>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        1С не установилась, потому что архива нет, он не один или битый: исправьте и
+                        выполните <code>docker compose restart</code>.
+                      </li>
+                      <li>
+                        Журнал пишет про лицензию: повторите команду запуска, restart ее не меняет.
+                      </li>
+                      <li>
+                        <code>port is already allocated</code>: порт 6081 занят другой программой.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4.5 4.5" /></svg
+              ></span>
+              <h3>Откройте 1С в браузере</h3>
+              <div>
+                <p>
+                  <code
+                    >http://localhost:6081/vnc.html?<wbr />autoconnect=1<wbr />&amp;<wbr />resize=scale</code
+                  >
+                </p>
+                <p class="footnote">
+                  Увидите список «Заказ покупателя». Пароля нет, экран виден только с вашей машины.
+                </p>
+                <p class="footnote">
+                  Образ и тома с 1С никому не передавайте: учебная версия выдана вам.
+                </p>
               </div>
             </li>
           </ol>
@@ -1365,25 +1446,55 @@
             <span class="dot"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
-            >5. Повторите правило в форме
+            >5. Проверьте правило в форме
           </h2>
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-5">
           <p>Тот же модуль в настоящей 1С.</p>
           <p class="footnote">
-            Здесь не запускали. Кнопки прошли на <a href="start-debian.html#step-5">Debian</a>, окна
-            могут отличаться.
+            На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.
           </p>
           <ol class="steps">
             <li>
               <span class="dot"
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 5h18v14H3z" />
-                  <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
+                  <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
               ></span>
-              <h3>Откройте два файла</h3>
+              <h3>Проверьте правило в готовой форме</h3>
               <div>
+                <ol class="chain">
+                  <li><span>Заказ покупателя</span></li>
+                  <li><span>Создать</span></li>
+                  <li><span>Адрес не заполняйте</span></li>
+                  <li><span>Провести</span></li>
+                </ol>
+                <p class="footnote">Внизу появится сообщение о пустом адресе.</p>
+                <div class="footnote">
+                  <details>
+                    <summary>Ошибка?</summary>
+                    <ul>
+                      <li>
+                        Вместо списка ошибка: выполните <code>docker compose logs</code> и
+                        прочитайте, что ответила 1С.
+                      </li>
+                    </ul>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li>
+              <span class="dot"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
+              ></span>
+              <h3>Сверьте с файлами</h3>
+              <div>
+                <p>
+                  Это правило из шага 1: form-module.bsl и общий модуль
+                  <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code> из
+                  common-module.bsl.
+                </p>
                 <div class="commands ps" data-copy>
                   <p>PowerShell</p>
                   <pre
@@ -1393,114 +1504,7 @@
                   ><code><span class="command">cd $HOME\onec-start\order-address</span>
 <span class="command">code common-module.bsl form-module.bsl</span></code></pre>
                 </div>
-              </div>
-            </li>
-            <li>
-              <span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg
-              ></span>
-              <h3>Общий модуль</h3>
-              <div>
-                <ol class="chain">
-                  <li><span>Общие</span></li>
-                  <li><span>Общие модули</span></li>
-                  <li><span>Добавить</span></li>
-                </ol>
-                <p>
-                  Имя <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code>, вставьте
-                  common-module.bsl
-                </p>
-                <ol class="chain">
-                  <li><span>Свойства справа</span></li>
-                  <li><span>Клиент</span></li>
-                </ol>
-                <p class="footnote">«Сервер» уже отмечен.</p>
-              </div>
-            </li>
-            <li>
-              <span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 4v14h6M5 10h6" />
-                  <rect x="12" y="7" width="8" height="6" />
-                  <rect x="12" y="15" width="8" height="6" /></svg
-              ></span>
-              <h3>Документ с формой</h3>
-              <div>
-                <ol class="chain">
-                  <li><span>Документы</span></li>
-                  <li><span>Добавить</span></li>
-                  <li>
-                    <span>Имя: Заказ<wbr />Покупателя</span>
-                  </li>
-                  <li><span>Данные</span></li>
-                  <li><span>Реквизиты</span></li>
-                  <li><span>Добавить</span></li>
-                </ol>
-                <p>
-                  Два реквизита, свойства справа: Адрес<wbr />Доставки, тип Строка, длина 100;
-                  Самовывоз, тип Булево
-                </p>
-                <ol class="chain">
-                  <li><span>Формы</span></li>
-                  <li><span>Добавить</span></li>
-                  <li><span>Форма документа</span></li>
-                  <li><span>Готово</span></li>
-                </ol>
-              </div>
-            </li>
-            <li>
-              <span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
-              ></span>
-              <h3>Модуль и событие формы</h3>
-              <div>
-                <p>Внизу окна формы откройте «Модуль», вставьте form-module.bsl</p>
-                <ol class="chain">
-                  <li><span>Вкладка «Форма»</span></li>
-                  <li><span>Дважды «Форма» в списке</span></li>
-                  <li><span>Поиск справа</span></li>
-                </ol>
-                <p>Наберите Перед<wbr />Записью, в первой строке:</p>
-                <ol class="chain">
-                  <li><span>Лупа</span></li>
-                  <li><span>Создать на клиенте</span></li>
-                  <li><span>OK</span></li>
-                </ol>
-                <p class="footnote">Код выделится. Не печатайте, иначе сотрете.</p>
-              </div>
-            </li>
-            <li>
-              <span class="dot"
-                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 5h18v14H3z" />
-                  <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg
-              ></span>
-              <h3>Запустите и проверьте</h3>
-              <div>
-                <ol class="chain">
-                  <li><span>F7</span></li>
-                  <li><span>Принять</span></li>
-                  <li><span>F5</span></li>
-                </ol>
-                <ol class="chain">
-                  <li><span>Заказ покупателя</span></li>
-                  <li><span>Создать</span></li>
-                  <li><span>Адрес не заполняйте</span></li>
-                  <li><span>Провести</span></li>
-                </ol>
-                <p class="footnote">
-                  Заказ проведется, внизу появится сообщение о пустом адресе. С самовывозом его нет.
-                </p>
-                <div class="footnote">
-                  <details>
-                    <summary>Ошибка?</summary>
-                    <ul>
-                      <li>«Переменная не определена»: проверьте имя модуля и флажок «Клиент».</li>
-                    </ul>
-                  </details>
-                </div>
+                <p class="footnote">Самовывоза из шага 3 в готовой базе нет.</p>
               </div>
             </li>
           </ol>
@@ -1686,13 +1690,20 @@
           <span class="not-run">не запускали</span>
         </summary>
         <div id="remove">
+          <p class="footnote">
+            Сначала запустите Docker и дождитесь его готовности. Если
+            <code>docker compose down</code> даёт ошибку — дальше не идите: последние строки сотрут
+            папку вместе с <code>compose.yaml</code>.
+          </p>
           <div class="commands ps" data-copy>
             <p>PowerShell</p>
             <pre
               tabindex="0"
               role="group"
               aria-label="Команды"
-            ><code><span class="command">code --uninstall-extension 1c-syntax.language-1c-bsl</span>
+            ><code><span class="command">cd $HOME\onec-start\onec-ai-guide-site\examples\onec-docker</span>
+<span class="command">docker compose down -v --rmi local</span>
+<span class="command">code --uninstall-extension 1c-syntax.language-1c-bsl</span>
 <span class="command">cd $HOME</span>
 <span class="command">Remove-Item -Recurse -Force $HOME\onec-start</span></code></pre>
           </div>
@@ -1708,7 +1719,7 @@
 <span class="command">Remove-Item &quot;$env:USERPROFILE\.local\bin\claude.exe&quot; -Force</span>
 <span class="command">Remove-Item &quot;$env:USERPROFILE\.local\share\claude&quot; -Recurse -Force</span></code></pre>
           </div>
-          <p>Учебную 1С: Параметры, Приложения. Папку базы удалите отдельно.</p>
+          <p>Docker и скачанный архив 1С удалите сами, если они больше не нужны.</p>
           <p class="footnote">
             Настройки <code>$env:<wbr />USERPROFILE<wbr />\.claude</code> остаются. EDT удалите
             через его «Установщик».
@@ -1717,7 +1728,8 @@
             <details>
               <summary>Ошибка?</summary>
               <ul>
-                <li>Файл занят: закройте VS Code и 1С.</li>
+                <li><code>docker</code> не найден: шаг 4 не делали, пропустите строку.</li>
+                <li>Файл занят: закройте VS Code.</li>
                 <li>Программа не найдена: этой программы уже нет, пропустите строку.</li>
               </ul>
             </details>

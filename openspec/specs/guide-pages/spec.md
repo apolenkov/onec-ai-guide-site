@@ -148,7 +148,7 @@ A page of the installation SHALL show, for each step, what the reader gets, what
 #### Scenario: A step was not run
 
 - **WHEN** the reader opens the installation of Windows
-- **THEN** every step says that it was not run, and the steps in 1C lead to the ones of Debian, where the buttons were pressed.
+- **THEN** every step says that it was not run, and the steps in 1C say that the Docker environment was run only on a Mac with an Apple processor.
 
 ### Requirement: One look from one set of variables
 

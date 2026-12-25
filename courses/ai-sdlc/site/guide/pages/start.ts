@@ -45,7 +45,8 @@ const INSTALLS: Record<Os, readonly [first: string, edt: string]> = {
 const AI_TOOLS = `${source("gigachat", "GigaChat")} или ${source("claude", "Claude")}`;
 const FREE = "бесплатно";
 const QUARTER = "15\u00A0минут";
-const HOUR = "≈\u00A0час";
+/** Step 4 was rewritten and nobody has finished it since: like step 5, it has no estimate. */
+const NOT_MEASURED = "не оценивали";
 
 type Row = Omit<Stop, "installs">;
 
@@ -83,20 +84,20 @@ const THIRD: Row = {
 const FOURTH: Row = {
   id: "step-4",
   title: "4. Настоящая 1С",
-  heading: "4. Поставьте настоящую 1С",
+  heading: "4. Запустите настоящую 1С в Docker",
   icon: "box",
   gives: "1С с базой",
-  time: HOUR,
+  time: NOT_MEASURED,
   price: "бесплатно, анкета",
 };
 
 const FIFTH: Row = {
   id: "step-5",
   title: "5. Форма",
-  heading: "5. Повторите правило в форме",
+  heading: "5. Проверьте правило в форме",
   icon: "checks",
   gives: "Правило в форме",
-  time: HOUR,
+  time: NOT_MEASURED,
   price: FREE,
 };
 
@@ -106,7 +107,7 @@ const SIXTH: Row = {
   heading: "6. Включите Напарника в EDT",
   icon: "ai",
   gives: "ИИ в среде 1С",
-  time: "не оценивали",
+  time: NOT_MEASURED,
   price: `нужен ${source("naparnik", "1С:ИТС")}`,
   ai: true,
 };
@@ -117,7 +118,7 @@ function stopsOf(os: Os): readonly Stop[] {
     { ...FIRST, installs: first },
     { ...SECOND, installs: "VS\u00A0Code" },
     { ...THIRD, installs: AI_TOOLS },
-    { ...FOURTH, installs: "Учебная 1С" },
+    { ...FOURTH, installs: "Docker, учебная 1С" },
     { ...FIFTH, installs: "Ничего" },
     { ...SIXTH, installs: edt },
   ];
@@ -223,9 +224,8 @@ const NEEDS: Record<Os, string> = {
 const WARNING: Record<Os, string> = {
   windows:
     '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
-  mac: 'Шаги 4-5: 1С заявлена <a href="https://dl04.1c.ru/content/Platform/8_5_4_2072/1cv8upd_8_5_4_2072.htm">до macOS&nbsp;26</a>',
-  debian:
-    'Берите Debian 12: Debian 13 и ARM 1С <a href="https://v8.1c.ru/tekhnologii/systemnye-trebovaniya-1s-predpriyatiya-8/operatsionnye-sistemy/">не называет</a>',
+  mac: "Шаги 4-5: эмуляция только на Mac с Apple-процессором, первая сборка медленная",
+  debian: "Шаги 4-5: 1С работает в Docker. На Debian этот способ не запускали",
 };
 
 function pageOfSystem(system: System): GuidePage {
@@ -233,7 +233,7 @@ function pageOfSystem(system: System): GuidePage {
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
   const main = `<div class="hero"><h1>${heading}</h1>${osSwitch(os)}
-<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-5: около 3&nbsp;часов</p></div>
+<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа</p></div>
 <p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
 ${mapHtml(system)}
 <p class="onec-warning">${icon("warning")}<span>${WARNING[os]}</span></p>
