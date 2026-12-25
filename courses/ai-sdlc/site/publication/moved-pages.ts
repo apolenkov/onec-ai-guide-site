@@ -113,7 +113,10 @@ function headingOf(target: string): string {
 
 /** A place outside the site belongs to the example repository, and to no other one. */
 function leadsToExample(target: string): boolean {
-  return target === EXAMPLE_URL || target.startsWith(`${EXAMPLE_URL}/`);
+  if (!URL.canParse(target)) return false;
+  // The address as a browser reads it: "/../" may not lead to another repository.
+  const { href } = new URL(target);
+  return href === EXAMPLE_URL || href.startsWith(`${EXAMPLE_URL}/`);
 }
 
 /** The new place of a former address: the address of its link, the words on it and what the head says. */

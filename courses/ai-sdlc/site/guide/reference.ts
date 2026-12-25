@@ -20,15 +20,15 @@ export const standardProofs = {
   review: proof("Правка, которую проверка не пропустила", "pull/12"),
   tests: proof("Все проверки и что они ловят", "blob/main/docs/gates.md"),
   delivery: proof("Готовая версия 1.1.1", "releases/tag/v1.1.1"),
-  support: proof("Как нашли и исправили", "issues/4"),
+  support: proof("Как нашли ошибку", "issues/4"),
 } as const;
 
 /** The proofs of the stages where the AI did the work; on the others the AI took no part. */
 export const aiProofs = {
   requirements: proof("Задание ИИ дословно", "blob/main/docs/ai.md"),
-  code: proof("Правка, которую сделал ИИ", "pull/6/files"),
+  code: proof("Правка, которую сделал ИИ", "commit/ff0986ea5c739d2097363b716da0dbc9aa72d7e6"),
   review: proof(
-    "Что человек нашел после ИИ",
+    "Ошибка ИИ, которую проверки не заметили",
     "blob/main/docs/ai.md#главное-расхождение-не-тот-текст-сообщения",
   ),
   tests: proof("Ответ ИИ, который тест остановил", "pull/12"),

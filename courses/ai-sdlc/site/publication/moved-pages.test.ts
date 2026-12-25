@@ -131,18 +131,20 @@ test("every course address leads to the example on GitHub", () => {
 });
 
 test("an address outside the site to another repository stops the build", () => {
-  assert.throws(
-    () =>
-      movedPages([
-        {
-          output: "courses/onec-learning/slides/other.html",
-          to: "https://github.com/someone/else",
-          name: "x",
-          description: "x",
-        },
-      ]),
-    /may leave the site only to https:\/\/github\.com\/apolenkov\/onec-order-reference/u,
-  );
+  for (const to of ["https://github.com/someone/else", `${EXAMPLE_URL}/../../someone/else`])
+    assert.throws(
+      () =>
+        movedPages([
+          {
+            output: "courses/onec-learning/slides/other.html",
+            to,
+            name: "x",
+            description: "x",
+          },
+        ]),
+      /may leave the site only to https:\/\/github\.com\/apolenkov\/onec-order-reference/u,
+      to,
+    );
 });
 
 test("no page of the guide links a former address", () => {
