@@ -1,5 +1,5 @@
 # Secret scan settings for gitleaks: the default rule set, with no allowlisted findings.
-# CI runs `gitleaks dir` on every pull request; run the same command locally before a push.
+# CI runs `gitleaks dir` on manual dispatch; run the same command locally before a push.
 title = "onec-ai-guide-site gitleaks config"
 
 [extend]
