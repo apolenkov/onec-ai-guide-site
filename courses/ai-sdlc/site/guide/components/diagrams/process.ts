@@ -10,6 +10,20 @@ export const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещае�
 /** The places of a reader in a picture: only the standard keeps the saved places of the former home page. */
 export const placeOf = (id: Stage["id"]): string => `stage-${id}`;
 
+/** The two visible headings share a title slot on narrow screens. */
+export const PROCESS_TITLES = {
+  standard: "Стандарт разработки 1С",
+  ai: "Процесс 1С вместе с\u00a0ИИ",
+} as const;
+
+/** Keep the actual heading text intact; the counterpart is only used for intrinsic CSS measurement. */
+export function processTitle(withAi: boolean): string {
+  const [title, counterpart] = withAi
+    ? [PROCESS_TITLES.ai, PROCESS_TITLES.standard]
+    : [PROCESS_TITLES.standard, PROCESS_TITLES.ai];
+  return `<div class="process-title" data-counterpart="${escapeHtml(counterpart)}"><h1>${escapeHtml(title)}</h1></div>`;
+}
+
 /** The same two links on both pages, in the same place. */
 export function switcher(withAi: boolean): string {
   const views: readonly (readonly [string, IconName, string])[] = [

@@ -61,7 +61,8 @@ code {
 }
 
 /* The longest name of a stage fits a phone of 320 px with large text */
-h1 {
+h1,
+.process-title {
   font-size: min(var(--size-26), 10.5vw);
   font-weight: 800;
   line-height: 1.1;
