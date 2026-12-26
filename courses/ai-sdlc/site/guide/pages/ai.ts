@@ -117,7 +117,7 @@ const readySkills: readonly (readonly [name: string, href: string, lines: readon
       ["cross", "Файла лицензии нет"],
       ["warning", "Плагин сам ставит правила в проект"],
       ["warning", "Сервер 1c-data-mcp просит базу без пароля: рабочую не подключать"],
-      ["check", "Пять приемов проверили и взяли в «Стандарт»"],
+      ["check", '<a href="faq.html#one-module">Пять проверенных приемов</a>'],
     ],
   ],
 ];
@@ -134,7 +134,7 @@ const tools = `<section class="part tools-part" id="tools"><h2>Инструме�
 <p class="onec-warning">${icon("warning")}<span>Облачный ИИ получает код, Напарник — и формы. <a href="https://code.1c.ai/user_agreement/">Соглашение</a> разрешает 1С обучать на них ИИ. Сначала согласие владельца кода</span></p>
 ${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/news/info.jsp?id=35186">доплаты нет до 01.02.2027</a>. Без EDT платный API, бета. <a href="price.html">Все цены</a>. <a href="https://its.1c.ru/db/content/edtdoc/src/topics/t000219.html">Переход к EDT по частям</a>')}
 <section class="part"><h2>Как начать</h2>${month}</section>
-<section class="part"><h2>Готовые навыки 1С для ИИ-агента</h2><ul class="skills">${skills}</ul>${note("Проба ai_rules_1c, 23.12.2026: одна задача без серверов и 1С. ИИ прочитал код и поставил с правилами 95 и\u00A096 из 100, без них 91 и\u00A092. cc-1c-skills не запускали. Начните с копии проекта")}</section>`;
+<section class="part"><h2>Готовые навыки 1С для ИИ-агента</h2><ul class="skills">${skills}</ul>${note("ai_rules_1c, 23.12.2026: задача без серверов и 1С. Оценки модели с правилами 95 и\u00A096 из 100, без них 91 и\u00A092. cc-1c-skills не запускали. Начните с копии")}</section>`;
 
 const main = `<div class="hero">${processTitle(true)}
 ${switcher(true)}
@@ -142,10 +142,10 @@ ${switcher(true)}
 ${processHtml(true)}
 ${toTools}
 ${triedHtml({
-  ran: "Qwen добавил телефон по трем предложениям, тест поймал в ответе чужое имя функции, 25.12.2026",
-  not: "1С:Напарник и GigaChat с 1С. Этапы ниже по документации",
+  ran: "25.12.2026 добавили телефон двумя путями. Код писали модели",
+  not: "форму из ответа ИИ, Напарник и GigaChat с 1С. Этапы по документации",
 })}
-<p class="tried">Вся работа ИИ: <a href="${REFERENCE}/blob/main/docs/ai.md">пример на GitHub</a></p>
+<p class="tried"><a href="${REFERENCE}/blob/main/docs/ai.md">Сравнение двух путей</a></p>
 ${aiWalk(stageViews)}
 <section class="speed" aria-labelledby="speed"><h2 id="speed">По оценке участников, ${String(TEAM)}&nbsp;разработчиков сэкономят <b>около 40&nbsp;часов в&nbsp;неделю</b>: это неделя одного человека</h2>
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>

@@ -197,7 +197,7 @@ function editorStep(system: System): Step {
     content:
       install(system) +
       typed(system, [EXTENSION_COMMAND]) +
-      "<p>Когда откроете первый файл:</p>" +
+      "<p>Когда откроете файл из папки шага 1:</p>" +
       chain(TRUST) +
       note("Увидите цветные .bsl и .os. До Trust код серый, в желтых рамках.") +
       notRunOnMac(system, "VS Code не запускали.") +
@@ -282,7 +282,7 @@ function checkStep(system: System): Step {
   const checked =
     system.walk === undefined
       ? ""
-      : note("Замены строк прогнали, модуль поправили руками: GigaChat не спрашивали.");
+      : note("Вызовы поправили руками. Ответ GigaChat на эту задачу не проверяли.");
   return {
     icon: "checks",
     title: "Запустите тест",
@@ -348,7 +348,9 @@ function reviewSteps(system: System): Step[] {
       title: "Наберите /exit, проверьте сами",
       content:
         run(system, "pickupDone") +
-        help("Лишние правки: <code>git restore common-module.bsl form-module.bsl test.os</code>"),
+        help(
+          "Сначала посмотрите <code>git diff</code>. Следующая команда вернет файлы целиком и сотрет ваши правки. Если они не нужны: <code>git restore common-module.bsl form-module.bsl test.os</code>",
+        ),
     },
     {
       icon: "search",

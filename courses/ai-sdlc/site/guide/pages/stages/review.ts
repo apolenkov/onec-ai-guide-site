@@ -1,6 +1,6 @@
 // The stage "review" without the AI and with it. Only this file holds its texts and pictures.
 
-// Without the AI the reviewer finds a function named differently from what the team agreed on.
+// Without the AI the reviewer finds a function named differently from what the test expects.
 // With the AI the code is the end of the call shown at the stage "code" with one line added by us:
 // the rule of the example warns and never stops the order.
 
@@ -9,7 +9,8 @@ import { bslCode } from "../../components/screens/code.ts";
 import { aiBubble, decided } from "../../components/speech.ts";
 import { compact, recommended, type StageView } from "../../components/walk.ts";
 import { messageCall } from "../../example-code.ts";
-import { aiProofs, standardProofs } from "../../reference.ts";
+import { aiProofs, PLATFORM_TRIALS, standardProofs } from "../../reference.ts";
+import { exampleTools, namedCaption } from "../../tools.ts";
 
 const WRONG_NAME = "Функция НужноПредупреждениеБезТелефона(Телефон, Проведение) Экспорт";
 const RIGHT_NAME = "Функция НужноПредупреждениеОТелефоне(Телефон, Проведение) Экспорт";
@@ -19,13 +20,13 @@ const WRONG_CALL = compact([...messageCall, `\t\t${WRONG_LINE}`]);
 
 export const review: StageView = {
   standard: {
-    does: "читает правку и запускает проверки",
-    tool: "Проверка конфигурации, BSL\u00A0LS",
+    does: "проверяет правку",
+    tool: `Проверка конфигурации, ${namedCaption(exampleTools.bsl)}`,
     picture:
       checkList([
         ["ok", "Проверка конфигурации"],
         ["ok", "BSL\u00A0LS: код по правилам"],
-        ["fail", "Имя функции не то, о котором договорились"],
+        ["fail", "Имя функции чужое"],
       ]) +
       bslCode({
         title: "Общий модуль",
@@ -34,10 +35,12 @@ export const review: StageView = {
         added: [RIGHT_NAME],
       }),
     tried: {
-      ran: "проверка кода по правилам чужое имя пропустила, тест его поймал. Сверху добавили процедуру: новых замечаний по номерам строк 4, по их тексту и числу 3, верно второе",
+      ran: "BSL LS чужое имя функции пропустил, его поймал тест: в задании имя не назвали. Сверху добавили процедуру: по номерам строк новых замечаний 4, по тексту и числу 3. Верно второе",
     },
-    result: ["Замечание исправлено, проверки пройдены"],
-    source: recommended("проверять с максимальными настройками"),
+    result: ["Замечание исправлено", "Основную правку проверила другая модель"],
+    source:
+      recommended("проверять с максимальными настройками") +
+      `<a href="faq.html#one-module">Проба 26.12.2026</a> <a href="${PLATFORM_TRIALS}">Повторить</a>`,
     proof: standardProofs.review,
   },
   withAi: {

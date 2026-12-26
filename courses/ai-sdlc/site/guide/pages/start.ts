@@ -194,7 +194,7 @@ function partsHtml(system: System): string {
     "<p>Тест ловит ошибку, потом пишете свое.</p>" + secondStep(system),
     "<p>Новое правило: при самовывозе адрес не нужен.</p>" + thirdStep(system),
     platformStep(system),
-    "<p>Проверяем исходное правило в готовой базе. Самовывоза из шага 3 в готовой базе нет.</p>" +
+    "<p>Исходный модуль без правок из шага 3. Самовывоза из шага 3 в готовой базе нет.</p>" +
       formStep(system),
     EDT_LIMIT + edtStep(system),
   ];

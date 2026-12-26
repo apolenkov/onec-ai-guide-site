@@ -83,7 +83,8 @@ test("the EDT step gives the module of the clone, the Debian one starts in the d
   const step = page.locator("#step-6");
   await expect(step).toContainText("вставьте исходный модуль");
   await expect(step).toContainText("onec-ai-guide-site/examples/order-address/common-module.bsl");
-  await expect(step).toContainText('cd "$(xdg-user-dir DOWNLOAD)"');
+  await expect(step).toContainText("xdg-user-dir DOWNLOAD");
+  await expect(step).toContainText("printf '%s' \"$HOME/Downloads\"");
 });
 
 test("the removal of programs stands apart, under its own words", async ({ page }) => {

@@ -10,6 +10,7 @@ import { PROCESS_TITLES, processTitleStyles } from "./components/diagrams/proces
 import { guidePages } from "./guide-pages.ts";
 import { REFERENCE } from "./reference.ts";
 import { stageAt, stages } from "./stages.ts";
+import { exampleTools } from "./tools.ts";
 
 const pages = new Map(guidePages().map(({ output, html }) => [output, html]));
 
@@ -153,7 +154,7 @@ test("each of the seven stages has its place, its picture and its decision with 
     assert.match(html, /<p class="walk-does who-person">[\s\S]*?<\/p><(?:p|div|ul)\b/u, id);
     assert.match(html, /<p class="decided">/u, id);
     if (id === "tests") {
-      assert.match(html, /OneScript: отдельная копия onec-order-reference \(README\)/u);
+      assert.match(html, /OneScript: запуск кода 1С без 1С/u);
     }
   }
 });
@@ -257,7 +258,9 @@ test("every way back has its arrow in the styles", () => {
 
 test("the delivery says what to do when a version fails and where the copy is described", () => {
   const html = walkOf("index.html").get("delivery") ?? "";
-  assert.match(textOf(html), /Не работает: вернуть копию/u);
+  const decision = textOf(html);
+  assert.match(decision, /заказов после копии нет: верните копию/u);
+  assert.match(decision, /Есть: копию не загружайте, выпустите исправление/u);
   assert.match(html, /<a href="sources\.html#backup">Копия перед обновлением<\/a>/u);
   assert.match(
     textOf(walkOf("index.html").get("code") ?? ""),
@@ -414,10 +417,22 @@ test("a word fits its box in the pictures and on a phone with large text", () =>
 });
 
 const PHRASE = 4;
+const toolCaptions = new Map(
+  Object.values(exampleTools).map(({ href, name, status }) => [
+    href,
+    new Set<string>([status, `${name}: ${status}`]),
+  ]),
+);
 
 /** Every run of four words inside one block of a page. */
 function phrasesOf(html: string): Set<string> {
-  const runs = blocksOf(html)
+  // Only tool captions deliberately repeat. Other links to the same files still count.
+  const withoutTools = html.replace(
+    /<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu,
+    (link: string, href: string, body: string) =>
+      toolCaptions.get(href)?.has(textOf(body)) === true ? "" : link,
+  );
+  const runs = blocksOf(withoutTools)
     .map(wordsOf)
     .flatMap((words) => words.map((_word, start) => words.slice(start, start + PHRASE)));
   return new Set(runs.filter((run) => run.length === PHRASE).map((run) => run.join(" ")));
@@ -516,4 +531,53 @@ test("the sources of a team and of the infrastructure stand in one group, each w
     ],
   );
   for (const [item, id] of items) assert.ok(linksIn(item).length > 0, id);
+});
+
+test("the training repository was used by two authors, EDT was not tried", () => {
+  const code = textOf(walkOf("index.html").get("code") ?? "");
+  assert.match(
+    code,
+    /26\.12\.2026 создали хранилище на учебной 1С 8\.5\.4.*в нем шесть версий двух авторов/u,
+  );
+  assert.match(code, /Не проверили:\s*EDT/u);
+});
+
+test("review distinguishes the test failure from shifted line numbers", () => {
+  const review = textOf(walkOf("index.html").get("review") ?? "");
+  assert.match(review, /BSL LS чужое имя функции пропустил/u);
+  assert.match(review, /его поймал тест.*в задании имя не назвали/u);
+  assert.match(review, /номерам строк.*4.*тексту и числу 3.*Верно второе/u);
+  assert.match(review, /Замечание исправлено/u);
+  assert.match(review, /другая модель/u);
+  assert.match(review, /Проба 26\.12\.2026/u);
+});
+
+test("the release rehearsal and the author's work are explicit", () => {
+  assert.match(
+    textOf(walkOf("index.html").get("delivery") ?? ""),
+    /учебной базе, рабочей у нас нет/u,
+  );
+  assert.match(textOf(pageOf("ai.html")), /предлагает текст коммита/u);
+  assert.match(textOf(pageOf("ai.html")), /готовит описание выпуска и письмо/u);
+});
+
+test("the comparison names its limits and links to the five practices", () => {
+  const html = pageOf("ai.html");
+  assert.match(textOf(html), /40\s+часов в\s+неделю.*это неделя одного человека/u);
+  assert.match(textOf(html), /добавили телефон двумя путями.*Код писали модели/u);
+  assert.match(textOf(html), /форму из ответа ИИ/u);
+  assert.match(html, /href="faq\.html#one-module">Пять проверенных приемов/u);
+  const first = pageOf("faq.html").split('id="one-module"')[1]?.split("</section>")[0] ?? "";
+  assert.match(textOf(first), /Захватите модуль.*Еще три приема в следующих трех ответах/u);
+});
+
+test("code, review and delivery stay within 110 words per stage", () => {
+  for (const output of PICTURES) {
+    for (const id of ["code", "review", "delivery"]) {
+      const stage = walkOf(output).get(id);
+      assert.ok(stage);
+      const count = wordsOf(blocksOf(`<main>${stage}</main>`).join(" ")).length;
+      assert.ok(count <= 110, `${output}#${id}: ${String(count)} words`);
+    }
+  }
 });

@@ -350,7 +350,7 @@
                       <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
                     >Напарник</span
                   >
-                  <span class="flow-act">описывает коммиты</span>
+                  <span class="flow-act">предлагает текст коммита</span>
                 </p>
                 <p class="cell cell-human">
                   <span class="flow-who"
@@ -359,7 +359,9 @@
                       <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
                     >Ответственный</span
                   >
-                  <span class="flow-act">описывает и разрешает выпуск</span>
+                  <span class="flow-act"
+                    >готовит описание выпуска и письмо менеджерам, разрешает выпуск</span
+                  >
                 </p>
               </div>
               <p class="cell cell-out">
@@ -430,16 +432,14 @@
         ></a>
       </p>
       <div class="tried">
+        <p><b>Проверили:</b> 25.12.2026 добавили телефон двумя путями. Код писали модели</p>
         <p>
-          <b>Проверили:</b> Qwen добавил телефон по трем предложениям, тест поймал в ответе чужое
-          имя функции, 25.12.2026
+          <b>Не проверили:</b> форму из ответа ИИ, Напарник и GigaChat с 1С. Этапы по документации
         </p>
-        <p><b>Не проверили:</b> 1С:Напарник и GigaChat с 1С. Этапы ниже по документации</p>
       </div>
       <p class="tried">
-        Вся работа ИИ:
         <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/ai.md"
-          >пример на GitHub</a
+          >Сравнение двух путей</a
         >
       </p>
       <ol class="walk walk-ai">
@@ -759,7 +759,7 @@
               </p>
               <p class="bubble">Нарочно сломал: И на Или</p>
               <div class="terminal-window">
-                <p>OneScript: отдельная копия onec-order-reference (README)</p>
+                <p>OneScript: запуск кода 1С без 1С</p>
                 <pre
                   class="terminal"
                 ><code><span class="command">npm run check -- --gate test</span>
@@ -770,6 +770,13 @@
 <span class="ok">ok    телефон «», провести</span>
 <span class="ok">Проверено наборов входных данных функций: 18; <span class="together">пропусков: 0.</span></span></code></pre>
               </div>
+              <small
+                ><a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/test.os"
+                  aria-label="OneScript: в примере, на каждой правке"
+                  >в примере, на каждой правке</a
+                ></small
+              >
               <p class="decided">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
@@ -812,12 +819,11 @@
                   <rect x="4" y="8" width="16" height="11" rx="3" />
                   <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg
                 ><span
-                  ><b><a href="sources.html#naparnik">1С:Напарник</a></b> описывает коммиты</span
+                  ><b><a href="sources.html#naparnik">1С:Напарник</a></b> предлагает текст
+                  коммита</span
                 >
               </p>
-              <p class="bubble bubble-ai">
-                Сообщение коммита: предупреждение о пустом телефоне при проведении
-              </p>
+              <p class="bubble bubble-ai">Текст коммита: предупредить о пустом телефоне</p>
             </div>
             <span class="arrow" aria-hidden="true"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -829,9 +835,12 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span><b>Ответственный</b> описывает и разрешает выпуск</span>
+                ><span
+                  ><b>Ответственный</b> готовит описание выпуска и письмо менеджерам, разрешает
+                  выпуск</span
+                >
               </p>
-              <p class="bubble">Менеджерам: если телефона нет, 1С предупредит и проведет заказ</p>
+              <p class="bubble">Письмо менеджерам: без телефона 1С предупредит и проведет заказ</p>
               <p class="decided">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
@@ -1296,15 +1305,14 @@
               <li>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-                ><span>Пять приемов проверили и взяли в «Стандарт»</span>
+                ><span><a href="faq.html#one-module">Пять проверенных приемов</a></span>
               </li>
             </ul>
           </li>
         </ul>
         <p class="footnote">
-          Проба ai_rules_1c, 23.12.2026: одна задача без серверов и 1С. ИИ прочитал код и поставил с
-          правилами 95 и 96 из 100, без них 91 и 92. cc-1c-skills не запускали. Начните с копии
-          проекта
+          ai_rules_1c, 23.12.2026: задача без серверов и 1С. Оценки модели с правилами 95 и 96 из
+          100, без них 91 и 92. cc-1c-skills не запускали. Начните с копии
         </p>
       </section>
       <p class="next">

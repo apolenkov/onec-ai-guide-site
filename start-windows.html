@@ -533,7 +533,7 @@
                     aria-label="Команды"
                   ><code><span class="command">code --install-extension 1c-syntax.language-1c-bsl</span></code></pre>
                 </div>
-                <p>Когда откроете первый файл:</p>
+                <p>Когда откроете файл из папки шага 1:</p>
                 <ol class="chain">
                   <li><span>Continue without Signing In</span></li>
                   <li><span>Manage</span></li>
@@ -1206,7 +1206,8 @@
                       <summary>Ошибка?</summary>
                       <ul>
                         <li>
-                          Лишние правки:
+                          Сначала посмотрите <code>git diff</code>. Следующая команда вернет файлы
+                          целиком и сотрет ваши правки. Если они не нужны:
                           <code>git restore common-module.bsl form-module.bsl test.os</code>
                         </li>
                       </ul>
@@ -1509,7 +1510,7 @@
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-5">
-          <p>Проверяем исходное правило в готовой базе. Самовывоза из шага 3 в готовой базе нет.</p>
+          <p>Исходный модуль без правок из шага 3. Самовывоза из шага 3 в готовой базе нет.</p>
           <p class="footnote">
             На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.
           </p>

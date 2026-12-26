@@ -10,6 +10,7 @@ import { bubble, decided } from "../../components/speech.ts";
 import { recommended, type StageView } from "../../components/walk.ts";
 import { aiProofs, standardProofs } from "../../reference.ts";
 import { referenceRun } from "../../reference-run.ts";
+import { caption, exampleTools, namedCaption } from "../../tools.ts";
 
 const TITLE = "Заказ покупателя";
 
@@ -36,15 +37,15 @@ const shownCases = cases
 
 export const tests: StageView = {
   standard: {
-    does: "проходит три случая в тестовой базе",
-    tool: "YAxUnit, Vanessa",
+    does: "проверяет три заказа",
+    tool: [exampleTools.unit, exampleTools.vanessa].map(namedCaption).join("<br>"),
     picture: `<div class="cases">${shownCases}</div>`,
     tried: {
-      ran: "все случаи правила в YAxUnit, без телефона и в форме",
-      not: "в форме заказ с телефоном и черновик; Vanessa, ей нужны два сеанса, а учебная версия дает один",
+      ran: "правило в YAxUnit. 26.12.2026 через Vanessa проверили в форме три заказа: без телефона, с телефоном, черновик. Сломали правило, упал сценарий заказа без телефона",
+      not: "8.3 и Windows",
     },
     result: ["Все три случая сошлись с проектом"],
-    source: recommended("вносить в основную версию после тестов"),
+    source: recommended("сливать после тестов"),
     proof: standardProofs.tests,
   },
   withAi: {
@@ -59,7 +60,8 @@ export const tests: StageView = {
     }),
     decision:
       bubble("Нарочно сломал: И на Или") +
-      terminal(referenceRun, "OneScript: отдельная копия onec-order-reference (README)") +
+      terminal(referenceRun, "OneScript: запуск кода 1С без 1С") +
+      `<small>${caption(exampleTools.oneScript)}</small>` +
       decided("Тесту можно верить"),
     proof: aiProofs.tests,
   },

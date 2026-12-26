@@ -118,8 +118,8 @@ export const stages: readonly Stage[] = [
     toolsWithAi: { name: "Копия базы, обновление" },
     person: "Ответственный",
     alone: "описывает и ставит версию",
-    decides: "описывает и разрешает выпуск",
-    ai: { does: "описывает коммиты", tool: aiTools.naparnik },
+    decides: "готовит описание выпуска и письмо менеджерам, разрешает выпуск",
+    ai: { does: "предлагает текст коммита", tool: aiTools.naparnik },
     result: { name: "Новая версия" },
   },
   {

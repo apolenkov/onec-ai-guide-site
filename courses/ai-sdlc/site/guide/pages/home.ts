@@ -15,6 +15,7 @@ import { button, note } from "../components/speech.ts";
 import { standardWalk, toTools } from "../components/walk.ts";
 import { REFERENCE } from "../reference.ts";
 import { stages } from "../stages.ts";
+import { caption, type ExampleTool, exampleTools } from "../tools.ts";
 import { stageViews } from "./stages/views.ts";
 
 const HEADING = PROCESS_TITLES.standard;
@@ -33,47 +34,35 @@ const formerPlaces = (recorded.pages[HOME] ?? [])
 
 const source = (id: string, name: string): string => `<a href="sources.html#${id}">${name}</a>`;
 
-const exampleLink = (path: string, text: string): string =>
-  `<a href="${REFERENCE}/blob/main/${path}">${text}</a>`;
-
-const bslExample = exampleLink("docs/gates.md", "в примере");
-const checks = (note = bslExample): Way["adds"][number] => ({
-  icon: "checks",
-  name: source("checks", "BSL\u00A0LS"),
-  note,
+const addition = (
+  icon: Way["adds"][number]["icon"],
+  item: ExampleTool,
+  work: string,
+): Way["adds"][number] => ({
+  icon,
+  name: source(item === exampleTools.sync ? "gitsync" : "checks", item.name.replace(" ", "\u00A0")),
+  note: `${work}<br>${caption(item)}`,
 });
+
+const branchCheck = addition("checks", exampleTools.bsl, "проверяет каждую ветку");
 
 const rows: readonly Way[] = [
   {
     ...teamWays.storage,
     adds: [
-      {
-        icon: "tree",
-        name: source("gitsync", "gitsync"),
-        note: "копия хранилища в Git; в примере нет",
-      },
-      checks(`анализ: ${bslExample}`),
+      addition("tree", exampleTools.sync, "копия хранилища в Git"),
+      addition("checks", exampleTools.bsl, "ищет ошибки в коде"),
     ],
-    fresh: "видно, кто что менял и где ошибки",
+    fresh: "видны авторы правок и ошибки",
   },
   {
     ...teamWays.designerGit,
-    adds: [
-      checks(),
-      { icon: "check", name: source("checks", "Vanessa"), note: "формы; в примере нет" },
-    ],
+    adds: [branchCheck, addition("check", exampleTools.vanessa, "повторяет действия в форме")],
     fresh: "ошибки видны до слияния",
   },
   {
     ...teamWays.edtGit,
-    adds: [
-      checks(),
-      {
-        icon: "check",
-        name: source("checks", "YAxUnit"),
-        note: `тесты: ${exampleLink("tests/yaxunit/README.md", "в примере вручную")}`,
-      },
-    ],
+    adds: [branchCheck, addition("check", exampleTools.unit, "тесты общих модулей")],
     fresh: "правку проверяет тест",
   },
 ];
@@ -82,35 +71,38 @@ const month = timeline([
   {
     title: "День 1",
     actions: [
-      { who: "Тимлид", does: "выбирает один проект для пробы" },
+      { who: "Тимлид", does: "выбирает проект" },
       { who: "Администратор", does: "готовит копию базы" },
     ],
   },
   {
     title: "Неделя 1",
     actions: [
-      { who: "DevOps", does: "включает проверки: показывают ошибки, работу не останавливают" },
+      {
+        who: "DevOps",
+        does: "для старой базы включает предупреждения без остановки работы. В примере требуется ноль замечаний",
+      },
     ],
   },
   {
     title: "Месяц",
     actions: [
-      { who: "Разработчики", does: "исправляют ошибки только в новом коде" },
-      { who: "Тестировщик", does: "пишет тест на каждую новую правку" },
-      { who: "Руководитель", does: "решает, какие проверки сделать обязательными", decides: true },
+      { who: "Разработчики", does: "исправляют только новые ошибки" },
+      { who: "Тестировщик", does: "тестирует каждую правку" },
+      { who: "Руководитель", does: "выбирает обязательные проверки", decides: true },
     ],
   },
 ]);
 
 const tools = `<section class="part tools-part" id="tools"><span id="team"></span><h2>Инструменты: дополнить, не ломая работу</h2>${ways(rows, "right")}</section>
-<section class="part"><h2>Как внедрить</h2>${month}${note("Порядок по неделям: наш совет, не правило 1С")}</section>`;
+<section class="part"><h2>Как внедрить</h2>${month}${note("Сроки примерные")}</section>`;
 
 const main = `<div>${formerPlaces.join("")}</div>
 <div class="hero">${processTitle(false)}
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
-<p class="tried">Впервые в 1С? <a href="start.html">Начните с учебной задачи</a>. <b>«Проверили»</b> — сами, учебная 1С 8.5.4 Linux, 25.12.2026. 8.3 и Windows не запускали: повторите на копии базы. Остальное по документации, заказчик придуман. <a href="${REFERENCE}">Пример от просьбы до выпуска</a>. <a href="faq.html">Почему такие правила</a></p>
+<p class="tried">Новичок? <a href="start.html">Начните с учебной задачи</a>. <b>«Проверили»</b> на учебной 1С 8.5.4, Linux, 25-26.12.2026. 8.3 и Windows не проверяли. Остальное по документации. Заказчик вымышлен. <a href="${REFERENCE}">Пример на GitHub</a>. <a href="faq.html">Почему такие правила</a></p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}
