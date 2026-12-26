@@ -63,3 +63,17 @@ test("an archive with a stale BSL module identifies that module", async () => {
     await rm(folder, { recursive: true, force: true });
   }
 });
+
+test("Docker quick start keeps destructive volume removal out of the ordinary commands", async () => {
+  const readme = await readFile(path.join(ROOT, "examples", "onec-docker", "README.md"), "utf8");
+  const commands = readme.slice(readme.indexOf("## Команды"), readme.indexOf("## Пример"));
+  const removal = commands.indexOf("### Удаление всех данных");
+  assert.ok(removal > 0, "Volume removal needs its own section");
+  const ordinary = commands.slice(0, removal);
+  const destructive = commands.slice(removal);
+  assert.match(ordinary, /docker compose up -d/u);
+  assert.match(ordinary, /docker compose stop/u);
+  assert.doesNotMatch(ordinary, /docker compose down -v/u);
+  assert.match(destructive, /резервную копию[\s\S]*docker compose down -v/u);
+  assert.match(destructive, /безвозвратно[\s\S]*docker compose down -v/u);
+});
