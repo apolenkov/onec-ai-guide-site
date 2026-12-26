@@ -54,19 +54,20 @@
     <main id="main">
       <div class="back-line"></div>
       <div class="hero">
-        <h1>С нуля: задача в 1С с ИИ</h1>
+        <h1>С нуля: 1С с ИИ</h1>
         <nav class="os-switch" aria-label="Ваша система">
           <a href="start-windows.html" data-os="windows" aria-current="page">Windows</a
           ><a href="start.html?os=mac" data-os="mac">Mac</a
           ><a href="start-debian.html" data-os="debian">Debian</a>
         </nav>
         <p class="lead">
-          Нужно: Windows 11 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа
+          Нужно: Windows 11 x64, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа.
+          Команды выполняйте на компьютере, с телефона страницу удобно только читать.
         </p>
       </div>
       <p class="start-first">
         <a class="button" href="#step-1"
-          >Начать шаг&nbsp;1<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          >Начать урок<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 12h15" />
             <path d="m13 6 6 6-6 6" /></svg
         ></a>
@@ -91,7 +92,7 @@
             <dl>
               <div class="cell-onec">
                 <dt class="row-name">Получится</dt>
-                <dd>Код 1С работает</dd>
+                <dd>Рабочий код</dd>
               </div>
               <div>
                 <dt class="row-name">Ставим</dt>
@@ -171,7 +172,7 @@
             <dl>
               <div class="cell-onec">
                 <dt class="row-name">Получится</dt>
-                <dd>1С с базой</dd>
+                <dd>Готовая база</dd>
               </div>
               <div>
                 <dt class="row-name">Ставим</dt>
@@ -179,7 +180,7 @@
               </div>
               <div>
                 <dt class="row-name">Время, цена</dt>
-                <dd>не оценивали<small>бесплатно, анкета</small></dd>
+                <dd>неизвестно<small>бесплатно, анкета</small></dd>
               </div>
             </dl>
           </li>
@@ -196,7 +197,7 @@
             <dl>
               <div class="cell-onec">
                 <dt class="row-name">Получится</dt>
-                <dd>Правило в форме</dd>
+                <dd>Проверка правила</dd>
               </div>
               <div>
                 <dt class="row-name">Ставим</dt>
@@ -204,7 +205,7 @@
               </div>
               <div>
                 <dt class="row-name">Время, цена</dt>
-                <dd>не оценивали<small>бесплатно</small></dd>
+                <dd>неизвестно<small>бесплатно</small></dd>
               </div>
             </dl>
           </li>
@@ -222,7 +223,7 @@
             <dl>
               <div class="cell-made-by-ai">
                 <dt class="row-name">Получится</dt>
-                <dd>ИИ в среде 1С</dd>
+                <dd>ИИ в EDT</dd>
               </div>
               <div>
                 <dt class="row-name">Ставим</dt>
@@ -231,7 +232,7 @@
               <div>
                 <dt class="row-name">Время, цена</dt>
                 <dd>
-                  не оценивали<small>нужен <a href="sources.html#naparnik">1С:ИТС</a></small>
+                  неизвестно<small>нужен <a href="sources.html#naparnik">1С:ИТС</a></small>
                 </dd>
               </div>
             </dl>
@@ -258,12 +259,12 @@
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 5h18v14H3z" />
                 <path d="m7 10 3 2.5L7 15M12.5 15H17" /></svg></span
-            >1. Запустите код 1С без 1С
+            >1. Запустите код 1С
           </h2>
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-1">
-          <p>OneScript — запуск кода 1С без платформы.</p>
+          <p>OneScript без платформы.</p>
           <ol class="steps">
             <li>
               <span class="dot"
@@ -321,7 +322,7 @@
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
               ></span>
-              <h3>Скачайте и сверьте сумму</h3>
+              <h3>Скачайте, сверьте сумму</h3>
               <div>
                 <div class="pair">
                   <div>
@@ -331,10 +332,14 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">New-Item -ItemType Directory -Force $HOME\onec-start</span>
-<span class="command">cd $HOME\onec-start</span>
-<span class="command">curl.exe -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/OneScript-2.2.0-win-x64.zip</span>
-<span class="command">(Get-FileHash OneScript-2.2.0-win-x64.zip).Hash -eq &quot;b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267&quot;</span></code></pre>
+                      ><code><span class="command">&amp; {</span>
+<span class="command">  $ErrorActionPreference = &quot;Stop&quot;</span>
+<span class="command">  New-Item -ItemType Directory -Force $HOME\onec-start</span>
+<span class="command">  cd $HOME\onec-start</span>
+<span class="command">  curl.exe -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/OneScript-2.2.0-win-x64.zip; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  if ((Get-FileHash OneScript-2.2.0-win-x64.zip).Hash -ne &quot;b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e0956928267&quot;) { throw &quot;Сумма не совпала&quot; }</span>
+<span class="command">  $true</span>
+<span class="command">}</span></code></pre>
                     </div>
                   </div>
                   <span class="arrow" aria-hidden="true"
@@ -375,8 +380,12 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">Expand-Archive OneScript-2.2.0-win-x64.zip onescript</span>
-<span class="command">.\onescript\bin\oscript.exe -version</span></code></pre>
+                      ><code><span class="command">&amp; {</span>
+<span class="command">  $ErrorActionPreference = &quot;Stop&quot;</span>
+<span class="command">  cd $HOME\onec-start</span>
+<span class="command">  Expand-Archive OneScript-2.2.0-win-x64.zip onescript</span>
+<span class="command">  .\onescript\bin\oscript.exe -version; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">}</span></code></pre>
                     </div>
                   </div>
                   <span class="arrow" aria-hidden="true"
@@ -410,8 +419,11 @@
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
               ></span>
-              <h3>Возьмите пример, запустите тест</h3>
+              <h3>Пример: запустите тест</h3>
               <div>
+                <p class="footnote">
+                  Появилась ошибка: остановитесь и исправьте ее. В конце увидите 6 из 6.
+                </p>
                 <div class="pair">
                   <div>
                     <div class="commands ps" data-copy>
@@ -420,15 +432,20 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git</span>
-<span class="command">Copy-Item -Recurse onec-ai-guide-site\examples\order-address order-address</span>
-<span class="command">cd order-address</span>
-<span class="command">git init</span>
-<span class="command">git config user.name &quot;Student&quot;</span>
-<span class="command">git config user.email &quot;student@example.invalid&quot;</span>
-<span class="command">git add .</span>
-<span class="command">git commit -m &quot;start&quot;</span>
-<span class="command">..\onescript\bin\oscript.exe test.os</span></code></pre>
+                      ><code><span class="command">&amp; {</span>
+<span class="command">  $ErrorActionPreference = &quot;Stop&quot;</span>
+<span class="command">  cd $HOME\onec-start</span>
+<span class="command">  if ((Test-Path -LiteralPath onec-ai-guide-site) -or (Test-Path -LiteralPath order-address)) { throw &quot;Папка уже есть: сохраните работу в другом месте&quot; }</span>
+<span class="command">  git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  Copy-Item -Recurse onec-ai-guide-site\examples\order-address order-address</span>
+<span class="command">  cd order-address</span>
+<span class="command">  git init; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  git config user.name &quot;Student&quot;; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  git config user.email &quot;student@example.invalid&quot;; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  git add .; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  git commit -m &quot;start&quot;; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  ..\onescript\bin\oscript.exe test.os; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">}</span></code></pre>
                     </div>
                   </div>
                   <span class="arrow" aria-hidden="true"
@@ -458,7 +475,8 @@
                       <li>
                         Папка уже есть: перейдите в <code>$HOME\onec-start</code>, перенесите
                         существующие <code>onec-ai-guide-site</code> и <code>order-address</code> в
-                        новые папки и проверьте, что работа сохранена; повторите команды.
+                        новые папки и проверьте, что работа сохранена; повторите команды. Успешный
+                        первый запуск сохранит коммит.
                       </li>
                       <li>Нечитаемые буквы: наберите <code>chcp 65001</code>, повторите тест.</li>
                     </ul>
@@ -894,6 +912,7 @@
               </div>
             </li>
           </ol>
+          <p class="footnote">Выберите один вариант: GigaChat или Claude Code.</p>
           <details class="choice" name="ai-way" open>
             <summary>GigaChat: из России</summary>
             <ol class="steps">
@@ -1229,6 +1248,10 @@
               ></span>
               <h3>Сохраните работу</h3>
               <div>
+                <p class="footnote">
+                  Только после теста: 4 строки, 8 наборов, 0 пропусков. Если нет — вернитесь к
+                  правке.
+                </p>
                 <div class="pair">
                   <div>
                     <div class="commands ps" data-copy>
@@ -1237,8 +1260,15 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">cd $HOME\onec-start\order-address</span>
-<span class="command">git commit -am &quot;Pickup needs no address&quot;</span></code></pre>
+                      ><code><span class="command">&amp; {</span>
+<span class="command">  $ErrorActionPreference = &quot;Stop&quot;</span>
+<span class="command">  cd $HOME\onec-start\order-address</span>
+<span class="command">  $result = &amp; ..\onescript\bin\oscript.exe test.os</span>
+<span class="command">  $status = $LASTEXITCODE</span>
+<span class="command">  $result</span>
+<span class="command">  if ($status -ne 0 -or -not ($result -match '^[^0-9:;]+: 4; [^0-9:;]+: 8; [^0-9:;]+: 0\.$')) { throw &quot;Сначала исправьте тест: нужны 4 строки, 8 наборов, 0 пропусков&quot; }</span>
+<span class="command">  git commit -am &quot;Pickup needs no address&quot;; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">}</span></code></pre>
                     </div>
                   </div>
                   <span class="arrow" aria-hidden="true"
@@ -1249,7 +1279,10 @@
                   <div>
                     <div class="terminal-window">
                       <p>Должно быть</p>
-                      <pre class="terminal"><code><span class="output">…</span>
+                      <pre
+                        class="terminal"
+                      ><code><span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
+<span class="output">…</span>
 <span class="output"> 4 files changed, …</span></code></pre>
                     </div>
                   </div>
@@ -1278,7 +1311,7 @@
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 8l9-5 9 5v9l-9 5-9-5z" />
                 <path d="m3 8 9 5 9-5M12 13v9" /></svg></span
-            >4. Запустите настоящую 1С в Docker
+            >4. Запустите 1С в Docker
           </h2>
           <span class="not-run">не запускали</span>
         </summary>
@@ -1396,11 +1429,17 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">$env:ONEC_LICENSE_OK=&quot;yes&quot;; docker compose up -d</span>
-<span class="command">docker compose logs -f</span></code></pre>
+                  ><code><span class="command">&amp; {</span>
+<span class="command">  $ErrorActionPreference = &quot;Stop&quot;</span>
+<span class="command">  cd $HOME\onec-start\onec-ai-guide-site\examples\onec-docker</span>
+<span class="command">  $env:ONEC_LICENSE_OK=&quot;yes&quot;</span>
+<span class="command">  docker compose up -d; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">  docker compose logs -f; if ($LASTEXITCODE -ne 0) { throw &quot;Команда завершилась ошибкой&quot; }</span>
+<span class="command">}</span></code></pre>
                 </div>
                 <p class="footnote">
-                  Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.
+                  При ошибке запуска дальше не идите. Первый раз долго: ждите список заказов в
+                  браузере. Ctrl+C закрывает журнал, 1С продолжит работу.
                 </p>
                 <div class="footnote">
                   <details>
@@ -1429,13 +1468,19 @@
               ></span>
               <h3>Откройте 1С в браузере</h3>
               <div>
-                <p>
-                  <code
-                    >http://localhost:6081/vnc.html?<wbr />autoconnect=1<wbr />&amp;<wbr />resize=scale</code
-                  >
-                </p>
                 <p class="footnote">
-                  Увидите список «Заказ покупателя». Пароля нет, экран виден только с вашей машины.
+                  На компьютере, где запущен Docker, вставьте адрес в браузер. С телефона он
+                  недоступен.
+                </p>
+                <div data-copy>
+                  <div class="code code-plain">
+                    <p>Адрес</p>
+                    <pre><code>http:/<wbr>/<wbr>localhost:6081/<wbr>vnc.html?autoconnect=1&amp;resize=scale</code></pre>
+                  </div>
+                </div>
+                <p class="footnote">
+                  Дождитесь списка «Заказ покупателя». Пароля нет, экран виден только с вашей
+                  машины.
                 </p>
                 <p class="footnote">
                   Образ и тома с 1С никому не передавайте: учебная версия выдана вам.
@@ -1463,12 +1508,12 @@
             <span class="dot"
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg></span
-            >5. Проверьте правило в форме
+            >5. Проверьте форму
           </h2>
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-5">
-          <p>Исходный модуль без правок из шага 3.</p>
+          <p>Исходный модуль без правок из шага 3. Самовывоза из шага 3 в готовой базе нет.</p>
           <p class="footnote">
             На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.
           </p>
@@ -1521,7 +1566,6 @@
                   ><code><span class="command">cd $HOME\onec-start\onec-ai-guide-site\examples\order-address</span>
 <span class="command">code common-module.bsl form-module.bsl</span></code></pre>
                 </div>
-                <p class="footnote">Самовывоза из шага 3 в готовой базе нет.</p>
               </div>
             </li>
           </ol>
@@ -1546,11 +1590,12 @@
               ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="4" y="8" width="16" height="11" rx="3" />
                 <path d="M12 4v4M9 13v1.5M15 13v1.5" /></svg></span
-            >6. Включите Напарника в EDT
+            >6. Включите Напарника
           </h2>
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-6">
+          <p>Шаг дополнительный: без EDT, совместимой 1С и ИТС урок закончен на шаге 5.</p>
           <p>
             EDT не называет учебную 1С из шага 4:
             <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html"

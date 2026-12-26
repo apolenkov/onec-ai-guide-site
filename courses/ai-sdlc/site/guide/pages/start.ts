@@ -46,16 +46,16 @@ const AI_TOOLS = `${source("gigachat", "GigaChat")} или ${source("claude", "C
 const FREE = "бесплатно";
 const QUARTER = "15\u00A0минут";
 /** Step 4 was rewritten and nobody has finished it since: like step 5, it has no estimate. */
-const NOT_MEASURED = "не оценивали";
+const NOT_MEASURED = "неизвестно";
 
 type Row = Omit<Stop, "installs">;
 
 const FIRST: Row = {
   id: "step-1",
   title: "1. Код 1С",
-  heading: "1. Запустите код 1С без 1С",
+  heading: "1. Запустите код 1С",
   icon: "terminal",
-  gives: "Код 1С работает",
+  gives: "Рабочий код",
   time: QUARTER,
   price: FREE,
 };
@@ -84,9 +84,9 @@ const THIRD: Row = {
 const FOURTH: Row = {
   id: "step-4",
   title: "4. Настоящая 1С",
-  heading: "4. Запустите настоящую 1С в Docker",
+  heading: "4. Запустите 1С в Docker",
   icon: "box",
-  gives: "1С с базой",
+  gives: "Готовая база",
   time: NOT_MEASURED,
   price: "бесплатно, анкета",
 };
@@ -94,9 +94,9 @@ const FOURTH: Row = {
 const FIFTH: Row = {
   id: "step-5",
   title: "5. Форма",
-  heading: "5. Проверьте правило в форме",
+  heading: "5. Проверьте форму",
   icon: "checks",
-  gives: "Правило в форме",
+  gives: "Проверка правила",
   time: NOT_MEASURED,
   price: FREE,
 };
@@ -104,9 +104,9 @@ const FIFTH: Row = {
 const SIXTH: Row = {
   id: "step-6",
   title: "6. Напарник",
-  heading: "6. Включите Напарника в EDT",
+  heading: "6. Включите Напарника",
   icon: "ai",
-  gives: "ИИ в среде 1С",
+  gives: "ИИ в EDT",
   time: NOT_MEASURED,
   price: `нужен ${source("naparnik", "1С:ИТС")}`,
   ai: true,
@@ -186,15 +186,16 @@ function partHtml(
 }
 
 const EDT_LIMIT =
-  '<p>EDT не называет учебную 1С из шага 4: <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html">нужна</a> 8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.</p><p>Шаг не запускали: нужны вход и подписка 1С:ИТС.</p>';
+  '<p>Шаг дополнительный: без EDT, совместимой 1С и ИТС урок закончен на шаге 5.</p><p>EDT не называет учебную 1С из шага 4: <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html">нужна</a> 8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.</p><p>Шаг не запускали: нужны вход и подписка 1С:ИТС.</p>';
 
 function partsHtml(system: System): string {
   const bodies = [
-    "<p>OneScript — запуск кода 1С без платформы.</p>" + firstStep(system),
+    "<p>OneScript без платформы.</p>" + firstStep(system),
     "<p>Тест ловит ошибку, потом пишете свое.</p>" + secondStep(system),
     "<p>Новое правило: при самовывозе адрес не нужен.</p>" + thirdStep(system),
     platformStep(system),
-    "<p>Исходный модуль без правок из шага 3.</p>" + formStep(system),
+    "<p>Исходный модуль без правок из шага 3. Самовывоза из шага 3 в готовой базе нет.</p>" +
+      formStep(system),
     EDT_LIMIT + edtStep(system),
   ];
   const stops = stopsOf(system.os);
@@ -224,17 +225,17 @@ const NEEDS: Record<Os, string> = {
 const WARNING: Record<Os, string> = {
   windows:
     '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
-  mac: "Шаги 4-5: эмуляция, первая сборка медленная",
-  debian: "Шаги 4-5: 1С работает в Docker. На Debian этот способ не запускали",
+  mac: "Шаги 4-5: эмуляция замедляет первую сборку",
+  debian: "Шаги 4-5: 1С в Docker; на Debian не запускали",
 };
 
 function pageOfSystem(system: System): GuidePage {
   const { os, name, output, walk } = system;
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
-  const main = `<div class="hero"><h1>С нуля: задача в 1С с ИИ</h1>${osSwitch(os)}
-<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа</p></div>
-<p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
+  const main = `<div class="hero"><h1>С нуля: 1С с ИИ</h1>${osSwitch(os)}
+<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа. Команды выполняйте на компьютере, с телефона страницу удобно только читать.</p></div>
+<p class="start-first"><a class="button" href="#step-1">Начать урок${icon("right")}</a></p>
 ${mapHtml(system)}
 <p class="onec-warning">${icon("warning")}<span>${WARNING[os]}</span></p>
 ${run}

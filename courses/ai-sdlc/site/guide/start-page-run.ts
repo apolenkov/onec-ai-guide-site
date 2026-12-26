@@ -24,6 +24,8 @@ const ARCHIVE_SHA256 = "c1869194b2fd1935b9ca190dc0604426f6b1f4a43729b287b38133a1
 
 const OPEN_EXAMPLE: TerminalLine = ["command", "cd ~/onec-start/order-address"];
 const TEST: TerminalLine = ["command", "../onescript/bin/oscript test.os"];
+export const PICKUP_RECEIPT =
+  "Проверено строк: 4; наборов входных данных функции: 8; пропусков: 0.";
 const CUT: TerminalLine = ["output", "…"];
 export const NOT_IN_1C: TerminalLine = [
   "output",
@@ -116,7 +118,7 @@ export const runs = {
     CUT,
     ["ok", "ok    Пустой, провести, самовывоз [адрес «»]"],
     ["ok", "ok    Пустой, провести, самовывоз [адрес «   »]"],
-    ["ok", "Проверено строк: 4; наборов входных данных функции: 8; пропусков: 0."],
+    ["ok", PICKUP_RECEIPT],
     NOT_IN_1C,
     CUT,
   ],

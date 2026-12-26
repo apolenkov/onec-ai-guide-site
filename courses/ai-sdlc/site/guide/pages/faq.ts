@@ -12,8 +12,7 @@ const HEADING = "Почему такие правила";
 
 /** The command that repeats the proofs of the example, and where to run it. */
 const SELF_TEST = "npm run check -- --self-test";
-const IN_EXAMPLE =
-  "<p>В папке скачанного примера, сначала установка по README. Без gitleaks поломки секретов пропускаются; число поломок зависит от версии</p>";
+const IN_EXAMPLE = `<p>В корне <a href="${REFERENCE}#readme">onec-order-reference</a>, не order-address. Установка по README. Без gitleaks поломки секретов пропускаются; число поломок зависит от версии</p>`;
 
 const output = (lines: readonly TerminalLine[], title = "Что вывела программа"): string =>
   terminal(lines, title);

@@ -102,7 +102,7 @@ const main = `<div>${formerPlaces.join("")}</div>
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}
-<p class="tried"><b>«Проверили»</b> на учебной 1С 8.5.4, Linux, 25 и 26.12.2026. 8.3 и Windows не проверяли. Остальное по документации. Заказчик вымышлен. <a href="${REFERENCE}">Пример на GitHub</a>. <a href="faq.html">Почему такие правила</a></p>
+<p class="tried">Новичок? <a href="start.html">Начните с учебной задачи</a>. <b>«Проверили»</b> на учебной 1С 8.5.4, Linux, 25-26.12.2026. 8.3 и Windows не проверяли. Остальное по документации. Заказчик вымышлен. <a href="${REFERENCE}">Пример на GitHub</a>. <a href="faq.html">Почему такие правила</a></p>
 ${standardWalk(stageViews)}
 ${tools}
 ${button(AI, "Процесс с ИИ")}
