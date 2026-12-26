@@ -6,7 +6,13 @@ import path from "node:path";
 import { after, test } from "node:test";
 
 import { checkLinks } from "../../scripts/check-links.ts";
-import { listFiles, REPOSITORY_URL, SITE_URL, toPosix } from "../../scripts/lib/site.ts";
+import {
+  decodeEntities,
+  listFiles,
+  REPOSITORY_URL,
+  SITE_URL,
+  toPosix,
+} from "../../scripts/lib/site.ts";
 
 type SiteFiles = Readonly<Record<string, string>>;
 
@@ -292,4 +298,57 @@ test("a renamed or invented Markdown heading is reported with its source line", 
   });
   const { errors } = await checkLinks(root);
   assert.deepEqual(errors, BAD_FRAGMENT_ERRORS);
+});
+
+test("Markdown entities decode as HTML character references without throwing", () => {
+  assert.equal(decodeEntities("&#0; &#x110000; &#xD800;"), "\uFFFD \uFFFD \uFFFD");
+  assert.equal(decodeEntities("&eacute; &frac12; &notit; &AMP; &amP;"), "é ½ &notit; & &amP;");
+});
+
+test("Markdown link destinations and heading anchors use decoded named references", async () => {
+  const root = await siteWith({
+    "guide.md": "# Caf&eacute; &frac12;",
+    "café.md": "# Target",
+    "README.md": "[heading](guide.md#café-½) [file](caf&eacute;.md)",
+  });
+  assert.deepEqual((await checkLinks(root)).errors, []);
+});
+
+test("reference links, including collapsed and shortcut forms, are checked at their use", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "[full][label]",
+      "[label][]",
+      "![label]",
+      "[valid][good]",
+      "[LABEL]: missing.md",
+      "[label]: ignored.md",
+      '[good]: <docs/target.html#rules> "title"',
+    ].join("\n"),
+    "docs/target.html": target,
+  });
+  assert.deepEqual((await checkLinks(root)).errors, [
+    "README.md:1 missing.md\n  missing file missing.md",
+    "README.md:2 missing.md\n  missing file missing.md",
+    "README.md:3 missing.md\n  missing file missing.md",
+  ]);
+});
+
+test("unused definitions and reference examples inside code are not links", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "`[missing]`",
+      "\\[missing]",
+      "~~~md",
+      "[missing]",
+      "[valid]: wrong.md",
+      "~~~",
+      "[valid]",
+      "[valid]: docs/target.html#rules",
+      "[missing]: gone.md",
+      "[unused]: unknown.md",
+    ].join("\n"),
+    "docs/target.html": target,
+  });
+  assert.deepEqual((await checkLinks(root)).errors, []);
 });

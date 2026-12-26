@@ -2,6 +2,8 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
+import { attribute, elements, parseHtmlFragment } from "./html.ts";
+
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide-site/";
 export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/";
@@ -25,15 +27,7 @@ const SKIPPED_DIRS = new Set([
   "playwright-report",
   "openspec",
 ]);
-const ENTITIES: Readonly<Record<string, string>> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-};
-const ENTITY_PATTERN = /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi;
+const ENTITY_PATTERN = /&(?:#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi;
 
 /** A relative path with "/" as the separator, whatever the system uses. */
 export function toPosix(file: string, separator = path.sep): string {
@@ -50,13 +44,10 @@ export async function listFiles(extensions: readonly string[], root = ROOT): Pro
     .sort();
 }
 
-function decodeEntity(match: string, name: string): string {
-  if (name.startsWith("#")) {
-    const code =
-      name[1]?.toLowerCase() === "x" ? parseInt(name.slice(2), 16) : Number(name.slice(1));
-    return String.fromCodePoint(code);
-  }
-  return ENTITIES[name.toLowerCase()] ?? match;
+/** Decode only complete references; the HTML attribute tokenizer leaves ambiguous named references intact. */
+function decodeEntity(match: string): string {
+  const [element] = elements(parseHtmlFragment(`<a href="${match}"></a>`));
+  return element === undefined ? match : (attribute(element, "href") ?? match);
 }
 
 export function decodeEntities(text: string): string {

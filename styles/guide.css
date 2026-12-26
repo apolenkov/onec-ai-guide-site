@@ -61,7 +61,8 @@ code {
 }
 
 /* The longest name of a stage fits a phone of 320 px with large text */
-h1 {
+h1,
+.process-title {
   font-size: min(var(--size-26), 10.5vw);
   font-weight: 800;
   line-height: 1.1;
@@ -885,6 +886,14 @@ main > .onec-warning {
   html:not([data-menu="js"]) .top .fold-more {
     display: flex;
     align-self: stretch;
+  }
+}
+
+/* Above the fallback threshold the seven names still need room before the wider desktop spacing fits.
+   Give back only the inter-item gap on the narrow desktop without JavaScript, not the text size. */
+@media (width >= 62rem) and (width < 66rem) {
+  html:not([data-menu="js"]) .top .menu-list {
+    gap: var(--space-12);
   }
 }
 

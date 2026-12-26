@@ -2,7 +2,13 @@
 
 import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
-import { placeOf, processHtml, switcher } from "../components/diagrams/process.ts";
+import {
+  placeOf,
+  PROCESS_TITLES,
+  processHtml,
+  processTitle,
+  switcher,
+} from "../components/diagrams/process.ts";
 import { teamWays, timeline, type Way, ways } from "../components/diagrams/ways.ts";
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
@@ -11,7 +17,7 @@ import { REFERENCE } from "../reference.ts";
 import { stages } from "../stages.ts";
 import { stageViews } from "./stages/views.ts";
 
-const HEADING = "Стандарт разработки 1С";
+const HEADING = PROCESS_TITLES.standard;
 
 /** The saved places of the former home page: a stage keeps its own, the team and its tools stand at the tools,
  * the others lead to the top. */
@@ -88,7 +94,7 @@ const tools = `<section class="part tools-part" id="tools"><span id="team"></spa
 <section class="part"><h2>Как внедрить</h2>${month}${note("Порядок по неделям: наш совет, не правило 1С")}</section>`;
 
 const main = `<div>${formerPlaces.join("")}</div>
-<div class="hero"><h1>${HEADING}</h1>
+<div class="hero">${processTitle(false)}
 ${switcher(false)}</div>
 ${processHtml(false)}
 ${toTools}

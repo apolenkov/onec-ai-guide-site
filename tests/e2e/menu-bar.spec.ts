@@ -36,6 +36,30 @@ const theBar = (page: Page): Promise<{ height: number; lines: number; button: st
     };
   });
 
+/** Find a visible point outside the menu on passive page content, not on a link or control. */
+const outsideMenuPoint = (page: Page): Promise<{ x: number; y: number } | null> =>
+  page.evaluate(() => {
+    const controls =
+      "a, button, input, select, textarea, label, summary, [tabindex], [contenteditable], [onclick], [role=button], [role=link], .fold-menu, .fold-more";
+    const main = document.querySelector("main");
+    if (!main) return null;
+    // Test the actual hit target: text size and font metrics can move a live link under a fixed coordinate.
+    const start = Math.floor(innerHeight / 2);
+    const rows = Array.from(
+      { length: Math.ceil((innerHeight - start) / 12) },
+      (_, at) => start + at * 12,
+    );
+    const points = rows.flatMap((y) =>
+      [16, Math.floor(innerWidth / 2), innerWidth - 16].map((x) => ({ x, y })),
+    );
+    return (
+      points.find(({ x, y }) => {
+        const target = document.elementFromPoint(x, y);
+        return target !== null && main.contains(target) && target.closest(controls) === null;
+      }) ?? null
+    );
+  });
+
 test.describe("the sizes of the bar and the list of the menu", () => {
   test("at 1440 px the bar is 56 px and the seven names stand in one line", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -168,9 +192,14 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       // A click beside the list closes it too, and the focus also comes back.
       await page.keyboard.press("Enter");
       await expect(button).toHaveAttribute("aria-expanded", "true");
-      await page.mouse.click(180, 600);
+      const outside = await outsideMenuPoint(page);
+      expect(outside, "a visible passive point outside the open menu").not.toBeNull();
+      if (!outside) throw new Error("no passive point outside the open menu");
+      const before = page.url();
+      await page.mouse.click(outside.x, outside.y);
       await expect(button).toHaveAttribute("aria-expanded", "false");
       await expect(button).toBeFocused();
+      await expect(page).toHaveURL(before);
       // The Tab past the last name closes the list as well: the focus walks on to the page by
       // itself, and the button does not take it back.
       await page.keyboard.press("Enter");

@@ -243,6 +243,30 @@
   color: var(--ai);
 }
 
+/* In the single-column hero, the titles keep the switch on the same line on both pages.
+   A hidden counterpart in the same grid cell reserves only the larger actual wrapped height.
+   The heading's text and accessible name remain its own; the desktop hero keeps its original layout. */
+.process-title {
+  display: contents;
+}
+
+@media (width < 48rem) {
+  .process-title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process-title > h1,
+  .process-title::after {
+    grid-area: 1 / 1;
+  }
+
+  .process-title::after {
+    content: var(--process-counterpart);
+    visibility: hidden;
+  }
+}
+
 @media (width >= 48rem) {
   .hero:has(.switch) {
     display: grid;
@@ -375,7 +399,11 @@
   .flow-stages h2 a {
     flex-direction: column;
     gap: var(--space-8);
+    min-width: 0;
+    max-width: 100%;
     margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   .flow-stages .dot {
@@ -419,8 +447,10 @@
   .cell {
     display: grid;
     place-content: center;
+    min-width: 0;
     padding: var(--space-8);
     text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* The sign stands over a name that does not fit beside it */

@@ -70,3 +70,43 @@ test("a second trigger is noticed after an empty line or a comment", () => {
   const source = "on:\n  workflow_dispatch:\n\n# note\n  pull_request:\n";
   assert.deepEqual(triggers(source), ["workflow_dispatch", "pull_request"]);
 });
+
+// Browser checks must finish after the parallel non-browser checks.
+const NON_BROWSER = [
+  "format",
+  "lint",
+  "typecheck",
+  "layers",
+  "ls-lint",
+  "unused",
+  "copies",
+  "spell",
+  "standards-verify",
+  "test-site",
+] as const;
+
+const SCRIPTS: Readonly<Record<string, string>> = {
+  "standards-verify": "standards:verify",
+  "test-site": "test:site",
+};
+
+function job(name: string, script = name): { name: string; files: string; run: string } {
+  return { name, files: "echo package.json", run: `: {files} && node --run ${script}` };
+}
+
+test("pre-push runs all ten non-browser checks together before the unchanged browser check", async () => {
+  const source = await readFile(path.join(ROOT, "lefthook.yml"), "utf8");
+  const config = parse(source) as Record<string, unknown>;
+  assert.deepEqual(config["pre-push"], {
+    jobs: [
+      {
+        name: "non-browser",
+        group: {
+          parallel: true,
+          jobs: NON_BROWSER.map((name) => job(name, SCRIPTS[name] ?? name)),
+        },
+      },
+      job("quick-e2e", "test:e2e:quick"),
+    ],
+  });
+});

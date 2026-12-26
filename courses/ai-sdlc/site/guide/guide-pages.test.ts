@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import { linksIn, targetOf, textOf } from "../built-pages.ts";
 import { at } from "../checked.ts";
+import { PROCESS_TITLES, processTitleStyles } from "./components/diagrams/process.ts";
 import { guidePages } from "./guide-pages.ts";
 import { REFERENCE } from "./reference.ts";
 import { stageAt, stages } from "./stages.ts";
@@ -319,6 +320,21 @@ test("the standard has no AI in its picture and its words", () => {
     .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
     .replace(/<a class="twin"[^>]*>Как с ИИ →<\/a>/gu, "");
   assert.doesNotMatch(own, /cell-mated|class="mate"|who-ai|chip-ai|ИИ|Напарник|GigaChat/u);
+});
+
+test("the process title counterparts are stylesheet values, not page text", () => {
+  const css = processTitleStyles();
+  assert.ok(
+    css.includes(
+      `[data-section="standard"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.ai)}; }`,
+    ),
+  );
+  assert.ok(
+    css.includes(
+      `[data-section="ai"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.standard)}; }`,
+    ),
+  );
+  for (const output of PICTURES) assert.doesNotMatch(pageOf(output), /data-counterpart=/u);
 });
 
 test("the chart fills as many figures as its text says", () => {

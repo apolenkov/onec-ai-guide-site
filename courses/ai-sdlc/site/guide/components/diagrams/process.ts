@@ -10,6 +10,26 @@ export const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещае�
 /** The places of a reader in a picture: only the standard keeps the saved places of the former home page. */
 export const placeOf = (id: Stage["id"]): string => `stage-${id}`;
 
+/** The two visible headings share a title slot on narrow screens. */
+export const PROCESS_TITLES = {
+  standard: "Стандарт разработки 1С",
+  ai: "Процесс 1С вместе с\u00a0ИИ",
+} as const;
+
+/** The page contains only its own heading text. */
+export function processTitle(withAi: boolean): string {
+  const title = withAi ? PROCESS_TITLES.ai : PROCESS_TITLES.standard;
+  return `<div class="process-title"><h1>${escapeHtml(title)}</h1></div>`;
+}
+
+/** Generated presentation values use the same canonical titles, not hidden text in the page markup. */
+export function processTitleStyles(): string {
+  return [
+    `[data-section="standard"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.ai)}; }`,
+    `[data-section="ai"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.standard)}; }`,
+  ].join("\n\n");
+}
+
 /** The same two links on both pages, in the same place. */
 export function switcher(withAi: boolean): string {
   const views: readonly (readonly [string, IconName, string])[] = [

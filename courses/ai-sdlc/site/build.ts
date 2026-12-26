@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { BROWSER_SOURCE, toBrowserJs } from "../../../tools/lib/browser.ts";
 import { copiedFiles } from "./build-config.ts";
+import { processTitleStyles } from "./guide/components/diagrams/process.ts";
 import type { Page } from "./guide/components/layout.ts";
 import { guidePages } from "./guide/guide-pages.ts";
 import { movedPages } from "./publication/moved-pages.ts";
@@ -38,6 +39,9 @@ async function writeFileIn(
 async function readCopied(source: string): Promise<string | Buffer> {
   const inputPath = path.join(import.meta.dirname, source);
   if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
+  if (source === "guide/styles/process.css") {
+    return `${await fs.readFile(inputPath, "utf8")}\n${processTitleStyles()}\n`;
+  }
   return fs.readFile(inputPath);
 }
 

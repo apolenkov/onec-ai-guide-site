@@ -33,39 +33,43 @@ pre-commit:
 # Lefthook skips a command when the push has no changed files (an empty commit, a branch that is not
 # checked out). The constant file keeps every check running; the command ignores it.
 pre-push:
-  parallel: true
-  commands:
-    format:
-      files: echo package.json
-      run: ": {files} && node --run format"
-    lint:
-      files: echo package.json
-      run: ": {files} && node --run lint"
-    typecheck:
-      files: echo package.json
-      run: ": {files} && node --run typecheck"
-    layers:
-      files: echo package.json
-      run: ": {files} && node --run layers"
-    ls-lint:
-      files: echo package.json
-      run: ": {files} && node --run ls-lint"
-    unused:
-      files: echo package.json
-      run: ": {files} && node --run unused"
-    copies:
-      files: echo package.json
-      run: ": {files} && node --run copies"
-    spell:
-      files: echo package.json
-      run: ": {files} && node --run spell"
-    standards-verify:
-      files: echo package.json
-      run: ": {files} && node --run standards:verify"
-    test-site:
-      files: echo package.json
-      run: ": {files} && node --run test:site"
-    # Three cheap scenarios of steady.spec.ts, picked by name: a few seconds. The full set is test:e2e.
-    quick-e2e:
+  # The browser uses the same machine: finish the parallel checks before launching it.
+  jobs:
+    - name: non-browser
+      group:
+        parallel: true
+        jobs:
+          - name: format
+            files: echo package.json
+            run: ": {files} && node --run format"
+          - name: lint
+            files: echo package.json
+            run: ": {files} && node --run lint"
+          - name: typecheck
+            files: echo package.json
+            run: ": {files} && node --run typecheck"
+          - name: layers
+            files: echo package.json
+            run: ": {files} && node --run layers"
+          - name: ls-lint
+            files: echo package.json
+            run: ": {files} && node --run ls-lint"
+          - name: unused
+            files: echo package.json
+            run: ": {files} && node --run unused"
+          - name: copies
+            files: echo package.json
+            run: ": {files} && node --run copies"
+          - name: spell
+            files: echo package.json
+            run: ": {files} && node --run spell"
+          - name: standards-verify
+            files: echo package.json
+            run: ": {files} && node --run standards:verify"
+          - name: test-site
+            files: echo package.json
+            run: ": {files} && node --run test:site"
+    # Three cheap scenarios of steady.spec.ts, picked by name; the full set is test:e2e.
+    - name: quick-e2e
       files: echo package.json
       run: ": {files} && node --run test:e2e:quick"
