@@ -94,11 +94,22 @@ function job(name: string, script = name): { name: string; files: string; run: s
   return { name, files: "echo package.json", run: `: {files} && node --run ${script}` };
 }
 
+function treeGuard(name: string): object {
+  return {
+    name,
+    files: "echo package.json",
+    use_stdin: true,
+    run: ": {files} && node scripts/check-push-tree.ts",
+  };
+}
+
 test("pre-push runs all ten non-browser checks together before the unchanged browser check", async () => {
   const source = await readFile(path.join(ROOT, "lefthook.yml"), "utf8");
   const config = parse(source) as Record<string, unknown>;
   assert.deepEqual(config["pre-push"], {
+    piped: true,
     jobs: [
+      treeGuard("outgoing-tree-before"),
       {
         name: "non-browser",
         group: {
@@ -107,6 +118,7 @@ test("pre-push runs all ten non-browser checks together before the unchanged bro
         },
       },
       job("quick-e2e", "test:e2e:quick"),
+      treeGuard("outgoing-tree-after"),
     ],
   });
 });
