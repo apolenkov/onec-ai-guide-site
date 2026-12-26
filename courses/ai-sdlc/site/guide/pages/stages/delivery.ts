@@ -19,7 +19,7 @@ export const delivery: StageView = {
   standard: {
     does: "обновляет базу",
     tool: "Копия базы, обновление",
-    picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>После копии нет новых заказов — верните копию. Есть — не загружайте копию, выпустите исправление</span></p>`,
+    picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>Новых заказов после копии нет: верните копию. Есть: копию не загружайте, выпустите исправление</span></p>`,
     tried: {
       ran: "выпуск репетировали на учебной базе, рабочей у нас нет. Откат стер новые заказы",
     },

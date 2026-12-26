@@ -130,12 +130,16 @@ test("the page leads to the standard and to the documents of 1С", () => {
 
 test("restore only if no new orders have arrived", () => {
   const copy = sections.find((part) => part[1] === "db-copy");
-  assert.match(
-    textOf(copy?.[2] ?? ""),
-    /Нет новых заказов после копии — верните копию\. Есть новые — не загружайте копию, исправьте ошибку в новой версии/u,
-  );
+  const decision = textOf(copy?.[2] ?? "");
+  assert.match(decision, /заказов не было: верните копию/u);
+  assert.match(decision, /Появились заказы: не загружайте копию.*в новой версии/u);
 });
 
-test("the sixteen flags belong to a separate extension trial", () => {
-  assert.match(text, /Отдельная проба расширения.*16 ключей/u);
+test("the extension can silently fail even when the configuration passes", () => {
+  const trial = sections.find((part) => part[1] === "ext-check")?.[2] ?? "";
+  const [answer = "", proof = ""] = trial.split('<div class="evidence">');
+  assert.match(textOf(answer), /1С открылась без сообщений, а доработка перестала работать/u);
+  assert.match(textOf(answer), /после обновления базы проверка расширений/u);
+  assert.doesNotMatch(answer, /CheckModules|CheckConfig|16 ключей/u);
+  assert.match(textOf(proof), /CheckConfig, 16 ключей/u);
 });
