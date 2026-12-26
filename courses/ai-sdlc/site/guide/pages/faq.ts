@@ -107,7 +107,7 @@ const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead">Десять 
 <nav class="jump" aria-label="На этой странице"><ul>${jumps}</ul></nav>
 ${shown(proofs)}
 <h2 class="dispute">${DISPUTES_HEAD}</h2>
-${note("Пробы 25.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не было. Команды под ответами")}
+${note("Пробы 25 и 26.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не было. Команды под ответами")}
 ${shown(disputes)}
 <script src="page-controls.js" defer></script>`;
 

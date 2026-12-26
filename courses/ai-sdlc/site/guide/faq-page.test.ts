@@ -6,8 +6,10 @@ import { test } from "node:test";
 
 import { linksIn, textOf } from "../built-pages.ts";
 import { guidePages } from "./guide-pages.ts";
+import { REFERENCE } from "./reference.ts";
 
-const html = guidePages().find(({ output }) => output === "faq.html")?.html ?? "";
+const pages = guidePages();
+const html = pages.find(({ output }) => output === "faq.html")?.html ?? "";
 const text = textOf(html).replaceAll("\u00A0", " ");
 
 /** A question with its parts: from its place to the next one. */
@@ -142,4 +144,23 @@ test("the extension can silently fail even when the configuration passes", () =>
   assert.match(textOf(answer), /после обновления базы проверка расширений/u);
   assert.doesNotMatch(answer, /CheckModules|CheckConfig|16 ключей/u);
   assert.match(textOf(proof), /CheckConfig, 16 ключей/u);
+});
+
+test("the four trials are linked from their answers and the review stage", () => {
+  const target = `${REFERENCE}/blob/main/tests/platform/README.md`;
+  const index = pages.find(({ output }) => output === "index.html")?.html ?? "";
+  const review = index.split('<li id="review">')[1]?.split('<li id="tests">')[0] ?? "";
+  assert.ok(linksIn(review).some(({ href }) => href === target));
+  for (const id of ["one-module", "exit-code", "ext-check"]) {
+    const answer = sections.find(([, place]) => place === id)?.[2] ?? "";
+    const source = answer.split('<p class="from">')[1]?.split("</p>")[0] ?? "";
+    assert.ok(
+      linksIn(source).some(({ href }) => href === target),
+      id,
+    );
+  }
+  assert.match(text, /25 и 26\.12\.2026/u);
+  assert.match(text, /один модуль за несколько секунд/u);
+  assert.match(text, /26\.12\.2026 при запуске 1С вызвали функцию.*Да → Нет → Да/u);
+  assert.doesNotMatch(text, /Автотест на саму доработку поймал бы/u);
 });

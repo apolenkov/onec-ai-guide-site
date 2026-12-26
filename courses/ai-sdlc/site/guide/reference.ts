@@ -5,6 +5,7 @@ import { EXAMPLE_URL } from "../../../../scripts/lib/site.ts";
 import type { Proof } from "./components/walk.ts";
 
 export const REFERENCE = EXAMPLE_URL;
+export const PLATFORM_TRIALS = `${REFERENCE}/blob/main/tests/platform/README.md`;
 
 /** A link to the work of one stage: the words on it and the page of the repository it opens. */
 const proof = (text: string, path: string): Proof => ({

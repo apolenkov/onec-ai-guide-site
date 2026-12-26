@@ -9,7 +9,7 @@ import { bslCode } from "../../components/screens/code.ts";
 import { aiBubble, decided } from "../../components/speech.ts";
 import { compact, recommended, type StageView } from "../../components/walk.ts";
 import { messageCall } from "../../example-code.ts";
-import { aiProofs, standardProofs } from "../../reference.ts";
+import { aiProofs, PLATFORM_TRIALS, standardProofs } from "../../reference.ts";
 import { exampleTools, namedCaption } from "../../tools.ts";
 
 const WRONG_NAME = "Функция НужноПредупреждениеБезТелефона(Телефон, Проведение) Экспорт";
@@ -40,7 +40,7 @@ export const review: StageView = {
     result: ["Замечание исправлено", "Основную правку проверила другая модель"],
     source:
       recommended("проверять с максимальными настройками") +
-      '<a href="faq.html#one-module">Проба 25.12.2026</a>',
+      `<a href="faq.html#one-module">Проба 25.12.2026</a> <a href="${PLATFORM_TRIALS}">Повторить</a>`,
     proof: standardProofs.review,
   },
   withAi: {
