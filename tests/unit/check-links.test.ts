@@ -377,3 +377,109 @@ test("reference continuation and angle-bracket destinations report missing files
     "README.md:1 missing.md\n  missing file missing.md",
   ]);
 });
+
+test("a backtick in the fence info prevents it from masking real links", async () => {
+  const root = await siteWith({
+    "README.md": ["```inline```", "[bad](missing1.md)", "## Visible"].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0] ?? "", /README\.md:2 missing1\.md/u);
+});
+
+test("list and block quote fences ignore examples but not surrounding links", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "1.  Example",
+      "    ```md",
+      "    [example](ignored-list.md)",
+      "    ```",
+      "    [real](missing-list.md)",
+      "",
+      "> ```md",
+      "> [example](ignored-quote.md)",
+      "> ```",
+      "> [real](missing-quote.md)",
+      "",
+      "    ```not-a-fence",
+      "[real](missing-outside.md)",
+    ].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 3);
+  assert.match(errors[0] ?? "", /README\.md:5 missing-list\.md/u);
+  assert.match(errors[1] ?? "", /README\.md:10 missing-quote\.md/u);
+  assert.match(errors[2] ?? "", /README\.md:13 missing-outside\.md/u);
+});
+
+test("an unclosed container fence cannot hide links after its container", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "> 1.  Example",
+      ">     ~~~md `info`",
+      ">     [example](ignored.md)",
+      "[real](first.md)",
+      "",
+      "1.  Example",
+      "    ```md",
+      "    [example](ignored-again.md)",
+      "## Visible",
+      "[real](second.md)",
+      "[heading](#visible)",
+    ].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0] ?? "", /README\.md:4 first\.md/u);
+  assert.match(errors[1] ?? "", /README\.md:10 second\.md/u);
+});
+
+test("an ordered marker other than one cannot interrupt a paragraph", async () => {
+  const root = await siteWith({
+    "README.md": ["A paragraph", "2.  Example", "    ```md", "    [real](missing.md)"].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0] ?? "", /README\.md:4 missing\.md/u);
+});
+
+test("a tab after a list marker sets the continuation indentation", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "-\tExample",
+      "    ```md",
+      "    [example](ignored.md)",
+      "    ```",
+      "    [real](missing.md)",
+    ].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0] ?? "", /README\.md:5 missing\.md/u);
+});
+
+test("a standalone setext marker is paragraph text, not a heading", async () => {
+  const root = await siteWith({
+    "README.md": ["===", "2.  Example", "    ```md", "    [real](missing.md)"].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0] ?? "", /README\.md:4 missing\.md/u);
+});
+
+test("an actual setext heading allows a following ordered list beginning with two", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "A heading",
+      "===",
+      "2.  Example",
+      "    ```md",
+      "    [example](ignored.md)",
+      "    ```",
+      "[real](missing.md)",
+    ].join("\n"),
+  });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0] ?? "", /README\.md:7 missing\.md/u);
+});

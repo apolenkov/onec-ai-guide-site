@@ -9,6 +9,7 @@ import path from "node:path";
 
 import type { HtmlElement, HtmlNode } from "./lib/html.ts";
 import { attribute, elements, parseDocument, parseHtmlFragment } from "./lib/html.ts";
+import { fenceScanner } from "./lib/markdown-fences.ts";
 import { decodeEntities, lineOf, listFiles, REPOSITORY_URL, ROOT, SITE_URL } from "./lib/site.ts";
 
 interface LinkRecord {
@@ -56,7 +57,6 @@ const SOURCE_VIEW_SEARCH = "?plain=1";
 const TARGET_EXTENSION = /\.(?:html|md)$/;
 // GitHub shows a file under blob/ and a directory, with its README.md, under tree/.
 const REPOSITORY_FILES = ["blob/main/", "tree/main/"].map((part) => REPOSITORY_URL + part);
-const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HEADING = /^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 // GitHub shows a Markdown file rendered; only its source view (?plain=1) scrolls to a line.
 const LINE_ANCHOR = /^L\d+(?:-L\d+)?$/;
@@ -115,30 +115,13 @@ function addHeadingAnchor(line: string, anchors: Set<string>, seen: Map<string, 
   anchors.add(count ? `${slug}-${String(count)}` : slug);
 }
 
-function nextFence(line: string, fence: string | null): string | null {
-  const match = FENCE.exec(line);
-  const marker = match?.[1];
-  const rest = match?.[2] ?? "";
-  if (fence !== null) {
-    const closes =
-      marker !== undefined &&
-      marker.startsWith(fence.charAt(0)) &&
-      marker.length >= fence.length &&
-      rest.trim() === "";
-    return closes ? null : fence;
-  }
-  return marker ?? null;
-}
-
-/** Anchors GitHub makes for the ATX headings of a Markdown file; a repeated heading gets -1, -2 and so on. */
+/** Anchors GitHub makes for the hash-prefixed headings of a Markdown file; a repeated heading gets -1, -2 and so on. */
 export function markdownAnchors(markdown: string): Set<string> {
   const anchors = new Set<string>();
   const seen = new Map<string, number>();
-  let fence: string | null = null;
+  const inFence = fenceScanner();
   for (const line of markdown.split(/\r?\n/)) {
-    const next = nextFence(line, fence);
-    if (next !== fence || fence !== null) fence = next;
-    else addHeadingAnchor(line, anchors, seen);
+    if (!inFence(line)) addHeadingAnchor(line, anchors, seen);
   }
   return anchors;
 }
@@ -163,15 +146,10 @@ function blank(text: string): string {
 }
 
 function withoutMarkdownCode(text: string): string {
-  let fence: string | null = null;
+  const inFence = fenceScanner();
   return text
     .split("\n")
-    .map((line) => {
-      const next = nextFence(line.replace(/\r$/u, ""), fence);
-      const inCode = fence !== null || next !== null;
-      fence = next;
-      return inCode ? blank(line) : line.replace(/`[^`\n]+`/g, blank);
-    })
+    .map((line) => (inFence(line) ? blank(line) : line.replace(/`[^`\n]+`/g, blank)))
     .join("\n");
 }
 

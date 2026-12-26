@@ -63,14 +63,21 @@ function head(root: string): string {
   return sha;
 }
 
-function verifyRef(root: string, sha: string, line: string): void {
+interface PushRef {
+  localRef: string;
+  localSha: string;
+  remoteRef: string;
+  remoteSha: string;
+}
+
+function parseRef(sha: string, line: string): PushRef {
   const fields = line.trim().split(/\s+/u);
   const [localRef, localSha, remoteRef, remoteSha] = fields;
   if (
     fields.length !== REF_FIELDS ||
     !localRef ||
     !localSha ||
-    !remoteRef ||
+    !remoteRef?.startsWith("refs/") ||
     !remoteSha ||
     !SHA.test(localSha) ||
     !SHA.test(remoteSha) ||
@@ -79,16 +86,30 @@ function verifyRef(root: string, sha: string, line: string): void {
   ) {
     throw new Error("pre-push: malformed Git ref input.");
   }
-  if (ZERO.test(localSha)) {
-    if (localRef !== "(delete)") throw new Error("pre-push: unexpected zero local SHA.");
-    return;
+  return { localRef, localSha, remoteRef, remoteSha };
+}
+
+function isDeletion(ref: PushRef): boolean {
+  const zero = ZERO.test(ref.localSha);
+  const deleted = ref.localRef === "(delete)";
+  if (zero && !deleted) throw new Error("pre-push: unexpected zero local SHA.");
+  if (deleted && (!zero || ZERO.test(ref.remoteSha))) {
+    throw new Error("pre-push: malformed deletion ref.");
   }
-  const outgoing = git(root, ["rev-parse", "--verify", `${localSha}^{commit}`]).trim();
+  return deleted;
+}
+
+function verifyRef(root: string, sha: string, line: string): boolean {
+  const ref = parseRef(sha, line);
+  git(root, ["check-ref-format", ref.remoteRef]);
+  if (isDeletion(ref)) return false;
+  const outgoing = git(root, ["rev-parse", "--verify", `${ref.localSha}^{commit}`]).trim();
   if (outgoing !== sha) {
     throw new Error(
       `pre-push: outgoing ${outgoing} differs from HEAD ${sha}; check out the outgoing commit.`,
     );
   }
+  return true;
 }
 
 function executableMatches(mode: string, actual: number): boolean {
@@ -188,16 +209,16 @@ export function verifyPushTree(
   root: string,
   input: string,
   activeEnvironment: NodeJS.ProcessEnv,
-): string {
+): string | null {
   const directory = realpathSync(root);
   checkEffectiveGit(directory, activeEnvironment);
   if (realpathSync(git(directory, ["rev-parse", "--show-toplevel"]).trim()) !== directory) {
     throw new Error("pre-push: run the guard from the checkout root.");
   }
   const sha = head(directory);
-  for (const line of input.split("\n").filter((item) => item.trim() !== "")) {
-    verifyRef(directory, sha, line);
-  }
+  const lines = input.replace(/\n$/u, "").split("\n");
+  const updates = lines.map((line) => verifyRef(directory, sha, line));
+  if (!updates.includes(true)) return null;
   checkFlags(directory);
   const tree = entries(directory, ["ls-tree", "-r", "-z", sha]);
   checkIndex(directory, tree);
@@ -209,7 +230,11 @@ export function verifyPushTree(
 if (import.meta.main) {
   try {
     const sha = verifyPushTree(process.cwd(), readFileSync(0, "utf8"), process.env);
-    console.log(`pre-push: SHA ${sha}; index and working file content match.`);
+    console.log(
+      sha === null
+        ? "pre-push: deletion-only refs; no commit is sent."
+        : `pre-push: SHA ${sha}; index and working file content match.`,
+    );
   } catch (error: unknown) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
