@@ -210,3 +210,28 @@ test("a Git environment override cannot select a different work tree", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /effective Git work tree/u);
 });
+
+test("deletion-only input does not check dirty disk, mixed input still does", () => {
+  const root = fixture();
+  const sha = git(root, "rev-parse", "HEAD");
+  const deletion = `(delete) ${"0".repeat(sha.length)} refs/heads/old ${sha}\n`;
+  writeFileSync(path.join(root, "extra.ts"), "export {};\n");
+  const deleted = guard(root, deletion + deletion.replace("old", "other"));
+  assert.equal(deleted.status, 0, deleted.stderr);
+  assert.match(deleted.stdout, /deletion-only/u);
+  assert.match(guard(root, deletion + ref(sha)).stderr, /untracked files/u);
+  assert.match(guard(root, ref(sha) + deletion).stderr, /untracked files/u);
+});
+
+test("empty or malformed deletion input never skips the tree check", () => {
+  const root = fixture();
+  const sha = git(root, "rev-parse", "HEAD");
+  const zero = "0".repeat(sha.length);
+  assert.equal(guard(root, "").status, 1);
+  assert.equal(guard(root, "\n").status, 1);
+  assert.equal(guard(root, `(delete) ${zero} not-a-ref ${sha}\n`).status, 1);
+  assert.equal(guard(root, `(delete) ${zero} other/old ${sha}\n`).status, 1);
+  assert.equal(guard(root, `(delete) ${zero} refs/heads/old ${zero}\n`).status, 1);
+  assert.equal(guard(root, `(delete) ${sha} refs/heads/old ${sha}\n`).status, 1);
+  assert.equal(guard(root, `(delete) ${zero} refs/heads/old ${sha}\ninvalid\n`).status, 1);
+});
