@@ -16,12 +16,18 @@ export const PROCESS_TITLES = {
   ai: "Процесс 1С вместе с\u00a0ИИ",
 } as const;
 
-/** Keep the actual heading text intact; the counterpart is only used for intrinsic CSS measurement. */
+/** The page contains only its own heading text. */
 export function processTitle(withAi: boolean): string {
-  const [title, counterpart] = withAi
-    ? [PROCESS_TITLES.ai, PROCESS_TITLES.standard]
-    : [PROCESS_TITLES.standard, PROCESS_TITLES.ai];
-  return `<div class="process-title" data-counterpart="${escapeHtml(counterpart)}"><h1>${escapeHtml(title)}</h1></div>`;
+  const title = withAi ? PROCESS_TITLES.ai : PROCESS_TITLES.standard;
+  return `<div class="process-title"><h1>${escapeHtml(title)}</h1></div>`;
+}
+
+/** Generated presentation values use the same canonical titles, not hidden text in the page markup. */
+export function processTitleStyles(): string {
+  return [
+    `[data-section="standard"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.ai)}; }`,
+    `[data-section="ai"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.standard)}; }`,
+  ].join("\n\n");
 }
 
 /** The same two links on both pages, in the same place. */

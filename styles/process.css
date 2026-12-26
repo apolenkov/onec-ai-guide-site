@@ -262,7 +262,7 @@
   }
 
   .process-title::after {
-    content: attr(data-counterpart);
+    content: var(--process-counterpart);
     visibility: hidden;
   }
 }
@@ -866,4 +866,12 @@
   .walk .arrow {
     margin-top: var(--space-32);
   }
+}
+
+[data-section="standard"] .process-title {
+  --process-counterpart: "Процесс 1С вместе с ИИ";
+}
+
+[data-section="ai"] .process-title {
+  --process-counterpart: "Стандарт разработки 1С";
 }
