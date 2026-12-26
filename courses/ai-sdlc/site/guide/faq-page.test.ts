@@ -62,6 +62,10 @@ test("each of the first four questions names the run its proof came from", () =>
   assert.match(of("rules"), /blob\/main\/README\.md/u);
   assert.match(of("rules"), /blob\/main\/docs\/gates\.md/u);
   assert.match(of("broken-test"), /blob\/main\/docs\/gates\.md/u);
+  for (const id of ["rules", "broken-test"]) {
+    assert.doesNotMatch(of(id), /43 из 43/u);
+    assert.match(of(id), /число поломок зависит от версии/u);
+  }
   assert.match(of("real-data"), /issues\/4/u);
   assert.match(of("real-data"), /blob\/main\/CHANGELOG\.md/u);
   assert.match(of("db-copy"), /href="index\.html#delivery"/u);

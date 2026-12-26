@@ -178,7 +178,7 @@ const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> 
       DOWNLOAD +
       typed(system, system.typed.vscode) +
       note("Спросит про репозиторий Microsoft: Да."),
-    lost: "apt не находит файл: сохраните .deb в папку загрузок, повторите.",
+    lost: "apt не находит файл: в cd укажите в кавычках путь к папке с .deb и повторите.",
   },
 };
 

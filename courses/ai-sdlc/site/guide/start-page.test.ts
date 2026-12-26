@@ -313,20 +313,22 @@ test("the Debian removal identifies the earlier run and the untested new order",
 });
 
 test("on Debian a downloaded file is taken from the folder of downloads", () => {
-  const downloads = 'cd "$(xdg-user-dir DOWNLOAD)"';
-  for (const [id, file] of [
-    ["step-2", "./code_*.deb"],
-    ["step-6", "1c_edt_distr_*.tar.gz"],
-  ] as const) {
-    const found = [...partOf(DEBIAN, id).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/gu)]
-      .map(([, html = ""]) => codeText(html))
-      .find((block) => block.includes(file));
-    assert.equal(found?.split("\n")[0], downloads, id);
+  const downloadFolder = `"$(dir=$(xdg-user-dir DOWNLOAD 2>/dev/null) && [ -n "$dir" ] && printf '%s' "$dir" || printf '%s' "$HOME/Downloads")"`;
+  const downloads = `cd ${downloadFolder}`;
+  const expected = [
+    `${downloads} && sudo apt install ./code_*.deb`,
+    `${downloads} && mkdir -p ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt && sudo ./1ce-installer`,
+    `cd ~/onec-start/onec-ai-guide-site/examples/onec-docker && mkdir -p distro && cp ${downloadFolder}/training_*_LinuxRun.tar.gz distro/`,
+  ];
+  const commands = commandsOf(DEBIAN);
+  for (const command of expected) assert.ok(commands.includes(command), command);
+  for (const standalone of [
+    "sudo apt install ./code_*.deb",
+    "sudo ./1ce-installer",
+    `cp ${downloadFolder}/training_*_LinuxRun.tar.gz distro/`,
+  ]) {
+    assert.ok(!commands.includes(standalone), standalone);
   }
-  assert.ok(
-    commandsOf(DEBIAN).includes('cp "$(xdg-user-dir DOWNLOAD)"/training_*_LinuxRun.tar.gz distro/'),
-  );
-  assert.match(commandsOf(DEBIAN).join("\n"), /^mkdir -p ~\/edt /mu);
 });
 
 test("a step before the last leads on to the next one", () => {
@@ -471,6 +473,15 @@ test("step 5 checks the ready form and says that the pickup is not in it", () =>
     for (const part of ["<span>Провести</span>", "code common-module.bsl form-module.bsl"])
       assert.ok(form.includes(part), `${output}: ${part}`);
     assert.match(form, /Самовывоза из шага 3 в готовой базе нет/u, output);
+    const original =
+      output === WINDOWS
+        ? String.raw`$HOME\onec-start\onec-ai-guide-site\examples\order-address`
+        : "~/onec-start/onec-ai-guide-site/examples/order-address";
+    assert.deepEqual(
+      commandsIn(form),
+      [`cd ${original}`, "code common-module.bsl form-module.bsl"],
+      output,
+    );
   }
 });
 

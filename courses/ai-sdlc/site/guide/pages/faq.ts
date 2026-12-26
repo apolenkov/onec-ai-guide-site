@@ -13,7 +13,7 @@ const HEADING = "Почему такие правила";
 /** The command that repeats the proofs of the example, and where to run it. */
 const SELF_TEST = "npm run check -- --self-test";
 const IN_EXAMPLE =
-  "<p>В папке скачанного примера, сначала установка по README. Без программы gitleaks выйдет «43 из 43»: поломки секретов пропускаются</p>";
+  "<p>В папке скачанного примера, сначала установка по README. Без gitleaks поломки секретов пропускаются; число поломок зависит от версии</p>";
 
 const output = (lines: readonly TerminalLine[], title = "Что вывела программа"): string =>
   terminal(lines, title);
@@ -24,7 +24,7 @@ const proofs: readonly Question[] = [
     jump: "Зачем правила",
     question: "Зачем нам вообще эти правила?",
     answer:
-      "Чтобы ошибку поймала машина, а не пользователь. В пример нарочно внесли 47 поломок, проверки поймали все 47",
+      "Чтобы ошибку поймала машина, а не пользователь. В пробе 25.12.2026 проверки поймали все 47 поломок",
     proof: output([["ok", "Самопроверка: 47 из 47 поломок поймано"]]),
     from: `<a href="${REFERENCE}/blob/main/README.md">README примера</a>, <a href="${REFERENCE}/blob/main/docs/gates.md">описание проверок</a>`,
     repeat: IN_EXAMPLE + commandBlock([SELF_TEST]),

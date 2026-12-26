@@ -152,6 +152,9 @@ test("each of the seven stages has its place, its picture and its decision with 
     assert.match(html, /<p class="walk-does who-ai">[\s\S]*?<\/p><(?:ul|ol|div|p)\b/u, id);
     assert.match(html, /<p class="walk-does who-person">[\s\S]*?<\/p><(?:p|div|ul)\b/u, id);
     assert.match(html, /<p class="decided">/u, id);
+    if (id === "tests") {
+      assert.match(html, /OneScript: отдельная копия onec-order-reference \(README\)/u);
+    }
   }
 });
 

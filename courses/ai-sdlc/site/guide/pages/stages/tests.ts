@@ -59,7 +59,7 @@ export const tests: StageView = {
     }),
     decision:
       bubble("Нарочно сломал: И на Или") +
-      terminal(referenceRun, "OneScript: запуск кода 1С без 1С") +
+      terminal(referenceRun, "OneScript: отдельная копия onec-order-reference (README)") +
       decided("Тесту можно верить"),
     proof: aiProofs.tests,
   },
