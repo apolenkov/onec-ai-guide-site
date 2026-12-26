@@ -352,3 +352,28 @@ test("unused definitions and reference examples inside code are not links", asyn
   });
   assert.deepEqual((await checkLinks(root)).errors, []);
 });
+
+test("reference continuation and angle-bracket destinations report missing files", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "[reference][ref]",
+      "",
+      "[ref]:",
+      "  missing.md",
+      "",
+      "[angle](<missing file.md>)",
+      "[valid][good]",
+      "[valid angle](<existing file.md>)",
+      "",
+      "[good]:",
+      "  <existing file.md>",
+    ].join("\n"),
+    "existing file.md": "# Existing",
+  });
+  const { errors, checked } = await checkLinks(root);
+  assert.equal(checked, 4);
+  assert.deepEqual(errors, [
+    "README.md:6 missing file.md\n  missing file missing file.md",
+    "README.md:1 missing.md\n  missing file missing.md",
+  ]);
+});

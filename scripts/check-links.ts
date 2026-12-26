@@ -47,7 +47,7 @@ interface TargetCheck {
 }
 
 const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
-const MARKDOWN_LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+const MARKDOWN_LINK = /!?\[[^\]]*\]\((<[^>\n]+>|[^)\s]+)(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const BASE = "https://site.invalid/";
 const INDEX_FILE = "index.html";
@@ -176,7 +176,7 @@ function withoutMarkdownCode(text: string): string {
 }
 
 const REFERENCE_DEFINITION =
-  /^ {0,3}\[([^\]\n]+)\]:[ \t]*(<[^>\n]+>|[^\s]+)(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t\r]*$/gm;
+  /^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:\r?\n[ \t]*)?(<[^>\n]+>|[^\s]+)(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t\r]*$/gm;
 const REFERENCE_USE = /!?\[([^\]\n]+)\](?:\[([^\]\n]*)\])?/g;
 
 function escapedAt(text: string, index: number): boolean {
@@ -188,6 +188,10 @@ function referenceLabel(label: string): string {
   return label.trim().replace(/\s+/g, " ").toUpperCase().toLowerCase();
 }
 
+function markdownDestination(target: string): string {
+  return target.startsWith("<") && target.endsWith(">") ? target.slice(1, -1) : target;
+}
+
 // Reference definitions use the first matching label, as in Markdown. Unused definitions
 // are not rendered links, and a definition itself must not be counted as a shortcut link.
 function referenceLinks(text: string): LinkRecord[] {
@@ -196,8 +200,7 @@ function referenceLinks(text: string): LinkRecord[] {
     REFERENCE_DEFINITION,
     (definition: string, label: string, target: string) => {
       const key = referenceLabel(label);
-      const destination =
-        target.startsWith("<") && target.endsWith(">") ? target.slice(1, -1) : target;
+      const destination = markdownDestination(target);
       if (!definitions.has(key)) definitions.set(key, destination);
       return blank(definition);
     },
@@ -217,7 +220,7 @@ export function linksIn(file: string, source: string): LinkRecord[] {
   if (!file.endsWith(MARKDOWN)) return htmlLinks(parseDocument(source));
   const text = withoutMarkdownCode(source);
   const links = Array.from(text.matchAll(MARKDOWN_LINK), (match) => ({
-    raw: decodeEntities(match[1] ?? ""),
+    raw: decodeEntities(markdownDestination(match[1] ?? "")),
     line: lineOf(text, match.index),
   }));
   return links.concat(referenceLinks(text), htmlLinks(parseHtmlFragment(text)));
