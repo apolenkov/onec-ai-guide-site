@@ -16,6 +16,7 @@ const paths = {
   left: '<path d="M20 12H5"/><path d="m11 6-6 6 6 6"/>',
   back: '<path d="M9 15 4 10l5-5"/><path d="M4 10h10.5a5 5 0 0 1 0 10H11"/>',
   up: '<path d="M12 20V5"/><path d="m6 11 6-6 6 6"/>',
+  down: '<path d="M12 4V19"/><path d="m6 13 6 6 6-6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cross: '<path d="m6 6 12 12M18 6 6 18"/>',
   todo: '<circle cx="12" cy="12" r="7.5"/>',

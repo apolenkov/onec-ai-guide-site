@@ -62,6 +62,7 @@ test("every question shows its answer, its proof, its source and hides only comm
 test("each of the first four questions names the run its proof came from", () => {
   const of = (id: string): string => sections.find(([, place]) => place === id)?.[0] ?? "";
   assert.match(of("rules"), /blob\/main\/README\.md/u);
+  assert.match(textOf(of("rules")), /В пробе 27\.12\.2026 проверки поймали все 97 поломок/u);
   assert.match(of("rules"), /blob\/main\/docs\/gates\.md/u);
   assert.match(of("broken-test"), /blob\/main\/docs\/gates\.md/u);
   for (const id of ["rules", "broken-test"]) {
@@ -84,7 +85,7 @@ test("the disputes stand under their own heading and keep the three tiles", () =
 
 /** The lines of the runs that carry the answers, by question. */
 const PRINTED: Readonly<Record<string, readonly string[]>> = {
-  rules: ["Самопроверка: 47 из 47 поломок поймано"],
+  rules: ["Самопроверка: 97 из 97 поломок поймано"],
   "broken-test": ["ожидалось False, получено True", "Не совпало проверок: 3"],
   "real-data": ["платформа молча обрезала номер"],
   "db-copy": ["вернули копию, и новые заказы пропали"],

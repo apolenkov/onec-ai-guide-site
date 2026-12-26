@@ -221,6 +221,7 @@ export function edtStep(system: System): string {
       title: "Создайте общий модуль",
       content:
         text(`${MODULE_NAME}, вставьте исходный модуль`) +
+        text("В этом проекте только модуль, формы нет: вызов менять не нужно") +
         typed(system, [`code ${ORIGINAL[system.os]}`]),
     },
     {

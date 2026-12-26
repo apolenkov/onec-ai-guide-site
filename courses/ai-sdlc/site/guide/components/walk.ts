@@ -71,7 +71,7 @@ export function recommended(text: string): string {
 }
 
 /** The way from the picture to the tools of a team on the same page. */
-export const toTools = `<p class="to-tools"><a class="back" href="#tools">Инструменты для вашей команды${icon("download")}</a></p>`;
+export const toTools = `<p class="to-tools"><a class="back" href="#tools">Инструменты для вашей команды${icon("down")}</a></p>`;
 
 function headHtml(stage: Stage, below: string, mate: string): string {
   const number = String(stages.indexOf(stage) + 1);

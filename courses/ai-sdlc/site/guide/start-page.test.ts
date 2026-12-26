@@ -242,6 +242,7 @@ test("Напарник gets the module of the clone, not the one the work has ch
   ] as const) {
     const step = partOf(output, "step-6");
     assert.match(step, /вставьте исходный модуль/u, output);
+    assert.match(step, /В этом проекте только модуль, формы нет: вызов менять не нужно/u, output);
     assert.deepEqual(
       commandsIn(step).filter((found) => found.startsWith("code ")),
       [command],
