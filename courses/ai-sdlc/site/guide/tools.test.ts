@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { textParts } from "../../../../scripts/lib/html.ts";
-import { linksIn } from "../built-pages.ts";
+import { linksIn, textOf } from "../built-pages.ts";
 import type { Page } from "./components/layout.ts";
 import { guidePages } from "./guide-pages.ts";
 import { type ExampleTool, exampleTools } from "./tools.ts";
@@ -20,6 +20,7 @@ const places = new Map<string, readonly ExampleTool[]>([
 ]);
 
 function checkCaptions({ output, html }: Page): void {
+  assert.doesNotMatch(textOf(html), /в примере (?:нет|вручную)/u);
   const expected = places.get(output) ?? [];
   const captions = linksIn(html).filter(({ text }) => text.includes("в примере,"));
   const visible = textParts(html).filter((text) => text.includes("в примере,"));

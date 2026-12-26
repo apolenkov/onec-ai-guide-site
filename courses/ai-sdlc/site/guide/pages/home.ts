@@ -51,7 +51,7 @@ const rows: readonly Way[] = [
     ...teamWays.storage,
     adds: [
       addition("tree", exampleTools.sync, "копия хранилища в Git"),
-      addition("checks", exampleTools.bsl, "ищет ошибки в этой копии"),
+      addition("checks", exampleTools.bsl, "ищет ошибки в коде"),
     ],
     fresh: "видны авторы правок и ошибки",
   },

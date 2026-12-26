@@ -196,7 +196,7 @@ function editorStep(system: System): Step {
     content:
       install(system) +
       typed(system, [EXTENSION_COMMAND]) +
-      "<p>Убедитесь, что открыта ваша папка из шага 1:</p>" +
+      "<p>Когда откроете файл из папки шага 1:</p>" +
       chain(TRUST) +
       note("Увидите цветные .bsl и .os. До Trust код серый, в желтых рамках.") +
       notRunOnMac(system, "VS Code не запускали.") +
@@ -278,7 +278,10 @@ function checkStep(system: System): Step {
   const answer = shown(system, "pickupDone")
     .filter(([kind]) => kind !== "command")
     .slice(0, -1);
-  const checked = note("Вызовы поправили руками. Ответ GigaChat на эту задачу не проверяли.");
+  const checked =
+    system.walk === undefined
+      ? ""
+      : note("Вызовы поправили руками. Ответ GigaChat на эту задачу не проверяли.");
   return {
     icon: "checks",
     title: "Запустите тест",

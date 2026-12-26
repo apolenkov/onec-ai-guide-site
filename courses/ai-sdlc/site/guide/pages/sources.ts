@@ -139,7 +139,7 @@ const list: readonly Source[] = [
   {
     id: "checks",
     title: "Проверки без ИИ",
-    text: "Тесты с Напарником 1С не обещает.",
+    text: "1С не обещает тестов от Напарника.",
     links: [
       ["BSL LS", "https://github.com/1c-syntax/bsl-language-server/releases"],
       ["YAxUnit", "https://github.com/bia-technologies/yaxunit/releases"],
@@ -255,7 +255,7 @@ const teamAndInfra: readonly Source[] = [
   {
     id: "gitsync",
     title: "gitsync",
-    text: "26.12.2026 перенесли в Git шесть версий двух авторов. Для 3.9.2 нужен OneScript 2.2.1 отдельно от учебного 2.2.0.",
+    text: "26.12.2026 перенесли в Git шесть версий от двух авторов. Для 3.9.2 нужен OneScript 2.2.1 отдельно от учебного 2.2.0.",
     links: [
       ["3.9.2", "https://github.com/oscript-library/gitsync/releases/tag/v3.9.2"],
       [
@@ -283,7 +283,7 @@ export const sources: GuidePage = {
   description: "Откуда каждая цифра и правило, какой ИИ доступен в России и когда это проверено.",
   main: [
     `<h1>${HEADING}</h1>`,
-    '<p class="footnote">Проверено 23.12.2026, инфраструктура 24.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
+    '<p class="footnote">Проверено 23-24.12.2026, пример 25-26.12.2026. Ответы ИИ на этапах сочинили мы.</p>',
     toolTable(COLUMNS, tools),
     '<p class="footnote">Claude Code в России недоступен, поэтому на этапах показаны 1С:Напарник и GigaChat. Установка для тех, у кого он есть.</p>',
     `<div class="source-list">${list.map(source).join("")}</div>`,

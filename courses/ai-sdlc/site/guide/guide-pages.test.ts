@@ -417,14 +417,20 @@ test("a word fits its box in the pictures and on a phone with large text", () =>
 });
 
 const PHRASE = 4;
-const toolAddresses = new Set(Object.values(exampleTools).map(({ href }) => href));
+const toolCaptions = new Map(
+  Object.values(exampleTools).map(({ href, name, status }) => [
+    href,
+    new Set<string>([status, `${name}: ${status}`]),
+  ]),
+);
 
 /** Every run of four words inside one block of a page. */
 function phrasesOf(html: string): Set<string> {
-  // Tool captions deliberately repeat across pages. Match the destination so other wording stays checked.
+  // Only tool captions deliberately repeat. Other links to the same files still count.
   const withoutTools = html.replace(
-    /<a\b[^>]*\shref="([^"]+)"[^>]*>[\s\S]*?<\/a>/gu,
-    (link: string, href: string) => (toolAddresses.has(href) ? "" : link),
+    /<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu,
+    (link: string, href: string, body: string) =>
+      toolCaptions.get(href)?.has(textOf(body)) === true ? "" : link,
   );
   const runs = blocksOf(withoutTools)
     .map(wordsOf)
@@ -531,19 +537,19 @@ test("the training repository was used by two authors, EDT was not tried", () =>
   const code = textOf(walkOf("index.html").get("code") ?? "");
   assert.match(
     code,
-    /26\.12\.2026 создали хранилище на учебной 1С 8\.5\.4.*пять версий от двух авторов/u,
+    /26\.12\.2026 создали хранилище на учебной 1С 8\.5\.4.*в нем шесть версий двух авторов/u,
   );
   assert.match(code, /Не проверили:\s*EDT/u);
 });
 
 test("review distinguishes the test failure from shifted line numbers", () => {
   const review = textOf(walkOf("index.html").get("review") ?? "");
-  assert.match(review, /проверки модулей и конфигурации прошли/u);
-  assert.match(review, /имя функции поймал тест.*в задании имя не назвали/u);
+  assert.match(review, /BSL LS чужое имя функции пропустил/u);
+  assert.match(review, /его поймал тест.*в задании имя не назвали/u);
   assert.match(review, /номерам строк.*4.*тексту и числу 3.*Верно второе/u);
   assert.match(review, /Замечание исправлено/u);
   assert.match(review, /другая модель/u);
-  assert.match(review, /25\.12\.2026/u);
+  assert.match(review, /Проба 26\.12\.2026/u);
 });
 
 test("the release rehearsal and the author's work are explicit", () => {
@@ -558,9 +564,11 @@ test("the release rehearsal and the author's work are explicit", () => {
 test("the comparison names its limits and links to the five practices", () => {
   const html = pageOf("ai.html");
   assert.match(textOf(html), /40\s+часов в\s+неделю.*это неделя одного человека/u);
-  assert.match(textOf(html), /Оба варианта писали модели/u);
-  assert.match(textOf(html), /форму ветки ИИ/u);
+  assert.match(textOf(html), /добавили телефон двумя путями.*Код писали модели/u);
+  assert.match(textOf(html), /форму из ответа ИИ/u);
   assert.match(html, /href="faq\.html#one-module">Пять проверенных приемов/u);
+  const first = pageOf("faq.html").split('id="one-module"')[1]?.split("</section>")[0] ?? "";
+  assert.match(textOf(first), /Пять приемов в четырех ответах.*Захватите модуль/u);
 });
 
 test("code, review and delivery stay within 110 words per stage", () => {

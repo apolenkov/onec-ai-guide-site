@@ -141,7 +141,7 @@ test("the extension can silently fail even when the configuration passes", () =>
   const trial = sections.find((part) => part[1] === "ext-check")?.[2] ?? "";
   const [answer = "", proof = ""] = trial.split('<div class="evidence">');
   assert.match(textOf(answer), /1С открылась без сообщений, а доработка перестала работать/u);
-  assert.match(textOf(answer), /после обновления базы проверка расширений/u);
+  assert.match(textOf(answer), /После обновления базы проверка расширений/u);
   assert.doesNotMatch(answer, /CheckModules|CheckConfig|16 ключей/u);
   assert.match(textOf(proof), /CheckConfig, 16 ключей/u);
 });

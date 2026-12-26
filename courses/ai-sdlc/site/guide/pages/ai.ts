@@ -142,10 +142,10 @@ ${switcher(true)}
 ${processHtml(true)}
 ${toTools}
 ${triedHtml({
-  ran: "25.12.2026 Qwen добавил телефон. Оба варианта писали модели",
-  not: "форму ветки ИИ, Напарник и GigaChat с 1С. Этапы по документации",
+  ran: "25.12.2026 добавили телефон двумя путями. Код писали модели",
+  not: "форму из ответа ИИ, Напарник и GigaChat с 1С. Этапы по документации",
 })}
-<p class="tried"><a href="${REFERENCE}/blob/main/docs/ai.md">По шагам и одним заданием</a></p>
+<p class="tried"><a href="${REFERENCE}/blob/main/docs/ai.md">Сравнение двух путей</a></p>
 ${aiWalk(stageViews)}
 <section class="speed" aria-labelledby="speed"><h2 id="speed">По оценке участников, ${String(TEAM)}&nbsp;разработчиков сэкономят <b>около 40&nbsp;часов в&nbsp;неделю</b>: это неделя одного человека</h2>
 <p class="survey"><a href="${SURVEY_SLIDES}">Опрос, Магнит, 2025</a>: 13 из 44 экономии не увидели</p>

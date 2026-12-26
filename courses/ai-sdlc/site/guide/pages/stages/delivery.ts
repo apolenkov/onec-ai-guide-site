@@ -26,7 +26,9 @@ export const delivery: StageView = {
     result: ["Версия установлена", "Менеджеры предупреждены"],
     source:
       note('<a href="sources.html#backup">Копия перед обновлением</a>') +
-      note("Проверяйте отдельно: из /LoadCfg /UpdateDBCfg /CheckModules сработала только проверка"),
+      note(
+        "Проверяйте отдельно: в /LoadCfg /UpdateDBCfg /CheckModules выполнилась только проверка",
+      ),
     proof: standardProofs.delivery,
   },
   withAi: {
