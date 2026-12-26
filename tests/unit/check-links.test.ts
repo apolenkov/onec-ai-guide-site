@@ -434,13 +434,17 @@ test("an unclosed container fence cannot hide links after its container", async 
   assert.match(errors[1] ?? "", /README\.md:10 second\.md/u);
 });
 
-test("an ordered marker other than one cannot interrupt a paragraph", async () => {
+async function checkParagraphFence(line: string): Promise<void> {
   const root = await siteWith({
-    "README.md": ["A paragraph", "2.  Example", "    ```md", "    [real](missing.md)"].join("\n"),
+    "README.md": [line, "2.  Example", "    ```md", "    [real](missing.md)"].join("\n"),
   });
   const { errors } = await checkLinks(root);
   assert.equal(errors.length, 1);
   assert.match(errors[0] ?? "", /README\.md:4 missing\.md/u);
+}
+
+test("an ordered marker other than one cannot interrupt a paragraph", async () => {
+  await checkParagraphFence("A paragraph");
 });
 
 test("a tab after a list marker sets the continuation indentation", async () => {
@@ -459,12 +463,7 @@ test("a tab after a list marker sets the continuation indentation", async () => 
 });
 
 test("a standalone setext marker is paragraph text, not a heading", async () => {
-  const root = await siteWith({
-    "README.md": ["===", "2.  Example", "    ```md", "    [real](missing.md)"].join("\n"),
-  });
-  const { errors } = await checkLinks(root);
-  assert.equal(errors.length, 1);
-  assert.match(errors[0] ?? "", /README\.md:4 missing\.md/u);
+  await checkParagraphFence("===");
 });
 
 test("an actual setext heading allows a following ordered list beginning with two", async () => {
