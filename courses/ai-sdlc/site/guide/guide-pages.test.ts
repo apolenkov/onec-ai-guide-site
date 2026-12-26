@@ -225,7 +225,7 @@ test("the tools of a team stand on both pictures, and a link under the picture l
     assert.equal(html.split(' id="tools"').length, 2, output);
     assert.match(
       html,
-      /<p class="to-tools"><a class="back" href="#tools">Инструменты для вашей команды/u,
+      /<p class="to-tools"><a class="back" href="#tools">Инструменты для вашей команды<svg[^>]*><path d="M12 4V19"\/><path d="m6 13 6 6 6-6"\/><\/svg>/u,
     );
   }
 });

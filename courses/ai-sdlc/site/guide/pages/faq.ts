@@ -1,5 +1,5 @@
 // The page of questions about the rules of work: four proofs from the example, then the disputes (faq-disputes.ts).
-// Every proof stands here as the run of 25.12.2026 gave it.
+// Each proof records the output of its own run.
 
 import type { GuidePage } from "../components/layout.ts";
 import { commandBlock, terminal, type TerminalLine } from "../components/screens/code.ts";
@@ -23,8 +23,8 @@ const proofs: readonly Question[] = [
     jump: "Зачем правила",
     question: "Зачем нам вообще эти правила?",
     answer:
-      "Чтобы ошибку поймала машина, а не пользователь. В пробе 25.12.2026 проверки поймали все 47 поломок",
-    proof: output([["ok", "Самопроверка: 47 из 47 поломок поймано"]]),
+      "Чтобы ошибку поймала машина, а не пользователь. В пробе 27.12.2026 проверки поймали все 97 поломок",
+    proof: output([["ok", "Самопроверка: 97 из 97 поломок поймано"]]),
     from: `<a href="${REFERENCE}/blob/main/README.md">README примера</a>, <a href="${REFERENCE}/blob/main/docs/gates.md">описание проверок</a>`,
     repeat: IN_EXAMPLE + commandBlock([SELF_TEST]),
   },
