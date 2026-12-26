@@ -33,34 +33,46 @@ const formerPlaces = (recorded.pages[HOME] ?? [])
 
 const source = (id: string, name: string): string => `<a href="sources.html#${id}">${name}</a>`;
 
-const checks = (name: string, work: string): Way["adds"][number] => ({
+const exampleLink = (path: string, text: string): string =>
+  `<a href="${REFERENCE}/blob/main/${path}">${text}</a>`;
+
+const bslExample = exampleLink("docs/gates.md", "в примере");
+const checks = (note = bslExample): Way["adds"][number] => ({
   icon: "checks",
-  name: source("checks", name),
-  note: work,
+  name: source("checks", "BSL\u00A0LS"),
+  note,
 });
 
 const rows: readonly Way[] = [
   {
     ...teamWays.storage,
     adds: [
-      { icon: "tree", name: source("gitsync", "gitsync"), note: "копия хранилища в Git" },
-      checks("BSL\u00A0LS", "ищет ошибки в этой копии"),
+      {
+        icon: "tree",
+        name: source("gitsync", "gitsync"),
+        note: "копия хранилища в Git; в примере нет",
+      },
+      checks(`анализ: ${bslExample}`),
     ],
     fresh: "видно, кто что менял и где ошибки",
   },
   {
     ...teamWays.designerGit,
     adds: [
-      checks("BSL\u00A0LS", "проверяет каждую ветку"),
-      { icon: "check", name: source("checks", "Vanessa"), note: "повторяет действия в форме" },
+      checks(),
+      { icon: "check", name: source("checks", "Vanessa"), note: "формы; в примере нет" },
     ],
     fresh: "ошибки видны до слияния",
   },
   {
     ...teamWays.edtGit,
     adds: [
-      checks("BSL\u00A0LS", "проверяет каждую ветку"),
-      { icon: "check", name: source("checks", "YAxUnit"), note: "тесты общих модулей" },
+      checks(),
+      {
+        icon: "check",
+        name: source("checks", "YAxUnit"),
+        note: `тесты: ${exampleLink("tests/yaxunit/README.md", "в примере вручную")}`,
+      },
     ],
     fresh: "правку проверяет тест",
   },
