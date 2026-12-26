@@ -1,0 +1,212 @@
+// The native push guard checks the outgoing commit, index and actual bytes in a synthetic repository.
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import process from "node:process";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { gitEnvironment, verifyPushTree } from "../../scripts/check-push-tree.ts";
+
+const script = new URL("../../scripts/check-push-tree.ts", import.meta.url);
+const roots: string[] = [];
+after(() => {
+  roots.forEach((root) => {
+    rmSync(root, { recursive: true, force: true });
+  });
+});
+
+function git(root: string, ...args: string[]): string {
+  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", env: gitEnvironment() });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.trim();
+}
+
+function fixture(): string {
+  const root = mkdtempSync(path.join(tmpdir(), "push-tree-"));
+  roots.push(root);
+  git(root, "init", "-q");
+  git(root, "config", "user.name", "Synthetic");
+  git(root, "config", "user.email", "synthetic@example.invalid");
+  git(root, "config", "commit.gpgsign", "false");
+  git(root, "config", "tag.gpgsign", "false");
+  git(root, "config", "core.hooksPath", ".git/hooks");
+  mkdirSync(path.join(root, "src"));
+  writeFileSync(path.join(root, "src", "lesson.ts"), "export const lesson = 1;\n");
+  git(root, "add", ".");
+  git(root, "commit", "-qm", "initial");
+  return root;
+}
+
+function ref(sha: string, name = "main"): string {
+  return `refs/heads/${name} ${sha} refs/heads/${name} ${"0".repeat(sha.length)}\n`;
+}
+
+function guard(
+  root: string,
+  input: string,
+  env = gitEnvironment(),
+): { status: number | null; stderr: string; stdout: string } {
+  const result = spawnSync(process.execPath, [fileURLToPath(script)], {
+    cwd: root,
+    env,
+    input,
+    encoding: "utf8",
+  });
+  return { status: result.status, stderr: result.stderr, stdout: result.stdout };
+}
+
+function change(root: string): void {
+  writeFileSync(path.join(root, "src", "lesson.ts"), "export const lesson = 2;\n");
+}
+
+test("clean outgoing refs, including two refs to the same commit, pass", () => {
+  const root = fixture();
+  const sha = git(root, "rev-parse", "HEAD");
+  const input = ref(sha) + ref(sha, "other");
+  assert.equal(verifyPushTree(root, input, gitEnvironment()), sha);
+  const result = guard(root, input);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, new RegExp(sha, "u"));
+});
+
+test("wrong, unknown and malformed outgoing refs fail", () => {
+  const root = fixture();
+  const first = git(root, "rev-parse", "HEAD");
+  git(root, "commit", "--allow-empty", "-qm", "second");
+  const head = git(root, "rev-parse", "HEAD");
+  assert.match(guard(root, ref(head) + ref(first, "other")).stderr, /differs from HEAD/u);
+  assert.match(guard(root, ref("f".repeat(head.length))).stderr, /git rev-parse failed/u);
+  assert.match(guard(root, "invalid\n").stderr, /malformed/u);
+  assert.match(guard(root, ref("0".repeat(head.length))).stderr, /unexpected zero/u);
+});
+
+type Mutation = (root: string) => void;
+const CHANGES: Readonly<Record<string, readonly [Mutation, RegExp]>> = {
+  unstaged: [change, /working files differ/u],
+  staged: [
+    (root) => {
+      change(root);
+      git(root, "add", ".");
+    },
+    /index differs/u,
+  ],
+  untracked: [
+    (root) => {
+      writeFileSync(path.join(root, "extra.ts"), "export {};\n");
+    },
+    /untracked files/u,
+  ],
+  "intent to add": [
+    (root) => {
+      writeFileSync(path.join(root, "extra.ts"), "export {};\n");
+      git(root, "add", "-N", "extra.ts");
+    },
+    /index differs/u,
+  ],
+  "assume unchanged": [
+    (root) => {
+      git(root, "update-index", "--assume-unchanged", "src/lesson.ts");
+      change(root);
+    },
+    /hidden index flags/u,
+  ],
+  "skip worktree": [
+    (root) => {
+      git(root, "update-index", "--skip-worktree", "src/lesson.ts");
+      change(root);
+    },
+    /hidden index flags/u,
+  ],
+  missing: [
+    (root) => {
+      rmSync(path.join(root, "src", "lesson.ts"));
+    },
+    /working files differ/u,
+  ],
+  "replacement object": [
+    (root) => {
+      const first = git(root, "rev-parse", "HEAD");
+      git(root, "commit", "--allow-empty", "-qm", "replacement");
+      git(root, "replace", first, git(root, "rev-parse", "HEAD"));
+    },
+    /replacement objects/u,
+  ],
+};
+
+for (const [name, [mutate, problem]] of Object.entries(CHANGES)) {
+  test(`the guard stops ${name}`, () => {
+    const root = fixture();
+    mutate(root);
+    const input = ref(git(root, "rev-parse", "HEAD"));
+    assert.throws(() => verifyPushTree(root, input, gitEnvironment()), problem);
+    const result = guard(root, input);
+    assert.equal(result.status, 1, result.stdout);
+    assert.match(result.stderr, problem);
+  });
+}
+
+test("the second guard catches an edit during the checks", () => {
+  const root = fixture();
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  assert.equal(guard(root, input).status, 0);
+  change(root);
+  const result = guard(root, input);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /working files differ/u);
+});
+
+test("the second guard catches a new commit during the checks", () => {
+  const root = fixture();
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  assert.equal(guard(root, input).status, 0);
+  git(root, "commit", "--allow-empty", "-qm", "second");
+  assert.match(guard(root, input).stderr, /differs from HEAD/u);
+});
+
+test("an annotated tag resolves to the same outgoing commit", () => {
+  const root = fixture();
+  git(root, "tag", "-am", "synthetic tag", "v1");
+  const tag = git(root, "rev-parse", "v1");
+  assert.equal(guard(root, ref(tag, "v1")).status, 0);
+});
+
+test("a Git deletion is not mistaken for a commit", () => {
+  const root = fixture();
+  const sha = git(root, "rev-parse", "HEAD");
+  assert.equal(guard(root, `(delete) ${"0".repeat(sha.length)} refs/heads/old ${sha}\n`).status, 0);
+});
+
+test("Git line-ending normalization does not hide different working bytes", () => {
+  const root = fixture();
+  writeFileSync(path.join(root, ".gitattributes"), "*.ts text eol=crlf\n");
+  git(root, "add", ".gitattributes");
+  git(root, "commit", "-qm", "normalize endings");
+  rmSync(path.join(root, "src", "lesson.ts"));
+  git(root, "checkout-index", "--force", "--all");
+  git(root, "add", "src/lesson.ts");
+  assert.equal(git(root, "status", "--porcelain"), "");
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  assert.throws(() => verifyPushTree(root, input, gitEnvironment()), /working files differ/u);
+});
+
+test("a Git environment override cannot select a different index", () => {
+  const root = fixture();
+  const alternate = path.join(root, ".git", "alternate-index");
+  copyFileSync(path.join(root, ".git", "index"), alternate);
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  const result = guard(root, input, { ...gitEnvironment(), GIT_INDEX_FILE: alternate });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /effective Git index differs/u);
+});
+
+test("a Git environment override cannot select a different work tree", () => {
+  const root = fixture();
+  const other = fixture();
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  const result = guard(root, input, { ...gitEnvironment(), GIT_WORK_TREE: other });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /effective Git work tree/u);
+});
