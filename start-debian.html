@@ -536,7 +536,7 @@
                     aria-label="Команды"
                   ><code><span class="command">code --install-extension 1c-syntax.language-1c-bsl</span></code></pre>
                 </div>
-                <p>Когда откроете первый файл:</p>
+                <p>Убедитесь, что открыта ваша папка из шага 1:</p>
                 <ol class="chain">
                   <li><span>Continue without Signing In</span></li>
                   <li><span>Manage</span></li>
@@ -1049,7 +1049,7 @@
                     </div>
                   </div>
                   <p class="footnote">
-                    Замены строк прогнали, модуль поправили руками: GigaChat не спрашивали.
+                    Вызовы поправили руками. Ответ GigaChat на эту задачу не проверяли.
                   </p>
                   <div class="footnote">
                     <details>
@@ -1219,7 +1219,8 @@
                       <summary>Ошибка?</summary>
                       <ul>
                         <li>
-                          Лишние правки:
+                          Сначала посмотрите <code>git diff</code>. Следующая команда вернет файлы
+                          целиком и сотрет ваши правки. Если они не нужны:
                           <code>git restore common-module.bsl form-module.bsl test.os</code>
                         </li>
                       </ul>
@@ -1495,7 +1496,7 @@
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-5">
-          <p>Тот же модуль в настоящей 1С.</p>
+          <p>Исходный модуль без правок из шага 3.</p>
           <p class="footnote">
             На Debian Docker-среду не запускали: ее проверяли на Mac с процессором Apple.
           </p>

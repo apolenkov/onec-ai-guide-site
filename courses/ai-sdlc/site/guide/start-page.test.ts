@@ -510,3 +510,13 @@ test("the Mac archive is explicitly limited to Apple Silicon", () => {
   for (const output of [WINDOWS, DEBIAN])
     assert.doesNotMatch(partOf(output, "step-1"), /uname -m/u, output);
 });
+
+for (const output of PAGES) {
+  test(`${output} explains trust, manual changes and file recovery`, () => {
+    const text = codeText(mainOf(output));
+    assert.match(text, /ваша папка из шага 1[\s\S]*Trust Folder/u);
+    assert.match(text, /Вызовы поправили руками\. Ответ GigaChat на эту задачу не проверяли/u);
+    assert.match(text, /git diff[\s\S]*файлы целиком и сотрет ваши правки[\s\S]*git restore/u);
+    assert.match(text, /Исходный модуль без правок из шага 3/u);
+  });
+}

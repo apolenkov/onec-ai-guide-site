@@ -17,24 +17,22 @@ const shownRollout = rollout
 
 export const delivery: StageView = {
   standard: {
-    does: "ставит версию в рабочую базу",
+    does: "обновляет базу",
     tool: "Копия базы, обновление",
-    picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>Не работает: вернуть копию. Заказы после нее пропадут</span></p>`,
+    picture: `<ol class="walk-steps">${shownRollout}</ol><p class="walk-fork">${icon("back")}<span>После копии нет новых заказов — верните копию. Есть — не загружайте копию, выпустите исправление</span></p>`,
     tried: {
-      ran: "вернули копию, и новые заказы пропали. Проверка применимости расширений из скрипта после /UpdateDBCfg: код 0, ошибка только в файле /Out",
+      ran: "выпуск репетировали на учебной базе, рабочей у нас нет. Откат стер новые заказы",
     },
-    result: ["Новая версия в работе", "Менеджеры предупреждены"],
+    result: ["Версия установлена", "Менеджеры предупреждены"],
     source:
       note('<a href="sources.html#backup">Копия перед обновлением</a>') +
-      note(
-        "Проверку запускайте отдельно: в строке /LoadCfg /UpdateDBCfg /CheckModules выполнилась только последняя команда",
-      ),
+      note("Проверяйте отдельно: из /LoadCfg /UpdateDBCfg /CheckModules сработала только проверка"),
     proof: standardProofs.delivery,
   },
   withAi: {
-    picture: aiBubble("Сообщение коммита: предупреждение о пустом телефоне при проведении"),
+    picture: aiBubble("Текст коммита: предупредить о пустом телефоне"),
     decision:
-      bubble("Менеджерам: если телефона нет, 1С предупредит и проведет заказ") +
+      bubble("Письмо менеджерам: без телефона 1С предупредит и проведет заказ") +
       decided("Разрешаю выпуск"),
   },
 };

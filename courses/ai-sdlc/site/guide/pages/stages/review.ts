@@ -1,6 +1,6 @@
 // The stage "review" without the AI and with it. Only this file holds its texts and pictures.
 
-// Without the AI the reviewer finds a function named differently from what the team agreed on.
+// Without the AI the reviewer finds a function named differently from what the test expects.
 // With the AI the code is the end of the call shown at the stage "code" with one line added by us:
 // the rule of the example warns and never stops the order.
 
@@ -19,13 +19,13 @@ const WRONG_CALL = compact([...messageCall, `\t\t${WRONG_LINE}`]);
 
 export const review: StageView = {
   standard: {
-    does: "читает правку и запускает проверки",
+    does: "проверяет правку",
     tool: "Проверка конфигурации, BSL\u00A0LS",
     picture:
       checkList([
         ["ok", "Проверка конфигурации"],
         ["ok", "BSL\u00A0LS: код по правилам"],
-        ["fail", "Имя функции не то, о котором договорились"],
+        ["fail", "Тест ждал другое имя функции"],
       ]) +
       bslCode({
         title: "Общий модуль",
@@ -34,10 +34,12 @@ export const review: StageView = {
         added: [RIGHT_NAME],
       }),
     tried: {
-      ran: "проверка кода по правилам чужое имя пропустила, тест его поймал. Сверху добавили процедуру: новых замечаний по номерам строк 4, по их тексту и числу 3, верно второе",
+      ran: "на заказе прошли CheckConfig и CheckModules. 16 ключей — отдельная проба расширения. В задании имени не было. Основную правку проверила другая модель. Учебная 1С, 25.12.2026: добавили процедуру, по строкам 4 новых замечания, по тексту и числу 3",
     },
-    result: ["Замечание исправлено, проверки пройдены"],
-    source: recommended("проверять с максимальными настройками"),
+    result: ["Имя исправлено"],
+    source:
+      recommended("проверять с максимальными настройками") +
+      '<a href="faq.html#one-module">Повторить</a>',
     proof: standardProofs.review,
   },
   withAi: {

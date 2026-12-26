@@ -194,7 +194,7 @@ function partsHtml(system: System): string {
     "<p>Тест ловит ошибку, потом пишете свое.</p>" + secondStep(system),
     "<p>Новое правило: при самовывозе адрес не нужен.</p>" + thirdStep(system),
     platformStep(system),
-    "<p>Тот же модуль в настоящей 1С.</p>" + formStep(system),
+    "<p>Исходный модуль без правок из шага 3.</p>" + formStep(system),
     EDT_LIMIT + edtStep(system),
   ];
   const stops = stopsOf(system.os);

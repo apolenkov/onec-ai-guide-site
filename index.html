@@ -655,25 +655,25 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span
-                  ><b>Разработчик</b> захватывает модуль в хранилище или берет ветку Git, пишет
-                  правило</span
-                >
+                ><span><b>Разработчик</b> захватывает модуль в хранилище или берет ветку Git</span>
               </p>
               <div class="code">
-                <p>Общий модуль, учебный пример</p>
+                <p>Общий модуль</p>
                 <pre
                   class="bsl"
                   tabindex="0"
                   role="group"
-                  aria-label="Общий модуль, учебный пример"
+                  aria-label="Общий модуль"
                 ><code><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждениеОТелефоне(<wbr>Телефон, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
 </span><span class="ln d1">  <span class="k">Возврат</span> <wbr>Проведение <span class="k">И</span> <wbr>ПустаяСтрока(<wbr>Телефон);
 </span><span class="ln d0"><span class="k">КонецФункции</span></span></code></pre>
               </div>
               <div class="tried">
-                <p><b>Проверили:</b> загрузили правило, 1С приняла его без ошибок</p>
-                <p><b>Не проверили:</b> хранилище, в учебной версии его нет</p>
+                <p>
+                  <b>Проверили:</b> 1С приняла правило. 26.12.2026 создали хранилище на учебной 1С
+                  8.5.4, поместили пять версий от двух авторов
+                </p>
+                <p><b>Не проверили:</b> EDT</p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -738,7 +738,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span><b>Ревьюер</b> читает правку и запускает проверки</span>
+                ><span><b>Ревьюер</b> проверяет правку</span>
               </p>
               <ul class="checks">
                 <li class="ok">
@@ -754,11 +754,7 @@
                 <li class="fail">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" /></svg
-                  ><span
-                    >Имя функции не то, о котором договорились<span class="hidden-text"
-                      >: нет</span
-                    ></span
-                  >
+                  ><span>Тест ждал другое имя функции<span class="hidden-text">: нет</span></span>
                 </li>
               </ul>
               <div class="code">
@@ -773,9 +769,10 @@
               </div>
               <div class="tried">
                 <p>
-                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал.
-                  Сверху добавили процедуру: новых замечаний по номерам строк 4, по их тексту и
-                  числу 3, верно второе
+                  <b>Проверили:</b> на заказе прошли CheckConfig и CheckModules. 16 ключей —
+                  отдельная проба расширения. В задании имени не было. Основную правку проверила
+                  другая модель. Учебная 1С, 25.12.2026: добавили процедуру, по строкам 4 новых
+                  замечания, по тексту и числу 3
                 </p>
               </div>
             </div>
@@ -787,13 +784,14 @@
             <div class="walk-out">
               <h4>Проверенный код</h4>
               <ul>
-                <li>Замечание исправлено, проверки пройдены</li>
+                <li>Имя исправлено</li>
               </ul>
               <p class="footnote">
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: проверять с максимальными настройками
               </p>
+              <a href="faq.html#one-module">Повторить</a>
               <p class="proof">
                 <a
                   href="https://github.com/apolenkov/onec-order-reference/pull/12"
@@ -977,7 +975,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span><b>Ответственный</b> ставит версию в рабочую базу</span>
+                ><span><b>Ответственный</b> обновляет базу</span>
               </p>
               <ol class="walk-steps">
                 <li>
@@ -1004,12 +1002,15 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 15 4 10l5-5" />
                   <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
-                ><span>Не работает: вернуть копию. Заказы после нее пропадут</span>
+                ><span
+                  >После копии нет новых заказов — верните копию. Есть — не загружайте копию,
+                  выпустите исправление</span
+                >
               </p>
               <div class="tried">
                 <p>
-                  <b>Проверили:</b> вернули копию, и новые заказы пропали. Проверка применимости
-                  расширений из скрипта после /UpdateDBCfg: код 0, ошибка только в файле /Out
+                  <b>Проверили:</b> выпуск репетировали на учебной базе, рабочей у нас нет. Откат
+                  стер новые заказы
                 </p>
               </div>
             </div>
@@ -1021,13 +1022,13 @@
             <div class="walk-out">
               <h4>Новая версия</h4>
               <ul>
-                <li>Новая версия в работе</li>
+                <li>Версия установлена</li>
                 <li>Менеджеры предупреждены</li>
               </ul>
               <p class="footnote"><a href="sources.html#backup">Копия перед обновлением</a></p>
               <p class="footnote">
-                Проверку запускайте отдельно: в строке /LoadCfg /UpdateDBCfg /CheckModules
-                выполнилась только последняя команда
+                Проверяйте отдельно: из /LoadCfg /UpdateDBCfg /CheckModules сработала только
+                проверка
               </p>
               <p class="proof">
                 <a

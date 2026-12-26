@@ -257,7 +257,10 @@ test("every way back has its arrow in the styles", () => {
 
 test("the delivery says what to do when a version fails and where the copy is described", () => {
   const html = walkOf("index.html").get("delivery") ?? "";
-  assert.match(textOf(html), /Не работает: вернуть копию/u);
+  assert.match(
+    textOf(html),
+    /После копии нет новых заказов — верните копию. Есть — не загружайте копию, выпустите исправление/u,
+  );
   assert.match(html, /<a href="sources\.html#backup">Копия перед обновлением<\/a>/u);
   assert.match(
     textOf(walkOf("index.html").get("code") ?? ""),
@@ -516,4 +519,49 @@ test("the sources of a team and of the infrastructure stand in one group, each w
     ],
   );
   for (const [item, id] of items) assert.ok(linksIn(item).length > 0, id);
+});
+
+test("the training repository was used by two authors, EDT was not tried", () => {
+  const code = textOf(walkOf("index.html").get("code") ?? "");
+  assert.match(
+    code,
+    /26\.12\.2026 создали хранилище на учебной 1С 8\.5\.4.*пять версий от двух авторов/u,
+  );
+  assert.match(code, /Не проверили:\s*EDT/u);
+});
+
+test("the review separates the order from the extension trial", () => {
+  const review = textOf(walkOf("index.html").get("review") ?? "");
+  assert.match(review, /CheckConfig и CheckModules/u);
+  assert.match(review, /16 ключей.*расширени/u);
+  assert.match(review, /В задании имени не было/u);
+  assert.match(review, /другая модель/u);
+  assert.match(review, /25\.12\.2026/u);
+});
+
+test("the release rehearsal and the author's work are explicit", () => {
+  assert.match(
+    textOf(walkOf("index.html").get("delivery") ?? ""),
+    /учебной базе, рабочей у нас нет/u,
+  );
+  assert.match(textOf(pageOf("ai.html")), /предлагает текст коммита/u);
+  assert.match(textOf(pageOf("ai.html")), /готовит описание выпуска и письмо/u);
+});
+
+test("the comparison names its limits and links to the five practices", () => {
+  const html = pageOf("ai.html");
+  assert.match(textOf(html), /В обоих случаях код писали модели/u);
+  assert.match(textOf(html), /форму ветки ИИ/u);
+  assert.match(html, /href="faq\.html#one-module">Пять проверенных приемов/u);
+});
+
+test("code, review and delivery stay within 110 words per stage", () => {
+  for (const output of PICTURES) {
+    for (const id of ["code", "review", "delivery"]) {
+      const stage = walkOf(output).get(id);
+      assert.ok(stage);
+      const count = wordsOf(blocksOf(`<main>${stage}</main>`).join(" ")).length;
+      assert.ok(count <= 110, `${output}#${id}: ${String(count)} words`);
+    }
+  }
 });

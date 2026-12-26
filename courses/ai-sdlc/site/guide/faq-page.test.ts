@@ -127,3 +127,15 @@ test("the page leads to the standard and to the documents of 1С", () => {
       host,
     );
 });
+
+test("restore only if no new orders have arrived", () => {
+  const copy = sections.find((part) => part[1] === "db-copy");
+  assert.match(
+    textOf(copy?.[2] ?? ""),
+    /Нет новых заказов после копии — верните копию\. Есть новые — не загружайте копию, исправьте ошибку в новой версии/u,
+  );
+});
+
+test("the sixteen flags belong to a separate extension trial", () => {
+  assert.match(text, /Отдельная проба расширения.*16 ключей/u);
+});
