@@ -313,3 +313,42 @@ test("Markdown link destinations and heading anchors use decoded named reference
   });
   assert.deepEqual((await checkLinks(root)).errors, []);
 });
+
+test("reference links, including collapsed and shortcut forms, are checked at their use", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "[full][label]",
+      "[label][]",
+      "![label]",
+      "[valid][good]",
+      "[LABEL]: missing.md",
+      "[label]: ignored.md",
+      '[good]: <docs/target.html#rules> "title"',
+    ].join("\n"),
+    "docs/target.html": target,
+  });
+  assert.deepEqual((await checkLinks(root)).errors, [
+    "README.md:1 missing.md\n  missing file missing.md",
+    "README.md:2 missing.md\n  missing file missing.md",
+    "README.md:3 missing.md\n  missing file missing.md",
+  ]);
+});
+
+test("unused definitions and reference examples inside code are not links", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "`[missing]`",
+      "\\[missing]",
+      "~~~md",
+      "[missing]",
+      "[valid]: wrong.md",
+      "~~~",
+      "[valid]",
+      "[valid]: docs/target.html#rules",
+      "[missing]: gone.md",
+      "[unused]: unknown.md",
+    ].join("\n"),
+    "docs/target.html": target,
+  });
+  assert.deepEqual((await checkLinks(root)).errors, []);
+});

@@ -157,9 +157,58 @@ function htmlLinks(tree: HtmlNode): LinkRecord[] {
   return [...elements(tree)].flatMap(elementLinks);
 }
 
-// Blanks out Markdown code so examples are not read as links; newlines stay for line numbers.
+// Blanks examples rather than deleting them, keeping the source positions and line numbers.
+function blank(text: string): string {
+  return text.replace(/[^\n]/g, " ");
+}
+
 function withoutMarkdownCode(text: string): string {
-  return text.replace(/```[\s\S]*?```|`[^`\n]+`/g, (code: string) => code.replace(/[^\n]/g, " "));
+  let fence: string | null = null;
+  return text
+    .split("\n")
+    .map((line) => {
+      const next = nextFence(line.replace(/\r$/u, ""), fence);
+      const inCode = fence !== null || next !== null;
+      fence = next;
+      return inCode ? blank(line) : line.replace(/`[^`\n]+`/g, blank);
+    })
+    .join("\n");
+}
+
+const REFERENCE_DEFINITION =
+  /^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:<([^>\n]+)>|([^\s]+))(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t\r]*$/gm;
+const REFERENCE_USE = /!?\[([^\]\n]+)\](?:\[([^\]\n]*)\])?/g;
+
+function escapedAt(text: string, index: number): boolean {
+  const backslashes = /\\+$/u.exec(text.slice(0, index));
+  return (backslashes?.[0].length ?? 0) % 2 !== 0;
+}
+
+function referenceLabel(label: string): string {
+  return label.trim().replace(/\s+/g, " ").toUpperCase().toLowerCase();
+}
+
+// Reference definitions use the first matching label, as in Markdown. Unused definitions
+// are not rendered links, and a definition itself must not be counted as a shortcut link.
+function referenceLinks(text: string): LinkRecord[] {
+  const definitions = new Map<string, string>();
+  const body = text.replace(
+    REFERENCE_DEFINITION,
+    (definition: string, label: string, angle: string | undefined, plain: string | undefined) => {
+      const key = referenceLabel(label);
+      const destination = angle ?? plain;
+      if (destination !== undefined && !definitions.has(key)) definitions.set(key, destination);
+      return blank(definition);
+    },
+  );
+  const references = body.replace(MARKDOWN_LINK, blank);
+  return Array.from(references.matchAll(REFERENCE_USE)).flatMap((match) => {
+    const opening = match.index + (match[0].startsWith("!") ? 1 : 0);
+    if (escapedAt(references, opening)) return [];
+    const label = match[2] || match[1] || "";
+    const raw = definitions.get(referenceLabel(label));
+    return raw === undefined ? [] : [{ raw: decodeEntities(raw), line: lineOf(text, match.index) }];
+  });
 }
 
 /** Links in an HTML or Markdown file, with line numbers. */
@@ -170,7 +219,7 @@ export function linksIn(file: string, source: string): LinkRecord[] {
     raw: decodeEntities(match[1] ?? ""),
     line: lineOf(text, match.index),
   }));
-  return links.concat(htmlLinks(parseHtmlFragment(text)));
+  return links.concat(referenceLinks(text), htmlLinks(parseHtmlFragment(text)));
 }
 
 function decode(part: string): string | null {
