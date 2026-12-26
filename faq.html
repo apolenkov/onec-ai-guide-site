@@ -188,8 +188,8 @@
       <section id="db-copy" class="part">
         <h2>Зачем копия базы перед обновлением?</h2>
         <p class="answer">
-          Если обновление не удалось, вернуться поможет копия. Но заказы, записанные после нее,
-          пропадут: мы проверили
+          После копии заказов не было: верните копию. Появились заказы: не загружайте копию,
+          исправьте ошибку в новой версии
         </p>
         <div class="evidence">
           <div class="terminal-window">
@@ -232,6 +232,10 @@
         </details>
       </section>
       <h2 class="dispute">Частые возражения и что показала проба</h2>
+      <p class="footnote">
+        Пробы 25 и 26.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не было.
+        Команды под ответами
+      </p>
       <section id="gde-params" class="part">
         <h2>«Условия всегда ставим в параметры, так велит стандарт»</h2>
         <p class="answer">
@@ -308,23 +312,23 @@
       <section id="one-module" class="part">
         <h2>«У нас хранилище, а не Git, и вся конфигурация выгружается долго»</h2>
         <p class="answer">
-          Git не нужен, и вся конфигурация тоже. Захватили модуль в хранилище, выгрузите его до
-          правки и после
+          Git не нужен. Захватите модуль в хранилище, выгрузите до и после правки. Еще три приема в
+          следующих трех ответах
         </p>
         <div class="evidence">
-          <p>Выгрузили из учебной базы один модуль, 3 секунды:</p>
+          <p>Выгрузили один модуль за несколько секунд:</p>
           <pre>
 /DumpConfigToFiles до -listFile список.txt     код 0
 CommonModules/ЗаказыПокупателейКлиентСервер.xml
 CommonModules/ЗаказыПокупателейКлиентСервер/Ext/Module.bsl</pre>
-          <p>В другой модуль вверх добавили процедуру и запустили BSL LS, он ищет ошибки в коде:</p>
+          <p>В другой модуль вверх добавили процедуру и запустили BSL LS для проверки кода:</p>
           <pre>
 BSL LS до:      строка 3 EmptyCodeBlock
 BSL LS после:   строка 7 EmptyCodeBlock, 13 EmptyCodeBlock,
                 7 MagicNumber, 1 ConsecutiveEmptyLines
 по номерам строк новых 4, по тексту и числу 3:
 строка 13 старая, это бывшая строка 3</pre>
-          <p>На большой конфигурации будет дольше, время мы не мерили.</p>
+          <p>Большую конфигурацию не замеряли.</p>
           <p>
             <b>Документация 1С:</b> -listFile «указывает файл со списком объектов метаданных и/или
             внешних свойств, которые будут выгружены».
@@ -334,6 +338,10 @@ BSL LS после:   строка 7 EmptyCodeBlock, 13 EmptyCodeBlock,
           Откуда:
           <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
             >Руководство администратора, приложение 7</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/platform/README.md"
+            >Выгрузка и замечания</a
           >
         </p>
         <details class="repeat">
@@ -371,8 +379,7 @@ java -jar bsl-language-server-1.0.7-exec.jar analyze -s &quot;C:\proba\posle&quo
       <section id="exit-code" class="part">
         <h2>«Код возврата надежен, на нем все держится»</h2>
         <p class="answer">
-          Для ошибки в модуле да: вернулось 101. Для расширения нет: ошибка есть, а и код возврата,
-          и /DumpResult показали 0
+          Ошибка в модуле дала 101. При ошибке расширения и код возврата, и /DumpResult показали 0
         </p>
         <div class="evidence">
           <pre>
@@ -395,6 +402,10 @@ java -jar bsl-language-server-1.0.7-exec.jar analyze -s &quot;C:\proba\posle&quo
           Откуда:
           <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
             >Руководство администратора, приложение 7</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/platform/README.md"
+            >Проверка расширения</a
           >
         </p>
         <details class="repeat">
@@ -479,9 +490,9 @@ posle.cf того же размера, что pusto.cf: загрузки не б
       <section id="ext-check" class="part">
         <h2>«Сломанную доработку наши проверки поймают и так»</h2>
         <p class="answer">
-          Переименовали функцию, которую меняла доработка. Проверка модулей и проверка конфигурации
-          этого не увидели, 1С открылась без сообщений, а доработка перестала работать. Увидела
-          только проверка расширений, и только после обновления базы
+          Переименовали функцию, которую меняла доработка. Проверки модулей и конфигурации прошли.
+          1С открылась без сообщений, а доработка перестала работать. После обновления базы проверка
+          расширений нашла ошибку
         </p>
         <div class="evidence">
           <p>Напоминает ли 1С о телефоне:</p>
@@ -512,13 +523,19 @@ posle.cf того же размера, что pusto.cf: загрузки не б
             /Check<wbr />Can<wbr />Apply<wbr />Configuration<wbr />Extensions, «проверка
             применимости расширений».
           </p>
-          <p>Автотест на саму доработку поймал бы. Если он есть, эта проверка просто быстрее.</p>
+          <p>
+            26.12.2026 при запуске 1С вызвали функцию напрямую: Да → Нет → Да. Форму не проверяли.
+          </p>
         </div>
         <p class="from">
           Откуда:
           <a href="https://forum.infostart.ru/forum9/topic335369/">тема на форуме Инфостарта</a>,
           <a href="https://its.1c.ru/db/v854doc/bookmark/adm/TI000000493"
             >Руководство администратора, приложение 7</a
+          >,
+          <a
+            href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/platform/README.md"
+            >Проверка действия</a
           >
         </p>
         <details class="repeat">
@@ -589,10 +606,6 @@ posle.cf того же размера, что pusto.cf: загрузки не б
           </div>
         </details>
       </section>
-      <p class="footnote">
-        Выводы 1С получены 25.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не
-        было
-      </p>
       <script src="page-controls.js" defer></script>
     </main>
     <script src="menu.js" defer></script>

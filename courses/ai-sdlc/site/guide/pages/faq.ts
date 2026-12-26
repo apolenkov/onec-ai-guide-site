@@ -75,7 +75,7 @@ const proofs: readonly Question[] = [
     jump: "Копия базы",
     question: "Зачем копия базы перед обновлением?",
     answer:
-      "Если обновление не удалось, вернуться поможет копия. Но заказы, записанные после нее, пропадут: мы проверили",
+      "После копии заказов не было: верните копию. Появились заказы: не загружайте копию, исправьте ошибку в новой версии",
     proof: output(
       [["output", "вернули копию, и новые заказы пропали"]],
       "Что записали после пробы",
@@ -107,8 +107,8 @@ const main = `<div class="hero"><h1>${HEADING}</h1><p class="lead">Десять 
 <nav class="jump" aria-label="На этой странице"><ul>${jumps}</ul></nav>
 ${shown(proofs)}
 <h2 class="dispute">${DISPUTES_HEAD}</h2>
+${note("Пробы 25 и 26.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не было. Команды под ответами")}
 ${shown(disputes)}
-${note("Выводы 1С получены 25.12.2026 на учебной версии 8.5.4, Linux. Под Windows и 8.3 запусков не было")}
 <script src="page-controls.js" defer></script>`;
 
 export const faq: GuidePage = {

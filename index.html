@@ -371,11 +371,10 @@
         ></a>
       </p>
       <p class="tried">
-        <b>«Проверили»</b> значит: сами, на учебной 1С 8.5.4 для Linux, 25.12.2026. На 8.3 и Windows
-        не запускали: повторите на копии базы. Остальное по документации, заказчик придуман. Вся
-        задача от просьбы до выпуска:
-        <a href="https://github.com/apolenkov/onec-order-reference">пример на GitHub</a>. Зачем это
-        нужно: <a href="faq.html">почему такие правила</a>
+        <b>«Проверили»</b> на учебной 1С 8.5.4, Linux, 25 и 26.12.2026. 8.3 и Windows не проверяли.
+        Остальное по документации. Заказчик вымышлен.
+        <a href="https://github.com/apolenkov/onec-order-reference">Пример на GitHub</a>.
+        <a href="faq.html">Почему такие правила</a>
       </p>
       <ol class="walk">
         <li id="requirements">
@@ -655,25 +654,25 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span
-                  ><b>Разработчик</b> захватывает модуль в хранилище или берет ветку Git, пишет
-                  правило</span
-                >
+                ><span><b>Разработчик</b> захватывает модуль в хранилище или берет ветку Git</span>
               </p>
               <div class="code">
-                <p>Общий модуль, учебный пример</p>
+                <p>Общий модуль</p>
                 <pre
                   class="bsl"
                   tabindex="0"
                   role="group"
-                  aria-label="Общий модуль, учебный пример"
+                  aria-label="Общий модуль"
                 ><code><span class="ln d0"><span class="k">Функция</span> <wbr>НужноПредупреждениеОТелефоне(<wbr>Телефон, <wbr>Проведение) <wbr><span class="k">Экспорт</span>
 </span><span class="ln d1">  <span class="k">Возврат</span> <wbr>Проведение <span class="k">И</span> <wbr>ПустаяСтрока(<wbr>Телефон);
 </span><span class="ln d0"><span class="k">КонецФункции</span></span></code></pre>
               </div>
               <div class="tried">
-                <p><b>Проверили:</b> загрузили правило, 1С приняла его без ошибок</p>
-                <p><b>Не проверили:</b> хранилище, в учебной версии его нет</p>
+                <p>
+                  <b>Проверили:</b> 1С приняла правило. 26.12.2026 создали хранилище на учебной 1С
+                  8.5.4, в нем шесть версий двух авторов
+                </p>
+                <p><b>Не проверили:</b> EDT</p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -714,7 +713,12 @@
             ></span>
             <div>
               <h3>4. Ревью</h3>
-              <p>Проверка конфигурации, BSL LS</p>
+              <p>
+                Проверка конфигурации,
+                <a href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
+                  >BSL LS: в примере, на каждой правке</a
+                >
+              </p>
               <a class="twin" href="ai.html#review">Как с ИИ →</a>
             </div>
           </header>
@@ -738,7 +742,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span><b>Ревьюер</b> читает правку и запускает проверки</span>
+                ><span><b>Ревьюер</b> проверяет правку</span>
               </p>
               <ul class="checks">
                 <li class="ok">
@@ -754,11 +758,7 @@
                 <li class="fail">
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m6 6 12 12M18 6 6 18" /></svg
-                  ><span
-                    >Имя функции не то, о котором договорились<span class="hidden-text"
-                      >: нет</span
-                    ></span
-                  >
+                  ><span>Имя функции чужое<span class="hidden-text">: нет</span></span>
                 </li>
               </ul>
               <div class="code">
@@ -773,9 +773,9 @@
               </div>
               <div class="tried">
                 <p>
-                  <b>Проверили:</b> проверка кода по правилам чужое имя пропустила, тест его поймал.
-                  Сверху добавили процедуру: новых замечаний по номерам строк 4, по их тексту и
-                  числу 3, верно второе
+                  <b>Проверили:</b> BSL LS чужое имя функции пропустил, его поймал тест: в задании
+                  имя не назвали. Сверху добавили процедуру: по номерам строк новых замечаний 4, по
+                  тексту и числу 3. Верно второе
                 </p>
               </div>
             </div>
@@ -787,13 +787,19 @@
             <div class="walk-out">
               <h4>Проверенный код</h4>
               <ul>
-                <li>Замечание исправлено, проверки пройдены</li>
+                <li>Замечание исправлено</li>
+                <li>Основную правку проверила другая модель</li>
               </ul>
               <p class="footnote">
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
                 >: проверять с максимальными настройками
               </p>
+              <a href="faq.html#one-module">Проба 26.12.2026</a>
+              <a
+                href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/platform/README.md"
+                >Повторить</a
+              >
               <p class="proof">
                 <a
                   href="https://github.com/apolenkov/onec-order-reference/pull/12"
@@ -816,7 +822,15 @@
             ></span>
             <div>
               <h3>5. Тесты</h3>
-              <p>YAxUnit, Vanessa</p>
+              <p>
+                <a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/yaxunit/README.md"
+                  >YAxUnit: в примере, проверили вручную</a
+                ><br /><a
+                  href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/vanessa/README.md"
+                  >Vanessa: в примере, проверили вручную</a
+                >
+              </p>
               <a class="twin" href="ai.html#tests">Как с ИИ →</a>
             </div>
           </header>
@@ -840,7 +854,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span><b>Тестировщик</b> проходит три случая в тестовой базе</span>
+                ><span><b>Тестировщик</b> проверяет три заказа</span>
               </p>
               <div class="cases">
                 <div>
@@ -908,11 +922,12 @@
                 </div>
               </div>
               <div class="tried">
-                <p><b>Проверили:</b> все случаи правила в YAxUnit, без телефона и в форме</p>
                 <p>
-                  <b>Не проверили:</b> в форме заказ с телефоном и черновик; Vanessa, ей нужны два
-                  сеанса, а учебная версия дает один
+                  <b>Проверили:</b> правило в YAxUnit. 26.12.2026 через Vanessa проверили в форме
+                  три заказа: без телефона, с телефоном, черновик. Сломали правило, упал сценарий
+                  заказа без телефона
                 </p>
+                <p><b>Не проверили:</b> 8.3 и Windows</p>
               </div>
             </div>
             <span class="arrow" aria-hidden="true"
@@ -928,7 +943,7 @@
               <p class="footnote">
                 <a href="https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm"
                   >Рекомендация 1С</a
-                >: вносить в основную версию после тестов
+                >: сливать после тестов
               </p>
               <p class="proof">
                 <a
@@ -977,7 +992,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-                ><span><b>Ответственный</b> ставит версию в рабочую базу</span>
+                ><span><b>Ответственный</b> обновляет базу</span>
               </p>
               <ol class="walk-steps">
                 <li>
@@ -1004,12 +1019,15 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 15 4 10l5-5" />
                   <path d="M4 10h10.5a5 5 0 0 1 0 10H11" /></svg
-                ><span>Не работает: вернуть копию. Заказы после нее пропадут</span>
+                ><span
+                  >Новых заказов после копии нет: верните копию. Есть: копию не загружайте,
+                  выпустите исправление</span
+                >
               </p>
               <div class="tried">
                 <p>
-                  <b>Проверили:</b> вернули копию, и новые заказы пропали. Проверка применимости
-                  расширений из скрипта после /UpdateDBCfg: код 0, ошибка только в файле /Out
+                  <b>Проверили:</b> выпуск репетировали на учебной базе, рабочей у нас нет. Откат
+                  стер новые заказы
                 </p>
               </div>
             </div>
@@ -1021,13 +1039,13 @@
             <div class="walk-out">
               <h4>Новая версия</h4>
               <ul>
-                <li>Новая версия в работе</li>
+                <li>Версия установлена</li>
                 <li>Менеджеры предупреждены</li>
               </ul>
               <p class="footnote"><a href="sources.html#backup">Копия перед обновлением</a></p>
               <p class="footnote">
-                Проверку запускайте отдельно: в строке /LoadCfg /UpdateDBCfg /CheckModules
-                выполнилась только последняя команда
+                Проверяйте отдельно: в /LoadCfg /UpdateDBCfg /CheckModules выполнилась только
+                проверка
               </p>
               <p class="proof">
                 <a
@@ -1166,7 +1184,13 @@
                 </svg>
                 <p>
                   <b><a href="sources.html#gitsync">gitsync</a></b
-                  ><small>копия хранилища в Git; в примере нет</small>
+                  ><small
+                    >копия хранилища в Git<br /><a
+                      href="https://github.com/apolenkov/onec-order-reference/blob/main/storage/README.md"
+                      aria-label="gitsync: в примере, проверили вручную"
+                      >в примере, проверили вручную</a
+                    ></small
+                  >
                 </p>
               </div>
               <b class="way-plus">+</b>
@@ -1177,10 +1201,10 @@
                 <p>
                   <b><a href="sources.html#checks">BSL LS</a></b
                   ><small
-                    >анализ:
-                    <a
+                    >ищет ошибки в коде<br /><a
                       href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
-                      >в примере</a
+                      aria-label="BSL LS: в примере, на каждой правке"
+                      >в примере, на каждой правке</a
                     ></small
                   >
                 </p>
@@ -1196,7 +1220,7 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 12h15" />
                   <path d="m13 6 6 6-6 6" /></svg
-                ><span><b>Новое:</b> видно, кто что менял и где ошибки</span>
+                ><span><b>Новое:</b> видны авторы правок и ошибки</span>
               </p>
               <p class="way-same">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1224,9 +1248,10 @@
                 <p>
                   <b><a href="sources.html#checks">BSL LS</a></b
                   ><small
-                    ><a
+                    >проверяет каждую ветку<br /><a
                       href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
-                      >в примере</a
+                      aria-label="BSL LS: в примере, на каждой правке"
+                      >в примере, на каждой правке</a
                     ></small
                   >
                 </p>
@@ -1238,7 +1263,13 @@
                 </svg>
                 <p>
                   <b><a href="sources.html#checks">Vanessa</a></b
-                  ><small>формы; в примере нет</small>
+                  ><small
+                    >повторяет действия в форме<br /><a
+                      href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/vanessa/README.md"
+                      aria-label="Vanessa: в примере, проверили вручную"
+                      >в примере, проверили вручную</a
+                    ></small
+                  >
                 </p>
               </div>
             </div>
@@ -1282,9 +1313,10 @@
                 <p>
                   <b><a href="sources.html#checks">BSL LS</a></b
                   ><small
-                    ><a
+                    >проверяет каждую ветку<br /><a
                       href="https://github.com/apolenkov/onec-order-reference/blob/main/docs/gates.md"
-                      >в примере</a
+                      aria-label="BSL LS: в примере, на каждой правке"
+                      >в примере, на каждой правке</a
                     ></small
                   >
                 </p>
@@ -1297,10 +1329,10 @@
                 <p>
                   <b><a href="sources.html#checks">YAxUnit</a></b
                   ><small
-                    >тесты:
-                    <a
+                    >тесты общих модулей<br /><a
                       href="https://github.com/apolenkov/onec-order-reference/blob/main/tests/yaxunit/README.md"
-                      >в примере вручную</a
+                      aria-label="YAxUnit: в примере, проверили вручную"
+                      >в примере, проверили вручную</a
                     ></small
                   >
                 </p>
@@ -1338,7 +1370,7 @@
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
                 </svg>
-                <p><b>Тимлид</b> выбирает один проект для пробы</p>
+                <p><b>Тимлид</b> выбирает проект</p>
               </li>
               <li>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1357,7 +1389,10 @@
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
                 </svg>
-                <p><b>DevOps</b> включает проверки: показывают ошибки, работу не останавливают</p>
+                <p>
+                  <b>DevOps</b> для старой базы включает предупреждения без остановки работы. В
+                  примере требуется ноль замечаний
+                </p>
               </li>
             </ul>
           </li>
@@ -1369,26 +1404,26 @@
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
                 </svg>
-                <p><b>Разработчики</b> исправляют ошибки только в новом коде</p>
+                <p><b>Разработчики</b> исправляют только новые ошибки</p>
               </li>
               <li>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
                 </svg>
-                <p><b>Тестировщик</b> пишет тест на каждую новую правку</p>
+                <p><b>Тестировщик</b> тестирует каждую правку</p>
               </li>
               <li class="decides">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="8" r="4" />
                   <path d="M4 21c1-5 4-7 8-7s7 2 8 7" />
                 </svg>
-                <p><b>Руководитель</b> решает, какие проверки сделать обязательными</p>
+                <p><b>Руководитель</b> выбирает обязательные проверки</p>
               </li>
             </ul>
           </li>
         </ol>
-        <p class="footnote">Порядок по неделям: наш совет, не правило 1С</p>
+        <p class="footnote">Сроки примерные</p>
       </section>
       <p class="next">
         <a class="button" href="ai.html"
