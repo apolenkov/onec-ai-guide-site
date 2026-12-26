@@ -147,10 +147,17 @@ test("the copied save block refuses a failed or old test and commits the fourth 
     }
   }
   const windows = copiedBlock(WINDOWS, "git commit -am");
-  assert.ok(windows.includes(RECEIPT));
   assert.ok(windows.includes("$status = $LASTEXITCODE"));
   assert.match(windows, /throw[\s\S]*git commit -am/u);
-  assert.ok(windows.includes("$result -cnotcontains"));
+  const pattern = /\$result -match '([^']+)'/u.exec(windows)?.[1];
+  assert.ok(pattern);
+  const receiptPattern = new RegExp(pattern, "u");
+  assert.match(RECEIPT, receiptPattern);
+  assert.match("????: 4; ?????: 8; ???: 0.", receiptPattern);
+  assert.doesNotMatch(OLD_RECEIPT, receiptPattern);
+  assert.doesNotMatch("????: 4; ?????: 8; ???: 1.", receiptPattern);
+  assert.doesNotMatch("text: 4; text: 8; text: 0", receiptPattern);
+  assert.match(windows, /if \(\$status -ne 0 -or -not \(\$result -match/u);
 });
 
 test("the copied container launch does not open the log after a failed start", (context) => {

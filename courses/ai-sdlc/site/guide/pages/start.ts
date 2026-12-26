@@ -46,16 +46,16 @@ const AI_TOOLS = `${source("gigachat", "GigaChat")} или ${source("claude", "C
 const FREE = "бесплатно";
 const QUARTER = "15\u00A0минут";
 /** Step 4 was rewritten and nobody has finished it since: like step 5, it has no estimate. */
-const NOT_MEASURED = "не оценивали";
+const NOT_MEASURED = "неизвестно";
 
 type Row = Omit<Stop, "installs">;
 
 const FIRST: Row = {
   id: "step-1",
   title: "1. Код 1С",
-  heading: "1. Запустите код 1С без 1С",
+  heading: "1. Запустите код 1С",
   icon: "terminal",
-  gives: "Код 1С работает",
+  gives: "Рабочий код",
   time: QUARTER,
   price: FREE,
 };
@@ -84,9 +84,9 @@ const THIRD: Row = {
 const FOURTH: Row = {
   id: "step-4",
   title: "4. Настоящая 1С",
-  heading: "4. Запустите настоящую 1С в Docker",
+  heading: "4. Запустите 1С в Docker",
   icon: "box",
-  gives: "1С с базой",
+  gives: "Готовая база",
   time: NOT_MEASURED,
   price: "бесплатно, анкета",
 };
@@ -94,9 +94,9 @@ const FOURTH: Row = {
 const FIFTH: Row = {
   id: "step-5",
   title: "5. Форма",
-  heading: "5. Проверьте правило в форме",
+  heading: "5. Проверьте форму",
   icon: "checks",
-  gives: "Правило в форме",
+  gives: "Проверка правила",
   time: NOT_MEASURED,
   price: FREE,
 };
@@ -104,9 +104,9 @@ const FIFTH: Row = {
 const SIXTH: Row = {
   id: "step-6",
   title: "6. Напарник",
-  heading: "6. Включите Напарника в EDT",
+  heading: "6. Включите Напарника",
   icon: "ai",
-  gives: "ИИ в среде 1С",
+  gives: "ИИ в EDT",
   time: NOT_MEASURED,
   price: `нужен ${source("naparnik", "1С:ИТС")}`,
   ai: true,
@@ -224,18 +224,18 @@ const NEEDS: Record<Os, string> = {
 
 const WARNING: Record<Os, string> = {
   windows:
-    '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> блокирует OneScript? Возьмите Mac/Debian',
-  mac: "4-5: эмуляция, первая сборка медленная",
-  debian: "4-5: 1С в Docker; на Debian не запускали",
+    '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
+  mac: "Шаги 4-5: эмуляция замедляет первую сборку",
+  debian: "Шаги 4-5: 1С в Docker; на Debian не запускали",
 };
 
 function pageOfSystem(system: System): GuidePage {
   const { os, name, output, walk } = system;
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
-  const main = `<div class="hero"><h1>С нуля: задача в 1С с ИИ</h1>${osSwitch(os)}
-<p class="lead">Телефон: читать. Команды: выберите ОС компьютера. ${NEEDS[os]}, опыт кода/терминала. 1С с нуля. 1-3: час</p></div>
-<p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
+  const main = `<div class="hero"><h1>С нуля: 1С с ИИ</h1>${osSwitch(os)}
+<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа. Команды выполняйте на компьютере, с телефона страницу удобно только читать.</p></div>
+<p class="start-first"><a class="button" href="#step-1">Начать урок${icon("right")}</a></p>
 ${mapHtml(system)}
 <p class="onec-warning">${icon("warning")}<span>${WARNING[os]}</span></p>
 ${run}

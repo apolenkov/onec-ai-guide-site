@@ -161,12 +161,13 @@ const SH_SAVE = [
   "  fi",
   `} && ${SAVE}`,
 ];
+// The numeric receipt remains readable if Windows PowerShell decodes the Russian text incorrectly.
 const PS_SAVE = psBlock([
   WINDOWS_OPEN,
   `$result = & ${WINDOWS_TEST}`,
   "$status = $LASTEXITCODE",
   "$result",
-  `if ($status -ne 0 -or $result -cnotcontains "${PICKUP_RECEIPT}") { throw "${SAVE_ERROR}" }`,
+  `if ($status -ne 0 -or -not ($result -match '^[^0-9:;]+: 4; [^0-9:;]+: 8; [^0-9:;]+: 0\\.$')) { throw "${SAVE_ERROR}" }`,
   psNative(SAVE),
 ]);
 /** Answers of the earlier test and commit, not a repeated platform run. */

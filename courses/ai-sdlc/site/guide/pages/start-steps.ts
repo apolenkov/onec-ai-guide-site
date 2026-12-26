@@ -132,10 +132,10 @@ export function firstStep(system: System): string {
       icon: "checks",
       title: "Пример: запустите тест",
       content:
-        note("Сохраните папки. Ошибка — стоп. Коммит, 6/6.") +
+        note("Появилась ошибка: остановитесь и исправьте ее. В конце увидите 6 из 6.") +
         run(system, "example") +
         help(
-          `Папка уже есть: перейдите в <code>${system.os === "windows" ? String.raw`$HOME\onec-start` : "~/onec-start"}</code>, перенесите существующие <code>onec-ai-guide-site</code> и <code>order-address</code> в новые папки и проверьте, что работа сохранена; повторите команды.`,
+          `Папка уже есть: перейдите в <code>${system.os === "windows" ? String.raw`$HOME\onec-start` : "~/onec-start"}</code>, перенесите существующие <code>onec-ai-guide-site</code> и <code>order-address</code> в новые папки и проверьте, что работа сохранена; повторите команды. Успешный первый запуск сохранит коммит.`,
           EXAMPLE_ERROR[system.os],
         ),
     },
