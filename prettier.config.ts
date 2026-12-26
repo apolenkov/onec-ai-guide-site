@@ -1,8 +1,8 @@
-// Configures Prettier for the whole repository: width 100 and repository-wide defaults.
+// Configures Prettier with the shared repository standard.
 import type { Config } from "prettier";
 
-const config: Config = {
-  printWidth: 100,
-};
+import standard from "./standards/prettier.json" with { type: "json" };
+
+const config: Config = standard;
 
 export default config;
