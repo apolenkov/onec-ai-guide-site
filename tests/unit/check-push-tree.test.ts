@@ -1,7 +1,7 @@
 // The native push guard checks the outgoing commit, index and actual bytes in a synthetic repository.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -47,10 +47,11 @@ function ref(sha: string, name = "main"): string {
 function guard(
   root: string,
   input: string,
+  env = gitEnvironment(),
 ): { status: number | null; stderr: string; stdout: string } {
   const result = spawnSync(process.execPath, [fileURLToPath(script)], {
     cwd: root,
-    env: gitEnvironment(),
+    env,
     input,
     encoding: "utf8",
   });
@@ -189,4 +190,23 @@ test("Git line-ending normalization does not hide different working bytes", () =
   assert.equal(git(root, "status", "--porcelain"), "");
   const input = ref(git(root, "rev-parse", "HEAD"));
   assert.throws(() => verifyPushTree(root, input), /working files differ/u);
+});
+
+test("a Git environment override cannot select a different index", () => {
+  const root = fixture();
+  const alternate = path.join(root, ".git", "alternate-index");
+  copyFileSync(path.join(root, ".git", "index"), alternate);
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  const result = guard(root, input, { ...gitEnvironment(), GIT_INDEX_FILE: alternate });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /effective Git index differs/u);
+});
+
+test("a Git environment override cannot select a different work tree", () => {
+  const root = fixture();
+  const other = fixture();
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  const result = guard(root, input, { ...gitEnvironment(), GIT_WORK_TREE: other });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /effective Git work tree/u);
 });

@@ -39,10 +39,10 @@ export function gitEnvironment(): NodeJS.ProcessEnv {
   );
 }
 
-function git(root: string, args: readonly string[]): string {
+function git(root: string, args: readonly string[], env = gitEnvironment()): string {
   const result = spawnSync("git", ["--no-replace-objects", "-C", root, ...args], {
     encoding: "utf8",
-    env: gitEnvironment(),
+    env,
     maxBuffer: MAX_OUTPUT,
   });
   if (result.status !== 0) {
@@ -169,8 +169,24 @@ function checkFiles(root: string, tree: readonly string[]): void {
   );
 }
 
+function checkEffectiveGit(root: string): void {
+  const top = ["rev-parse", "--show-toplevel"];
+  if (realpathSync(git(root, top, process.env).trim()) !== root) {
+    throw new Error("pre-push: effective Git work tree is not the checkout root.");
+  }
+  for (const name of ["index", "objects"]) {
+    const args = ["rev-parse", "--path-format=absolute", "--git-path", name];
+    if (git(root, args, process.env) !== git(root, args)) {
+      throw new Error(
+        `pre-push: effective Git ${name} differs from the checkout; unset the override.`,
+      );
+    }
+  }
+}
+
 export function verifyPushTree(root: string, input: string): string {
   const directory = realpathSync(root);
+  checkEffectiveGit(directory);
   if (realpathSync(git(directory, ["rev-parse", "--show-toplevel"]).trim()) !== directory) {
     throw new Error("pre-push: run the guard from the checkout root.");
   }
