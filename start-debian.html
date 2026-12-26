@@ -525,8 +525,7 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">cd &quot;$(xdg-user-dir DOWNLOAD)&quot;</span>
-<span class="command">sudo apt install ./code_*.deb</span></code></pre>
+                  ><code><span class="command">cd &quot;$(dir=$(xdg-user-dir DOWNLOAD 2&gt;/dev/null) &amp;&amp; [ -n &quot;$dir&quot; ] &amp;&amp; printf '%s' &quot;$dir&quot; || printf '%s' &quot;$HOME/Downloads&quot;)&quot; &amp;&amp; sudo apt install ./code_*.deb</span></code></pre>
                 </div>
                 <p class="footnote">Спросит про репозиторий Microsoft: Да.</p>
                 <div class="commands" data-copy>
@@ -551,7 +550,10 @@
                   <details>
                     <summary>Ошибка?</summary>
                     <ul>
-                      <li>apt не находит файл: сохраните .deb в папку загрузок, повторите.</li>
+                      <li>
+                        apt не находит файл: в cd укажите в кавычках путь к папке с .deb и
+                        повторите.
+                      </li>
                     </ul>
                   </details>
                 </div>
@@ -1385,16 +1387,17 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">cd ~/onec-start/onec-ai-guide-site/examples/onec-docker</span>
-<span class="command">mkdir -p distro</span>
-<span class="command">cp &quot;$(xdg-user-dir DOWNLOAD)&quot;/training_*_LinuxRun.tar.gz distro/</span></code></pre>
+                  ><code><span class="command">cd ~/onec-start/onec-ai-guide-site/examples/onec-docker &amp;&amp; mkdir -p distro &amp;&amp; cp &quot;$(dir=$(xdg-user-dir DOWNLOAD 2&gt;/dev/null) &amp;&amp; [ -n &quot;$dir&quot; ] &amp;&amp; printf '%s' &quot;$dir&quot; || printf '%s' &quot;$HOME/Downloads&quot;)&quot;/training_*_LinuxRun.tar.gz distro/</span></code></pre>
                 </div>
                 <div class="footnote">
                   <details>
                     <summary>Ошибка?</summary>
                     <ul>
                       <li>Архив в папке нужен ровно один.</li>
-                      <li>Файл не найден: проверьте папку загрузок.</li>
+                      <li>
+                        Файл не найден: в cp замените путь до /training на путь к папке с архивом в
+                        кавычках.
+                      </li>
                     </ul>
                   </details>
                 </div>
@@ -1532,7 +1535,7 @@
               <h3>Сверьте с файлами</h3>
               <div>
                 <p>
-                  Это правило из шага 1: form-module.bsl и общий модуль
+                  Это исходные файлы клона: form-module.bsl и общий модуль
                   <code>Заказы<wbr />Покупателей<wbr />Клиент<wbr />Сервер</code> из
                   common-module.bsl.
                 </p>
@@ -1542,7 +1545,7 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">cd ~/onec-start/order-address</span>
+                  ><code><span class="command">cd ~/onec-start/onec-ai-guide-site/examples/order-address</span>
 <span class="command">code common-module.bsl form-module.bsl</span></code></pre>
                 </div>
                 <p class="footnote">Самовывоза из шага 3 в готовой базе нет.</p>
@@ -1602,15 +1605,15 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">cd &quot;$(xdg-user-dir DOWNLOAD)&quot;</span>
-<span class="command">mkdir -p ~/edt &amp;&amp; tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt &amp;&amp; cd ~/edt</span>
-<span class="command">sudo ./1ce-installer</span></code></pre>
+                  ><code><span class="command">cd &quot;$(dir=$(xdg-user-dir DOWNLOAD 2&gt;/dev/null) &amp;&amp; [ -n &quot;$dir&quot; ] &amp;&amp; printf '%s' &quot;$dir&quot; || printf '%s' &quot;$HOME/Downloads&quot;)&quot; &amp;&amp; mkdir -p ~/edt &amp;&amp; tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt &amp;&amp; cd ~/edt &amp;&amp; sudo ./1ce-installer</span></code></pre>
                 </div>
                 <div class="footnote">
                   <details>
                     <summary>Ошибка?</summary>
                     <ul>
-                      <li>Архив не найден: сохраните его в папку загрузок, повторите.</li>
+                      <li>
+                        Архив не найден: в cd укажите в кавычках путь к папке с архивом и повторите.
+                      </li>
                     </ul>
                   </details>
                 </div>

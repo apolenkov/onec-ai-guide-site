@@ -13,6 +13,11 @@ import { help, list, typed } from "./start-steps.ts";
 
 const MODULE = "ЗаказыПокупателейКлиентСервер";
 const MODULE_NAME = `<code>${nameHtml(MODULE)}</code>`;
+const ORIGINAL_FOLDER: Record<Os, string> = {
+  windows: String.raw`$HOME\onec-start\onec-ai-guide-site\examples\order-address`,
+  mac: "~/onec-start/onec-ai-guide-site/examples/order-address",
+  debian: "~/onec-start/onec-ai-guide-site/examples/order-address",
+};
 
 /** Buttons and files that several steps name. */
 const UNPACK = "Распаковать";
@@ -100,7 +105,10 @@ const ARCHIVE_HELP: Record<Os, readonly string[]> = {
     ARCHIVE_LOST,
     "Safari распаковывает <code>.gz</code> сам: если лежит <code>.tar</code>, скачайте заново в другом браузере или не распаковывайте.",
   ],
-  debian: [ARCHIVE_ONE, ARCHIVE_LOST],
+  debian: [
+    ARCHIVE_ONE,
+    "Файл не найден: в cp замените путь до /training на путь к папке с архивом в кавычках.",
+  ],
 };
 
 export function platformStep(system: System): string {
@@ -146,9 +154,12 @@ export function formStep(system: System): string {
     title: "Сверьте с файлами",
     content:
       text(
-        `Это правило из шага 1: form-module.bsl и общий модуль ${MODULE_NAME} из common-module.bsl.`,
+        `Это исходные файлы клона: form-module.bsl и общий модуль ${MODULE_NAME} из common-module.bsl.`,
       ) +
-      typed(system, [`cd ${system.folder}`, "code common-module.bsl form-module.bsl"]) +
+      typed(system, [
+        `cd ${ORIGINAL_FOLDER[system.os]}`,
+        "code common-module.bsl form-module.bsl",
+      ]) +
       note("Самовывоза из шага 3 в готовой базе нет."),
   };
   return note(RUN_OF_DOCKER[system.os]) + list([check, same]);
@@ -171,7 +182,7 @@ const edtWays: Record<Os, Edt> = {
   },
   debian: {
     install: (system) => typed(system, system.typed.edt),
-    lost: "Архив не найден: сохраните его в папку загрузок, повторите.",
+    lost: "Архив не найден: в cd укажите в кавычках путь к папке с архивом и повторите.",
   },
 };
 
@@ -197,9 +208,9 @@ const assistantStep: Step = {
 
 /** The module of the clone: the copy in the folder of the work already holds the new rule. */
 const ORIGINAL: Record<Os, string> = {
-  windows: String.raw`$HOME\onec-start\onec-ai-guide-site\examples\order-address\common-module.bsl`,
-  mac: "~/onec-start/onec-ai-guide-site/examples/order-address/common-module.bsl",
-  debian: "~/onec-start/onec-ai-guide-site/examples/order-address/common-module.bsl",
+  windows: `${ORIGINAL_FOLDER.windows}\\common-module.bsl`,
+  mac: `${ORIGINAL_FOLDER.mac}/common-module.bsl`,
+  debian: `${ORIGINAL_FOLDER.debian}/common-module.bsl`,
 };
 
 export function edtStep(system: System): string {

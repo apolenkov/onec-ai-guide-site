@@ -73,7 +73,8 @@ const CLAUDE_SH = "curl -fsSL https://claude.ai/install.sh | bash";
 const pathTo = (profile: string): string =>
   `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ${profile}`;
 /** The browser of Debian saves a file here, under a name in the language of the system. */
-const DOWNLOADS = 'cd "$(xdg-user-dir DOWNLOAD)"';
+const DOWNLOAD_FOLDER = `"$(dir=$(xdg-user-dir DOWNLOAD 2>/dev/null) && [ -n "$dir" ] && printf '%s' "$dir" || printf '%s' "$HOME/Downloads")"`;
+const DOWNLOADS = `cd ${DOWNLOAD_FOLDER}`;
 
 const DOCKER_FOLDER = "~/onec-start/onec-ai-guide-site/examples/onec-docker";
 const WINDOWS_DOCKER = String.raw`$HOME\onec-start\onec-ai-guide-site\examples\onec-docker`;
@@ -277,17 +278,13 @@ const debian: System = {
       "sudo apt update",
       "sudo apt install git curl unzip ca-certificates gpg libicu72 libssl3",
     ],
-    vscode: [DOWNLOADS, "sudo apt install ./code_*.deb"],
+    vscode: [`${DOWNLOADS} && sudo apt install ./code_*.deb`],
     claude: [CLAUDE_SH],
     edt: [
-      DOWNLOADS,
-      "mkdir -p ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt",
-      "sudo ./1ce-installer",
+      `${DOWNLOADS} && mkdir -p ~/edt && tar -xzf 1c_edt_distr_*.tar.gz -C ~/edt && cd ~/edt && sudo ./1ce-installer`,
     ],
     distro: [
-      `cd ${DOCKER_FOLDER}`,
-      "mkdir -p distro",
-      `cp "$(xdg-user-dir DOWNLOAD)"/${ONEC_ARCHIVE} distro/`,
+      `cd ${DOCKER_FOLDER} && mkdir -p distro && cp ${DOWNLOAD_FOLDER}/${ONEC_ARCHIVE} distro/`,
     ],
     up: UP,
     remove: REMOVE_SH,
