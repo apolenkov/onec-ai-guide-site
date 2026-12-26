@@ -6,7 +6,13 @@ import path from "node:path";
 import { after, test } from "node:test";
 
 import { checkLinks } from "../../scripts/check-links.ts";
-import { listFiles, REPOSITORY_URL, SITE_URL, toPosix } from "../../scripts/lib/site.ts";
+import {
+  decodeEntities,
+  listFiles,
+  REPOSITORY_URL,
+  SITE_URL,
+  toPosix,
+} from "../../scripts/lib/site.ts";
 
 type SiteFiles = Readonly<Record<string, string>>;
 
@@ -292,4 +298,18 @@ test("a renamed or invented Markdown heading is reported with its source line", 
   });
   const { errors } = await checkLinks(root);
   assert.deepEqual(errors, BAD_FRAGMENT_ERRORS);
+});
+
+test("Markdown entities decode as HTML character references without throwing", () => {
+  assert.equal(decodeEntities("&#0; &#x110000; &#xD800;"), "\uFFFD \uFFFD \uFFFD");
+  assert.equal(decodeEntities("&eacute; &frac12; &notit; &AMP; &amP;"), "é ½ &notit; & &amP;");
+});
+
+test("Markdown link destinations and heading anchors use decoded named references", async () => {
+  const root = await siteWith({
+    "guide.md": "# Caf&eacute; &frac12;",
+    "café.md": "# Target",
+    "README.md": "[heading](guide.md#café-½) [file](caf&eacute;.md)",
+  });
+  assert.deepEqual((await checkLinks(root)).errors, []);
 });

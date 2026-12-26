@@ -98,8 +98,7 @@ function headingSlug(heading: string): string {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<(https?:\/\/[^>\s]+)>/gi, "$1");
-  return withoutTags(text)
-    .replace(/&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi, (entity: string) => decodeEntities(entity))
+  return decodeEntities(withoutTags(text))
     .replace(/[`*~]/g, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
