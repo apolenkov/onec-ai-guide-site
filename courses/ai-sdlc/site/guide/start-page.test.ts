@@ -22,12 +22,14 @@ import {
   GIGACHAT_PROMPT,
   NOT_IN_1C,
   PICKUP_CASE,
+  PICKUP_RECEIPT,
   promptOf,
   RULE_CHANGE,
   RUN_FILES,
   runs,
   TEST_CHANGE,
 } from "./start-page-run.ts";
+import { type Block, systems } from "./start-page-systems.ts";
 
 const example = (file: string): Promise<string> =>
   readFile(path.join(ROOT, "examples/order-address", file), "utf8");
@@ -212,9 +214,11 @@ function shownOf(name: string, answer: readonly string[]): readonly string[] {
 test("the page of the Mac shows every block of the recorded run", () => {
   const blocks = new Set(blocksOf(MAC));
   for (const [name, lines] of Object.entries(runs)) {
-    assert.ok(blocks.has(textsOf(lines.filter(isCommand)).join("\n")), `commands of ${name}`);
+    const displayed = systems.find(({ os }) => os === "mac")?.runs[name as Block] ?? [];
+    assert.ok(blocks.has(textsOf(displayed.filter(isCommand)).join("\n")), `commands of ${name}`);
     const answer = shownOf(name, textsOf(lines.filter((line) => !isCommand(line)))).join("\n");
-    assert.ok(blocks.has(answer), `answer of ${name}`);
+    const withReceipt = name === "commit" ? `${PICKUP_RECEIPT}\n${answer}` : answer;
+    assert.ok(blocks.has(withReceipt), `answer of ${name}`);
   }
   for (const output of PAGES)
     assert.equal(mainOf(output).split(NOT_IN_1C[1]).length - 1, 1, output);

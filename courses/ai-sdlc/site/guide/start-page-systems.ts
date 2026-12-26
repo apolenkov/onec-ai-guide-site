@@ -8,7 +8,7 @@
 // No files, no network.
 
 import type { TerminalLine } from "./components/screens/code.ts";
-import { runs } from "./start-page-run.ts";
+import { PICKUP_RECEIPT, runs } from "./start-page-run.ts";
 
 export type Os = "windows" | "mac" | "debian";
 
@@ -79,7 +79,9 @@ const DOWNLOADS = `cd ${DOWNLOAD_FOLDER}`;
 const DOCKER_FOLDER = "~/onec-start/onec-ai-guide-site/examples/onec-docker";
 const WINDOWS_DOCKER = String.raw`$HOME\onec-start\onec-ai-guide-site\examples\onec-docker`;
 const ONEC_ARCHIVE = "training_*_LinuxRun.tar.gz";
-const UP = ["ONEC_LICENSE_OK=yes docker compose up -d", "docker compose logs -f"];
+const UP = [
+  `cd ${DOCKER_FOLDER} && ONEC_LICENSE_OK=yes docker compose up -d && docker compose logs -f`,
+];
 /** Only stop the named example. Volumes and the reader’s work remain intact. */
 const DOWN_SH = [
   'docker compose -f "$HOME/onec-start/onec-ai-guide-site/examples/onec-docker/compose.yaml" down',
@@ -113,6 +115,66 @@ const WINDOWS_TEST = String.raw`..\onescript\bin\oscript.exe test.os`;
 const WINDOWS_FOLDER = String.raw`$HOME\onec-start\order-address`;
 const WINDOWS_OPEN = String.raw`cd $HOME\onec-start\order-address`;
 
+// Each copied block is one fail-closed group; it cannot continue in an old folder after an error.
+const chainSh = (items: readonly string[]): string[] =>
+  items.map((item, index) => (index === items.length - 1 ? item : `${item} &&`));
+const psNative = (command: string): string =>
+  `${command}; if ($LASTEXITCODE -ne 0) { throw "Команда завершилась ошибкой" }`;
+const psBlock = (items: readonly string[]): string[] => [
+  "& {",
+  '  $ErrorActionPreference = "Stop"',
+  ...items.map((item) => `  ${item}`),
+  "}",
+];
+const PS_COURSE = String.raw`cd $HOME\onec-start`;
+const COURSE = "cd ~/onec-start";
+const EXISTING = "Папка уже есть: сохраните работу в другом месте";
+const SH_EMPTY = `if [ -e onec-ai-guide-site ] || [ -L onec-ai-guide-site ] || [ -e order-address ] || [ -L order-address ]; then echo '${EXISTING}' >&2; false; fi`;
+const SH_EXAMPLE = chainSh([
+  COURSE,
+  `{ ${SH_EMPTY}; }`,
+  CLONE,
+  "cp -R onec-ai-guide-site/examples/order-address order-address",
+  "cd order-address",
+  "git init",
+  NAME,
+  EMAIL,
+  "git add .",
+  'git commit -m "start"',
+  TEST,
+]);
+const PS_EXAMPLE = psBlock([
+  PS_COURSE,
+  `if ((Test-Path -LiteralPath onec-ai-guide-site) -or (Test-Path -LiteralPath order-address)) { throw "${EXISTING}" }`,
+  psNative(CLONE),
+  String.raw`Copy-Item -Recurse onec-ai-guide-site\examples\order-address order-address`,
+  "cd order-address",
+  ...["git init", NAME, EMAIL, "git add .", 'git commit -m "start"', WINDOWS_TEST].map(psNative),
+]);
+const SAVE_ERROR = "Сначала исправьте тест: нужны 4 строки, 8 наборов, 0 пропусков";
+const SH_SAVE = [
+  "cd ~/onec-start/order-address && {",
+  `  result=$(${TEST}); test_status=$?`,
+  '  printf "%s\\n" "$result"',
+  `  if [ "$test_status" -ne 0 ] || ! printf "%s\\n" "$result" | grep -Fxq '${PICKUP_RECEIPT}'; then`,
+  `    echo '${SAVE_ERROR}' >&2; false`,
+  "  fi",
+  `} && ${SAVE}`,
+];
+const PS_SAVE = psBlock([
+  WINDOWS_OPEN,
+  `$result = & ${WINDOWS_TEST}`,
+  "$status = $LASTEXITCODE",
+  "$result",
+  `if ($status -ne 0 -or $result -cnotcontains "${PICKUP_RECEIPT}") { throw "${SAVE_ERROR}" }`,
+  psNative(SAVE),
+]);
+/** Answers of the earlier test and commit, not a repeated platform run. */
+const SAVE_ANSWER: readonly TerminalLine[] = [
+  ["ok", PICKUP_RECEIPT],
+  ...runs.commit.filter(([kind]) => kind !== "command"),
+];
+
 const windows: System = {
   os: "windows",
   name: "Windows",
@@ -125,28 +187,27 @@ const windows: System = {
     download: retyped(
       "download",
       [
-        String.raw`New-Item -ItemType Directory -Force $HOME\onec-start`,
-        String.raw`cd $HOME\onec-start`,
-        `curl.exe -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/${WINDOWS_ARCHIVE}`,
-        `(Get-FileHash ${WINDOWS_ARCHIVE}).Hash -eq "${WINDOWS_SHA256}"`,
+        ...psBlock([
+          String.raw`New-Item -ItemType Directory -Force $HOME\onec-start`,
+          PS_COURSE,
+          psNative(
+            `curl.exe -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/${WINDOWS_ARCHIVE}`,
+          ),
+          `if ((Get-FileHash ${WINDOWS_ARCHIVE}).Hash -ne "${WINDOWS_SHA256}") { throw "Сумма не совпала" }`,
+          "$true",
+        ]),
       ],
       [["ok", "True"]],
     ),
-    unpack: retyped("unpack", [
-      `Expand-Archive ${WINDOWS_ARCHIVE} onescript`,
-      String.raw`.\onescript\bin\oscript.exe -version`,
-    ]),
-    example: retyped("example", [
-      CLONE,
-      String.raw`Copy-Item -Recurse onec-ai-guide-site\examples\order-address order-address`,
-      "cd order-address",
-      "git init",
-      NAME,
-      EMAIL,
-      "git add .",
-      'git commit -m "start"',
-      WINDOWS_TEST,
-    ]),
+    unpack: retyped(
+      "unpack",
+      psBlock([
+        PS_COURSE,
+        `Expand-Archive ${WINDOWS_ARCHIVE} onescript`,
+        psNative(String.raw`.\onescript\bin\oscript.exe -version`),
+      ]),
+    ),
+    example: retyped("example", PS_EXAMPLE),
     broken: retyped("broken", [WINDOWS_OPEN, WINDOWS_TEST]),
     restored: retyped("restored", [WINDOWS_OPEN, "git restore common-module.bsl", WINDOWS_TEST]),
     demo: retyped("demo", [
@@ -155,7 +216,7 @@ const windows: System = {
     ]),
     pickupMissing: retyped("pickupMissing", [WINDOWS_OPEN, WINDOWS_TEST]),
     pickupDone: retyped("pickupDone", [WINDOWS_OPEN, WINDOWS_TEST, "git --no-pager diff"]),
-    commit: retyped("commit", [WINDOWS_OPEN, SAVE]),
+    commit: retyped("commit", PS_SAVE, SAVE_ANSWER),
   },
   typed: {
     git: [],
@@ -170,7 +231,12 @@ const windows: System = {
       `Copy-Item $HOME\\Downloads\\${ONEC_ARCHIVE} distro`,
       "Get-ChildItem distro",
     ],
-    up: ['$env:ONEC_LICENSE_OK="yes"; docker compose up -d', "docker compose logs -f"],
+    up: psBlock([
+      `cd ${WINDOWS_DOCKER}`,
+      '$env:ONEC_LICENSE_OK="yes"',
+      psNative("docker compose up -d"),
+      psNative("docker compose logs -f"),
+    ]),
     remove: [
       String.raw`docker compose -f "$HOME\onec-start\onec-ai-guide-site\examples\onec-docker\compose.yaml" down`,
     ],
@@ -205,7 +271,22 @@ const mac: System = {
       "step-5": "кроме VS\u00A0Code",
     },
   },
-  runs,
+  runs: {
+    ...runs,
+    download: retyped(
+      "download",
+      chainSh(runs.download.filter(([kind]) => kind === "command").map(([, command]) => command)),
+    ),
+    unpack: retyped(
+      "unpack",
+      chainSh([
+        COURSE,
+        ...runs.unpack.filter(([kind]) => kind === "command").map(([, command]) => command),
+      ]),
+    ),
+    example: retyped("example", SH_EXAMPLE),
+    commit: retyped("commit", SH_SAVE, SAVE_ANSWER),
+  },
   typed: {
     git: ["xcode-select --install"],
     path: [pathTo("~/.zshrc")],
@@ -242,41 +323,35 @@ const debian: System = {
     git: retyped("git", ["git --version"], [["ok", "git version 2.39.5"]]),
     download: retyped(
       "download",
-      [
+      chainSh([
         "mkdir -p ~/onec-start && cd ~/onec-start",
         `curl -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/${DEBIAN_ARCHIVE}`,
         `echo "${DEBIAN_SHA256}  ${DEBIAN_ARCHIVE}" | sha256sum -c`,
-      ],
+      ]),
       [["ok", `${DEBIAN_ARCHIVE}: ЦЕЛ`]],
     ),
-    unpack: retyped("unpack", [
-      `unzip -q ${DEBIAN_ARCHIVE} -d onescript`,
-      "chmod +x onescript/bin/oscript",
-      "onescript/bin/oscript -version",
-    ]),
-    example: retyped("example", [
-      CLONE,
-      "cp -R onec-ai-guide-site/examples/order-address order-address",
-      "cd order-address",
-      "git init",
-      NAME,
-      EMAIL,
-      'git add . && git commit -m "start"',
-      TEST,
-    ]),
+    unpack: retyped(
+      "unpack",
+      chainSh([
+        COURSE,
+        `unzip -q ${DEBIAN_ARCHIVE} -d onescript`,
+        "chmod +x onescript/bin/oscript",
+        "onescript/bin/oscript -version",
+      ]),
+    ),
+    example: retyped("example", SH_EXAMPLE),
     broken: retyped("broken", [OPEN, TEST], inRussian("broken")),
     restored: retyped("restored", [OPEN, "git restore common-module.bsl", TEST]),
     demo: runs.demo,
     pickupMissing: retyped("pickupMissing", [OPEN, TEST], inRussian("pickupMissing")),
     pickupDone: retyped("pickupDone", [OPEN, TEST, "git --no-pager diff"]),
-    commit: retyped("commit", [OPEN, SAVE]),
+    commit: retyped("commit", SH_SAVE, SAVE_ANSWER),
   },
   typed: {
     git: [],
     path: [pathTo("~/.bashrc")],
     prepare: [
-      "sudo apt update",
-      "sudo apt install git curl unzip ca-certificates gpg libicu72 libssl3",
+      "sudo apt update && sudo apt install git curl unzip ca-certificates gpg libicu72 libssl3",
     ],
     vscode: [`${DOWNLOADS} && sudo apt install ./code_*.deb`],
     claude: [CLAUDE_SH],

@@ -58,7 +58,8 @@
           ><a href="start-debian.html" data-os="debian">Debian</a>
         </nav>
         <p class="lead">
-          Нужно: процессор Apple, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа
+          Телефон: читать. Команды: выберите ОС компьютера. процессор Apple, опыт кода/терминала. 1С
+          с нуля. 1-3: час
         </p>
       </div>
       <p class="start-first">
@@ -278,7 +279,7 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 4 2.8 20h18.4z" />
           <path d="M12 10v5M12 17.4v.1" /></svg
-        ><span>Шаги 4-5: эмуляция, первая сборка медленная</span>
+        ><span>4-5: эмуляция, первая сборка медленная</span>
       </p>
       <p class="footnote">Проверено: macOS 27, 23–25.12.2026</p>
       <details class="part" name="step" open>
@@ -292,7 +293,7 @@
           </h2>
         </summary>
         <div id="step-1">
-          <p>OneScript — запуск кода 1С без платформы.</p>
+          <p>OneScript без платформы.</p>
           <ol class="steps">
             <li>
               <span class="dot"
@@ -300,7 +301,7 @@
                   <circle cx="11" cy="11" r="6.5" />
                   <path d="m16 16 4.5 4.5" /></svg
               ></span>
-              <h3>Проверьте Git</h3>
+              <h3>Git</h3>
               <div>
                 <div class="pair">
                   <div>
@@ -352,7 +353,7 @@
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></svg
               ></span>
-              <h3>Скачайте и сверьте сумму</h3>
+              <h3>Скачайте, сверьте сумму</h3>
               <div>
                 <p class="footnote">Apple Silicon.</p>
                 <div class="pair">
@@ -363,8 +364,8 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">mkdir -p ~/onec-start &amp;&amp; cd ~/onec-start</span>
-<span class="command">curl -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/OneScript-2.2.0-osx-arm64.zip</span>
+                      ><code><span class="command">mkdir -p ~/onec-start &amp;&amp; cd ~/onec-start &amp;&amp;</span>
+<span class="command">curl -LO https://github.com/EvilBeaver/OneScript/releases/download/v2.2.0/OneScript-2.2.0-osx-arm64.zip &amp;&amp;</span>
 <span class="command">echo &quot;c1869194b2fd1935b9ca190dc0604426f6b1f4a43729b287b38133a16dc3b744  OneScript-2.2.0-osx-arm64.zip&quot; | shasum -a 256 -c</span></code></pre>
                     </div>
                   </div>
@@ -415,9 +416,10 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">ditto -x -k OneScript-2.2.0-osx-arm64.zip onescript</span>
-<span class="command">chmod +x onescript/bin/oscript</span>
-<span class="command">codesign -s - onescript/bin/oscript</span>
+                      ><code><span class="command">cd ~/onec-start &amp;&amp;</span>
+<span class="command">ditto -x -k OneScript-2.2.0-osx-arm64.zip onescript &amp;&amp;</span>
+<span class="command">chmod +x onescript/bin/oscript &amp;&amp;</span>
+<span class="command">codesign -s - onescript/bin/oscript &amp;&amp;</span>
 <span class="command">onescript/bin/oscript -version</span></code></pre>
                     </div>
                   </div>
@@ -448,8 +450,9 @@
                 ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 6l2 2 3-3.5M4 13l2 2 3-3.5M12 7h8M12 14h8M12 20h8" /></svg
               ></span>
-              <h3>Возьмите пример, запустите тест</h3>
+              <h3>Пример: запустите тест</h3>
               <div>
+                <p class="footnote">Сохраните папки. Ошибка — стоп. Коммит, 6/6.</p>
                 <div class="pair">
                   <div>
                     <div class="commands" data-copy>
@@ -458,13 +461,16 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git</span>
-<span class="command">cp -R onec-ai-guide-site/examples/order-address order-address</span>
-<span class="command">cd order-address</span>
-<span class="command">git init</span>
-<span class="command">git config user.name &quot;Student&quot;</span>
-<span class="command">git config user.email &quot;student@example.invalid&quot;</span>
-<span class="command">git add . &amp;&amp; git commit -m &quot;start&quot;</span>
+                      ><code><span class="command">cd ~/onec-start &amp;&amp;</span>
+<span class="command">{ if [ -e onec-ai-guide-site ] || [ -L onec-ai-guide-site ] || [ -e order-address ] || [ -L order-address ]; then echo 'Папка уже есть: сохраните работу в другом месте' &gt;&amp;2; false; fi; } &amp;&amp;</span>
+<span class="command">git clone --depth 1 https://github.com/apolenkov/onec-ai-guide-site.git &amp;&amp;</span>
+<span class="command">cp -R onec-ai-guide-site/examples/order-address order-address &amp;&amp;</span>
+<span class="command">cd order-address &amp;&amp;</span>
+<span class="command">git init &amp;&amp;</span>
+<span class="command">git config user.name &quot;Student&quot; &amp;&amp;</span>
+<span class="command">git config user.email &quot;student@example.invalid&quot; &amp;&amp;</span>
+<span class="command">git add . &amp;&amp;</span>
+<span class="command">git commit -m &quot;start&quot; &amp;&amp;</span>
 <span class="command">../onescript/bin/oscript test.os</span></code></pre>
                     </div>
                   </div>
@@ -930,6 +936,7 @@
               </div>
             </li>
           </ol>
+          <p class="footnote">Выберите один вариант: GigaChat или Claude Code.</p>
           <details class="choice" name="ai-way" open>
             <summary>GigaChat: из России</summary>
             <ol class="steps">
@@ -1274,6 +1281,10 @@
               ></span>
               <h3>Сохраните работу</h3>
               <div>
+                <p class="footnote">
+                  Только после теста: 4 строки, 8 наборов, 0 пропусков. Если нет — вернитесь к
+                  правке.
+                </p>
                 <div class="pair">
                   <div>
                     <div class="commands" data-copy>
@@ -1282,8 +1293,13 @@
                         tabindex="0"
                         role="group"
                         aria-label="Команды"
-                      ><code><span class="command">cd ~/onec-start/order-address</span>
-<span class="command">git commit -am &quot;Pickup needs no address&quot;</span></code></pre>
+                      ><code><span class="command">cd ~/onec-start/order-address &amp;&amp; {</span>
+<span class="command">  result=$(../onescript/bin/oscript test.os); test_status=$?</span>
+<span class="command">  printf &quot;%s\n&quot; &quot;$result&quot;</span>
+<span class="command">  if [ &quot;$test_status&quot; -ne 0 ] || ! printf &quot;%s\n&quot; &quot;$result&quot; | grep -Fxq 'Проверено строк: 4; наборов входных данных функции: 8; пропусков: 0.'; then</span>
+<span class="command">    echo 'Сначала исправьте тест: нужны 4 строки, 8 наборов, 0 пропусков' &gt;&amp;2; false</span>
+<span class="command">  fi</span>
+<span class="command">} &amp;&amp; git commit -am &quot;Pickup needs no address&quot;</span></code></pre>
                     </div>
                   </div>
                   <span class="arrow" aria-hidden="true"
@@ -1294,7 +1310,10 @@
                   <div>
                     <div class="terminal-window">
                       <p>Ответ нашего Mac</p>
-                      <pre class="terminal"><code><span class="output">…</span>
+                      <pre
+                        class="terminal"
+                      ><code><span class="ok">Проверено строк: 4; наборов входных данных функции: 8; <span class="together">пропусков: 0.</span></span>
+<span class="output">…</span>
 <span class="output"> 4 files changed, …</span></code></pre>
                     </div>
                   </div>
@@ -1439,11 +1458,11 @@
                     tabindex="0"
                     role="group"
                     aria-label="Команды"
-                  ><code><span class="command">ONEC_LICENSE_OK=yes docker compose up -d</span>
-<span class="command">docker compose logs -f</span></code></pre>
+                  ><code><span class="command">cd ~/onec-start/onec-ai-guide-site/examples/onec-docker &amp;&amp; ONEC_LICENSE_OK=yes docker compose up -d &amp;&amp; docker compose logs -f</span></code></pre>
                 </div>
                 <p class="footnote">
-                  Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.
+                  При ошибке запуска дальше не идите. Первый раз долго: ждите список заказов в
+                  браузере. Ctrl+C закрывает журнал, 1С продолжит работу.
                 </p>
                 <div class="footnote">
                   <details>
@@ -1472,13 +1491,19 @@
               ></span>
               <h3>Откройте 1С в браузере</h3>
               <div>
-                <p>
-                  <code
-                    >http://localhost:6081/vnc.html?<wbr />autoconnect=1<wbr />&amp;<wbr />resize=scale</code
-                  >
-                </p>
                 <p class="footnote">
-                  Увидите список «Заказ покупателя». Пароля нет, экран виден только с вашей машины.
+                  На компьютере, где запущен Docker, вставьте адрес в браузер. С телефона он
+                  недоступен.
+                </p>
+                <div data-copy>
+                  <div class="code code-plain">
+                    <p>Адрес</p>
+                    <pre><code>http:/<wbr>/<wbr>localhost:6081/<wbr>vnc.html?autoconnect=1&amp;resize=scale</code></pre>
+                  </div>
+                </div>
+                <p class="footnote">
+                  Дождитесь списка «Заказ покупателя». Пароля нет, экран виден только с вашей
+                  машины.
                 </p>
                 <p class="footnote">
                   Образ и тома с 1С никому не передавайте: учебная версия выдана вам.
@@ -1510,7 +1535,7 @@
           </h2>
         </summary>
         <div id="step-5">
-          <p>Тот же модуль в настоящей 1С.</p>
+          <p>Проверяем исходное правило в готовой базе. Самовывоза из шага 3 в готовой базе нет.</p>
           <p class="footnote">Запускали на Mac с процессором Apple: Docker и архив 1С уже были.</p>
           <ol class="steps">
             <li>
@@ -1561,7 +1586,6 @@
                   ><code><span class="command">cd ~/onec-start/onec-ai-guide-site/examples/order-address</span>
 <span class="command">code common-module.bsl form-module.bsl</span></code></pre>
                 </div>
-                <p class="footnote">Самовывоза из шага 3 в готовой базе нет.</p>
               </div>
             </li>
           </ol>
@@ -1591,6 +1615,7 @@
           <span class="not-run">не запускали</span>
         </summary>
         <div id="step-6">
+          <p>Шаг дополнительный: без EDT, совместимой 1С и ИТС урок закончен на шаге 5.</p>
           <p>
             EDT не называет учебную 1С из шага 4:
             <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html"

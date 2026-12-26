@@ -71,7 +71,7 @@ function gitSteps(system: System): Step[] {
       help(
         `Нет Git: выполните и дождитесь конца установки. Установку не запускали.${typed(system, more.git)}`,
       );
-    return [{ icon: "search", title: "Проверьте Git", content }];
+    return [{ icon: "search", title: "Git", content }];
   }
   const windows = os === "windows";
   const again = windows
@@ -120,7 +120,7 @@ export function firstStep(system: System): string {
     ...gitSteps(system),
     {
       icon: "download",
-      title: "Скачайте и сверьте сумму",
+      title: "Скачайте, сверьте сумму",
       content: downloadStep(system),
     },
     {
@@ -130,8 +130,9 @@ export function firstStep(system: System): string {
     },
     {
       icon: "checks",
-      title: "Возьмите пример, запустите тест",
+      title: "Пример: запустите тест",
       content:
+        note("Сохраните папки. Ошибка — стоп. Коммит, 6/6.") +
         run(system, "example") +
         help(
           `Папка уже есть: перейдите в <code>${system.os === "windows" ? String.raw`$HOME\onec-start` : "~/onec-start"}</code>, перенесите существующие <code>onec-ai-guide-site</code> и <code>order-address</code> в новые папки и проверьте, что работа сохранена; повторите команды.`,
@@ -396,8 +397,18 @@ function caseSteps(system: System): Step[] {
 export function thirdStep(system: System): string {
   return (
     list(caseSteps(system)) +
+    note("Выберите один вариант: GigaChat или Claude Code.") +
     way("GigaChat: из России", gigaChatPath(system), " open") +
     way("Claude Code: 20 $ в месяц, России нет", claudePath(system)) +
-    list([{ icon: "check", title: "Сохраните работу", content: run(system, "commit") }])
+    list([
+      {
+        icon: "check",
+        title: "Сохраните работу",
+        content:
+          note(
+            "Только после теста: 4 строки, 8 наборов, 0 пропусков. Если нет — вернитесь к правке.",
+          ) + run(system, "commit"),
+      },
+    ])
   );
 }

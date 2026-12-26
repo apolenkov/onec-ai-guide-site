@@ -54,7 +54,7 @@ const RUN_OF_DOCKER: Record<Os, string> = {
 };
 
 /** The page of the screen of the container; only this computer can open it. */
-const SCREEN = "http://localhost:6081/vnc.html?autoconnect=1&amp;resize=scale";
+const SCREEN = "http://localhost:6081/vnc.html?autoconnect=1&resize=scale";
 
 const archiveStep: Step = {
   icon: "mail",
@@ -74,7 +74,9 @@ function startStep(system: System): Step {
         `Установка не покажет соглашение: <code>ONEC_LICENSE_OK<wbr>=yes</code> значит, что вы согласны. Читать лицензию можно на ${link(CATALOG, "странице учебной версии")} на сайте фирмы «1С».`,
       ) +
       typed(system, system.typed.up) +
-      note("Первый раз долго. Выйти из журнала: Ctrl+C, 1С продолжит работу.") +
+      note(
+        "При ошибке запуска дальше не идите. Первый раз долго: ждите список заказов в браузере. Ctrl+C закрывает журнал, 1С продолжит работу.",
+      ) +
       help(
         "1С не установилась, потому что архива нет, он не один или битый: исправьте и выполните <code>docker compose restart</code>.",
         "Журнал пишет про лицензию: повторите команду запуска, restart ее не меняет.",
@@ -87,8 +89,9 @@ const screenStep: Step = {
   icon: "search",
   title: "Откройте 1С в браузере",
   content:
-    text(`<code>${SCREEN.replace("?", "?<wbr>").replace("&amp;", "<wbr>&amp;<wbr>")}</code>`) +
-    note("Увидите список «Заказ покупателя». Пароля нет, экран виден только с вашей машины.") +
+    note("На компьютере, где запущен Docker, вставьте адрес в браузер. С телефона он недоступен.") +
+    pasted("Адрес", SCREEN) +
+    note("Дождитесь списка «Заказ покупателя». Пароля нет, экран виден только с вашей машины.") +
     note("Образ и тома с 1С никому не передавайте: учебная версия выдана вам."),
 };
 
@@ -156,11 +159,7 @@ export function formStep(system: System): string {
       text(
         `Это исходные файлы клона: form-module.bsl и общий модуль ${MODULE_NAME} из common-module.bsl.`,
       ) +
-      typed(system, [
-        `cd ${ORIGINAL_FOLDER[system.os]}`,
-        "code common-module.bsl form-module.bsl",
-      ]) +
-      note("Самовывоза из шага 3 в готовой базе нет."),
+      typed(system, [`cd ${ORIGINAL_FOLDER[system.os]}`, "code common-module.bsl form-module.bsl"]),
   };
   return note(RUN_OF_DOCKER[system.os]) + list([check, same]);
 }

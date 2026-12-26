@@ -186,15 +186,16 @@ function partHtml(
 }
 
 const EDT_LIMIT =
-  '<p>EDT не называет учебную 1С из шага 4: <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html">нужна</a> 8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.</p><p>Шаг не запускали: нужны вход и подписка 1С:ИТС.</p>';
+  '<p>Шаг дополнительный: без EDT, совместимой 1С и ИТС урок закончен на шаге 5.</p><p>EDT не называет учебную 1С из шага 4: <a href="https://dl03.1c.ru/content/DevelopmentTools/2026_2_0/requirements.html">нужна</a> 8.5.1 от 1302 или 8.3.27 от 2202. Напарник без доплаты <a href="https://1c.ru/news/info.jsp?id=35186">до 01.02.2027</a>.</p><p>Шаг не запускали: нужны вход и подписка 1С:ИТС.</p>';
 
 function partsHtml(system: System): string {
   const bodies = [
-    "<p>OneScript — запуск кода 1С без платформы.</p>" + firstStep(system),
+    "<p>OneScript без платформы.</p>" + firstStep(system),
     "<p>Тест ловит ошибку, потом пишете свое.</p>" + secondStep(system),
     "<p>Новое правило: при самовывозе адрес не нужен.</p>" + thirdStep(system),
     platformStep(system),
-    "<p>Тот же модуль в настоящей 1С.</p>" + formStep(system),
+    "<p>Проверяем исходное правило в готовой базе. Самовывоза из шага 3 в готовой базе нет.</p>" +
+      formStep(system),
     EDT_LIMIT + edtStep(system),
   ];
   const stops = stopsOf(system.os);
@@ -223,9 +224,9 @@ const NEEDS: Record<Os, string> = {
 
 const WARNING: Record<Os, string> = {
   windows:
-    '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> может заблокировать OneScript. Тогда возьмите Mac или Debian',
-  mac: "Шаги 4-5: эмуляция, первая сборка медленная",
-  debian: "Шаги 4-5: 1С работает в Docker. На Debian этот способ не запускали",
+    '<a href="https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003">Smart App Control</a> блокирует OneScript? Возьмите Mac/Debian',
+  mac: "4-5: эмуляция, первая сборка медленная",
+  debian: "4-5: 1С в Docker; на Debian не запускали",
 };
 
 function pageOfSystem(system: System): GuidePage {
@@ -233,7 +234,7 @@ function pageOfSystem(system: System): GuidePage {
   const heading = `С нуля на ${name}: задача в 1С с ИИ`;
   const run = walk === undefined ? "" : `<p class="footnote">Проверено: ${walk.checked}</p>`;
   const main = `<div class="hero"><h1>С нуля: задача в 1С с ИИ</h1>${osSwitch(os)}
-<p class="lead">Нужно: ${NEEDS[os]}, опыт в коде и терминале. 1С знать не надо. Шаги 1-3: около часа</p></div>
+<p class="lead">Телефон: читать. Команды: выберите ОС компьютера. ${NEEDS[os]}, опыт кода/терминала. 1С с нуля. 1-3: час</p></div>
 <p class="start-first"><a class="button" href="#step-1">Начать шаг&nbsp;1${icon("right")}</a></p>
 ${mapHtml(system)}
 <p class="onec-warning">${icon("warning")}<span>${WARNING[os]}</span></p>
