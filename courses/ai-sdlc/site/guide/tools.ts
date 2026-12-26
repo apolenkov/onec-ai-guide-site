@@ -2,7 +2,7 @@
 import { REFERENCE } from "./reference.ts";
 
 const EVERY_CHANGE = "в примере, на каждой правке";
-const MANUAL = "в примере, запускаем руками";
+const MANUAL = "в примере, проверили вручную";
 
 function tool(name: string, file: string, status: typeof EVERY_CHANGE | typeof MANUAL) {
   return { name, href: `${REFERENCE}/blob/main/${file}`, status };
