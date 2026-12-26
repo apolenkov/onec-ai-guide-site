@@ -9,8 +9,13 @@ import { test } from "node:test";
 const root = resolve(import.meta.dirname, "..", "..");
 const bytes = 18;
 
-for (const setting of ["color.ui", "color.diff", "command", "warning"]) {
-  test(`Проверка индекса отклоняет опасные изменения: ${setting}`, () => {
+for (const [setting, scenario] of [
+  ["color.ui", "имя и строка"],
+  ["color.diff", "имя файла"],
+  ["command", "имя папки"],
+  ["warning", "переименование"],
+] as const) {
+  test(`Проверка индекса при ${setting}, сценарий «${scenario}»`, () => {
     const cwd = mkdtempSync(join(tmpdir(), "staged-scan-"));
     const env = {
       ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
@@ -30,6 +35,7 @@ for (const setting of ["color.ui", "color.diff", "command", "warning"]) {
     try {
       installHook(cwd);
       git("init", "-q");
+      checkNames({ cwd, git, scan }, scenario);
       const file = join(cwd, "example.txt");
       if (setting.startsWith("color.")) git("config", setting, "always");
       if (setting !== "warning") {
@@ -53,6 +59,78 @@ for (const setting of ["color.ui", "color.diff", "command", "warning"]) {
       rmSync(cwd, { recursive: true, force: true });
     }
   });
+}
+
+function fileSample(scenario: string, marker: string): { name: string; content: string } {
+  return {
+    name: scenario === "имя папки" ? `${marker}/notes.txt` : `${marker}.txt`,
+    content: scenario === "имя и строка" ? marker : "public",
+  };
+}
+
+function checkNames(
+  {
+    cwd,
+    git,
+    scan,
+  }: { cwd: string; git: (...items: string[]) => unknown; scan: (expected: number) => string },
+  scenario: string,
+): void {
+  const marker = ["gh", "p_", randomBytes(bytes).toString("hex")].join("");
+  const { name, content } = fileSample(scenario, marker);
+  if (scenario === "имя папки") mkdirSync(join(cwd, marker));
+  writeFileSync(join(cwd, "ordinary.txt"), "public\n");
+  git("add", "ordinary.txt");
+  scan(0);
+  if (scenario === "переименование") {
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "начало");
+    checkRange(cwd, "--staged", "");
+    git("mv", "ordinary.txt", name);
+  } else {
+    writeFileSync(join(cwd, name), content);
+    git("add", name);
+  }
+  const output = scan(1);
+  assert.ok(!output.includes(marker));
+  assert.ok(!output.includes("Fingerprint"));
+  assert.ok(output.includes("Проверка имён файлов не пройдена"));
+  if (scenario === "переименование") {
+    git(
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.org",
+      "commit",
+      "-qm",
+      "переименование",
+    );
+    checkRange(cwd, "--verbose", "Проверка имён файлов не пройдена.");
+    checkRange(cwd, "--log-opts=HEAD~1..HEAD", "Проверка имён файлов не пройдена.");
+    checkRange(
+      cwd,
+      "--log-opts=missing..HEAD",
+      "Не удалось получить имена файлов из Git (stderr is not empty или ошибка команды).",
+    );
+    git("reset", "--soft", "HEAD~1");
+  }
+  git("rm", "-qrf", "--cached", ".");
+  rmSync(join(cwd, name));
+}
+
+function checkRange(cwd: string, range: string, message: string): void {
+  const result = spawnSync(
+    process.execPath,
+    [join(root, "scripts/scan-secrets.ts"), "проверка", "git", range],
+    {
+      cwd,
+      encoding: "utf8",
+      env: Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
+      ),
+    },
+  );
+  assert.equal(result.status, message ? 1 : 0);
+  assert.equal(result.stdout + result.stderr, message ? `${message}\n` : "");
 }
 
 const PASSWORD_BYTES = 6;
@@ -107,11 +185,16 @@ const failures = [
 
 const executableMode = 0o755;
 function prepareScanner(cwd: string, command: string): void {
+  writeFileSync(join(cwd, "git"), "#!/bin/sh\nexit 0\n", { mode: executableMode });
   if (command === "config") writeFileSync(join(cwd, ".gitleaks.toml"), "rules = [raw-diagnostic");
   else if (command !== "")
-    writeFileSync(join(cwd, "gitleaks"), `#!/bin/sh\necho raw-diagnostic >&2\n${command}\n`, {
-      mode: executableMode,
-    });
+    writeFileSync(
+      join(cwd, "gitleaks"),
+      `#!/bin/sh\nif [ "$1" = stdin ]; then exit 0; fi\necho raw-diagnostic >&2\n${command}\n`,
+      {
+        mode: executableMode,
+      },
+    );
 }
 
 function scanOutput(cwd: string, command: string, clean = false): string {
