@@ -568,7 +568,7 @@ test("the comparison names its limits and links to the five practices", () => {
   assert.match(textOf(html), /форму из ответа ИИ/u);
   assert.match(html, /href="faq\.html#one-module">Пять проверенных приемов/u);
   const first = pageOf("faq.html").split('id="one-module"')[1]?.split("</section>")[0] ?? "";
-  assert.match(textOf(first), /Пять приемов в четырех ответах.*Захватите модуль/u);
+  assert.match(textOf(first), /Захватите модуль.*Еще три приема в следующих трех ответах/u);
 });
 
 test("code, review and delivery stay within 110 words per stage", () => {
