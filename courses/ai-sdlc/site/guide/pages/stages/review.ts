@@ -10,6 +10,7 @@ import { aiBubble, decided } from "../../components/speech.ts";
 import { compact, recommended, type StageView } from "../../components/walk.ts";
 import { messageCall } from "../../example-code.ts";
 import { aiProofs, standardProofs } from "../../reference.ts";
+import { exampleTools, namedCaption } from "../../tools.ts";
 
 const WRONG_NAME = "Функция НужноПредупреждениеБезТелефона(Телефон, Проведение) Экспорт";
 const RIGHT_NAME = "Функция НужноПредупреждениеОТелефоне(Телефон, Проведение) Экспорт";
@@ -20,7 +21,7 @@ const WRONG_CALL = compact([...messageCall, `\t\t${WRONG_LINE}`]);
 export const review: StageView = {
   standard: {
     does: "проверяет правку",
-    tool: "Проверка конфигурации, BSL\u00A0LS",
+    tool: `Проверка конфигурации, ${namedCaption(exampleTools.bsl)}`,
     picture:
       checkList([
         ["ok", "Проверка конфигурации"],

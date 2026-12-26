@@ -28,6 +28,7 @@ import {
   yearCost,
   yearsToReturn,
 } from "../economy.ts";
+import { exampleLink, exampleTools } from "../tools.ts";
 
 const NAME = "Цены и окупаемость";
 /** The tools of the process with the AI, where the prices are opened from. */
@@ -253,17 +254,19 @@ const prices = toolTable(
     },
     {
       id: "price-free",
-      name: "OneScript, BSL LS, YAxUnit, Vanessa, gitsync",
+      name: Object.values(exampleTools)
+        .map(({ name }) => name)
+        .join(", "),
       cells: [
         [
           "0\u00A0₽, код открыт",
-          ["OneScript", "https://github.com/EvilBeaver/OneScript"],
-          ["BSL LS", "https://github.com/1c-syntax/bsl-language-server"],
-          ["YAxUnit", "https://github.com/bia-technologies/yaxunit"],
-          ["Vanessa", "https://github.com/Pr-Mex/vanessa-automation"],
-          ["gitsync", "https://github.com/oscript-library/gitsync"],
+          [exampleTools.oneScript.name, "https://github.com/EvilBeaver/OneScript"],
+          [exampleTools.bsl.name, "https://github.com/1c-syntax/bsl-language-server"],
+          [exampleTools.unit.name, "https://github.com/bia-technologies/yaxunit"],
+          [exampleTools.vanessa.name, "https://github.com/Pr-Mex/vanessa-automation"],
+          [exampleTools.sync.name, "https://github.com/oscript-library/gitsync"],
         ],
-        ["Лицензии в самих проектах"],
+        ["Лицензии проектов", ...Object.values(exampleTools).map(exampleLink)],
       ],
     },
   ],

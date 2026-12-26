@@ -5,6 +5,7 @@ import type { GuidePage } from "../components/layout.ts";
 import { type Source, source, sourceGroup, type ToolRow, toolTable } from "../components/lists.ts";
 import { REFERENCE } from "../reference.ts";
 import { aiTools } from "../stages.ts";
+import { exampleLink, exampleTools } from "../tools.ts";
 
 const HEADING = "Источники";
 
@@ -138,16 +139,17 @@ const list: readonly Source[] = [
   {
     id: "checks",
     title: "Проверки без ИИ",
-    text: "Бесплатные проекты сообщества. Фирма 1С не обещает, что Напарник пишет тесты: это опыт сторонних разработчиков.",
+    text: "Тесты с Напарником 1С не обещает.",
     links: [
-      ["BSL Language Server", "https://github.com/1c-syntax/bsl-language-server/releases"],
+      ["BSL LS", "https://github.com/1c-syntax/bsl-language-server/releases"],
       ["YAxUnit", "https://github.com/bia-technologies/yaxunit/releases"],
       ["Vanessa Automation", "https://github.com/Pr-Mex/vanessa-automation/releases"],
-      ["Опыт с Напарником", "https://github.com/AntonChausov/WorkmateMethodologies"],
-      [
-        "BSL LS: анализатор",
-        "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md",
-      ],
+      exampleLink(exampleTools.bsl),
+      exampleLink(exampleTools.oneScript),
+      exampleLink(exampleTools.unit),
+      exampleLink(exampleTools.vanessa),
+      ["Опыт разработчиков", "https://github.com/AntonChausov/WorkmateMethodologies"],
+      ["Анализатор", "https://github.com/1c-syntax/bsl-language-server/blob/master/docs/index.md"],
     ],
   },
 ];
@@ -253,14 +255,15 @@ const teamAndInfra: readonly Source[] = [
   {
     id: "gitsync",
     title: "gitsync",
-    text: "Переносит хранилище в Git. Выпуску 3.9.2 нужен OneScript 2.2.1, новичок ставит 2.2.0.",
+    text: "26.12.2026 перенесли в Git шесть версий двух авторов. Для 3.9.2 нужен OneScript 2.2.1 отдельно от учебного 2.2.0.",
     links: [
-      ["Выпуск 3.9.2", "https://github.com/oscript-library/gitsync/releases/tag/v3.9.2"],
+      ["3.9.2", "https://github.com/oscript-library/gitsync/releases/tag/v3.9.2"],
       [
-        "Требование в коде",
+        "Требование",
         "https://github.com/oscript-library/gitsync/blob/v3.9.2/src/core/%D0%9C%D0%BE%D0%B4%D1%83%D0%BB%D0%B8/%D0%9F%D0%B0%D1%80%D0%B0%D0%BC%D0%B5%D1%82%D1%80%D1%8B%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B.os",
       ],
       ["OneScript 2.2.1", "https://oscript.io/api/archive/latest"],
+      exampleLink(exampleTools.sync),
     ],
   },
 ];
@@ -270,8 +273,8 @@ const teamAndInfra: readonly Source[] = [
 const example: Source = {
   id: "onec-course",
   title: "Пример на GitHub",
-  text: "Заказ с телефоном по этому стандарту: весь путь в отдельном репозитории, с проверками и историей правок.",
-  links: [["Пример на GitHub", REFERENCE]],
+  text: "Телефон в заказе: история и проверки.",
+  links: [["Репозиторий", REFERENCE]],
 };
 
 export const sources: GuidePage = {

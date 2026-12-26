@@ -10,6 +10,7 @@ import { PROCESS_TITLES, processTitleStyles } from "./components/diagrams/proces
 import { guidePages } from "./guide-pages.ts";
 import { REFERENCE } from "./reference.ts";
 import { stageAt, stages } from "./stages.ts";
+import { exampleTools } from "./tools.ts";
 
 const pages = new Map(guidePages().map(({ output, html }) => [output, html]));
 
@@ -153,7 +154,7 @@ test("each of the seven stages has its place, its picture and its decision with 
     assert.match(html, /<p class="walk-does who-person">[\s\S]*?<\/p><(?:p|div|ul)\b/u, id);
     assert.match(html, /<p class="decided">/u, id);
     if (id === "tests") {
-      assert.match(html, /OneScript: отдельная копия onec-order-reference \(README\)/u);
+      assert.match(html, /OneScript: запуск кода 1С без 1С/u);
     }
   }
 });
@@ -416,10 +417,16 @@ test("a word fits its box in the pictures and on a phone with large text", () =>
 });
 
 const PHRASE = 4;
+const toolAddresses = new Set(Object.values(exampleTools).map(({ href }) => href));
 
 /** Every run of four words inside one block of a page. */
 function phrasesOf(html: string): Set<string> {
-  const runs = blocksOf(html)
+  // Tool captions deliberately repeat across pages. Match the destination so other wording stays checked.
+  const withoutTools = html.replace(
+    /<a\b[^>]*\shref="([^"]+)"[^>]*>[\s\S]*?<\/a>/gu,
+    (link: string, href: string) => (toolAddresses.has(href) ? "" : link),
+  );
+  const runs = blocksOf(withoutTools)
     .map(wordsOf)
     .flatMap((words) => words.map((_word, start) => words.slice(start, start + PHRASE)));
   return new Set(runs.filter((run) => run.length === PHRASE).map((run) => run.join(" ")));
