@@ -37,6 +37,8 @@ DT=$W/backup/ib-prod.dt
 EXTNAME=ПроведениеЗаказаБезАдреса
 EPF=$W/ext/$EXTNAME.epf
 RESULT=$LOGS/7-noform-result.txt
+NL='
+'
 
 # Файлы платформы не меняем: при конфликте библиотек только переменная окружения.
 PRELOAD=
@@ -179,11 +181,49 @@ receipt_matches() {
     [ "$2" = "$(cat "$LOGS/$1.receipt" 2>/dev/null)" ]
 }
 
-# A successful update covers the same source and current base; repeat without losing its receipt.
-repeat_verified() {
+# same_source <этап> <отпечаток файлов>: успешный этап относится к этим же файлам конфигурации.
+same_source() {
+  [ "$(cat "$LOGS/$1.rc" 2>/dev/null)" = 0 ] &&
+    [ "$2" = "$(sed -n '1p' "$LOGS/$1.receipt" 2>/dev/null)" ]
+}
+
+# Успешная проверка относится к файлам конфигурации: данные, введенные в базу, ее не отменяют.
+repeat_checkmodules() {
   state=$(source_and_base) || return 1
-  receipt_matches "$1" "$state" || return 1
-  echo "$1 уже выполнен для этой версии"
+  source_hash=${state%%"$NL"*}
+  same_source 3-loadconfig "$source_hash" && same_source 4-checkmodules "$source_hash" || return 1
+  echo "4-checkmodules уже выполнен для этих файлов конфигурации"
+  receipt_matches 4-checkmodules "$state" || receipt_matches 5-updatedbcfg "$state" ||
+    echo "База с тех пор изменилась. Если вы меняли в ней только данные, делать ничего не нужно; если конфигурацию, повторите loadconfig, checkmodules и updatedbcfg."
+}
+
+# Обновление относится и к самой базе: по ее файлу не отличить новые данные от другой конфигурации.
+repeat_update() {
+  state=$(source_and_base) || return 1
+  source_hash=${state%%"$NL"*}
+  same_source 3-loadconfig "$source_hash" && same_source 4-checkmodules "$source_hash" || return 1
+  receipt_matches 5-updatedbcfg "$state" || return 1
+  echo "5-updatedbcfg уже выполнен для этой версии"
+}
+
+# ready <прошлый этап>: сверка до запуска этапа, чтобы отказ не убрал его прежний результат.
+ready() {
+  passed "$1" || return 1
+  state=$(source_and_base) || return 1
+  source_hash=${state%%"$NL"*}
+  if [ "$1" = 4-checkmodules ] && ! same_source 3-loadconfig "$source_hash"; then
+    echo "Сначала успешная загрузка этих файлов: повторите loadconfig, checkmodules и updatedbcfg."
+    return 1
+  fi
+  receipt_matches "$1" "$state" && return 0
+  if ! same_source "$1" "$source_hash"; then
+    echo "Файлы конфигурации не те, что прошли этап $1. Повторите loadconfig, checkmodules и updatedbcfg."
+  elif [ "$1" = 4-checkmodules ] && same_source 5-updatedbcfg "$source_hash"; then
+    echo "Обновление этой конфигурации уже выполнено, база с тех пор изменилась. Если вы меняли в ней только данные, делать ничего не нужно; если конфигурацию, повторите loadconfig, checkmodules и updatedbcfg."
+  else
+    echo "База изменилась после этапа $1, конфигурация в ней могла стать другой. Повторите loadconfig, checkmodules и updatedbcfg."
+  fi
+  return 1
 }
 
 require_receipt() {
@@ -206,9 +246,9 @@ load_snapshot() (
 )
 
 load() {
-  [ -f "$IB/.created" ] || { echo "Сначала успешное создание базы"; return 1; }
-  # Новая загрузка отменяет прежние проверки.
+  # Любая новая попытка загрузки отменяет прежние проверки, даже если база не готова.
   shelve 4-checkmodules && shelve 4-checkconfig && shelve 5-updatedbcfg || return 1
+  [ -f "$IB/.created" ] || { echo "Сначала успешное создание базы"; return 1; }
   expected=$(config_hash "$CFG") || return 1
   load_snapshot "$IB" "$expected" || return 1
   actual=$(config_hash "$CFG") || return 1
@@ -230,6 +270,7 @@ checkmodules() {
 
 update() {
   state=$(source_and_base) || return 1
+  same_source 3-loadconfig "${state%%"$NL"*}" || return 1
   require_receipt 4-checkmodules "$state" || return 1
   onec 300 DESIGNER /F "$IB" /UpdateDBCfg || return 1
   source_and_base > "$LOGS/5-updatedbcfg.receipt"
@@ -286,6 +327,7 @@ release() {
   expected=$(config_hash "$CFG") || return 1
   checked=$(sed -n '1p' "$LOGS/4-checkmodules.receipt") || return 1
   [ "$expected" = "$checked" ] || { echo "Конфигурация не соответствует проверенной"; return 1; }
+  same_source 3-loadconfig "$expected" || { echo "Сначала успешная загрузка этих файлов"; return 1; }
   state=$(backup_state) || return 1
   require_receipt 6-dumpib "$state" || return 1
   load_snapshot "$PROD" "$expected" && onec 300 DESIGNER /F "$PROD" /UpdateDBCfg
@@ -321,6 +363,12 @@ client() {
 # Ждем до 300 с: окно предупреждения безопасности подтверждают через noVNC.
 noform() {
   passed 5-updatedbcfg && passed 7-buildext || return 1
+  state=$(source_and_base) || return 1
+  source_hash=${state%%"$NL"*}
+  same_source 3-loadconfig "$source_hash" && same_source 4-checkmodules "$source_hash" &&
+    same_source 5-updatedbcfg "$source_hash" || {
+      echo "Сначала успешная загрузка, проверка и обновление этих файлов конфигурации"; return 1
+    }
   if [ -e "$RESULT" ]; then
     mv "$RESULT" "$LOGS/old/$(date +%Y%m%d-%H%M%S)-7-noform-result.txt" || return 1
   fi
@@ -360,8 +408,8 @@ run() {
     version) step 1-version version ;;
     createinfobase) step 2-createinfobase create "$IB" ;;
     loadconfig) close_client; step 3-loadconfig load ;;
-    checkmodules) close_client; repeat_verified 5-updatedbcfg || repeat_verified 4-checkmodules || step 4-checkmodules checkmodules ;;
-    updatedbcfg) close_client; repeat_verified 5-updatedbcfg || step 5-updatedbcfg update ;;
+    checkmodules) close_client; repeat_checkmodules || { ready 3-loadconfig || exit 1; step 4-checkmodules checkmodules; } ;;
+    updatedbcfg) close_client; repeat_update || { ready 4-checkmodules || exit 1; step 5-updatedbcfg update; } ;;
     checkconfig) close_client; step 4-checkconfig checkconfig ;;
     loadbad) close_client; step 4-loadbad loadbad ;;
     loadai) close_client; step 4-loadai loadai ;;
