@@ -888,6 +888,14 @@ main > .onec-warning {
   }
 }
 
+/* Above the fallback threshold the seven names still need room before the wider desktop spacing fits.
+   Give back only the inter-item gap on the narrow desktop without JavaScript, not the text size. */
+@media (width >= 62rem) and (width < 66rem) {
+  html:not([data-menu="js"]) .top .menu-list {
+    gap: var(--space-12);
+  }
+}
+
 /* On paper every closed step is printed open, long lines wrap, and what only a screen can press is left out */
 @media print {
   body {

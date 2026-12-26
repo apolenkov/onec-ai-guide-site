@@ -234,6 +234,15 @@
   text-indent: -8ch;
 }
 
+/* On the narrowest stage walkthrough, wrapped lines keep room for complete names.
+   The original indentation stays in the source text; larger standalone code examples keep their scrolling. */
+@media (width <= 360px) {
+  .walk .bsl .ln {
+    padding-left: 0;
+    text-indent: 0;
+  }
+}
+
 /* The box clips an outline around it, so the focus is drawn inside */
 .code pre:focus-visible {
   outline-offset: -3px;

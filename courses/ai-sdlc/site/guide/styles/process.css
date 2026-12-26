@@ -375,7 +375,11 @@
   .flow-stages h2 a {
     flex-direction: column;
     gap: var(--space-8);
+    min-width: 0;
+    max-width: 100%;
     margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   .flow-stages .dot {
@@ -419,8 +423,10 @@
   .cell {
     display: grid;
     place-content: center;
+    min-width: 0;
     padding: var(--space-8);
     text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* The sign stands over a name that does not fit beside it */
