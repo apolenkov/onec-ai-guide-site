@@ -176,7 +176,7 @@ function withoutMarkdownCode(text: string): string {
 }
 
 const REFERENCE_DEFINITION =
-  /^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:<([^>\n]+)>|([^\s]+))(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t\r]*$/gm;
+  /^ {0,3}\[([^\]\n]+)\]:[ \t]*(<[^>\n]+>|[^\s]+)(?:[ \t]+(?:"[^"]*"|'[^']*'|\([^)]*\)))?[ \t\r]*$/gm;
 const REFERENCE_USE = /!?\[([^\]\n]+)\](?:\[([^\]\n]*)\])?/g;
 
 function escapedAt(text: string, index: number): boolean {
@@ -194,10 +194,11 @@ function referenceLinks(text: string): LinkRecord[] {
   const definitions = new Map<string, string>();
   const body = text.replace(
     REFERENCE_DEFINITION,
-    (definition: string, label: string, angle: string | undefined, plain: string | undefined) => {
+    (definition: string, label: string, target: string) => {
       const key = referenceLabel(label);
-      const destination = angle ?? plain;
-      if (destination !== undefined && !definitions.has(key)) definitions.set(key, destination);
+      const destination =
+        target.startsWith("<") && target.endsWith(">") ? target.slice(1, -1) : target;
+      if (!definitions.has(key)) definitions.set(key, destination);
       return blank(definition);
     },
   );
@@ -205,7 +206,7 @@ function referenceLinks(text: string): LinkRecord[] {
   return Array.from(references.matchAll(REFERENCE_USE)).flatMap((match) => {
     const opening = match.index + (match[0].startsWith("!") ? 1 : 0);
     if (escapedAt(references, opening)) return [];
-    const label = match[2] || match[1] || "";
+    const label = (match[2] === "" ? match[1] : (match[2] ?? match[1])) ?? "";
     const raw = definitions.get(referenceLabel(label));
     return raw === undefined ? [] : [{ raw: decodeEntities(raw), line: lineOf(text, match.index) }];
   });
