@@ -169,14 +169,14 @@ function checkFiles(root: string, tree: readonly string[]): void {
   );
 }
 
-function checkEffectiveGit(root: string): void {
+function checkEffectiveGit(root: string, activeEnvironment: NodeJS.ProcessEnv): void {
   const top = ["rev-parse", "--show-toplevel"];
-  if (realpathSync(git(root, top, process.env).trim()) !== root) {
+  if (realpathSync(git(root, top, activeEnvironment).trim()) !== root) {
     throw new Error("pre-push: effective Git work tree is not the checkout root.");
   }
   for (const name of ["index", "objects"]) {
     const args = ["rev-parse", "--path-format=absolute", "--git-path", name];
-    if (git(root, args, process.env) !== git(root, args)) {
+    if (git(root, args, activeEnvironment) !== git(root, args)) {
       throw new Error(
         `pre-push: effective Git ${name} differs from the checkout; unset the override.`,
       );
@@ -184,9 +184,13 @@ function checkEffectiveGit(root: string): void {
   }
 }
 
-export function verifyPushTree(root: string, input: string): string {
+export function verifyPushTree(
+  root: string,
+  input: string,
+  activeEnvironment: NodeJS.ProcessEnv,
+): string {
   const directory = realpathSync(root);
-  checkEffectiveGit(directory);
+  checkEffectiveGit(directory, activeEnvironment);
   if (realpathSync(git(directory, ["rev-parse", "--show-toplevel"]).trim()) !== directory) {
     throw new Error("pre-push: run the guard from the checkout root.");
   }
@@ -204,7 +208,7 @@ export function verifyPushTree(root: string, input: string): string {
 
 if (import.meta.main) {
   try {
-    const sha = verifyPushTree(process.cwd(), readFileSync(0, "utf8"));
+    const sha = verifyPushTree(process.cwd(), readFileSync(0, "utf8"), process.env);
     console.log(`pre-push: SHA ${sha}; index and working file content match.`);
   } catch (error: unknown) {
     console.error(error instanceof Error ? error.message : String(error));

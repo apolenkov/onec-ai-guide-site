@@ -66,7 +66,7 @@ test("clean outgoing refs, including two refs to the same commit, pass", () => {
   const root = fixture();
   const sha = git(root, "rev-parse", "HEAD");
   const input = ref(sha) + ref(sha, "other");
-  assert.equal(verifyPushTree(root, input), sha);
+  assert.equal(verifyPushTree(root, input, gitEnvironment()), sha);
   const result = guard(root, input);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, new RegExp(sha, "u"));
@@ -141,7 +141,7 @@ for (const [name, [mutate, problem]] of Object.entries(CHANGES)) {
     const root = fixture();
     mutate(root);
     const input = ref(git(root, "rev-parse", "HEAD"));
-    assert.throws(() => verifyPushTree(root, input), problem);
+    assert.throws(() => verifyPushTree(root, input, gitEnvironment()), problem);
     const result = guard(root, input);
     assert.equal(result.status, 1, result.stdout);
     assert.match(result.stderr, problem);
@@ -189,7 +189,7 @@ test("Git line-ending normalization does not hide different working bytes", () =
   git(root, "add", "src/lesson.ts");
   assert.equal(git(root, "status", "--porcelain"), "");
   const input = ref(git(root, "rev-parse", "HEAD"));
-  assert.throws(() => verifyPushTree(root, input), /working files differ/u);
+  assert.throws(() => verifyPushTree(root, input, gitEnvironment()), /working files differ/u);
 });
 
 test("a Git environment override cannot select a different index", () => {
