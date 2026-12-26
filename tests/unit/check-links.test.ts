@@ -1,4 +1,4 @@
-// Tests the internal link and anchor checker against synthetic site trees.
+// Проверяем ссылки и якоря на искусственных примерах сайтов.
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

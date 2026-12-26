@@ -1,4 +1,4 @@
-// A copy of the repository in a temporary folder: a script run there reads and writes only the copy.
+// Запускаем скрипты на временной копии, чтобы не менять рабочие файлы.
 import { spawnSync } from "node:child_process";
 import { cp, symlink } from "node:fs/promises";
 import path from "node:path";
@@ -16,7 +16,7 @@ const LOCAL = new Set([
   "playwright-report",
 ]);
 
-/** Copies the files of the repository and links its installed packages; the calling test removes the copy. */
+/** Пакеты подключаем ссылкой из рабочей копии. */
 export async function repositoryCopy(prefix: string): Promise<string> {
   const copy = await temporaryFolder(prefix);
   await cp(ROOT, copy, {
@@ -27,7 +27,6 @@ export async function repositoryCopy(prefix: string): Promise<string> {
   return copy;
 }
 
-/** Runs a script of scripts/ in the copy; gives its exit code and what it wrote to stderr. */
 export function runScript(
   copy: string,
   name: string,

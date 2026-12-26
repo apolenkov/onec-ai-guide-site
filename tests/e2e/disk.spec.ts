@@ -1,4 +1,3 @@
-// Browser scenarios for the guide opened from the disk, without a server: pages, their styles, scripts and links.
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,7 +28,7 @@ for (const file of pages) {
     const links = await hrefsOn(page);
     for (const link of links.filter(({ protocol }) => protocol === "file:")) {
       const info = await stat(fileURLToPath(link)).catch(() => null);
-      // A folder address opens index.html on a server only.
+      // Только сервер открывает index.html по адресу папки.
       expect.soft(info?.isFile(), link.href).toBe(true);
     }
   });

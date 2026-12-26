@@ -1,9 +1,6 @@
-// The seven stages of a 1C change and the AI tools of the guide: every page takes their names from here.
-// No files, no network.
-
 import type { IconName } from "./components/icons.ts";
 
-/** An AI tool; `id` is its place on the page of sources: sources.html#naparnik. */
+/** Поле id задаёт якорь инструмента на странице источников. */
 export interface AiTool {
   id: string;
   name: string;
@@ -17,27 +14,23 @@ export const aiTools = {
 export type StageId =
   "requirements" | "design" | "code" | "review" | "tests" | "delivery" | "support";
 
-/** One record of a stage feeds the standard (no AI) and the process with the AI. */
+/** Одно описание этапа используем в обоих вариантах процесса. */
 export interface Stage {
   id: StageId;
   title: string;
   icon: IconName;
-  /** The tools without the AI; the note explains the tool in the words of 1C. */
   tools: { name: string; note?: string };
-  /** The tools once the AI works; `need` is what the AI asks for. */
+  /** В need указываем, что понадобится ИИ. */
   toolsWithAi: { name: string; need?: string };
-  /** The person of the stage. */
   person: string;
-  /** What the person does without the AI. */
   alone: string;
-  /** What the person still decides when the AI works. */
+  /** Что остаётся решать человеку при работе с ИИ. */
   decides: string;
-  /** What the AI does and with which tool; `toolLabel` replaces the name of the tool when a mode matters,
-   * `notPromised` marks a work the maker of the tool does not promise. */
+  /** В toolLabel можно переопределить подпись инструмента. */
   ai: { does: string; tool: AiTool; toolLabel?: string; notPromised?: boolean };
-  /** What the stage leaves; the note stands on the standard only. */
+  /** Примечание к результату показываем только в стандартном процессе. */
   result: { name: string; note?: string };
-  /** The earlier stage the work goes back to, and what sends it there. */
+  /** К какому этапу вернуться и почему. */
   back?: { to: StageId; why: string };
 }
 
@@ -147,7 +140,6 @@ export function stageAt(id: StageId): Stage {
   return stage;
 }
 
-/** The stage before this one; the first stage has none. */
 export function stageBefore(id: StageId): Stage | undefined {
   return stages.find((_stage, index) => stages[index + 1]?.id === id);
 }

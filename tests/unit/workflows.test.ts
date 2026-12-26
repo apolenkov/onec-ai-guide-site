@@ -1,6 +1,4 @@
-// A pull request does not repeat the local run on GitHub: every workflow starts by hand only.
-// The CodeQL analysis is the one exception: it also runs by itself once a week, so a schedule
-// belongs to no file but codeql.yml and holds exactly one cron of one fixed weekday.
+// При создании запроса на слияние GitHub не должен повторять локальные проверки.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,22 +10,21 @@ import { ROOT } from "../../scripts/lib/site.ts";
 
 const WORKFLOWS = path.join(ROOT, ".github/workflows");
 
-/** The only workflow that may run by itself, and the only weekly cron it may carry: Monday 04:57. */
+/** Только этот процесс может запускаться автоматически раз в неделю. */
 const SELF = { file: "codeql.yml", cron: "57 4 * * 1" };
 
-/** The events that start a workflow. */
 function triggers(source: string): string[] {
   const { on } = parse(source) as { on: Record<string, unknown> };
   return Object.keys(on);
 }
 
-/** The cron lines of a schedule, whatever shape the file gives them. */
+/** Учитываем разные варианты записи расписания cron. */
 function crons(source: string): string[] {
   const { on } = parse(source) as { on?: { schedule?: { cron?: string | string[] }[] } };
   return (on?.schedule ?? []).flatMap((entry) => entry.cron ?? []);
 }
 
-/** Why this file may not start as it is written; an empty string means that it may. */
+/** Пустая строка означает, что способ запуска разрешён. */
 function triggerProblem(file: string, source: string): string {
   const events = triggers(source);
   if (file === SELF.file) {
@@ -38,12 +35,11 @@ function triggerProblem(file: string, source: string): string {
   return handOnly(events) ? "" : `${file}: only workflow_dispatch may start it`;
 }
 
-/** Started by hand and by nothing else. */
 function handOnly(events: string[]): boolean {
   return events.length === 1 && events[0] === "workflow_dispatch";
 }
 
-/** Started by hand and by exactly one weekly cron, both as the CodeQL file writes them. */
+/** Допускаем ручной запуск и ровно одно еженедельное расписание. */
 function selfRuns(events: string[], lines: string[]): boolean {
   const start = [...events].sort().join("+");
   return start === "schedule+workflow_dispatch" && lines.length === 1 && lines[0] === SELF.cron;
@@ -71,7 +67,7 @@ test("a second trigger is noticed after an empty line or a comment", () => {
   assert.deepEqual(triggers(source), ["workflow_dispatch", "pull_request"]);
 });
 
-// Browser checks must finish after the parallel non-browser checks.
+// Браузерные проверки запускаем после завершения остальных параллельных проверок.
 const NON_BROWSER = [
   "format",
   "lint",
@@ -82,6 +78,7 @@ const NON_BROWSER = [
   "copies",
   "spell",
   "standards-verify",
+  "scan:history",
   "test-site",
 ] as const;
 
@@ -103,7 +100,7 @@ function treeGuard(name: string): object {
   };
 }
 
-test("pre-push runs all ten non-browser checks together before the unchanged browser check", async () => {
+test("Перед отправкой проверка истории и остальные проверки выполняются до запуска браузера", async () => {
   const source = await readFile(path.join(ROOT, "lefthook.yml"), "utf8");
   const config = parse(source) as Record<string, unknown>;
   assert.deepEqual(config["pre-push"], {

@@ -1,4 +1,4 @@
-// Runs the existing test runners and refuses a missing, shortened or incomplete report.
+// Отклоняем пустой, сокращённый или незавершённый прогон.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

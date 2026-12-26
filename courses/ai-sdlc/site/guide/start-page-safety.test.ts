@@ -1,4 +1,4 @@
-// Run the copied shell blocks against synthetic commands, never against a real installer or service.
+// Проверяем команды со страницы на заглушках. Установщик и реальные службы не запускаем.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

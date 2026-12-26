@@ -1,5 +1,4 @@
-// Builds the public site: node courses/ai-sdlc/site/build.ts <empty-output-directory>
-// Layers: build-config (data) → guide-pages, moved-pages (pure) → this file (files) → main().
+// Сборка в пустую папку — node courses/ai-sdlc/site/build.ts <empty-output-directory>.
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -20,7 +19,6 @@ async function ensureEmptyOutput(directory: string): Promise<void> {
   }
 }
 
-/** Every page of the site: the guide and the pages at the former addresses. */
 export function buildPages(): Page[] {
   return [...guidePages(), ...movedPages()];
 }
@@ -35,7 +33,7 @@ async function writeFileIn(
   await fs.writeFile(outputPath, content);
 }
 
-/** A copied file as it is published; browser code is written in TypeScript and published as a script. */
+/** Скрипты пишем на TypeScript, а публикуем как JavaScript. */
 async function readCopied(source: string): Promise<string | Buffer> {
   const inputPath = path.join(import.meta.dirname, source);
   if (BROWSER_SOURCE.test(source)) return toBrowserJs(await fs.readFile(inputPath, "utf8"));
@@ -45,7 +43,7 @@ async function readCopied(source: string): Promise<string | Buffer> {
   return fs.readFile(inputPath);
 }
 
-/** Builds the site into an empty folder; fails on anything that may not be published. */
+/** Перед публикацией проверяем содержимое файлов. */
 export async function buildSite(directory: string, pages = buildPages()): Promise<void> {
   await ensureEmptyOutput(directory);
   await Promise.all(pages.map(({ output, html }) => writeFileIn(directory, output, html)));

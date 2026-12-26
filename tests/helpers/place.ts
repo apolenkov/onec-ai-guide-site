@@ -1,16 +1,16 @@
-// A place after # in a browser: it stands under the menu, which stays at the top of the screen.
+// После перехода по якорю закреплённое меню не должно перекрывать цель.
 import { expect, type Page } from "@playwright/test";
 
-/** A place has moved under the menu by no more than a rounding. */
+/** Допускаем только погрешность округления. */
 const ROUNDING = 1;
-/** "Right under the menu": no further than this share of the height of the screen. */
+/** Максимальное расстояние от меню до якоря в долях высоты. */
 const NEAR = 0.25;
 
 interface Position {
   top: number;
   menu: number;
   height: number;
-  /** Whether the page could still move the place up. */
+  /** Проверяем, можно ли ещё прокрутить страницу вверх к цели. */
   more: boolean;
 }
 
@@ -26,7 +26,7 @@ function positionOf(page: Page, selector: string): Promise<Position> {
   });
 }
 
-/** The place is on the screen, not under the menu; with `near` it stands right under it. */
+/** При near дополнительно проверяем расстояние до меню. */
 export async function expectUnderMenu(
   page: Page,
   selector: string,

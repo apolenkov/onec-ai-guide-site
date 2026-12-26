@@ -1,4 +1,3 @@
-// Tests the pages of the repository root as readers get them.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

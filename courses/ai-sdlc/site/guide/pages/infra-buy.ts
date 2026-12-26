@@ -1,6 +1,3 @@
-// What to buy and whom to call for a trial and for a team, and the steps of the pilot.
-// The numbers are read in documents and counted by us (sources.html#infra-count); nobody has run it.
-
 import { pilot, resources } from "../components/diagrams/net.ts";
 import { note } from "../components/speech.ts";
 import { money, teamServers, trialServer } from "../economy.ts";

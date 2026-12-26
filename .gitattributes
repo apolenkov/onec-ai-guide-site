@@ -1,5 +1,5 @@
-# Built pages. They are made by `npm run build:site` from courses/ and are never edited by hand, so the size guard
-# for hand-written files must not count them; review reads the sources. The hand-written 404.html is not marked.
+# Страницы собирает npm run build:site из courses/. При проверке размера рукописных файлов их пропускаем.
+# На ревью читаем исходники. Страницу 404.html правим вручную, поэтому проверяем её размер.
 /index.html linguist-generated
 /ai.html linguist-generated
 /faq.html linguist-generated
@@ -12,7 +12,7 @@
 /adp.html linguist-generated
 /price.html linguist-generated
 /process/*.html linguist-generated
-# Pages at the former addresses.
+# Страницы по прежним адресам.
 /journey.html linguist-generated
 /practice.html linguist-generated
 /docs/*.html linguist-generated

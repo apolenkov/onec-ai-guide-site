@@ -1,5 +1,3 @@
-// The home page, the standard: the seven stages of a change in 1C as a team does them without the AI.
-
 import { recorded } from "../../../../../scripts/recorded-addresses.ts";
 import { AI, HOME } from "../../build-config.ts";
 import {
@@ -20,8 +18,7 @@ import { stageViews } from "./stages/views.ts";
 
 const HEADING = PROCESS_TITLES.standard;
 
-/** The saved places of the former home page: a stage keeps its own, the team and its tools stand at the tools,
- * the others lead to the top. */
+/** При переезде сохраняем старые якоря этапов главной страницы. */
 const ownPlaces = new Set([
   "main",
   "tools",

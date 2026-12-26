@@ -1,6 +1,4 @@
-// Highlights a fragment of 1C code for a page: keywords, strings and comments become spans with short classes.
-// It also marks where a long line may end, so that a phone never cuts a name in the middle.
-// No files, no network, no dependencies.
+// Подсветка кода 1С для страницы.
 
 import { escapeHtml } from "./html-text.ts";
 
@@ -12,13 +10,12 @@ const KEYWORDS = new Set(
   ).split(" "),
 );
 
-/** A string, a comment or a word; a preprocessor line stays plain. */
+/** Строки препроцессора оставляем без подсветки. */
 const TOKEN = /("(?:[^"\n]|"")*"?)|(\/\/[^\n]*)|([\p{L}_][\p{L}\p{N}_]*)/gu;
 
-/** A line may end after a dot, an opening bracket, a comma or an equals sign and between words after a closing
- * bracket or a semicolon, never inside a string or a name. */
+/** Разрешаем переносы в местах, где они не разрывают лексемы. */
 const LINE_END = /[.(,=][ \t]*(?=[^\s)]|$)|(?:\)|(?<!&(?:amp|lt|gt|quot));)[ \t]+(?=\S|$)/gu;
-/** It may also end after a keyword, so that a name after it gets a whole line of a phone. */
+/** На телефоне длинному имени после ключевого слова может понадобиться вся строка. */
 const AFTER_KEYWORD = /(<span class="k">[^<]+<\/span>[ \t]+)(?=\S)/gu;
 
 function codeHtml(text: string): string {
@@ -36,7 +33,7 @@ function tokenHtml(match: RegExpExecArray): string {
   return KEYWORDS.has(found.toLowerCase()) ? span("k", found) : codeHtml(found);
 }
 
-/** The code as safe HTML; the text a reader copies stays the same as the source. */
+/** Экранируем HTML, сохраняя исходный текст для копирования. */
 export function highlightBsl(code: string): string {
   let done = 0;
   const parts = Array.from(code.matchAll(TOKEN), (match) => {

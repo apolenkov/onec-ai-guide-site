@@ -1,5 +1,4 @@
-/* The seven stages with the AI and without it: a line from top to bottom on a phone, a table from left to right on a wide
-   screen, where the circles, the arrows and the rows stand on the same places on both pages. */
+/* Семь этапов процесса с ИИ и без него */
 .switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -80,7 +79,7 @@
   text-decoration-color: var(--current);
 }
 
-/* The AI comes and stands beside the stage */
+/* Место для ИИ рядом с этапом */
 .mate {
   position: absolute;
   right: -13px;
@@ -158,7 +157,7 @@
   color: var(--person);
 }
 
-/* A broken edge: the maker of the tool does not promise this work */
+/* Пунктиром отмечаем то, чего разработчик инструмента не обещает. */
 .cell-maybe {
   outline: 2px dashed var(--ai);
   outline-offset: -2px;
@@ -182,7 +181,7 @@
   font-weight: 600;
 }
 
-/* The way back to an earlier stage: a line of text here, an arrow over the circles on a wide screen */
+/* Возврат к этапу показываем текстом, на компьютере — стрелкой. */
 .stage-back {
   display: flex;
   gap: var(--space-8);
@@ -198,7 +197,7 @@
   font-weight: inherit;
 }
 
-/* The team of 20: one figure is filled */
+/* Из 20 фигур закрашиваем одну. */
 .speed {
   margin-top: var(--space-36);
   padding-top: var(--space-24);
@@ -243,9 +242,7 @@
   color: var(--ai);
 }
 
-/* In the single-column hero, the titles keep the switch on the same line on both pages.
-   A hidden counterpart in the same grid cell reserves only the larger actual wrapped height.
-   The heading's text and accessible name remain its own; the desktop hero keeps its original layout. */
+/* В одну колонку заголовки и переключатель должны помещаться вместе. */
 .process-title {
   display: contents;
 }
@@ -327,7 +324,7 @@
   .flow {
     display: grid;
 
-    /* A cell of a narrower computer takes the height its words need; the floors follow the width down to 75rem */
+    /* Высота ячейки на небольшом экране зависит от текста. */
     grid-template-rows:
       auto minmax(clamp(104px, 104px + (88rem - 100vw) * 0.04, 112px), auto)
       minmax(clamp(158px, 158px + (88rem - 100vw) * 0.34, 228px), auto) minmax(74px, auto);
@@ -453,7 +450,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* The sign stands over a name that does not fit beside it */
+  /* Если рядом с названием тесно, ставим значок над ним. */
   .flow-who {
     flex-wrap: wrap;
     justify-content: center;
@@ -474,7 +471,7 @@
     display: none;
   }
 
-  /* The note stands under the whole picture, it starts at the names of the rows: four columns left of its stage */
+  /* Примечание под всей схемой */
   .flow .promise {
     position: absolute;
     top: calc(100% + 14px);
@@ -484,7 +481,7 @@
     white-space: nowrap;
   }
 
-  /* Three arrows, one over another: the longer the way back, the higher it goes */
+  /* Чем дальше возвращаемся, тем выше проходит стрелка. */
   .flow .stage-back {
     position: absolute;
     right: 50%;
@@ -502,7 +499,7 @@
     --far: 1;
     --high: 18px;
 
-    /* It joins the longer arrow to the same stage */
+    /* Здесь стрелка соединяется с более длинной, ведущей к тому же этапу. */
     border-top-left-radius: 0;
   }
 
@@ -536,14 +533,13 @@
     clip-path: inset(50%);
   }
 
-  /* The sign of a stage on the line is the most specific of the signs above: they are its base,
-     not its followers, so it stands after them. */
+  /* Значок этапа на шкале */
   .flow-stages .dot > .icon {
     width: 31.25px;
     height: 31.25px;
   }
 
-  /* The name of an arrow beside it. Two arrows lead to the code and join, so one name is enough */
+  /* Две стрелки ведут к разработке. Подписи ставим рядом со стрелками. */
   .stage-back:not(.back-1) > span {
     position: absolute;
     right: calc(100% + 12px);
@@ -563,14 +559,14 @@
   margin-top: var(--space-16);
 }
 
-/* What we did on 1C ourselves and what we did not */
+/* Что проверили в 1С самостоятельно */
 .tried {
   margin-top: var(--space-10);
   color: var(--muted);
   font-size: var(--size-13);
 }
 
-/* The stages under the picture: one after another, each with its picture */
+/* Подробное описание этапов под схемой */
 .walk {
   display: grid;
   gap: var(--space-36);
@@ -627,7 +623,7 @@
   font-weight: 600;
 }
 
-/* The second line of what was tried follows the base line of a head above, and stands after it. */
+/* Выравнивание второй строки описания проверки */
 .tried p + p {
   margin-top: var(--space-4);
 }
@@ -639,7 +635,7 @@
   font-weight: 700;
 }
 
-/* The real work of a stage on GitHub: like the twin link, but its words may go to a new line */
+/* Ссылка на результат этапа на GitHub */
 .proof {
   font-size: min(var(--size-15), 5.4vw);
   font-weight: 700;
@@ -696,7 +692,7 @@
   font-size: var(--size-13);
 }
 
-/* On a computer the same note stands under the picture of the seven stages */
+/* На компьютере примечание помещается под схемой. */
 .walk .promise-near {
   display: none;
 }
@@ -715,9 +711,7 @@
   display: none;
 }
 
-/* The signs that grow with the head of a stage and the filled sign of the people who saved are the
-   most specific of the signs above: the plain signs of the walk and of the proof are their base,
-   not their followers, so they stand after them. */
+/* Размер значков зависит от заголовка этапа. */
 .walk-head .dot > .icon {
   width: 27px;
   height: 27px;
@@ -739,14 +733,13 @@
   font-weight: 800;
 }
 
-/* The bold word in the name of the speed is the most specific of the bold above: the plain bold is
-   its base, not its follower, so it stands after it. */
+/* Выделение слова в названии скорости */
 .speed h2 b {
   color: var(--ai-ink);
 }
 
 @media (width < 75rem) {
-  /* The walk below says the same with pictures: here only the seven circles that lead to it */
+  /* Подробности с иллюстрациями есть ниже. */
   .flow-cells,
   .flow .stage-back,
   .flow .promise {

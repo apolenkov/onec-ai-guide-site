@@ -1,8 +1,4 @@
-// The stage "review" without the AI and with it. Only this file holds its texts and pictures.
-
-// Without the AI the reviewer finds a function named differently from what the test expects.
-// With the AI the code is the end of the call shown at the stage "code" with one line added by us:
-// the rule of the example warns and never stops the order.
+// Без ИИ проверяющий находит функцию, названную не так, как ждёт тест. В пример с ИИ мы добавили строку к вызову. Само правило только предупреждает и не блокирует заказ.
 
 import { checkList } from "../../components/lists.ts";
 import { bslCode } from "../../components/screens/code.ts";

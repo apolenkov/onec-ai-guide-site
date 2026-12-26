@@ -1,6 +1,3 @@
-// Tests the page of the infrastructure, with what Astra Dev Platform needs: the servers of the table add up, every cell names its source, and it stays
-// inside what the documents say.
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -11,7 +8,7 @@ import { guidePages } from "./guide-pages.ts";
 const html = guidePages().find(({ output }) => output === "infra.html")?.html ?? "";
 const text = textOf(html).replaceAll("\u00A0", " ");
 
-/** The rows of the table: the name, then what each column says. */
+/** Сначала название строки, затем значения по столбцам. */
 const rows = new Map(
   [...html.matchAll(/<tr(?: class="total")?><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/gu)].map(
     ([, name = "", cells = ""]) => [
@@ -23,7 +20,7 @@ const rows = new Map(
   ),
 );
 
-/** Cores, memory and disk in GB. */
+/** Число ядер, память и диск в гигабайтах. */
 type Size = readonly [number, number, number];
 
 function sizeOf(cell: string): Size {
@@ -65,7 +62,7 @@ test("the servers of a team add up to 232 cores besides the 36 of ADP and to 948
     sizeOf(cellOf("1. Удаленный стол", 0)),
   );
   const runs = times(countOf(cellOf("3. Сборка 1С", 1)), sizeOf(cellOf("3. Сборка 1С", 0)));
-  // 14 nodes of Termidesk: 12 of 2 cores and 4 GB by its document, 2 of 4 and 8 for the database and the queue.
+  // Из 14 узлов Termidesk у 12 по 2 ядра и 4 ГБ, у базы и очереди — по 4 ядра и 8 ГБ.
   assert.match(cellOf("1. Удаленный стол", 1), /14 узлов/u);
   const entry = sum([times(12, [2, 4, 50]), times(2, [4, 8, 100])]);
   const own = sum([desks, runs, sizeOf(cellOf("4. Сервер 1С", 1)), entry]);
@@ -102,7 +99,7 @@ test("the infrastructure advises a place beside ADP and says what it did not fin
 test("the cards of the ways in stand under the heading of their part", () => {
   const ways = /<section id="connect"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
   assert.equal(ways.split("<h3>").length - 1, 3);
-  // The only heading of the second level is the one of the part itself.
+  // Заголовок второго уровня у раздела только один.
   assert.equal(ways.split("<h2>").length, 2);
 });
 

@@ -1,6 +1,4 @@
-// The stage "support" without the AI and with it. Only this file holds its texts and pictures.
-
-// A filed order lost the tail of its number: the attribute held ten characters, a number has sixteen.
+// Номер заказа обрезался, потому что в реквизит помещалось 10 символов из 16.
 
 import { papers } from "../../components/lists.ts";
 import { onecWindow } from "../../components/screens/onec-window.ts";

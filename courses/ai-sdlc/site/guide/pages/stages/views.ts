@@ -1,5 +1,3 @@
-// The seven stages of the two pages that walk through them.
-
 import type { StageViews } from "../../components/walk.ts";
 import { code } from "./code.ts";
 import { delivery } from "./delivery.ts";

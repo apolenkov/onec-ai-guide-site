@@ -1,5 +1,3 @@
-// The picture of the hours that return the price and the fields where a reader puts in their own team.
-
 import { escapeHtml } from "../../../html-text.ts";
 import {
   type Cost,
@@ -12,17 +10,17 @@ import {
   yearCost,
 } from "../../economy.ts";
 
-/** A cell of the scale is half an hour; the scale ends at ten hours. */
+/** Ячейка соответствует получасу, вся шкала — десяти часам. */
 const CELLS = 20;
 const PER_HOUR = 2;
 
 interface Named {
   name: string;
-  /** The colors: the AI, or gray for what is bought for another reason. */
+  /** Серым отмечаем покупки, которые нужны и без ИИ. */
   kind: "ai" | "plain";
 }
 
-/** A way counted again for the team of the reader, or one counted for one team only, which its row says. */
+/** Некоторые варианты рассчитаны только для одной команды. */
 export type PaybackRow = Named & ({ costs: Range<Cost> } | { hours: Range<number>; only: string });
 
 function answerHtml(cost: Cost): string {
@@ -33,7 +31,7 @@ function answerHtml(cost: Cost): string {
   return `<span data-money="${String(money)}" data-money-each="${String(moneyEach)}" data-hours="${String(hours)}" data-hours-each="${String(hoursEach)}">${value}</span>`;
 }
 
-/** The hours of a row for the team of the site, and how they are written. */
+/** Значение для команды из примера и его подпись. */
 function hoursOf(row: PaybackRow): { hours: Range<number>; said: string; under: string } {
   if ("only" in row) {
     return {
@@ -70,8 +68,7 @@ function rowHtml(row: PaybackRow, mark: number): string {
   return `<li class="scale-${kind}"><h3>${escapeHtml(name)}</h3><b>${said}&nbsp;ч</b>${under}<div class="scale" aria-hidden="true">${cells.join("")}</div></li>`;
 }
 
-/** The fields of a reader's own team. They need a script, so the script shows them. The answer and the hint lie in
- * one place, so the page keeps its height while a reader types. */
+/** Поля появляются только при работающем скрипте. */
 function fields(): string {
   return `<div class="team" hidden><p><b>Подставьте свою команду</b></p>
 <div class="fields"><label>Человек, от 10 до 50<input id="people" type="number" inputmode="numeric" min="10" max="50" required value="${String(TEAM)}"></label>
@@ -79,8 +76,7 @@ function fields(): string {
 <output for="people hour"><span class="ask" hidden>Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже. Полосы пока прежние</span><span class="now">На полосах: людей <b data-team>${String(TEAM)}</b>, час <b data-price>${HOUR.toLocaleString("ru-RU")}</b>&nbsp;₽</span></output></div>`;
 }
 
-/** Hours a week for each way on one scale, under the fields that count them again; the line stands at the hours
- * people name. */
+/** Общая шкала для сравнения часов в неделю. */
 export function payback(rows: readonly PaybackRow[], mark: number): string {
   return `<div class="counter" data-weeks="${String(WEEKS)}" data-per-hour="${String(PER_HOUR)}">${fields()}
 <ul class="payback">${rows.map((row) => rowHtml(row, mark)).join("")}</ul></div>`;

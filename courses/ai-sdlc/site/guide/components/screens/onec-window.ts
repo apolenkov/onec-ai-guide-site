@@ -1,19 +1,15 @@
-// A drawn window of 1C: title, commands, fields and what the program answers. A drawing, not a screenshot.
-
 import { escapeHtml } from "../../../html-text.ts";
 import { icon } from "../icons.ts";
 
 export interface OnecWindow {
   title: string;
-  /** The buttons over the form; the first one is the main, yellow one. */
+  /** Первая кнопка основная, её выделяем жёлтым. */
   commands?: readonly string[];
-  /** The mark of success at the end of the commands. */
   done?: string;
-  /** Name and value of each field; an empty value is drawn as an unfilled field. */
+  /** Для пустого значения оставляем поле на форме. */
   fields?: readonly (readonly [name: string, value: string])[];
-  /** A line under the form with a warning sign. */
   warning?: string;
-  /** A question over the form; the first answer is the main one. */
+  /** Первый ответ выбирается по умолчанию. */
   question?: { text: string; answers: readonly string[] };
 }
 

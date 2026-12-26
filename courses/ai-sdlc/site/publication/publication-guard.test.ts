@@ -1,4 +1,3 @@
-// What may be published: the built site passes, and everything outside the list stops the build.
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,7 +14,7 @@ import {
   textProblems,
 } from "./publication-guard.ts";
 
-// Made from parts, so the repository itself holds no string that looks like a real number.
+// Собираем образец из частей, чтобы проверка не нашла его в собственном коде.
 const TICKET = ["TASK", "1"].join("-");
 const MACHINE_PATH = ["", "Users", "someone", "notes.md"].join("/");
 
@@ -70,7 +69,7 @@ const UNPUBLISHED = [
   `${SITE_URL}docs/unknown.html`,
   `${REPOSITORY_URL}blob/main/scripts/serve.ts`,
   `${REPOSITORY_URL}tree/main/courses/ai-sdlc`,
-  // The course pages stayed as addresses that lead on; the files the course asked for did not stay.
+  // От курса остались только страницы со ссылками на новые адреса.
   "courses/onec-learning/slides/course.css",
 ];
 

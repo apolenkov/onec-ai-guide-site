@@ -1,4 +1,4 @@
-// Every page names itself for search and for a chat, keeps the order of its headings and stays light.
+// Проверяем метаданные для поиска и предпросмотра ссылок.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -22,7 +22,7 @@ const LEVEL = /^h([1-6])$/u;
 const WEIGHT_LIMIT = 120_000;
 
 const notFound = await readFile(path.join(ROOT, NOT_FOUND), "utf8");
-/** The pages of the guide and the page for an unknown address, which is kept by hand. */
+/** Включаем и страницу ошибки 404. */
 const pages: readonly Page[] = [...guidePages(), { output: NOT_FOUND, html: notFound }];
 
 test("every page has a title, a description and an address of its own", () => {

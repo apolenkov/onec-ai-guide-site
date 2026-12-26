@@ -1,6 +1,3 @@
-// Prices and payback: what each way to the AI costs a team and how many hours a week return the money.
-// The sums are counted in economy.ts; every price here has its page and the day it was read.
-
 import { AI } from "../../build-config.ts";
 import { resources } from "../components/diagrams/net.ts";
 import { payback } from "../components/diagrams/payback.ts";
@@ -31,7 +28,6 @@ import {
 import { exampleLink, exampleTools } from "../tools.ts";
 
 const NAME = "Цены и окупаемость";
-/** The tools of the process with the AI, where the prices are opened from. */
 const TOOLS = `${AI}#tools`;
 const NAPARNIK = "1С:Напарник";
 const OWN = "Своя модель";
@@ -49,7 +45,6 @@ const costOf = (costs: Range<Cost>, people: number): Range<number> =>
 const hoursOf = (sums: Range<number>, people: number): Range<number> =>
   both(sums, (sum) => hoursToReturn(sum, people));
 
-/** The cost of a year, the hours that return it and what is in the sum. */
 function cell(costs: Range<Cost>, people: number, from: string): readonly [string, string] {
   const sums = costOf(costs, people);
   return [`${money(sums)}. Вернутся при ${span(hoursOf(sums, people))}\u00A0ч`, from];

@@ -1,5 +1,3 @@
-// The seven stages under the picture, one after another: without the AI on the standard, with it on the process.
-
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml } from "../../html-text.ts";
 import { type Stage, stageBefore, type StageId, stages, toolLabel } from "../stages.ts";
@@ -12,36 +10,33 @@ interface Tried {
   not?: string;
 }
 
-/** A link to the real work of a stage in the example repository. */
+/** Ссылка на результат этапа в репозитории примера. */
 export interface Proof {
   text: string;
   href: string;
 }
 
-/** A stage without the AI. `came`, `picture` and `source` are HTML. */
 interface StandardHalf {
-  /** What the stage starts with; without it the result of the stage before. */
+  /** По умолчанию берём результат предыдущего этапа. */
   came?: string;
   does: string;
   tool: string;
   picture: string;
   result: readonly string[];
   source?: string;
-  /** What we did on the training version of 1C ourselves, and what we could not and why. */
+  /** Что удалось проверить на учебной версии 1С. */
   tried?: Tried;
-  /** The stage the work goes back to; a link under the result leads there. */
+  /** Под результатом даём ссылку на этап, к которому нужно вернуться. */
   returnsTo?: StageId;
-  /** The last line under the result: the real work of this stage on GitHub. */
+  /** Под результатом показываем пример работы. */
   proof?: Proof;
 }
 
-/** A stage with the AI: what the tool made and what the person said to it, both HTML. */
 interface AiHalf {
   picture: string;
   decision: string;
-  /** The picture of the tool takes the room of the decision on a large screen. */
+  /** На широком экране рисунок инструмента занимает место решения. */
   wide?: true;
-  /** The last line under the decision of the person; only where the AI did the work. */
   proof?: Proof;
 }
 
@@ -57,7 +52,7 @@ const DRAWN_WINDOW = 'class="onec"';
 const DRAWING_NOTE = '<p class="drawing-note">Окно 1С: рисунок, не снимок программы</p>';
 const STANDARD_1C = "https://its.1c.ru/db/content/v8std/src/200/100/i8100709.htm";
 
-/** Lines of code without empty ones and with narrow tabs: a tab of 8 columns leaves no room for the code. */
+/** Сужаем табуляцию, иначе восемь столбцов отступа вытесняют код. */
 export function compact(lines: readonly string[]): string {
   return lines
     .filter((line) => line.trim() !== "")
@@ -65,12 +60,10 @@ export function compact(lines: readonly string[]): string {
     .replaceAll("\t", "  ");
 }
 
-/** The line under a result that names what the maker of 1C recommends. */
 export function recommended(text: string): string {
   return note(`<a href="${STANDARD_1C}">Рекомендация 1С</a>: ${text}`);
 }
 
-/** The way from the picture to the tools of a team on the same page. */
 export const toTools = `<p class="to-tools"><a class="back" href="#tools">Инструменты для вашей команды${icon("down")}</a></p>`;
 
 function headHtml(stage: Stage, below: string, mate: string): string {
@@ -78,7 +71,7 @@ function headHtml(stage: Stage, below: string, mate: string): string {
   return `<header class="walk-head"><span class="dot">${icon(stage.icon)}${mate}</span><div><h3>${number}. ${stage.title}</h3>${below}</div></header>`;
 }
 
-/** What we did on 1C ourselves and what we did not. The words are said, not drawn: a tick means more than that here. */
+/** Отмечаем, что проверили в 1С сами. */
 export function triedHtml({ ran, not }: Tried): string {
   const missing = not === undefined ? "" : `<p><b>Не проверили:</b> ${escapeHtml(not)}</p>`;
   return `<div class="tried"><p><b>Проверили:</b> ${escapeHtml(ran)}</p>${missing}</div>`;
@@ -132,7 +125,6 @@ function mateHtml(stage: Stage, { picture, decision, wide, proof }: AiHalf): str
   return `<li id="${id}">${headHtml(stage, below, mate)}<div class="${row}"><div>${toolDoesHtml(stage)}${picture}${near}</div>${ARROW}<div><p class="walk-does who-person">${icon("person")}<span><b>${person}</b> ${decides}</span></p>${decision}${link}</div></div></li>`;
 }
 
-/** The stages without the AI; the first drawn window of 1C says that it is a drawing. */
 export function standardWalk(views: StageViews): string {
   const drawn = stages.find(({ id }) => views[id].standard.picture.includes(DRAWN_WINDOW));
   const items = stages.map((stage) =>
@@ -141,7 +133,6 @@ export function standardWalk(views: StageViews): string {
   return `<ol class="walk">${items.join("\n")}</ol>`;
 }
 
-/** The same stages with the AI. */
 export function aiWalk(views: StageViews): string {
   const items = stages.map((stage) => mateHtml(stage, views[stage.id].withAi));
   return `<ol class="walk walk-ai">${items.join("\n")}</ol>`;

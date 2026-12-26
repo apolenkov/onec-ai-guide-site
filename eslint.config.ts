@@ -1,4 +1,3 @@
-// ESLint for the whole repository: the shared standard, its folder structure and the names a browser provides.
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 
@@ -7,7 +6,7 @@ import { layoutConfig } from "./standards/layout.ts";
 
 export default defineConfig(
   {
-    // Finder, cache and build output is local and never reaches Git.
+    // Файлы Finder, кеш и результаты сборки остаются локально.
     ignores: [
       "**/.DS_Store",
       "node_modules/**",
@@ -17,15 +16,33 @@ export default defineConfig(
       "dist/**",
       ".cache/**",
       ".build/**",
-      // The 1C distribution is a third-party download kept out of Git, not code of this repository.
+      // Дистрибутив 1С загружается отдельно и не входит в репозиторий.
       "examples/onec-docker/distro/**",
     ],
   },
   ...layoutConfig({ rootDir: import.meta.dirname }),
   ...standardEslintConfig({ rootDir: import.meta.dirname, browserGlobals: globals.browser }),
   {
-    // A page loads these files with a plain script tag.
+    // Страница подключает эти файлы обычным тегом script.
     files: ["**/*.js"],
     languageOptions: { sourceType: "script" },
+  },
+  {
+    // Сайт читают разработчики 1С. Причины отличий от стандарта записаны в standards.local.json.
+    files: [
+      ".dependency-cruiser.ts",
+      "eslint.config.ts",
+      "knip.ts",
+      "playwright.config.ts",
+      "stylelint.config.ts",
+      "menu.js",
+      "moved-page.js",
+      "page-controls.js",
+      "courses/**/*.ts",
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "tools/**/*.ts",
+    ],
+    rules: { "sonarjs/comment-regex": "off" },
   },
 );

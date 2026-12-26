@@ -1,5 +1,4 @@
-// The addresses readers may have saved: pages with their ids, links that carry a reading context, and PDFs.
-// The recorded list is scripts/published-addresses.json; an address may join it but never leaves it.
+// Сохраняем опубликованные адреса и якоря для старых закладок.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -7,11 +6,10 @@ import { attribute, elements, parseDocument } from "./html.ts";
 import { listFiles, SITE_URL } from "./site.ts";
 
 export interface PublishedAddresses {
-  /** The path of a page and every id on it. */
   readonly pages: Readonly<Record<string, readonly string[]>>;
-  /** Links between pages with ?stage, ?from or ?part, from the site root. */
+  /** Ссылки с параметрами ?stage, ?from или ?part. */
   readonly contextLinks: readonly string[];
-  /** PDFs that used to lie on the site and are release assets now. */
+  /** Ранее опубликованные на сайте PDF теперь лежат в выпусках. */
   readonly pdfs: readonly string[];
 }
 
@@ -24,7 +22,6 @@ function withContext(page: string, href: string): string[] {
   return isContextLink ? [decodeURI(url.href.slice(SITE_URL.length))] : [];
 }
 
-/** The addresses of the pages under root as they are now. */
 export async function currentAddresses(
   root: string,
   pdfs: readonly string[],
@@ -47,7 +44,7 @@ function hasPlace(address: string, current: PublishedAddresses): boolean {
   return ids !== undefined && (id === "" || ids.includes(id));
 }
 
-/** Recorded addresses that no longer lead anywhere. */
+/** Записанные адреса, по которым уже нет содержимого. */
 export function lostAddresses(recorded: PublishedAddresses, current: PublishedAddresses): string[] {
   const places = Object.entries(recorded.pages).flatMap(([page, ids]) => [
     page,
@@ -63,7 +60,7 @@ function union(old: readonly string[], added: readonly string[]): string[] {
   return [...new Set([...old, ...added])];
 }
 
-/** The recorded addresses, then the new ones: nothing recorded is dropped. */
+/** Новые адреса добавляем, старые не удаляем. */
 export function mergedAddresses(
   recorded: PublishedAddresses,
   current: PublishedAddresses,

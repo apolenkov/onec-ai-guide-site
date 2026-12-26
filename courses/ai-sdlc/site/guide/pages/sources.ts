@@ -1,5 +1,4 @@
-// The page of sources. Only this file holds its text. Other pages link to the ids of the tools and speed.
-// The group holds what the pages of a team and of the infrastructure stand on; the example closes the page.
+// Тексты источников храним здесь, с других страниц ссылаемся на их якоря.
 
 import type { GuidePage } from "../components/layout.ts";
 import { type Source, source, sourceGroup, type ToolRow, toolTable } from "../components/lists.ts";
@@ -9,7 +8,7 @@ import { exampleLink, exampleTools } from "../tools.ts";
 
 const HEADING = "Источники";
 
-/** The slides of the survey among the people of a pilot. */
+/** Слайды с результатами опроса участников пилота. */
 export const SURVEY_SLIDES =
   "https://filerepository.1c.ru/download-file/12_20_1%D0%A1%20%D0%9D%D0%B0%D0%BF%D0%B0%D1%80%D0%BD%D0%B8%D0%BA%20-%20%D0%BE%D0%BF%D1%8B%D1%82%20%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B3%D0%BE%20%D0%BF%D0%B8%D0%BB%D0%BE%D1%82%D0%B0%20%D0%B2%20Magnit%20Tech.pdf?fileUuid=7a7b2236-b07f-4e19-99c4-bb9bf2d2fae4";
 
@@ -154,7 +153,6 @@ const list: readonly Source[] = [
   },
 ];
 
-/** What the pages of a team and of the infrastructure stand on. */
 const teamAndInfra: readonly Source[] = [
   {
     id: "adp",
@@ -268,8 +266,6 @@ const teamAndInfra: readonly Source[] = [
   },
 ];
 
-/** What a beginner reads next: the example on GitHub, made by the same standard as the pages.
- * The id stays: readers have saved the place `#onec-course`. */
 const example: Source = {
   id: "onec-course",
   title: "Пример на GitHub",

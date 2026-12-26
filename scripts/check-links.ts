@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-// Fails when an internal link, image or legacy bookmark points to a missing file or fragment.
-// A fragment in an HTML file is an id or <a name>; in a Markdown file, a heading or a line of its source view (?plain=1#L10).
-// Links to the published site and to files of this repository on GitHub are checked against the
-// local files of the same path.
-// External links are not checked here; see CONTRIBUTING.md.
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
@@ -55,10 +50,10 @@ const INDEX_FILE = "index.html";
 const MARKDOWN = ".md";
 const SOURCE_VIEW_SEARCH = "?plain=1";
 const TARGET_EXTENSION = /\.(?:html|md)$/;
-// GitHub shows a file under blob/ and a directory, with its README.md, under tree/.
+// GitHub различает файл в blob/ и каталог с README в tree/.
 const REPOSITORY_FILES = ["blob/main/", "tree/main/"].map((part) => REPOSITORY_URL + part);
 const HEADING = /^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
-// GitHub shows a Markdown file rendered; only its source view (?plain=1) scrolls to a line.
+// Для Markdown на GitHub различаем просмотр документа и исходника.
 const LINE_ANCHOR = /^L\d+(?:-L\d+)?$/;
 
 function nonEmptyAttribute(element: HtmlElement, name: string): string | null {
@@ -72,7 +67,7 @@ function elementTargets(element: HtmlElement): string[] {
   return [id, anchorName].filter((name): name is string => name !== null);
 }
 
-/** Fragments a browser scrolls to: any id, and name only on <a>. */
+/** Браузер переходит к любому id, а по name — только к элементу a. */
 export function fragmentTargets(html: string): Set<string> {
   const targets = [...elements(parseDocument(html))].flatMap(elementTargets);
   return new Set(targets);
@@ -80,7 +75,7 @@ export function fragmentTargets(html: string): Set<string> {
 
 const TAG = /<\/?[a-z][^>]*>/gi;
 
-/** Tags GitHub drops from a heading. One pass can join leftovers into a new tag, so replace until the text stops changing. */
+/** После удаления тегов из заголовка их остатки могут образовать новый тег. Удаляем теги, пока текст не перестанет меняться. */
 function withoutTags(text: string): string {
   let plain = text;
   let previous: string;
@@ -91,7 +86,7 @@ function withoutTags(text: string): string {
   return plain;
 }
 
-/** The anchor GitHub makes from the text of a heading: lower case, punctuation removed, spaces to hyphens. */
+/** Повторяем правила GitHub для якоря заголовка. */
 function headingSlug(heading: string): string {
   const text = heading
     .replace(/`([^`]+)`/g, (_, code: string) => code.replace(/[<>]/g, ""))
@@ -115,7 +110,7 @@ function addHeadingAnchor(line: string, anchors: Set<string>, seen: Map<string, 
   anchors.add(count ? `${slug}-${String(count)}` : slug);
 }
 
-/** Anchors GitHub makes for the hash-prefixed headings of a Markdown file; a repeated heading gets -1, -2 and so on. */
+/** Якоря заголовков Markdown, начинающихся с решётки. */
 export function markdownAnchors(markdown: string): Set<string> {
   const anchors = new Set<string>();
   const seen = new Map<string, number>();
@@ -140,7 +135,7 @@ function htmlLinks(tree: HtmlNode): LinkRecord[] {
   return [...elements(tree)].flatMap(elementLinks);
 }
 
-// Blanks examples rather than deleting them, keeping the source positions and line numbers.
+// Заменяем примеры пробелами, чтобы сохранить позиции в исходнике.
 function blank(text: string): string {
   return text.replace(/[^\n]/g, " ");
 }
@@ -170,8 +165,7 @@ function markdownDestination(target: string): string {
   return target.startsWith("<") && target.endsWith(">") ? target.slice(1, -1) : target;
 }
 
-// Reference definitions use the first matching label, as in Markdown. Unused definitions
-// are not rendered links, and a definition itself must not be counted as a shortcut link.
+// Как в Markdown, берём первое определение метки.
 function referenceLinks(text: string): LinkRecord[] {
   const definitions = new Map<string, string>();
   const body = text.replace(
@@ -193,7 +187,6 @@ function referenceLinks(text: string): LinkRecord[] {
   });
 }
 
-/** Links in an HTML or Markdown file, with line numbers. */
 export function linksIn(file: string, source: string): LinkRecord[] {
   if (!file.endsWith(MARKDOWN)) return htmlLinks(parseDocument(source));
   const text = withoutMarkdownCode(source);
@@ -212,7 +205,7 @@ function decode(part: string): string | null {
   }
 }
 
-// A directory opens its index.html on the site; on GitHub, a Markdown link to it shows its README.md.
+// На сайте каталог открывает index.html, на GitHub — README.md.
 async function existingFile(
   root: string,
   relativePath: string,
@@ -229,7 +222,7 @@ async function existingFile(
   return info?.isFile() ? relativePath : null;
 }
 
-/** True for a link this script resolves against local files; other schemes and sites are external. */
+/** Внешние ссылки локально не проверяем. */
 function isLocal(raw: string): boolean {
   return (
     !EXTERNAL.test(raw) ||
@@ -259,7 +252,7 @@ async function checkRepositoryLink(
   raw: string,
   prefix: string,
 ): Promise<string | null> {
-  // GitHub lists any directory, and a line anchor (#L2) of a source view is not a heading, so only the path is checked.
+  // Для каталога и номера строки исходника на GitHub проверяем только путь.
   const { pathname } = new URL(raw.slice(prefix.length), BASE);
   const repositoryPath = decode(pathname);
   if (repositoryPath === null) return "malformed percent-encoding";
@@ -280,7 +273,7 @@ async function checkFragment(input: TargetCheck): Promise<string | null> {
   return targets.has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
 }
 
-// A Markdown link on GitHub shows a directory's README.md; a link to the published site opens its index.html.
+// У каталога на GitHub проверяем README.md, на сайте — index.html.
 function opensReadmeOnGitHub(file: string, raw: string): boolean {
   return file.endsWith(MARKDOWN) && !raw.startsWith(SITE_URL);
 }
@@ -337,7 +330,6 @@ async function checkFile(context: LinkContext, file: string): Promise<FileResult
   return { errors, checked, external: outcomes.length - checked };
 }
 
-/** Checks every internal link in the HTML and Markdown files under root. */
 export async function checkLinks(root = ROOT): Promise<CheckResult> {
   const files = await listFiles([".html", MARKDOWN], root);
   const context: LinkContext = { root, targets: new Map<string, Set<string>>() };

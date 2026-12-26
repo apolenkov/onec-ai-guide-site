@@ -1,4 +1,4 @@
-// Guard the checked files before and after the native pre-push checks.
+// До и после проверок перед отправкой сверяем файлы с отправляемым коммитом.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
@@ -13,8 +13,7 @@ const EXECUTABLE_BIT = 0o100;
 const SHA1_LENGTH = 40;
 const BLOB = /^(100644|100755|120000) blob ((?:[0-9a-f]{40}|[0-9a-f]{64}))\t([\s\S]+)$/u;
 
-// Native Git hooks can inherit repository-specific variables. Never use a different
-// repository or index selected by the invoking process.
+// Хуки Git могут наследовать переменные другого репозитория.
 const GIT_LOCAL_ENV = new Set([
   "GIT_ALTERNATE_OBJECT_DIRECTORIES",
   "GIT_CONFIG",
@@ -113,7 +112,7 @@ function verifyRef(root: string, sha: string, line: string): boolean {
 }
 
 function executableMatches(mode: string, actual: number): boolean {
-  // Windows lacks the POSIX executable bit; the index still records it.
+  // В Windows признак исполняемого файла сохраняется в индексе Git.
   return process.platform === "win32" || ((actual & EXECUTABLE_BIT) !== 0) === (mode === "100755");
 }
 
@@ -134,7 +133,7 @@ function matchesBlob(root: string, entry: string): boolean {
   if (!mode || !expected || !relative) throw new Error("pre-push: unsupported Git tree entry.");
   const file = path.join(root, relative);
   try {
-    // A parent directory replaced by a symlink must never redirect the read.
+    // Символическая ссылка вместо родительской папки не должна перенаправлять проверку.
     if (realpathSync(path.dirname(file)) !== path.dirname(file)) return false;
     const actual = actualBlob(file, mode);
     return (

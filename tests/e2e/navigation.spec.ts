@@ -1,11 +1,10 @@
-// Browser scenarios of the way through the guide, with a mouse and with the keyboard only.
 import { expect, type Page, test } from "@playwright/test";
 
 import { stages } from "../../courses/ai-sdlc/site/guide/stages.ts";
 import { expectUnderMenu } from "../helpers/place.ts";
 import { LARGE_TEXT, VIEWPORTS } from "../helpers/screens.ts";
 
-/** What has the focus: its text and whether the focus is drawn. */
+/** Текст элемента в фокусе и видимость рамки. */
 async function focused(page: Page): Promise<{ text: string; drawn: boolean }> {
   return page.evaluate(() => {
     const element = document.activeElement ?? document.body;
@@ -65,7 +64,7 @@ test("the line of jumps of the infrastructure leads to each section", async ({ p
   }
 });
 
-/** A place of each page that other pages lead to. */
+/** По одному якорю каждой страницы, на который ссылаются другие страницы. */
 const PLACES = [
   ["index.html", "requirements"],
   ["index.html", "support"],
@@ -126,7 +125,7 @@ test("the skip link leads past the menu", async ({ page }) => {
   expect(await focused(page)).toEqual({ text: "К содержанию", drawn: true });
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main$/u);
-  // Only the switch stands before the picture.
+  // Перед схемой расположен только переключатель.
   for (const name of ["Без ИИ", "С ИИ"]) {
     await page.keyboard.press("Tab");
     expect((await focused(page)).text).toBe(name);
@@ -139,7 +138,7 @@ test("the skip link leads past the menu", async ({ page }) => {
 
 for (const file of ["index.html", "ai.html", "infra.html", "price.html"]) {
   test(`every link and closed block of ${file} takes the focus and shows it`, async ({ page }) => {
-    // The two pictures hold all seven stages, so their pages have many stops.
+    // На обеих схемах показаны все семь этапов.
     test.slow();
     await page.goto(file);
     const count = await page
@@ -150,7 +149,7 @@ for (const file of ["index.html", "ai.html", "infra.html", "price.html"]) {
       const { text, drawn } = await focused(page);
       expect.soft(drawn, text).toBe(true);
     }
-    // The last stop is the button to the next page.
+    // Последняя остановка — кнопка перехода на следующую страницу.
     await page.keyboard.press("Enter");
     await expect(page).not.toHaveURL(new RegExp(`/${file}$`, "u"));
   });
@@ -184,7 +183,7 @@ test("a reader puts in their team and the bars with their hours follow", async (
   await page.getByLabel("Час работы").fill("4000");
   await expect(answers.nth(1)).toHaveText("4,7-6,4\u00A0ч");
   await expect(full).toHaveCount(9);
-  // A wrong number shows what to put in; the bars stay.
+  // При неверном числе появляется подсказка, длина полос не меняется.
   const ask = page.locator(".counter .ask");
   await expect(ask).toBeHidden();
   for (const wrong of ["", "2", "12.5", "60"]) {

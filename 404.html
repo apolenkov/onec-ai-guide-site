@@ -14,8 +14,7 @@
     <link rel="canonical" href="https://apolenkov.github.io/onec-ai-guide-site/404.html" />
     <link rel="icon" href="https://apolenkov.github.io/onec-ai-guide-site/icon.svg" />
     <style>
-      /* The page opens at any missing address, so it carries its styles with it. A test compares these variables
-         with styles/tokens.css. */
+      /* Страница открывается по любому неверному адресу, поэтому стили встроены. Тест сверяет переменные с темой сайта. */
       :root {
         --font: system-ui, -apple-system, sans-serif;
         --page: #fff;
@@ -153,7 +152,7 @@
     <script>
       const file = location.pathname.replace("/onec-ai-guide-site/", "");
       const link = document.querySelector(`a[data-path="${CSS.escape(file)}"]`);
-      // A former blank in Markdown goes where its page goes, the table of the pilot goes to the process with the AI.
+      // Старые бланки ведут на соответствующие страницы, таблица пилота — к процессу с ИИ.
       const isBlank = /^templates\/[a-z-]+\.md$/.test(file);
       if (link) location.replace(link.href);
       else if (isBlank) location.replace(`/onec-ai-guide-site/${file.replace(/md$/, "html")}`);

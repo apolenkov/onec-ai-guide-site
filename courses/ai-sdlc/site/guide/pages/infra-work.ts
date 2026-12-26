@@ -1,5 +1,3 @@
-// A day of a developer and the parts of ADP, each with the answer whether 1C needs it.
-
 import { day, parts } from "../components/diagrams/net.ts";
 
 export const hours = day([

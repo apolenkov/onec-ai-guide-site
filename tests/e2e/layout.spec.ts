@@ -1,4 +1,3 @@
-// Browser scenarios of the layout: no page scrolls sideways and a wide line of code scrolls inside its own box.
 import { expect, test } from "@playwright/test";
 
 import {
@@ -199,7 +198,7 @@ test("a line of code wider than a phone scrolls inside its box with the keyboard
     );
   expect(wide, "a block wider than its box").toBeGreaterThanOrEqual(0);
   const code = page.locator("pre.bsl").nth(wide);
-  // A closed block takes no focus, and an open step closes the others.
+  // Свёрнутый блок не получает фокус. Открытие одного шага закрывает другой.
   await code.evaluate((block) => {
     for (let at = block.closest("details"); at; at = at.parentElement?.closest("details") ?? null)
       at.open = true;

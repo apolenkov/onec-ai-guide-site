@@ -1,13 +1,10 @@
-// The copy buttons: they only work with a script, so a script adds them to commands, code and texts to paste.
-// The installation also remembers the chosen system, moves between systems with the arrows and opens the step
-// of the address. A switch leaves the reader on the same place of the screen. The page of prices counts the
-// payback for the team of the reader.
+// Кнопки копирования добавляем только при работающем скрипте.
 (() => {
   const SYSTEM = "os";
   const ARROWS = "os-arrows";
   const CURRENT = "aria-current";
   const PLACE = "place";
-  /** A store may be closed to a page, such as in a private window: the page then only forgets. */
+  /** В приватном окне хранилище может быть недоступно. */
   function read(store, key) {
     try {
       return store().getItem(key);
@@ -19,11 +16,10 @@
     try {
       store().setItem(key, value);
     } catch {
-      // The choice holds for this page only.
+      // Выбор действует до перезагрузки страницы.
     }
   }
-  /** A closed step opens when the address names a place inside it, and the name of that step takes the focus: a link
-   * to a place inside a step would otherwise leave the focus nowhere. The browser may have opened the step itself. */
+  /** Если ссылка ведёт внутрь шага, открываем его и переводим фокус на заголовок. Браузер мог уже раскрыть шаг. */
   function openPlace() {
     const place = document.getElementById(location.hash.slice(1));
     const block = place?.closest("details");
@@ -34,14 +30,13 @@
     }
     block.querySelector("summary")?.focus({ preventScroll: true });
   }
-  /** A link to the place already in the address changes nothing, so it opens the step by itself. A link to another
-   * page may end the same way: that one is left to the browser. */
+  /** При повторном переходе на тот же якорь событие смены адреса не сработает. */
   function openAgain({ target }) {
     const link = target instanceof Element ? target.closest("a") : null;
     if (link?.pathname === location.pathname && link.hash === location.hash && link.hash !== "")
       openPlace();
   }
-  /** The map marks the step that is open; none while every step is closed. */
+  /** Если все шаги закрыты, на карте ничего не выделяем. */
   function markOpen() {
     const open = document.querySelector("details.part[open] > div")?.id;
     for (const link of document.querySelectorAll(".stages a")) {
@@ -49,7 +44,7 @@
       else link.removeAttribute(CURRENT);
     }
   }
-  /** The Mac stands at the address without a system: only there a remembered system leads away. */
+  /** Сохранённый выбор учитываем только на странице без системы в адресе (по умолчанию Mac). */
   function setUpSystem(switcher) {
     const links = [...switcher.querySelectorAll("a")];
     const here = links.findIndex((link) => link.hasAttribute(CURRENT));
@@ -74,15 +69,13 @@
     addEventListener("hashchange", openPlace);
     document.addEventListener("click", openAgain);
     openPlace();
-    // After an arrow the focus stays on the switch, not on the step of the address.
+    // После перехода стрелкой фокус остаётся на переключателе.
     if (byArrows) {
       keep(() => sessionStorage, ARROWS, "");
       links[here]?.focus();
     }
   }
-  /** The switch of the systems and the switch of the two pages of the scheme lead to another page.
-   * The reader who switches keeps the place of the screen where he saw the switch, and everything
-   * above it too: the switch of the new page is put back on the saved line of the screen. */
+  /** При смене страницы сохраняем положение переключателя на экране. */
   function keepPlace(switcher) {
     const saved = read(() => sessionStorage, PLACE);
     if (saved !== null && saved !== "") {
@@ -90,17 +83,16 @@
       scrollTo(0, Math.round(scrollY + switcher.getBoundingClientRect().top - Number(saved)));
     }
     switcher.addEventListener("click", (event) => {
-      // Only a plain click leads away: another tab of the browser must not lose its place.
+      // При открытии новой вкладки сохраняем положение текущей.
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
       const link = event.target instanceof Element ? event.target.closest("a") : null;
-      // The chosen name loads the page again too, so it keeps the place like the other names.
+      // Даже выбранный пункт перезагружает страницу.
       if (!link) return;
       keep(() => sessionStorage, PLACE, String(switcher.getBoundingClientRect().top));
     });
   }
-  /** The click on the name of a step closes the other steps: what stood above the name must stay
-   * on the screen, so the scroll of the page pays back the difference that the closing makes. */
+  /** Компенсируем сдвиг заголовка, когда над ним сворачивается другой шаг. */
   function holdStep({ currentTarget }) {
     if (!(currentTarget instanceof HTMLElement)) return;
     const before = currentTarget.getBoundingClientRect().top;
@@ -117,8 +109,7 @@
       return "Не удалось скопировать. Выделите текст и скопируйте его вручную.";
     }
   }
-  /** Commands are copied without the sign before them, of a change only the new line; code and a text to paste are
-   * copied whole. */
+  /** Команды копируем без приглашения, из правки берём только новую строку. */
   function textIn(block) {
     for (const kind of [".command", "ins"]) {
       const found = [...block.querySelectorAll(kind)];
@@ -131,7 +122,7 @@
     const button = document.createElement("button");
     button.setAttribute("type", "button");
     button.textContent = "Скопировать";
-    // A screen reader lists the buttons together, so each one names its step and its block.
+    // Программа экранного доступа может перечислить кнопки отдельно, поэтому называем шаг и блок.
     const title = block.querySelector("p");
     const name = [block.closest("li")?.querySelector("h3")?.textContent, title?.textContent].filter(
       Boolean,
@@ -148,8 +139,7 @@
     (title ?? block).append(button);
     block.append(status);
   }
-  /** Draws hours on a scale as the build does: full cells for the least, light ones up to the most, and an arrow
-   * when the most goes past the end. */
+  /** Как при сборке, закрашиваем минимум и светлым цветом показываем диапазон до максимума. */
   function draw(scale, hours, perHour) {
     const [sure = 0, most = 0] = hours.map((value) => Math.max(1, Math.round(value * perHour)));
     const cells = [...scale.children];
@@ -159,14 +149,14 @@
       cell.classList.toggle("more", index === cells.length - 1 && most > cells.length);
     });
   }
-  /** The hours a week that return the price of one answer to the team. */
+  /** Сколько часов в неделю нужно сэкономить, чтобы окупить вариант. */
   function hoursFor(answer, { size, price }, weeks) {
     const { money, moneyEach, hours, hoursEach } = answer.dataset;
     const work = Number(hours) + Number(hoursEach) * size;
     const sum = Number(money) + Number(moneyEach) * size + work * price;
     return sum / (size * weeks * price);
   }
-  /** Counts and draws one row again; a row counted for one team only has nothing to count. */
+  /** Варианты для команды фиксированного размера не пересчитываем. */
   function countRow(row, team, { weeks, perHour }) {
     const answers = [...row.querySelectorAll("[data-money]")];
     const scale = row.querySelector(".scale");
@@ -178,13 +168,12 @@
     });
     draw(scale, values, Number(perHour));
   }
-  /** Counts the rows for the team and says whose team they show. */
   function countRows(section, now, team) {
     for (const row of section.querySelectorAll(".payback li")) countRow(row, team, section.dataset);
     now.querySelector("[data-team]")?.replaceChildren(String(team.size));
     now.querySelector("[data-price]")?.replaceChildren(team.price.toLocaleString("ru-RU"));
   }
-  /** The fields of a reader's team; a wrong number leaves the rows as they are and shows what to put in instead. */
+  /** При ошибке показываем подсказку и сохраняем предыдущий расчёт. */
   function setUpCounter(section) {
     const [people, hour] = section.querySelectorAll("input");
     const team = section.querySelector(".team");
@@ -201,7 +190,7 @@
       countRows(section, now, { size: people.valueAsNumber, price: hour.valueAsNumber });
     };
     section.addEventListener("input", count);
-    // Only a finished number is called wrong, not each key on the way to it.
+    // Проверяем завершённое число, чтобы не мешать вводу.
     section.addEventListener("change", () => {
       hint(!isRight());
     });

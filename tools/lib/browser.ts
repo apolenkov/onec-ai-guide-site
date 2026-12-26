@@ -1,8 +1,4 @@
-/**
- * Browser code is written in TypeScript as `<name>.browser.ts`; pages load `<name>.js`.
- * `npm run build:browser` writes each `.js` in the browser cache; the `.js` files are not kept in git.
- * Builds that inline browser code call `toBrowserJs` themselves.
- */
+/** Страницы загружают <name>.js из исходника <name>.browser.ts. Команда npm run build:browser пишет файлы в кеш. Для вставки скрипта в страницу сборка вызывает toBrowserJs напрямую. */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,7 +7,7 @@ import ts from "typescript";
 
 export const BROWSER_SOURCE = /\.browser\.ts$/;
 
-/** Strips the types of one browser source; the result runs in the browser as a classic script. */
+/** После удаления типов код выполняется в браузере. */
 export function toBrowserJs(source: string): string {
   return ts.transpileModule(source, {
     compilerOptions: {
@@ -23,12 +19,11 @@ export function toBrowserJs(source: string): string {
   }).outputText;
 }
 
-/** Reads one browser source and strips its types. */
 export function readBrowserJs(path: string): string {
   return toBrowserJs(readFileSync(path, "utf8"));
 }
 
-/** Output path of a browser source: `deck.browser.ts` → `deck.js`. */
+/** Например, deck.browser.ts превращается в deck.js. */
 export function browserOutput(path: string): string {
   return path.replace(BROWSER_SOURCE, ".js");
 }

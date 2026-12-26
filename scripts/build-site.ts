@@ -1,10 +1,5 @@
 #!/usr/bin/env node
-// Builds the published pages from the course sources (courses/ai-sdlc) and puts them in the repository root.
-//   node scripts/build-site.ts            writes the built pages over the root files
-//   node scripts/build-site.ts --check    fails when a root page differs from the build, or when a root page
-//                                         is neither built nor listed as kept by hand in build-config.ts
-// Both fail on a file or a text that may not be published (courses/ai-sdlc/site/publication/publication-guard.ts).
-// The pages are built into a temporary folder and formatted with Prettier like every other file.
+// node scripts/build-site.ts записывает результат в корень. С флагом --check проверяет совпадение и ищет лишние страницы. В обоих режимах проверяем допустимость публикации и форматируем сборку во временной папке.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,7 +13,7 @@ import { listFiles, ROOT, toPosix } from "./lib/site.ts";
 
 const BUILDER = path.join(ROOT, "courses", "ai-sdlc", "site", "build.ts");
 const FORMATTED = new Set([".html", ".css", ".js"]);
-/** The course left the repository; its folder holds only the pages that lead to the example on GitHub. */
+/** От курса остались страницы перехода к примеру на GitHub. */
 const COURSE_FOLDER = "courses/onec-learning";
 const SITE_FOLDERS = ["docs", "process", "styles", "templates", "training", COURSE_FOLDER];
 
@@ -26,7 +21,7 @@ function isSiteFile(file: string): boolean {
   return !file.includes("/") || SITE_FOLDERS.some((folder) => file.startsWith(`${folder}/`));
 }
 
-/** A built file as Prettier would leave it at its path from the root. */
+/** Форматируем с настройками конечного пути от корня. */
 async function formatted(file: string, bytes: Buffer): Promise<Buffer> {
   if (!FORMATTED.has(path.extname(file))) return bytes;
   const target = path.join(ROOT, file);
@@ -34,7 +29,7 @@ async function formatted(file: string, bytes: Buffer): Promise<Buffer> {
   return Buffer.from(await format(bytes.toString("utf8"), options));
 }
 
-/** Every built file in the folder, whatever folders it lies in: the folder holds only what the builder wrote. */
+/** Во временной папке лежат только файлы сборки. */
 async function builtFiles(folder: string): Promise<Map<string, Buffer>> {
   const result = new Map<string, Buffer>();
   const entries = await readdir(folder, { recursive: true, withFileTypes: true });
@@ -50,7 +45,7 @@ async function builtFiles(folder: string): Promise<Map<string, Buffer>> {
 async function build(): Promise<Map<string, Buffer>> {
   const folder = await mkdtemp(path.join(tmpdir(), "site-build-"));
   try {
-    // The builder says on stderr why it refuses to publish.
+    // Причину отказа сборщик пишет в stderr.
     execFileSync("node", [BUILDER, folder], { stdio: ["ignore", "ignore", "inherit"] });
     return await builtFiles(folder);
   } finally {
@@ -88,7 +83,7 @@ async function write(built: Map<string, Buffer>): Promise<void> {
   console.log(`Wrote ${String(built.size)} files to the repository root`);
 }
 
-// Pages kept by hand do not pass through the builder, so they are checked here.
+// Страницы ручной работы проверяем отдельно, они не проходят через сборку.
 async function keptProblems(): Promise<string[]> {
   const problems = await Promise.all(
     keptFiles.map(async (file) =>

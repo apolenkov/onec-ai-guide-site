@@ -1,16 +1,16 @@
-// A former address leads to the new page: to the one its saved place has, or to the main one.
+// По старому адресу выбираем новую страницу по якорю.
 (() => {
   let saved = "";
   try {
-    // A browser keeps a Russian name encoded in the address.
+    // В адресе браузер кодирует кириллицу.
     saved = decodeURIComponent(location.hash.slice(1));
   } catch {
-    // An address with a broken encoding names no place, so the main link stays.
+    // При ошибке декодирования остаётся основная ссылка.
   }
   const places = Array.from(document.querySelectorAll("li[id] > a"));
   const link =
     places.find(({ parentElement }) => parentElement?.id === saved) ??
     document.querySelector("a[data-moved]");
-  // From a disk the reader keeps the page and follows the link.
+  // При открытии с диска переход по ссылке оставляем читателю.
   if (link && /^https?:$/.test(location.protocol)) location.replace(link.href);
 })();

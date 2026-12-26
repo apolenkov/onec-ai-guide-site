@@ -1,4 +1,3 @@
-// What a page says about itself: the head for search, bookmarks and links in a chat.
 import { SITE_URL } from "../../../../scripts/lib/site.ts";
 import { HOME } from "../build-config.ts";
 import { escapeHtml, relativeTo } from "../html-text.ts";
@@ -9,16 +8,16 @@ export interface PageFacts {
   output: string;
   title: string;
   description: string;
-  /** The page that has the subject now; search engines take it instead of this one. */
+  /** Поисковым системам указываем страницу, куда переехал материал. */
   movedTo?: string | undefined;
 }
 
-/** The public address of a page; the home page is the address of the site; a place outside keeps its own address. */
+/** Для главной страницы используем адрес сайта. */
 function publicUrl(output: string): string {
   return output.startsWith("https://") ? output : SITE_URL + (output === HOME ? "" : output);
 }
 
-/** The description, the address and the icon of a page; an empty description stops the build. */
+/** Описание, адрес и значок страницы. */
 export function headFacts({ output, title, description, movedTo }: PageFacts): string {
   if (description.trim() === "") throw new Error(`No description for ${output}`);
   const robots = movedTo === undefined ? "" : '\n<meta name="robots" content="noindex">';
@@ -37,7 +36,7 @@ const HEAD_PARTS: readonly (readonly [part: string, pattern: RegExp])[] = [
   ["icon", /<link\s[^>]*rel="icon"[^>]*href="[^"\s]/u],
 ];
 
-/** The parts of the head that a page lacks or leaves empty. */
+/** Отсутствующие или пустые элементы head. */
 export function headProblems(file: string, html: string): string[] {
   return HEAD_PARTS.filter(([, pattern]) => !pattern.test(html)).map(
     ([part]) => `${file}: no ${part} in the head`,

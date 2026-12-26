@@ -1,5 +1,19 @@
 {
   "profile": "site",
+  "eslint": {
+    "sonarjs/comment-regex:.dependency-cruiser.ts": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:eslint.config.ts": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:knip.ts": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:playwright.config.ts": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:stylelint.config.ts": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:menu.js": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:moved-page.js": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:page-controls.js": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:courses/**": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:scripts/**": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:tests/**": "Сайт читают разработчики 1С: комментарии в нём на русском.",
+    "sonarjs/comment-regex:tools/**": "Сайт читают разработчики 1С: комментарии в нём на русском."
+  },
   "tsconfig": {
     "skipLibCheck": "We do not edit dependency .d.ts files: the typings of eslint-plugin-project-structure fail with TS2307. The repository has no .d.ts files of its own."
   }

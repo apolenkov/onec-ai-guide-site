@@ -1,11 +1,9 @@
-# Hooks are installed by npm ci; do not bypass them with --no-verify.
-# The pre-commit hook runs fast checks in parallel, within 10 seconds; it does not edit files.
-# Use doublestar globs so **/ patterns also match files at the repository root.
+# Хуки устанавливает npm ci. Не обходите их через --no-verify. Перед коммитом проверки идут параллельно и не правят файлы. doublestar нужен, чтобы **/ учитывал и корень.
 glob_matcher: doublestar
 pre-commit:
   parallel: true
   commands:
-    # Every staged file: the folder-structure rule also covers pages, documents and data.
+    # Правило структуры папок распространяется также на страницы, документы и данные.
     eslint:
       run: npm run lint:staged -- {staged_files}
     prettier:
@@ -26,15 +24,13 @@ pre-commit:
       run: npm run ls-lint
     standards:
       run: npm run standards:verify
-    # Needs gitleaks on the machine; it reads .gitleaks.toml in the root.
+    # Требуется установленный gitleaks. Настройки лежат в .gitleaks.toml в корне.
     secrets:
-      run: gitleaks git --pre-commit --staged --no-banner --redact
-# Before a push: every script of standards/checks.json by name and the tests of the site; together they are npm test. Then three browser checks.
-# Lefthook skips a command when the push has no changed files (an empty commit, a branch that is not
-# checked out). The constant file keeps every check running; the command ignores it.
+      run: node scripts/scan-secrets.ts индекс git --pre-commit --staged
+# Перед отправкой выполняем проверки из standards/checks.json и тесты сайта, затем три браузерных сценария. Постоянный путь package.json не даёт Lefthook пропустить проверку при пустом списке изменений.
 pre-push:
   piped: true
-  # The browser uses the same machine: finish the parallel checks before launching it.
+  # Перед запуском браузера освобождаем ресурсы машины.
   jobs:
     - name: outgoing-tree-before
       files: echo package.json
@@ -71,10 +67,13 @@ pre-push:
           - name: standards-verify
             files: echo package.json
             run: ": {files} && node --run standards:verify"
+          - name: scan:history
+            files: echo package.json
+            run: ": {files} && node --run scan:history"
           - name: test-site
             files: echo package.json
             run: ": {files} && node --run test:site"
-    # Three cheap scenarios of steady.spec.ts, picked by name; the full set is test:e2e.
+    # Три коротких сценария из steady.spec.ts. Полный прогон выполняем перед слиянием.
     - name: quick-e2e
       files: echo package.json
       run: ": {files} && node --run test:e2e:quick"

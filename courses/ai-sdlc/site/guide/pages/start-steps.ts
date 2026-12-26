@@ -1,5 +1,4 @@
-// Steps 1 to 3 of the installation: run 1C code, write a program, give a rule to the AI. They are the same on every
-// system; the commands come from start-page-systems.ts and start-page-run.ts.
+// Шаги 1–3 общие для всех систем. Команды берём из start-page-systems.ts и start-page-run.ts.
 
 import { chain, type Step, steps } from "../components/lists.ts";
 import {
@@ -27,13 +26,12 @@ import {
 } from "../start-page-run.ts";
 import { type Block, EXTENSION_COMMAND, type Os, type System } from "../start-page-systems.ts";
 
-/** What to do when a step fails; closed until a reader needs it. Texts are HTML. */
+/** Подсказки на случай ошибки по умолчанию скрыты. Текст задаём в HTML. */
 export const help = (...answers: readonly string[]): string =>
   `<div class="footnote"><details><summary>Ошибка?</summary><ul>${answers.map((answer) => `<li>${answer}</li>`).join("")}</ul></details></div>`;
 
 export const list = (items: readonly Step[]): string => steps(items);
 
-/** Where the answer under commands comes from. */
 const from = ({ walk }: System): string => walk?.answer ?? "Должно быть";
 
 const shellOf = ({ os }: System): { powershell: boolean } => ({ powershell: os === "windows" });
@@ -41,8 +39,7 @@ const shellOf = ({ os }: System): { powershell: boolean } => ({ powershell: os =
 export const typed = (system: System, commands: readonly string[]): string =>
   commandBlock(commands, shellOf(system));
 
-/** What a block shows of its answer; the run data keeps all of it, and the tests check that. The limit of OneScript
- * is said once, at the first step; of the broken rule the first failure and the count tell enough. */
+/** В записи сохраняем полный вывод. Ограничение OneScript показываем только на первом шаге. */
 function shown(system: System, block: Block): readonly TerminalLine[] {
   const lines = system.runs[block];
   if (block === "example") return lines;
@@ -61,7 +58,7 @@ const run = (system: System, block: Block): string =>
 
 const saveKey = ({ key }: System): string => `${key}+S`;
 
-/** The Mac has Git with its developer tools and looks at its version; the other two install it first. */
+/** На Mac Git входит в инструменты разработчика. На двух других системах его сначала устанавливаем. */
 function gitSteps(system: System): Step[] {
   const { os, typed: more } = system;
   const version = run(system, "git");
@@ -183,10 +180,10 @@ const EDITOR: Record<Os, { install: (system: System) => string; lost: string }> 
   },
 };
 
-/** Windows says it at the step itself; the step of the Mac was run, but not this part of it. */
+/** В Windows предупреждение есть на самом шаге. На Mac эту часть шага пропустили. */
 const notRunOnMac = ({ os }: System, what: string): string => (os === "mac" ? note(what) : "");
 
-/** What VS Code asks when it opens the first file; without the trust the code stays gray. */
+/** Пока читатель не подтвердит доверие в VS Code, код останется серым. */
 const TRUST = ["Continue without Signing In", "Manage", "Trust", "Trust Folder & Continue"];
 
 function editorStep(system: System): Step {
@@ -275,7 +272,7 @@ function callsStep(system: System): Step {
 }
 
 function checkStep(system: System): Step {
-  // The mark at the end stands for the diff, which this block does not run.
+  // Последний знак обозначает сравнение изменений. В этом блоке его не запускаем.
   const answer = shown(system, "pickupDone")
     .filter(([kind]) => kind !== "command")
     .slice(0, -1);
@@ -293,7 +290,7 @@ function checkStep(system: System): Step {
   };
 }
 
-/** The way without Claude: the chat of a browser gets the module, the reader changes the two calls by hand. */
+/** Без Claude читатель отправляет модуль в чат браузера и сам меняет два вызова. */
 function gigaChatPath(system: System): string {
   const copy: Step = {
     icon: "code",
@@ -372,7 +369,7 @@ function claudePath(system: System): string {
   return list([installStep(system), openStep(system), task, ...reviewSteps(system)]);
 }
 
-/** One of two ways; opening one closes the other. */
+/** Когда читатель открывает один вариант, второй закрывается. */
 const way = (title: string, html: string, open = ""): string =>
   `<details class="choice" name="ai-way"${open}><summary>${title}</summary>${html}</details>`;
 

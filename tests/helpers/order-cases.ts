@@ -1,4 +1,4 @@
-// Shared parser for the browser order example cases used by unit and browser tests.
+// Общий разбор примеров заказа для тестов.
 import { isRecord } from "../../scripts/lib/json.ts";
 
 export interface OrderCase {

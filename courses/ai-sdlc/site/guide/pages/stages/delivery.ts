@@ -1,5 +1,3 @@
-// The stage "delivery" without the AI and with it. Only this file holds its texts and pictures.
-
 import { icon, type IconName } from "../../components/icons.ts";
 import { aiBubble, bubble, decided, note } from "../../components/speech.ts";
 import type { StageView } from "../../components/walk.ts";

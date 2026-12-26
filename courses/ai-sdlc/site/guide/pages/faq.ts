@@ -1,5 +1,5 @@
-// The page of questions about the rules of work: four proofs from the example, then the disputes (faq-disputes.ts).
-// Each proof records the output of its own run.
+// После четырёх проверок на примере идут спорные вопросы из faq-disputes.ts.
+// У каждого ответа вывод своего запуска.
 
 import type { GuidePage } from "../components/layout.ts";
 import { commandBlock, terminal, type TerminalLine } from "../components/screens/code.ts";
@@ -10,7 +10,6 @@ import { type Question, rawCommands, WINDOWS } from "./faq-question.ts";
 
 const HEADING = "Почему такие правила";
 
-/** The command that repeats the proofs of the example, and where to run it. */
 const SELF_TEST = "npm run check -- --self-test";
 const IN_EXAMPLE = `<p>В корне <a href="${REFERENCE}#readme">onec-order-reference</a>, не order-address. Установка по README. Без gitleaks поломки секретов пропускаются; число поломок зависит от версии</p>`;
 

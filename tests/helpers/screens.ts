@@ -1,6 +1,4 @@
-// The two screens of the browser scenarios: a computer and a small phone with large text.
-
-/** The text of a phone set to 160 %: every size of the site is in rem. */
+/** На телефоне увеличиваем базовый шрифт до 160 %, размеры сайта заданы в rem. */
 export const LARGE_TEXT = "html { font-size: 160% }";
 
 export const VIEWPORTS = [

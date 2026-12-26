@@ -1,4 +1,3 @@
-// Tests that the local server answers like GitHub Pages: the project path, the 404 page, no release assets.
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
@@ -53,7 +52,7 @@ test("the preview never serves git metadata, dependencies or source files", asyn
   }
 });
 
-// A published name cannot be used as an alias for a private file outside the preview root.
+// Публичное имя не должно давать доступ к закрытому файлу.
 test("a symlink at a published path and at the error page is refused", async (context) => {
   const folder = await mkdtemp(path.join(tmpdir(), "preview-containment-"));
   context.after(async () => rm(folder, { recursive: true, force: true }));

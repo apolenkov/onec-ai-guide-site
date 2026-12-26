@@ -1,5 +1,4 @@
-// Browser scenarios for the old PDF addresses: the server answers like GitHub Pages, with the 404 page of the
-// site under the project path, and the page leads to the release.
+// Проверяем ответы сервера по старым адресам PDF.
 import { expect, test } from "@playwright/test";
 
 import { REPOSITORY_URL, SITE_URL } from "../../scripts/lib/site.ts";

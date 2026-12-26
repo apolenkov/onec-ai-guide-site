@@ -1,4 +1,3 @@
-// Tests reading the text of HTML with parse5: textOfHtml and textParts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

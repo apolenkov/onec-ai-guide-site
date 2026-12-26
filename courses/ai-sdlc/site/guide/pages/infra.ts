@@ -1,6 +1,3 @@
-// The infrastructure on one page: where a developer of 1C works, what stands beside ADP, what to buy and how to try it.
-// Everything here is read in documents; nobody has run it.
-
 import type { GuidePage } from "../components/layout.ts";
 import { button, note } from "../components/speech.ts";
 import { pilotSteps, purchase } from "./infra-buy.ts";
@@ -11,12 +8,12 @@ import { hours, needed } from "./infra-work.ts";
 const HEADING = "Где работает разработчик 1С";
 
 interface Section {
-  /** The place after # that the line of jumps and other pages lead to. */
+  /** Якорь для навигации внутри страницы и ссылок извне. */
   id: string;
-  /** The short name in the line of jumps. */
+  /** Короткое название для навигации по странице. */
   jump: string;
   heading: string;
-  /** HTML of the components. */
+  /** HTML компонентов. */
   content: string;
 }
 

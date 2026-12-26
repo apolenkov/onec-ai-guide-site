@@ -1,15 +1,12 @@
-// Browser scenarios of the menu bar: its size, its names in one line, the list behind the button and
-// the keyboard, with the script and without it.
 import { expect, type Page, test } from "@playwright/test";
 
 import { guideOutputs } from "../../courses/ai-sdlc/site/build-config.ts";
 import { LARGE_TEXT } from "../helpers/screens.ts";
 
-/** The size of the bar and of its button, and of the place of the back link, per the common standard. */
 const BAR_MIN = 56;
 const BUTTON = 44;
 
-/** How far the items of the open list reach past the screen, and how far the page itself does. */
+/** Измеряем выход пунктов открытого списка за край экрана. */
 const pastTheScreen = (page: Page, selector: string): Promise<{ cut: number; wide: number }> =>
   page.evaluate((items) => {
     const root = document.documentElement;
@@ -20,7 +17,6 @@ const pastTheScreen = (page: Page, selector: string): Promise<{ cut: number; wid
     return { cut, wide: root.scrollWidth - root.clientWidth };
   }, selector);
 
-/** The height of the bar, the number of lines its names take and whether the list hides behind a button. */
 const theBar = (page: Page): Promise<{ height: number; lines: number; button: string }> =>
   page.evaluate(() => {
     const bar = document.querySelector(".top");
@@ -36,14 +32,14 @@ const theBar = (page: Page): Promise<{ height: number; lines: number; button: st
     };
   });
 
-/** Find a visible point outside the menu on passive page content, not on a link or control. */
+/** Для щелчка вне меню нужна видимая точка без активных элементов. */
 const outsideMenuPoint = (page: Page): Promise<{ x: number; y: number } | null> =>
   page.evaluate(() => {
     const controls =
       "a, button, input, select, textarea, label, summary, [tabindex], [contenteditable], [onclick], [role=button], [role=link], .fold-menu, .fold-more";
     const main = document.querySelector("main");
     if (!main) return null;
-    // Test the actual hit target: text size and font metrics can move a live link under a fixed coordinate.
+    // Проверяем, куда попадёт щелчок. Размер текста и метрики шрифта влияют на положение элементов.
     const start = Math.floor(innerHeight / 2);
     const rows = Array.from(
       { length: Math.ceil((innerHeight - start) / 12) },
@@ -75,7 +71,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
     await page.goto("index.html");
     await page.addStyleTag({ content: LARGE_TEXT });
     const seen = await theBar(page);
-    // The height is in the reader's rem: of 160 % text it grows past the least 56 px.
+    // Высота задана в rem, поэтому растёт при увеличении текста до 160 %.
     expect(seen.height).toBeGreaterThanOrEqual(BAR_MIN * 1.5);
     expect(seen.lines).toBe(1);
     const { wide } = await pastTheScreen(page, ".menu-list a");
@@ -85,8 +81,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
   test("at 1440 px the frame of focus of a name fits inside the line", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("index.html");
-    /** How far the frame of the focused name stands inside the line: 0 touches its edge, a
-       negative number says that the line, which clips what overflows, cuts the frame. */
+    /** Проверяем, не обрезана ли рамка фокуса краем строки. */
     const room = (side: "left" | "right") =>
       page.evaluate((edge) => {
         const line = document.querySelector(".menu-list");
@@ -95,20 +90,19 @@ test.describe("the sizes of the bar and the list of the menu", () => {
           throw new Error("no name of the line has the focus");
         const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(name);
         if (outlineStyle === "none") throw new Error("the focused name shows no frame");
-        // The frame reaches past the name by its width plus the offset: a reach of
-        // −2 px + 2 px = 0 keeps the whole frame within the name and within the line.
+        // Учитываем и толщину рамки, и её отступ.
         const out = parseFloat(outlineWidth) + parseFloat(outlineOffset);
         const box = name.getBoundingClientRect();
         const list = line.getBoundingClientRect();
         return edge === "left" ? box.left - out - list.left : list.right - box.right - out;
       }, side);
-    // The keyboard walks past the skip link and the name of the site to the first name.
+    // Проходим клавишей Tab ссылку пропуска и название сайта.
     for (let at = 0; at < 3; at += 1) await page.keyboard.press("Tab");
     expect(
       await room("left"),
       "the frame is not cut at the left edge of the line",
     ).toBeGreaterThanOrEqual(0);
-    // Six names further stands the last name of the line, flush with its right edge.
+    // Последний пункт вплотную подходит к краю строки.
     for (let at = 0; at < 6; at += 1) await page.keyboard.press("Tab");
     expect(
       await room("right"),
@@ -120,11 +114,11 @@ test.describe("the sizes of the bar and the list of the menu", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("index.html");
     await expect(page.locator(".menu-list > li")).toHaveCount(7);
-    // Narrowing: the seven names do not fit the line of 768 px and hide under the more button.
+    // При ширине 768 пикселей семь пунктов уже не помещаются.
     await page.setViewportSize({ width: 768, height: 900 });
     await expect(page.locator(".top")).toHaveAttribute("data-more", "");
     await expect(page.locator(".menu-extra > li")).not.toHaveCount(0);
-    // Widening: the names are asked to come back and the more button steps aside again.
+    // После расширения окна пункты возвращаются в строку.
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator(".top")).not.toHaveAttribute("data-more");
     await expect(page.locator(".menu-list > li")).toHaveCount(7);
@@ -138,7 +132,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
     await page.goto("index.html");
     const name = page.locator(".menu-list a").first();
     await name.focus();
-    // The line reflows at both widths, but a name that stands in it is not moved and keeps focus.
+    // После перестроения меню видимый пункт должен сохранить фокус.
     await page.setViewportSize({ width: 768, height: 900 });
     await expect(name).toBeFocused();
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -171,7 +165,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
         .locator(".top")
         .evaluate((block) => block.getBoundingClientRect().height);
       expect(bar, "the bar of the phone keeps its least height").toBeGreaterThanOrEqual(BAR_MIN);
-      // The keyboard walks to the button and opens the list: the focus goes into the list.
+      // При открытии с клавиатуры фокус переходит в список.
       await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
@@ -185,11 +179,11 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       const { cut, wide } = await pastTheScreen(page, ".menu-list a");
       expect(cut, "no item of the list is cut off at the edge").toBe(0);
       expect(wide, "the page does not go past the screen").toBeLessThanOrEqual(0);
-      // Esc closes the list and the focus comes back to the button.
+      // По Esc фокус возвращается кнопке.
       await page.keyboard.press("Escape");
       await expect(button).toHaveAttribute("aria-expanded", "false");
       await expect(button).toBeFocused();
-      // A click beside the list closes it too, and the focus also comes back.
+      // Щелчок снаружи тоже возвращает фокус кнопке.
       await page.keyboard.press("Enter");
       await expect(button).toHaveAttribute("aria-expanded", "true");
       const outside = await outsideMenuPoint(page);
@@ -200,8 +194,7 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       await expect(button).toHaveAttribute("aria-expanded", "false");
       await expect(button).toBeFocused();
       await expect(page).toHaveURL(before);
-      // The Tab past the last name closes the list as well: the focus walks on to the page by
-      // itself, and the button does not take it back.
+      // После последнего пункта Tab закрывает список и переводит фокус дальше.
       await page.keyboard.press("Enter");
       await expect(button).toHaveAttribute("aria-expanded", "true");
       await expect(page.locator(".menu-list a").first()).toBeFocused();
@@ -255,11 +248,11 @@ test.describe("the sizes of the bar and the list of the menu", () => {
       }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("index.html");
-        // The styles without the script put the last two names under the more button.
+        // Без скрипта стили переносят последние два пункта в «Ещё».
         const button = page.locator(".more-button");
         await expect(button).toBeVisible();
         await expect(page.locator(".menu-list a:visible")).toHaveCount(5);
-        // The details opens by itself, and its list shows the names it repeats.
+        // Элемент details раскрывается без скрипта.
         await button.click();
         const items = page.locator(".menu-extra a");
         await expect(items).toHaveCount(2);

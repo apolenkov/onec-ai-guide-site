@@ -1,4 +1,4 @@
-// The configuration inside the Docker archive must not lag behind the separately checked BSL files.
+// Конфигурация в архиве Docker должна совпадать с актуальной.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -43,7 +43,7 @@ test("an archive with a stale BSL module identifies that module", async () => {
   const folder = await mkdtemp(path.join(tmpdir(), "docker-module-check-"));
   try {
     const archive = path.join(folder, "stale.tar.gz");
-    // Exercise the decomposed filenames and the missing ./ prefix seen in macOS archives.
+    // Проверяем составные символы в именах и отсутствие префикса ./.
     const modules = MODULES.map(
       ([module, entry]) => [module, entry.slice(2).normalize("NFD")] as const,
     );

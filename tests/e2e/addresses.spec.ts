@@ -1,5 +1,3 @@
-// Browser scenarios for published addresses: every recorded page and place still brings the reader to a page of the
-// guide, with JavaScript and without it.
 import { expect, type Page, test } from "@playwright/test";
 
 import { courseMoves, formerPages, HOME } from "../../courses/ai-sdlc/site/build-config.ts";
@@ -12,13 +10,13 @@ import { expectUnderMenu } from "../helpers/place.ts";
 const SITE_PATH = new URL(SITE_URL).pathname;
 const HTTP_NOT_FOUND = 404;
 
-/** A new place after # is where the reader has to arrive: it stands under the menu. */
+/** После перехода якорь должен оказаться под меню. */
 async function expectNewPlace(page: Page, target: string): Promise<void> {
   const [, id] = target.split("#");
   if (id !== undefined) await expectUnderMenu(page, `[id="${id}"]`, { near: false });
 }
 
-/** Whether the place with this id is on the screen; an empty mark stands for the block around it. */
+/** Пустая метка тоже может быть целью перехода. */
 async function expectPlace(page: Page, id: string): Promise<void> {
   const top = page.locator(`[id="${id}"]`).evaluate((mark) => {
     const block = mark.closest("p, li, section, details, main") ?? mark;
@@ -58,7 +56,6 @@ for (const { output, ids } of formerPages) {
   });
 }
 
-/** Every recorded place that leads to a page of its own. */
 const placesWithPages = formerPages.flatMap(({ output, ids }) =>
   [...ownPlaces(output)]
     .filter(([id]) => ids.includes(id))
@@ -91,7 +88,7 @@ for (const { id } of stages) {
 
 test("every other saved place of the home page is on its first screen", async ({ page }) => {
   await page.goto(SITE_PATH);
-  // The stages and the tools of a team have places of their own further down the page.
+  // У этапов и инструментов команды есть собственные якоря ниже на странице.
   const lower = new Set(["tools", "team", ...stages.map(({ id }) => id)]);
   const saved = (recorded.pages[HOME] ?? []).filter(
     (id) => !id.startsWith("stage-") && !lower.has(id),
@@ -117,10 +114,9 @@ test("an unknown address offers the process", async ({ page }) => {
   await expect(page.locator("main .button")).toHaveAttribute("href", SITE_URL);
 });
 
-/** The eight addresses of the course: each of them leads to its own place on GitHub. */
 const courseTo = new Map(courseMoves.map(({ output, to }) => [output, to]));
 
-/** The test checks our address, not GitHub: the answer of GitHub is replaced. */
+/** Проверяем адрес перехода. Ответ GitHub подменяем. */
 async function answerForGitHub(page: Page): Promise<void> {
   await page.route("https://github.com/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<h1>GitHub</h1>" }),

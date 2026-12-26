@@ -1,4 +1,4 @@
-// Each caption points to the file that shows how the example uses the tool.
+// Подпись ведёт к файлу, где показано применение инструмента.
 import { REFERENCE } from "./reference.ts";
 
 const EVERY_CHANGE = "в примере, на каждой правке";
@@ -22,7 +22,6 @@ export function exampleLink({ name, status, href }: ExampleTool): readonly [stri
   return [`${name}: ${status}`, href];
 }
 
-/** The chip already has the tool name and a link to its source. */
 export function caption(item: ExampleTool): string {
   const [label, href] = exampleLink(item);
   return `<a href="${href}" aria-label="${label}">${item.status}</a>`;

@@ -1,4 +1,4 @@
-// The line icons of the guide: one weight, one grid of 24. An icon is decoration, its meaning stands in the text beside it.
+// Значки строим на сетке 24 с одинаковой толщиной линий. Смысл декоративного значка передаёт подпись.
 
 const paths = {
   mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 7 9-7"/>',
@@ -9,7 +9,7 @@ const paths = {
   box: '<path d="M3 8l9-5 9 5v9l-9 5-9-5z"/><path d="m3 8 9 5 9-5M12 13v9"/>',
   talk: '<path d="M4 12a8 8 0 1 1 3 6.2L4 20z"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
-  // A figure of the chart: its lower line is closed, so a filled one has an edge all around.
+  // Замыкаем контур снизу, чтобы у заливки была граница.
   figure: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z"/>',
   ai: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v1.5M15 13v1.5"/>',
   right: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
@@ -30,12 +30,12 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-/** The size comes from the place: `.icon` is 1.25em unless a rule of the place says otherwise. */
+/** Размер .icon по умолчанию равен 1.25em, его можно переопределить на месте. */
 export function icon(name: IconName): string {
   return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
 }
 
-/** An icon that carries a meaning of its own: a screen reader says it. */
+/** Для смыслового значка задаём доступное имя. */
 export function labelledIcon(name: IconName, label: string): string {
   return `<svg class="icon" viewBox="0 0 24 24" role="img" aria-label="${label}">${paths[name]}</svg>`;
 }

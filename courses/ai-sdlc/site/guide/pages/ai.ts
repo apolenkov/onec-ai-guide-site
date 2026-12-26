@@ -1,5 +1,3 @@
-// The process with the AI: the same seven stages, and how much time the tool saves a team.
-
 import { AI } from "../../build-config.ts";
 import { escapeHtml } from "../../html-text.ts";
 import { processHtml, processTitle, switcher } from "../components/diagrams/process.ts";
@@ -14,7 +12,7 @@ import { SURVEY_SLIDES } from "./sources.ts";
 import { stageViews } from "./stages/views.ts";
 
 const HEADING = "Процесс с ИИ";
-/** 20 developers with 2 hours each are one week of 40 hours: one figure of 20 is filled. */
+/** По два часа на каждого из 20 разработчиков дают 40 часов, то есть рабочую неделю. */
 const TEAM = 20;
 
 const toolLink = ({ id, name }: { id: string; name: string }): string =>

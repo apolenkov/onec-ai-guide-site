@@ -1,5 +1,3 @@
-// Where a workplace of 1C stands and how a developer connects to it.
-
 import { places } from "../components/diagrams/net.ts";
 import { options } from "../components/lists.ts";
 

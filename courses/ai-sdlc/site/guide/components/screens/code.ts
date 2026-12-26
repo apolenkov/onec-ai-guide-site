@@ -1,23 +1,20 @@
-// Code and commands: a fragment of 1C code with changed lines, a terminal window, commands to copy with their answer.
-
 import { highlightBsl } from "../../../bsl-highlight.ts";
 import { escapeHtml } from "../../../html-text.ts";
 import { pair } from "./pair.ts";
 
 export interface BslCode {
-  /** The module the fragment is from. */
   title: string;
   code: string;
-  /** Texts of the lines that were added or removed, without indentation. */
+  /** Добавленные и удалённые строки указываем без отступов. */
   added?: readonly string[];
   removed?: readonly string[];
-  /** Texts of the lines to look at, such as a mistake a reviewer points to. */
+  /** Строки, на которые нужно обратить внимание при проверке. */
   marked?: readonly string[];
-  /** The AI wrote it: the block takes the frame and the color of the AI. */
+  /** Код ИИ выделяем цветом и рамкой. */
   ai?: boolean;
-  /** On a phone each line stays one line and the box scrolls, such as a line before and after a change. */
+  /** На телефоне сохраняем строки целиком и прокручиваем блок по горизонтали. */
   whole?: boolean;
-  /** Closed under its title. */
+  /** Изначально блок свёрнут. */
   folded?: boolean;
 }
 
@@ -32,14 +29,14 @@ function lineHtml(line: string, { added = [], removed = [], marked = [] }: BslCo
   return indent + shown;
 }
 
-/** Every named line must be in the code: a changed fragment stops the build instead of losing its mark. */
+/** Если после правки исчезла выделенная строка, сборка должна сообщить об этом. */
 function checkMarks({ code, title, added = [], removed = [], marked = [] }: BslCode): void {
   const lines = code.split("\n").map((line) => line.trim());
   const lost = [...added, ...removed, ...marked].find((line) => !lines.includes(line));
   if (lost !== undefined) throw new Error(`${title} has no line "${lost}"`);
 }
 
-/** The lines of a fragment: no empty lines at its ends and no indentation that all its lines share. */
+/** Убираем пустые строки по краям и общий отступ. */
 function linesOf(code: string): string[] {
   const lines = code.split("\n");
   const full = lines.map((line) => line.trim() !== "");
@@ -53,14 +50,14 @@ function linesOf(code: string): string[] {
 
 const DEEPEST = 3;
 
-/** A line in its own box: when it wraps, the rest stands to the right of its start. */
+/** Продолжение длинной строки сдвигаем вправо. */
 function lineBox(line: string, end: string, fragment: BslCode): string {
   const indent = line.slice(0, line.length - line.trimStart().length).replaceAll("\t", "  ");
   const depth = Math.min(Math.floor(indent.length / 2), DEEPEST);
   return `<span class="ln d${String(depth)}">${lineHtml(line, fragment)}${end}</span>`;
 }
 
-/** The code scrolls inside its box when a line has no place to end, so the box takes the keyboard too. */
+/** Если перенос невозможен, прокручивается только блок кода. */
 export function bslCode(fragment: BslCode): string {
   checkMarks(fragment);
   const lines = linesOf(fragment.code);
@@ -78,11 +75,10 @@ export function bslCode(fragment: BslCode): string {
     : `<div class="${kind}"><p>${title}</p>${box}</div>`;
 }
 
-/** A line of the terminal: a command to type, plain output, a passed or a failed check. */
+/** Различаем ввод команды, вывод программы и ошибки. */
 export type TerminalLine = readonly [kind: "command" | "output" | "ok" | "fail", text: string];
 
-/** A command too long for its box may go on after a slash; the copied text has no marks. A count at the end of an
- * answer stays with its name. */
+/** Метки переноса не должны попадать в буфер. Число в конце ответа оставляем рядом с подписью. */
 function lineText(kind: TerminalLine[0], text: string): string {
   const safe = escapeHtml(text);
   return kind === "command"
@@ -96,7 +92,7 @@ function linesHtml(lines: readonly TerminalLine[]): string {
     .join("\n");
 }
 
-/** `title` says which program runs in the terminal. */
+/** В title указываем программу, запущенную в терминале. */
 export function terminal(lines: readonly TerminalLine[], title?: string): string {
   const screen = `<pre class="terminal"><code>${linesHtml(lines)}</code></pre>`;
   return title === undefined
@@ -105,13 +101,13 @@ export function terminal(lines: readonly TerminalLine[], title?: string): string
 }
 
 export interface Shell {
-  /** PowerShell has its own sign before a command and its own name of the window. */
+  /** У PowerShell своё приглашение и свой заголовок окна. */
   powershell?: boolean;
-  /** Says over the answer where it comes from. */
+  /** Над ответом указываем его источник. */
   answer?: string;
 }
 
-/** Commands to copy. A long one scrolls inside its box, so the box takes the keyboard too. */
+/** Длинные команды прокручиваются внутри блока. */
 export function commandBlock(
   commands: readonly string[],
   { powershell = false }: Shell = {},
@@ -123,21 +119,21 @@ export function commandBlock(
   return `<div class="${kind}" data-copy><p>${name}</p><pre tabindex="0" role="group" aria-label="Команды"><code>${typed}</code></pre></div>`;
 }
 
-/** Commands to copy and, next to them, what the terminal answers. The script adds the copy button. */
+/** Отделяем команды для копирования от вывода терминала. */
 export function commandRun(lines: readonly TerminalLine[], shell: Shell = {}): string {
   const commands = lines.filter(([kind]) => kind === "command").map(([, text]) => text);
   const answer = lines.filter(([kind]) => kind !== "command");
   return pair(commandBlock(commands, shell), terminal(answer, shell.answer));
 }
 
-/** A text to paste that is not 1C code: a path or data; `ai` is for a task to the AI. */
+/** Пути и данные вставляем без подсветки 1С. */
 export function pasted(title: string, text: string, { ai = false } = {}): string {
   return copied(
     `<div class="code ${ai ? "code-ai" : "code-plain"}"><p>${escapeHtml(title)}</p><pre><code>${lineText("command", text)}</code></pre></div>`,
   );
 }
 
-/** Lets the script put a copy button on a block; the button takes the whole text. */
+/** Здесь скрипт добавит кнопку копирования. */
 export function copied(block: string): string {
   return `<div data-copy>${block}</div>`;
 }
