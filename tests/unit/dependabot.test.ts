@@ -11,8 +11,8 @@ const PINNED: Readonly<Record<string, string>> = {
   npm: "package-lock.json",
 };
 
-// Один общий запрос на обновление 1-го и 15-го числа.
-const CRONJOB = "0 9 1,15 * *";
+// Один общий запрос на обновление 1-го числа.
+const CRONJOB = "0 9 1 * *";
 
 const ENTRY_SEPARATOR = /^ {2}- /m;
 const ENTRY_PATTERN = /^\s*(?:- )?package-ecosystem:\s*["']?([^"'\s]+)["']?\s*$/m;
@@ -160,7 +160,7 @@ function configWith(
   return [...group, "updates:", ...entries.flat(), ""].join("\n");
 }
 
-test("Dependabot groups every pinned ecosystem into one pull request on days 1 and 15", async () => {
+test("Dependabot groups every pinned ecosystem into one pull request on the first day of each month", async () => {
   const pinned = await pinnedEcosystems();
   assert.deepEqual(
     pinned,
@@ -182,6 +182,16 @@ test("an ecosystem with a different cronjob is reported", () => {
   const entry = replaced(VALID_ENTRY, `      cronjob: "${CRONJOB}"`, `      cronjob: "0 9 * * 1"`);
   assert.deepEqual(problems(configWith([entry]), ["npm"]), [
     `npm: schedule is not cron "${CRONJOB}"`,
+  ]);
+});
+
+test("the former twice-monthly schedule is rejected for a group and its member", () => {
+  const oldCron = '      cronjob: "0 9 1,15 * *"';
+  const entry = replaced(VALID_ENTRY, `      cronjob: "${CRONJOB}"`, oldCron);
+  const group = replaced(GROUP_LINES, `      cronjob: "${CRONJOB}"`, oldCron);
+  assert.deepEqual(problems(configWith([entry], group), ["npm"]), [
+    `npm: schedule is not cron "${CRONJOB}"`,
+    `npm: group "all" is not cron "${CRONJOB}"`,
   ]);
 });
 

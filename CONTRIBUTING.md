@@ -65,7 +65,7 @@ PDF и PowerPoint прежнего руководства остаются в р
 
 Если браузер Playwright по умолчанию не удаётся поставить локально, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chromium` выбирает уже стоящий Chromium для браузерных тестов. Его версию записывают вместе с локальным результатом; CI по-прежнему ставит браузер той версии, которую требует Playwright.
 
-Dependabot (`.github/dependabot.yml`) предлагает один групповой pull request для GitHub Actions и npm вместе 1-го и 15-го числа каждого месяца. Он не обновляет версии OneScript и BSL Language Server в `.github/workflows/ci.yml` и версию Node.js в `.node-version`: их меняют руками, вместе с двумя значениями `*_SHA256` рядом. `typescript` остаётся на версии 6, потому что typescript-eslint и `tools/lib/browser.ts` нуждаются в его JavaScript API; `typescript-compiler` — это TypeScript 7, который проверяет типы, его тоже обновляют руками.
+Dependabot (`.github/dependabot.yml`) предлагает один групповой pull request для GitHub Actions и npm вместе 1-го числа каждого месяца в 09:00 UTC после семидневной выдержки. Обновления безопасности группируются отдельно для каждой экосистемы и не ждут этого расписания или выдержки. Он не обновляет версии OneScript и BSL Language Server в `.github/workflows/ci.yml` и версию Node.js в `.node-version`: их меняют руками, вместе с двумя значениями `*_SHA256` рядом. `typescript` остаётся на версии 6, потому что typescript-eslint допускает версии ниже 6.1.0, а `tools/lib/browser.ts` использует JavaScript API; `typescript-compiler` — это TypeScript 7, который проверяет типы, его тоже обновляют руками.
 
 Хук перед коммитом проверяет имена изменённых файлов и подготовленные изменения с помощью [gitleaks](https://github.com/gitleaks/gitleaks) и правил из `.gitleaks.toml`. Хук перед отправкой проверяет имена и содержимое в истории HEAD (`npm run scan:history`). Значения совпадений скрыты; gitleaks должен быть установлен. Отдельный job в CI сканирует все файлы. Так этот скан запускают локально: `gitleaks dir --config .gitleaks.toml --redact .`.
 
@@ -82,7 +82,7 @@ lychee --no-progress './**/*.html' README.md
 - `test:unit` не считает покрытие в `**/*.browser.ts`: этот код выполняется в `vm` без счётчика покрытия, поэтому показывает
   0–9 %, хотя собственные юнит-тесты его выполняют. Без исключения покрытие ниже порогов `test:unit` (строки, ветвления,
   функции), и проверка не проходит.
-- `overrides` в `package.json` закрепляет `deepmerge-ts` 8.0.2. Его родитель, `eslint-plugin-functional` 10.0.1 (текущая
+- `overrides` в `package.json` закрепляет `deepmerge-ts` 8.0.3. Его родитель, `eslint-plugin-functional` 10.0.1 (текущая
   версия), просит ^7.1.5, что попадает в диапазон уязвимости к исчерпанию стека, исправленной в 8.0.0.
 
 ## Pull request

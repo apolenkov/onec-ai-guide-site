@@ -1,10 +1,10 @@
-# Версии npm и коммиты Actions закреплены. Общий запрос на обновление приходит 1-го и 15-го числа в 09:00 UTC. OneScript, BSL Language Server и Node.js обновляем вручную по CONTRIBUTING.md.
+# Версии npm и коммиты Actions закреплены. Общий запрос на обновление приходит 1-го числа в 09:00 UTC. OneScript, BSL Language Server и Node.js обновляем вручную по CONTRIBUTING.md.
 version: 2
 multi-ecosystem-groups:
   all:
     schedule:
       interval: cron
-      cronjob: "0 9 1,15 * *"
+      cronjob: "0 9 1 * *"
     commit-message:
       prefix: "chore(deps)"
     open-pull-requests-limit: 1
@@ -15,7 +15,7 @@ updates:
     patterns: ["*"]
     schedule:
       interval: cron
-      cronjob: "0 9 1,15 * *"
+      cronjob: "0 9 1 * *"
     cooldown:
       default-days: 7
     groups:
@@ -28,10 +28,10 @@ updates:
     patterns: ["*"]
     schedule:
       interval: cron
-      cronjob: "0 9 1,15 * *"
+      cronjob: "0 9 1 * *"
     cooldown:
       default-days: 7
-    # Для typescript-eslint и tools/lib/browser.ts нужен JavaScript API TypeScript 6. Типы проверяет typescript-compiler (TypeScript 7), его обновляем вручную.
+    # typescript-eslint 8.76.0 допускает TypeScript <6.1.0; tools/lib/browser.ts использует JavaScript API 6. Типы проверяет typescript-compiler (TypeScript 7), его обновляем вручную.
     ignore:
       - dependency-name: typescript
         versions: [">=6.1.0"]
