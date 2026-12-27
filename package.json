@@ -56,10 +56,10 @@
     "eslint-plugin-simple-import-sort": "14.0.0",
     "eslint-plugin-sonarjs": "4.2.3",
     "globals": "17.15.0",
-    "html-validate": "11.29.0",
+    "html-validate": "11.30.0",
     "jiti": "2.7.0",
     "jscpd": "5.4.4",
-    "knip": "6.56.2",
+    "knip": "6.57.0",
     "lefthook": "2.3.3",
     "lighthouse": "13.9.1",
     "parse5": "8.1.1",
@@ -72,6 +72,6 @@
     "yaml": "2.9.1"
   },
   "overrides": {
-    "deepmerge-ts": "8.0.2"
+    "deepmerge-ts": "8.0.3"
   }
 }
