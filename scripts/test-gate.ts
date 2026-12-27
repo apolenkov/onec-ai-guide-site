@@ -14,7 +14,7 @@ import {
   verified,
 } from "./lib/test-gate.ts";
 
-const FULL_BROWSER_MINIMUM = 386;
+const FULL_BROWSER_MINIMUM = 392;
 const MAX_REPORT_BYTES = 33_554_432;
 const PLAYWRIGHT = path.join(ROOT, "node_modules", "@playwright", "test", "cli.js");
 

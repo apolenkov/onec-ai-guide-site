@@ -242,3 +242,61 @@ test("a block of commands is copied without the sign before a command", async ({
   expect(text).toMatch(/^mkdir -p ~\/onec-start/u);
   expect(text).not.toContain("$ ");
 });
+
+test("price bars stay close to the result and still during errors", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("price.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  const bottom = await page.locator(".now").evaluate((result) => {
+    const range = document.createRange();
+    range.selectNodeContents(result);
+    return range.getBoundingClientRect().bottom;
+  });
+  const top = () =>
+    page.locator(".payback").evaluate((bars) => bars.getBoundingClientRect().top + window.scrollY);
+  const before = await top();
+  expect(before - bottom).toBeLessThan(70);
+  for (const value of ["5", "", "30"]) {
+    await page.locator("#people").fill(value);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".ask")).toBeVisible({ visible: value !== "30" });
+    expect(await top()).toBe(before);
+  }
+  await expect(page.locator(".now")).toContainText("30");
+});
+
+test("both prices fit on the first screen before the introduction", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("price.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  for (const field of ["#people", "#hour"]) {
+    expect(
+      await page.locator(field).evaluate((input) => input.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(780);
+  }
+  const end = await page
+    .locator("section.part")
+    .first()
+    .evaluate((section) => section.getBoundingClientRect().bottom);
+  expect(
+    await page
+      .locator(".lead")
+      .first()
+      .evaluate((intro) => intro.getBoundingClientRect().top),
+  ).toBeGreaterThanOrEqual(end);
+});
+
+test("the AI lead names the missing check in one desktop line", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("ai.html");
+  const lead = page.locator(".hero .lead");
+  expect(await lead.innerText()).toContain("С\u00A01С мы их еще не проверяли");
+  expect(
+    await lead.evaluate(
+      (line) => line.clientHeight / Number.parseFloat(getComputedStyle(line).lineHeight),
+    ),
+  ).toBe(1);
+  await expect(page.locator(".tried p").last()).toHaveText(
+    "Не проверили: форму из ответа ИИ. Этапы по документации",
+  );
+});

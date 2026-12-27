@@ -315,8 +315,8 @@
 }
 
 @media (width >= 64rem) {
-  [data-section="ai"] .hero .lead {
-    grid-column: 1;
+  [data-section="ai"] .hero:has(.switch) .lead {
+    padding-right: 0;
   }
 }
 

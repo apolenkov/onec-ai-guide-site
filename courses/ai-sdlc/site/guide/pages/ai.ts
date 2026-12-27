@@ -136,12 +136,12 @@ ${note('Напарник в\u00A0EDT при 1С:ИТС: <a href="https://1c.ru/n
 
 const main = `<div class="hero">${processTitle(true)}
 ${switcher(true)}
-<p class="lead"><span class="lead-ai">${toolLink(aiTools.naparnik)} и ${toolLink(aiTools.gigachat)} делают</span>, <span class="lead-person">человек решает</span></p></div>
+<p class="lead"><span class="lead-ai">${toolLink(aiTools.naparnik)} и ${toolLink(aiTools.gigachat)} делают</span>, <span class="lead-person">человек решает</span>. С&nbsp;1С мы их еще не проверяли</p></div>
 ${processHtml(true)}
 ${toTools}
 ${triedHtml({
   ran: "25.12.2026 добавили телефон двумя путями. Код писали модели",
-  not: "форму из ответа ИИ, Напарник и GigaChat с 1С. Этапы по документации",
+  not: "форму из ответа ИИ. Этапы по документации",
 })}
 <p class="tried"><a href="${REFERENCE}/blob/main/docs/ai.md">Сравнение двух путей</a></p>
 ${aiWalk(stageViews)}

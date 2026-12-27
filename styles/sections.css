@@ -619,6 +619,23 @@
 
 /* При росте команды число должно оставаться на одной строке. */
 @media (width < 48rem) {
+  .price-start {
+    display: grid;
+    gap: var(--space-16);
+  }
+
+  .price-start .hero {
+    display: contents;
+  }
+
+  .price-start .part {
+    margin-top: 0;
+  }
+
+  .price-start .lead {
+    order: 1;
+  }
+
   .payback h3 {
     flex-basis: 100%;
   }
