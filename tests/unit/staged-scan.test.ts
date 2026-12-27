@@ -17,12 +17,7 @@ for (const [setting, scenario] of [
 ] as const) {
   test(`Проверка индекса при ${setting}, сценарий «${scenario}»`, () => {
     const cwd = mkdtempSync(join(tmpdir(), "staged-scan-"));
-    const env = {
-      ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
-      GIT_CONFIG_GLOBAL: "/dev/null",
-      GIT_CONFIG_SYSTEM: "/dev/null",
-    };
-    const git = (...args: string[]) => execFileSync("git", args, { cwd, env, stdio: "pipe" });
+    const { git, env } = gitFixture(cwd);
     const scan = (expected: number, parameters = "") => {
       const result = spawnSync(
         join(root, "node_modules/.bin/lefthook"),
@@ -64,12 +59,7 @@ for (const [setting, scenario] of [
 for (const action of ["удалить файл", "удалить папку", "сменить имя"]) {
   test(`Индекс и история допускают исправление имени, ${action}`, () => {
     const cwd = mkdtempSync(join(tmpdir(), "cleanup-"));
-    const env = {
-      ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
-      GIT_CONFIG_GLOBAL: "/dev/null",
-      GIT_CONFIG_SYSTEM: "/dev/null",
-    };
-    const git = (...args: string[]) => execFileSync("git", args, { cwd, env, stdio: "pipe" });
+    const { git } = gitFixture(cwd);
     try {
       git("init", "-q");
       git("config", "user.name", "Test");
@@ -89,6 +79,16 @@ for (const action of ["удалить файл", "удалить папку", "�
       rmSync(cwd, { recursive: true, force: true });
     }
   });
+}
+
+function gitFixture(cwd: string) {
+  const env = {
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))),
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_SYSTEM: "/dev/null",
+  };
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, env, stdio: "pipe" });
+  return { git, env };
 }
 
 function fileSample(scenario: string, marker: string): { name: string; content: string } {
