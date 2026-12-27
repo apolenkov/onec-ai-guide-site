@@ -179,13 +179,10 @@ test("every step nobody ran says so, on each system", () => {
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
 });
 
-test("the recorded native runs and the changed commands tested in simulation remain distinct", () => {
-  assert.match(
-    mainOf(MAC),
-    /Проверено: <span title="macOS 27">macOS<\/span>, 23-25\.12\.2026; 26\.12 — без установки/u,
-  );
-  assert.match(mainOf(DEBIAN), /Проверено: Debian 12, 24\.12\.2026; 26\.12 — без установки/u);
-  assert.doesNotMatch(mainOf(WINDOWS), /(?:macOS|Debian)[^<]+26\.12/u);
+test("only native runs appear in the verification notes, with visible system versions", () => {
+  assert.ok(mainOf(MAC).includes('<p class="footnote">Проверено: macOS 27, 23–25.12.2026</p>'));
+  assert.ok(mainOf(DEBIAN).includes('<p class="footnote">Проверено: Debian 12, 24.12.2026</p>'));
+  assert.doesNotMatch(mainOf(WINDOWS), /<p class="footnote">Проверено:/u);
 });
 
 test("the Mac and Debian give their own answers, Windows says what should come", () => {
