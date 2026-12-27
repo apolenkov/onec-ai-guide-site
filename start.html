@@ -108,14 +108,13 @@
               </div>
             </dl>
           </li>
-          <li class="unchecked">
+          <li>
             <h2>
               <a href="#step-2"
                 ><span class="dot"
                   ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span
-                ><span class="stage-name">2. Язык</span
-                ><span class="hidden-text">: не запускали</span></a
+                ><span class="stage-name">2. Язык</span></a
               >
             </h2>
             <dl>
@@ -131,9 +130,13 @@
                 <dt class="row-name">Время, цена</dt>
                 <dd>15 минут<small>бесплатно</small></dd>
               </div>
-              <div>
+              <div class="cell-checked">
                 <dt class="row-name">Проверка</dt>
-                <dd>—</dd>
+                <dd>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
+                  ><span>Запускали<small>кроме VS Code</small></span>
+                </dd>
               </div>
             </dl>
           </li>
@@ -279,7 +282,7 @@
         ><span>Шаги 4-5: эмуляция замедляет первую сборку</span>
       </p>
       <p class="footnote">
-        Проверено: macOS 27, 27.12.2026. Шаги 1, 3–5 и остановка контейнера. Без VS Code.
+        Проверено: macOS 27, 27.12.2026. Шаги 1–5 и остановка контейнера. Без VS Code.
       </p>
       <details class="part" name="step" open>
         <summary>
@@ -532,7 +535,6 @@
                 <path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></span
             >2. Сломайте правило, напишите программу
           </h2>
-          <span class="not-run">не запускали</span>
         </summary>
         <div id="step-2">
           <p>Тест ловит ошибку, потом пишете свое.</p>

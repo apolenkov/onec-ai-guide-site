@@ -170,10 +170,14 @@ test("every step nobody ran says so, on each system", () => {
       .map(({ id }) => id);
   assert.deepEqual(notRun(WINDOWS), STEPS);
   assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6"]);
-  assert.deepEqual(notRun(MAC), ["step-2", "step-6"]);
+  assert.deepEqual(notRun(MAC), ["step-6"]);
+  const secondRow = (output: string): string =>
+    mainOf(output).split('href="#step-2"')[1]?.split("</li>")[0] ?? "";
+  assert.match(secondRow(MAC), /Запускали<small>кроме VS\sCode/u);
+  assert.match(secondRow(DEBIAN), /Запускали<small>без окна VS\sCode/u);
   for (const [output, unchecked] of [
     [WINDOWS, 6],
-    [MAC, 2],
+    [MAC, 1],
     [DEBIAN, 3],
   ] as const)
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
@@ -182,7 +186,7 @@ test("every step nobody ran says so, on each system", () => {
 test("only native runs appear in the verification notes, with visible system versions", () => {
   assert.ok(
     mainOf(MAC).includes(
-      '<p class="footnote">Проверено: macOS 27, 27.12.2026. Шаги 1, 3–5 и остановка контейнера. Без VS Code.</p>',
+      '<p class="footnote">Проверено: macOS 27, 27.12.2026. Шаги 1–5 и остановка контейнера. Без VS Code.</p>',
     ),
   );
   assert.ok(
