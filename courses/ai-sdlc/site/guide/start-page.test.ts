@@ -179,6 +179,12 @@ test("every step nobody ran says so, on each system", () => {
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
 });
 
+test("the recorded native runs and the changed commands tested in simulation remain distinct", () => {
+  assert.match(mainOf(MAC), /macOS 27: 23–25\.12\.2026; 26\.12 — имитация/u);
+  assert.match(mainOf(DEBIAN), /Debian 12: 24\.12\.2026; 26\.12 — имитация/u);
+  assert.doesNotMatch(mainOf(WINDOWS), /(?:macOS 27|Debian 12): [^<]+имитация/u);
+});
+
 test("the Mac and Debian give their own answers, Windows says what should come", () => {
   const own = [
     [MAC, "Ответ нашего Mac"],

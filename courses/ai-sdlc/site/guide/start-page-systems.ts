@@ -5,6 +5,7 @@
 // Для Windows приводим ожидаемый вывод. Команды не запускали.
 // Шаги 4 и 5 проверили 25.12.2026 только на Mac с процессором Apple, без установки Docker, журнала и VS Code.
 // Команды EDT не запускали ни на одной системе.
+// Изменённые 26.12.2026 команды проверили на заглушках; новые установки и службы не запускали.
 
 import type { TerminalLine } from "./components/screens/code.ts";
 import { PICKUP_RECEIPT, runs } from "./start-page-run.ts";
@@ -254,7 +255,7 @@ const mac: System = {
   key: "Cmd",
   walk: {
     answer: "Ответ нашего Mac",
-    checked: "macOS 27, 23–25.12.2026",
+    checked: "macOS 27: 23–25.12.2026; 26.12 — имитация",
     parts: {
       "step-1": "",
       "step-2": "кроме VS\u00A0Code",
@@ -304,7 +305,7 @@ const debian: System = {
   key: "Ctrl",
   walk: {
     answer: "Ответ нашей Debian",
-    checked: "Debian 12, 24.12.2026",
+    checked: "Debian 12: 24.12.2026; 26.12 — имитация",
     parts: {
       "step-1": "",
       "step-2": "",
