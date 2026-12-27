@@ -255,7 +255,7 @@ const mac: System = {
   key: "Cmd",
   walk: {
     answer: "Ответ нашего Mac",
-    checked: "Проверено: macOS 27, 23–25.12.2026",
+    checked: "Проверено: macOS 27, 23–25.12.2026. После правок 26.12 команды не запускали.",
     parts: {
       "step-1": "",
       "step-2": "кроме VS\u00A0Code",
@@ -305,7 +305,7 @@ const debian: System = {
   key: "Ctrl",
   walk: {
     answer: "Ответ нашей Debian",
-    checked: "Проверено: Debian 12, 24.12.2026",
+    checked: "Проверено: Debian 12, 24.12.2026. После правок 26.12 команды не запускали.",
     parts: {
       "step-1": "",
       "step-2": "",

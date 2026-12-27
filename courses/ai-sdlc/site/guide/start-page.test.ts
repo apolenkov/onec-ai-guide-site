@@ -180,8 +180,16 @@ test("every step nobody ran says so, on each system", () => {
 });
 
 test("only native runs appear in the verification notes, with visible system versions", () => {
-  assert.ok(mainOf(MAC).includes('<p class="footnote">Проверено: macOS 27, 23–25.12.2026</p>'));
-  assert.ok(mainOf(DEBIAN).includes('<p class="footnote">Проверено: Debian 12, 24.12.2026</p>'));
+  assert.ok(
+    mainOf(MAC).includes(
+      '<p class="footnote">Проверено: macOS 27, 23–25.12.2026. После правок 26.12 команды не запускали.</p>',
+    ),
+  );
+  assert.ok(
+    mainOf(DEBIAN).includes(
+      '<p class="footnote">Проверено: Debian 12, 24.12.2026. После правок 26.12 команды не запускали.</p>',
+    ),
+  );
   assert.doesNotMatch(mainOf(WINDOWS), /<p class="footnote">Проверено:/u);
 });
 

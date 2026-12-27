@@ -320,6 +320,12 @@
   }
 }
 
+@media (75rem <= width < 76rem) {
+  .flow .cell-solo {
+    padding-inline: var(--space-6);
+  }
+}
+
 @media (width >= 75rem) {
   .flow {
     display: grid;
@@ -390,7 +396,7 @@
   .flow-stages h2 {
     justify-content: center;
     margin-bottom: var(--space-8);
-    font-size: min(var(--size-19), 1.3vw);
+    font-size: min(18px, 1.25vw);
   }
 
   .flow-stages h2 a {
