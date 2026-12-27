@@ -180,9 +180,12 @@ test("every step nobody ran says so, on each system", () => {
 });
 
 test("the recorded native runs and the changed commands tested in simulation remain distinct", () => {
-  assert.match(mainOf(MAC), /macOS 27: 23–25\.12\.2026; 26\.12 — имитация/u);
-  assert.match(mainOf(DEBIAN), /Debian 12: 24\.12\.2026; 26\.12 — имитация/u);
-  assert.doesNotMatch(mainOf(WINDOWS), /(?:macOS 27|Debian 12): [^<]+имитация/u);
+  assert.match(
+    mainOf(MAC),
+    /Проверено: <span title="macOS 27">macOS<\/span>, 23-25\.12\.2026; 26\.12 — без установки/u,
+  );
+  assert.match(mainOf(DEBIAN), /Проверено: Debian 12, 24\.12\.2026; 26\.12 — без установки/u);
+  assert.doesNotMatch(mainOf(WINDOWS), /(?:macOS|Debian)[^<]+26\.12/u);
 });
 
 test("the Mac and Debian give their own answers, Windows says what should come", () => {
