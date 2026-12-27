@@ -73,7 +73,7 @@ function fields(): string {
   return `<div class="team" hidden><p><b>Подставьте свою команду</b></p>
 <div class="fields"><label>Человек, от 10 до 50<input id="people" type="number" inputmode="numeric" min="10" max="50" required value="${String(TEAM)}"></label>
 <label>Час работы, от 1&nbsp;000 до 10&nbsp;000&nbsp;₽<input id="hour" type="number" inputmode="numeric" min="1000" max="10000" required value="${String(HOUR)}"></label></div>
-<output for="people hour"><span class="ask" hidden>Введите целые числа: от 10 до 50 человек, час от 1&nbsp;000 до 10&nbsp;000&nbsp;₽. Для двоих смотрите пробу в таблице ниже. Полосы пока прежние</span><span class="now">На полосах: людей <b data-team>${String(TEAM)}</b>, час <b data-price>${HOUR.toLocaleString("ru-RU")}</b>&nbsp;₽</span></output></div>`;
+<output for="people hour"><span class="ask" hidden>Нужны целые числа в этих пределах. Полосы пока прежние</span><span class="now">На полосах: людей <b data-team>${String(TEAM)}</b>, час <b data-price>${HOUR.toLocaleString("ru-RU")}</b>&nbsp;₽</span></output></div>`;
 }
 
 /** Общая шкала для сравнения часов в неделю. */
