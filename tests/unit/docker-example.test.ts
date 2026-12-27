@@ -77,3 +77,15 @@ test("Docker quick start keeps destructive volume removal out of the ordinary co
   assert.match(destructive, /резервную копию[\s\S]*docker compose down -v/u);
   assert.match(destructive, /безвозвратно[\s\S]*docker compose down -v/u);
 });
+
+test("both noVNC loopback probes bypass the proxy", async () => {
+  const script = await readFile(path.join(ROOT, "examples", "onec-docker", "start.sh"), "utf8");
+  const probes = script
+    .split("\n")
+    .filter(
+      (line) =>
+        line.trimStart().startsWith("curl ") && line.includes("http://127.0.0.1:6080/vnc.html"),
+    );
+  assert.equal(probes.length, 2);
+  for (const probe of probes) assert.ok(probe.includes(" --noproxy '*' "), probe);
+});

@@ -169,11 +169,11 @@ test("every step nobody ran says so, on each system", () => {
       .filter(({ summary }) => summary.includes("не запускали"))
       .map(({ id }) => id);
   assert.deepEqual(notRun(WINDOWS), STEPS);
-  assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6", "remove"]);
-  assert.deepEqual(notRun(MAC), ["step-6", "remove"]);
+  assert.deepEqual(notRun(DEBIAN), ["step-4", "step-5", "step-6"]);
+  assert.deepEqual(notRun(MAC), ["step-2", "step-6"]);
   for (const [output, unchecked] of [
     [WINDOWS, 6],
-    [MAC, 1],
+    [MAC, 2],
     [DEBIAN, 3],
   ] as const)
     assert.equal(mainOf(output).split('<li class="unchecked">').length - 1, unchecked, output);
@@ -182,12 +182,12 @@ test("every step nobody ran says so, on each system", () => {
 test("only native runs appear in the verification notes, with visible system versions", () => {
   assert.ok(
     mainOf(MAC).includes(
-      '<p class="footnote">Проверено: macOS 27, 23–25.12.2026. После правок 26.12 команды не запускали.</p>',
+      '<p class="footnote">Проверено: macOS 27, 27.12.2026. Шаги 1, 3–5 и остановка контейнера. Без VS Code.</p>',
     ),
   );
   assert.ok(
     mainOf(DEBIAN).includes(
-      '<p class="footnote">Проверено: Debian 12, 24.12.2026. После правок 26.12 команды не запускали.</p>',
+      '<p class="footnote">Проверено: Debian 12 x64, 27.12.2026. Шаги 1–3 и удаление.</p>',
     ),
   );
   assert.doesNotMatch(mainOf(WINDOWS), /<p class="footnote">Проверено:/u);
@@ -319,11 +319,11 @@ test("the removal says to start Docker first and not to go on after its error", 
   }
 });
 
-// На Debian при удалении пропустили Docker. Новый порядок удаления не проверяли.
-test("the Debian removal identifies the earlier run and the untested new order", () => {
-  assert.match(partOf(DEBIAN, "remove"), /новый порядок не запускали/u);
+test("the removal notes distinguish the commands run on each system", () => {
+  assert.match(partOf(DEBIAN, "remove"), /Удалили расширение, VS Code и Git без Docker/u);
+  assert.match(partOf(MAC, "remove"), /Остановили контейнер и удалили тома/u);
   for (const output of [WINDOWS, MAC])
-    assert.ok(!partOf(output, "remove").includes("На Debian прежнее удаление"), output);
+    assert.doesNotMatch(partOf(output, "remove"), /Удалили расширение, VS Code и Git/u);
 });
 
 test("on Debian a downloaded file is taken from the folder of downloads", () => {
@@ -517,7 +517,10 @@ test("the Mac archive is explicitly limited to Apple Silicon", () => {
   assert.match(mac, /uname -m/u);
   assert.match(mac, /Intel Mac не проверяли/u);
   for (const output of [MAC, DEBIAN])
-    assert.match(partOf(output, "step-1"), /Новый test.os проверен в Debian 13 x64/u);
+    assert.doesNotMatch(
+      mainOf(output),
+      /Установку заново не запускали|новый порядок не запускали|После правок 26|кроме Docker, журнала/u,
+    );
   for (const output of [WINDOWS, DEBIAN])
     assert.doesNotMatch(partOf(output, "step-1"), /uname -m/u, output);
 });

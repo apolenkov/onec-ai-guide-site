@@ -3,9 +3,9 @@
 // Использовали OneScript 2.2.0 и VS Code 1.151.1. От Mac отличались версия Git, ответ sha256sum
 // и сообщение об ошибке проверки, которое OneScript выводит на языке системы.
 // Для Windows приводим ожидаемый вывод. Команды не запускали.
-// Шаги 4 и 5 проверили 25.12.2026 только на Mac с процессором Apple, без установки Docker, журнала и VS Code.
+// 27.12.2026 на Mac с процессором Apple прошли шаги 1, 3–5 и остановку. Docker уже стоял.
 // Команды EDT не запускали ни на одной системе.
-// Изменённые 26.12.2026 команды проверили на заглушках; новые установки и службы не запускали.
+// 27.12.2026 в Debian 12 x64 проверили шаги 1–3 и удаление без Docker. VS Code ставили без открытия окна.
 
 import type { TerminalLine } from "./components/screens/code.ts";
 import { PICKUP_RECEIPT, runs } from "./start-page-run.ts";
@@ -162,7 +162,7 @@ const PS_SAVE = psBlock([
   `if ($status -ne 0 -or -not ($result -match '^[^0-9:;]+: 4; [^0-9:;]+: 8; [^0-9:;]+: 0\\.$')) { throw "${SAVE_ERROR}" }`,
   psNative(SAVE),
 ]);
-/** Вывод теста и коммита взят из прежнего запуска. Платформу повторно не запускали. */
+/** Вывод теста и коммита взят из прежнего запуска. */
 const SAVE_ANSWER: readonly TerminalLine[] = [
   ["ok", PICKUP_RECEIPT],
   ...runs.commit.filter(([kind]) => kind !== "command"),
@@ -255,13 +255,13 @@ const mac: System = {
   key: "Cmd",
   walk: {
     answer: "Ответ нашего Mac",
-    checked: "Проверено: macOS 27, 23–25.12.2026. После правок 26.12 команды не запускали.",
+    checked: "Проверено: macOS 27, 27.12.2026. Шаги 1, 3–5 и остановка контейнера. Без VS Code.",
     parts: {
       "step-1": "",
-      "step-2": "кроме VS\u00A0Code",
       "step-3": "кроме диалога",
-      "step-4": "кроме Docker, журнала",
+      "step-4": "кроме установки Docker",
       "step-5": "кроме VS\u00A0Code",
+      remove: "только Docker",
     },
   },
   runs: {
@@ -305,11 +305,12 @@ const debian: System = {
   key: "Ctrl",
   walk: {
     answer: "Ответ нашей Debian",
-    checked: "Проверено: Debian 12, 24.12.2026. После правок 26.12 команды не запускали.",
+    checked: "Проверено: Debian 12 x64, 27.12.2026. Шаги 1–3 и удаление.",
     parts: {
       "step-1": "",
-      "step-2": "",
+      "step-2": "без окна VS\u00A0Code",
       "step-3": "кроме диалога",
+      remove: "расширение, VS Code и Git",
     },
   },
   runs: {
