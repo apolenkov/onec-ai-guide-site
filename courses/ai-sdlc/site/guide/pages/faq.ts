@@ -22,8 +22,8 @@ const proofs: readonly Question[] = [
     jump: "Зачем правила",
     question: "Зачем нам вообще эти правила?",
     answer:
-      "Чтобы ошибку поймала машина, а не пользователь. В пробе 27.12.2026 проверки поймали все 97 поломок",
-    proof: output([["ok", "Самопроверка: 97 из 97 поломок поймано"]]),
+      "Чтобы ошибку поймала машина, а не пользователь. В пробе 27.12.2026 проверки поймали все 107 поломок",
+    proof: output([["ok", "Самопроверка: 107 из 107 поломок поймано"]]),
     from: `<a href="${REFERENCE}/blob/main/README.md">README примера</a>, <a href="${REFERENCE}/blob/main/docs/gates.md">описание проверок</a>`,
     repeat: IN_EXAMPLE + commandBlock([SELF_TEST]),
   },
@@ -42,7 +42,7 @@ const proofs: readonly Question[] = [
       ["fail", "Не совпало проверок: 3"],
       ["output", "Самопроверка: упали только «Тест» — как и задумано."],
     ]),
-    from: `<a href="${REFERENCE}/blob/main/docs/gates.md">описание проверок</a>`,
+    from: `<a href="${REFERENCE}/blob/main/docs/gates-examples.md">примеры проверок</a>`,
     repeat: IN_EXAMPLE + commandBlock([SELF_TEST]),
   },
   {
