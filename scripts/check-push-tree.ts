@@ -9,6 +9,7 @@ const SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 const ZERO = /^0+$/u;
 const MAX_OUTPUT = 16777216; // 16 MiB for Git tree and index records.
 const REF_FIELDS = 4;
+const ATTRIBUTE_FIELDS = 3;
 const EXECUTABLE_BIT = 0o100;
 const SHA1_LENGTH = 40;
 const BLOB = /^(100644|100755|120000) blob ((?:[0-9a-f]{40}|[0-9a-f]{64}))\t([\s\S]+)$/u;
@@ -38,10 +39,16 @@ export function gitEnvironment(): NodeJS.ProcessEnv {
   );
 }
 
-function git(root: string, args: readonly string[], env = gitEnvironment()): string {
+interface GitOptions {
+  readonly env?: NodeJS.ProcessEnv;
+  readonly input?: Buffer;
+}
+
+function git(root: string, args: readonly string[], options: GitOptions = {}): string {
   const result = spawnSync("git", ["--no-replace-objects", "-C", root, ...args], {
     encoding: "utf8",
-    env,
+    env: options.env ?? gitEnvironment(),
+    input: options.input,
     maxBuffer: MAX_OUTPUT,
   });
   if (result.status !== 0) {
@@ -128,6 +135,55 @@ function actualBlob(file: string, mode: string): Buffer | undefined {
   return readFileSync(file);
 }
 
+function rawMatches(actual: Buffer, expected: string): boolean {
+  return (
+    createHash(expected.length === SHA1_LENGTH ? "sha1" : "sha256")
+      .update(`blob ${String(actual.length)}\0`)
+      .update(actual)
+      .digest("hex") === expected
+  );
+}
+
+// Учитываем обычные атрибуты Git, но не запускаем произвольные программы clean/process.
+function hasNoFilter(root: string, relative: string, cached: boolean): boolean {
+  const args = ["check-attr", "-z", ...(cached ? ["--cached"] : []), "--all", "--", relative];
+  const attributes = entries(root, args);
+  // Имена драйверов "unset" и "unspecified" неотличимы от специальных значений check-attr
+  // при проверке одного атрибута. Поэтому отклоняем любой явно перечисленный filter.
+  return (
+    attributes.length % ATTRIBUTE_FIELDS === 0 &&
+    attributes.every((value, index) =>
+      index % ATTRIBUTE_FIELDS === 0
+        ? value === relative
+        : index % ATTRIBUTE_FIELDS !== 1 || value !== "filter",
+    )
+  );
+}
+
+interface BlobEntry {
+  readonly mode: string;
+  readonly expected: string;
+  readonly relative: string;
+}
+
+function normalizedMatches(root: string, entry: BlobEntry, actual: Buffer): boolean {
+  const { relative, expected } = entry;
+  if (!hasNoFilter(root, relative, false) || !hasNoFilter(root, relative, true)) return false;
+  // --path выбирает конверсию как при git add, --stdin берёт уже прочитанные байты; -w не нужен.
+  return (
+    git(root, ["hash-object", `--path=${relative}`, "--stdin"], { input: actual }).trim() ===
+    expected
+  );
+}
+
+function actualMatches(root: string, entry: BlobEntry, actual: Buffer | undefined): boolean {
+  if (actual === undefined) return false;
+  return (
+    rawMatches(actual, entry.expected) ||
+    (entry.mode !== "120000" && normalizedMatches(root, entry, actual))
+  );
+}
+
 function matchesBlob(root: string, entry: string): boolean {
   const [, mode, expected, relative] = BLOB.exec(entry) ?? [];
   if (!mode || !expected || !relative) throw new Error("pre-push: unsupported Git tree entry.");
@@ -135,23 +191,19 @@ function matchesBlob(root: string, entry: string): boolean {
   try {
     // Символическая ссылка вместо родительской папки не должна перенаправлять проверку.
     if (realpathSync(path.dirname(file)) !== path.dirname(file)) return false;
-    const actual = actualBlob(file, mode);
-    return (
-      actual !== undefined &&
-      createHash(expected.length === SHA1_LENGTH ? "sha1" : "sha256")
-        .update(`blob ${String(actual.length)}\0`)
-        .update(actual)
-        .digest("hex") === expected
-    );
+    return actualMatches(root, { mode, expected, relative }, actualBlob(file, mode));
   } catch {
     return false;
   }
 }
 
+function fileProblems(paths: readonly string[], problem: string): string[] {
+  return paths.length === 0 ? [] : [`pre-push: ${problem}: ${paths.join(", ")}.`];
+}
+
 function requireNone(paths: readonly string[], problem: string): void {
-  if (paths.length > 0) {
-    throw new Error(`pre-push: ${problem}: ${paths.join(", ")}.`);
-  }
+  const [message] = fileProblems(paths, problem);
+  if (message !== undefined) throw new Error(message);
 }
 
 function checkFlags(root: string): void {
@@ -167,36 +219,41 @@ function checkFlags(root: string): void {
   requireNone(hidden, "hidden index flags; clear assume-unchanged and skip-worktree");
 }
 
-function checkIndex(root: string, tree: readonly string[]): void {
+function checkIndex(root: string, tree: readonly string[]): string[] {
   const expected = new Set(tree.map((entry) => entry.replace(" blob ", " ").replace("\t", " 0\t")));
   const index = new Set(entries(root, ["ls-files", "--stage", "-z"]));
   const different = [
     ...[...index].filter((entry) => !expected.has(entry)),
     ...[...expected].filter((entry) => !index.has(entry)),
   ].map((entry) => entry.slice(entry.indexOf("\t") + 1));
-  requireNone(different, "index differs from the outgoing commit; commit or restore the changes");
+  return fileProblems(
+    [...new Set(different)],
+    "index differs from the outgoing commit; commit or restore the changes",
+  );
 }
 
-function checkFiles(root: string, tree: readonly string[]): void {
+function checkFiles(root: string, tree: readonly string[]): string[] {
   const untracked = entries(root, ["ls-files", "--others", "--exclude-standard", "-z"]);
-  requireNone(untracked, "untracked files; commit or move them outside the checked tree");
   const changed = tree
     .filter((entry) => !matchesBlob(root, entry))
     .map((entry) => entry.slice(entry.indexOf("\t") + 1));
-  requireNone(
-    changed,
-    "working files differ from the outgoing commit; commit or restore the changes",
-  );
+  return [
+    ...fileProblems(untracked, "untracked files; commit or move them outside the checked tree"),
+    ...fileProblems(
+      changed,
+      "working files differ from the outgoing commit; commit or restore the changes",
+    ),
+  ];
 }
 
 function checkEffectiveGit(root: string, activeEnvironment: NodeJS.ProcessEnv): void {
   const top = ["rev-parse", "--show-toplevel"];
-  if (realpathSync(git(root, top, activeEnvironment).trim()) !== root) {
+  if (realpathSync(git(root, top, { env: activeEnvironment }).trim()) !== root) {
     throw new Error("pre-push: effective Git work tree is not the checkout root.");
   }
   for (const name of ["index", "objects"]) {
     const args = ["rev-parse", "--path-format=absolute", "--git-path", name];
-    if (git(root, args, activeEnvironment) !== git(root, args)) {
+    if (git(root, args, { env: activeEnvironment }) !== git(root, args)) {
       throw new Error(
         `pre-push: effective Git ${name} differs from the checkout; unset the override.`,
       );
@@ -220,8 +277,8 @@ export function verifyPushTree(
   if (!updates.includes(true)) return null;
   checkFlags(directory);
   const tree = entries(directory, ["ls-tree", "-r", "-z", sha]);
-  checkIndex(directory, tree);
-  checkFiles(directory, tree);
+  const problems = [...checkIndex(directory, tree), ...checkFiles(directory, tree)];
+  if (problems.length > 0) throw new Error(problems.join("\n"));
   if (head(directory) !== sha) throw new Error("pre-push: HEAD changed during tree verification.");
   return sha;
 }

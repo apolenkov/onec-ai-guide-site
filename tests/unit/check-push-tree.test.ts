@@ -1,7 +1,15 @@
 // Перед отправкой сверяем коммит, индекс и файлы на диске.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -179,17 +187,87 @@ test("a Git deletion is not mistaken for a commit", () => {
   assert.equal(guard(root, `(delete) ${"0".repeat(sha.length)} refs/heads/old ${sha}\n`).status, 0);
 });
 
-test("Git line-ending normalization does not hide different working bytes", () => {
+function assertCrLfIsClean(root: string): void {
+  const file = path.join(root, "src", "lesson.ts");
+  rmSync(file);
+  git(root, "checkout-index", "--force", "--all");
+  assert.equal(readFileSync(file, "utf8"), "export const lesson = 1;\r\n");
+  git(root, "add", "src/lesson.ts");
+  assert.equal(
+    git(root, "rev-parse", ":src/lesson.ts"),
+    git(root, "rev-parse", "HEAD:src/lesson.ts"),
+  );
+  assert.equal(git(root, "status", "--porcelain"), "");
+  const sha = git(root, "rev-parse", "HEAD");
+  assert.equal(verifyPushTree(root, ref(sha), gitEnvironment()), sha);
+  assert.equal(guard(root, ref(sha)).status, 0);
+
+  writeFileSync(file, "export const lesson = 2;\r\n");
+  const changed = guard(root, ref(sha));
+  assert.equal(changed.status, 1);
+  assert.match(changed.stderr, /working files differ.*src\/lesson\.ts/u);
+}
+
+test("Git line ending attribute allows CRLF but not real changes", () => {
   const root = fixture();
   writeFileSync(path.join(root, ".gitattributes"), "*.ts text eol=crlf\n");
   git(root, "add", ".gitattributes");
   git(root, "commit", "-qm", "normalize endings");
-  rmSync(path.join(root, "src", "lesson.ts"));
-  git(root, "checkout-index", "--force", "--all");
+  assertCrLfIsClean(root);
+});
+
+test("core.autocrlf allows Git's clean checkout but detects changed CRLF content", () => {
+  const root = fixture();
+  git(root, "config", "core.autocrlf", "true");
+  assertCrLfIsClean(root);
+});
+
+test("a binary attribute does not permit CRLF differences", () => {
+  const root = fixture();
+  writeFileSync(path.join(root, ".gitattributes"), "*.bin -text\n");
+  const file = path.join(root, "sample.bin");
+  writeFileSync(file, Buffer.from([0, 65, 10]));
+  git(root, "add", ".gitattributes", "sample.bin");
+  git(root, "commit", "-qm", "binary example");
+  writeFileSync(file, Buffer.from([0, 65, 13, 10]));
+  const result = guard(root, ref(git(root, "rev-parse", "HEAD")));
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /sample\.bin/u);
+});
+
+for (const driver of ["guard-check", "unspecified", "unset"]) {
+  test(`a changed file cannot run the configured filter ${driver}`, () => {
+    const root = fixture();
+    writeFileSync(path.join(root, ".gitattributes"), `*.ts filter=${driver}\n`);
+    git(root, "add", ".gitattributes");
+    git(root, "commit", "-qm", "filter attribute");
+    git(root, "config", `filter.${driver}.clean`, "echo ran > .git/guard-filter-ran; cat");
+    writeFileSync(path.join(root, "src", "lesson.ts"), "export const lesson = 1;\r\n");
+    const result = guard(root, ref(git(root, "rev-parse", "HEAD")));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /src\/lesson\.ts/u);
+    assert.equal(existsSync(path.join(root, ".git", "guard-filter-ran")), false);
+  });
+}
+
+test("the guard reports staged, changed, missing and untracked files together", () => {
+  const root = fixture();
+  writeFileSync(path.join(root, "src", "other.ts"), "export const other = 1;\n");
+  writeFileSync(path.join(root, "src", "missing.ts"), "export {};\n");
+  git(root, "add", ".");
+  git(root, "commit", "-qm", "additional files");
+  change(root);
   git(root, "add", "src/lesson.ts");
-  assert.equal(git(root, "status", "--porcelain"), "");
-  const input = ref(git(root, "rev-parse", "HEAD"));
-  assert.throws(() => verifyPushTree(root, input, gitEnvironment()), /working files differ/u);
+  writeFileSync(path.join(root, "src", "other.ts"), "export const other = 2;\n");
+  rmSync(path.join(root, "src", "missing.ts"));
+  writeFileSync(path.join(root, "extra.ts"), "export {};\n");
+  const result = guard(root, ref(git(root, "rev-parse", "HEAD")));
+  assert.equal(result.status, 1);
+  for (const file of ["src/lesson.ts", "src/other.ts", "src/missing.ts", "extra.ts"])
+    assert.ok(result.stderr.includes(file), `${file}: ${result.stderr}`);
+  assert.match(result.stderr, /index differs/u);
+  assert.match(result.stderr, /working files differ/u);
+  assert.match(result.stderr, /untracked files/u);
 });
 
 test("a Git environment override cannot select a different index", () => {
