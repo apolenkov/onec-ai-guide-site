@@ -1,5 +1,3 @@
-// The installation in a browser: the choice of the system, an address with a system, the pages without JavaScript and
-// the copy of commands.
 import { expect, test } from "@playwright/test";
 
 const system = "Ваша система";

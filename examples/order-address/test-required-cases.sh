@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prove that a reduced or changed oracle cannot earn a green OneScript report.
+# Если сократить или изменить эталон, проверка OneScript должна завершиться ошибкой.
 set -eu
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 fixture=$(mktemp -d)
@@ -17,7 +17,7 @@ reject() {
 }
 reject 'del(.cases[1])' 'missing mandatory posting case'
 reject '.cases[1] = .cases[2]' 'duplicate draft instead of empty posting'
-# New scenarios remain supported, including the lesson that extends the table.
+# Добавлять новые сценарии по-прежнему можно.
 jq '.cases += [{address:"Заполнен",action:"Записать черновик",outcome:"Сохраняет черновик без предупреждения",warns:false}]' \
   "$source_dir/cases.json" > "$fixture/cases.json"
 oscript "$fixture/test.os"

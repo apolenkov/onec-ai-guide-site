@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Serves the repository root the way GitHub Pages does, for local preview and browser tests.
 import { createReadStream } from "node:fs";
 import { realpath, stat } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -17,7 +16,7 @@ const INDEX_FILE = "index.html";
 const CONTENT_TYPE = "content-type";
 const OCTET_TYPE = "application/octet-stream";
 const NOT_FOUND_PAGE = "/404.html";
-// Pages serves the project under this path; the bare root works too, for short local addresses.
+// Поддерживаем путь проекта на GitHub Pages и локальный корень.
 const SITE_PATH = new URL(SITE_URL).pathname;
 const TYPES: Readonly<Record<string, string>> = {
   ".html": "text/html; charset=utf-8",
@@ -42,7 +41,7 @@ async function resolveFile(root: string, urlPath: string): Promise<string | null
   const directory = await realpath(root);
   const expected = path.join(directory, published);
   const actual = await realpath(expected);
-  // The publication list never includes a link to another file, even inside the repository.
+  // В список публикации не включаем символические ссылки.
   if (actual !== expected) return null;
   return (await stat(actual)).isFile() ? actual : null;
 }

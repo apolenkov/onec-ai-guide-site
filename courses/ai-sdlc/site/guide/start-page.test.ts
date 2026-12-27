@@ -1,5 +1,4 @@
-// Tests the pages of the installation: three systems of one view, the recorded run of the Mac in full, no command of
-// another system, and the run fits the example it was made with.
+// Сверяем запись запуска на Mac с примером и проверяем, что команды разных систем не смешались.
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -34,7 +33,7 @@ import { type Block, systems } from "./start-page-systems.ts";
 const example = (file: string): Promise<string> =>
   readFile(path.join(ROOT, "examples/order-address", file), "utf8");
 
-/** The text of a piece of code as a reader copies it. */
+/** Текст в том виде, в каком его копирует читатель. */
 const codeText = (html: string): string => textOfHtml(html);
 
 const mainOf = (output: string): string => {
@@ -65,7 +64,6 @@ const isCommand = ([kind]: TerminalLine): boolean => kind === "command";
 
 const STEPS = ["step-1", "step-2", "step-3", "step-4", "step-5", "step-6", "remove"];
 
-/** Each step of a page: its id, its summary and whether it is open. */
 const partsOf = (output: string): { id: string; summary: string; open: boolean }[] =>
   [
     ...mainOf(output).matchAll(
@@ -104,7 +102,7 @@ test("the choice of the system is three links, so it works without a script", ()
   }
 });
 
-/** Parts of a command that belongs to one system only. */
+/** По этим фрагментам можно определить систему. */
 const ONLY_WINDOWS = [
   "winget",
   "Get-ChildItem",
@@ -150,7 +148,7 @@ test("a command is written without the sign the page draws before it", () => {
 });
 
 test("the sums of the archives are the ones of the release of OneScript", async () => {
-  // Read on GitHub on 23.12.2026; the one of Linux is also what the checks of the repository verify.
+  // Сверили с GitHub 23.12.2026. Вариант для Linux проверяет и сам репозиторий.
   const workflow = await readFile(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
   const line = workflow.split("\n").find((found) => found.includes("SCRIPT_SHA256: "));
   const linux = line?.split(": ")[1] ?? "";
@@ -202,8 +200,7 @@ test("the steps in 1C say where the Docker environment was run", () => {
   assert.match(partOf(WINDOWS, "step-4"), /На Windows не запускали/u);
 });
 
-/** What a page shows of an answer: the limit of OneScript only at the first step, of the broken rule the first
- * failure and the count. The whole answer is in the run data. */
+/** Полный вывод хранится в записи. Для ошибочного правила показываем первый сбой и общее число ошибок. */
 function shownOf(name: string, answer: readonly string[]): readonly string[] {
   if (name === "example") return answer;
   if (name !== "broken") return answer.filter((text) => text !== NOT_IN_1C[1]);
@@ -224,7 +221,6 @@ test("the page of the Mac shows every block of the recorded run", () => {
     assert.equal(mainOf(output).split(NOT_IN_1C[1]).length - 1, 1, output);
 });
 
-/** The page from one step to the end of it. */
 const partOf = (output: string, id: string): string =>
   at(at(mainOf(output).split(`<div id="${id}">`), 1).split("</div></details>"), 0);
 
@@ -309,8 +305,7 @@ test("the removal says to start Docker first and not to go on after its error", 
   }
 });
 
-// allow-cyrillic: the quoted page words «не запускали».
-// The earlier Debian removal omitted Docker; the new removal order was not run.
+// На Debian при удалении пропустили Docker. Новый порядок удаления не проверяли.
 test("the Debian removal identifies the earlier run and the untested new order", () => {
   assert.match(partOf(DEBIAN, "remove"), /новый порядок не запускали/u);
   for (const output of [WINDOWS, MAC])
@@ -356,7 +351,6 @@ test("each page gives the file, the case and the prompts in full", () => {
   }
 });
 
-/** The texts a reader pastes somewhere: a case, a prompt. */
 const pastedOf = (output: string): string[] =>
   [
     ...mainOf(output).matchAll(
@@ -411,7 +405,6 @@ const addresses = new Map([
 
 const answer = (value: boolean): string => (value ? "True" : "False");
 
-/** The line test.os prints for one address of a case. */
 function lineOf({ address, action, delivery, warns }: Case, value: string, got: boolean): string {
   const means = delivery === undefined ? "" : `, ${delivery.toLowerCase()}`;
   const name = `${address}, ${action.toLowerCase()}${means} [адрес «${value}»]`;
@@ -420,7 +413,6 @@ function lineOf({ address, action, delivery, warns }: Case, value: string, got: 
     : `FAIL  ${name}: ожидалось ${answer(warns)}, получено ${answer(got)}`;
 }
 
-/** The lines test.os prints for the cases when the module holds this rule. */
 function printed(cases: readonly Case[], rule: Rule): string[] {
   return cases.flatMap((row) =>
     (addresses.get(row.address) ?? []).map((value) =>
@@ -467,7 +459,7 @@ test("the closed steps name the files and the module of the example", () => {
     const closed = codeText(at(mainOf(output).split('id="step-4"'), 1));
     for (const name of ["common-module.bsl", "form-module.bsl"])
       assert.ok(closed.includes(name), name);
-    // Both the Designer and EDT need the module under the name the form calls.
+    // В Конфигураторе и EDT имя модуля должно совпадать с именем в вызове из формы.
     assert.equal(closed.split("ЗаказыПокупателейКлиентСервер").length - 1, 2, output);
   }
 });

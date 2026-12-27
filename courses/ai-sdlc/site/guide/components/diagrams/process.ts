@@ -1,5 +1,3 @@
-// The seven stages in one picture, with the AI or without it, and the switch between the two.
-
 import { AI, HOME } from "../../../build-config.ts";
 import { escapeHtml } from "../../../html-text.ts";
 import { type Stage, stageAt, stages } from "../../stages.ts";
@@ -7,22 +5,22 @@ import { icon, type IconName, labelledIcon } from "../icons.ts";
 
 export const NOT_PROMISED_NOTE = "* Фирма 1С этого не обещает. Тест проверяет и запускает человек";
 
-/** The places of a reader in a picture: only the standard keeps the saved places of the former home page. */
+/** Старые якоря сохраняем только на стандартной схеме. */
 export const placeOf = (id: Stage["id"]): string => `stage-${id}`;
 
-/** The two visible headings share a title slot on narrow screens. */
+/** На узком экране оба заголовка занимают одно место. */
 export const PROCESS_TITLES = {
   standard: "Стандарт разработки 1С",
   ai: "Процесс 1С вместе с\u00a0ИИ",
 } as const;
 
-/** The page contains only its own heading text. */
+/** В разметку включаем только заголовок текущей страницы. */
 export function processTitle(withAi: boolean): string {
   const title = withAi ? PROCESS_TITLES.ai : PROCESS_TITLES.standard;
   return `<div class="process-title"><h1>${escapeHtml(title)}</h1></div>`;
 }
 
-/** Generated presentation values use the same canonical titles, not hidden text in the page markup. */
+/** Для оформления берём те же заголовки, чтобы не дублировать текст в разметке. */
 export function processTitleStyles(): string {
   return [
     `[data-section="standard"] .process-title { --process-counterpart: ${JSON.stringify(PROCESS_TITLES.ai)}; }`,
@@ -30,7 +28,7 @@ export function processTitleStyles(): string {
   ].join("\n\n");
 }
 
-/** The same two links on both pages, in the same place. */
+/** На обеих страницах переключатель стоит на одном месте. */
 export function switcher(withAi: boolean): string {
   const views: readonly (readonly [string, IconName, string])[] = [
     [HOME, "person", "Без ИИ"],
@@ -43,7 +41,6 @@ export function switcher(withAi: boolean): string {
   return `<nav class="switch" aria-label="Одна схема">${links.join("")}</nav>`;
 }
 
-/** A cell of a person or of the AI: the sign with the name and, under it, the work. */
 function cellHtml(kind: string, sign: string, [who, act]: readonly [string, string]): string {
   return `<p class="cell ${kind}"><span class="flow-who">${sign}${escapeHtml(who)}</span> <span class="flow-act">${escapeHtml(act)}</span></p>`;
 }
@@ -53,7 +50,7 @@ function workHtml({ person, alone, decides, ai }: Stage, withAi: boolean): strin
     return cellHtml("cell-solo", labelledIcon("person", "Делает человек"), [person, alone]);
   const [kind, does] =
     ai.notPromised === true ? ["cell-mated cell-maybe", `${ai.does}*`] : ["cell-mated", ai.does];
-  // The picture names the tool alone; its mode stands at the stage under the picture.
+  // Режим инструмента указан в описании этапа под схемой.
   const name = ai.tool.name.replace("1С:", "");
   return (
     cellHtml(kind, labelledIcon("ai", "ИИ"), [name, does]) +
@@ -75,8 +72,7 @@ function resultHtml({ result }: Stage, withAi: boolean): string {
   return `<p class="cell cell-out">${labelledIcon("right", "Результат")}<span>${escapeHtml(result.name)}${more}</span></p>`;
 }
 
-/** The way back to an earlier stage: an arrow over the circles on a computer, a line of text on a phone. The class says
- * how many stages back it leads. */
+/** На компьютере обратную стрелку рисуем над этапами. */
 function backHtml(stage: Stage): string {
   if (stage.back === undefined) return "";
   const target = stageAt(stage.back.to);

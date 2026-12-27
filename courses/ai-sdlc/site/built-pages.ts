@@ -1,14 +1,13 @@
-// Reads a built page the way the tests need it: its links, its places and the text a reader sees.
 import { textOfHtml } from "../../../scripts/lib/html.ts";
 
-/** The part of a page a pattern captures; a page without it fails the test. */
+/** Если фрагмента нет, тест должен упасть. */
 export function partOf(html: string, pattern: RegExp): string {
   const part = pattern.exec(html)?.[1];
   if (part === undefined) throw new Error(`The page has no ${pattern.source}`);
   return part;
 }
 
-/** The text a reader sees: no tags, one space between words. */
+/** Текст без тегов с одиночными пробелами. */
 export function textOf(html: string): string {
   return textOfHtml(html)
     .replace(/[ \n]+/gu, " ")
@@ -18,7 +17,6 @@ export function textOf(html: string): string {
 export interface PageLink {
   href: string;
   text: string;
-  /** The opening tag, for its marks. */
   tag: string;
 }
 
@@ -28,7 +26,7 @@ export function linksIn(html: string): PageLink[] {
   );
 }
 
-/** The page a link on `output` opens and the place on it; an address outside the course has no page. */
+/** Разбираем путь относительно output и отделяем якорь. */
 export function targetOf(output: string, href: string): { output: string; id: string } | undefined {
   const target = new URL(href, `file:///course/${output}`);
   if (target.protocol !== "file:") return undefined;

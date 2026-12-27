@@ -1,4 +1,4 @@
-// The former addresses: each one still opens, keeps its places and leads to a page and a place that exist.
+// Проверяем сохранность старых адресов и якорей.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,7 +15,6 @@ import { movedPages, movedTo } from "./moved-pages.ts";
 const places = new Map(guidePages().map(({ output, html }) => [output, new Set(idsOf(html))]));
 const moved = new Map(movedPages().map(({ output, html }) => [output, html]));
 
-/** The links of a former page below its menu. */
 function linksOf(output: string): ReturnType<typeof linksIn> {
   return linksIn(partOf(moved.get(output) ?? "", /<main[^>]*>([\s\S]*)<\/main>/u));
 }
@@ -115,7 +114,7 @@ test("a former address without a new place stops the build", () => {
   );
 });
 
-/** The eight addresses of the course: each of them leads to its own new place on GitHub. */
+/** У каждого из восьми адресов курса своё назначение. */
 test("every course address leads to the example on GitHub", () => {
   assert.deepEqual(
     courseMoves.map(({ output }) => output.replace("courses/onec-learning/slides/", "")).sort(),

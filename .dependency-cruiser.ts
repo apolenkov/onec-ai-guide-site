@@ -1,11 +1,11 @@
-// Rules of module dependencies for dependency-cruiser: module layering and test boundaries.
+// Границы модулей и тестов для dependency-cruiser.
 import type { IConfiguration } from "dependency-cruiser";
 
 import { standardLayerRules } from "./standards/layout.ts";
 
 const config: IConfiguration = {
   forbidden: [
-    // Shared rules: no cycles at run time, no tests in working code, lib lowest, subjects apart.
+    // В рабочем коде запрещены циклы и зависимости от тестов. Базовый слой lib общий, предметные модули независимы.
     ...standardLayerRules,
     {
       name: "scripts-without-tests",

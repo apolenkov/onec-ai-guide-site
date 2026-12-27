@@ -1,18 +1,11 @@
-// Data: what was run on a Mac for start.html. The page shows these lines, so it cannot differ from the run.
-// Change a line only after a new run of the blocks in their order. No files, no network.
-// The original Mac run: 23 December 2026, macOS 27.3, Apple M3 Max, OneScript 2.2.0, an empty home folder.
-// Not run: the windows of VS Code and Claude Code. The edits were made in the files, the one of the AI by a model of
-// Claude from the prompt below. "…" stands for the output that is left out. The lines of git before the first commit were
-// run on the same day apart from the rest, in an empty home folder: they print nothing, so the answers did not change.
-// "git --version" of the first step was run apart too.
-// On 25 December 2026 the changed test.os was rerun in isolated copies on Debian 13 x64, OneScript 2.2.0:
-// example 3 rows/6 calls (0), broken 3 mismatches (1), restored 3/6 (0), demo 900/0 (0),
-// pickupMissing 2 mismatches (1), pickupDone 4/8 (0). All printed lines matched; edits were manual.
-// Mac, Debian 12, Windows installation, actual AI and 1C platform were not repeated.
+// Для start.html выполнили команды 23 декабря 2026 года на Mac с macOS 27.3 и OneScript 2.2.0 в чистом окружении.
+// Версию Git и команды Git до первого коммита проверили отдельно. Окна VS Code и Claude Code не открывали.
+// 25 декабря на Debian 13 повторили только проверки изменённого test.os с ручными правками, без ИИ и платформы 1С.
+// Установку на других системах не повторяли. Меняйте вывод только после запуска всех блоков по порядку.
 
 import type { TerminalLine } from "./components/screens/code.ts";
 
-/** The digests of the files of examples/order-address the OneScript blocks were rerun with. */
+/** Контрольные суммы файлов examples/order-address на момент запуска. */
 export const RUN_FILES = {
   "test.os": "805f4cc8018f902c1f374aadea633acfcba8ead3d83cbd1cb3184c60a773642b",
   "cases.json": "eac96d7190e652adbcb4c0885ea094307afd29efe29bbc9146de550077f0565a",
@@ -41,7 +34,6 @@ const FIRST_PASSED: readonly TerminalLine[] = [
   ["ok", "ok    Любой, записать черновик [адрес «   »]"],
 ];
 
-/** Commands and their output, in the order of the page. */
 export const runs = {
   git: [
     ["command", "git --version"],
@@ -130,7 +122,7 @@ export const runs = {
   ],
 } satisfies Record<string, readonly TerminalLine[]>;
 
-/** The start of Claude Code: drawn, not run. The order of the two answers was not confirmed. */
+/** Запуск Claude Code показан схематично. Команду не выполняли, порядок двух ответов не проверяли. */
 export const CLAUDE_START: readonly TerminalLine[] = [
   OPEN_EXAMPLE,
   ["command", "claude"],
@@ -138,7 +130,6 @@ export const CLAUDE_START: readonly TerminalLine[] = [
   ["ok", "  Yes, I trust this folder"],
 ];
 
-/** The file of step 2. */
 export const DEMO = `// Стоимость доставки: функция, условие, цикл, массив и структура.
 Функция СтоимостьДоставки(Адрес, Вес = 1)
 	Если ПустаяСтрока(Адрес) Тогда
@@ -159,7 +150,7 @@ export const DEMO = `// Стоимость доставки: функция, у�
 	Сообщить(СтрШаблон("Заказ %1: доставка %2", Заказ.Номер, Сумма));
 КонецЦикла;`;
 
-/** The case the reader adds to cases.json before the AI starts. */
+/** Этот пример читатель добавляет в cases.json перед запуском ИИ. */
 export const PICKUP_CASE = `{
   "address": "Пустой",
   "action": "Провести",
@@ -168,7 +159,7 @@ export const PICKUP_CASE = `{
   "warns": false
 }`;
 
-/** The prompt of step 3; `test` is the command of the test as the system of the reader types it. */
+/** В запрос для шага 3 подставляем команду проверки из test. */
 export const promptOf = (test: string): string =>
   "Ты в папке с учебным примером на языке 1С. Сейчас при проведении заказа без адреса форма " +
   "предупреждает менеджера. Новое правило: при самовывозе адрес не нужен, предупреждения нет. " +
@@ -180,13 +171,13 @@ export const promptOf = (test: string): string =>
   `Потом выполни ${test} и покажи вывод. ` +
   "Если что-то неясно, сначала спроси.";
 
-/** The task for GigaChat in the chat of a browser: it gets the module and gives it back. GigaChat was not asked. */
+/** Задание для GigaChat в браузере. Запрос не отправляли. */
 export const GIGACHAT_PROMPT =
   "Это общий модуль на языке 1С. Добавь функции НужноПредупреждение третий обязательный параметр " +
   "Самовывоз (Булево) и опиши его в комментарии. При самовывозе функция возвращает Ложь. " +
   "Больше ничего не меняй. Верни весь модуль.";
 
-/** The same task for 1C:Naparnik in EDT, step 6: only the module. Not run. */
+/** То же задание для 1С:Напарника в EDT на шаге 6. В EDT не запускали. */
 export const EDT_PROMPT =
   "В функцию НужноПредупреждение добавь третий обязательный параметр Самовывоз (Булево). " +
   "При самовывозе адрес не нужен, предупреждения нет. Больше ничего не меняй.";
@@ -197,7 +188,7 @@ interface Change {
   removed: readonly string[];
 }
 
-/** What the reader changes by hand in step 1 to see the test fail. */
+/** На первом шаге читатель вручную вносит ошибку, чтобы увидеть падение теста. */
 export const BREAK: Change = {
   code: `Функция НужноПредупреждение(АдресДоставки, Проведение) Экспорт
 
@@ -211,7 +202,7 @@ export const BREAK: Change = {
 const OLD_SIGNATURE = "Функция НужноПредупреждение(АдресДоставки, Проведение) Экспорт";
 const NEW_SIGNATURE = "Функция НужноПредупреждение(АдресДоставки, Проведение, Самовывоз) Экспорт";
 
-/** The rule after the edit of the AI, from the difference of the run. */
+/** Правило после правки ИИ берём из разницы версий. */
 export const RULE_CHANGE: Change = {
   code: `${OLD_SIGNATURE}
 ${NEW_SIGNATURE}
@@ -227,7 +218,7 @@ const CALL = "Если Не ЗаказыПокупателейКлиентСер
 const OLD_CALL = `${CALL}(Объект.АдресДоставки, Проведение) Тогда`;
 const NEW_CALL = `${CALL}(Объект.АдресДоставки, Проведение, Объект.Самовывоз) Тогда`;
 
-/** The call from the form after the edit of the AI; the test does not run it. */
+/** Вызов из формы после правки ИИ. Тест его не выполняет. */
 export const FORM_CHANGE: Change = {
   code: `${OLD_CALL}\n${NEW_CALL}`,
   removed: [OLD_CALL],
@@ -238,7 +229,7 @@ const OLD_CHECK = "Получено = Модуль.НужноПредупреж�
 const NEW_CHECK =
   'Получено = Модуль.НужноПредупреждение(АдресДоставки, Проведение, СтрНайти(Случай, "самовывоз") > 0);';
 
-/** The line of test.os a reader of the way with GigaChat changes by hand. */
+/** Строка test.os для ручной правки при работе с GigaChat. */
 export const TEST_CHANGE: Change = {
   code: `${OLD_CHECK}\n${NEW_CHECK}`,
   removed: [OLD_CHECK],

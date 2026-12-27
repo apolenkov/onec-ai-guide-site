@@ -1,4 +1,3 @@
-// Runs a browser script of this folder with fake globals.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Mock } from "node:test";
@@ -8,7 +7,7 @@ import { toBrowserJs } from "../../../../tools/lib/browser.ts";
 
 export type Handler = (event: unknown) => void;
 
-/** Runs the browser script `name` from this folder in a fresh vm context. */
+/** Запускает скрипт в отдельном контексте vm с подменой глобальных объектов. */
 export function runBrowser(name: string, context: Record<string, unknown>): void {
   const source = readFileSync(join(import.meta.dirname, name), "utf8");
   vm.runInNewContext(toBrowserJs(source), context);

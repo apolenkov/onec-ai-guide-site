@@ -1,4 +1,4 @@
-// The intrinsic title reserve follows actual text wrapping without changing the visible or accessible heading.
+// Высота под заголовок должна учитывать реальные переносы текста.
 import { expect, type Page, test } from "@playwright/test";
 
 const TITLES = [
@@ -24,7 +24,7 @@ async function titleGeometry(
   await expect(heading).toHaveCount(1);
   expect(await heading.textContent()).toBe(title);
   await expect(heading).toHaveAccessibleName(title.replaceAll("\u00a0", " "));
-  // The hidden measurement contributes neither a second heading nor a second accessible text.
+  // Скрытый замер не должен добавлять второй заголовок.
   const counterpart = TITLES.find(([other]) => other !== file);
   if (!counterpart) throw new Error("missing other title");
   expect(await page.locator(".process-title").ariaSnapshot()).not.toContain(
@@ -46,7 +46,7 @@ async function expectTitleReserve(page: Page, mobile: boolean, letters: string):
   for (const title of TITLES) sizes.push(await titleGeometry(page, title, letters));
   const tallest = Math.max(...sizes.map(({ natural }) => natural));
   for (const { height, natural } of sizes) {
-    // Computed line-height is reported rounded; a half pixel accounts for that, not an extra line.
+    // Браузер округляет высоту строки, поэтому допускаем погрешность в полпикселя.
     expect(height, `title reserve at ${letters}`).toBeCloseTo(mobile ? tallest : natural, 0);
   }
 }

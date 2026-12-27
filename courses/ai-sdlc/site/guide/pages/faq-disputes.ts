@@ -1,4 +1,4 @@
-// The six disputes about the commands of the Configurator: the answer and what 1C printed on 25 and 26 December 2026.
+// Шесть споров о командах Конфигуратора: ответ и то, что 1С напечатала 25 и 26 декабря 2026 года.
 
 import { PLATFORM_TRIALS } from "../reference.ts";
 import { type Question, rawCommands, WINDOWS } from "./faq-question.ts";

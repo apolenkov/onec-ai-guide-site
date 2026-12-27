@@ -1,4 +1,4 @@
-/* Drawn things: the window of 1C, code, the terminal, variants, the tree of a configuration, checks, papers, sources. */
+/* Формы 1С, код и терминал */
 .onec {
   overflow: hidden;
   border: 1px solid var(--window-line);
@@ -55,8 +55,7 @@
   padding: var(--space-10) var(--space-12) var(--space-12);
 }
 
-/* Two pictures: the action and what comes of it. The base sizing of its columns stands above the
-   fields of the window below: the columns of a pair follow it, not the other way round. */
+/* Действие и результат */
 .pair {
   display: grid;
   gap: var(--space-10);
@@ -66,7 +65,7 @@
   min-width: 0;
 }
 
-/* A field without room for its value beside the name takes the value under the name */
+/* Если значение не помещается рядом с названием, переносим его ниже. */
 .onec dl > div {
   display: flex;
   flex-wrap: wrap;
@@ -183,7 +182,7 @@
   font: inherit;
 }
 
-/* A line of 1C code ends only where the build allows it, else the box scrolls; a shadow marks the hidden part */
+/* Переносы в коде 1С разрешены только в местах, отмеченных при сборке. */
 .code .bsl {
   overflow-x: auto;
   background:
@@ -200,19 +199,19 @@
   white-space: pre-wrap;
 }
 
-/* Room for a sign or a frame, so the same code starts at the same place in both blocks of a review */
+/* Резервируем место под значок или рамку, чтобы код не смещался. */
 .code .bsl:has(ins, del, mark) {
   padding-left: 1.8em;
 }
 
-/* The longest name of the example fits a phone with large text */
+/* Длинное имя должно помещаться на телефоне и при увеличении шрифта. */
 @media (width < 48rem) {
   .code .bsl:has(ins, del) {
     font-size: min(var(--size-13), 4vw);
   }
 }
 
-/* A line that wraps goes on to the right of its own start: two columns past its indentation */
+/* Продолжение строки сдвигаем вправо, чтобы отличить его от новой строки. */
 .bsl .ln {
   display: block;
   padding-left: 2ch;
@@ -234,8 +233,7 @@
   text-indent: -8ch;
 }
 
-/* On the narrowest stage walkthrough, wrapped lines keep room for complete names.
-   The original indentation stays in the source text; larger standalone code examples keep their scrolling. */
+/* На узком экране оставляем место для отступа при переносе. */
 @media (width <= 360px) {
   .walk .bsl .ln {
     padding-left: 0;
@@ -243,19 +241,19 @@
   }
 }
 
-/* The box clips an outline around it, so the focus is drawn inside */
+/* Рамку фокуса рисуем внутри, чтобы края блока её не обрезали. */
 .code pre:focus-visible {
   outline-offset: -3px;
 }
 
-/* Yellow is 1C: a path and data are not */
+/* Жёлтый оставляем для кода 1С. Пути и данные оформляем отдельно. */
 .code-plain p {
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
 }
 
-/* Code the AI wrote and a task for it */
+/* Код ИИ и задание для него */
 .code-ai {
   border: 2px solid var(--ai);
 }
@@ -282,7 +280,7 @@
   background: var(--code-removed);
 }
 
-/* The AI points at a line: the whole line has the frame of the AI */
+/* Выделяем всю строку, на которую указывает ИИ. */
 .code mark {
   background: none;
 }
@@ -347,7 +345,7 @@
   white-space: nowrap;
 }
 
-/* A command and its sign stay together; what does not fit goes on under the command, not under the sign */
+/* Приглашение терминала и команду не разделяем. */
 .command {
   display: inline-block;
   width: 100%;
@@ -377,7 +375,7 @@
   color: var(--terminal-fail);
 }
 
-/* Commands to type and their answer stand apart, so nobody copies the answer */
+/* Вывод отделяем от команд, чтобы его случайно не скопировали. */
 .commands {
   overflow: hidden;
   border: 2px solid var(--ink);
@@ -385,7 +383,7 @@
   background: var(--surface);
 }
 
-/* The line of an error stands over the commands that fix it: the box is not pressed to the line. */
+/* Над командами исправления показываем исходную ошибку. */
 .footnote .commands {
   margin-top: var(--space-8);
 }
@@ -401,8 +399,7 @@
   color: var(--muted);
 }
 
-/* A block to copy: the name stands over the button on a phone and left of it on a wide screen. The script adds the
-   button, so the title keeps the room for it. */
+/* На телефоне заголовок блока стоит над кнопкой копирования. */
 [data-copy] p {
   display: flex;
   flex-direction: column;
@@ -436,8 +433,7 @@
   padding: var(--space-6) var(--space-12) var(--space-10);
 }
 
-/* A line of the sources holds at most 80 letters. The base width stands above the steps below:
-   a footnote of a step follows it, not the other way round. */
+/* В списке источников ограничиваем строку 80 символами. */
 .source p,
 .footnote {
   max-width: 62ch;
@@ -501,17 +497,15 @@
   font-weight: 600;
 }
 
-/* Steps inside a closed paper are plain text with smaller names, so they fit a narrow phone. A link to them leaves
-   the name of the paper on the screen. */
+/* Шаги внутри документа */
 .papers details > div {
   font-weight: 400;
 
-  /* The room of the name of the paper, which stands above the place; the menu is in scroll-padding-top */
+  /* Место под название документа */
   scroll-margin-top: 4.5rem;
 }
 
-/* The name of a source is a base for the names of the steps below: a step of a paper follows it,
-   not the other way round. */
+/* Размер названия источника задаёт масштаб заголовков шагов. */
 .source h3 {
   margin-top: var(--space-16);
   font-size: var(--size-16);
@@ -533,8 +527,7 @@
   margin-top: var(--space-24);
 }
 
-/* The pictures of the stages under the picture of the process. Their base names stand above the
-   first column of sources below: the sources follow them, not the other way round. */
+/* Иллюстрации этапов под схемой процесса */
 .walk .options h3 {
   font-size: var(--size-15);
 }
@@ -548,7 +541,7 @@
   hyphens: auto;
 }
 
-/* Two columns fill a wide page; one source never breaks between them */
+/* На широком экране один источник целиком помещаем в одну из двух колонок. */
 .source-list {
   columns: 2 26rem;
   margin-top: var(--space-24);
@@ -559,13 +552,13 @@
   break-inside: avoid;
 }
 
-/* The top of a column cuts the margin of a source, so the first one has none: both columns start on one line */
+/* В начале колонки верхний отступ источника обрезается. */
 .source-list > .source:first-child,
 .source-list > div:first-child h3 {
   margin-top: 0;
 }
 
-/* The AI tools: rows of cells on a phone, a table on a wide screen */
+/* Инструменты ИИ показываем таблицей, на телефоне — строками ячеек. */
 .tools {
   width: 100%;
   margin-top: var(--space-20);
@@ -705,7 +698,7 @@
   }
 }
 
-/* The way of six steps on the page of installation fills the row of the home page made for seven */
+/* Шесть шагов установки */
 @media (width >= 75rem) {
   .process:has(.stages > :nth-child(6):last-child) {
     grid-template-columns: 92px repeat(6, minmax(0, 1fr));
@@ -763,8 +756,7 @@
   align-items: center;
 }
 
-/* The indent of nested lines of the tree is the last of the lists above: it is more specific
-   than every plain line of a list, so it stands after their base styles. */
+/* Отступы вложенных строк дерева */
 .tree li li {
   margin-left: var(--space-8);
   padding-left: var(--space-16);
@@ -781,7 +773,7 @@
   font-weight: 600;
 }
 
-/* The tools of a team at the end of both pages; a standard without the AI has no color of the AI */
+/* Инструменты команды в конце обеих страниц */
 .part.tools-part {
   padding-top: var(--space-32);
   border-top: 6px solid var(--current);

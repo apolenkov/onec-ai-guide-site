@@ -1,9 +1,9 @@
 {
   "extends": "./standards/tsconfig-base.json",
   "compilerOptions": {
-    // Page scripts and browser scenarios read the document.
+    // Скрипты страниц и браузерные сценарии обращаются к документу.
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    // The reason is in standards.local.json.
+    // Причина указана в standards.local.json.
     "skipLibCheck": true,
     "types": ["node"]
   },

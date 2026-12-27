@@ -1,6 +1,3 @@
-// The installation from nothing on three systems: one view, a page for each system, a map of six steps and one step open.
-// Only the files pages/start*.ts hold the texts; the commands come from start-page-systems.ts and start-page-run.ts.
-
 import { escapeHtml } from "../../html-text.ts";
 import { icon, type IconName } from "../components/icons.ts";
 import type { GuidePage } from "../components/layout.ts";
@@ -21,21 +18,18 @@ const DESCRIPTION: Record<Os, string> = {
 interface Stop {
   id: Part;
   title: string;
-  /** The heading of the step itself. */
   heading: string;
   icon: IconName;
   gives: string;
   installs: string;
   time: string;
-  /** HTML: the name of a tool leads to the page of sources. */
+  /** Название инструмента в HTML ведёт на страницу источников. */
   price: string;
-  /** The step where the AI works. */
   ai?: true;
 }
 
 const source = (id: string, name: string): string => `<a href="sources.html#${id}">${name}</a>`;
 
-/** What each system installs at the first and at the last step. */
 const INSTALLS: Record<Os, readonly [first: string, edt: string]> = {
   windows: ["Git, OneScript", "EDT<small>учебная 1С не заявлена</small>"],
   mac: ["OneScript", "EDT, Rosetta<small>учебная 1С не заявлена</small>"],
@@ -45,7 +39,7 @@ const INSTALLS: Record<Os, readonly [first: string, edt: string]> = {
 const AI_TOOLS = `${source("gigachat", "GigaChat")} или ${source("claude", "Claude")}`;
 const FREE = "бесплатно";
 const QUARTER = "15\u00A0минут";
-/** Step 4 was rewritten and nobody has finished it since: like step 5, it has no estimate. */
+/** После переработки шаг 4 ещё никто не прошёл. Как и у шага 5, оценки времени нет. */
 const NOT_MEASURED = "неизвестно";
 
 type Row = Omit<Stop, "installs">;
@@ -126,14 +120,14 @@ function stopsOf(os: Os): readonly Stop[] {
 
 const wasRun = ({ walk }: System, part: Part): boolean => walk?.parts[part] !== undefined;
 
-/** The name of a row is read on a phone; on a wide screen it stands once, left of the way. */
+/** На телефоне показываем название строки. */
 const cell = (name: string, html: string, kind = ""): string =>
   `<div${kind === "" ? "" : ` class="${kind}"`}><dt class="row-name">${name}</dt><dd>${html}</dd></div>`;
 
 function checkCell({ walk }: System, { id }: Stop): string {
   if (walk === undefined) return "";
   const except = walk.parts[id];
-  // The dashed way and its legend say it in words; a reader by voice hears it in the name of the step.
+  // Поясняем пунктир словами и для тех, кто не видит схему.
   if (except === undefined) return cell("Проверка", "—");
   const but = except === "" ? "" : `<small>${except}</small>`;
   return cell("Проверка", `${icon("check")}<span>Запускали${but}</span>`, "cell-checked");
@@ -172,7 +166,7 @@ ${stopsOf(system.os)
 </div>`;
 }
 
-/** One step is open; opening another closes it. A link to the id inside a closed step opens that step. */
+/** При открытии шага предыдущий сворачивается. */
 function partHtml(
   { id, heading, name, body }: { id: Part; heading: string; name: IconName; body: string },
   { ran, open, next }: { ran: boolean; open: boolean; next?: number },

@@ -1,5 +1,3 @@
-// Browser scenarios of the steadiness: the heading and the menu of every page of the top menu stand
-// on one line, and a switch moves neither what stands above it nor the scroll of the reader.
 import { expect, type Page, test } from "@playwright/test";
 
 import { guideOutputs } from "../../courses/ai-sdlc/site/build-config.ts";
@@ -14,7 +12,7 @@ interface Edges {
   readonly menu: { readonly top: number; readonly left: number };
 }
 
-/** The top and the left of the main heading and of the menu, as the reader sees them. */
+/** Координаты заголовка и меню от верхнего левого угла. */
 const edgesOf = (page: Page): Promise<Edges> =>
   page.evaluate(() => {
     const edges = (selector: string): { top: number; left: number } => {
@@ -26,7 +24,7 @@ const edgesOf = (page: Page): Promise<Edges> =>
     return { heading: edges("h1"), menu: edges(".top nav") };
   });
 
-/** Every page of the top menu draws the heading and the menu on the same lines. */
+/** При переходах по меню заголовок и панель не должны смещаться. */
 const expectOneLine = async (page: Page): Promise<void> => {
   let first: Edges | null = null;
   for (const file of guideOutputs) {
@@ -74,13 +72,12 @@ test("a short page and a long page keep the same width, the scroll bar always ha
   for (const [file, room] of rooms) expect(room, `${file}: width`).toBe(rooms[0]?.[1]);
 });
 
-/** The pages of one switch: the reader taps from one to another. */
 const SWITCHED = [
   ["start.html", "start-windows.html", "start-debian.html"],
   ["index.html", "ai.html"],
 ] as const;
 
-/** The top of the switch on a phone where the reader chose large letters. */
+/** Положение переключателя на телефоне с крупным текстом. */
 const switchTop = async (page: Page, file: string, letters: string): Promise<number> => {
   await page.goto(file);
   return page.evaluate((fontSize) => {
@@ -91,7 +88,7 @@ const switchTop = async (page: Page, file: string, letters: string): Promise<num
   }, letters);
 };
 
-// At the top of the page the scroll cannot help: only titles with the same number of lines can.
+// В начале страницы прокрутка не может компенсировать разницу высот заголовков.
 const PHONES = [360, 390, 412].flatMap((width) =>
   ["100%", "130%", "160%", "200%"].map((letters) => [width, letters] as const),
 );
@@ -108,7 +105,6 @@ for (const [width, letters] of PHONES) {
   });
 }
 
-/** The switches that lead to another page: the source, the name of its switch, its link and the address. */
 const SWITCHES = [
   ["start.html", "Ваша система", "Windows", /start-windows\.html/u],
   ["start.html", "Ваша система", "Debian", /start-debian\.html/u],
@@ -131,8 +127,7 @@ for (const [screen, from, switchName, linkName, to] of SWITCHES_ON_SCREENS) {
     await page.setViewportSize(screen);
     await page.goto(from);
     const switcher = page.getByRole("navigation", { name: switchName });
-    // The reader had scrolled a little: the switch stands high on the screen, and its middle is
-    // below the menu, so the click does not scroll the page by itself.
+    // Имитируем небольшую прокрутку, чтобы переключатель оказался вверху.
     await page.evaluate(() => {
       window.scrollTo(0, 38);
     });
@@ -143,11 +138,10 @@ for (const [screen, from, switchName, linkName, to] of SWITCHES_ON_SCREENS) {
     }));
     expect(before.scroll, "the page is scrolled before the click").toBeGreaterThan(0);
     expect(before.heading, "the page has a heading").not.toBeNaN();
-    // A click by coordinates: an ordinary click would first scroll the switch into view
-    // by itself, and that is not what the reader does.
+    // Щёлкаем по координатам, иначе браузер сначала прокрутит страницу.
     const box = await switcher.getByRole("link", { name: linkName }).boundingBox();
     if (box === null) throw new Error(`the link ${linkName} on ${from} is not visible`);
-    // The chosen name leads to the same address: the mark tells the page before the click from the next one.
+    // Выбранный пункт ведёт на тот же адрес. Метка позволяет обнаружить перезагрузку.
     await page.evaluate(() => {
       document.documentElement.dataset.before = "click";
     });
@@ -192,8 +186,7 @@ test("a step opened by its name leaves the names above it on their places", asyn
   await expect(page.locator("#step-3")).toBeVisible();
   await expect(page.locator("#step-1")).toBeHidden();
 
-  // The same name closes the step. The page below is still longer than the screen here; near its end
-  // the browser itself brings a shortened page back into view.
+  // Закрываем шаг повторным нажатием. Даже после этого страницу можно прокручивать.
   await names.nth(2).click();
   await expect
     .poll(() => topOf(2), "the closed step does not pull its name up")

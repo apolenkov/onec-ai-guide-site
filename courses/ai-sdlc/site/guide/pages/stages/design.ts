@@ -1,5 +1,3 @@
-// The stage "design" without the AI and with it. Only this file holds its texts and pictures.
-
 import { objectTree, papers, type TreeNode } from "../../components/lists.ts";
 import { bubble, decided, note } from "../../components/speech.ts";
 import { recommended, type StageView } from "../../components/walk.ts";

@@ -1,5 +1,5 @@
-// Tests the page of questions: every question shows its proof in full, hides only commands,
-// and the quotes come from the runs they name.
+// Под каждым вопросом видно подтверждение целиком. Скрыты только команды.
+// Цитаты сверяем с записями запусков.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -12,10 +12,9 @@ const pages = guidePages();
 const html = pages.find(({ output }) => output === "faq.html")?.html ?? "";
 const text = textOf(html).replaceAll("\u00A0", " ");
 
-/** A question with its parts: from its place to the next one. */
 const sections = [...html.matchAll(/<section id="([\w-]+)" class="part">([\s\S]*?)<\/section>/gu)];
 
-/** The questions of the proofs, then the six of the disputes. */
+/** Сначала идут вопросы с подтверждениями, затем шесть спорных вопросов. */
 const PLACES = [
   "rules",
   "broken-test",
@@ -46,7 +45,7 @@ test("every question shows its answer, its proof, its source and hides only comm
     const [body = "", rest = ""] = whole.split('<p class="from">');
     assert.ok(id !== "");
     assert.match(body, /^<h2>[\s\S]*?<\/h2><p class="answer">[\s\S]*?<\/p>/u);
-    // The last question has no run of its own: it says what was not tried.
+    // Последний вопрос перечисляет то, что ещё не проверяли.
     const proof =
       id === "other-platform"
         ? /<div class="evidence"><p>/u
@@ -83,7 +82,6 @@ test("the disputes stand under their own heading and keep the three tiles", () =
   );
 });
 
-/** The lines of the runs that carry the answers, by question. */
 const PRINTED: Readonly<Record<string, readonly string[]>> = {
   rules: ["Самопроверка: 97 из 97 поломок поймано"],
   "broken-test": ["ожидалось False, получено True", "Не совпало проверок: 3"],

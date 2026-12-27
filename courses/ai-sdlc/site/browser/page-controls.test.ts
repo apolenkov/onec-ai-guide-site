@@ -1,4 +1,3 @@
-// Tests of page-controls.browser.ts: the copy buttons of commands, code and texts to paste.
 import assert from "node:assert/strict";
 import test, { type Mock, mock } from "node:test";
 
@@ -24,7 +23,7 @@ interface Copy {
   status: FakeNode;
 }
 
-/** Runs the script on blocks with these texts by selector and gives the button and the status of each. */
+/** Подставляем тексты по селекторам и проверяем, что кнопка отправит в буфер. */
 function run(
   writeText: (text: string) => Promise<void>,
   texts: readonly Record<string, string[]>[],
@@ -49,7 +48,7 @@ function run(
     navigator: { clipboard: { writeText } },
   });
   return blocks.map(({ append }, index) => {
-    // The button stands in the title of a block that has one, the answer always at the end of the block.
+    // Если есть заголовок, кнопка стоит в нём. Ответ всегда выводим в конце блока.
     const added = [...(titles[index]?.append.mock.calls ?? []), ...append.mock.calls];
     const [button, status] = added.map((call) => call.arguments[0]);
     assert.ok(button && status);
@@ -108,14 +107,13 @@ test("a clipboard that refuses is told to the reader", async () => {
 const SYSTEMS = ["windows", "mac", "debian"] as const;
 
 interface Visit {
-  /** The system of the page that is opened. */
   own: (typeof SYSTEMS)[number];
   search?: string;
   hash?: string;
   stored?: string;
-  /** The reader came here by an arrow of the switch. */
+  /** Переход стрелкой переключателя. */
   byArrows?: boolean;
-  /** The store is closed, as in a private window. */
+  /** Имитируем запрет доступа к хранилищу в приватном окне. */
   closed?: boolean;
 }
 
@@ -124,10 +122,9 @@ interface Link {
   pathname: string;
 }
 
-/** A pressed place of the page, with the link around it if there is one. Every object stands for an element here. */
+/** Имитируем щелчок по элементу, который может находиться внутри ссылки. */
 const pressed = (link: Link | null): object => ({ closest: () => link });
 
-/** Runs the script on the switch of one page of the installation. */
 function visit({ own, search = "", hash = "", stored, byArrows = false, closed = false }: Visit) {
   const kept = new Map(stored === undefined ? [] : [["os", stored]]);
   const visitKept = new Map<string, string>(byArrows ? [["os-arrows", "on"]] : []);
@@ -209,7 +206,7 @@ test("the arrows of the keyboard move to the system beside", () => {
 test("a link to the place of the address opens its step again, one to another page does not", () => {
   const { block, listeners } = visit({ own: "mac", hash: "#step-3" });
   const press = (link: Link | null): boolean => {
-    // Another step was opened by hand, so this one is closed.
+    // Читатель вручную открыл другой шаг.
     block.open = false;
     listeners.get("click")?.({ target: pressed(link) });
     return block.open;
@@ -272,13 +269,13 @@ test("the map marks the open step and nothing while every step is closed", () =>
   assert.deepEqual([...marks], []);
 });
 
-/** Blocks for the fake `document.querySelectorAll`: selector to blocks, the rest of the selectors see nothing. */
+/** Для неизвестных селекторов подмена document.querySelectorAll возвращает пустой список. */
 const bySelector =
   (blocks: Record<string, unknown[]>) =>
   (selector: string): unknown[] =>
     blocks[selector] ?? [];
 
-/** A block on the screen of the fake page: it stands on its line, holds listeners, the page scrolls to scrollTo. */
+/** Имитируем положение блока и обработчики событий. */
 function onScreen(top: () => number): {
   listeners: Map<string, Handler>;
   scrollTo: Mock<(x: number, y: number) => void>;
@@ -295,7 +292,7 @@ function onScreen(top: () => number): {
   };
 }
 
-/** Runs the script on a page with one switch of the systems; the switch stands at `top` of the screen. */
+/** Параметр top задаёт положение переключателя на экране. */
 function placeVisit({
   saved,
   scroll = 0,
@@ -331,11 +328,11 @@ test("a switch to another page keeps the place of the screen for the next page",
   const away = { pathname: "/start-windows.html", search: "" };
   press(away);
   assert.equal(kept.get("place"), "78.1875");
-  // The chosen name loads its page again: the place is kept as well.
+  // Повторный выбор системы тоже перезагружает страницу.
   kept.delete("place");
   press({ pathname: "/start.html", search: "" });
   assert.equal(kept.get("place"), "78.1875");
-  // A mouse button beside the left one, no link: none of them keeps a place.
+  // Положение запоминаем только при щелчке левой кнопкой по ссылке.
   kept.delete("place");
   press(away, 1);
   press(null);
@@ -349,7 +346,7 @@ test("the next page puts the switch back on the saved line of the screen", () =>
     [[0, 38]],
   );
   assert.equal(kept.get("place"), "");
-  // A page without a saved place does not touch the scroll.
+  // Без сохранённой позиции прокрутка не меняется.
   assert.deepEqual(
     placeVisit({}).scrollTo.mock.calls.map((call) => [...call.arguments]),
     [],
@@ -357,7 +354,7 @@ test("the next page puts the switch back on the saved line of the screen", () =>
 });
 
 test("a step closed above gives its scroll back so that the clicked name stands still", () => {
-  // The other step is closing: the clicked name jumps before the scroll pays it back.
+  // Сначала заголовок смещается, затем прокрутка возвращает его на место.
   let top = 300;
   const { listeners, scrollTo, block } = onScreen(() => top);
   runBrowser("page-controls.browser.ts", {

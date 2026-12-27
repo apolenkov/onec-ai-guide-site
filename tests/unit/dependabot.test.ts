@@ -1,4 +1,3 @@
-// Tests the Dependabot configuration contract for every pinned ecosystem.
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -6,13 +5,13 @@ import { test } from "node:test";
 
 import { ROOT } from "../../scripts/lib/site.ts";
 
-// What the repository pins, and the file that shows it pins that ecosystem.
+// Для каждой зависимости указываем файл, в котором закреплена версия.
 const PINNED: Readonly<Record<string, string>> = {
   "github-actions": ".github/workflows",
   npm: "package-lock.json",
 };
 
-// The one agreed schedule: a single grouped pull request on days 1 and 15, 09:00 UTC.
+// Один общий запрос на обновление 1-го и 15-го числа.
 const CRONJOB = "0 9 1,15 * *";
 
 const ENTRY_SEPARATOR = /^ {2}- /m;
@@ -40,7 +39,7 @@ function entryFor(config: string, ecosystem: string): string | undefined {
   });
 }
 
-/** The lines of the multi-ecosystem-groups section; empty when the file has no such section. */
+/** Если раздела multi-ecosystem-groups нет, список строк пуст. */
 function groupsSection(config: string): string {
   const header = GROUPS_HEADER_PATTERN.exec(config);
   if (header === null) return "";
@@ -50,7 +49,7 @@ function groupsSection(config: string): string {
   return end === -1 ? rest : rest.slice(0, end);
 }
 
-/** The lines defining one group inside the section; undefined when the section does not name it. */
+/** Если группы нет, возвращаем undefined. */
 function groupBlock(section: string, name: string): string | undefined {
   const head = new RegExp(`^ {2}${escapeForRegExp(name)}:[ \\t]*$`, "m").exec(section);
   if (head === null) return undefined;
@@ -60,7 +59,7 @@ function groupBlock(section: string, name: string): string | undefined {
   return end === -1 ? body : body.slice(0, end);
 }
 
-/** Whether a block schedules with `interval: cron` on exactly the agreed cronjob. */
+/** Проверяем точное расписание при interval: cron. */
 function hasCronSchedule(block: string): boolean {
   return CRON_INTERVAL_PATTERN.test(block) && CRONJOB_PATTERN.test(block);
 }
@@ -74,8 +73,7 @@ function groupProblems(section: string, entry: string, ecosystem: string): strin
   return hasCronSchedule(block) ? [] : [`${ecosystem}: group "${name}" is not cron "${CRONJOB}"`];
 }
 
-/** A member of a multi-ecosystem group may not set `open-pull-requests-limit`: GitHub rejects
- * such a file entirely; only the group itself may carry the limit. */
+/** Для участника общей группы нельзя задавать собственный лимит открытых запросов. */
 function memberLimitProblems(entry: string, ecosystem: string): string[] {
   if (!GROUP_REF_PATTERN.test(entry) || !OPEN_PR_LIMIT_PATTERN.test(entry)) return [];
   return [`${ecosystem}: open-pull-requests-limit is not allowed in a multi-ecosystem-group`];
@@ -93,8 +91,7 @@ function entryProblems(config: string, section: string, ecosystem: string): stri
   ];
 }
 
-/** One message when the entries do not all name the same group: one grouped pull request needs
- * one group, while Dependabot would open a separate pull request for every group. */
+/** При несовпадении групп выдаём одну общую ошибку. */
 function sharedGroupProblems(config: string, ecosystems: readonly string[]): string[] {
   const names = [
     ...new Set(
@@ -110,9 +107,6 @@ function sharedGroupProblems(config: string, ecosystems: readonly string[]): str
     : [];
 }
 
-/** What is wrong with the Dependabot file for the given ecosystems: missing, off the agreed
- * schedule, outside a declared and equally scheduled group, with a group member setting
- * open-pull-requests-limit, without patterns or a seven-day cooldown, or split over two groups. */
 function problems(config: string, ecosystems: readonly string[]): string[] {
   const section = groupsSection(config);
   return [
@@ -136,7 +130,7 @@ async function pinnedEcosystems(): Promise<string[]> {
   return pinned;
 }
 
-// A correct group and entry; every negative test breaks one of them in exactly one place.
+// Каждый отрицательный пример меняет одно условие в корректной конфигурации.
 const GROUP_LINES = [
   "multi-ecosystem-groups:",
   "  all:",

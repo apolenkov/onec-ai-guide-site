@@ -1,11 +1,10 @@
-// Data: the three systems of start.html and its two sister pages, and the commands of each. The answers of the Mac are
-// the run of start-page-run.ts; OneScript output reconfirmed on Debian 13 x64 on 25 December 2026. The commands of Debian were run on 24 December 2026 in a new Debian 12 (x64, Russian),
-// steps 1 to 3 and the removal without its Docker lines: OneScript 2.2.0, VS Code 1.151.1. Its answers were the ones of the Mac but for the version of Git, the word of sha256sum and the words
-// of a failed check, which OneScript prints in the language of the system. Nobody has run the commands of
-// Windows: their answers are what should come. Steps 4 and 5 were run by the commands of the page on a Mac with an
-// Apple processor on 25 December 2026, without the installation of Docker, the log and VS Code; on no other system.
-// The commands of EDT were run on no system.
-// No files, no network.
+// Вывод для Mac взят из start-page-run.ts. Вывод OneScript перепроверили 25.12.2026 на Debian 13 x64.
+// На чистой Debian 12 x64 с русским интерфейсом 24.12.2026 прошли шаги 1–3 и удаление без команд Docker.
+// Использовали OneScript 2.2.0 и VS Code 1.151.1. От Mac отличались версия Git, ответ sha256sum
+// и сообщение об ошибке проверки, которое OneScript выводит на языке системы.
+// Для Windows приводим ожидаемый вывод. Команды не запускали.
+// Шаги 4 и 5 проверили 25.12.2026 только на Mac с процессором Apple, без установки Docker, журнала и VS Code.
+// Команды EDT не запускали ни на одной системе.
 
 import type { TerminalLine } from "./components/screens/code.ts";
 import { PICKUP_RECEIPT, runs } from "./start-page-run.ts";
@@ -14,50 +13,42 @@ export type Os = "windows" | "mac" | "debian";
 
 export type Block = keyof typeof runs;
 
-/** The steps of the page and the removal after them. */
 export type Part = "step-1" | "step-2" | "step-3" | "step-4" | "step-5" | "step-6" | "remove";
 
-/** A walk through the page that somebody made on this system. */
 interface Walk {
-  /** Whose answers stand under the commands. */
+  /** Источник ответов под командами. */
   answer: string;
-  /** The system and the date, for the line under the map. */
+  /** Система и дата для подписи под картой. */
   checked: string;
-  /** The parts that were run, each with what of it was not; an empty line says that all of it was. */
+  /** Для каждой части указываем, что пропустили. Пустая строка означает, что проверили всё. */
   parts: Partial<Record<Part, string>>;
 }
 
 export interface System {
   os: Os;
-  /** The name in the switch. */
   name: string;
   output: string;
-  /** The folder of the example as the reader types it. */
+  /** Путь к примеру в том виде, в каком его вводит читатель. */
   folder: string;
-  /** The command of the test, run in that folder. */
   test: string;
-  /** The key that saves, and the one held with it. */
   key: "Cmd" | "Ctrl";
-  /** Without it nobody has run anything of the page. */
+  /** Если поле отсутствует, команды на этой системе не запускали. */
   walk?: Walk;
   runs: Record<Block, readonly TerminalLine[]>;
-  /** Commands whose answers the page does not show. */
+  /** Вывод этих команд на странице не показываем. */
   typed: {
-    /** When there is no Git. */
     git: readonly string[];
-    /** When the terminal does not find Claude Code. */
     path: readonly string[];
     prepare: readonly string[];
     vscode: readonly string[];
     claude: readonly string[];
     edt: readonly string[];
-    /** Puts the archive of the learning 1C beside compose.yaml. */
+    /** Копирует архив учебной версии 1С в папку с compose.yaml. */
     distro: readonly string[];
-    /** Accepts the license, builds and starts the container. */
     up: readonly string[];
-    /** The container of 1C, the extension and the folders of the course only. */
+    /** Удаляем только контейнер 1С, расширение и папки курса. */
     remove: readonly string[];
-    /** Programs a reader may have had before the course. */
+    /** Эти программы могли стоять у читателя до начала курса. */
     removePrograms: readonly string[];
   };
 }
@@ -72,7 +63,7 @@ const CLAUDE_SH = "curl -fsSL https://claude.ai/install.sh | bash";
 
 const pathTo = (profile: string): string =>
   `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ${profile}`;
-/** The browser of Debian saves a file here, under a name in the language of the system. */
+/** В Debian имя папки загрузок зависит от языка системы. */
 const DOWNLOAD_FOLDER = `"$(dir=$(xdg-user-dir DOWNLOAD 2>/dev/null) && [ -n "$dir" ] && printf '%s' "$dir" || printf '%s' "$HOME/Downloads")"`;
 const DOWNLOADS = `cd ${DOWNLOAD_FOLDER}`;
 
@@ -82,7 +73,7 @@ const ONEC_ARCHIVE = "training_*_LinuxRun.tar.gz";
 const UP = [
   `cd ${DOCKER_FOLDER} && ONEC_LICENSE_OK=yes docker compose up -d && docker compose logs -f`,
 ];
-/** Only stop the named example. Volumes and the reader’s work remain intact. */
+/** Останавливаем только этот пример. Тома и файлы читателя сохраняются. */
 const DOWN_SH = [
   'docker compose -f "$HOME/onec-start/onec-ai-guide-site/examples/onec-docker/compose.yaml" down',
 ];
@@ -92,7 +83,7 @@ const WINDOWS_SHA256 = "b12f2c44445e19d5c627f63af5cefd3eb7ad4e36b939bbd49c073e09
 const DEBIAN_ARCHIVE = "OneScript-2.2.0-linux-x64.zip";
 const DEBIAN_SHA256 = "3b3b0a96e141d6758b74cbf492d5e5c11823bfd92318caff1aaa19bd500f1df7";
 
-/** The block of the Mac with the commands of another system: the answer is the one to expect. */
+/** Подставляем команды другой системы в блок для Mac. Вывод здесь ожидаемый. */
 function retyped(
   block: Block,
   commands: readonly string[],
@@ -101,7 +92,7 @@ function retyped(
   return [...commands.map((command): TerminalLine => ["command", command]), ...answer];
 }
 
-/** A failed check in a Russian Debian: OneScript prints the two values in Russian where the Mac had True and False. */
+/** При ошибке проверки в русской Debian OneScript выводит русские названия вместо True и False. */
 const inRussian = (block: Block): readonly TerminalLine[] =>
   runs[block]
     .filter(([kind]) => kind !== "command")
@@ -115,7 +106,7 @@ const WINDOWS_TEST = String.raw`..\onescript\bin\oscript.exe test.os`;
 const WINDOWS_FOLDER = String.raw`$HOME\onec-start\order-address`;
 const WINDOWS_OPEN = String.raw`cd $HOME\onec-start\order-address`;
 
-// Each copied block is one fail-closed group; it cannot continue in an old folder after an error.
+// При ошибке останавливаем весь блок, иначе следующие команды могут выполниться в прежней папке.
 const chainSh = (items: readonly string[]): string[] =>
   items.map((item, index) => (index === items.length - 1 ? item : `${item} &&`));
 const psNative = (command: string): string =>
@@ -161,7 +152,7 @@ const SH_SAVE = [
   "  fi",
   `} && ${SAVE}`,
 ];
-// The numeric receipt remains readable if Windows PowerShell decodes the Russian text incorrectly.
+// Числа можно прочитать, даже если Windows PowerShell неверно определил кодировку русского текста.
 const PS_SAVE = psBlock([
   WINDOWS_OPEN,
   `$result = & ${WINDOWS_TEST}`,
@@ -170,7 +161,7 @@ const PS_SAVE = psBlock([
   `if ($status -ne 0 -or -not ($result -match '^[^0-9:;]+: 4; [^0-9:;]+: 8; [^0-9:;]+: 0\\.$')) { throw "${SAVE_ERROR}" }`,
   psNative(SAVE),
 ]);
-/** Answers of the earlier test and commit, not a repeated platform run. */
+/** Вывод теста и коммита взят из прежнего запуска. Платформу повторно не запускали. */
 const SAVE_ANSWER: readonly TerminalLine[] = [
   ["ok", PICKUP_RECEIPT],
   ...runs.commit.filter(([kind]) => kind !== "command"),

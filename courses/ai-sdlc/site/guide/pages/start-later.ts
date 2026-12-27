@@ -1,6 +1,5 @@
-// Steps 4 to 6 of the installation and the removal. Steps 4 and 5 lead through the Docker environment of
-// examples/onec-docker; which system ran them stands in RUN_OF_DOCKER. Buttons to press stand as a line of pictures,
-// not as a paragraph.
+// На шагах 4 и 5 используем окружение из examples/onec-docker.
+// В RUN_OF_DOCKER указано, на какой системе проверили эти шаги.
 
 import { nameHtml } from "../../html-text.ts";
 import { chain, type Step } from "../components/lists.ts";
@@ -19,14 +18,13 @@ const ORIGINAL_FOLDER: Record<Os, string> = {
   debian: "~/onec-start/onec-ai-guide-site/examples/order-address",
 };
 
-/** Buttons and files that several steps name. */
 const UNPACK = "Распаковать";
 const INSTALL = "Установить";
 const CYRILLIC = "Окно не появилось: уберите кириллицу из пути.";
 
 const text = (html: string): string => `<p>${html}</p>`;
 const link = (href: string, name: string): string => `<a href="${href}">${name}</a>`;
-/** A long name of a file may end after a sign of it. */
+/** Длинное имя файла можно перенести после знака препинания. */
 const fileName = (name: string): string =>
   `<code>${name.replaceAll(/(?<=[._-])/gu, "<wbr>")}</code>`;
 
@@ -46,14 +44,14 @@ const DOCKER: Record<Os, string> = {
   ),
 };
 
-/** Who has run the Docker environment: said at both steps of 1C. */
+/** На обоих шагах работы с 1С указываем, кто запускал Docker. */
 const RUN_OF_DOCKER: Record<Os, string> = {
   windows: "На Windows не запускали. Docker-среду проверяли только на Mac с процессором Apple.",
   mac: "Запускали на Mac с процессором Apple: Docker и архив 1С уже были.",
   debian: "На Debian Docker-среду не запускали: ее проверяли на Mac с процессором Apple.",
 };
 
-/** The page of the screen of the container; only this computer can open it. */
+/** Экран контейнера доступен только с этого компьютера. */
 const SCREEN = "http://localhost:6081/vnc.html?autoconnect=1&resize=scale";
 
 const archiveStep: Step = {
@@ -95,7 +93,7 @@ const screenStep: Step = {
     note("Образ и тома с 1С никому не передавайте: учебная версия выдана вам."),
 };
 
-/** What goes wrong with the archive: on Windows a masked Copy-Item stays silent, Safari on the Mac unpacks the .gz. */
+/** В Windows Copy-Item с маской может пропустить файл без предупреждения. На Mac Safari распаковывает .gz. */
 const ARCHIVE_ONE = "Архив в папке нужен ровно один.";
 const ARCHIVE_LOST = "Файл не найден: проверьте папку загрузок.";
 const ARCHIVE_HELP: Record<Os, readonly string[]> = {
@@ -205,7 +203,7 @@ const assistantStep: Step = {
     help(`Нет «1С:Напарник»: ${link("https://code.1c.ai/plugin/", "поставьте плагин")}.`),
 };
 
-/** The module of the clone: the copy in the folder of the work already holds the new rule. */
+/** Берём модуль из клона, поскольку в рабочей папке уже действует новое правило. */
 const ORIGINAL: Record<Os, string> = {
   windows: `${ORIGINAL_FOLDER.windows}\\common-module.bsl`,
   mac: `${ORIGINAL_FOLDER.mac}/common-module.bsl`,
@@ -235,7 +233,6 @@ export function edtStep(system: System): string {
   ]);
 }
 
-/** Where Claude Code keeps its settings. */
 const SETTINGS: Record<Os, string> = {
   windows: String.raw`$env:<wbr>USERPROFILE<wbr>\.claude`,
   mac: "~/.claude",
@@ -246,12 +243,12 @@ const GONE = "этой программы уже нет, пропустите с
 
 const NO_DOCKER = "<code>docker</code> не найден: шаг 4 не делали, пропустите строку.";
 
-/** Stopping the named container leaves the work and volumes intact. */
+/** После остановки контейнера тома и файлы читателя сохраняются. */
 const DOCKER_FIRST = note(
   "Сначала запустите Docker и дождитесь его готовности. При ошибке остановки дальше не идите. Команда не удаляет файлы курса и тома.",
 );
 
-/** What this system did not run of the removal; an empty line says the walk covered all of it. */
+/** Перечисляем непроверенные части удаления. Пустая строка означает, что проверили всё. */
 const RUN_OF_REMOVAL: Record<Os, string> = {
   windows: "",
   mac: "",
@@ -264,7 +261,7 @@ const REMOVAL_ERRORS: Record<Os, readonly string[]> = {
   debian: [`Команда не найдена: ${GONE}`],
 };
 
-/** The traces of the course first; a program only goes when the reader installed it for the course. */
+/** Сначала удаляем файлы курса. Программы удаляем, только если их установили ради курса. */
 export function removal(system: System): string {
   const byHand = system.os === "mac" ? text("VS\u00A0Code из Applications в Корзину.") : "";
   const but = RUN_OF_REMOVAL[system.os];

@@ -1,8 +1,8 @@
-# Names of this repository; the shared part is standards/ls-lint.yml.
+# Общие правила имён лежат в standards/ls-lint.yml.
 ls: {}
 
 ignore:
-  # Local test output is generated.
+  # Результаты тестов создаются локально.
   - test-results
   - playwright-report
   # Чужой дистрибутив 1С кладет человек; папка вне Git, имена в ней не наши.

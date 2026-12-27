@@ -1,5 +1,3 @@
-// The picture of the company: where the code goes, what stands beside ADP and where the question to the AI goes.
-
 import { aiFork, node, sides, wire } from "../components/diagrams/net.ts";
 import { aiTools } from "../stages.ts";
 

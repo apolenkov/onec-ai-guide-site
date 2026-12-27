@@ -1,5 +1,3 @@
-// Tests the components the pages of the guide are made of.
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

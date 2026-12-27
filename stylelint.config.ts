@@ -1,10 +1,10 @@
-// Configures Stylelint for authored CSS: all standard rules except cascade order.
+// Для исходных стилей действуют стандартные правила, кроме порядка каскада.
 import type { Config } from "stylelint";
 
 const config: Config = {
   extends: ["stylelint-config-standard"],
   rules: {
-    // A font variable holds names of fonts, and a name such as Inter keeps its capital letter.
+    // Переменные шрифта содержат названия, например Inter.
     "value-keyword-case": ["lower", { ignoreProperties: ["/^--course-font-/"] }],
   },
 };

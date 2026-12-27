@@ -1,4 +1,4 @@
-// The sums of the page of prices, counted here by hand from the prices of the shops and of 1C.
+// Для проверки расчётов страницы цен считаем суммы вручную.
 import assert from "node:assert/strict";
 import test from "node:test";
 

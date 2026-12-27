@@ -1,15 +1,12 @@
-// What the site publishes: its pages, the copied files and the files of the root that are kept by hand.
-// publication-guard.ts stops the build on a file or a local link outside these lists.
-// A copied `<name>.browser.ts` is written as `<name>.js` by `toBrowserJs`.
+// Здесь перечислены страницы, копируемые файлы и исключения из сборки.
 
 import { EXAMPLE_URL } from "../../../scripts/lib/site.ts";
 import { recorded } from "../../../scripts/recorded-addresses.ts";
 
 export const HOME = "index.html";
-/** The process with the AI. */
 export const AI = "ai.html";
 
-/** The pages of the guide (guide/guide-pages.ts). */
+/** Страницы руководства из guide/guide-pages.ts. */
 export const guideOutputs: readonly string[] = [
   HOME,
   AI,
@@ -22,16 +19,16 @@ export const guideOutputs: readonly string[] = [
   "sources.html",
 ];
 
-/** Pages of the repository root that are kept by hand. */
+/** Эти страницы поддерживаем вручную. */
 export const keptFiles: readonly string[] = ["404.html"];
 
-/** A published address without a page of its own now, and the ids it held. */
+/** Старый адрес и якоря, которые нужно сохранить. */
 export interface FormerPage {
   output: string;
   ids: readonly string[];
 }
 
-/** The addresses readers may have saved (scripts/recorded-addresses.ts); moved-pages.ts leads each one on. */
+/** Сохранённые адреса читателей из scripts/recorded-addresses.ts обрабатывает moved-pages.ts. */
 export const formerPages: readonly FormerPage[] = Object.entries(recorded.pages)
   .filter(([output]) => !guideOutputs.includes(output) && !keptFiles.includes(output))
   .map(([output, ids]) => ({ output, ids: ids.filter((id) => id !== "main") }));
@@ -50,17 +47,15 @@ export const copiedFiles: readonly (readonly [source: string, output: string])[]
   ["browser/page-controls.browser.ts", "page-controls.js"],
 ];
 
-/** Folders of the repository that pages may link to on GitHub. */
+/** На эти папки репозитория можно ссылаться с сайта. */
 export const linkedFolders: readonly string[] = ["examples/", "openspec/"];
 
-/** A former address of the course that leads outside the site: where it leads and what the page says about it. */
+/** Куда ведёт старый адрес курса и что сообщить читателю. */
 export interface CourseMove {
   output: string;
-  /** The place on GitHub that holds the subject now; only EXAMPLE_URL may take a page out of the site. */
+  /** Только EXAMPLE_URL может вести за пределы сайта. */
   to: string;
-  /** The words on the link to that place. */
   name: string;
-  /** What the page says about the new place. */
   description: string;
 }
 
@@ -69,9 +64,9 @@ const ON_GITHUB = "Пример на GitHub";
 const TUTORIAL = `${EXAMPLE_URL}/blob/main/docs/tutorial.md`;
 const AI_DOCUMENT = `${EXAMPLE_URL}/blob/main/docs/ai.md`;
 const PHONE = "Пример «Телефон» на GitHub";
-/** What every page says when the example itself holds the subject. */
+/** Общий текст для ссылок на сам пример. */
 const IN_EXAMPLE = "Теперь об этом пример на GitHub: он сделан по тому же стандарту.";
-/** What a page says when a document of the example holds the subject. */
+/** Текст для ссылки на отдельный документ примера. */
 const inDocument = (file: string): string =>
   `Теперь об этом ${file} в примере на GitHub: он сделан по тому же стандарту.`;
 
@@ -80,7 +75,7 @@ const courseMove = (page: string, place: Omit<CourseMove, "output">): CourseMove
   ...place,
 });
 
-/** The course addresses readers may have saved; each stays a small page that leads to the example on GitHub. */
+/** По каждому старому адресу оставляем страницу со ссылкой на пример. */
 export const courseMoves: readonly CourseMove[] = [
   courseMove("index", { to: EXAMPLE_URL, name: ON_GITHUB, description: IN_EXAMPLE }),
   courseMove("setup", { to: EXAMPLE_URL, name: ON_GITHUB, description: IN_EXAMPLE }),
@@ -96,10 +91,10 @@ export const courseMoves: readonly CourseMove[] = [
   }),
 ];
 
-/** The kinds of files the build may carry to the repository root. */
+/** Сборка переносит в корень только файлы этих типов. */
 export const publishedExtensions: readonly string[] = [".html", ".css", ".js", ".svg"];
 
-/** The complete public site file list, shared by its build guard and local preview. */
+/** Проверка сборки и локальный просмотр используют один список файлов. */
 export const publishedFiles: ReadonlySet<string> = new Set([
   ...guideOutputs,
   ...keptFiles,

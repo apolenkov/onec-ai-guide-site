@@ -1,4 +1,3 @@
-// A former address moves a reader of the site on, to the page of the saved place or to the main one.
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
@@ -8,7 +7,7 @@ const SITE = "https://example.test/site/";
 
 const RELEASE = "допуск-выпуск-и-откат";
 
-/** The addresses the script opens for a former page with two places of their own. */
+/** Разные якоря старой страницы могут вести на разные страницы. */
 function open(address: string): string[] {
   const { hash, protocol } = new URL(address);
   const replace = mock.fn<(url: string) => void>();

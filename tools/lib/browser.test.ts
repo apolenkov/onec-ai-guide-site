@@ -1,15 +1,13 @@
-// Tests of browser.ts: the types of a browser source are stripped, the output name has no .browser,
-// and the build writes to .cache/browser, which the linter does not read. The private workspace also
-// checked the build folder with its structure linter; this repository has no such plugin — built page
-// scripts are committed in the root on purpose and are guarded by npm run check:site — so only the
-// cache rule is asserted here.
+// После удаления типов скрипт должен работать в браузере.
 import assert from "node:assert/strict";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 
 import { ESLint } from "eslint";
 
-import { browserOutput, toBrowserJs } from "./browser.ts";
+import { temporaryFolder } from "../../tests/helpers/temporary-folder.ts";
+import { browserOutput, readBrowserJs, toBrowserJs } from "./browser.ts";
 
 test("код для браузера: типы сняты, имя без .browser", () => {
   const js = toBrowserJs(
@@ -17,6 +15,13 @@ test("код для браузера: типы сняты, имя без .browse
   );
   assert.equal(js.trim(), "const total = [1, 2].reduce((sum, n) => sum + n, 0);");
   assert.equal(browserOutput("courses/x/slides/deck.browser.ts"), "courses/x/slides/deck.js");
+});
+
+test("источник браузера читается с диска и отдаётся без типов", async () => {
+  const folder = await temporaryFolder("browser-read");
+  const file = join(folder, "deck.browser.ts");
+  await writeFile(file, "const total: number = [1, 2].length + 1;\nexport { total };\n", "utf8");
+  assert.equal(readBrowserJs(file).trim(), "const total = [1, 2].length + 1;\nexport { total };");
 });
 
 test("сборка пишет в кеш, который линтер не читает", async () => {

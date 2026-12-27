@@ -1,5 +1,4 @@
-// HTML is read with parse5, which follows the HTML standard: comments, entities and attribute
-// positions are handled as in a browser, without regular expressions.
+// Разбираем HTML через parse5 по правилам браузера.
 import type { DefaultTreeAdapterMap } from "parse5";
 import { parse, parseFragment } from "parse5";
 
@@ -7,15 +6,13 @@ export type HtmlNode = DefaultTreeAdapterMap["node"];
 export type HtmlElement = DefaultTreeAdapterMap["element"];
 type HtmlChildNode = DefaultTreeAdapterMap["childNode"];
 
-// scriptingEnabled: false parses <noscript> content as markup, so its links are checked too.
+// При scriptingEnabled: false содержимое <noscript> разбирается как разметка.
 const OPTIONS = { sourceCodeLocationInfo: true, scriptingEnabled: false };
 
-/** The children of a node; leaf nodes have none. */
 function children(node: HtmlNode): readonly HtmlChildNode[] {
   return "childNodes" in node ? node.childNodes : [];
 }
 
-/** True when the node is an element. */
 function isElement(node: HtmlNode): node is HtmlElement {
   return "tagName" in node && typeof node.tagName === "string";
 }
@@ -24,7 +21,7 @@ export function parseDocument(source: string): DefaultTreeAdapterMap["document"]
   return parse(source, OPTIONS);
 }
 
-/** For HTML embedded in Markdown, such as <img src>. */
+/** Для HTML внутри Markdown, например <img src>. */
 export function parseHtmlFragment(source: string): DefaultTreeAdapterMap["documentFragment"] {
   return parseFragment(source, OPTIONS);
 }
@@ -46,14 +43,14 @@ function* elementTree(element: HtmlElement): Generator<HtmlElement> {
   yield* elements(templateContent(element));
 }
 
-/** Element nodes in document order, including template contents. */
+/** Обходим элементы в порядке документа, включая содержимое template. */
 export function* elements(node: HtmlNode): Generator<HtmlElement> {
   for (const child of children(node)) {
     if (isElement(child)) yield* elementTree(child);
   }
 }
 
-/** Their text is for the browser, not for a reader. */
+/** Служебный текст браузера читателю не виден. */
 const UNREAD = new Set(["script", "style"]);
 
 function* textValues(node: HtmlNode): Generator<string> {
@@ -65,12 +62,12 @@ function* textValues(node: HtmlNode): Generator<string> {
   }
 }
 
-/** The texts of all text nodes of the source in order, template contents included; comments, tags, scripts and styles stay out. */
+/** Собираем текстовые узлы по порядку, включая шаблоны. */
 export function textParts(source: string): string[] {
   return [...textValues(parseHtmlFragment(source))];
 }
 
-/** All text of the source as a reader sees it: entities decoded by parse5. Plain text, not safe HTML. */
+/** Текст для читателя с декодированными сущностями. */
 export function textOfHtml(source: string): string {
   return textParts(source).join("");
 }

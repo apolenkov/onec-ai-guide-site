@@ -1,5 +1,4 @@
-/* The page of questions: the line of jumps, the big answer under each question, the proof of the program,
-   its sources and the commands to repeat it. Every color and size comes from tokens.css. */
+/* Вопросы и ответы */
 .jump {
   margin-bottom: var(--space-20);
 }
@@ -20,7 +19,7 @@
   text-decoration: none;
 }
 
-/* The answer stands big between the question and its proof */
+/* Ответ между вопросом и доказательством */
 .answer {
   max-width: 80ch;
   margin-bottom: var(--space-14);
@@ -48,7 +47,7 @@
   font-weight: 400;
 }
 
-/* What the program printed keeps the colors of the terminal on every page of the guide */
+/* Для вывода программы сохраняем цвета терминала. */
 .evidence pre {
   padding: var(--space-12);
   border-radius: 10px;
@@ -80,7 +79,7 @@
   font-weight: 700;
 }
 
-/* The three states of the dispute with the extension: was, stopped being, still is not */
+/* Три состояния расширения */
 .tiles {
   display: grid;
   gap: var(--space-10);
@@ -134,7 +133,7 @@
   margin-top: var(--space-8);
 }
 
-/* A block without the button of copying: its name keeps clear of the frame */
+/* Место под заголовок блока без кнопки копирования */
 .repeat .commands:not([data-copy]) p {
   padding: var(--space-8) var(--space-12);
 }

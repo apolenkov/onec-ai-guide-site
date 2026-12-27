@@ -1,4 +1,3 @@
-// Shared site constants and path helpers for the publication checks and tests.
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
@@ -7,15 +6,13 @@ import { attribute, elements, parseHtmlFragment } from "./html.ts";
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide-site/";
 export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/";
-/** The public example made by the standard of the site; the only repository a site page may lead outside to. */
+/** Публичный пример по стандарту сайта. */
 export const EXAMPLE_URL = "https://github.com/apolenkov/onec-order-reference";
 
-/** The former later parts of a chapter, such as docs/pilot-02.html. */
+/** Продолжения старых глав, например docs/pilot-02.html. */
 export const PART_SUFFIX = /-\d{2}(?=\.html$)/u;
 
-// courses/ and tools/ hold the sources and the build; the checks read the published pages they make.
-// docs/gif/ holds the frames of the README animation, not a page.
-// .cache/ is local build output and scratch: every other tool ignores it, and the README sends builds there.
+// В courses/ и tools/ лежат исходники и инструменты сборки.
 const SKIPPED_DIRS = new Set([
   ".cache",
   ".git",
@@ -29,12 +26,12 @@ const SKIPPED_DIRS = new Set([
 ]);
 const ENTITY_PATTERN = /&(?:#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi;
 
-/** A relative path with "/" as the separator, whatever the system uses. */
+/** Во всех системах используем разделитель пути «/». */
 export function toPosix(file: string, separator = path.sep): string {
   return file.split(separator).join("/");
 }
 
-/** Paths relative to root of files with the given extensions, sorted, with "/" on every system. */
+/** Сортируем пути от корня для воспроизводимого результата. */
 export async function listFiles(extensions: readonly string[], root = ROOT): Promise<string[]> {
   const entries = await readdir(root, { recursive: true, withFileTypes: true });
   return entries
@@ -44,7 +41,7 @@ export async function listFiles(extensions: readonly string[], root = ROOT): Pro
     .sort();
 }
 
-/** Decode only complete references; the HTML attribute tokenizer leaves ambiguous named references intact. */
+/** Декодируем только полные ссылки на символы. Неоднозначные имена в атрибутах HTML оставляем как есть. */
 function decodeEntity(match: string): string {
   const [element] = elements(parseHtmlFragment(`<a href="${match}"></a>`));
   return element === undefined ? match : (attribute(element, "href") ?? match);

@@ -1,11 +1,9 @@
-// The frame of every page: the bar of the menu, its seven items and the place of the back link.
-
 import { AI, HOME } from "../../build-config.ts";
 import { escapeHtml, relativeTo } from "../../html-text.ts";
 import { headFacts } from "../../publication/page-facts.ts";
 import { icon } from "./icons.ts";
 
-/** The look of the site: "light" or "blue". Both are sets of variables in styles/tokens.css. */
+/** Обе темы заданы переменными в styles/tokens.css. */
 const LOOK = "light";
 const SITE_NAME = "ИИ в разработке 1С";
 
@@ -19,10 +17,10 @@ const menu: readonly (readonly [output: string, title: string])[] = [
   ["start.html", "Новичку"],
 ];
 
-/** How many of the last items stand under the more button when a row cannot hold all of them. */
+/** Сколько последних пунктов перенести в «Ещё». */
 const EXTRA = 2;
 
-/** A built page: its path from the root of the site and its text. */
+/** Путь от корня сайта и содержимое страницы. */
 export interface Page {
   output: string;
   html: string;
@@ -30,20 +28,19 @@ export interface Page {
 
 export interface GuidePage {
   output: string;
-  /** The heading of the page and the name of its tab. */
+  /** Заголовок страницы и название вкладки. */
   heading: string;
   description: string;
-  /** Everything in <main>, the heading too. */
+  /** Содержимое <main> вместе с заголовком. */
   main: string;
-  /** The link one goes back by; its place of 44 px stands on every page, this link or none. */
+  /** Под ссылку назад всегда оставляем 44 пикселя. */
   back?: string;
-  /** A stylesheet only this page needs. */
   style?: string;
-  /** Only a former address has it: the page that has the subject now. */
+  /** Только для старого адреса. Указывает, куда переехал материал. */
   movedTo?: string;
 }
 
-/** The menu item a page belongs to: the systems of a newcomer are parts of one page. */
+/** Страницы установки для разных систем относятся к одному пункту меню. */
 function menuItemOf(output: string): string {
   return output.startsWith("start-") ? "start.html" : output;
 }
@@ -54,9 +51,7 @@ function menuHtml(output: string): string {
     const current = target === menuItemOf(output) ? ` aria-current="${kind}"` : "";
     return `<li><a href="${relativeTo(output, target)}"${current}>${title}</a></li>`;
   });
-  // The more button repeats the last items: the row hides them there, its list shows them here.
-  // The copies keep the mark of the current page: a reader without scripts sees it at a narrow
-  // width too, and the script throws these copies away before it moves the names themselves.
+  // Без скрипта последние пункты дублируются в «Ещё», а в строке их скрывают стили.
   const extra = items.slice(items.length - EXTRA);
   return `<header class="top"><a class="logo" href="${relativeTo(output, HOME)}">${SITE_NAME}</a>
 <nav class="menu" aria-label="Основное меню">
@@ -67,7 +62,6 @@ function menuHtml(output: string): string {
 </nav></header>`;
 }
 
-/** The <head> of a page: its title, what search engines keep about it, its stylesheets. */
 function headHtml(page: GuidePage): string {
   const { output, heading, description, style, movedTo } = page;
   const title = output === HOME ? SITE_NAME : `${heading} · ${SITE_NAME}`;

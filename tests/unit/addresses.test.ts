@@ -1,4 +1,3 @@
-// Tests that no published address is lost, and that the recorded list cannot be rebuilt without one.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";

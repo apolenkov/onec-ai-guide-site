@@ -1,4 +1,4 @@
-// The native push guard checks the outgoing commit, index and actual bytes in a synthetic repository.
+// Перед отправкой сверяем коммит, индекс и файлы на диске.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

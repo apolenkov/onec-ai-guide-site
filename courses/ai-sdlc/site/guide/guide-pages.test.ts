@@ -1,5 +1,3 @@
-// Tests the published pages of the guide: the menu, the stages, the amount and the width of words.
-
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -20,16 +18,16 @@ function pageOf(output: string): string {
   return html;
 }
 
-/** The part of a page between two tags; pages of the guide have each of them once. */
+/** Каждый из двух тегов встречается на странице ровно один раз. */
 function inside(html: string, tag: "main" | "header"): string {
   return at(html.split(new RegExp(`</?${tag}[^>]*>`, "u")), 1);
 }
 
-/** A block that can be closed and holds no other such block. */
+/** Внутри блока нет других раскрывающихся блоков. */
 const BLOCK =
   /<details(?<attributes>[^>]*)>(?<summary><summary>(?:(?!<\/summary>)[\s\S])*<\/summary>)(?<body>(?:(?!<\/?details)[\s\S])*)<\/details>/u;
 
-/** A page as the reader sees it: of a closed block only its name is on the screen. */
+/** У закрытого блока виден только заголовок. */
 function seen(html: string): string {
   const found = BLOCK.exec(html);
   if (found === null) return html;
@@ -38,10 +36,9 @@ function seen(html: string): string {
   return seen(html.replace(found[0], () => `<div>${shown}</div>`));
 }
 
-/** The installation stands on three pages. */
 const isStart = (output: string): boolean => /^start(?:-\w+)?\.html$/u.test(output);
 
-/** Texts of the blocks of <main> a reader sees: no lines of stages, no code, no names of a terminal or rows. */
+/** Пропускаем строки этапов, код и подписи терминалов и рядов. */
 function blocksOf(html: string): string[] {
   return inside(html, "main")
     .replace(/<nav[\s\S]*?<\/nav>/gu, "")
@@ -80,13 +77,13 @@ test("the guide has the standard, the process, the questions, three pages of ins
   );
 });
 
-/** The page the menu marks: the page itself or the one it is a part of. */
+/** Для вложенной страницы меню выделяет родительскую. */
 function markedFor(output: string): string {
   if (isStart(output)) return "start.html";
   return output;
 }
 
-/** The seven names of the menu, then the two that the more button repeats. */
+/** Семь пунктов меню и два повтора под кнопкой «Ещё». */
 const MENU_ITEMS = [
   "Стандарт",
   "Процесс с ИИ",
@@ -104,7 +101,6 @@ test("the menu has seven items and marks the one a page belongs to", () => {
       at(inside(html, "header").split('aria-label="Основное меню"'), 1).split("</nav>"),
       0,
     );
-    // The line holds seven names; the more button repeats the last two.
     const line = linksIn(at(nav.split('class="menu-list"'), 1).split("</details>")[0] ?? "");
     assert.deepEqual(
       line.map(({ text }) => text),
@@ -126,7 +122,6 @@ test("the menu has seven items and marks the one a page belongs to", () => {
   }
 });
 
-/** The stages under a picture: each from its place to the next one. */
 function walkOf(output: string): Map<string, string> {
   const list = at(pageOf(output).split(/<ol class="walk(?: walk-ai)?">/u), 1);
   const starts = stages.map(({ id }) => list.indexOf(`<li id="${id}">`));
@@ -185,7 +180,7 @@ test("the standard leads from the support back to the requirements on the same p
   );
 });
 
-/** The proof links of the stages; those without a proof hold an empty list. */
+/** Если у этапа нет подтверждений, список ссылок пуст. */
 function proofsOf(output: string): Map<string, string[]> {
   return new Map(
     [...walkOf(output)].map(([id, html]) => [
@@ -295,7 +290,6 @@ test("the review shows only the lines around the mistake", () => {
   }
 });
 
-/** The stages in their order: the link of each heading. */
 function stagesOf(output: string): string[] {
   const picture = at(pageOf(output).split('<ol class="flow-stages">'), 1);
   return [...picture.matchAll(/<h2><a href="([^"]+)">/gu)].map(([, href = ""]) => href);
@@ -320,7 +314,7 @@ test("the standard leads on to the process with the AI, and the process to the i
 });
 
 test("the standard has no AI in its picture and its words", () => {
-  // The switch, the button and the twin links only lead to the other page.
+  // Переключатель, кнопка и парные ссылки ведут только на вторую страницу.
   const own = inside(pageOf("index.html"), "main")
     .replace(/<nav[\s\S]*?<\/nav>/u, "")
     .replace(/<p class="next">[\s\S]*?<\/p>/u, "")
@@ -357,7 +351,7 @@ test("the chart fills as many figures as its text says", () => {
     text,
     new RegExp(`${String(all)} разработчиков сэкономят около ${String(all * 2)} часов`, "u"),
   );
-  // Two hours of each: so many weeks of 40 hours.
+  // Каждый разработчик экономит два часа из 40 за рабочую неделю.
   assert.equal(filled, (all * 2) / 40);
 });
 
@@ -367,7 +361,6 @@ interface Opened {
   id: string;
 }
 
-/** The links of all pages that stay on the site. */
 function ownLinks(): Opened[] {
   return [...pages].flatMap(([output, html]) =>
     linksIn(html).flatMap(({ href }) => {
@@ -385,7 +378,7 @@ test("a link inside the guide opens a page and a place that exist", () => {
 });
 
 test("a page keeps to its number of words", () => {
-  // What each page had when the limit was set; a new line raises it by hand.
+  // Пределы взяли со страниц на момент проверки. При добавлении строки их пересматриваем вручную.
   const limits = new Map([
     ["index.html", 820],
     ["ai.html", 687],
@@ -394,7 +387,7 @@ test("a page keeps to its number of words", () => {
     ["price.html", 777],
     ["sources.html", 673],
   ]);
-  // What a reader of the installation sees: no commands, no closed blocks.
+  // Команды и содержимое закрытых блоков читатель сразу не видит.
   const START_LIMIT = 193;
   const count = (html: string): number => wordsOf(blocksOf(html).join(" ")).length;
   for (const [output, html] of pages) {
@@ -405,10 +398,10 @@ test("a page keeps to its number of words", () => {
 });
 
 test("a word fits its box in the pictures and on a phone with large text", () => {
-  // A cell of a picture is about 128 px wide from 75rem on; a phone bubble of 160 % text holds 15 letters.
+  // При ширине от 75rem ячейка занимает около 128 пикселей. На телефоне при масштабе 160 % помещается 15 букв.
   const LONGEST = 15;
   for (const [output, html] of pages) {
-    // A long name of the configuration may end where the page allows it.
+    // В длинном названии конфигурации учитываем места, где разрешён перенос.
     const long = blocksOf(html.replaceAll("<wbr>", " "))
       .flatMap((text) => text.split(/[\s/-]+/u))
       .filter((word) => word.length > LONGEST);
@@ -424,9 +417,8 @@ const toolCaptions = new Map(
   ]),
 );
 
-/** Every run of four words inside one block of a page. */
 function phrasesOf(html: string): Set<string> {
-  // Only tool captions deliberately repeat. Other links to the same files still count.
+  // Намеренно повторяем только подписи инструментов. Остальные ссылки на те же файлы учитываем.
   const withoutTools = html.replace(
     /<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu,
     (link: string, href: string, body: string) =>
@@ -439,14 +431,14 @@ function phrasesOf(html: string): Set<string> {
 }
 
 test("a phrase stands on one page only", () => {
-  // The two pictures are one page seen twice.
+  // Две схемы считаем двумя видами одной страницы.
   const standard = phrasesOf(pageOf("index.html"));
   const found = [...pages].flatMap(([output, html]) =>
     [...phrasesOf(html)]
       .filter((phrase) => output !== "ai.html" || !standard.has(phrase))
       .map((phrase) => ({ output: isStart(output) ? "start.html" : output, phrase })),
   );
-  // The three systems are one installation: a phrase of theirs counts once.
+  // Общие фразы трёх вариантов установки считаем один раз.
   const once = new Map(found.map((place) => [`${place.output} ${place.phrase}`, place]));
   const repeated = [...Map.groupBy(once.values(), ({ phrase }) => phrase)]
     .filter(([, places]) => places.length > 1)
@@ -461,7 +453,6 @@ test("a drawn window of 1C is called a drawing once on its page", () => {
   }
 });
 
-/** The rows of the tools of a team. */
 function waysOf(output: string): string[] {
   return [...pageOf(output).matchAll(/<section class="way">[\s\S]*?<\/section>/gu)].map(
     ([row]) => row,

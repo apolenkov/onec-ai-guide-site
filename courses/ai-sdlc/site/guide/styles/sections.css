@@ -1,5 +1,4 @@
-/* The pages of a team (rows of ways of work, the first month, ready skills) and of the infrastructure (the picture of
-   the company, places for a workplace, what to buy, a day of a developer, the checks of a pilot). */
+/* Способы работы команды и первые месяцы внедрения */
 .ways {
   display: grid;
   gap: var(--space-24);
@@ -91,7 +90,7 @@
   color: var(--ai-ink);
 }
 
-/* What is new stands apart from what stays */
+/* Отделяем новые инструменты от тех, что уже есть. */
 .way-after {
   display: grid;
   overflow: hidden;
@@ -169,7 +168,7 @@
   color: var(--person);
 }
 
-/* The picture of the company: one column on a phone */
+/* На телефоне выстраиваем схему компании в одну колонку. */
 .net {
   position: relative;
   display: grid;
@@ -247,7 +246,7 @@
   color: var(--person);
 }
 
-/* Places for a workplace */
+/* Размещение рабочего места */
 .mini {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -310,7 +309,7 @@
   line-height: 1;
 }
 
-/* The question about the AI stands apart from the way of the release and forks into two equal branches */
+/* Выбор ИИ показываем отдельно от пути выпуска. */
 @media (width < 64rem) {
   .net > .zone {
     grid-area: 3 / 1 / 14 / -1;
@@ -462,7 +461,7 @@
   }
 }
 
-/* The page of the infrastructure: the line of jumps, the fourth server, what to buy, the day and the parts of ADP */
+/* Навигация по разделам инфраструктуры */
 .jump {
   margin-bottom: var(--space-20);
 }
@@ -573,8 +572,7 @@
   grid-column: 1 / -1;
 }
 
-/* The line of an hour node takes its second column: it is more specific than the line of a tile,
-   so the tile above is its base, not its follower. */
+/* Время занимает второй столбец. */
 .hours > .node p {
   grid-column: 2;
 }
@@ -591,7 +589,7 @@
   border: 2px solid var(--ink);
 }
 
-/* Hours that return the price: a cell is half an hour, the line stands at the hours of the survey */
+/* Шкала окупаемости с шагом в полчаса */
 .payback {
   display: grid;
   gap: var(--space-20);
@@ -619,7 +617,7 @@
   font-size: var(--size-15);
 }
 
-/* A number that grows with the team takes no new line: on a phone it has its own from the start */
+/* При росте команды число должно оставаться на одной строке. */
 @media (width < 48rem) {
   .payback h3 {
     flex-basis: 100%;
@@ -662,7 +660,7 @@
   opacity: 0.4;
 }
 
-/* The hours go on past the end of the scale */
+/* Значение за пределами шкалы */
 .scale .more {
   clip-path: polygon(0 0, 50% 0, 100% 50%, 50% 100%, 0 100%);
 }
@@ -692,8 +690,7 @@
   margin-top: var(--space-8);
 }
 
-/* The list of a day and its bold stand after every plain list of these sections: of the same kind,
-   but more specific, so the lists above are its base, not its follower. */
+/* Распорядок дня */
 .skills ul li {
   display: flex;
   gap: var(--space-8);
@@ -739,7 +736,7 @@
   border-color: var(--window-empty);
 }
 
-/* The hint and the answer share one place as high as the higher of them */
+/* Под подсказку и ответ резервируем высоту большего из них. */
 .counter output {
   display: grid;
   margin-top: var(--space-16);
@@ -938,7 +935,7 @@
     grid-area: 4 / 1;
   }
 
-  /* An arrow is a line from block to block with its name over it */
+  /* Подпись над стрелкой между блоками */
   .net .wire {
     position: relative;
     z-index: 1;
@@ -1031,7 +1028,7 @@
   }
 }
 
-/* The same picture, tighter, on a small computer */
+/* Компактная схема для небольшого экрана */
 @media (width >= 64rem) and (width < 75rem) {
   .net {
     grid-template-columns: 172px 84px minmax(0, 1.2fr) 84px minmax(0, 1fr) 84px minmax(0, 1fr) 14px;
@@ -1077,14 +1074,13 @@
     left: auto;
   }
 
-  /* The lines of the picture that go sideways carry their words in more lines: the rule is the most
-     specific of the small ones above, so it stands after them. */
+  /* Подписи горизонтальных линий схемы */
   .net .wire:not(.wire-down) small {
     white-space: normal;
   }
 }
 
-/* The table, the pilot and the hours of the infrastructure on a computer */
+/* Таблица, пилот и затраты времени на компьютере */
 @media (width >= 64rem) {
   .resources td {
     width: 41%;

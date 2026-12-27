@@ -1,12 +1,10 @@
-// Data: the terminal of the stage "tests" with the AI. The lines come from the runs of 25 December 2026
-// on a Mac in a copy of the reference repository and were copied as they came out; change them only
-// after a new run. No files, no network.
-
+// Вывод скопирован без правок 25 декабря 2026 года на Mac из копии эталонного репозитория.
+// Меняйте строки только после нового запуска.
 import type { TerminalLine } from "./components/screens/code.ts";
 
 const CHECK: TerminalLine = ["command", "npm run check -- --gate test"];
 
-/** The rule broken on purpose, its "and" replaced by "or", then the same run after `git restore .`. */
+/** Сознательно заменили «и» на «или», чтобы показать, как тест ловит ошибку. */
 export const referenceRun: readonly TerminalLine[] = [
   CHECK,
   ["fail", "FAIL  телефон «+7 900 000-00-00», провести: ожидалось False, получено True"],

@@ -1,7 +1,3 @@
-// Every page of the guide: the standard, the process with the AI, the questions, the installation,
-// the pages of the infrastructure, and the sources.
-// No files, no network.
-
 import { type GuidePage, type Page, pageHtml } from "./components/layout.ts";
 import { ai } from "./pages/ai.ts";
 import { faq } from "./pages/faq.ts";

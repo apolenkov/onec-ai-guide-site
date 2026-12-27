@@ -1,5 +1,3 @@
-// The stage "requirements" without the AI and with it. Only this file holds its texts and pictures.
-
 import { options, papers } from "../../components/lists.ts";
 import { type OnecWindow, onecWindow } from "../../components/screens/onec-window.ts";
 import { bubble, decided, person } from "../../components/speech.ts";

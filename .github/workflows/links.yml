@@ -1,8 +1,6 @@
 name: External links
 
-# Sources change without notice, so external links are checked on demand. Some Russian sites block or
-# slow down CI runners. Links to files of this repository are checked against the local files by
-# npm run check:links.
+# Внешние ссылки проверяем по запросу. Некоторые сайты ограничивают доступ из CI. Локальные ссылки проверяет npm run check:links.
 on:
   workflow_dispatch:
 
@@ -23,8 +21,7 @@ jobs:
       - name: Check external links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # astra.ru and code.1c.ai time out or refuse connections from GitHub runners on some runs;
-          # their links are checked locally before a release.
+          # astra.ru и code.1c.ai иногда недоступны из GitHub Actions. Проверяем их локально перед выпуском.
           fail: true
           args: >-
             --no-progress --max-retries 3 --timeout 30

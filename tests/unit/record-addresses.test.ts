@@ -1,4 +1,3 @@
-// Tests the command that records published addresses, on a copy of the repository.
 import assert from "node:assert/strict";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";

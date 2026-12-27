@@ -1,4 +1,3 @@
-// Tests of page-controls.browser.ts on the page of prices: the fields of a reader's team count the rows again.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -20,7 +19,7 @@ function cell(classes: string): Cell {
   return { names, classList: { toggle } };
 }
 
-/** A row of the built page with what the script reads and writes. */
+/** Поля строки, с которыми работает скрипт. */
 function row(html: string) {
   const answers = [...html.matchAll(/<span ([^>]*data-money[^>]*)>([^<]*)<\/span>/gu)].map(
     ([, attributes = "", text = ""]) => {
@@ -66,7 +65,6 @@ function line() {
   };
 }
 
-/** Runs the script on the rows of the built page of prices. */
 function open() {
   const rows = [...price.main.matchAll(/<li class="scale-[\s\S]*?<\/li>/gu)].map(([html]) =>
     row(html),
@@ -144,7 +142,7 @@ test("the bars and their numbers follow the team of the reader, the row for one 
   assert.deepEqual([counted(own.cells, "full"), counted(own.cells, "maybe")], [9, 4]);
   assert.deepEqual(adp, before[2]);
   assert.equal(now.parts.get("[data-team]"), "10");
-  // A dear model and a cheap hour go past the end of the scale.
+  // При дорогой модели и низкой ставке значение выходит за шкалу.
   put(10, 1000);
   assert.equal(counted(read()[1]?.cells ?? [], "more"), 1);
   put(20, 2000);

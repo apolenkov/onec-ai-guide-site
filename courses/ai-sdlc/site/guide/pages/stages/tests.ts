@@ -1,7 +1,7 @@
-// The stage "tests" without the AI and with it. Only this file holds its texts and pictures.
+// Этап «Тесты» с ИИ и без него.
 
-// The lines of the terminal come from the runs of the reference repository shown as data in
-// guide/reference-run.ts; "…" stands for the lines left out.
+// Вывод терминала взят из записей проверок эталонного репозитория в guide/reference-run.ts.
+// Многоточием отмечены пропущенные строки.
 
 import { escapeHtml } from "../../../html-text.ts";
 import { bslCode, terminal } from "../../components/screens/code.ts";

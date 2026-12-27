@@ -1,5 +1,4 @@
-// CommonMark fence delimiters in a document, list item or block quote.
-// Only delimiters and fenced contents are skipped, not all indented lines.
+// Границы блоков кода CommonMark в тексте, списках и цитатах.
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/u;
 const QUOTE = /^ {0,3}>[ \t]?/u;
 const LIST = /^ {0,3}(?:[-+*]|(\d{1,9})[.)]) {1,4}(?=\S)/u;
@@ -66,7 +65,7 @@ function delimiter(line: string, fence: string | undefined): string | undefined 
   const marker = match?.[1];
   const rest = match?.[2] ?? "";
   if (fence !== undefined) return closes(marker, rest, fence) ? undefined : fence;
-  // A backtick fence info string cannot contain a backtick.
+  // В описании блока, открытого обратными кавычками, такие кавычки запрещены.
   return marker?.startsWith("`") && rest.includes("`") ? undefined : marker;
 }
 
@@ -95,7 +94,7 @@ function extendContext(context: Context, paragraph: boolean): Context {
   return { content, containers };
 }
 
-/** One scan per document; a fence ends when its containing list item or quote ends. */
+/** Обходим документ один раз. Конец пункта списка завершает вложенный блок кода. */
 export function fenceScanner(): (line: string) => boolean {
   let containers: Container[] = [];
   let fence: string | undefined;

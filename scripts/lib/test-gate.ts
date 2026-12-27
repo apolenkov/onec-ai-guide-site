@@ -1,4 +1,4 @@
-// A green exit alone does not prove that the tests actually ran.
+// Нулевой код выхода ещё не доказывает, что тесты выполнялись.
 import { isRecord } from "./json.ts";
 
 export interface Counts {
@@ -50,7 +50,7 @@ export function verified(counts: Counts, minimum: number): boolean {
   );
 }
 
-// Playwright's JSON list report marks discovered tests as skipped, not executed.
+// В отчёте Playwright при перечислении найденные тесты помечены как пропущенные.
 export function listedCount(report: string): number {
   const parsed: unknown = JSON.parse(report);
   if (!isRecord(parsed) || !Array.isArray(parsed.errors) || parsed.errors.length !== 0) {
@@ -63,7 +63,7 @@ export function listedCount(report: string): number {
   return counts.total;
 }
 
-// Execution options alone must not lower the full suite's fixed floor.
+// Параметры запуска сами по себе не снижают минимальное число тестов.
 export function hasSelection(args: readonly string[]): boolean {
   return args.some(
     (arg) =>

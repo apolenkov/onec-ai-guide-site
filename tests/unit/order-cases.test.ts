@@ -1,4 +1,4 @@
-// Tests that the README decision table and the browser order cases stay in sync.
+// Сверяем таблицу решений в README со сценариями заказа для браузера.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -11,7 +11,7 @@ import { type OrderCase, parseOrderCases } from "../helpers/order-cases.ts";
 const TABLE_START = "| Адрес | Действие менеджера | Что делает 1С |";
 const TRAILING_CELL_SPACE = 2;
 
-/** Rows of the first Markdown table that starts with the given header, as arrays of cells. */
+/** Берём первую таблицу Markdown с указанным заголовком. */
 function tableRows(markdown: string, header: string): string[][] | null {
   const lines = markdown.split(/\r?\n/);
   const headerCells = tableCells(header);

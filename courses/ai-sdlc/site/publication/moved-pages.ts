@@ -1,7 +1,4 @@
-// The pages at the former addresses: each says where its subject is now and links there.
-// moved-page.js takes a reader of the site there at once; without JavaScript and from a disk a reader follows the link.
-// A recorded address without a new place stops the build, and so does an address outside the site that does not
-// lead to the example repository. No files, no network.
+// По старому адресу объясняем, куда переехал материал.
 
 import { EXAMPLE_URL, PART_SUFFIX } from "../../../../scripts/lib/site.ts";
 import {
@@ -24,11 +21,10 @@ const ADP = "infra.html#adp";
 const TEAM = `${AI}#tools`;
 const TOOLS = `${SOURCES}#naparnik`;
 const NUMBERS = `${SOURCES}#speed`;
-/** The place of a stage on the page of the process with the AI. */
 const stagePlace = (id: StageId): string => `${AI}#${id}`;
 const REQUIREMENTS = stagePlace("requirements");
 
-/** The new place of every former page. A later part of a chapter (-02.html) goes where its chapter goes. */
+/** Для продолжения главы (-02.html) берём тот же адрес, что и для первой части. */
 const moves: ReadonlyMap<string, string> = new Map([
   ["journey.html", AI],
   ["practice.html", REQUIREMENTS],
@@ -64,7 +60,7 @@ const moves: ReadonlyMap<string, string> = new Map([
   ...stages.map(({ id }): [string, string] => [`process/${id}.html`, stagePlace(id)]),
 ]);
 
-/** Places of a former page, of its later parts too, that have a page of their own now. */
+/** Учитываем якоря всех частей старой главы. */
 const places: Readonly<Record<string, ReadonlyMap<string, string>>> = {
   "journey.html": new Map(stages.map(({ id }): [string, string] => [id, stagePlace(id)])),
   "practice.html": new Map([
@@ -74,19 +70,18 @@ const places: Readonly<Record<string, ReadonlyMap<string, string>>> = {
   "docs/operating-model.html": new Map([["допуск-выпуск-и-откат", stagePlace("delivery")]]),
 };
 
-/** The address of the chapter a page was a part of. */
+/** Адрес главы, в которую входила страница. */
 const chapterOf = (output: string): string => output.replace(PART_SUFFIX, "");
 
-/** The places of a former page that lead to a page of their own, with the address of this page. */
+/** Для некоторых якорей есть отдельные страницы. */
 export function ownPlaces(output: string): ReadonlyMap<string, string> {
   return places[chapterOf(output)] ?? new Map<string, string>();
 }
 
-/** The course address and the place on GitHub that holds its subject, if the address is one of the course. */
 const courseOf = (output: string): CourseMove | undefined =>
   courseMoves.find((move) => move.output === output);
 
-/** Where a former address leads: the page and, after #, the place on it; a course address leads to the example. */
+/** Новая страница и якорь после решётки. */
 export function movedTo(output: string): string {
   const course = courseOf(output);
   if (course !== undefined) return course.to;
@@ -95,13 +90,13 @@ export function movedTo(output: string): string {
   return target;
 }
 
-/** The stage a target names, if it names one: the two pictures of the process hold the stages at their ids. */
+/** Этап может встречаться на обеих схемах. */
 function stageOf(target: string): StageId | undefined {
   const [output, place] = target.split("#");
   return output === AI || output === HOME ? stages.find(({ id }) => id === place)?.id : undefined;
 }
 
-/** The name of where a target leads: the stage, or else the whole page. */
+/** Если этап не указан, называем всю страницу. */
 function headingOf(target: string): string {
   const stage = stageOf(target);
   if (stage !== undefined) return escapeHtml(stageAt(stage).title);
@@ -111,27 +106,24 @@ function headingOf(target: string): string {
   return escapeHtml(page.heading);
 }
 
-/** A place outside the site belongs to the example repository, and to no other one. */
+/** За пределы сайта разрешаем переход только в репозиторий примера. */
 function leadsToExample(target: string): boolean {
   if (!URL.canParse(target)) return false;
-  // The address as a browser reads it: "/../" may not lead to another repository.
+  // Нормализуем путь как браузер, чтобы /../ не выводил в другой репозиторий.
   const { href } = new URL(target);
   return href === EXAMPLE_URL || href.startsWith(`${EXAMPLE_URL}/`);
 }
 
-/** The new place of a former address: the address of its link, the words on it and what the head says. */
 interface Place {
-  /** On the page it stands as a link: relative inside the site, as it is outside the site. */
+  /** Внутри сайта используем относительные ссылки. */
   href: string;
-  /** The words on the link. */
   name: string;
-  /** What the head of the page says about the new place. */
+  /** Описание переезда для заголовка страницы. */
   about: string;
-  /** The address that search engines take instead of this page. */
+  /** Канонический адрес для поисковых систем. */
   canonical: string;
 }
 
-/** The place of a recorded former address; a course address leads outside the site, to the example only. */
 function placeOf(page: FormerPage | CourseMove): Place {
   if ("to" in page) {
     if (!leadsToExample(page.to))
@@ -153,7 +145,7 @@ function placeOf(page: FormerPage | CourseMove): Place {
   };
 }
 
-/** The saved places of a former page: empty marks where nothing else holds them, links where they have a page. */
+/** Для старых якорей без содержимого оставляем пустые метки. */
 function savedPlaces(output: string, ids: readonly string[]): { marks: string[]; list: string[] } {
   const own = ownPlaces(output);
   const saved = ids.map((id) => ({ id, at: own.get(id) }));
@@ -167,7 +159,7 @@ function savedPlaces(output: string, ids: readonly string[]): { marks: string[];
   };
 }
 
-/** The former page: its main link holds the places that went nowhere else, so a saved place shows the link. */
+/** Якоря без отдельного назначения ведут на основную ссылку страницы. */
 function formerPage(page: FormerPage | CourseMove): GuidePage {
   const { output } = page;
   const place = placeOf(page);
@@ -186,7 +178,6 @@ function formerPage(page: FormerPage | CourseMove): GuidePage {
   };
 }
 
-/** The pages for the former addresses: the recorded ones and the eight of the course. No menu and no link of the site leads to them. */
 export function movedPages(
   former: readonly (FormerPage | CourseMove)[] = [...formerPages, ...courseMoves],
 ): Page[] {

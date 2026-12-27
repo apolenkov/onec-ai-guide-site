@@ -1,14 +1,15 @@
 schema: spec-driven
 
 context: |
-  Static Russian-language site published by GitHub Pages from the root of main, as committed: Pages builds nothing.
-  The pages are built before the commit: `npm run build:site` turns the sources in courses/ai-sdlc/site into the HTML, CSS
-  and browser scripts of the root, and `npm run check:site` fails when the root differs from the build.
-  Edit the sources, not the built pages. 404.html is the only page kept by hand.
-  The PDF and PowerPoint files of the former guide stay in the GitHub releases and are not remade; 404.html leads to them.
-  Published URLs and fragments are a public contract: scripts/published-addresses.json records them, and tests open
-  every recorded address. An address may join the list but never leaves it: a removed page becomes a link to its new place.
-  Examples use synthetic data only; no customer, employer or personal data.
+  GitHub Pages публикует русскоязычный сайт из корня ветки main без дополнительной сборки.
+  Правьте исходники в courses/ai-sdlc/site. Вручную поддерживаем только 404.html.
+  Перед коммитом запустите `npm run build:site`, чтобы собрать HTML, CSS и браузерные скрипты в корне.
+  Команда `npm run check:site` завершится ошибкой, если файлы в корне расходятся со сборкой.
+  Прежнее руководство в PDF и PowerPoint хранится в выпусках GitHub. Эти файлы не пересобираем.
+  Ссылки на них есть на странице 404.html.
+  Сохраняйте опубликованные адреса и якоря. Тесты открывают каждый адрес из scripts/published-addresses.json.
+  Список можно только дополнять. При переезде страницы оставьте по старому адресу ссылку на новую.
+  Для примеров используйте только вымышленные данные. Исключите сведения о клиентах, работодателях и личные данные.
 
 rules:
   proposal:

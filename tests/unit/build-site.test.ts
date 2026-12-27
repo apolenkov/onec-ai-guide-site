@@ -1,4 +1,3 @@
-// Tests the command that builds the site and compares it with the root, on a copy of the repository.
 import assert from "node:assert/strict";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";

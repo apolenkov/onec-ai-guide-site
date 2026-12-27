@@ -1,4 +1,4 @@
-// Check the rendered pages, including repeated chips and links in the price table.
+// На готовых страницах учитываем повторы подписей и ссылки в таблице цен.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -11,7 +11,7 @@ import { type ExampleTool, exampleTools } from "./tools.ts";
 const { bsl, oneScript, sync, vanessa, unit } = exampleTools;
 const pages = guidePages();
 
-// In reading order: review, tests, then the three ways of working on the home page.
+// В порядке чтения идут проверка кода, тесты и три способа работы с главной страницы.
 const places = new Map<string, readonly ExampleTool[]>([
   ["index.html", [bsl, unit, vanessa, sync, bsl, bsl, vanessa, bsl, unit]],
   ["ai.html", [oneScript]],

@@ -1,5 +1,4 @@
-/* The frame of the pages and the steps of the installation. The pictures of the seven stages are
-   in process.css, drawn windows in pictures.css. */
+/* Каркас страниц и шаги установки */
 *,
 ::before,
 ::after {
@@ -7,14 +6,11 @@
 }
 
 html {
-  /* A place after # stands under the bar of the menu, which stays at the top. Only this keeps the bar off a place: a
-     scroll-margin would add to it, so one is used only where a block puts its own name above the place.
-     The height is in em as the bar grows with the text of the reader */
+  /* Якорь должен оставаться видимым под закреплённым меню. */
   scroll-padding-top: calc(3.5em + var(--space-16));
   text-size-adjust: 100%;
 
-  /* The place of the scroll bar is kept on a short page too: between a short page and a long one
-     the width of the text does not change and nothing jumps sideways */
+  /* Резервируем место под полосу прокрутки и на коротких страницах, чтобы содержимое не прыгало. */
   scrollbar-gutter: stable;
 }
 
@@ -60,7 +56,7 @@ code {
   outline-offset: 3px;
 }
 
-/* The longest name of a stage fits a phone of 320 px with large text */
+/* Длинное название этапа должно помещаться при ширине 320 пикселей даже с крупным шрифтом. */
 h1,
 .process-title {
   font-size: min(var(--size-26), 10.5vw);
@@ -105,11 +101,7 @@ h1,
   transform: none;
 }
 
-/* The bar of the menu: one line at the top of every page, 56 px at the least and taller as the text
-   of the reader grows, because its height is an em measure. What does not fit in the line stands
-   under the more button; on a phone of less than 768 px a button of 44×44 opens the list over the
-   page. Without the script the details elements open by themselves, and the styles put the last two
-   items under the more button from 768 to 991 px, where seven names of this menu do not fit. */
+/* Верхняя панель меню */
 .top {
   position: sticky;
   top: 0;
@@ -152,7 +144,7 @@ h1,
   display: none;
 }
 
-/* The button of the list of a phone: 44×44 under the name of the site. */
+/* На телефоне оставляем для нажатия область 44 × 44 пикселя. */
 .menu-button {
   display: flex;
   width: 44px;
@@ -167,7 +159,7 @@ h1,
   cursor: pointer;
 }
 
-/* The button stands on one line with the names: it stretches like they do and centers its word. */
+/* Выравниваем кнопку по строке пунктов меню. */
 .more-button {
   display: flex;
   align-items: center;
@@ -182,8 +174,7 @@ h1,
   cursor: pointer;
 }
 
-/* Closed list: old engines hide the content of a details themselves, a new engine only hides the place
-   under the name. Both keep the list out of the screen until it is asked for. */
+/* В старых браузерах содержимое закрытого details скрывает сам браузер. */
 .menu-list,
 .menu-extra {
   display: none;
@@ -204,8 +195,7 @@ h1,
   display: flex;
 }
 
-/* The more button answers only when the line is short: the script marks the bar, and without it
-   the styles do. */
+/* Кнопка «Ещё» нужна только при нехватке места в строке. */
 .fold-more {
   display: none;
 }
@@ -226,14 +216,12 @@ h1,
   text-decoration: none;
 }
 
-/* The two pictures of the process lead the menu. The place in the list stands in :where, so the rule
-   stays below every other name of the menu by weight: it leads the menu by order, not by weight. */
+/* Сначала в меню идут две схемы процесса. */
 .menu-list > :where(:nth-child(-n + 2)) a {
   font-weight: 800;
 }
 
-/* On a phone the button of the list stands to the left of the name of the site, and the name of the
-   site does not push the bar past the screen when the text of the reader is large */
+/* На телефоне кнопка меню стоит слева. */
 @media (width < 48rem) {
   .menu {
     order: -1;
@@ -248,12 +236,12 @@ h1,
   box-shadow: inset 0 -3px var(--ai);
 }
 
-/* The standard has no color of the AI */
+/* В стандартном процессе не используем цвет ИИ. */
 :root[data-section="standard"] .top [aria-current] {
   box-shadow: inset 0 -3px var(--current);
 }
 
-/* The bar and the place of the back link follow the common standard: a frame of focus of 2 px. */
+/* Панель и ссылка назад */
 .top :focus-visible,
 .back-line :focus-visible {
   outline: 2px solid var(--ai);
@@ -288,7 +276,7 @@ main {
   text-decoration: none;
 }
 
-/* A former address: the button to the new page and the places with pages of their own */
+/* Переход со старого адреса */
 .moved {
   display: flex;
   margin-top: var(--space-20);
@@ -303,15 +291,14 @@ main {
   padding: var(--space-6) 0;
 }
 
-/* The place of the back link: 44 px stand on every page of the menu, even an empty one, so that the
-   heading of the page never jumps from a page with a link to a page without it */
+/* Под ссылку назад всегда оставляем 44 пикселя. */
 .back-line {
   display: flex;
   align-items: center;
   min-height: 44px;
 }
 
-/* The head of a page */
+/* Шапка страницы */
 .hero {
   display: grid;
   gap: var(--space-16);
@@ -324,7 +311,7 @@ main {
   font-size: var(--size-15);
 }
 
-/* A step on a vertical line: the stages of the process and the steps of the installation */
+/* Вертикальная шкала этапов и шагов установки */
 .dot {
   position: relative;
   display: grid;
@@ -359,7 +346,7 @@ main {
   background: var(--action);
 }
 
-/* The way to a step nobody has run is broken */
+/* К непроверенному шагу ведёт пунктир. */
 .stages > .unchecked:not(:last-child)::before,
 .stages > li:has(+ .unchecked)::before {
   width: 0;
@@ -442,7 +429,7 @@ main {
   align-items: center;
 }
 
-/* A step that was run is a fact, not a decision: no green */
+/* Пройденный шаг отмечает факт. Зелёный оставляем для решений. */
 .cell-checked {
   border: 1px solid var(--line);
 }
@@ -465,24 +452,24 @@ main > .onec-warning {
   border-radius: 10px;
 }
 
-/* Steps nobody has run yet */
+/* Непроверенные шаги */
 .unchecked .dot {
   border: 3px dashed var(--muted);
   background: var(--surface);
   color: var(--ink);
 }
 
-/* What a reader has to know before the picture */
+/* Пояснения перед схемой */
 .lead {
   color: var(--muted);
 
-  /* A line holds at most 80 letters; the box keeps its width for the grid of the title */
+  /* Ограничиваем длину строки 80 символами. */
   padding-right: max(0px, 100% - 62ch);
   font-size: var(--size-16);
   font-weight: 600;
 }
 
-/* A part of a page: its icon, name and idea, then the steps */
+/* Раздел страницы */
 .part {
   margin-top: var(--space-40);
 }
@@ -589,8 +576,7 @@ main > .onec-warning {
   text-align: center;
 }
 
-/* A check that was not made looks like a step that was not run: white with a broken edge. A line with a sign starts
-   where the lines above and below it start */
+/* Невыполненную проверку оформляем как непроверенный шаг. */
 .result .todo {
   justify-content: flex-start;
   text-align: left;
@@ -608,15 +594,12 @@ main > .onec-warning {
     padding: 0 max(var(--space-40), (100% - 1380px) / 2 + var(--space-40));
   }
 
-  /* The name of the site and the names of the menu keep the sizes the site has always had: a rem,
-     so they grow with the text of the reader. The line holds because what does not fit goes under
-     the more button, and the bar itself grows in height */
+  /* Размер текста в меню */
   .menu {
     gap: var(--space-20);
   }
 
-  /* The name of the site and the names of the line keep one line: what does not fit shows itself
-     as an overflow of the line, which sends it under the more button, — not as a wrap of words */
+  /* Название сайта и пункты меню остаются в одной строке. */
   .logo,
   .menu-list a {
     white-space: nowrap;
@@ -627,9 +610,7 @@ main > .onec-warning {
     flex-shrink: 0;
   }
 
-  /* The button rests where the line stands in the bar on its own: with the script the line is kept
-     open; without it only where the engine can show a closed list in the bar itself. Elsewhere the
-     button stays so that a reader without scripts can open the list even in an old engine. */
+  /* На широком экране всегда скрываем кнопку мобильного меню. */
   html[data-menu="js"] .menu-button {
     display: none;
   }
@@ -640,9 +621,7 @@ main > .onec-warning {
     }
   }
 
-  /* On a computer the list stands in the bar itself: the button rests, and a closed details shows
-     its list all the same (the content-visibility rule below). The boxes shrink in a chain, so the
-     list learns its true room and the script can move names under the more button */
+  /* На компьютере список виден прямо в панели. */
   .fold-menu::details-content {
     content-visibility: visible;
     display: flex;
@@ -669,12 +648,12 @@ main > .onec-warning {
     font-size: var(--size-16);
   }
 
-  /* The line clips an outline around a name, so the focus is drawn inside, as in the pictures */
+  /* Рамку фокуса рисуем внутри, иначе строка её обрежет. */
   .menu-list a:focus-visible {
     outline-offset: -2px;
   }
 
-  /* What the script did not fit in the line stands under the more button, which opens at its place */
+  /* Пункты, которые скрипт перенёс в «Ещё» */
   .top[data-more] .fold-more {
     display: flex;
     align-self: stretch;
@@ -699,8 +678,7 @@ main > .onec-warning {
     flex-wrap: wrap;
     gap: var(--space-16) var(--space-36);
 
-    /* The title stands at the top line: a switch taller than the title must not push the title
-       down, or the top of the title differs from one page to another */
+    /* Высокий переключатель не должен сдвигать заголовок вниз. */
     align-items: start;
   }
 
@@ -841,7 +819,7 @@ main > .onec-warning {
     border-left: 0;
   }
 
-  /* A cell without a color needs no height of its own */
+  /* Пустой ячейке без заливки не нужна минимальная высота. */
   .stages dl > :is(.cell-checked, :not([class])) {
     min-height: 44px;
   }
@@ -876,8 +854,7 @@ main > .onec-warning {
   }
 }
 
-/* Seven names of this menu do not fit the line of the bar from 768 to 991 px: without the script the
-   styles put the last two under the more button. The script measures every width, large text too. */
+/* Запасной вариант без скрипта на случай, когда семь пунктов не помещаются. */
 @media (width >= 48rem) and (width < 62rem) {
   html:not([data-menu="js"]) .top .menu-list > :nth-last-child(-n + 2) {
     display: none;
@@ -889,15 +866,14 @@ main > .onec-warning {
   }
 }
 
-/* Above the fallback threshold the seven names still need room before the wider desktop spacing fits.
-   Give back only the inter-item gap on the narrow desktop without JavaScript, not the text size. */
+/* На более широком экране оставляем место для всех семи пунктов. */
 @media (width >= 62rem) and (width < 66rem) {
   html:not([data-menu="js"]) .top .menu-list {
     gap: var(--space-12);
   }
 }
 
-/* On paper every closed step is printed open, long lines wrap, and what only a screen can press is left out */
+/* При печати раскрываем все шаги и переносим длинные строки. */
 @media print {
   body {
     print-color-adjust: exact;

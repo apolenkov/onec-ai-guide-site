@@ -1,18 +1,16 @@
-// Pictures made of lists: variants to choose from, the tree of a configuration, checks, requests, steps and sources.
-
 import { escapeHtml, nameHtml } from "../../html-text.ts";
 import { icon, type IconName } from "./icons.ts";
 import { decided } from "./speech.ts";
 
 export interface Option {
   title: string;
-  /** HTML of other components. */
+  /** HTML других компонентов. */
   picture: string;
-  /** The words of the decision; only the chosen variant has them. */
+  /** Обоснование есть только у выбранного варианта. */
   chosen?: string;
 }
 
-/** Variants side by side; the chosen one has a green frame. */
+/** Выбранный вариант обводим зелёным. */
 export function options(variants: readonly Option[]): string {
   const shown = variants.map(({ title, picture, chosen }) => {
     const mark = chosen === undefined ? "" : decided(chosen);
@@ -21,7 +19,7 @@ export function options(variants: readonly Option[]): string {
   return `<ul class="options">${shown.join("")}</ul>`;
 }
 
-/** An object of the configuration; `found` marks the place the AI points at. */
+/** Метка found указывает на объект, который нашёл ИИ. */
 export interface TreeNode {
   name: string;
   found?: boolean;
@@ -39,13 +37,12 @@ function nodesHtml(nodes: readonly TreeNode[], mark: string): string {
   return `<ul>${nodes.map((node) => nodeHtml(node, mark)).join("")}</ul>`;
 }
 
-/** The tree of a configuration as the Designer and EDT show it; `found` is what a screen reader hears after
- * a marked place. */
+/** Дерево повторяет представление Конфигуратора и EDT. */
 export function objectTree(nodes: readonly TreeNode[], found: string): string {
   return `<div class="tree">${nodesHtml(nodes, found)}</div>`;
 }
 
-/** Checks with their outcome; a screen reader hears "yes" or "no" after each. */
+/** После каждой проверки программа экранного доступа произносит «да» или «нет». */
 export function checkList(
   checks: readonly (readonly [result: "ok" | "fail", text: string])[],
 ): string {
@@ -56,7 +53,7 @@ export function checkList(
   return `<ul class="checks">${shown.join("")}</ul>`;
 }
 
-/** Short papers in a pile: requests, notes of a version. `tone` "ai" is for what the AI made of them. */
+/** Для материалов ИИ задаём тон ai. */
 export function papers(texts: readonly string[], tone: "plain" | "ai" = "plain"): string {
   const shown = texts.map((text) => `<li>${escapeHtml(text)}</li>`);
   return `<ul class="papers${tone === "ai" ? " papers-ai" : ""}">${shown.join("")}</ul>`;
@@ -65,11 +62,10 @@ export function papers(texts: readonly string[], tone: "plain" | "ai" = "plain")
 export interface Step {
   icon: IconName;
   title: string;
-  /** HTML of other components. */
+  /** HTML других компонентов. */
   content: string;
 }
 
-/** Steps one under another on a line. */
 export function steps(list: readonly Step[]): string {
   const shown = list.map(
     (step) =>
@@ -78,14 +74,13 @@ export function steps(list: readonly Step[]): string {
   return `<ol class="steps">${shown.join("")}</ol>`;
 }
 
-/** Buttons to press one after another, as a line of pictures of them. */
 export function chain(buttons: readonly string[]): string {
   const shown = buttons.map((button) => `<li><span>${nameHtml(button)}</span></li>`);
   return `<ol class="chain">${shown.join("")}</ol>`;
 }
 
 export interface Source {
-  /** The place other pages link to: sources.html#<id>. */
+  /** Постоянная ссылка с других страниц — sources.html#<id>. */
   id: string;
   title: string;
   text: string;
@@ -99,12 +94,11 @@ function linksHtml(links: readonly Link[]): string {
   return shown.length === 0 ? "" : `<p class="source-links">${shown.join(" ")}</p>`;
 }
 
-/** One source: what it says and its links. */
 export function source({ id, title, text, links }: Source): string {
   return `<section class="source" id="${id}"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p>${linksHtml(links)}</section>`;
 }
 
-/** Sources of one subject under one heading, each with a place of its own. */
+/** У каждого источника свой якорь внутри темы. */
 export function sourceGroup(id: string, title: string, list: readonly Source[]): string {
   const shown = list.map(
     (item) =>
@@ -113,20 +107,18 @@ export function sourceGroup(id: string, title: string, list: readonly Source[]):
   return `<section class="source" id="${id}"><h2>${escapeHtml(title)}</h2><div class="source-list">${shown.join("")}</div></section>`;
 }
 
-/** What a cell of the table says and where it is written. */
 type ToolCell = readonly [text: string, ...links: Link[]];
 
 export interface ToolRow {
-  /** The place the names of the tool lead to: sources.html#<id>. */
+  /** Название инструмента ведёт на sources.html#<id>. */
   id: string;
   name: string;
-  /** What the tool is, in a few words. */
   about?: string;
-  /** One cell for each column after the name. */
+  /** По ячейке на каждый столбец после названия. */
   cells: readonly ToolCell[];
 }
 
-/** The AI tools in a table; on a phone each cell stands under the name of its column. */
+/** На телефоне над ячейкой показываем название столбца. */
 export function toolTable(
   columns: readonly string[],
   rows: readonly ToolRow[],

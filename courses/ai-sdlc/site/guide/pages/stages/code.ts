@@ -1,6 +1,4 @@
-// The stage "code" without the AI and with it. Only this file holds its texts and pictures.
-
-// The BSL is cut from guide/reference, the real work of the example, so the page cannot drift from its files.
+// Код на языке 1С берём из файлов примера в guide/reference.
 
 import { bslCode } from "../../components/screens/code.ts";
 import { bubble, decided } from "../../components/speech.ts";

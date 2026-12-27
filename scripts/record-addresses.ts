@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Adds the addresses of the current pages to the recorded lists (recorded-addresses.ts). It never removes
-// one: when a recorded address is gone from the pages, it names the address, writes nothing and fails.
+// Дополняем списки адресами текущих страниц.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 

@@ -1,15 +1,12 @@
-// The pages of the infrastructure: where the code goes inside the company, places for a workplace, what to buy, a day
-// of a developer and the checks of a pilot.
-
 import { escapeHtml } from "../../../html-text.ts";
 import { icon, type IconName } from "../icons.ts";
 
 export interface Node {
-  /** The place of the node in the picture: a class of styles/sections.css. */
+  /** Положение узла задаёт класс из styles/sections.css. */
   place: string;
   kind: "plain" | "onec" | "ai" | "person";
   icon: IconName;
-  /** HTML. */
+  /** Содержимое в формате HTML. */
   title: string;
   text: string;
 }
@@ -18,17 +15,15 @@ export function node({ place, kind, icon: sign, title, text }: Node): string {
   return `<div class="node ${place} node-${kind}">${icon(sign)}<h3>${title}</h3><p>${escapeHtml(text)}</p></div>`;
 }
 
-/** An arrow with what goes along it. `before` is HTML that only a phone shows. */
+/** Подпись стрелки. Фрагмент before виден только на телефоне. */
 export function wire(place: string, label: string, before = ""): string {
   return `<span class="wire ${place}">${before}<small>${escapeHtml(label)}</small>${icon("right")}</span>`;
 }
 
-/** The names of the two sides of the picture of the company. */
 export const sides =
   '<p class="net-outside"><b>Снаружи</b></p><p class="zone"><b>Контур компании</b></p>';
 
-/** The question about the AI under the desk: a model of the company or a cloud tool. `own` is what is known of the
- * model, `cloud` is HTML of the name of the tool. */
+/** В own храним сведения о модели компании, в cloud — HTML с названием облачного инструмента. */
 export function aiFork(desk: string, own: string, cloud: string): string {
   return [
     wire("a-ask wire-down", "вопрос с кодом", `<b class="net-from">${icon("code")}${desk}</b>`),
@@ -53,17 +48,17 @@ export function aiFork(desk: string, own: string, cloud: string): string {
   ].join("");
 }
 
-/** What a cell of the table of resources says and what kind of source it has. */
+/** Содержимое ячейки и тип источника. */
 type Cell = readonly [text: string, from: string];
 
 export interface Resource {
   name: string;
   cells: readonly Cell[];
-  /** The row that sums up the others. */
+  /** Итоговая строка. */
   total?: true;
 }
 
-/** What to buy and whom to call; on a phone each cell stands under the name of its column. */
+/** На телефоне над каждой ячейкой повторяем название столбца. */
 export function resources(
   columns: readonly string[],
   rows: readonly Resource[],
@@ -88,14 +83,14 @@ export interface Hour {
   kind: Node["kind"];
 }
 
-/** An hour of the clock is a time a machine reads; a word as "night" is not. */
+/** Для точного времени есть машинная запись, для слова «ночь» её нет. */
 function timeHtml(time: string): string {
   return /^\d{1,2}:\d{2}$/u.test(time)
     ? `<time datetime="${time.replace(/^(?=\d:)/u, "0")}">${escapeHtml(time)}</time>`
     : `<span>${escapeHtml(time)}</span>`;
 }
 
-/** One day on a line, in the colors of the picture of the company. */
+/** День на шкале в цветах схемы компании. */
 export function day(list: readonly Hour[]): string {
   const shown = list.map(
     ({ time, title, text, kind }) =>
@@ -108,12 +103,11 @@ export interface Part {
   icon: IconName;
   title: string;
   text: string;
-  /** The answer in a word or a few: is it needed for 1C. */
+  /** Краткий ответ на вопрос, нужен ли компонент для 1С. */
   answer: string;
   needed?: true;
 }
 
-/** The parts of a product, each with the answer whether 1C needs it. */
 export function parts(list: readonly Part[]): string {
   const shown = list.map(
     ({ icon: sign, title, text, answer, needed }) =>
@@ -122,7 +116,7 @@ export function parts(list: readonly Part[]): string {
   return `<ul class="tiles">${shown.join("")}</ul>`;
 }
 
-/** Who has what in one variant: a column for each place, an empty one has a broken edge. */
+/** Пустое место отмечаем пунктирной рамкой. */
 export function places(
   list: readonly (readonly [place: string, things: readonly string[]])[],
 ): string {
@@ -134,7 +128,7 @@ export function places(
   return `<div class="mini">${shown.join("")}</div>`;
 }
 
-/** Numbered checks nobody has made yet. */
+/** Проверки ещё не выполнялись. */
 export function pilot(heading: string, checks: readonly string[]): string {
   const shown = checks.map(
     (check, index) =>

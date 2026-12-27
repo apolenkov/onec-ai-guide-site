@@ -1,5 +1,4 @@
-// The real work behind the stages: every link of the walk points into this public repository.
-// Its address stands once in scripts/lib/site.ts, every other address grows from it here. No files, no network.
+// Ссылки этапов ведут на результаты работы в репозитории примера.
 
 import { EXAMPLE_URL } from "../../../../scripts/lib/site.ts";
 import type { Proof } from "./components/walk.ts";
@@ -7,13 +6,11 @@ import type { Proof } from "./components/walk.ts";
 export const REFERENCE = EXAMPLE_URL;
 export const PLATFORM_TRIALS = `${REFERENCE}/blob/main/tests/platform/README.md`;
 
-/** A link to the work of one stage: the words on it and the page of the repository it opens. */
 const proof = (text: string, path: string): Proof => ({
   text,
   href: `${REFERENCE}/${path}`,
 });
 
-/** The proof of each of the seven stages without the AI. */
 export const standardProofs = {
   requirements: proof("Просьба и постановка", "blob/main/intent.md"),
   design: proof("Три решения и почему так", "blob/main/docs/adr/README.md"),
@@ -24,7 +21,6 @@ export const standardProofs = {
   support: proof("Как нашли ошибку", "issues/4"),
 } as const;
 
-/** The proofs of the stages where the AI did the work; on the others the AI took no part. */
 export const aiProofs = {
   requirements: proof(
     "Задание ИИ дословно",

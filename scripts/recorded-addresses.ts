@@ -1,5 +1,4 @@
-// The recorded published addresses. The pages under docs/ are kept in a file of their own, so that each list
-// stays within the size limit for a file; everything else is in scripts/published-addresses.json.
+// Старые адреса в docs/ храним отдельно.
 import type { PublishedAddresses } from "./lib/addresses.ts";
 import rest from "./published-addresses.json" with { type: "json" };
 import chapters from "./published-chapter-addresses.json" with { type: "json" };
@@ -14,7 +13,7 @@ export const recorded: PublishedAddresses = {
   pages: { ...chapters.pages, ...rest.pages },
 };
 
-/** The content of each file for the addresses: chapter pages in one, the other pages and links in the other. */
+/** Раскладываем адреса по файлам, отделяя страницы глав. */
 export function splitRecorded(addresses: PublishedAddresses): Readonly<Record<string, object>> {
   const pages = Object.entries(addresses.pages);
   const chapterPages = pages.filter(([page]) => page.startsWith("docs/"));
