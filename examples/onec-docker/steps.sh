@@ -95,7 +95,7 @@ onec() (
 probe() {
   fail=0
   if timeout 10 xdpyinfo >/dev/null; then echo "экран :99 есть"; else echo "НЕТ экрана :99"; fail=1; fi
-  if timeout 10 curl -fsS -o /dev/null http://127.0.0.1:6080/vnc.html; then echo "noVNC отвечает"; else echo "НЕТ noVNC"; fail=1; fi
+  if timeout 10 curl --noproxy '*' -fsS -o /dev/null http://127.0.0.1:6080/vnc.html; then echo "noVNC отвечает"; else echo "НЕТ noVNC"; fail=1; fi
   timeout 20 xmessage -timeout 15 "проба экрана" &
   msg=$!
   sleep 2

@@ -39,7 +39,7 @@ const INSTALLS: Record<Os, readonly [first: string, edt: string]> = {
 const AI_TOOLS = `${source("gigachat", "GigaChat")} или ${source("claude", "Claude")}`;
 const FREE = "бесплатно";
 const QUARTER = "15\u00A0минут";
-/** После переработки шаг 4 ещё никто не прошёл. Как и у шага 5, оценки времени нет. */
+/** Время прохождения шагов 4–6 не измеряли. */
 const NOT_MEASURED = "неизвестно";
 
 type Row = Omit<Stop, "installs">;

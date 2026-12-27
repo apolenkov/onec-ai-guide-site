@@ -204,7 +204,7 @@
                 <dd>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m5 12.5 4.5 4.5L19 7.5" /></svg
-                  ><span>Запускали<small>кроме Docker, журнала</small></span>
+                  ><span>Запускали<small>кроме установки Docker</small></span>
                 </dd>
               </div>
             </dl>
@@ -282,7 +282,7 @@
         ><span>Шаги 4-5: эмуляция замедляет первую сборку</span>
       </p>
       <p class="footnote">
-        Проверено: macOS 27, 23–25.12.2026. После правок 26.12 команды не запускали.
+        Проверено: macOS 27, 27.12.2026. Шаги 1–5 и остановка контейнера. Без VS Code.
       </p>
       <details class="part" name="step" open>
         <summary>
@@ -392,10 +392,6 @@
                       <li>
                         <code>uname -m</code> в Терминале показывает arm64. Путь для Intel Mac не
                         проверяли.
-                      </li>
-                      <li>
-                        Новый test.os проверен в Debian 13 x64, OneScript 2.2.0, 25.12.2026.
-                        Установку заново не запускали.
                       </li>
                     </ul>
                   </details>
@@ -1783,9 +1779,9 @@
                 <path d="m6 6 12 12M18 6 6 18" /></svg></span
             >Как удалить
           </h2>
-          <span class="not-run">не запускали</span>
         </summary>
         <div id="remove">
+          <p class="footnote">Остановили контейнер и удалили тома.</p>
           <p class="footnote">
             Сначала запустите Docker и дождитесь его готовности. При ошибке остановки дальше не
             идите. Команда не удаляет файлы курса и тома.

@@ -103,13 +103,7 @@ function downloadStep(system: System): string {
   const details = mac
     ? ["<code>uname -m</code> в Терминале показывает arm64. Путь для Intel Mac не проверяли."]
     : [];
-  const rerun =
-    system.os === "windows"
-      ? []
-      : [
-          "Новый test.os проверен в Debian 13 x64, OneScript 2.2.0, 25.12.2026. Установку заново не запускали.",
-        ];
-  return platform + run(system, "download") + help(SUM_ERROR[system.os], ...details, ...rerun);
+  return platform + run(system, "download") + help(SUM_ERROR[system.os], ...details);
 }
 
 export function firstStep(system: System): string {

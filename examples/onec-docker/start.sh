@@ -43,10 +43,10 @@ openbox >/tmp/openbox.log 2>&1 &
 websockify --web=/usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900 >/tmp/novnc.log 2>&1 &
 # Под эмуляцией websockify поднимается не сразу: ждём до 30 с.
 for _ in $(seq 1 30); do
-  curl -fsS -o /dev/null http://127.0.0.1:6080/vnc.html 2>/dev/null && break
+  curl --noproxy '*' -fsS -o /dev/null http://127.0.0.1:6080/vnc.html 2>/dev/null && break
   sleep 1
 done
-curl -fsS -o /dev/null http://127.0.0.1:6080/vnc.html || {
+curl --noproxy '*' -fsS -o /dev/null http://127.0.0.1:6080/vnc.html || {
   echo "noVNC не отвечает на 127.0.0.1:6080. Вот вывод websockify:" >&2
   cat /tmp/novnc.log >&2
   exit 1
