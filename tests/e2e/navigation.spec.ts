@@ -300,3 +300,53 @@ test("the AI lead names the missing check in one desktop line", async ({ page })
     "Не проверили: форму из ответа ИИ. Этапы по документации",
   );
 });
+
+test("price focus follows the visible mobile calculator before the survey link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("price.html");
+  await page.addStyleTag({ content: LARGE_TEXT });
+  const people = page.locator("#people");
+  const hour = page.locator("#hour");
+  const survey = page.locator('.price-start a[href="sources.html#magnit"]');
+  await people.focus();
+  await page.keyboard.press("Tab");
+  await expect(hour).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(survey).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(hour).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(people).toBeFocused();
+});
+
+test("price resize preserves the focused field and restores desktop reading order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("price.html");
+  const people = page.locator("#people");
+  const hour = page.locator("#hour");
+  const survey = page.locator('.price-start a[href="sources.html#magnit"]');
+  await survey.focus();
+  await page.keyboard.press("Tab");
+  await expect(people).toBeFocused();
+  await people.fill("30");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(page.locator(".price-start .hero > section.part")).toHaveCount(1);
+  await expect(people).toBeFocused();
+  await expect(people).toHaveValue("30");
+  await page.keyboard.press("Tab");
+  await expect(hour).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(survey).toBeFocused();
+  await hour.focus();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".price-start > section.part")).toHaveCount(1);
+  await expect(hour).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(people).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(survey).toBeFocused();
+});

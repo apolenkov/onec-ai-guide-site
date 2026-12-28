@@ -219,6 +219,29 @@
     count();
   }
 
+  function movePriceSection(anchor: HTMLElement, calculator: HTMLElement): void {
+    const active = document.activeElement;
+    const keepFocus = active instanceof HTMLElement && calculator.contains(active);
+    anchor.after(calculator);
+    if (keepFocus && document.activeElement !== active) active.focus({ preventScroll: true });
+  }
+
+  /** На телефоне калькулятор виден перед вводным текстом: Tab должен идти так же. */
+  function setUpPriceOrder(start: HTMLElement): void {
+    const hero = start.querySelector<HTMLElement>(":scope > .hero");
+    const calculator = start.querySelector<HTMLElement>(":scope > section.part");
+    const title = hero?.querySelector("h1");
+    if (!hero || !calculator || !title) return;
+    const wide = matchMedia("(width >= 48rem)");
+    const arrange = (): void => {
+      const parent = wide.matches ? start : hero;
+      if (calculator.parentElement === parent) return;
+      movePriceSection(wide.matches ? hero : title, calculator);
+    };
+    wide.addEventListener("change", arrange);
+    arrange();
+  }
+
   document.querySelectorAll<HTMLElement>("[data-copy]").forEach(addCopyButton);
   document.querySelectorAll<HTMLElement>("details.part").forEach((part) => {
     part.addEventListener("toggle", markOpen);
@@ -228,5 +251,6 @@
   });
   document.querySelectorAll<HTMLElement>(".os-switch, .switch").forEach(keepPlace);
   document.querySelectorAll<HTMLElement>(".os-switch").forEach(setUpSystem);
+  document.querySelectorAll<HTMLElement>(".price-start").forEach(setUpPriceOrder);
   document.querySelectorAll<HTMLElement>(".counter").forEach(setUpCounter);
 })();
