@@ -163,3 +163,14 @@ test("no page of the guide links a former address", () => {
     for (const { href } of linksIn(html))
       assert.ok(!moved.has(targetOf(output, href)?.output ?? ""), `${output}: ${href}`);
 });
+
+test("the former sources chapter leads to sources, not just any existing guide page", () => {
+  for (const [output, destination] of [
+    ["docs/ai-dlc/05-sources.html", "sources.html"],
+    ["docs/ai-dlc/04-background.html", "ai.html"],
+  ] as const) {
+    const [link] = linksOf(output);
+    assert.ok(link, output);
+    assert.deepEqual(targetOf(output, link.href), { output: destination, id: "" }, output);
+  }
+});
