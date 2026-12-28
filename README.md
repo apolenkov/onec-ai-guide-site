@@ -65,6 +65,27 @@ npm run serve   # сайт на http://127.0.0.1:4173/
 
 Сервер ждёт запросов; остановите его Ctrl+C или продолжайте работу в другом терминале.
 
+### Как собрать обзорную GIF
+
+Кадры хранятся в [docs/gif/scene.html](docs/gif/scene.html): четыре кадра по 720×600
+пикселей. После `npm ci` и `npx playwright install chromium` выполните из корня
+репозитория (в Mac/Linux или Git Bash; для склейки нужен отдельно установленный
+ImageMagick):
+
+```sh
+frames=$(mktemp -d)
+scene=$(node -p 'require("node:url").pathToFileURL("docs/gif/scene.html").href')
+for k in 0 1 2 3; do
+  npx --no-install playwright screenshot --viewport-size="720,600" --wait-for-selector=".scene:not([hidden])" "$scene?k=$k" "$frames/frame-$k.png"
+done
+magick -delay 400 "$frames/frame-0.png" -delay 300 "$frames/frame-1.png" -delay 400 "$frames/frame-2.png" -delay 300 "$frames/frame-3.png" -loop 0 "$frames/overview.gif"
+magick identify -format '%wx%h %T\n' "$frames/overview.gif"
+```
+
+Ожидаются четыре кадра 720×600 с задержками 400, 300, 400 и 300 сотых секунды
+(14 секунд всего). Сначала проверьте файл из временной папки `$frames`; исходная
+картинка `docs/gif/overview.gif` этой командой не изменяется.
+
 Проверка BSL выполняется отдельно от `npm run check`: `oscript examples/order-address/test.os` (OneScript 2.2.0). Она нужна при правке `examples/order-address/`. В CI отдельный job также запускает BSL Language Server. Успешный `npm run check` не означает выполнения проверок на платформе 1С.
 
 Перед коммитом Gitleaks проверяет имена изменённых файлов и подготовленные изменения, перед отправкой — имена и содержимое в истории HEAD (`npm run scan:history`). Значения совпадений скрыты. Отдельный job в CI проверяет все файлы по правилам из `.gitleaks.toml`. Все файлы сразу: `gitleaks dir --config .gitleaks.toml --redact .`.

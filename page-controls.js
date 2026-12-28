@@ -197,6 +197,27 @@
     team.removeAttribute("hidden");
     count();
   }
+  function movePriceSection(anchor, calculator) {
+    const active = document.activeElement;
+    const keepFocus = active instanceof HTMLElement && calculator.contains(active);
+    anchor.after(calculator);
+    if (keepFocus && document.activeElement !== active) active.focus({ preventScroll: true });
+  }
+  /** На телефоне калькулятор виден перед вводным текстом: Tab должен идти так же. */
+  function setUpPriceOrder(start) {
+    const hero = start.querySelector(":scope > .hero");
+    const calculator = start.querySelector(":scope > section.part");
+    const title = hero?.querySelector("h1");
+    if (!hero || !calculator || !title) return;
+    const wide = matchMedia("(width >= 48rem)");
+    const arrange = () => {
+      const parent = wide.matches ? start : hero;
+      if (calculator.parentElement === parent) return;
+      movePriceSection(wide.matches ? hero : title, calculator);
+    };
+    wide.addEventListener("change", arrange);
+    arrange();
+  }
   document.querySelectorAll("[data-copy]").forEach(addCopyButton);
   document.querySelectorAll("details.part").forEach((part) => {
     part.addEventListener("toggle", markOpen);
@@ -206,5 +227,6 @@
   });
   document.querySelectorAll(".os-switch, .switch").forEach(keepPlace);
   document.querySelectorAll(".os-switch").forEach(setUpSystem);
+  document.querySelectorAll(".price-start").forEach(setUpPriceOrder);
   document.querySelectorAll(".counter").forEach(setUpCounter);
 })();
