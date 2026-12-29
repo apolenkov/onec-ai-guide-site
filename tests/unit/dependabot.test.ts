@@ -11,11 +11,13 @@ const PINNED: Readonly<Record<string, string>> = {
   npm: "package-lock.json",
 };
 
-// Один общий запрос на обновление 1-го числа.
-const CRONJOB = "0 9 1 * *";
+// Один общий запрос на обновление 1-го и 15-го числа в 09:00 UTC.
+const CRONJOB = "0 9 1,15 * *";
 
 const ENTRY_SEPARATOR = /^ {2}- /m;
 const ENTRY_PATTERN = /^\s*(?:- )?package-ecosystem:\s*["']?([^"'\s]+)["']?\s*$/m;
+const SCHEDULE_HEADER_PATTERN = /^ {4}schedule:[ \t]*$/m;
+const TIMEZONE_PATTERN = /^[ \t]+timezone:[ \t]*(?:"UTC"|'UTC'|UTC)[ \t]*$/m;
 const CRON_INTERVAL_PATTERN = /^[ \t]+interval:[ \t]*["']?cron["']?[ \t]*$/m;
 const CRONJOB_PATTERN = new RegExp(
   `^[ \\t]+cronjob:[ \\t]*["']?${escapeForRegExp(CRONJOB)}["']?[ \\t]*$`,
@@ -59,9 +61,18 @@ function groupBlock(section: string, name: string): string | undefined {
   return end === -1 ? body : body.slice(0, end);
 }
 
-/** Проверяем точное расписание при interval: cron. */
+/** Проверяем точное расписание и часовой пояс внутри schedule. */
 function hasCronSchedule(block: string): boolean {
-  return CRON_INTERVAL_PATTERN.test(block) && CRONJOB_PATTERN.test(block);
+  const header = SCHEDULE_HEADER_PATTERN.exec(block);
+  if (header === null) return false;
+  const rest = block.slice(header.index + header[0].length);
+  const end = rest.search(/^ {0,5}\S/m);
+  const schedule = end === -1 ? rest : rest.slice(0, end);
+  return (
+    CRON_INTERVAL_PATTERN.test(schedule) &&
+    CRONJOB_PATTERN.test(schedule) &&
+    TIMEZONE_PATTERN.test(schedule)
+  );
 }
 
 function groupProblems(section: string, entry: string, ecosystem: string): string[] {
@@ -70,7 +81,9 @@ function groupProblems(section: string, entry: string, ecosystem: string): strin
   const [, name = ""] = match;
   const block = groupBlock(section, name);
   if (block === undefined) return [`${ecosystem}: group "${name}" is not declared`];
-  return hasCronSchedule(block) ? [] : [`${ecosystem}: group "${name}" is not cron "${CRONJOB}"`];
+  return hasCronSchedule(block)
+    ? []
+    : [`${ecosystem}: group "${name}" is not cron "${CRONJOB}" in UTC`];
 }
 
 /** Для участника общей группы нельзя задавать собственный лимит открытых запросов. */
@@ -83,7 +96,7 @@ function entryProblems(config: string, section: string, ecosystem: string): stri
   const entry = entryFor(config, ecosystem);
   if (entry === undefined) return [`${ecosystem}: no entry`];
   return [
-    ...(hasCronSchedule(entry) ? [] : [`${ecosystem}: schedule is not cron "${CRONJOB}"`]),
+    ...(hasCronSchedule(entry) ? [] : [`${ecosystem}: schedule is not cron "${CRONJOB}" in UTC`]),
     ...groupProblems(section, entry, ecosystem),
     ...memberLimitProblems(entry, ecosystem),
     ...(PATTERNS_PATTERN.test(entry) ? [] : [`${ecosystem}: no patterns`]),
@@ -137,6 +150,7 @@ const GROUP_LINES = [
   "    schedule:",
   "      interval: cron",
   `      cronjob: "${CRONJOB}"`,
+  "      timezone: UTC",
 ];
 
 const VALID_ENTRY = [
@@ -146,6 +160,7 @@ const VALID_ENTRY = [
   "    schedule:",
   "      interval: cron",
   `      cronjob: "${CRONJOB}"`,
+  "      timezone: UTC",
   "    cooldown:",
   "      default-days: 7",
 ];
@@ -160,7 +175,7 @@ function configWith(
   return [...group, "updates:", ...entries.flat(), ""].join("\n");
 }
 
-test("Dependabot groups every pinned ecosystem into one pull request on the first day of each month", async () => {
+test("Dependabot groups every pinned ecosystem into one pull request on the first and fifteenth of each month in UTC", async () => {
   const pinned = await pinnedEcosystems();
   assert.deepEqual(
     pinned,
@@ -174,26 +189,64 @@ test("Dependabot groups every pinned ecosystem into one pull request on the firs
 test("an ecosystem scheduled daily instead of on the cron is reported", () => {
   const entry = replaced(VALID_ENTRY, "      interval: cron", "      interval: daily");
   assert.deepEqual(problems(configWith([entry]), ["npm"]), [
-    `npm: schedule is not cron "${CRONJOB}"`,
+    `npm: schedule is not cron "${CRONJOB}" in UTC`,
   ]);
 });
 
 test("an ecosystem with a different cronjob is reported", () => {
   const entry = replaced(VALID_ENTRY, `      cronjob: "${CRONJOB}"`, `      cronjob: "0 9 * * 1"`);
   assert.deepEqual(problems(configWith([entry]), ["npm"]), [
-    `npm: schedule is not cron "${CRONJOB}"`,
+    `npm: schedule is not cron "${CRONJOB}" in UTC`,
   ]);
 });
 
-test("the former twice-monthly schedule is rejected for a group and its member", () => {
-  const oldCron = '      cronjob: "0 9 1,15 * *"';
+test("the former monthly schedule is rejected for a group and its member", () => {
+  const oldCron = '      cronjob: "0 9 1 * *"';
   const entry = replaced(VALID_ENTRY, `      cronjob: "${CRONJOB}"`, oldCron);
   const group = replaced(GROUP_LINES, `      cronjob: "${CRONJOB}"`, oldCron);
   assert.deepEqual(problems(configWith([entry], group), ["npm"]), [
-    `npm: schedule is not cron "${CRONJOB}"`,
-    `npm: group "all" is not cron "${CRONJOB}"`,
+    `npm: schedule is not cron "${CRONJOB}" in UTC`,
+    `npm: group "all" is not cron "${CRONJOB}" in UTC`,
   ]);
 });
+
+const MISSING_ENTRY_TIMEZONE = VALID_ENTRY.filter((line) => line !== "      timezone: UTC");
+const MISSING_GROUP_TIMEZONE = GROUP_LINES.filter((line) => line !== "      timezone: UTC");
+const BAD_ENTRY_SCHEDULE = `npm: schedule is not cron "${CRONJOB}" in UTC`;
+const BAD_GROUP_SCHEDULE = `npm: group "all" is not cron "${CRONJOB}" in UTC`;
+
+const TIMEZONE_CASES = [
+  [
+    "a missing timezone is reported for a group and its member",
+    MISSING_ENTRY_TIMEZONE,
+    MISSING_GROUP_TIMEZONE,
+    [BAD_ENTRY_SCHEDULE, BAD_GROUP_SCHEDULE],
+  ],
+  [
+    "a timezone outside the schedule does not satisfy the schedule check",
+    [...MISSING_ENTRY_TIMEZONE, "      timezone: UTC"],
+    GROUP_LINES,
+    [BAD_ENTRY_SCHEDULE],
+  ],
+  [
+    "a non-UTC timezone is reported for a group member",
+    replaced(VALID_ENTRY, "      timezone: UTC", "      timezone: Europe/Paris"),
+    GROUP_LINES,
+    [BAD_ENTRY_SCHEDULE],
+  ],
+  [
+    "a non-UTC timezone is reported for a group",
+    VALID_ENTRY,
+    replaced(GROUP_LINES, "      timezone: UTC", "      timezone: Europe/Paris"),
+    [BAD_GROUP_SCHEDULE],
+  ],
+] as const;
+
+for (const [name, entry, group, expected] of TIMEZONE_CASES) {
+  test(name, () => {
+    assert.deepEqual(problems(configWith([entry], group), ["npm"]), expected);
+  });
+}
 
 test("an ecosystem without a multi-ecosystem-group is reported", () => {
   const entry = VALID_ENTRY.filter((line) => !line.includes("multi-ecosystem-group"));
@@ -210,7 +263,7 @@ test("a group that is not declared in multi-ecosystem-groups is reported", () =>
 test("a group whose schedule differs from the agreed cron is reported", () => {
   const group = replaced(GROUP_LINES, `      cronjob: "${CRONJOB}"`, `      cronjob: "30 3 1 * *"`);
   assert.deepEqual(problems(configWith([VALID_ENTRY], group), ["npm"]), [
-    `npm: group "all" is not cron "${CRONJOB}"`,
+    `npm: group "all" is not cron "${CRONJOB}" in UTC`,
   ]);
 });
 
@@ -241,6 +294,7 @@ test("quotes and key order do not matter, and patterns may be a block list", () 
     "    multi-ecosystem-group: 'all'",
     "    schedule:",
     `      cronjob: '${CRONJOB}'`,
+    "      timezone: 'UTC'",
     "      interval: cron",
   ];
   assert.deepEqual(problems(configWith([entry]), ["npm"]), []);
@@ -265,6 +319,7 @@ test("entries that reference different groups are reported", () => {
     "    schedule:",
     "      interval: cron",
     `      cronjob: "${CRONJOB}"`,
+    "      timezone: UTC",
   ];
   const other = replaced(
     VALID_ENTRY,
