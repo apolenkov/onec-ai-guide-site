@@ -1,7 +1,17 @@
 // До и после проверок перед отправкой сверяем файлы с отправляемым коммитом.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  type Stats,
+} from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
@@ -123,16 +133,37 @@ function executableMatches(mode: string, actual: number): boolean {
   return process.platform === "win32" || ((actual & EXECUTABLE_BIT) !== 0) === (mode === "100755");
 }
 
+function sameRegularFile(file: string, info: Stats, mode: string): boolean {
+  const current = lstatSync(file);
+  return (
+    current.isFile() &&
+    current.dev === info.dev &&
+    current.ino === info.ino &&
+    executableMatches(mode, current.mode)
+  );
+}
+
 function actualBlob(file: string, mode: string): Buffer | undefined {
-  const info = lstatSync(file);
-  if (mode === "120000") {
-    return info.isSymbolicLink() ? readlinkSync(file, { encoding: "buffer" }) : undefined;
+  if (mode === "120000") return readlinkSync(file, { encoding: "buffer" });
+  // Проверяем и читаем один дескриптор, не следуя ссылкам и не ожидая FIFO.
+  const descriptor = openSync(
+    file,
+    constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+  );
+  try {
+    const info = fstatSync(descriptor);
+    if (
+      !info.isFile() ||
+      !executableMatches(mode, info.mode) ||
+      !sameRegularFile(file, info, mode)
+    ) {
+      return undefined;
+    }
+    const actual = readFileSync(descriptor);
+    return sameRegularFile(file, info, mode) ? actual : undefined;
+  } finally {
+    closeSync(descriptor);
   }
-  if (!info.isFile()) return undefined;
-  if (!executableMatches(mode, info.mode)) {
-    return undefined;
-  }
-  return readFileSync(file);
 }
 
 function rawMatches(actual: Buffer, expected: string): boolean {
@@ -219,8 +250,13 @@ function checkFlags(root: string): void {
   requireNone(hidden, "hidden index flags; clear assume-unchanged and skip-worktree");
 }
 
+function indexEntry(entry: string): string {
+  const [, mode, expected, relative] = BLOB.exec(entry) ?? [];
+  return mode && expected && relative ? `${mode} ${expected} 0\t${relative}` : entry;
+}
+
 function checkIndex(root: string, tree: readonly string[]): string[] {
-  const expected = new Set(tree.map((entry) => entry.replace(" blob ", " ").replace("\t", " 0\t")));
+  const expected = new Set(tree.map(indexEntry));
   const index = new Set(entries(root, ["ls-files", "--stage", "-z"]));
   const different = [
     ...[...index].filter((entry) => !expected.has(entry)),
