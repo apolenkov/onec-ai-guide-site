@@ -1,15 +1,18 @@
 // Перед отправкой сверяем коммит, индекс и файлы на диске.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
+import fs, {
   copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  type Mode,
+  type PathLike,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -78,6 +81,49 @@ test("clean outgoing refs, including two refs to the same commit, pass", () => {
   const result = guard(root, input);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, new RegExp(sha, "u"));
+});
+
+test("the guard rejects a file replaced while its content is being read", (context) => {
+  const root = fixture();
+  const file = fs.realpathSync(path.join(root, "src", "lesson.ts"));
+  const originalOpen = fs.openSync;
+  let replaced = false;
+  context.mock.method(fs, "openSync", (target: PathLike, flags: string | number, mode?: Mode) => {
+    const descriptor = originalOpen(target, flags, mode);
+    if (target === file && !replaced) {
+      replaced = true;
+      fs.renameSync(file, path.join(root, ".git", "original.ts"));
+      change(root);
+    }
+    return descriptor;
+  });
+  syncBuiltinESMExports();
+  try {
+    const input = ref(git(root, "rev-parse", "HEAD"));
+    assert.throws(() => verifyPushTree(root, input, gitEnvironment()), /working files differ/u);
+    assert.equal(replaced, true);
+  } finally {
+    context.mock.restoreAll();
+    syncBuiltinESMExports();
+  }
+});
+
+test("Git record separators do not alter tabs or blob text in filenames", () => {
+  const root = fixture();
+  // Windows does not allow tabs in filenames.
+  const name = process.platform === "win32" ? "two blob name.ts" : "two\tthree\tfour blob name.ts";
+  const file = path.join(root, name);
+  writeFileSync(file, "export {};\n");
+  git(root, "add", "--", name);
+  git(root, "commit", "-qm", "path example");
+  const input = ref(git(root, "rev-parse", "HEAD"));
+  const clean = guard(root, input);
+  assert.equal(clean.status, 0, clean.stderr);
+  writeFileSync(file, "export const lesson = 2;\n");
+  const changed = guard(root, input);
+  assert.equal(changed.status, 1);
+  assert.ok(changed.stderr.includes(name), changed.stderr);
+  assert.match(changed.stderr, /working files differ/u);
 });
 
 test("wrong, unknown and malformed outgoing refs fail", () => {
