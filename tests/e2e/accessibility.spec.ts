@@ -35,7 +35,7 @@ for (const { width, height, large } of VIEWPORTS) {
 test("a former address has no accessibility violations", async ({ page }) => {
   // Не загружаем скрипт перехода, иначе браузер сразу покинет страницу.
   await page.route("**/moved-page.js", (route) => route.abort());
-  for (const { output } of formerPages.filter(({ output: file }) => !file.startsWith("docs/"))) {
+  for (const { output } of formerPages) {
     await page.goto(output);
     await page.evaluate(axe.source);
     expect.soft(await page.evaluate<string[]>(RUN), output).toEqual([]);
