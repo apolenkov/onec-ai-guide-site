@@ -109,7 +109,7 @@ openspec/                                        требования к сай�
 
 Пример, сделанный по этому стандарту: https://github.com/apolenkov/onec-order-reference
 
-Как вносить правки: [CONTRIBUTING.md](CONTRIBUTING.md). Сообщить об уязвимости: [SECURITY.md](SECURITY.md).
+Как вносить правки: [CONTRIBUTING.md](CONTRIBUTING.md). Сообщить об уязвимости: [SECURITY.md](SECURITY.md). Правила общения: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Как сделан проект
 
