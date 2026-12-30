@@ -2,6 +2,10 @@
 <!--
   Четыре кадра README, одна мысль на кадр. Размер 720×600, главный текст
   не меньше 32 px (16 px при ширине 360). Открыть с ?k=0 … ?k=3 и снять окно.
+  Кадры рассказывают историю: проблема хаотичных промптов, выбор гайда,
+  механизм спецификации и ворот, предсказуемый результат.
+  Тайминг кадра задан задержками overview.gif: 4000, 3000, 4000, 3000 мс.
+  ?auto проигрывает цикл, #t=<мс> и window.seek(мс) переносят на момент цикла.
   Цвета и шрифт соответствуют учебному сайту: белый, черный и желтый 1С.
 -->
 <html lang="ru">
@@ -77,9 +81,62 @@
         background: #fff0a8;
       }
 
-      .stages {
+      .prompts {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .bubble {
+        padding: 10px 20px;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .bubble:nth-child(1) {
+        align-self: flex-start;
+      }
+
+      .bubble:nth-child(2) {
+        align-self: flex-end;
+      }
+
+      .bubble:nth-child(3) {
+        align-self: center;
+      }
+
+      .card {
+        width: 100%;
+        padding: 16px 24px;
+        text-align: left;
+      }
+
+      .card h3 {
+        margin: 0 0 12px;
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1.4;
+      }
+
+      .card ul {
         display: grid;
-        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .card li {
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .gates {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
         width: 100%;
         margin: 0;
@@ -87,7 +144,7 @@
         list-style: none;
       }
 
-      .stage {
+      .gate {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -98,7 +155,7 @@
         text-align: left;
       }
 
-      .stage b {
+      .gate b {
         flex: none;
         display: grid;
         place-items: center;
@@ -110,48 +167,20 @@
         background: #ffd83d;
       }
 
-      .stage:last-child {
-        grid-column: 1 / -1;
-        justify-self: center;
-        padding-inline: 32px;
-      }
-
-      .example {
+      .closing {
         width: 100%;
-        padding: 16px;
-        font-size: 42px;
+        padding: 14px 24px;
+        font-size: 34px;
         font-weight: 700;
         line-height: 1.4;
       }
 
-      .arrow {
+      .result {
+        width: 100%;
+        padding: 16px 24px;
         font-size: 42px;
         font-weight: 800;
         line-height: 1.4;
-      }
-
-      .responsibility {
-        width: 100%;
-        padding: 18px 24px;
-      }
-
-      .responsibility h3 {
-        margin: 0 0 8px;
-        font-size: 38px;
-        font-weight: 800;
-        line-height: 1.4;
-      }
-
-      .platforms {
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-      }
-
-      .platforms span {
-        padding: 12px 18px;
-        font-size: 32px;
-        font-weight: 700;
       }
 
       .site-link {
@@ -163,51 +192,90 @@
   </head>
   <body>
     <section class="scene">
-      <h1>Доработка 1С<br />в 7 этапов</h1>
-      <ol class="stages">
-        <li class="box stage"><b>1</b>Требования</li>
-        <li class="box stage"><b>2</b>Проектирование</li>
-        <li class="box stage"><b>3</b>Код</li>
-        <li class="box stage"><b>4</b>Ревью</li>
-        <li class="box stage"><b>5</b>Тесты</li>
-        <li class="box stage"><b>6</b>Выпуск</li>
-        <li class="box stage yellow"><b>7</b>Поддержка</li>
-      </ol>
-    </section>
-    <section class="scene" hidden>
-      <h2>Один пример<br />на всех этапах</h2>
-      <div class="box example">Заказ без телефона</div>
-      <div class="arrow" aria-hidden="true">↓</div>
-      <div class="box example yellow">Предупредить,<br />но провести</div>
-    </section>
-    <section class="scene" hidden>
-      <h2>ИИ и человек</h2>
-      <section class="box responsibility yellow">
-        <h3>ИИ помогает</h3>
-        <p>Черновики требований и кода,<br />поиск ошибок</p>
-      </section>
-      <section class="box responsibility">
-        <h3>Человек решает</h3>
-        <p>Проверяет и выпускает</p>
-      </section>
-    </section>
-    <section class="scene" hidden>
-      <h2>Открытый<br />учебный сайт</h2>
-      <p>Установка с нуля</p>
-      <div class="platforms">
-        <span class="box">Mac</span>
-        <span class="box">Windows</span>
-        <span class="box">Debian</span>
+      <h1>Доработка 1С<br />наугад</h1>
+      <div class="prompts">
+        <div class="box bubble">«Сделай как-нибудь»</div>
+        <div class="box bubble">«Ну почини… и ещё это»</div>
+        <div class="box bubble yellow">«А 1С вообще знаешь?»</div>
       </div>
-      <p>Готовый пример на GitHub</p>
-      <div class="box yellow site-link">Ссылка в README ↓</div>
+      <div class="box closing">Без правил 1С. Без проверок.</div>
+    </section>
+    <section class="scene" hidden>
+      <h2>Берёшь гайд<br />и чек-лист</h2>
+      <section class="box card">
+        <h3>Гайд по ИИ для 1С</h3>
+        <ul>
+          <li>✓ Этапы доработки</li>
+          <li>✓ Чек-лист приёмки</li>
+          <li>✓ Правила и примеры кода</li>
+        </ul>
+      </section>
+      <div class="box closing yellow">Структура вместо хаоса</div>
+    </section>
+    <section class="scene" hidden>
+      <h2>Спецификация<br />и ревью-ворота</h2>
+      <ol class="gates">
+        <li class="box gate"><b>1</b>Спецификация</li>
+        <li class="box gate"><b>2</b>Код по гайду</li>
+        <li class="box gate"><b>3</b>Проверки кода</li>
+        <li class="box gate yellow"><b>4</b>Ревью человека</li>
+      </ol>
+      <div class="box closing">Каждый шаг виден и проверяем</div>
+    </section>
+    <section class="scene" hidden>
+      <h2>Изменение 1С<br />готово к релизу</h2>
+      <div class="box result yellow">✓ Предсказуемый результат</div>
+      <p>Понятно, что изменили и почему</p>
+      <div class="box site-link">Ссылка в README ↓</div>
     </section>
     <script>
-      const asked = Number.parseInt(new URLSearchParams(location.search).get("k") ?? "0", 10);
-      const k = Math.min(Math.max(Number.isNaN(asked) ? 0 : asked, 0), 3);
-      document
-        .querySelectorAll(".scene")
-        .forEach((scene, index) => scene.toggleAttribute("hidden", index !== k));
+      const frames = document.querySelectorAll(".scene");
+      const delays = [4000, 3000, 4000, 3000];
+      const loop = delays.reduce((sum, delay) => sum + delay, 0);
+
+      function show(index) {
+        frames.forEach((frame, i) => frame.toggleAttribute("hidden", i !== index));
+      }
+
+      function stepAt(ms) {
+        const time = ((ms % loop) + loop) % loop;
+        let end = 0;
+        for (const [index, delay] of delays.entries()) {
+          end += delay;
+          if (time < end) {
+            return { index, remaining: end - time };
+          }
+        }
+        return {
+          index: frames.length - 1,
+          remaining: delays[delays.length - 1],
+        };
+      }
+
+      function seek(ms) {
+        show(stepAt(ms).index);
+      }
+
+      function play(ms) {
+        const step = stepAt(ms);
+        show(step.index);
+        setTimeout(() => play(ms + step.remaining), step.remaining);
+      }
+
+      window.seek = seek;
+
+      const params = new URLSearchParams(location.search);
+      const start = /^#t=(\d+)$/u.exec(location.hash);
+      if (params.has("auto")) {
+        play(start ? Number(start[1]) : 0);
+      } else if (params.has("k")) {
+        const asked = Number.parseInt(params.get("k"), 10);
+        show(Math.min(Math.max(Number.isNaN(asked) ? 0 : asked, 0), frames.length - 1));
+      } else if (start) {
+        seek(Number(start[1]));
+      } else {
+        show(0);
+      }
     </script>
   </body>
 </html>
