@@ -105,9 +105,15 @@ function addHeadingAnchor(line: string, anchors: Set<string>, seen: Map<string, 
   const text = heading?.[1];
   if (text === undefined) return;
   const slug = headingSlug(text);
-  const count = seen.get(slug) ?? 0;
+  let count = seen.get(slug) ?? 0;
+  let anchor = count ? `${slug}-${String(count)}` : slug;
+  // Суффикс мог уже попасть в якорь другого заголовка.
+  while (anchors.has(anchor)) {
+    count += 1;
+    anchor = `${slug}-${String(count)}`;
+  }
   seen.set(slug, count + 1);
-  anchors.add(count ? `${slug}-${String(count)}` : slug);
+  anchors.add(anchor);
 }
 
 /** Якоря заголовков Markdown, начинающихся с решётки. */

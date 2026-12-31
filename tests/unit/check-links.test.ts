@@ -500,3 +500,23 @@ test("inline Markdown links with quoted or parenthesized titles are checked", as
     "README.md:2 gone.html\n  missing file gone.html",
   ]);
 });
+
+test("heading suffixes cannot collide with an earlier generated or explicit heading", async () => {
+  const root = await siteWith({
+    "guide.md":
+      "# Checks\n# Checks-1\n# Checks\n# Checks-1\n# Checks\n# Sample\n# Sample\n# Sample-1",
+    "README.md": [
+      "[first](guide.md#checks)",
+      "[explicit](guide.md#checks-1)",
+      "[second](guide.md#checks-2)",
+      "[repeated explicit](guide.md#checks-1-1)",
+      "[third](guide.md#checks-3)",
+      "[missing](guide.md#checks-4)",
+      "[generated](guide.md#sample-1)",
+      "[explicit after generation](guide.md#sample-1-1)",
+    ].join("\n"),
+  });
+  assert.deepEqual((await checkLinks(root)).errors, [
+    "README.md:6 guide.md#checks-4\n  missing fragment #checks-4 in guide.md",
+  ]);
+});
