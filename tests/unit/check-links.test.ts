@@ -482,3 +482,21 @@ test("an actual setext heading allows a following ordered list beginning with tw
   assert.equal(errors.length, 1);
   assert.match(errors[0] ?? "", /README\.md:7 missing\.md/u);
 });
+
+test("inline Markdown links with quoted or parenthesized titles are checked", async () => {
+  const root = await siteWith({
+    "README.md": [
+      `[missing](gone.md 'a title')`,
+      `[missing](gone.html (a title))`,
+      `[valid](docs/target.html#rules 'a title')`,
+      `[valid](docs/target.html#rules (a title))`,
+    ].join("\n"),
+    "docs/target.html": target,
+  });
+  const { errors, checked } = await checkLinks(root);
+  assert.equal(checked, 4);
+  assert.deepEqual(errors, [
+    "README.md:1 gone.md\n  missing file gone.md",
+    "README.md:2 gone.html\n  missing file gone.html",
+  ]);
+});
