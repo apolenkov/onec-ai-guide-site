@@ -43,7 +43,7 @@ interface TargetCheck {
 }
 
 const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
-const MARKDOWN_LINK = /!?\[[^\]]*\]\((<[^>\n]+>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\)/g;
+const MARKDOWN_LINK = /!?\[[^[\]]*\]\((<[^>\n]+>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const BASE = "https://site.invalid/";
 const INDEX_FILE = "index.html";
@@ -171,6 +171,28 @@ function markdownDestination(target: string): string {
   return target.startsWith("<") && target.endsWith(">") ? target.slice(1, -1) : target;
 }
 
+// Ссылка вокруг картинки содержит ещё одну пару скобок. Скрываем только
+// картинки, сохраняя позиции, чтобы второй проход нашёл внешнюю ссылку.
+function withoutInlineImages(text: string): string {
+  return text.replace(MARKDOWN_LINK, (link: string, _target: string, offset: number) =>
+    link.startsWith("!") && !escapedAt(text, offset) ? blank(link) : link,
+  );
+}
+
+function inlineLinks(text: string): LinkRecord[] {
+  const images = Array.from(text.matchAll(MARKDOWN_LINK)).filter(
+    (match) => match[0].startsWith("!") && !escapedAt(text, match.index),
+  );
+  const links = Array.from(withoutInlineImages(text).matchAll(MARKDOWN_LINK));
+  return images
+    .concat(links)
+    .sort((left, right) => left.index - right.index)
+    .map((match) => ({
+      raw: decodeEntities(markdownDestination(match[1] ?? "")),
+      line: lineOf(text, match.index),
+    }));
+}
+
 // Как в Markdown, берём первое определение метки.
 function referenceLinks(text: string): LinkRecord[] {
   const definitions = new Map<string, string>();
@@ -183,7 +205,7 @@ function referenceLinks(text: string): LinkRecord[] {
       return blank(definition);
     },
   );
-  const references = body.replace(MARKDOWN_LINK, blank);
+  const references = withoutInlineImages(body).replace(MARKDOWN_LINK, blank);
   return Array.from(references.matchAll(REFERENCE_USE)).flatMap((match) => {
     const opening = match.index + (match[0].startsWith("!") ? 1 : 0);
     if (escapedAt(references, opening)) return [];
@@ -196,11 +218,7 @@ function referenceLinks(text: string): LinkRecord[] {
 export function linksIn(file: string, source: string): LinkRecord[] {
   if (!file.endsWith(MARKDOWN)) return htmlLinks(parseDocument(source));
   const text = withoutMarkdownCode(source);
-  const links = Array.from(text.matchAll(MARKDOWN_LINK), (match) => ({
-    raw: decodeEntities(markdownDestination(match[1] ?? "")),
-    line: lineOf(text, match.index),
-  }));
-  return links.concat(referenceLinks(text), htmlLinks(parseHtmlFragment(text)));
+  return inlineLinks(text).concat(referenceLinks(text), htmlLinks(parseHtmlFragment(text)));
 }
 
 function decode(part: string): string | null {

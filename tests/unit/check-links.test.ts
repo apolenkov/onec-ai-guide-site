@@ -520,3 +520,25 @@ test("heading suffixes cannot collide with an earlier generated or explicit head
     "README.md:6 guide.md#checks-4\n  missing fragment #checks-4 in guide.md",
   ]);
 });
+
+test("checks both the image and its enclosing Markdown link", async () => {
+  const root = await siteWith({
+    "README.md": [
+      "[![badge](badge.svg)](gone.md)",
+      "[![broken](gone.svg)](guide.md)",
+      "[![badge](badge.svg)](guide.md)",
+      "[![badge](badge.svg)][reference]",
+      "",
+      "[reference]: gone-reference.md",
+    ].join("\n"),
+    "badge.svg": "<svg></svg>",
+    "guide.md": "# Guide",
+  });
+  const { errors, checked } = await checkLinks(root);
+  assert.equal(checked, 8);
+  assert.deepEqual(errors, [
+    "README.md:1 gone.md\n  missing file gone.md",
+    "README.md:2 gone.svg\n  missing file gone.svg",
+    "README.md:4 gone-reference.md\n  missing file gone-reference.md",
+  ]);
+});
